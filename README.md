@@ -58,6 +58,10 @@ agents-memory-ledger ui
 - **耗时、资源和召回精度**：见 [可复算的本地测量和历史 Holographic 对照](benchmarks/README.md)。新测的 Ledger 与前身插件的基准分别列示，不把历史数字冒充此版本成绩。
 - **模型微调**：已有 Qwen3 复核器的 LoRA 实验，公开合成训练数据、留出分数和历史评测；未把微调权重作为默认模型，也不随仓库分发权重。可用自己生成的完整兼容模型目录，详见 [语义召回](docs/USER-GUIDE.md#语义召回)。
 
+## 路线图
+
+未来考虑支持 **跨设备的常驻 MCP 服务**：通过稳定的 HTTPS 地址和 Token 鉴权接入同一份事实账本。[路线图](docs/ROADMAP.md)说明与现有本地模式的区别，以及多人共享前所需的身份和分区保护。**尚未实现；当前仅支持本机接入。**
+
 ## 文档与测试
 
 - [日常用法与设置](docs/USER-GUIDE.md) · [Agent 和 MCP 接入](docs/AGENT-ADAPTERS.md) · [排查](docs/TROUBLESHOOTING.md) · [架构与 HTTP 接口](docs/ARCHITECTURE.md)
