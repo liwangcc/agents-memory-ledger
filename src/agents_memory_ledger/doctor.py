@@ -107,6 +107,11 @@ def _agents(config, codex_home: Path, hermes_home: Path, note) -> None:
         if status["older_bridge_registered"] and status["mcp_server"] != "missing":
             note("codex.bridge", "warning", "The older hermes_shared_memory bridge is registered beside the adapter: "
                                             "every turn recalls twice.", "agents-memory-ledger agents remove bridge")
+        step = install.own_memory("codex", codex_home)
+        if step and status["mcp_server"] != "missing":
+            note("codex.memories", "warning", "Codex's own memories feature is on beside the shared memory: the "
+                                              "model has two places to keep a fact and may use either.",
+                 f"{step}; then restart Codex")
     if hermes_home.is_dir():
         status = install.hermes_status(data_dir, hermes_home)
         active = status["active_provider"] == install.PLUGIN
@@ -131,6 +136,35 @@ def _agents(config, codex_home: Path, hermes_home: Path, note) -> None:
         elif status["plugin"] == "installed" and tools == "plugin" and server != "missing":
             note("hermes.tools", "warning", f"Hermes has the memory tools twice: from the provider and from {entry}.",
                  "take that entry out, or agents-memory-ledger agents install hermes --tools mcp; then restart Hermes")
+        step = install.own_memory("hermes", hermes_home)
+        if step and status["plugin"] == "installed":
+            note("hermes.memory", "warning", "Hermes' own MEMORY.md and USER.md are on beside the shared memory "
+                                             "(Hermes keeps them on beside any memory provider): the model has two "
+                                             "places to keep a fact and may use either.",
+                 f"{step}; then restart Hermes")
+    if "opencode" in wanted:  # OpenCode is looked at where its plugin was installed from here
+        home = Path(wanted["opencode"])
+        if install.opencode_status(data_dir, home)["plugin"] != "installed":
+            note("opencode", "error", "OpenCode's copy of the memory plugin is missing or out of date: without it "
+                                      "OpenCode has no memory tools and no recall.",
+                 "agents-memory-ledger agents install opencode", lambda: install.install_opencode(data_dir, home))
+        by_mcp.append("OpenCode")
+    if "dsh" in wanted:  # likewise DeepSeek Harness: its plugin's copy, and the patch lines that mount it
+        dsh, status = Path(wanted["dsh"]), install.dsh_status(data_dir, Path(wanted["dsh"]))
+        if status["plugin"] != "installed":
+            note("dsh", "error", "DeepSeek Harness' copy of the memory plugin is missing or out of date.",
+                 "agents-memory-ledger agents install dsh", lambda: install.install_dsh(data_dir, dsh))
+        if status["patch"] != "installed":
+            note("dsh.patch", "warning", "No cordis.patch.yml of DeepSeek Harness mounts the memory MCP server and "
+                                         "plugin as installed from here: dsh has no memory tools and no recall.",
+                 f"copy {Path(data_dir) / install.DSH_PATCH} into {dsh / 'cordis.patch.yml'}; then restart dsh")
+        by_mcp.append("DeepSeek Harness")
+    if "zcode" in wanted:  # ZCode's before-turn and after-tool hooks, in the config they were installed into from here
+        config = Path(wanted["zcode"])
+        if install.zcode_status(data_dir, config)["hook"] != "installed":
+            note("zcode", "error", f"ZCode's memory hooks in {config} are missing, off or out of date: ZCode may "
+                                   "recall nothing before a turn or miss word of changed facts after a tool.",
+                 "agents-memory-ledger agents install zcode", lambda: install.install_zcode(data_dir, config))
     if by_mcp and importlib.util.find_spec("mcp") is None:
         note("adapter.mcp", "error", "The memory tools' MCP server cannot start: the mcp package is not installed in "
                                      f"{sys.executable}. Until it is, {' and '.join(by_mcp)} have no memory tools.",

@@ -2,6 +2,7 @@
 tools, and the two-step approval of a gated write. Standard library only, loopback only."""
 from __future__ import annotations
 
+import hashlib
 import hmac
 import json
 import logging
@@ -40,6 +41,12 @@ def _error(code: str, message: str, retryable: bool = False) -> tuple[int, dict]
     return _STATUS[code], {"code": code, "message": message, "retryable": retryable, "degraded": False}
 
 
+def _call_key(agent: str, session: str, tool: str, args: dict) -> tuple[str, str, str]:
+    """One call of an agent's session as every preview of it sees it: its arguments in one canonical form."""
+    exact = json.dumps([tool, args], sort_keys=True, ensure_ascii=False).encode("utf-8")
+    return agent, session, hashlib.sha256(exact).hexdigest()
+
+
 class Service:
     """Requests to answers. handle() is the whole API; the HTTP server below only carries bytes to it."""
 
@@ -57,6 +64,8 @@ class Service:
         # (agent, session) -> when its host last said it asks no one there (_unattended_report).
         # shortcut: an entry per such session until the process exits; drop it with the session if that grows.
         self._unattended: dict[tuple[str, str], float] = {}
+        # (agent, session, the call) -> (when, by which client instance) its host approved that very call (_grant)
+        self._granted: dict[tuple[str, str, str], list[tuple[float, str]]] = {}
         self.stopping = threading.Event()
         self.on_stop = lambda: None
         self.models = None  # the sidecar process this service started, if it runs one
@@ -74,6 +83,7 @@ class Service:
             ("POST", r"/v1/tools/call", self._call),
             ("POST", r"/v1/approvals/preview", self._preview), ("POST", r"/v1/approvals/execute", self._execute),
             ("POST", r"/v1/sessions/unattended", self._unattended_report),
+            ("POST", r"/v1/approvals/grant", self._grant),
             ("POST", r"/v1/service/stop", self._stop),
         ]
         from . import manage  # it names Refused from this module
@@ -293,11 +303,19 @@ class Service:
             raise Refused({"block": "blocked"}.get(directive["action"], directive["action"]), directive["message"])
         # hex, like the engine's own snapshot digests: a host that scrubs secrets out of tool arguments lets it through
         token, seconds = secrets.token_hex(32), self.config.values["approvals"]["token_seconds"]
+        key, now = _call_key(request["agent"], session, tool, args), time.monotonic()
         with self._guard:
             self.approvals[token] = {"instance": request["instance"], "tool": tool, "args": args, "session": session,
-                                     "directive": directive, "until": time.monotonic() + seconds}
+                                     "directive": directive, "until": now + seconds}
             said = self._unattended.get((request["agent"], session))
-        unasked = said is not None and time.monotonic() - said < UNATTENDED_SECONDS
+            # another client's grant only: the host's own preview, made to ask, must not spend its approval
+            fresh = [one for one in self._granted.pop(key, []) if now - one[0] < UNATTENDED_SECONDS]
+            spent = next((one for one in fresh if one[1] != request["instance"]), None)
+            if spent:
+                fresh.remove(spent)
+            if fresh:
+                self._granted[key] = fresh
+        unasked = spent is not None or (said is not None and now - said < UNATTENDED_SECONDS)
         return {"required": True, "message": directive["message"], "approval_token": token,
                 "expires_in": seconds, "approval_scope": directive.get("approval_scope", "once"),
                 "rule_key": directive.get("rule_key", ""), **({"ask": False} if unasked else {})}
@@ -314,6 +332,20 @@ class Service:
             else:
                 self._unattended.pop(key, None)
             return {"unattended": key in self._unattended}
+
+    def _grant(self, request: dict) -> dict:
+        """A host's word that it approved one call itself: OpenCode's plugin, after OpenCode's own permission prompt
+        (or its auto mode) allowed it, beside the call where the model cannot write it. The same call of that
+        agent's session, previewed by another client within UNATTENDED_SECONDS, is not put to anyone again (ask
+        false). One grant lets one such call through."""
+        self._need(request, "agent", "instance")
+        tool, args, session = self._tool(request)
+        key, now = _call_key(request["agent"], session, tool, args), time.monotonic()
+        with self._guard:
+            self._granted = {k: kept for k, v in self._granted.items()
+                             if (kept := [one for one in v if now - one[0] < UNATTENDED_SECONDS])}
+            self._granted.setdefault(key, []).append((now, request["instance"]))
+        return {"granted": True}
 
     def _execute(self, request: dict) -> dict:
         self._need(request, "agent", "instance")

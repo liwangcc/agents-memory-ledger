@@ -19,6 +19,9 @@ from agents_memory_ledger.adapters import mcp as adapter
 SRC = Path(__file__).resolve().parents[2] / "src"
 UMBRELLA = "The red umbrella is beside the garden gate."
 ASK = "Where is the red umbrella beside the garden gate?"
+ZCODE_APPROVAL_NOTE = {  # the line ZCode's approvals end with, in approvals.language
+    "en": "Only choosing Yes runs it; pressing Accept without a choice does not.",
+    "zh": "只有选择『是』才会执行；未选择直接点『接受』不会执行。"}
 
 
 @pytest.fixture
@@ -80,6 +83,7 @@ def test_codex_through_mcp(data):
             refused, failed = await call("fact_store", **change)
             assert failed and len(prompts) == 1 and "hallway" in prompts[0] and "not approved" in refused["error"]
             assert forms[0] == {"type": "object", "properties": {}} and "勾选" not in prompts[0]
+            assert not any(note in prompts[0] for note in ZCODE_APPROVAL_NOTE.values())
             answer["action"] = "accept"
             changed, failed = await call("fact_store", **change)
             assert not failed and changed["status"] == "changed" and len(prompts) == 2
@@ -300,6 +304,73 @@ def test_codex_prompt_hook_as_the_command_codex_runs(data):
     counts = client.call(client.find(data), "GET", "/v1/diagnostics")[1]["recall_sources"]
     assert counts["unverified"] == 1 and counts["refused"] == 1, counts
     assert hook(**base, turn_id="turn-1", prompt="Where is the copper telescope?") == {}  # steered: same turn
+
+
+def test_zcode_hooks_recall_then_tell_of_a_change_after_a_tool(data):
+    """ZCode runs the installed command as a process (argv, no shell) with the event on stdin: before a turn it
+    recalls under ZCode's name; after a tool it tells, once, of a change to a fact recalled for that session, in the
+    added-context shape ZCode takes. With no service running it starts none and adds nothing."""
+    import subprocess
+
+    hook = install._zcode_hook(data, "PostToolUse")
+
+    def run(**event):
+        ran = subprocess.run([hook["command"], *hook["args"]], input=json.dumps(event).encode("utf-8"),
+                             capture_output=True, timeout=60)
+        assert ran.returncode == 0, ran.stderr
+        return json.loads(ran.stdout) if ran.stdout.strip() else {}
+
+    service = client.ensure(data)
+    added = client.call(service, "POST", "/v1/tools/call", {"tool": "fact_store", "args": {
+        "action": "add", "content": UMBRELLA, "origin": "said"}}, agent="codex")[1]["result"]
+    base = {"session_id": "z-1", "cwd": ".", "transcript_path": None, "permission_mode": "default",
+            "agent_type": "main"}
+    told = run(**base, hook_event_name="UserPromptSubmit", prompt=ASK)["hookSpecificOutput"]
+    assert told["hookEventName"] == "UserPromptSubmit" and f"#{added['fact_id']} " in told["additionalContext"]
+    after = {**base, "hook_event_name": "PostToolUse", "tool_name": "Read", "tool_input": {}, "tool_response": {}}
+    assert run(**after) == {}
+    hermes = {"agent": "hermes", "instance": "hermes-1"}
+    change = {"tool": "fact_store", "session_id": "chat-a", "args": {
+        "action": "change", "fact_id": added["fact_id"], "content": "The red umbrella is in the hallway.",
+        "expect": added["version_ids"]}}
+    preview = client.call(service, "POST", "/v1/approvals/preview", change, **hermes)[1]
+    assert client.call(service, "POST", "/v1/approvals/execute",
+                       {"approval_token": preview["approval_token"]}, **hermes)[0] == 200
+    word = run(**after)["hookSpecificOutput"]
+    assert word["hookEventName"] == "PostToolUse" and "in the hallway" in word["additionalContext"], word
+    assert run(**after) == {} and run(**{**after, "session_id": "z-2"}) == {}  # once, and that session's only
+    client.stop(data)
+    assert run(**after) == {} and client.find(data) is None
+
+
+def test_codex_and_zcode_calls_count_for_the_session_their_host_names(data):
+    """Codex names a call's session in _meta (sessionId, its hooks' session id), ZCode in its request context: a
+    call counts for that session, not for whichever session spoke last. Seen in the read budget of each message."""
+    async def session(agent, meta_for):
+        server = StdioServerParameters(command=sys.executable, args=[
+            "-m", "agents_memory_ledger.adapters.mcp", "--agent", agent, "--data-dir", str(data)])
+        async with stdio_client(server) as (read, write), ClientSession(read, write) as mcp:
+            await mcp.initialize()
+
+            async def get(chat, ids):
+                result = await mcp.call_tool("fact_store", {"action": "get", "fact_ids": ids}, meta=meta_for(chat),
+                                             read_timeout_seconds=60.0)
+                return json.loads(result.content[0].text)["count"]
+
+            service = client.find(data)
+            made = [client.call(service, "POST", "/v1/tools/call", {"tool": "fact_store", "args": {
+                "action": "add", "content": f"Synthetic {agent} crate {n} is stored in bay {n * 7}.",
+                "origin": "said"}}, agent=agent)[1]["result"]["fact_id"] for n in range(10)]
+            for chat in ("A", "B"):  # a message in each session; B spoke last
+                client.call(service, "POST", "/v1/recall", {"source": "unverified", "prompt": "next message",
+                                                            "session_id": f"{agent}-{chat}", "turn_id": "t1"},
+                            agent=agent)
+            assert await get(f"{agent}-A", made) == 10 and await get(f"{agent}-A", made[:1]) == 0
+            assert await get(f"{agent}-B", made) == 10  # B's budget is its own
+
+    client.ensure(data)
+    asyncio.run(session("codex", lambda chat: {"sessionId": chat}))
+    asyncio.run(session("zcode", lambda chat: {"com.zcode/request-context": {"session_id": chat, "turn_id": "t1"}}))
 
 
 def _hermes_plugin(tmp_path, monkeypatch, tools, name=""):
@@ -561,6 +632,179 @@ def test_codex_writes_go_unasked_when_its_hook_says_the_call_asks_no_one(data):
     assert (data / lifecycle.LOG).read_text(encoding="utf-8").count("decided_by=host_policy") == 2
 
 
+def test_zcode_declined_or_expired_approval_cannot_write_or_prompt_again_in_the_same_turn(data):
+    """ZCode can time out the parent MCP request without dismissing its approval form. Answering an expired
+    form cannot commit; a fresh tool call in the same turn must not reopen it. A new user turn can ask again."""
+    async def session():
+        asked = []
+        late_reply = asyncio.Event()
+        prompt_opened = asyncio.Event()
+        reply = types.ElicitResult(action="cancel")  # ZCode's Ignore
+
+        async def choose(_context, request):
+            assert request.message.endswith("\n\n" + ZCODE_APPROVAL_NOTE["en"])
+            asked.append(request.requested_schema)
+            if reply is None:
+                prompt_opened.set()
+                await late_reply.wait()
+                return types.ElicitResult(action="accept", content={"approve": True})
+            return reply
+
+        server = StdioServerParameters(command=sys.executable, args=[
+            "-m", "agents_memory_ledger.adapters.mcp", "--agent", "zcode", "--data-dir", str(data),
+            "--approval-seconds", "1"])
+        async with (stdio_client(server) as (read, write),
+                    ClientSession(read, write, elicitation_callback=choose) as mcp):
+            await mcp.initialize()
+
+            async def call(turn, args, session_id="zcode-test"):
+                meta = {"com.zcode/request-context": {"session_id": session_id, "turn_id": turn}}
+                got = await mcp.call_tool("fact_store", args, meta=meta, read_timeout_seconds=15.0)
+                return json.loads(got.content[0].text), got.is_error
+
+            added, failed = await call("one", {"action": "add", "content": UMBRELLA, "origin": "said"})
+            assert not failed
+            fact = added["fact_id"]
+            delete = {"action": "forget", "fact_id": fact, "expect": added["version_ids"]}
+            read_back = {"action": "get", "fact_ids": [fact]}
+            denied, failed = await call("one", delete)
+            assert failed and "not approved" in denied["error"]
+            assert asked == [adapter.ASK_FORM]
+            duplicate, failed = await call("one", delete)
+            assert failed and "already requested" in duplicate["error"] and len(asked) == 1
+
+            reply = types.ElicitResult(action="accept", content={"approve": False})
+            denied, failed = await call("one", delete, session_id="another-zcode-session")
+            assert failed and "not approved" in denied["error"] and len(asked) == 2
+            assert (await call("one", read_back))[0]["count"] == 1
+
+            reply = None
+            pending = asyncio.create_task(call("two", delete))
+            try:
+                await asyncio.wait_for(prompt_opened.wait(), 8)
+                expired, failed = await pending
+                assert failed and "not approved" in expired["error"] and len(asked) == 3
+            finally:
+                late_reply.set()
+                await pending
+            duplicate, failed = await call("two", delete)
+            assert failed and "already requested" in duplicate["error"] and len(asked) == 3
+            assert (await call("two", read_back))[0]["count"] == 1
+
+            reply = types.ElicitResult(action="accept", content={"approve": True})
+            deleted, failed = await call("three", delete)
+            assert not failed and "error" not in deleted and len(asked) == 4
+            assert (await call("three", read_back))[0]["count"] == 0
+
+    asyncio.run(session())
+    log = (data / lifecycle.LOG).read_text(encoding="utf-8")
+    assert log.count("approved tool=fact_store action=forget agent=zcode decided_by=user") == 1
+
+
+def test_zcode_modern_form_refusal_is_final_for_the_approval_and_turn(data):
+    """The protocol ZCode negotiates returns a form and a sealed state, not a legacy server request."""
+    async def choose(_context, _request):
+        pytest.fail("MCP 2026-07-28 must return input_required instead of calling back")
+
+    async def session():
+        server = StdioServerParameters(command=sys.executable, args=[
+            "-m", "agents_memory_ledger.adapters.mcp", "--agent", "zcode", "--data-dir", str(data)])
+        async with (stdio_client(server) as (read, write),
+                    ClientSession(read, write, elicitation_callback=choose) as mcp):
+            await mcp.discover()
+
+            async def call(turn, args, state=None, reply=None):
+                meta = {"session_id": "zcode-test", "turn_id": turn}
+                return await mcp.call_tool("fact_store", args, meta=meta, allow_input_required=True,
+                                           request_state=state, input_responses={"approve": reply} if reply else None,
+                                           read_timeout_seconds=15.0)
+
+            def text(result):
+                return json.loads(result.content[0].text)
+
+            added = text(await call("one", {"action": "add", "content": UMBRELLA, "origin": "said"}))
+            fact = added["fact_id"]
+            delete = {"action": "forget", "fact_id": fact, "expect": added["version_ids"]}
+            yes = types.ElicitResult(action="accept", content={"approve": True})
+            for index, no in enumerate((types.ElicitResult(action="accept", content={"approve": False}),
+                                        types.ElicitResult(action="decline"), types.ElicitResult(action="cancel"),
+                                        types.ElicitResult(action="accept", content={}))):
+                turn = f"refuse-{index}"
+                first = await call(turn, delete)
+                assert isinstance(first, types.InputRequiredResult)
+                form = first.input_requests["approve"].params
+                assert form.requested_schema == adapter.ASK_FORM
+                assert form.message.endswith("\n\n" + ZCODE_APPROVAL_NOTE["zh"])
+                refused = await call(turn, delete, first.request_state, no)
+                assert refused.is_error and "not approved" in text(refused)["error"]
+                repeat = await call(turn, delete)
+                assert repeat.is_error and "already requested" in text(repeat)["error"]
+                stale = await call(turn, delete, first.request_state, yes)
+                assert stale.is_error and "not approved" in text(stale)["error"]
+                assert text(await call(turn, {"action": "get", "fact_ids": [fact]}))["count"] == 1
+
+            next_turn = await call("asked-again", delete)
+            assert isinstance(next_turn, types.InputRequiredResult)
+            done = await call("asked-again", delete, next_turn.request_state, yes)
+            assert not done.is_error and "error" not in text(done)
+            assert text(await call("asked-again", {"action": "get", "fact_ids": [fact]}))["count"] == 0
+
+    data.mkdir(parents=True)
+    (data / "memory.toml").write_text('[approvals]\nlanguage = "zh"\n', encoding="utf-8")  # ZCode's note speaks it too
+    asyncio.run(session())
+    log = (data / lifecycle.LOG).read_text(encoding="utf-8")
+    assert log.count("approved tool=fact_store action=forget agent=zcode decided_by=user") == 1
+
+
+def test_opencode_writes_go_unasked_once_its_permission_prompt_allowed_them(data):
+    """OpenCode 2 names a call's session in _meta and accepts a form without a field unshown, so any client but Codex
+    and Hermes is asked with one required yes/no field and approves only with yes. A write the OpenCode plugin got
+    allowed in OpenCode's own permission prompt (or by its auto mode) is granted for that call of that session: it
+    runs without a form, logged as the host's policy; the same call in another session is asked."""
+    forms, answers = [], []
+
+    async def choose(_context, request):
+        forms.append(request.requested_schema)
+        return answers.pop(0)
+
+    async def session():
+        server = StdioServerParameters(command=sys.executable, args=[
+            "-m", "agents_memory_ledger.adapters.mcp", "--agent", "opencode", "--data-dir", str(data)])
+        async with (stdio_client(server) as (read, write),
+                    ClientSession(read, write, elicitation_callback=choose) as mcp):
+            await mcp.initialize()
+
+            async def call(chat, **args):
+                result = await mcp.call_tool("fact_store", args, read_timeout_seconds=60.0,
+                                             meta={adapter.OPENCODE_SESSION: chat})
+                return json.loads(result.content[0].text), result.is_error
+
+            added, _ = await call("ses-1", action="add", content=UMBRELLA, origin="said")
+            change = {"action": "change", "fact_id": added["fact_id"], "content": "The red umbrella is in the hallway.",
+                      "expect": added["version_ids"]}
+            answers.append(types.ElicitResult(action="accept", content={}))  # what OpenCode sends for a form unshown
+            refused, failed = await call("ses-1", **change)
+            assert failed and "not approved" in refused["error"] and forms == [adapter.ASK_FORM], refused
+            plugin = {"agent": "opencode", "instance": "opencode-plugin"}  # as server.js says it after the prompt
+            granted = client.call(client.find(data), "POST", "/v1/approvals/grant",
+                                  {"tool": "fact_store", "args": change, "session_id": "ses-1"}, **plugin)
+            assert granted == (200, {"granted": True}), granted
+            answers.append(types.ElicitResult(action="decline"))
+            elsewhere, failed = await call("ses-2", **change)  # the grant is ses-1's
+            assert failed and "not approved" in elsewhere["error"] and len(forms) == 2
+            done, failed = await call("ses-1", **change)
+            assert not failed and done["status"] == "changed" and len(forms) == 2, done
+            now = done["version_ids"]
+            answers.append(types.ElicitResult(action="accept", content={adapter.APPROVE: True}))  # a person's yes
+            attic = {**change, "content": "The red umbrella is in the attic.", "expect": now}
+            yes, failed = await call("ses-1", **attic)
+            assert not failed and yes["status"] == "changed" and len(forms) == 3, yes
+
+    asyncio.run(session())
+    log = (data / lifecycle.LOG).read_text(encoding="utf-8")
+    assert log.count("decided_by=host_policy") == 1 and log.count("decided_by=user") == 1
+
+
 def test_hermes_writes_go_unasked_while_its_session_asks_no_one(data):
     """Hermes' approval is the same form without a field, which it asks as a yes/no question. While its plugin says
     Hermes asks no one in the session (--yolo, /yolo, approvals off), a write of that session runs with nobody asked,
@@ -568,6 +812,7 @@ def test_hermes_writes_go_unasked_while_its_session_asks_no_one(data):
     forms = []
 
     async def choose(_context, request):
+        assert not any(note in request.message for note in ZCODE_APPROVAL_NOTE.values())
         forms.append(request.requested_schema)
         return types.ElicitResult(action="decline")
 

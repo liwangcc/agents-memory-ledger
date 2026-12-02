@@ -1,6 +1,6 @@
 """agents-memory-ledger: first setup and migration, the service of a data directory (start, stop, status, config, logs,
-ui), the adapters of Codex and Hermes (agents), the doctor, a recall test, and the stats, backup and restore of a
-fact store file.
+ui), the adapters of Codex, Hermes, OpenCode, ZCode and DeepSeek Harness (agents), the doctor, a recall test, and the
+stats, backup and restore of a fact store file.
 
 Every command prints JSON. Exit codes: 0 done, 1 failed ({"error": ...} on stderr), 2 wrong usage,
 3 `service run` found another instance already serving the data directory, 4 `doctor` found errors, or `setup`
@@ -99,7 +99,9 @@ def _agents(options) -> dict:
     from .adapters import install
 
     data_dir = _dir(options)
-    homes = {"codex": install.codex_home(options.codex_home), "hermes": install.hermes_home(options.hermes_home)}
+    homes = {"codex": install.codex_home(options.codex_home), "hermes": install.hermes_home(options.hermes_home),
+             "opencode": install.opencode_home(options.opencode_home),
+             "zcode": install.zcode_config(data_dir, options.zcode_config), "dsh": install.dsh_home(options.dsh_home)}
     if options.action == "list":
         service = client.find(data_dir)
         hermes = install.hermes_status(data_dir, homes["hermes"])
@@ -109,15 +111,20 @@ def _agents(options) -> dict:
                 hermes["next"] = "; ".join([*steps, "restart Hermes"]) + "."
         return {"data_dir": str(data_dir),
                 "codex": install.codex_status(data_dir, homes["codex"]), "hermes": hermes,
+                "opencode": install.opencode_status(data_dir, homes["opencode"]),
+                "zcode": install.zcode_status(data_dir, homes["zcode"]),
+                "dsh": install.dsh_status(data_dir, homes["dsh"]),
                 "connected": client.call(service, "GET", "/v1/diagnostics")[1]["clients"] if service else []}
     if options.agent == "bridge":
         if options.action != "remove":
             raise ValueError("the older bridge can only be removed")
         return install.remove_bridge(data_dir, homes["codex"])
-    if not options.agent:
-        raise ValueError("name the agent to install or remove: codex or hermes")
     if options.tools and (options.action, options.agent) != ("install", "hermes"):
         raise ValueError("--tools goes with `agents install hermes`")
+    if not options.agent:
+        if options.action == "install":  # every agent whose settings directory is on this machine
+            return install.install_found(data_dir, homes)
+        raise ValueError("name the agent to remove: codex, hermes, opencode, zcode or dsh")
     more = {"tools": options.tools} if options.tools else {}
     return getattr(install, f"{options.action}_{options.agent}")(data_dir, homes[options.agent], **more)
 
@@ -150,6 +157,8 @@ def _doctor(options):
 def _setup(options):
     from . import firstrun
 
+    from .adapters import install
+
     codex_home, hermes_home = _homes(options)
     if (options.embedding_model or options.reranker_model) and not options.semantic_python:
         raise ValueError("--embedding-model and --reranker-model go with --semantic-python")
@@ -157,6 +166,8 @@ def _setup(options):
     command = [str(options.semantic_python), "-I", "-B", "-u", "{server}"] if options.semantic_python else None
     report = firstrun.run(_dir(options), source=options.migrate, from_hermes=options.from_hermes,
                           codex_home=codex_home, hermes_home=hermes_home, agents=not options.no_agents,
+                          opencode_home=install.opencode_home(options.opencode_home), dsh_home=install.dsh_home(),
+                          zcode_config=install.zcode_config(_dir(options)),
                           write_test=not options.no_write_test, sidecar_command=command,
                           embedding_model=options.embedding_model, reranker_model=options.reranker_model)
     # the store and the adapters are set up either way; the semantic recall that was asked for is not
@@ -182,6 +193,8 @@ def main(argv: list[str] | None = None) -> int:
                                                      "platform's application data directory)")
     where.add_argument("--codex-home", type=Path, help="Codex's settings directory (default: CODEX_HOME, ~/.codex)")
     where.add_argument("--hermes-home", type=Path, help="the Hermes profile (default: HERMES_HOME, ~/.hermes)")
+    where.add_argument("--opencode-home", type=Path, help="OpenCode's configuration directory "
+                                                          "(default: XDG_CONFIG_HOME/opencode, ~/.config/opencode)")
     commands = parser.add_subparsers(dest="command", required=True)
 
     command = commands.add_parser("service", parents=[where], help="run, start or stop the memory service")
@@ -199,11 +212,17 @@ def main(argv: list[str] | None = None) -> int:
     command = commands.add_parser("logs", parents=[where], help="the last lines of the service log")
     command.add_argument("-n", "--lines", type=int, default=50)
     command.set_defaults(run=_logs)
-    command = commands.add_parser("agents", parents=[where], help="the adapters of Codex and Hermes")
+    command = commands.add_parser("agents", parents=[where],
+                                  help="the adapters of Codex, Hermes, OpenCode, ZCode and DeepSeek Harness (dsh)")
     command.add_argument("action", choices=["list", "install", "remove"],
                          help="list: what is registered and who is connected; install also repairs")
-    command.add_argument("agent", nargs="?", choices=["codex", "hermes", "bridge"],
-                         help="bridge (remove only): the older hermes_shared_memory entries in Codex")
+    command.add_argument("agent", nargs="?", choices=["codex", "hermes", "opencode", "zcode", "dsh", "bridge"],
+                         help="left out with install: every agent whose settings are on this machine (codex, hermes, "
+                              "opencode, dsh, zcode). bridge (remove only): the older hermes_shared_memory entries in "
+                              "Codex")
+    command.add_argument("--dsh-home", type=Path, help="DeepSeek Harness' home (default: DSH_HOME, ~/.dsh)")
+    command.add_argument("--zcode-config", type=Path, help="ZCode's config file (default: the recorded path or "
+                                                           "~/.zcode/cli/config.json)")
     command.add_argument("--tools", choices=["mcp", "plugin"],
                          help="install hermes: where Hermes gets the memory tools. mcp (default): this package's MCP "
                               "server, which asks about a write itself, in any Hermes. plugin: the provider, with "

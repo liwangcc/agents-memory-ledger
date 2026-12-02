@@ -133,8 +133,10 @@ def test_hermes_install_and_remove(tmp_path):
 
 
 def test_agents_command(tmp_path, capsys):
+    zcode = tmp_path / "home" / ".zcode" / "cli" / "config.json"  # where ZCode keeps a user's own config
     homes = ["--codex-home", str(tmp_path / "codex"), "--hermes-home", str(tmp_path / "hermes"),
-             "--data-dir", str(tmp_path / "data")]
+             "--opencode-home", str(tmp_path / "opencode"), "--dsh-home", str(tmp_path / "dsh"),
+             "--zcode-config", str(zcode), "--data-dir", str(tmp_path / "data")]
     assert main(["agents", "install", "codex", *homes]) == 0
     assert main(["agents", "install", "hermes", *homes]) == 0
     capsys.readouterr()
@@ -142,7 +144,59 @@ def test_agents_command(tmp_path, capsys):
     listed = json.loads(capsys.readouterr().out)
     assert listed["codex"]["mcp_server"] == "installed" and listed["hermes"]["plugin"] == "installed"
     assert listed["connected"] == []
-    assert main(["agents", "install", *homes]) == 1  # which agent?
+    # no agent named: every agent whose settings directory is here, with what is left for each to do
+    (tmp_path / "opencode").mkdir()
+    assert main(["agents", "install", *homes]) == 0
+    found = json.loads(capsys.readouterr().out)
+    assert found["codex"]["mcp_server"] == "installed" and found["hermes"]["plugin"] == "installed"
+    assert found["opencode"]["plugin"] == "installed" and found["dsh"] == found["zcode"] == "not found"
+    (tmp_path / "home" / ".zcode").mkdir(parents=True)  # ZCode has run here: its user config is set up too
+    assert main(["agents", "install", *homes]) == 0
+    assert json.loads(capsys.readouterr().out)["zcode"]["hook"] == "installed" and zcode.is_file()
+    assert "restart Hermes" in found["hermes"]["next"]
+    assert main(["agents", "remove", *homes]) == 1  # which agent?
+
+
+def test_opencode_install_repair_and_remove(tmp_path, capsys, monkeypatch):
+    """The plugin directory in OpenCode's plugins, with where the data directory and the MCP server's Python are; the
+    plugin registers the MCP server, so OpenCode's own settings are not written. Another directory under the name is
+    left alone. The doctor repairs a plugin installed from here that went missing."""
+    from agents_memory_ledger import doctor
+
+    home, data = tmp_path / "opencode", tmp_path / "data"
+    target = home / "plugins" / "agents-memory-ledger"
+    assert install.opencode_status(data, home) == {"home": str(home), "plugin": "missing"}
+    assert install.install_opencode(data, home)["plugin"] == "installed"
+    assert sorted(path.name for path in target.iterdir()) == ["package.json", "server.js", "settings.json"]
+    assert json.loads((target / "settings.json").read_text(encoding="utf-8")) == {
+        "data_dir": str(data), "python": sys.executable}
+    assert (target / "server.js").read_bytes() == (PACKAGE / "adapters" / "opencode_plugin" / "server.js").read_bytes()
+    assert install.installed(data)["opencode"] == str(home) and not (home / "opencode.json").exists()
+    once = {path.name: path.read_bytes() for path in target.iterdir()}
+    install.install_opencode(data, home)  # again: nothing changes
+    assert {path.name: path.read_bytes() for path in target.iterdir()} == once
+    assert install.opencode_status(tmp_path / "other-data", home)["plugin"] == "differs"
+
+    (target / "server.js").unlink()
+    found = doctor.examine(data, tmp_path / "no-codex", tmp_path / "no-hermes", fix=True)
+    assert "opencode" in found["repaired"] and install.opencode_status(data, home)["plugin"] == "installed"
+
+    assert install.remove_opencode(data, home)["plugin"] == "missing" and not target.exists()
+    assert "opencode" not in install.installed(data)
+    target.mkdir(parents=True)
+    (target / "package.json").write_text('{"name": "something-else"}', encoding="utf-8")
+    with pytest.raises(RuntimeError):
+        install.install_opencode(data, home)
+    with pytest.raises(RuntimeError):
+        install.remove_opencode(data, home)
+
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg"))
+    assert install.opencode_home() == tmp_path / "xdg" / "opencode"
+    assert main(["agents", "install", "opencode", "--data-dir", str(data)]) == 0
+    capsys.readouterr()
+    assert main(["agents", "list", "--data-dir", str(data), "--codex-home", str(tmp_path / "c"),
+                 "--hermes-home", str(tmp_path / "h")]) == 0
+    assert json.loads(capsys.readouterr().out)["opencode"]["plugin"] == "installed"
 
 
 def test_the_older_bridge_is_removed_on_request(tmp_path, capsys):

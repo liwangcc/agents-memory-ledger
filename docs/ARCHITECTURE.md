@@ -125,9 +125,12 @@ flowchart LR
    客户端问过人后带着回答和这段状态再调一次。状态里是令牌，用适配器进程自己的密钥加密，绑定这次调用的工具和
    参数，10 分钟有效：换参数、改动、重复使用都不执行。Hermes 插件那条路上，钩子做预览、插件执行，两者要是同一个
    插件实例（同一个客户端实例），见 [AGENT-ADAPTERS.md](AGENT-ADAPTERS.md#插件做什么)。
-   宿主说过不问人时不显示，适配器直接执行并带 `decided_by: "host_policy"`：Hermes 由插件按会话报（预览里的
-   `ask: false`，见下面的 `/v1/sessions/unattended`）；Codex 由工具调用前钩子按单次调用报，审批策略为 `never` 时
-   报的那次调用（`_meta.callId`）不问。
+   宿主说过不问人、或者自己已经问过时不显示，适配器直接执行并带 `decided_by: "host_policy"`：Hermes 由插件按会话报
+   （预览里的 `ask: false`，见下面的 `/v1/sessions/unattended`）；Codex 由工具调用前钩子按单次调用报，审批策略为
+   `never` 时报的那次调用（`_meta.callId`）不问；OpenCode 由插件在 OpenCode 自己的权限提示允许之后，为这一次调用
+   登记授权（`/v1/approvals/grant`），适配器预览到完全相同的调用时带 `ask: false`。DeepSeek Harness 的记忆工具不经过适配器：
+   dsh 的 MCP 调用不带会话号，插件按发起调用的会话自己预览，dsh 的审批同意之后（或会话审批策略为 `never` 时）凭这次预览的
+   令牌执行，带 `decided_by: "host_policy"`，见 [AGENT-ADAPTERS.md](AGENT-ADAPTERS.md#deepseek-harnessdsh)。
 4. 人同意后，适配器调 `POST /v1/approvals/execute`。
 5. 核心重新生成预览并和当时的比对，不同就拒绝；删除类操作还绑定预览时的快照，由引擎在写事务里再比一次。
    比对的不只是给人看的那句话：批准还绑定着这次调用点名的事实当时的完整内容（正文、标签、类别的摘要）。
@@ -193,6 +196,7 @@ flowchart LR
 | `POST` | `/v1/approvals/preview` | `X-Agent-Id`、`X-Agent-Instance` | `{tool, args, session_id?}` → `{required, message, approval_token, expires_in, approval_scope, rule_key, ask?}`；`ask` 为 `false`：这个会话的宿主刚说过它不问任何人，适配器不问人、带 `decided_by: "host_policy"` 直接执行；点名的事实不是 `expect` 给的版本、或没给版本时返回 409 `changed`，不发令牌；`expect` 格式不对返回 400 `invalid` |
 | `POST` | `/v1/approvals/execute` | `X-Agent-Id`、`X-Agent-Instance` | `{approval_token, decided_by?}` → `{result}`。`decided_by` 只能是 `"user"`（默认）或 `"host_policy"`，别的值返回 400 |
 | `POST` | `/v1/sessions/unattended` | `X-Agent-Id` | `{session_id, unattended}` → `{unattended}`。宿主说它在这个会话里不问任何人（`true`）或又会问了（其他值）。之后 60 秒内这个 Agent 这个会话的预览带 `ask: false`。Hermes 插件在每次 `fact_store` 调用前报一次（`--yolo`、`/yolo`、`approvals.mode: off`），不放进工具参数，模型伪造不了 |
+| `POST` | `/v1/approvals/grant` | `X-Agent-Id`、`X-Agent-Instance` | `{tool, args, session_id?}` → `{granted}`。宿主说它已经批准了这一次调用（OpenCode 插件在 OpenCode 的权限提示允许之后）。之后 60 秒内，**另一个**客户端实例对这个 Agent、这个会话、工具和参数完全相同的调用做预览，带 `ask: false`；一次授权只放行一次。宿主自己的预览不会用掉它 |
 | `POST` | `/v1/service/stop` | | 停止服务 |
 | `GET` | `/v1/doctor`，`POST` `/v1/doctor/fix` | | 诊断；执行能自动做的修复 |
 | `GET` | `/v1/agents`，`POST` `/v1/agents/repair` | | 适配器登记状态；`{agent}` 安装或修复 |

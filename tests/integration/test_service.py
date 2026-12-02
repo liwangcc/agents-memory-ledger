@@ -304,7 +304,8 @@ def test_a_stop_waits_for_the_request_being_answered(served, monkeypatch):
 
 def test_what_a_host_that_fences_memory_itself_gets(api):
     fact = api.add()
-    assert "Where a new memory goes" in api.ask("GET", "/v1/system-prompt")[1]["block"]
+    block = api.ask("GET", "/v1/system-prompt")[1]["block"]
+    assert "Where a new memory goes" in block and "not in another memory feature" in block  # the one memory to use
     found = api.ask("POST", "/v1/recall", {"source": "person", "prompt": ASK, "session_id": "s", "prefiltered": True})[1]
     assert found["block"].startswith("## Holographic Memory") and f"#{fact} " in found["block"]
     assert "memory-context" not in found["block"] and found["context"].startswith("<memory-context>")
@@ -554,6 +555,41 @@ def test_a_host_that_asks_no_one_has_its_writes_go_unasked(api, monkeypatch):
     monkeypatch.setattr(module, "UNATTENDED_SECONDS", 60)
     assert asks(**hermes) is False and report(False) == (200, {"unattended": False}) and asks(**hermes) is True
     assert api.ask("POST", "/v1/sessions/unattended", {"unattended": True}, **hermes)[0] == 400  # whose session
+
+
+def test_a_call_its_host_approved_goes_unasked_once(api, monkeypatch):
+    """A host that put a write to the person itself (OpenCode's permission prompt, or its auto mode) says so for that
+    one call: another client's preview of exactly that call of that agent's session then says not to ask (ask false),
+    once per word, for a while. The host's own preview, other arguments, other sessions and agents are asked."""
+    from agents_memory_ledger import service as module
+
+    fact = api.add()
+    change = {"tool": "fact_store", "session_id": "ses-1", "args": {"action": "change", "fact_id": fact,
+                                                                    "content": "The red umbrella is in the hallway.",
+                                                                    "expect": api.seen(fact)}}
+    plugin = {"agent": "opencode", "instance": "opencode-plugin"}
+    adapter = {"agent": "opencode", "instance": "opencode-mcp"}
+
+    def asks(body=change, **who):
+        status, preview = api.ask("POST", "/v1/approvals/preview", body, **who)
+        assert status == 200 and preview["required"], preview
+        return preview.get("ask", True)
+
+    def grant(body=change):
+        return api.ask("POST", "/v1/approvals/grant", body, **plugin)
+
+    assert asks(**adapter) is True
+    assert grant() == (200, {"granted": True})
+    assert asks(**plugin) is True  # the host's own preview does not spend it
+    other = {**change, "args": {**change["args"], "content": "The red umbrella is in the attic."}}
+    assert asks(other, **adapter) is True and asks({**change, "session_id": "ses-2"}, **adapter) is True
+    assert asks(agent="codex", instance="codex-1") is True
+    assert asks(**adapter) is False and asks(**adapter) is True  # one word, one call
+    assert grant() == grant() == (200, {"granted": True})
+    assert asks(**adapter) is False and asks(**adapter) is False and asks(**adapter) is True
+    monkeypatch.setattr(module, "UNATTENDED_SECONDS", 0)  # an approval whose call never came grows old
+    assert grant()[0] == 200 and asks(**adapter) is True
+    assert api.ask("POST", "/v1/approvals/grant", change, agent="opencode", instance="")[0] == 400  # which client
 
 
 def test_approvals_speak_the_language_memory_toml_names(tmp_path, monkeypatch):

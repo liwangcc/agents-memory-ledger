@@ -42,6 +42,7 @@ where = ["src"]
 
 "agents_memory_ledger" = ["ui.html"]
 "agents_memory_ledger.adapters.hermes_plugin" = ["plugin.yaml"]
+"agents_memory_ledger.adapters" = ["opencode_plugin/*", "dsh_plugin/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

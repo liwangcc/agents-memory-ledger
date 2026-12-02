@@ -284,6 +284,26 @@ CUDA 时只读最近的 1 条，指针按余弦排。关精排约 0.2 秒。依�
 保持连接。每答一次就断开的侧车（比如日常版的）仍会被问到身份，但不会收到查找、精排和索引这三种请求，
 状态显示为 `incompatible`。
 
+## 只留一套记忆
+
+一个 Agent 里同时开着它自带的记忆和这个账本，模型就有两个地方可以存事实，存一半、漏一半。建议把自带的记忆关掉，事实只进
+账本。服务也会告诉模型这一点：MCP 服务器的说明和给 Hermes 的系统提示里都写着「要记的放在这里，不放进别的记忆功能」。
+`doctor` 发现 Codex 或 Hermes 自带的记忆开着时会给出警告和关法。
+
+| Agent | 自带的记忆 | 怎么关 |
+|---|---|---|
+| Codex | `memories` 特性（默认关，开过才有） | `config.toml` 的 `[features]` 下 `memories = false`，或在 Codex 的设置里关掉，然后重启 |
+| Hermes | `MEMORY.md`、`USER.md`，**设了记忆提供者也一直开着** | 先把两个文件里的内容存进账本，再对同一档案执行 `hermes config set memory.memory_enabled false` 和 `hermes config set memory.user_profile_enabled false`，然后重启；两项都关掉，Hermes 才不再给模型它自带的 `memory` 工具 |
+| OpenCode | `home_memory` 特性（默认关） | 保持关闭 |
+| DeepSeek Harness | 没有自带的长期记忆 | 不用管 |
+| Claude Code | 自动记忆 | 随 Claude Code 适配一起定 |
+
+`AGENTS.md`、`CLAUDE.md` 这类文件是给模型的工作规则，不算记忆，不用关；只是别把事实写进去。
+
+**长内容放文档，账本里存指针。** 一条事实最多 500 字。笔记、方案、日志这类长内容，写成一个普通文件，再在账本里存一条
+事实，写明文件在哪、讲的是什么、用哪些词能找到它，例如：「灰桦学习小组的复习计划在 D:\notes\review-plan.md，按周排了
+单词和语法，关键词：复习计划、灰桦、单词」。召回命中这条，模型再去读文件。超过 500 字被拒时，服务也会这样提示模型。
+
 ## 备份
 
 ```powershell
@@ -308,3 +328,8 @@ agents-memory-ledger backup "<数据目录>\memory_store.db" --out <备份目录
   Hermes 的界面可能更早超时。超时算不同意。Hermes 全自动时（`--yolo`、`/yolo`、桌面端「Approvals: off」）
   不问，直接执行，日志记 `decided_by=host_policy`，旧版本留在历史里。
   `--tools plugin`（插件自己提供工具）需要带审批补丁的 Hermes，官方版本下改写和删除会被拒绝。
+- OpenCode 2 在 Windows 2.4.3 上已验证发现插件、连接 MCP、首轮召回、轮中更正及改写／删除审批。审批使用隔离库和确定性模型替身；桌面端未实测。
+  改写和删除走 OpenCode 的权限提示：终端只显示工具名，看不到改动内容；启用自动批准后免问放行，日志记 `decided_by=host_policy`。
+- DeepSeek Harness（dsh）的适配已在 0.2.2-rc.5 的 Web 上验收，轮中更正也已用真实模型验证（子代理未在实机上测）；dsh 是开发者预览，升级后要复核。改写和删除走 dsh 的
+  审批卡片，审批策略为 `never` 时不问、直接执行。记忆工具由插件按发起调用的会话执行，同时开几个会话也各算各的。
+- ZCode 和 WorkBuddy 也能使用记忆增删改查。「完全访问」下，ZCode 仍用客户端表单确认，WorkBuddy 仍用 Windows 本地弹窗确认。各端对比见 [交互体验兼容性一览](INTERACTION-COMPATIBILITY.md)。

@@ -25,12 +25,16 @@ TOKEN = "synthetic-token"
 
 @pytest.fixture
 def homes(tmp_path, monkeypatch):
-    """Empty stand-ins for Codex's settings directory and a Hermes profile; nothing here reads the real ones."""
+    """Empty stand-ins for Codex's settings directory and a Hermes profile; nothing here reads the real ones, nor
+    OpenCode's, DeepSeek Harness' or ZCode's (their stand-ins are absent until a test makes them)."""
     codex, hermes = tmp_path / "codex", tmp_path / "hermes"
     codex.mkdir()
     hermes.mkdir()
     monkeypatch.setenv("CODEX_HOME", str(codex))
     monkeypatch.setenv("HERMES_HOME", str(hermes))
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg"))
+    monkeypatch.setenv("DSH_HOME", str(tmp_path / "dsh"))
+    monkeypatch.setattr(Path, "home", lambda: tmp_path / "home")  # ZCode's user config is under the home directory
     monkeypatch.setenv("PYTHONPATH", str(SRC))
     return codex, hermes
 
@@ -53,9 +57,22 @@ def test_doctor_finds_and_repairs(tmp_path, homes, capsys):
     install.install_hermes(data, hermes)
     (hermes / "config.yaml").write_text("memory:\n  provider: holographic-semantic\n", encoding="utf-8")
     settled = doctor.examine(data, codex, hermes)
-    # Hermes still uses its old provider, and has not been given the memory tools' MCP server yet
-    assert settled["ok"] and checks(settled, "warning") == ["hermes.provider", "hermes.tools"], settled
+    # Hermes still uses its old provider, has not been given the memory tools' MCP server yet, and keeps its own
+    # MEMORY.md and USER.md on beside any provider
+    assert settled["ok"] and checks(settled, "warning") == ["hermes.memory", "hermes.provider", "hermes.tools"], settled
     assert settled["fix"] == f"with HERMES_HOME set to {hermes}, run hermes config set memory.provider agents-memory-ledger"
+    (hermes / "config.yaml").write_text("memory:\n  provider: holographic-semantic\n  memory_enabled: false\n",
+                                        encoding="utf-8")
+    one = [f for f in doctor.examine(data, codex, hermes)["findings"] if f["check"] == "hermes.memory"]
+    assert "user_profile_enabled false" in one[0]["fix"] and "memory_enabled false and" not in one[0]["fix"], one
+    (hermes / "config.yaml").write_text("memory:\n  provider: holographic-semantic\n  memory_enabled: false\n"
+                                        "  user_profile_enabled: false\n", encoding="utf-8")
+    assert "hermes.memory" not in checks(doctor.examine(data, codex, hermes), "warning")
+    (codex / "config.toml").write_text((codex / "config.toml").read_text(encoding="utf-8")
+                                       + "\n[features]\nmemories = true\n", encoding="utf-8")
+    on = [f for f in doctor.examine(data, codex, hermes)["findings"] if f["check"] == "codex.memories"]
+    assert on and "memories = false under [features]" in on[0]["fix"], on
+    (hermes / "config.yaml").write_text("memory:\n  provider: holographic-semantic\n", encoding="utf-8")
 
     # the search index loses its entries; the registration points at another directory; a sidecar that is not there
     with closing(sqlite3.connect(data / "memory_store.db")) as conn:
@@ -94,11 +111,14 @@ def test_setup_from_a_hermes_profile(tmp_path, homes, capsys):
         encoding="utf-8")
     data = tmp_path / "data"
     arguments = ["--data-dir", str(data), "--codex-home", str(codex), "--hermes-home", str(hermes)]
+    (tmp_path / "xdg" / "opencode").mkdir(parents=True)  # OpenCode is here too; DeepSeek Harness is not
     try:
         assert main(["setup", "--from-hermes", str(hermes), *arguments]) == 0
         report = json.loads(capsys.readouterr().out)
         assert report["store"]["facts"] == len(FACTS) and report["store"]["settings_written"] == ["recall.repeat_turns"]
         assert report["agents"]["codex"]["mcp_server"] == "installed" and report["agents"]["hermes"]["plugin"] == "installed"
+        assert report["agents"]["opencode"]["plugin"] == "installed" and report["agents"]["dsh"] == "not found"
+        assert report["agents"]["zcode"] == "not found"
         assert report["service"] == {"running": True, "facts": len(FACTS), "write_test": "stored, recalled and erased",
                                      "recalled": True, "erased": True}
         assert report["doctor"]["ok"] and report["gpu"]["device"] in ("cuda", "mps", "cpu")

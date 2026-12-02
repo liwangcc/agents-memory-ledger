@@ -1,8 +1,10 @@
 """Registering the adapters with their agents and taking them out again: Codex's MCP server and its before-turn
-and after-tool hooks (config.toml, hooks.json), and the Hermes provider plugin (a directory in the profile) with,
-when Hermes gets the memory tools from the MCP server, the lines for its config.yaml. Installing twice changes
-nothing the second time, so it also repairs a registration another tool overwrote. Everything else in an agent's
-settings is left as it is; Hermes' config.yaml is read and never written."""
+and after-tool hooks (config.toml, hooks.json), the Hermes provider plugin (a directory in the profile) with,
+when Hermes gets the memory tools from the MCP server, the lines for its config.yaml, the OpenCode plugin (which
+registers its own MCP server), ZCode's before-turn and after-tool process hooks, and DeepSeek Harness' plugin with
+the lines for its cordis.patch.yml. Installing twice changes nothing the second time, so it also repairs a registration another tool
+overwrote. Everything else in an agent's settings is left as it is; Hermes' config.yaml, OpenCode's opencode.json and
+dsh's cordis.patch.yml are never written."""
 from __future__ import annotations
 
 import json
@@ -35,6 +37,7 @@ _UNQUOTED = re.compile(r'[\s"&<>()@^|%!]')  # what cmd.exe /C would need quotes 
 _PROVIDER = re.compile(r"(?m)^memory:[ \t]*\n(?:[ \t]+.*\n)*?[ \t]+provider:[ \t]*([^\s#]+)")
 _PACKAGE = Path(__file__).resolve().parent.parent
 _PLUGIN_SOURCE = Path(__file__).with_name("hermes_plugin")
+_OPENCODE_SOURCE = Path(__file__).with_name("opencode_plugin")
 _CLIENT = ("__init__.py", "client.py", "lifecycle.py", "config.py", "host.py")  # what client.py imports, no more
 
 
@@ -44,6 +47,12 @@ def codex_home(given: Path | None = None) -> Path:
 
 def hermes_home(given: Path | None = None) -> Path:
     return Path(given or os.environ.get("HERMES_HOME") or Path.home() / ".hermes").expanduser()
+
+
+def opencode_home(given: Path | None = None) -> Path:
+    """OpenCode's global configuration directory: XDG_CONFIG_HOME/opencode, else ~/.config/opencode, Windows too."""
+    base = os.environ.get("XDG_CONFIG_HOME")
+    return Path(given or (Path(base) / "opencode" if base else Path.home() / ".config" / "opencode")).expanduser()
 
 
 def _write(path: Path, text: str) -> None:
@@ -353,3 +362,290 @@ def remove_hermes(data_dir: Path, home: Path) -> dict:
     if left:
         status["next"] = "; ".join(left)
     return status
+
+
+# -- OpenCode ---------------------------------------------------------------------------------------------------
+
+def _opencode_files(data_dir: Path) -> dict[str, bytes]:
+    """The plugin directory as it should be: the plugin, and where the service and the MCP server's Python are."""
+    files = {name: (_OPENCODE_SOURCE / name).read_bytes() for name in ("server.js", "package.json")}
+    where = {"data_dir": str(data_dir), "python": sys.executable}
+    files["settings.json"] = (json.dumps(where, indent=2) + "\n").encode("utf-8")
+    return files
+
+
+def _ours_opencode(target: Path) -> bool:
+    try:
+        return json.loads(_read(target / "package.json")).get("name") == f"{PLUGIN}-opencode"
+    except ValueError:
+        return False
+
+
+def opencode_status(data_dir: Path, home: Path) -> dict:
+    target = home / "plugins" / PLUGIN
+    wanted = _opencode_files(data_dir)
+    if not target.exists():
+        plugin = "missing"
+    elif all((target / name).is_file() and (target / name).read_bytes() == data for name, data in wanted.items()):
+        plugin = "installed"
+    else:
+        plugin = "differs"
+    return {"home": str(home), "plugin": plugin}
+
+
+def install_opencode(data_dir: Path, home: Path) -> dict:
+    target = home / "plugins" / PLUGIN
+    if target.exists():
+        if not _ours_opencode(target):
+            raise RuntimeError(f"{target} exists and is not this plugin: move it away first")
+        shutil.rmtree(target)
+    for name, data in _opencode_files(data_dir).items():
+        (target / name).parent.mkdir(parents=True, exist_ok=True)
+        (target / name).write_bytes(data)
+    _remember(data_dir, "opencode", home)
+    return {**opencode_status(data_dir, home),
+            "next": "OpenCode 2 loads the plugin from its plugins directory by itself (or run `opencode service "
+                    f"restart`); the plugin registers the {SERVER} MCP server.",
+            "approvals": "A rewrite or deletion is asked about in OpenCode's own permission prompt (allow once or "
+                         "reject), which OpenCode's auto mode allows unasked."}
+
+
+def remove_opencode(data_dir: Path, home: Path) -> dict:
+    target = home / "plugins" / PLUGIN
+    if target.exists():
+        if not _ours_opencode(target):
+            raise RuntimeError(f"{target} is not this plugin: nothing was removed")
+        shutil.rmtree(target)
+    _remember(data_dir, "opencode", None)
+    return opencode_status(data_dir, home)
+
+
+# -- ZCode ------------------------------------------------------------------------------------------------------
+
+_ZCODE_EVENTS = ("UserPromptSubmit", "PostToolUse")  # recall before a turn; word of changed facts after a tool
+_ZCODE_ARGS = ["-m", CODEX_HOOK, "--agent", "zcode"]
+
+
+def zcode_config(data_dir: Path, given: Path | None = None) -> Path:
+    """The ZCode config to install into: the one given, else the one installed into from here, else the user's own."""
+    chosen = given or installed(data_dir).get("zcode") or Path.home() / ".zcode" / "cli" / "config.json"
+    return Path(chosen).expanduser().resolve()
+
+
+def _zcode_hook(data_dir: Path, event: str) -> dict:
+    # ZCode's process runner passes argv without a shell. The command reads the event on stdin and answers in Codex's
+    # shape (hookSpecificOutput.additionalContext), which ZCode takes for both events, under ZCode's own agent name.
+    # After a tool it runs for every tool: no status line, and a shorter wait than the recall's.
+    hook = {"type": "process", "command": sys.executable, "args": [*_ZCODE_ARGS, "--data-dir", str(data_dir)],
+            "enabled": True}
+    if event == "PostToolUse":
+        return {**hook, "timeoutMs": 8000}
+    return {**hook, "timeoutMs": 15000, "statusMessage": "Recalling shared memory"}
+
+
+def _zcode_groups(settings: dict, event: str) -> list:
+    return settings.get("hooks", {}).get("events", {}).get(event, [])
+
+
+def _ours_zcode(hook: dict) -> bool:
+    return hook.get("type") == "process" and (hook.get("args") or [])[:len(_ZCODE_ARGS)] == _ZCODE_ARGS
+
+
+def zcode_status(data_dir: Path, config: Path) -> dict:
+    """"installed" when both of our hooks are there as this installation writes them, once each, with hooks on."""
+    settings = json.loads(_read(config) or "{}")
+    states = set()
+    for event in _ZCODE_EVENTS:
+        ours = [hook for group in _zcode_groups(settings, event) for hook in group["hooks"] if _ours_zcode(hook)]
+        expected = _zcode_hook(data_dir, event)
+        if not ours:
+            states.add("missing")
+        elif len(ours) == 1 and settings["hooks"].get("enabled") is True and all(
+                ours[0].get(key) == value for key, value in expected.items()):
+            states.add("installed")
+        else:
+            states.add("differs")
+    return {"config": str(config), "hook": states.pop() if len(states) == 1 else "differs"}
+
+
+def _set_zcode(config: Path, data_dir: Path | None) -> None:
+    """Make our hooks in ZCode's config those of *data_dir*, or absent for None. Other hooks stay as they are; an
+    unchanged config is not written."""
+    settings = json.loads(_read(config) or "{}")
+    root = settings.setdefault("hooks", {})
+    changed = {}
+    for event in _ZCODE_EVENTS:
+        original = _zcode_groups(settings, event)
+        groups = []
+        for group in original:
+            hooks = [hook for hook in group["hooks"] if not _ours_zcode(hook)]
+            if hooks or not group["hooks"]:
+                groups.append({**group, "hooks": hooks})
+        if data_dir is not None:
+            groups.append({"hooks": [_zcode_hook(data_dir, event)]})
+        if groups != original:
+            changed[event] = groups
+    if not changed and (data_dir is None or root.get("enabled") is True):
+        return
+    if data_dir is not None:
+        root["enabled"] = True
+    events = root.setdefault("events", {})
+    for event, groups in changed.items():
+        if groups:
+            events[event] = groups
+        else:
+            events.pop(event, None)
+    _write(config, json.dumps(settings, indent=2, ensure_ascii=False) + "\n")
+
+
+def install_zcode(data_dir: Path, config: Path) -> dict:
+    _set_zcode(config, data_dir)
+    _remember(data_dir, "zcode", config)
+    return {**zcode_status(data_dir, config), "next": "Trust the hooks in ZCode if this is a workspace config, then "
+            "start a new task or use /reload. The MCP server for memory tools is configured separately."}
+
+
+def remove_zcode(data_dir: Path, config: Path) -> dict:
+    _set_zcode(config, None)
+    if installed(data_dir).get("zcode") == str(config):
+        _remember(data_dir, "zcode", None)
+    return zcode_status(data_dir, config)
+
+
+# -- DeepSeek Harness (dsh) -------------------------------------------------------------------------------------
+
+DSH_PATCH = "dsh-cordis-patch.yml"  # in the data directory: the lines for a cordis.patch.yml, which is never written
+_DSH_SOURCE = Path(__file__).with_name("dsh_plugin")
+_DSH_FILES = ("index.js", "package.json")
+
+
+def dsh_home(given: Path | None = None) -> Path:
+    return Path(given or os.environ.get("DSH_HOME") or Path.home() / ".dsh").expanduser()
+
+
+def _quoted(text: str) -> str:
+    return "'" + text.replace("'", "''") + "'"  # single-quoted YAML: a Windows path's backslashes stay as they are
+
+
+def dsh_patch(data_dir: Path, home: Path) -> str:
+    """The cordis.patch.yml lines: the memory tools' MCP server, and the plugin by its file URL, which loads the same
+    from the home-level patch (every profile) and from one profile's."""
+    args = ["-m", "agents_memory_ledger.adapters.mcp", "--agent", "dsh", "--data-dir", str(data_dir)]
+    plugin = (Path(home) / PLUGIN / "index.js").resolve().as_uri()
+    return ("# Agents' Memory Ledger: the memory tools' MCP server, and the plugin that recalls and asks\n"
+            "- insert:\n"
+            "    - id: agents-memory-ledger-mcp\n"
+            "      name: '@deepseek-ai/dsh-mcp-client'\n"
+            f"      config:\n        serverName: {SERVER}\n        transport: stdio\n"
+            f"        command: {_quoted(sys.executable)}\n        args: [{', '.join(map(_quoted, args))}]\n"
+            f"    - id: {PLUGIN}\n      name: {_quoted(plugin)}\n"
+            f"      config:\n        dataDir: {_quoted(str(data_dir))}\n")
+
+
+def _ours_dsh(target: Path) -> bool:
+    try:
+        return json.loads(_read(target / "package.json")).get("name") == f"{PLUGIN}-dsh"
+    except ValueError:
+        return False
+
+
+def dsh_status(data_dir: Path, home: Path) -> dict:
+    """The plugin's copy, and the patch file that mounts it: "installed" when one holds all our lines (read only)."""
+    target = home / PLUGIN
+    if not target.exists():
+        plugin = "missing"
+    elif all((target / name).is_file() and (target / name).read_bytes() == (_DSH_SOURCE / name).read_bytes()
+             for name in _DSH_FILES):
+        plugin = "installed"
+    else:
+        plugin = "differs"
+    lines = [line.strip() for line in dsh_patch(data_dir, home).splitlines()[1:]]
+    patch, where = "missing", None
+    for path in [home / "cordis.patch.yml", *sorted((home / "profiles").glob("*/cordis.patch.yml"))]:
+        text = _read(path)
+        held = {line.strip() for line in text.splitlines()}
+        if all(line in held for line in lines):
+            patch, where = "installed", str(path)
+            break
+        if f"id: {PLUGIN}" in text and patch == "missing":
+            patch, where = "differs", str(path)
+    return {"home": str(home), "plugin": plugin, "patch": patch, "patch_file": where}
+
+
+def install_dsh(data_dir: Path, home: Path) -> dict:
+    target = home / PLUGIN
+    if target.exists():
+        if not _ours_dsh(target):
+            raise RuntimeError(f"{target} exists and is not this plugin: move it away first")
+        shutil.rmtree(target)
+    target.mkdir(parents=True)
+    for name in _DSH_FILES:
+        (target / name).write_bytes((_DSH_SOURCE / name).read_bytes())
+    Path(data_dir).mkdir(parents=True, exist_ok=True)
+    (Path(data_dir) / DSH_PATCH).write_text(dsh_patch(data_dir, home), encoding="utf-8")
+    _remember(data_dir, "dsh", home)
+    status = dsh_status(data_dir, home)
+    steps = [] if status["patch"] == "installed" else [
+        f"copy {Path(data_dir) / DSH_PATCH} into {home / 'cordis.patch.yml'} (every profile) or a profile's "
+        "cordis.patch.yml" + (f", in place of the {PLUGIN} entries in {status['patch_file']}" if status["patch_file"]
+                              else "")]
+    return {**status, "next": "; ".join([*steps, "restart dsh"]) + ".",
+            "approvals": "A rewrite or deletion is asked about in dsh's own approval card; a session whose approval "
+                         "policy is never asks no one, and it runs unasked."}
+
+
+def remove_dsh(data_dir: Path, home: Path) -> dict:
+    target = home / PLUGIN
+    if target.exists():
+        if not _ours_dsh(target):
+            raise RuntimeError(f"{target} is not this plugin: nothing was removed")
+        shutil.rmtree(target)
+    (Path(data_dir) / DSH_PATCH).unlink(missing_ok=True)
+    _remember(data_dir, "dsh", None)
+    status = dsh_status(data_dir, home)
+    if status["patch_file"]:
+        status["next"] = f"take the {PLUGIN} entries out of {status['patch_file']}, then restart dsh"
+    return status
+
+
+# -- every agent found ------------------------------------------------------------------------------------------
+
+FOUND = ("codex", "hermes", "opencode", "dsh", "zcode")  # set up when their settings are on this machine
+
+
+def found(agent: str, home: Path) -> bool:
+    """Whether *agent*'s settings are here: its directory, or for ZCode the .zcode directory its config is in (the
+    user's own, or the workspace's it was installed into)."""
+    if agent == "zcode":
+        return any(parent.name == ".zcode" and parent.is_dir() for parent in Path(home).parents)
+    return Path(home).is_dir()
+
+
+def install_found(data_dir: Path, homes: dict) -> dict:
+    """Each agent of FOUND whose settings are here, installed (which also repairs); the others "not found". What is
+    left for a person (a file of the agent's own to edit, a restart, the trust of a hook) is each one's "next"."""
+    installers = {"codex": install_codex, "hermes": install_hermes, "opencode": install_opencode, "dsh": install_dsh,
+                  "zcode": install_zcode}
+    return {agent: installers[agent](data_dir, homes[agent]) if found(agent, homes[agent]) else "not found"
+            for agent in FOUND}
+
+
+def own_memory(agent: str, home: Path) -> str | None:
+    """How to turn off *agent*'s own memory while it is on beside this one (the model then has two places to keep a
+    fact and may use either), or None. Codex: its memories feature, off unless turned on. Hermes: MEMORY.md and
+    USER.md, on beside any memory provider until both are turned off. Read only."""
+    if agent == "codex":
+        try:
+            features = tomllib.loads(_read(Path(home) / "config.toml")).get("features", {})
+        except tomllib.TOMLDecodeError:
+            return None
+        return f"set memories = false under [features] in {Path(home) / 'config.toml'}" \
+            if features.get("memories") is True else None
+    if agent == "hermes":
+        text = _read(Path(home) / "config.yaml").replace("\r\n", "\n")
+        on = [key for key in ("memory_enabled", "user_profile_enabled")
+              if not re.search(rf"(?mi)^memory:[ \t]*\n(?:[ \t]+.*\n)*?[ \t]+{key}:[ \t]*(false|no|off)\b", text)]
+        commands = " and ".join(f"hermes config set memory.{key} false" for key in on)
+        return (f"move what MEMORY.md and USER.md hold into the shared memory, then with HERMES_HOME set to {home}, "
+                f"run {commands}") if on else None
+    return None

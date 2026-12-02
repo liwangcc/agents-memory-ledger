@@ -6,7 +6,8 @@ from the parent's (its tools take none of the parent's corrections). Any other p
 say whether a person, an automation or a script wrote it, and the service recalls for it unless its
 recall.unverified_turns is "refuse". Messages between agents (InterAgentCommunication) never reach this hook.
 
-Prints Codex's added context, or nothing; whatever fails, the prompt goes on without recalled memory.
+Prints Codex's added context, or nothing; whatever fails, the prompt goes on without recalled memory. ZCode runs the
+same command for its UserPromptSubmit and, after each tool, its PostToolUse (word of changed facts, in the same shape).
 
     python -m agents_memory_ledger.adapters.codex_hook --agent codex --data-dir DIR   (stdin: the hook event, JSON)"""
 from __future__ import annotations
@@ -22,8 +23,21 @@ from .. import config as settings
 _WAIT = 6.0  # seconds to reach or start the service, inside Codex's 8 for the hook
 
 
+def after_tool(session, data_dir: Path, agent: str) -> dict:
+    """ZCode's PostToolUse: what changed among the facts recalled for the session, in the same added-context shape.
+    It runs after every tool, so it starts no service: with none running there is no recall to have changed."""
+    service = client.find(data_dir)
+    if service is None or not isinstance(session, str) or not 0 < len(session) <= 128:
+        return {}
+    status, found = client.call(service, "POST", "/v1/updates", {"session_id": session}, agent=agent, timeout=5.0)
+    notice = found.get("notice", "") if status == 200 else ""
+    return {"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": notice}} if notice else {}
+
+
 def answer(event: dict, data_dir: Path, agent: str) -> dict:
     """Codex's hook output for *event*: {} for nothing to add."""
+    if event.get("hook_event_name") == "PostToolUse":
+        return after_tool(event.get("session_id"), data_dir, agent)
     prompt, session, turn = event.get("prompt"), event.get("session_id"), event.get("turn_id")
     if not isinstance(prompt, str) or not isinstance(session, str) or not 0 < len(session) <= 128:
         return {}

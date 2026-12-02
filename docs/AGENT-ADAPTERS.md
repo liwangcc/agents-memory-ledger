@@ -3,6 +3,11 @@
 适配器把一个 Agent 接到记忆服务上。它要做的事（规格第 6 节）：找到或拉起服务、注册并心跳、在用户消息提交
 前请求召回、把工具暴露给模型、把需要确认的写入交给宿主的批准界面、退出时注销。
 
+`agents-memory-ledger agents install` 不写名字时，给本机找到的 Codex、Hermes、OpenCode、DeepSeek Harness、ZCode 都装上（看
+各自的设置目录在不在，ZCode 看 `.zcode`；`setup` 也这样做）；每个 Agent 剩下要人做的事在输出的 `next` 里。下面各节是点名安装时
+每个 Agent 写了什么。ZCode 默认用用户级的 `~/.zcode/cli/config.json`，装过别的位置（比如测试工作区）时沿用记下的那个，
+要换位置就点名并给 `--zcode-config`。
+
 三种能力取决于 Agent 自己：
 
 | 能力 | 需要 Agent 支持什么 | 没有时 |
@@ -10,6 +15,8 @@
 | 读写记忆 | 能登记本地 STDIO MCP 服务器，或能装原生插件 | 接不了 |
 | 每轮自动召回 | 「用户消息提交前」的钩子，并且钩子能往上下文里加内容。宿主再说得清这一轮是不是一个人新发的消息，就能只为人发的召回 | 只能靠模型自己调用 `recall` 工具，不保证每轮发生；说不清时按 `recall.unverified_turns`（默认照常召回） |
 | 写入确认 | MCP 客户端支持向用户询问（elicitation），或原生的批准界面 | Windows 上退回本地对话框；其他系统上需要确认的写入被拒绝 |
+
+各端的表单、提示歧义及完全访问行为见 [交互体验兼容性一览](INTERACTION-COMPATIBILITY.md)。这些是审批体验差异，不是记忆增删改查的可用性差异。
 
 ## Codex
 
@@ -72,7 +79,7 @@ default_tools_approval_mode = "approve"
   第 3 步）。你考虑的时间不占 `tool_timeout_sec`，上限是批准的有效期（默认 10 分钟）。旧协议的客户端照旧一轮。
   2026-11-30 实测 Codex CLI 0.171.0-alpha.13.2 用的是新协议；这之前的适配器在新协议下删除和改写都失败
   （`NoBackChannelError`），库不会被动。
-- **读取额度**：`fact_store get` 每条用户消息最多读 10 条，按钩子最近一次看到的会话计。
+- **读取额度和会话**：`fact_store get` 每条用户消息最多读 10 条。Codex 每次 MCP 调用都在 `_meta.sessionId` 带会话号，和钩子里的是同一个（`codex-rs/core/src/mcp_tool_call.rs`），适配器按它记读取和写入属于哪个会话，同时开几个窗口时额度和更正也不串。
 - **旧的 `hermes_shared_memory`** 和它同时登记会每轮召回两次：`agents-memory-ledger agents remove bridge`。
 - 配置被别的工具覆盖后，再执行一次 `agents-memory-ledger agents install codex`，或 `agents-memory-ledger doctor --fix`。
 
@@ -172,6 +179,122 @@ hermes config set memory.provider agents-memory-ledger
 - **没有的东西**：`sync_turn` 和会话结束时的自动抽取；桌面端记忆面板的设置、事实目录预算显示、记忆体检、
   阈值校准、本地模型部署。这些是日常版插件在 Hermes 侧的功能。
 
+## OpenCode
+
+只支持 OpenCode 2；插件接口和 OpenCode 1 不兼容。**Windows OpenCode 2.4.3 的 K2 验收通过（7 项）**：插件自动发现及 MCP 连接、首轮自动召回、轮中更正、普通模式拒绝和允许一次、自动模式改写和删除。验收用真实 OpenCode 进程、隔离库和确定性模型替身；普通模式通过真实权限 API 回答，未实测按钮。另用真实模型验证过首轮召回。
+
+**桌面兼容通过（同版本本地后端源码核对，未实测桌面 UI）**。OpenCode Desktop 2.4.3 用随包 CLI 启动同一后端；加载下面这一个 Ledger 插件即可复用 CLI 的自动召回、工具后更正和审批钩子，**不需要另写或单独配置桌面钩子**。只登记 MCP 不会加载这些钩子。桌面端用自己的自动批准设置，不继承 CLI 的 `--auto` 参数。
+
+冷启动后立即运行 `plugin list --standalone` 或 `mcp list --standalone` 可能过早返回空列表；在同一运行实例里等插件加载后再检查。
+
+```powershell
+agents-memory-ledger agents install opencode    # --opencode-home 指定 OpenCode 的设置目录
+```
+
+装的是一个插件目录：`%USERPROFILE%\.config\opencode\plugins\agents-memory-ledger\`（设了 `XDG_CONFIG_HOME` 时在它下面的
+`opencode\plugins`），里面是 `server.js`、`package.json` 和写着数据目录、Python 路径的 `settings.json`。OpenCode 会自己
+发现并加载插件目录，不用改 `opencode.json`；装完不生效时执行 `opencode service restart`。卸载：`agents remove opencode`，
+删掉这个目录，插件登记的 MCP 服务器也随之消失。
+
+插件做的事：
+
+- **登记 MCP 服务器**：用 OpenCode 的插件接口登记 `agents_memory_ledger`（`--agent opencode`），设 `codemode: false`，
+  让模型直接按名字调用工具（`agents_memory_ledger_fact_store` 等），下面的工具钩子才看得到每次调用。适配器从每次调用
+  的 `_meta["ai.opencode/sessionID"]` 拿会话号。
+- **每条消息召回**：`prompt` 钩子在消息进入会话前召回，结果写进这个会话的指令条目（键 `agents-memory-ledger`，模型看到
+  `<context key="agents-memory-ledger">`），不改你的消息正文，也不破坏提示缓存。OpenCode 把新值说成取代旧值，所以条目
+  开头写明「之前召回的事实仍然有效，除非这里或更正里出现了更新的版本」；这一条什么都没召回时保留上一次的内容。子代理
+  会话（有父会话）里的消息按 `background` 不召回。OpenCode 说不清消息是谁发的，其余按 `unverified`。这个指令条目接口在
+  OpenCode 里标着「实验」，以后可能要改。
+- **工具后更正**：`execute.after` 钩子在每个工具成功返回后问一次服务，召回过的事实被别人改了，就把更正接在结果后面。
+- **改写和删除的确认**：调用之前插件先问服务要不要确认；要的话走 OpenCode 自己的权限提示（动作 `agents_memory_ledger`，
+  不提交可持久化的授权规则，允许只对这一次有效）。OpenCode 默认放行没有规则管的动作，插件的
+  `evaluate` 钩子把这个动作改成询问；你写的 `deny` 规则照样生效。允许之后插件告诉服务「宿主批准了这一次调用」
+  （`POST /v1/approvals/grant`），适配器执行时不再弹表单，日志记 `decided_by=host_policy`。拒绝时这一步结束，不写入。
+  - OpenCode 的**自动模式**（`--auto`、命令面板的自动批准、桌面端的自动批准）会自动回答权限提示，记忆的改写和删除
+    也就不问、直接执行。`opencode run` 不带 `--auto` 时会拒绝。
+  - **TUI 的权限提示只显示「Call tool agents_memory_ledger」**，看不到改动内容，也不显示「总是允许」。桌面端和网页端按源码会显示预览；
+    桌面端即使显示「总是允许」，对这项请求也不会保存规则，因为请求不带 `save`。
+  - 插件没加载、或者授权没送到时，适配器退回自己问：发一个带一个必填「是／否」字段的表单，OpenCode 显示成两个选项、
+    点一下就回答；不过 OpenCode 的自动模式不会代答这种表单。
+
+OpenCode 自带一个默认关闭的 `home_memory` 特性（在 home 目录里按文件存记忆）。两者都开会各存各的，建议只用一个。
+
+## ZCode
+
+ZCode 的 `UserPromptSubmit` 同步进程钩子在提示词送进模型前召回。2026-12-02 用户实测通过。默认装进用户级配置
+`~/.zcode/cli/config.json`（所有项目）；`agents install` 不写名字时，找到 `.zcode` 目录也会装：
+
+```powershell
+agents-memory-ledger agents install zcode
+```
+
+装好后新开任务或发 `/reload`。装进某个工作区（`--zcode-config '<工作区>/.zcode/config.json'`）时，还要在 ZCode 的
+**设置 → 钩子** 里信任 Ledger 的工作区钩子。装过一次之后，不传 `--zcode-config` 就沿用记下的那个配置；从测试工作区换到用户级：
+先 `agents remove zcode`（从记下的工作区里移除并忘掉它），再 `agents install zcode`。`agents list` 和 `doctor` 检查写入
+状态，`doctor --fix` 能把被关掉或改坏的钩子装回去；`agents remove zcode` 只移除 Ledger 的钩子，不动原有 MCP 和其他钩子。
+修改现有配置前会留一份 `config.json.agents-memory-ledger.bak`。手工编辑时请使用标准 JSON（不要加注释或尾逗号）。
+
+钩子复用 `agents_memory_ledger.adapters.codex_hook` 的 JSON 输入输出，以 `--agent zcode` 请求 Ledger，
+把命中的 `additionalContext` 交给 ZCode。宿主无法可靠标记来源时按 `recall.unverified_turns` 处理；没命中就不注入。
+同一条命令还装成 `PostToolUse` 钩子（不设 matcher，每个工具成功后都跑）：这一会话召回过的事实被别人改了，就把更正作为`additionalContext` 交给 ZCode，在工具结果交给模型之前加上，每处改动只说一次；服务没在运行时直接返回，不去启动它。ZCode 的配置只支持进程钩子，所以每次工具调用多一次 Python 启动，本机实测约 0.3 秒。ZCode 的钩子输入不带轮次号，子代理的工具也会收到这个会话的更正。不接管 ZCode 的写入审批。2026-12-02 之前装的只有提交前那一条，`agents install zcode` 或 `doctor --fix` 补上。
+**MCP 工具是独立配置**：按[其他 MCP Agent](#其他-mcp-agent)的方式添加 stdio 服务器，`--agent` 填 `zcode`，
+如果用的是非默认库，再传 `--data-dir`。已经登记过的服务器不必重加。
+
+对需要确认的写入，Ledger 给 ZCode 一个必填的 Yes/No 字段。只有明确选择 **Yes** 才执行；**No**、拒绝、取消或空响应都不执行。
+确认文字末尾多一句「只有选择『是』才会执行……」，和整段确认一样按 `approvals.language` 出英文或中文（适配器启动时读）。
+只要 ZCode 随工具调用提供会话和轮次编号，同一轮、同一操作不会再弹 Ledger 的确认；用户下一轮重新提出时可以再问。适配器也按这个会话号记写入和读取属于哪个会话（和钩子给的 `session_id` 是同一个号），同时开几个会话时更正不会发错。
+ZCode 的「完全访问」只管宿主权限，当前 MCP 调用没有携带可信的逐次模式信号，所以 Ledger 仍会确认。不改 ZCode 的工具超时。
+
+## DeepSeek Harness（dsh）
+
+照 DeepSeek 官方 `dsh` **0.2.2-rc.5** 的源码写成（`deepseek-ai/deepseek-harness`）。dsh 还是开发者预览，它自己写明会有破坏性
+改动，换版本后要复核。2026-12-02 在 Windows 的 dsh 0.2.2-rc.5 Web 上实机验收（隔离事实库，模型用确定性替身）：插件和 MCP 加载、首轮自动召回、审批卡（显示原来和改成的内容，「拒绝」「允许一次」）、完全权限下的改写和删除都通过。同日用真实订阅模型在 Web 上验证了轮中更正：别处改写后，同一轮的下一次工具结果带上更正，模型改用新值。**子代理还没在实机上测**。
+
+```powershell
+agents-memory-ledger agents install dsh    # --dsh-home 指定 dsh 的主目录（默认 DSH_HOME，否则 %USERPROFILE%\.dsh）
+```
+
+它把一个 Cordis 插件（`index.js`、`package.json`）复制到 `<dsh 主目录>\agents-memory-ledger\`，再在数据目录里写出
+`dsh-cordis-patch.yml`：两行配置，一行用 dsh 自带的 `@deepseek-ai/dsh-mcp-client` 登记 `agents_memory_ledger`
+（`--agent dsh`），一行按文件地址挂载插件。dsh 的 `cordis.patch.yml` 本程序只读不写：把这几行粘进
+`<dsh 主目录>\cordis.patch.yml`（对所有档案生效）或某个档案的 `profiles\<档案>\cordis.patch.yml`，然后重启 dsh。插件按绝对的
+`file:///` 地址挂载，粘进哪一个都能加载，也不用 `dsh plugin add`。`agents list` 和 `doctor` 会看插件副本在不在、有没有哪个
+补丁文件挂上了它。卸载：`agents remove dsh`，再把那几行从补丁文件里删掉。
+
+插件做的事：
+
+- **每条消息召回**：`agent/pre-step` 在这一步之前召回，结果作为一条用户角色的上下文消息（来源 `agents-memory-ledger`）接在这一步
+  的消息后面，写进 dsh 的会话记录。子代理（`subagent/start` 报过的）的任务按 `background` 不召回；运行中插进来的话还在同一轮，
+  不召回。dsh 说不清消息是谁写的，其余按 `unverified`。
+- **工具后更正**：`tools/post-execute` 在每个工具之后问一次服务，有更正就作为附加上下文放进结果之后。
+- **记忆工具按会话执行**：dsh 的 MCP 客户端调用工具时只发工具名和参数，不带会话号，dsh 也不许钩子改参数；经过适配器的调用只能
+  算在 dsh 最近有消息的那个会话上。所以和会话有关的四个工具（`fact_store`、`fact_feedback`、`fact_experience`，以及模型主动调用
+  的 `recall`）由插件在 `tools/execute` 里自己执行：带着发起调用的会话号（`agent.session.header.id`）直接请求服务，结果按 dsh
+  处理 MCP 结果的格式交回（同样的 JSON 文本，失败时同样的 `Error: …`）。不管开几个会话、几个 dsh 进程，读写、读取额度和更正都
+  算在发起调用的那个会话上。`memory_status` 等其他工具仍由适配器执行，适配器也照旧列出工具、拉起服务。
+- **改写和删除的确认**：执行之前（`tools/pre-execute`），插件按这个会话问服务要不要确认；要的话调 dsh 自己的审批
+  （`ctx.approval.request`），审批卡片里显示我们的预览（`displayReason`），同意后插件凭这次预览拿到的确认执行，日志记
+  `decided_by=host_policy`；拒绝时这次调用被拒，模型收到「没有获批」。确认放在执行之前，因为 dsh 在这一步给审批计时、处理取消，
+  执行那一步还受工具超时限制。
+  - **全自动**：会话的审批策略是 `never` 时（`danger-full-access` 预设等），插件不问、直接执行。dsh 原意是 `never` 一律拒绝，
+    Ledger 按 Codex、Hermes 的全自动模式处理。
+  - 用了 `auto` 预设时，dsh 的自动评审替人回答审批，照它的结论执行或拒绝。
+  - 预览时不用确认、执行时却要确认了（或者预览没得到回答），插件不执行，告诉模型重新提出这次改动。没有审批服务时一律拒绝，和 dsh
+    自己对待要确认的调用一样；dsh 的基础包都带审批服务。
+- **服务没在运行时**：插件连不上服务（被停掉或崩溃）时，这次调用交给适配器，由它拉起服务并执行：这一次按 dsh 最近的会话算，要确认
+  时由适配器自己问（Windows 上是本地对话框，其他系统上不执行），不会不问就执行。服务起来之后，调用又由插件按会话执行。不属于哪个
+  Agent 的调用（没有会话号）也交给适配器。
+- dsh 的 MCP 客户端会清掉名字含 `KEY`、`TOKEN`、`SECRET`、`PASSWORD` 和 `DSH_` 的环境变量，适配器靠 `--data-dir` 找数据目录，
+  不受影响。
+
+## WorkBuddy
+
+在 WorkBuddy 5.11.3 Windows 桌面端，通过「自定义连接器」使用用户级 `~/.workbuddy/mcp.json`。
+按[其他 MCP Agent](#其他-mcp-agent)的命令在 `mcpServers` 中添加 `agents_memory_ledger`：`type` 为 `stdio`，`--agent` 填 `workbuddy`，保留其他服务器。新任务调用 `memory_status`，确认返回 `ok: true`；无需关闭严格模式，也不用依赖项目级配置。
+
+记忆增删改查可以正常使用。要主动检索时可让 Agent 调用 `recall`，这个接法不安装自动召回钩子。改写和删除由 Ledger 的 Windows 本地弹窗确认，「完全访问」下也一样，见 [WorkBuddy 审批体验](INTERACTION-COMPATIBILITY.md#workbuddy)。
+
 ## 其他 MCP Agent
 
 把下面这条登记成它的 STDIO MCP 服务器，`--agent` 后面的名字会记成写入来源：
@@ -195,6 +318,10 @@ hermes config set memory.provider agents-memory-ledger
 | `memory_status` | 服务是否健康、事实数量、在线客户端 |
 
 另有一个不列出的 `permission_mode_before_tool`，只给 Codex 的工具调用前钩子用（见上面 Codex 一节），模型看不到也调不到。
+
+改写和删除的确认：`--agent` 是 `codex`、`hermes` 时发不带字段的表单；别的名字收到带一个必填「是／否」字段的表单，回答
+「是」才执行，只点接受、取消、拒绝都不执行。这是因为有的客户端会把不带字段的表单不显示就当成「接受」（OpenCode 2 就是），
+那样改写和删除会不问就执行。
 
 MCP 服务器进程要以你的普通用户身份运行，否则读不到令牌文件。它在沙箱里执行的命令读不到令牌，这是有意的。
 

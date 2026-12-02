@@ -137,7 +137,10 @@ def _fit(session, data_dir: Path, codex_home: Path, hermes_home: Path, wait: flo
 
 def run(data_dir: Path, *, source: Path | None = None, from_hermes: Path | None = None, codex_home: Path,
         hermes_home: Path, agents: bool = True, write_test: bool = True, sidecar_command: list | None = None,
-        embedding_model: Path | None = None, reranker_model: Path | None = None, sidecar_wait: float = 180.0) -> dict:
+        embedding_model: Path | None = None, reranker_model: Path | None = None, sidecar_wait: float = 180.0,
+        opencode_home: Path | None = None, dsh_home: Path | None = None, zcode_config: Path | None = None) -> dict:
+    """*opencode_home*, *dsh_home*, *zcode_config*: where to look for OpenCode, DeepSeek Harness and ZCode; None looks
+    for none of them."""
     data_dir = Path(data_dir).expanduser().resolve()
     data_dir.mkdir(parents=True, exist_ok=True)
     report: dict = {"data_dir": str(data_dir)}
@@ -176,8 +179,10 @@ def run(data_dir: Path, *, source: Path | None = None, from_hermes: Path | None 
                           "[--reranker-model <directory>]. It times a lookup on this machine and sets how long recall "
                           "waits for one (docs/USER-GUIDE.md).")
     report["agents"] = {}
-    for agent, home in (("codex", codex_home), ("hermes", hermes_home)):
-        if not home.is_dir():
+    homes = {"codex": codex_home, "hermes": hermes_home, "opencode": opencode_home, "dsh": dsh_home,
+             "zcode": zcode_config}
+    for agent, home in ((agent, homes[agent]) for agent in install.FOUND if homes[agent] is not None):
+        if not install.found(agent, home):
             report["agents"][agent] = "not found"
         elif not agents:
             report["agents"][agent] = getattr(install, f"{agent}_status")(data_dir, home)
@@ -213,7 +218,8 @@ def run(data_dir: Path, *, source: Path | None = None, from_hermes: Path | None 
     checked = doctor.examine(data_dir, codex_home, hermes_home)
     report["doctor"] = {"ok": checked["ok"], "errors": checked["errors"], "warnings": checked["warnings"]}
     report["next"] = [*next_steps, "agents-memory-ledger doctor shows what is left; agents-memory-ledger ui opens the settings page."]
-    report["rollback"] = ("agents-memory-ledger agents remove codex; agents-memory-ledger agents remove hermes; set Hermes' "
-                          "memory.provider back and take the agents_memory_ledger entry out of mcp_servers in its config.yaml. "
-                          "A migrated source store was only read and is unchanged.")
+    report["rollback"] = ("agents-memory-ledger agents remove codex (likewise hermes, opencode, dsh, zcode: each one "
+                          "set up above); set Hermes' memory.provider back and take the agents_memory_ledger entry "
+                          "out of mcp_servers in its config.yaml, and dsh's lines out of its cordis.patch.yml. A "
+                          "migrated source store was only read and is unchanged.")
     return report

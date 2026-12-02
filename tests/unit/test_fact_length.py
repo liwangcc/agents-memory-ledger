@@ -18,6 +18,7 @@ def test_a_fact_text_over_500_characters_is_refused_and_nothing_is_written(memor
     long = ("Kettle shelf note " * 40)[:501]
     added = memory.call("fact_store", {"action": "add", "content": long, "origin": "said"})
     assert added.get("code") == "invalid" and "501 characters; at most 500" in added["error"], added
+    assert "write it to a file and save a fact giving the file's path" in added["error"]  # longer material: a pointer
     for action in ("change", "correct"):
         args = {"action": action, "fact_id": umbrella, "content": long, "expect": versions(memory, umbrella)}
         assert memory.preview("fact_store", args)["action"] == "invalid"
