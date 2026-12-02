@@ -1,0 +1,13 @@
+Agents' Memory Ledger uses MIT for its own source and synthetic examples.
+
+The bundled Holographic engine is derived from hermes-plugin-holographic.
+See src/agents_memory_ledger/engine/SOURCE.json for its pinned revision,
+src/agents_memory_ledger/engine/holographic/LICENSE for the upstream notice,
+and src/agents_memory_ledger/engine/holographic/LICENSES/ for the separate
+licenses and attributions of bundled language data.
+
+Hermes Agent patch excerpts retain the upstream MIT notices (Nous Research).
+See patches/HERMES-LICENSE. The upstream copy is at https://github.com/NousResearch/hermes-agent/blob/152fe18976002e9a987422b7c6102c805d61264b/LICENSE.
+
+Model weights are not distributed. This is an independent project, not an
+official Codex, Hermes Agent, or Holographic distribution.

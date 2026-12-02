@@ -1,0 +1,206 @@
+"""How a client finds, starts and calls the service of a data directory. The command line uses it now; the
+agent adapters will. A client only ever names the data directory: the port and token come from service.json."""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+import threading
+import time
+import urllib.error
+import urllib.request
+import uuid
+from pathlib import Path
+
+from . import config as settings
+from . import lifecycle
+
+_DIRECT = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # loopback never goes through a proxy
+
+
+class Unavailable(RuntimeError):
+    """No service answers for the data directory, and none could be started."""
+
+
+def call(service: dict, method: str, path: str, body: dict | None = None, *, agent: str = "cli",
+         instance: str = "", timeout: float = 30.0) -> tuple[int, dict]:
+    """One request to a published service: (HTTP status, JSON body). Raises OSError when nothing answers."""
+    headers = {"Authorization": f"Bearer {service['token']}", "X-Agent-Id": agent, "Content-Type": "application/json"}
+    if instance:
+        headers["X-Agent-Instance"] = instance
+    data = None if body is None else json.dumps(body).encode("utf-8")
+    request = urllib.request.Request(service["url"] + path, data=data, headers=headers, method=method)
+    try:
+        with _DIRECT.open(request, timeout=timeout) as response:
+            return response.status, json.loads(response.read())
+    except urllib.error.HTTPError as error:
+        return error.code, json.loads(error.read())
+
+
+def find(data_dir: Path) -> dict | None:
+    """The service published for *data_dir* and answering now, with its token; None when there is none."""
+    try:
+        service = json.loads((Path(data_dir) / lifecycle.ADDRESS).read_text(encoding="utf-8"))
+        service["token"] = Path(service["token_file"]).read_text(encoding="ascii")
+        status, health = call(service, "GET", "/v1/health", timeout=2.0)
+    except (OSError, ValueError, KeyError):
+        return None  # not published, half written, or left behind by a process that died
+    return service if status == 200 and not health.get("stopping") else None
+
+
+_VIA_WMI = (
+    "$vars = [string[]](Get-ChildItem Env: | ForEach-Object { $_.Name + '=' + $_.Value }); "
+    "$start = New-CimInstance -ClassName Win32_ProcessStartup -ClientOnly "
+    "-Property @{ ShowWindow = [uint16]0; EnvironmentVariables = $vars }; "
+    "$made = Invoke-CimMethod -ClassName Win32_Process -MethodName Create "
+    "-Arguments @{ CommandLine = $env:AGENTS_MEMORY_LEDGER_START; ProcessStartupInformation = $start }; "
+    "exit $made.ReturnValue")
+
+
+def _in_a_job(process: subprocess.Popen) -> bool:
+    import ctypes
+
+    held = ctypes.c_int(0)
+    answered = ctypes.windll.kernel32.IsProcessInJob(ctypes.c_void_p(int(process._handle)), None, ctypes.byref(held))
+    return bool(answered and held.value)
+
+
+def _start(command: list[str], environ: dict) -> subprocess.Popen | None:
+    """Start the service so that it outlives this client. On Windows a host may hold its children in a job
+    object that kills them all when the host exits (an MCP client does that to its servers, and a virtual
+    environment's python.exe to the interpreter it starts). The service is started leaving the jobs that allow
+    it; when it is still in one, it is started through WMI instead, which creates the process outside them.
+    None when it was started through WMI: there is no process to watch then."""
+    quiet = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL,
+             "close_fds": True, "env": environ}
+    if os.name != "nt":
+        return subprocess.Popen(command, start_new_session=True, **quiet)
+    flags = subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW
+    try:
+        process = subprocess.Popen(command, creationflags=flags | subprocess.CREATE_BREAKAWAY_FROM_JOB, **quiet)
+    except OSError:  # the innermost job does not let its processes leave
+        process = None
+    if process is not None:
+        if not _in_a_job(process):
+            return process
+        process.kill()  # milliseconds old: it has not opened anything yet
+        process.wait()
+    shell = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
+    try:
+        subprocess.run([str(shell), "-NoProfile", "-NonInteractive", "-Command", _VIA_WMI], check=True, timeout=60,
+                       capture_output=True, creationflags=subprocess.CREATE_NO_WINDOW,
+                       env={**environ, "AGENTS_MEMORY_LEDGER_START": subprocess.list2cmdline(command)})
+        return None
+    except (OSError, subprocess.SubprocessError):
+        # shortcut: inside the job after all; the service then ends with this host and the next client restarts it
+        return subprocess.Popen(command, creationflags=flags, **quiet)
+
+
+def ensure(data_dir: Path, *, wait: float = 30.0, command: list[str] | None = None) -> dict:
+    """The running service of *data_dir*, started first when lifecycle.start_on_client_connect allows it.
+    Several clients may do this at once: the instance lock leaves one service, and all of them find it.
+    *command* is how to run agents-memory-ledger from a client in another Python (an adapter inside its agent)."""
+    data_dir = Path(data_dir)
+    service = find(data_dir)
+    if service:
+        return service
+    if not settings.load(data_dir).values["lifecycle"]["start_on_client_connect"]:
+        raise Unavailable("The memory service is not running (lifecycle.start_on_client_connect is off).")
+    environ = dict(os.environ)
+    if command:  # the agent's own Python settings must not reach the service's interpreter
+        for name in ("PYTHONPATH", "PYTHONHOME"):
+            environ.pop(name, None)
+    process = _start([*(command or [sys.executable, "-m", "agents_memory_ledger"]), "service", "run",
+                      "--data-dir", str(data_dir)], environ)
+    deadline = time.monotonic() + wait
+    while time.monotonic() < deadline:
+        service = find(data_dir)
+        if service:
+            return service
+        if (process is not None and process.poll() not in (None, lifecycle.ALREADY_RUNNING)
+                and not lifecycle.running(data_dir)):
+            raise Unavailable(f"The memory service did not start (exit code {process.returncode}): "
+                              "run `agents-memory-ledger service run` to see why.")
+        time.sleep(0.1)
+    raise Unavailable(f"The memory service did not answer within {wait:.0f} seconds.")
+
+
+def stop(data_dir: Path, *, wait: float = 30.0) -> bool:
+    """Ask the service of *data_dir* to stop and wait until it has. False when none was running."""
+    service = find(Path(data_dir))
+    if not service:
+        return False
+    call(service, "POST", "/v1/service/stop", {})
+    deadline = time.monotonic() + wait
+    while lifecycle.running(Path(data_dir)):
+        if time.monotonic() > deadline:
+            raise Unavailable(f"The memory service did not stop within {wait:.0f} seconds.")
+        time.sleep(0.1)
+    return True
+
+
+class Session:
+    """An agent's standing connection: finds or starts the service, registers the agent so the service stays up
+    while it runs, and registers again when the service was restarted."""
+
+    def __init__(self, data_dir: Path, agent: str, *, version: str = "", capabilities: tuple = (),
+                 command: list[str] | None = None, wait: float = 30.0):
+        self.data_dir, self.agent, self.command, self.wait = Path(data_dir), agent, command, wait
+        self.instance = f"{agent}-{uuid.uuid4().hex}"
+        self._hello = {"capabilities": list(capabilities)}
+        self._version, self._service, self._closed = version, None, threading.Event()
+        self._lock = threading.Lock()
+
+    def _connect(self) -> None:
+        service = ensure(self.data_dir, command=self.command, wait=self.wait)
+        status, answer = call(service, "POST", "/v1/sessions/connect", self._hello, agent=self.agent,
+                              instance=self.instance)
+        if status != 200:
+            raise Unavailable(f"The memory service refused the connection ({answer.get('code')}).")
+        self._service = service
+        if not getattr(self, "_beating", False):
+            self._beating = True
+            threading.Thread(target=self._beat, args=(answer["heartbeat_seconds"],), daemon=True).start()
+
+    def _beat(self, seconds: float) -> None:
+        while not self._closed.wait(seconds):
+            service = self._service
+            if service is None:
+                continue  # a request will reconnect when there is work again
+            try:
+                status, _ = call(service, "POST", "/v1/sessions/heartbeat", {}, agent=self.agent,
+                                 instance=self.instance, timeout=5.0)
+                if status not in (401, 404):
+                    continue
+            except (OSError, ValueError):
+                pass
+            with self._lock:
+                if self._service is service:
+                    self._service = None
+
+    def request(self, method: str, path: str, body: dict | None = None, *, timeout: float = 30.0) -> tuple[int, dict]:
+        """(HTTP status, JSON body), reconnecting once when the service went away. Raises Unavailable or OSError."""
+        with self._lock:
+            for attempt in (1, 2):
+                if self._service is None:
+                    self._connect()
+                try:
+                    status, answer = call(self._service, method, path, body, agent=self.agent,
+                                          instance=self.instance, timeout=timeout)
+                except (OSError, ValueError):
+                    status, answer = 0, {}
+                if attempt == 2 or (status not in (0, 401) and answer.get("code") != "stopping"):
+                    break
+                self._service = None  # gone, restarted with a new token, or stopping: find or start it again
+            if status == 0:
+                raise Unavailable("The memory service does not answer.")
+            return status, answer
+
+    def close(self) -> None:
+        self._closed.set()
+        if self._service:
+            try:
+                call(self._service, "DELETE", f"/v1/sessions/{self.instance}", agent=self.agent, timeout=5.0)
+            except (OSError, ValueError):
+                pass

@@ -1,0 +1,87 @@
+<#
+.SYNOPSIS
+Installs Agents' Memory Ledger (agents-memory-ledger) for the current user: a Python environment of its own, the program in it, and an
+`agents-memory-ledger` command on the user's PATH. Nothing is installed system-wide and no data directory is touched.
+
+.EXAMPLE
+powershell -ExecutionPolicy Bypass -File installers\windows\install.ps1
+From a checkout: installs the program this script belongs to.
+
+.EXAMPLE
+powershell -ExecutionPolicy Bypass -File install.ps1 -Source C:\Downloads\agents_memory_ledger-0.1.0-py3-none-any.whl
+From a wheel, a source directory, or anything `pip install` accepts.
+
+.EXAMPLE
+powershell -ExecutionPolicy Bypass -File install.ps1 -Uninstall
+Removes the program and its PATH entry. The data directory (the fact store) stays.
+#>
+param(
+    [string]$Source = $env:AGENTS_MEMORY_LEDGER_SOURCE,
+    [string]$InstallDir = (Join-Path $env:LOCALAPPDATA "Programs\AgentsMemoryLedger"),
+    [switch]$NoPath,
+    [switch]$Uninstall
+)
+$ErrorActionPreference = "Stop"
+$bin = Join-Path $InstallDir "bin"
+
+function Set-UserPath([bool]$Present) {
+    $parts = @(([Environment]::GetEnvironmentVariable("Path", "User") -split ";") | Where-Object { $_ -and $_ -ne $bin })
+    if ($Present) { $parts += $bin }
+    [Environment]::SetEnvironmentVariable("Path", ($parts -join ";"), "User")
+}
+
+if ($Uninstall) {
+    $cli = Join-Path $InstallDir "venv\Scripts\agents-memory-ledger.exe"
+    if (Test-Path -LiteralPath $cli) { & $cli service stop | Out-Null }  # the default data directory's service
+    if (Test-Path -LiteralPath $InstallDir) { Remove-Item -LiteralPath $InstallDir -Recurse -Force }
+    if (-not $NoPath) { Set-UserPath $false }
+    Write-Output "Agents' Memory Ledger was removed from $InstallDir. Your data directory was not touched."
+    Write-Output "Registered adapters stay until you run 'agents-memory-ledger agents remove codex|hermes' before uninstalling."
+    exit 0
+}
+
+if (-not $Source) {
+    $checkout = if ($PSScriptRoot) { Join-Path $PSScriptRoot "..\.." } else { "" }
+    if ($checkout -and (Test-Path -LiteralPath (Join-Path $checkout "pyproject.toml"))) {
+        $Source = (Resolve-Path -LiteralPath $checkout).Path
+    } else {
+        throw "Name what to install: -Source <wheel, source directory or pip requirement> (or set AGENTS_MEMORY_LEDGER_SOURCE)."
+    }
+}
+
+$python = $null
+foreach ($candidate in @(@("py", "-3"), @("python"), @("python3"))) {
+    try {
+        $rest = @($candidate | Select-Object -Skip 1)
+        $found = & $candidate[0] @rest -c "import sys; print('%d.%d' % sys.version_info[:2])" 2>$null
+        if ($LASTEXITCODE -eq 0 -and [version]$found -ge [version]"3.11") { $python = $candidate; break }
+    } catch { }
+}
+if (-not $python) {
+    throw "Python 3.11 or newer was not found. Install it from https://www.python.org/downloads/ and run this again."
+}
+
+$venv = Join-Path $InstallDir "venv"
+if (-not (Test-Path -LiteralPath (Join-Path $venv "Scripts\python.exe"))) {
+    $rest = @($python | Select-Object -Skip 1)
+    & $python[0] @rest -m venv $venv
+    if ($LASTEXITCODE -ne 0) { throw "The Python environment could not be created in $venv." }
+}
+$target = if (Test-Path -LiteralPath $Source) { "$Source[mcp]" } else { $Source }
+& (Join-Path $venv "Scripts\python.exe") -m pip install --upgrade --disable-pip-version-check $target
+if ($LASTEXITCODE -ne 0) { throw "pip could not install $Source. Nothing was added to PATH." }
+
+New-Item -ItemType Directory -Force -Path $bin | Out-Null
+Set-Content -LiteralPath (Join-Path $bin "agents-memory-ledger.cmd") -Encoding ASCII -Value @(
+    "@echo off",
+    '"%~dp0..\venv\Scripts\agents-memory-ledger.exe" %*'
+)
+if (-not $NoPath) { Set-UserPath $true }
+
+$version = & (Join-Path $venv "Scripts\agents-memory-ledger.exe") --version
+Write-Output "Agents' Memory Ledger $version is installed in $InstallDir."
+if ($NoPath) { Write-Output "Command: $(Join-Path $bin 'agents-memory-ledger.cmd')" }
+else { Write-Output "Open a new terminal so that 'agents-memory-ledger' is found, then:" }
+Write-Output "  agents-memory-ledger setup                           a new store, and adapters for the agents found"
+Write-Output "  agents-memory-ledger setup --from-hermes <profile>   bring an existing Hermes store and its settings"
+Write-Output "  agents-memory-ledger doctor                          what is left to do"

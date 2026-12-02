@@ -1,0 +1,657 @@
+diff --git a/agent/turn_context.py b/agent/turn_context.py
+index 006f71a..aff95fc 100644
+--- a/agent/turn_context.py
++++ b/agent/turn_context.py
+@@ -1068,6 +1068,7 @@ def _memory_turn_start_and_prefetch(
+     _query = _memory_query_text(original_user_message)
+     # The author rides along so a provider can attribute THIS turn, not whoever opened the session.
+     _author = turn_author if isinstance(turn_author, dict) else {}
++    from agent.turn_origin import turn_origin
+     with suppress(Exception):
+         agent._memory_manager.on_turn_start(
+             agent._user_turn_count, _query,
+@@ -1075,6 +1076,8 @@ def _memory_turn_start_and_prefetch(
+             author_id=_author.get("id") or None, author_name=_author.get("name") or None,
+             author_is_bot=bool(_author.get("is_bot")),
+             previous_message=previous_message,
++            # "person" only where a person's input opened this turn (agent/turn_origin.py), else ""
++            turn_origin=turn_origin(),
+         )
+     ext_prefetch_cache = ""
+     with suppress(Exception):
+diff --git a/agent/turn_origin.py b/agent/turn_origin.py
+new file mode 100644
+index 0000000..7cab3ac
+--- /dev/null
++++ b/agent/turn_origin.py
+@@ -0,0 +1,53 @@
++"""Who opened the turn about to run, as the code that took its input in says.
++
++``"person"`` is set only where a person's input comes in: a message typed or spoken into a Hermes window or the
++command line, a message queued while a turn ran, a /steer left over when the turn ended. Everything else — a process
++notice, a goal's next step, a wake-up, an auto-continue, a background or hosted task, a plugin's injected prompt, a
++relayed bot, and any entry point nobody marked — opens its turn with ``""``: not known to be a person. Memory
++providers read it as ``turn_origin`` in ``on_turn_start`` and may recall for a person's turn only.
++
++A context variable, so it holds for the thread (or task) that runs the turn; set it there, around the call that runs
++the turn, never from text or metadata the turn's input carries.
++"""
++from __future__ import annotations
++
++import contextvars
++from contextlib import contextmanager
++from typing import Iterator
++
++PERSON = "person"
++_ORIGIN: contextvars.ContextVar[str] = contextvars.ContextVar("hermes_turn_origin", default="")
++
++
++@contextmanager
++def turn_opened_by(origin: str) -> Iterator[None]:
++    """Run the enclosed turn as opened by *origin*; anything but ``"person"`` is recorded as ``""``."""
++    token = _ORIGIN.set(PERSON if origin == PERSON else "")
++    try:
++        yield
++    finally:
++        _ORIGIN.reset(token)
++
++
++def turn_origin() -> str:
++    """``"person"`` inside a turn a person's input opened, else ``""``."""
++    return _ORIGIN.get()
++
++
++class PersonText(str):
++    """Text a person typed or spoke, queued for a turn of its own. A ``str`` so every queue reader keeps working;
++    anything that rebuilds the text (an edit in /queue, a strip) gets a plain ``str`` back and loses the mark,
++    which only ever errs towards "not known to be a person"."""
++
++    __slots__ = ()
++
++
++def person_input(payload):
++    """*payload* (text, or ``(text, images)``) marked as a person's input."""
++    if isinstance(payload, tuple) and payload and isinstance(payload[0], str):
++        return (PersonText(payload[0]), *payload[1:])
++    return PersonText(payload) if isinstance(payload, str) else payload
++
++
++def is_person_input(payload) -> bool:
++    return isinstance(payload[0] if isinstance(payload, tuple) and payload else payload, PersonText)
+diff --git a/hermes_cli/cli_chat_turn_mixin.py b/hermes_cli/cli_chat_turn_mixin.py
+index c7b9574..3f70923 100644
+--- a/hermes_cli/cli_chat_turn_mixin.py
++++ b/hermes_cli/cli_chat_turn_mixin.py
+@@ -46,7 +46,8 @@ class CLIChatTurnMixin:
+             return
+         GatewayRunner._apply_fallback_chain_to_agent(agent, self._fallback_model)
+ 
+-    def chat(self, message, images: list | None = None, voice_input: bool = False) -> Optional[str]:
++    def chat(self, message, images: list | None = None, voice_input: bool = False,
++             turn_origin: str = "") -> Optional[str]:
+         """Run one user turn; returns the agent's response, or None on error.
+ 
+         Input typed while the agent runs goes to ``_interrupt_queue`` (separate from
+@@ -107,6 +108,7 @@ class CLIChatTurnMixin:
+         from agent.notification_presentation import notification_config_snapshot, notification_policy_snapshot
+         with notification_policy_snapshot(agent, "cli", notification_config_snapshot()):
+             turn = _ChatTurn()
++            turn.turn_origin = turn_origin  # "person" from the process loop for a person's input only
+             from gateway.warning_notifications import diagnostic_turn_muted
+             turn.mute_notification_reply = diagnostic_turn_muted(
+                 agent._pending_cli_user_message.get("display_metadata"), "cli", agent._notification_config)
+@@ -342,7 +344,9 @@ class CLIChatTurnMixin:
+         try:
+             from agent.notification_presentation import notification_turn
+             muted = getattr(turn, "mute_notification_reply", False)
+-            with notification_turn(self.agent, muted=muted, session_id=self.session_id):
++            from agent.turn_origin import turn_opened_by
++            with notification_turn(self.agent, muted=muted, session_id=self.session_id), \
++                    turn_opened_by(getattr(turn, "turn_origin", "")):
+                 turn.result = self.agent.run_conversation(
+                     user_message=agent_message,
+                     conversation_history=self.conversation_history[:-1],
+@@ -440,7 +444,8 @@ class CLIChatTurnMixin:
+             # landing here is a race — don't interrupt, park it as the next turn.
+             if self._clarify_state or self._clarify_freetext:
+                 try:
+-                    self._pending_input.put(interrupt_msg)
++                    from agent.turn_origin import person_input
++                    self._pending_input.put(person_input(interrupt_msg))  # typed during the turn
+                 except Exception:
+                     pass
+                 interrupt_msg = None
+@@ -631,14 +636,16 @@ class CLIChatTurnMixin:
+                 _cprint(f"\n{t('cli.chat.sending_after_interrupt_multi', count=len(all_parts), preview=preview)}")
+             else:
+                 _cprint(f"\n{t('cli.chat.sending_after_interrupt', preview=preview)}")
+-            self._pending_input.put(payload)
++            from agent.turn_origin import person_input
++            self._pending_input.put(person_input(payload))  # what a person typed during the turn
+ 
+         # A /steer the agent finished before absorbing becomes the next user turn.
+         _leftover_steer = turn.result.get("pending_steer") if turn.result else None
+         if _leftover_steer:
+             preview = _leftover_steer[:60] + ("..." if len(_leftover_steer) > 60 else "")
+             _cprint(f"\n{t('cli.chat.delivering_leftover_steer', preview=preview)}")
+-            self._pending_input.put(_leftover_steer)
++            from agent.turn_origin import person_input
++            self._pending_input.put(person_input(_leftover_steer))  # a person's /steer
+ 
+         return response
+ 
+diff --git a/hermes_cli/cli_modal_mixin.py b/hermes_cli/cli_modal_mixin.py
+index 8924726..ada634f 100644
+--- a/hermes_cli/cli_modal_mixin.py
++++ b/hermes_cli/cli_modal_mixin.py
+@@ -170,14 +170,16 @@ class CLIModalMixin:
+         if self._agent_running:
+             # Agent busy → honour the configured busy-input behaviour (interrupt/steer remain
+             # reachable via the normal Enter path).
++            from agent.turn_origin import person_input
+             if self.busy_input_mode == "interrupt":
+                 self._interrupt_queue.put(text)
+             else:
+-                self._pending_input.put(text)
++                self._pending_input.put(person_input(text))
+             preview = text[:80] + ("..." if len(text) > 80 else "")
+             _cprint(f"  {t('cli.editor.queued_next_turn', preview=preview)}")
+         else:
+-            self._pending_input.put(text)
++            from agent.turn_origin import person_input
++            self._pending_input.put(person_input(text))
+         _done()
+ 
+     def _inline_pastes(self, buffer) -> None:
+diff --git a/hermes_cli/cli_tui_mixin.py b/hermes_cli/cli_tui_mixin.py
+index 8c17eca..7f56bf8 100644
+--- a/hermes_cli/cli_tui_mixin.py
++++ b/hermes_cli/cli_tui_mixin.py
+@@ -1438,7 +1438,8 @@ class CLITuiMixin:
+         if self._agent_running and not _is_local_dispatch:
+             self._tui_enter_while_busy(text, images, payload)
+         else:
+-            self._pending_input.put(payload)
++            from agent.turn_origin import person_input
++            self._pending_input.put(person_input(payload))  # typed here: a person's (agent/turn_origin.py)
+         # History stores real pasted content, not the placeholder, so up-arrow recall restores it.
+         self._inline_pastes(buf)
+         buf.reset(append_to_history=True)
+@@ -1502,7 +1503,8 @@ class CLITuiMixin:
+         if _effective_mode == "queue" and text and not images and self._gateway_queue_store() is not None:
+             self._queue_enqueue(text)
+         elif _effective_mode == "queue":
+-            self._pending_input.put(payload)
++            from agent.turn_origin import person_input
++            self._pending_input.put(person_input(payload))
+             preview = text if text else _tn("cli.tui.images_attached_preview", len(images))
+             preview = preview[:80] + ('...' if len(preview) > 80 else '')
+             _cprint("  " + t("cli.tui.queued_next_turn", preview=preview))
+diff --git a/hermes_cli/cli_tui_runtime_mixin.py b/hermes_cli/cli_tui_runtime_mixin.py
+index 81d069f..d1a25f1 100644
+--- a/hermes_cli/cli_tui_runtime_mixin.py
++++ b/hermes_cli/cli_tui_runtime_mixin.py
+@@ -100,7 +100,10 @@ class CLITuiRuntimeMixin:
+         from cli import _DIM, _PASTE_REF_RE, _RST, _cprint, _detect_file_drop, _looks_like_slash_command, _strip_leaked_bracketed_paste_wrappers, _strip_leaked_terminal_responses_with_meta
+         from tools.process_registry_notifications import TimelineNotification
+         self._tui_dock_drop_dequeued()
++        from agent.turn_origin import is_person_input
++        person = is_person_input(user_input)  # read before anything rebuilds the text (agent/turn_origin.py)
+         user_input, is_voice_input, is_seeded_query = self._tui_unwrap_input(user_input)
++        person = person or is_voice_input  # speech-to-text of the person's own voice
+         if not user_input:
+             return
+         notification_preview = user_input if isinstance(user_input, TimelineNotification) else None
+@@ -161,7 +164,8 @@ class CLITuiRuntimeMixin:
+         self._turn_summary_begin()
+         self._app.invalidate()
+         try:
+-            self.chat(notification_preview or user_input, images=submit_images or None, voice_input=is_voice_input)
++            self.chat(notification_preview or user_input, images=submit_images or None, voice_input=is_voice_input,
++                      turn_origin="person" if person and notification_preview is None else "")
+         finally:
+             self._tui_after_turn()
+ 
+diff --git a/tests/agent/test_turn_origin.py b/tests/agent/test_turn_origin.py
+new file mode 100644
+index 0000000..b198259
+--- /dev/null
++++ b/tests/agent/test_turn_origin.py
+@@ -0,0 +1,205 @@
++"""Who opened a turn (agent/turn_origin.py): "person" only where a person's input comes in — prompt.submit from a
++Hermes window, the queue of a person's prompts, a person's line at the command line — and "" for every other turn,
++which memory providers read as "not known to be a person" (on_turn_start(turn_origin=...)). Each case runs the
++production entry and reads the mark inside the agent's run_conversation, where the turn's memory hooks run."""
++from __future__ import annotations
++
++import queue
++import threading
++import types
++from types import SimpleNamespace
++from unittest.mock import Mock
++
++import pytest
++
++from agent.turn_origin import is_person_input, person_input, turn_opened_by, turn_origin
++from tui_gateway import server
++
++SID = "origin-sid"
++
++
++def test_the_mark_holds_inside_the_turn_only_and_only_says_person():
++    assert turn_origin() == ""
++    with turn_opened_by("person"):
++        assert turn_origin() == "person"
++        with turn_opened_by("notification"):
++            assert turn_origin() == ""
++        assert turn_origin() == "person"
++    for other in ("Person", "user", "", None):
++        with turn_opened_by(other):
++            assert turn_origin() == ""
++    assert turn_origin() == ""
++    seen = []
++    with turn_opened_by("person"):
++        worker = threading.Thread(target=lambda: seen.append(turn_origin()))
++        worker.start()
++        worker.join()
++    assert seen == [""]  # a thread of its own is not the turn's: set the mark where the turn runs
++
++
++def test_person_input_survives_as_text_and_is_lost_when_rebuilt():
++    marked = person_input("hello")
++    assert marked == "hello" and isinstance(marked, str) and is_person_input(marked)
++    assert is_person_input(person_input(("look", ["a.png"]))) and person_input(("look", ["a.png"]))[1] == ["a.png"]
++    assert not is_person_input(marked.strip()) and not is_person_input("hello") and not is_person_input(None)
++
++
++def test_turn_start_tells_memory_providers_who_opened_the_turn():
++    from agent.turn_context import _memory_turn_start_and_prefetch
++
++    calls = []
++    manager = SimpleNamespace(on_turn_start=lambda n, q, **kw: calls.append(kw.get("turn_origin", "missing")),
++                              prefetch_all=lambda q, session_id="": "", describe_recall=lambda: "")
++    agent = SimpleNamespace(_memory_manager=manager, _user_turn_count=1, model="m", session_id="s",
++                            _emit_status=lambda *a: None)
++    _memory_turn_start_and_prefetch(agent, "Where is the red umbrella?", None, "")
++    with turn_opened_by("person"):
++        _memory_turn_start_and_prefetch(agent, "Where is the red umbrella?", None, "")
++    assert calls == ["", "person"]
++
++
++# -- the desktop and TUI (tui_gateway) -----------------------------------------------------------------------------
++
++def _session(**extra) -> dict:
++    return {"agent": None, "session_key": "origin-session-key", "history": [], "history_lock": threading.Lock(),
++            "history_version": 0, "running": False, "attached_images": [], "image_counter": 0, "cols": 80,
++            "slash_worker": None, "show_reasoning": False, "tool_progress_mode": "all", **extra}
++
++
++def _agent(seen: list, ran: threading.Event | None = None) -> types.SimpleNamespace:
++    def run_conversation(*a, **k):
++        seen.append(turn_origin())
++        if ran is not None:
++            ran.set()
++        return {"final_response": "done"}
++
++    return types.SimpleNamespace(session_id="origin-session-key", clear_interrupt=lambda: None,
++                                 run_conversation=run_conversation)
++
++
++@pytest.fixture
++def desktop(monkeypatch, tmp_path):
++    """prompt.submit as a Hermes window sends it, with the turn pipeline's environment-heavy side paths stubbed as in
++    tests/tui_gateway/test_prompt_accept_logging.py; the turn runs on its own thread, as in production."""
++    for name, stub in {"_emit": lambda *a, **k: None, "_ensure_session_db_row": lambda session: True,
++                       "_persist_branch_seed": lambda session: None, "_start_agent_build": lambda sid, session: None,
++                       "_wire_callbacks": lambda sid: None, "_sync_agent_model_with_config": lambda sid, session: None,
++                       "_session_cwd": lambda session: str(tmp_path), "_register_session_cwd": lambda session: None,
++                       "_tts_stream_begin": lambda: None, "_sync_session_key_after_compress": lambda *a, **k: None,
++                       "_get_usage": lambda agent: {}}.items():
++        monkeypatch.setattr(server, name, stub)
++    sessions: list[dict] = []
++
++    def submit(seen, **params):
++        ready = threading.Event()
++        ready.set()
++        ran = threading.Event()
++        session = _session(agent=_agent(seen, ran), agent_ready=ready)
++        sessions.append(session)
++        server._sessions[SID] = session
++        answer = server.handle_request({"id": "r", "method": "prompt.submit",
++                                        "params": {"session_id": SID, "text": "Where is the red umbrella?",
++                                                   **params}})
++        assert answer["result"]["status"] == "streaming", answer
++        assert ran.wait(timeout=10), "the turn did not reach run_conversation"  # it runs on a thread of its own
++        session["_run_thread"].join(timeout=10)
++        return session
++
++    yield submit
++    for session in sessions:
++        server._release_active_session_slot(session)
++    server._sessions.pop(SID, None)
++
++
++def test_a_prompt_a_person_sends_from_a_hermes_window_is_a_persons_turn(desktop):
++    seen: list = []
++    desktop(seen)
++    assert seen == ["person"]
++
++
++def test_an_off_screen_widget_send_is_not_a_persons_turn(desktop):
++    seen: list = []
++    desktop(seen, display_kind="hidden")
++    assert seen == [""]
++
++
++def test_a_bot_the_relay_delivered_is_not_a_persons_turn(desktop):
++    from tools.bot_relay import DeliveryAuthor
++
++    try:
++        author = DeliveryAuthor({"id": "bot-1", "name": "other bot", "is_bot": True})
++    except Exception as exc:  # the relay's own constructor; skip where this build makes it differently
++        pytest.skip(f"DeliveryAuthor is built otherwise here: {exc}")
++    seen: list = []
++    desktop(seen, _turn_author=author)
++    assert seen == [""]
++
++
++def test_the_queue_keeps_a_persons_prompt_apart_from_an_injected_one(monkeypatch):
++    """A person's prompt queued while a turn runs drains as a person's turn; a plugin's injected prompt does not, and
++    the two are not merged into one envelope."""
++    session = _session(agent=SimpleNamespace(), transport=None)
++    server._enqueue_prompt(session, "my next question", "ws", turn_origin="person")
++    server._enqueue_prompt(session, "plugin says hi", "ws")
++    assert session["queued_prompt"]["text"] == "my next question"
++    assert [e["text"] for e in session.get("queued_prompts", [])] == ["plugin says hi"]
++    ran = []
++    monkeypatch.setattr(server, "_run_prompt_submit", lambda rid, sid, s, text, **kw: ran.append((text, kw)) or True)
++    monkeypatch.setattr(server, "_session_uses_compute_host", lambda s: False)
++    for _ in range(2):
++        session["running"] = False
++        assert server._drain_queued_prompt("r", SID, session)
++    assert [(text, kw.get("turn_origin", "")) for text, kw in ran] == [
++        ("my next question", "person"), ("plugin says hi", "")]
++
++
++def test_a_follow_up_hermes_starts_itself_is_not_a_persons_turn(monkeypatch):
++    """Goal continuation, notifications and wake-ups enter through _run_prompt_submit without a person's mark."""
++    ran = []
++    monkeypatch.setattr(server, "_emit", lambda *a, **k: None)
++    monkeypatch.setattr(server, "_run_prompt_submit", lambda rid, sid, s, text, **kw: ran.append(kw) or True)
++    server._dispatch_followup_turn("r", SID, _session(), "continue the goal", "goal continuation dispatch")
++    assert ran and ran[0].get("turn_origin", "") == ""
++
++
++def test_the_isolated_compute_host_gets_the_mark_in_its_frame(monkeypatch):
++    session = _session(transport=None)
++    person = server._compute_host_turn_frame("r", SID, session, "hello", turn_origin="person")
++    other = server._compute_host_turn_frame("r", SID, session, "hello")
++    forged = server._compute_host_turn_frame("r", SID, session, "hello", turn_origin="Person")
++    assert person["turn_origin"] == "person" and "turn_origin" not in other and "turn_origin" not in forged
++
++
++# -- the command line (cli.py) -------------------------------------------------------------------------------------
++
++def _cli():
++    from cli import HermesCLI
++
++    cli = HermesCLI.__new__(HermesCLI)
++    cli.session_id = "origin-cli"
++    cli._pending_input = queue.Queue()
++    for attr, value in {"_pending_resume_sessions": [], "_typed_voice_stop": lambda t: False,
++                        "handle_bang_shell": lambda t: False, "_turn_summary_begin": lambda: None,
++                        "_tui_after_turn": lambda: None, "_app": SimpleNamespace(invalidate=lambda: None),
++                        "chat": Mock()}.items():
++        setattr(cli, attr, value)
++    return cli
++
++
++@pytest.mark.parametrize("item, origin", [
++    (person_input("Where is the red umbrella?"), "person"),
++    (person_input(("Look at this", [])), "person"),
++    ("Where is the red umbrella?", ""),  # queued by anything that did not mark it: a loop's prompt, a wake-up
++])
++def test_the_command_line_runs_a_persons_line_as_a_persons_turn(item, origin):
++    cli = _cli()
++    cli._tui_process_one_input(item)
++    assert cli.chat.call_args.kwargs.get("turn_origin") == origin
++
++
++def test_a_process_notice_at_the_command_line_is_not_a_persons_turn(monkeypatch):
++    from tools.process_registry_notifications import TimelineNotification
++
++    cli = _cli()
++    cli._tui_process_one_input(TimelineNotification("[process done]", "process done", "process_complete"))
++    assert cli.chat.call_args.kwargs.get("turn_origin") == ""
+diff --git a/tui_gateway/compute_host.py b/tui_gateway/compute_host.py
+index 6fb1458..ba6a3d1 100644
+--- a/tui_gateway/compute_host.py
++++ b/tui_gateway/compute_host.py
+@@ -277,7 +277,8 @@ class ComputeHost:
+             server._run_prompt_submit(
+                 request_id, sid, session, text, display_kind=frame.get("display_kind") or None,
+                 display_metadata=(frame.get("display_metadata")
+-                                  if isinstance(frame.get("display_metadata"), dict) else None))
++                                  if isinstance(frame.get("display_metadata"), dict) else None),
++                turn_origin="person" if frame.get("turn_origin") == "person" else "")
+             run_thread = session.get("_run_thread")
+             if run_thread is not None and hasattr(run_thread, "join"):
+                 while run_thread.is_alive():
+diff --git a/tui_gateway/compute_host_bridge.py b/tui_gateway/compute_host_bridge.py
+index 7e48154..42baf49 100644
+--- a/tui_gateway/compute_host_bridge.py
++++ b/tui_gateway/compute_host_bridge.py
+@@ -50,7 +50,7 @@ def _get_compute_host_supervisor(cfg: dict | None = None):
+ def _compute_host_turn_frame(
+     rid: str, sid: str, session: dict, text: Any, image_paths: list[str] | None = None,
+     queued_prompt_generation: int | None = None, display_kind: str | None = None,
+-    display_metadata: dict | None = None) -> dict:
++    display_metadata: dict | None = None, turn_origin: str = "") -> dict:
+     with session["history_lock"]:
+         history = list(session.get("history", []))
+         history_version = int(session.get("history_version", 0))
+@@ -60,6 +60,7 @@ def _compute_host_turn_frame(
+         "session_key": session.get("session_key") or sid, "text": text,
+         **({"display_kind": display_kind} if display_kind else {}), "history": history,
+         **({"display_metadata": display_metadata} if display_metadata else {}),
++        **({"turn_origin": "person"} if turn_origin == "person" else {}),  # agent/turn_origin.py
+         "history_version": history_version, "cols": int(session.get("cols", 80) or 80),
+         "cwd": _session_cwd(session),
+         # Workspace provenance rides with the cwd: a sandbox backend registers an unpicked host cwd as nothing.
+@@ -319,11 +320,12 @@ def _on_compute_host_turn_done(rid: str, sid: str, session: dict, frame: dict) -
+ def _submit_prompt_to_compute_host(
+     rid: str, sid: str, session: dict, text: Any, image_paths: list[str] | None = None,
+     queued_prompt_generation: int | None = None, display_kind: str | None = None,
+-    display_metadata: dict | None = None) -> dict:
++    display_metadata: dict | None = None, turn_origin: str = "") -> dict:
+     cfg = _load_dashboard_process_isolation_config()
+     frame = _compute_host_turn_frame(rid, sid, session, text, image_paths=image_paths,
+                                      queued_prompt_generation=queued_prompt_generation,
+-                                     display_kind=display_kind, display_metadata=display_metadata)
++                                     display_kind=display_kind, display_metadata=display_metadata,
++                                     turn_origin=turn_origin)
+     # Caller JSON-RPC ids may repeat across sockets and turns. Use an opaque
+     # dispatch lifetime token, installed before a fast child can send activity.
+     turn_id = frame["turn_id"] = frame["request_id"] = uuid.uuid4().hex
+diff --git a/tui_gateway/methods_prompt.py b/tui_gateway/methods_prompt.py
+index 5b41355..1fd1312 100644
+--- a/tui_gateway/methods_prompt.py
++++ b/tui_gateway/methods_prompt.py
+@@ -673,7 +673,7 @@ def _persist_session_row_for_submit(rid, session, text=None, display_kind=None):
+ 
+ def _run_after_agent_ready(
+     rid, sid, session, text, display_kind, display_metadata, hosted_terminal_callback, turn_author=None,
+-    hosted_images=None,
++    hosted_images=None, turn_origin="",
+ ):
+     """Turn thread body: patient wait for a deferred build (a slow build must not eat the
+     accepted in-flight message), then run."""
+@@ -704,7 +704,8 @@ def _run_after_agent_ready(
+             return
+     _run_prompt_submit(
+         rid, sid, session, text, display_kind=display_kind, display_metadata=display_metadata,
+-        image_paths=hosted_images, terminal_callback=hosted_terminal_callback, turn_author=turn_author)
++        image_paths=hosted_images, terminal_callback=hosted_terminal_callback, turn_author=turn_author,
++        turn_origin=turn_origin)
+ 
+ 
+ _TRUNCATION_PARAMS = (
+@@ -874,6 +875,10 @@ def _(rid, params: dict) -> dict:
+     hosted_images = params.get("_hosted_images")
+     internal_hosted_submit = (
+         hosted_task is not None or hosted_terminal_callback is not None or hosted_images is not None)
++    # A person sent this from a Hermes window (agent/turn_origin.py). Not: a hosted room task, an off-screen widget
++    # send ("hidden"), a bot the relay delivered. Only the turn a person opens may have memory recalled for it.
++    turn_origin = "person" if (not internal_hosted_submit and display_kind != "hidden"
++                               and not (turn_author or {}).get("is_bot")) else ""
+     err = (
+         _hosted_submit_error(rid, session, hosted_task, hosted_terminal_callback, hosted_images)
+         if internal_hosted_submit else _legacy_group_fence_error(rid, session, params))
+@@ -929,7 +934,7 @@ def _(rid, params: dict) -> dict:
+             return _err(rid, 4009, "session busy")
+         busy_response = _handle_busy_submit(
+             rid, sid, session, text, busy_transport, queued=bool(params.get("queued")), turn_author=turn_author,
+-            display_kind=display_kind)
++            display_kind=display_kind, turn_origin=turn_origin)
+         if busy_response is not None:
+             return busy_response
+     raw_rebind_ids = params.get("rebind_survivor_row_ids")
+@@ -959,7 +964,8 @@ def _(rid, params: dict) -> dict:
+             logger.debug("finalized-session reopen before isolated dispatch failed for %s",
+                          sid, exc_info=True)
+         isolated_response = _submit_prompt_to_compute_host(
+-            rid, sid, session, text, display_kind=display_kind, display_metadata=display_metadata)
++            rid, sid, session, text, display_kind=display_kind, display_metadata=display_metadata,
++            turn_origin=turn_origin)
+         if not isolated_response.get("error"):
+             # The truncation already happened inline above (memory + DB).
+             isolated_response["result"].update(survivor_fields)
+@@ -987,7 +993,7 @@ def _(rid, params: dict) -> dict:
+     run_thread = threading.Thread(
+         target=lambda: _run_after_agent_ready(
+             rid, sid, session, text, display_kind, display_metadata, hosted_terminal_callback, turn_author,
+-            hosted_images),
++            hosted_images, turn_origin),
+         daemon=True, name=f"prompt-submit-{sid}")
+     # Handle lets session.interrupt tell a live turn from a stuck `running` flag.
+     session["_run_thread"] = run_thread
+diff --git a/tui_gateway/methods_session_interrupt.py b/tui_gateway/methods_session_interrupt.py
+index 43ba350..68313a5 100644
+--- a/tui_gateway/methods_session_interrupt.py
++++ b/tui_gateway/methods_session_interrupt.py
+@@ -145,7 +145,7 @@ def _correction_method(name: str, verb: str, accepted_status: str, supported, un
+         # Redirect during the turn-build window (running=True, agent None): queue for the next turn instead of
+         # a misleading 4010 the client swallows into a lost follow-up.
+         if verb == "redirect" and agent is None and session.get("running"):
+-            _enqueue_prompt(session, text, current_transport() or _stdio_transport)
++            _enqueue_prompt(session, text, current_transport() or _stdio_transport, turn_origin="person")
+             session["last_active"] = time.time()
+             return _ok(rid, {"status": "queued", "text": text})
+         # Compression in flight: queue instead of steering/redirecting. A correction that
+@@ -154,7 +154,7 @@ def _correction_method(name: str, verb: str, accepted_status: str, supported, un
+         # drains when compression finishes (the Discord-gateway contract; mirrors the
+         # interrupt→queue demotion in gateway/run_busy.py for the channel busy path).
+         if _session_compression_in_flight(session):
+-            _enqueue_prompt(session, text, current_transport() or _stdio_transport)
++            _enqueue_prompt(session, text, current_transport() or _stdio_transport, turn_origin="person")
+             session["last_active"] = time.time()
+             return _ok(rid, {"status": "queued", "text": text})
+         if not supported(agent):
+diff --git a/tui_gateway/prompt_turn.py b/tui_gateway/prompt_turn.py
+index c51116a..f719847 100644
+--- a/tui_gateway/prompt_turn.py
++++ b/tui_gateway/prompt_turn.py
+@@ -448,7 +448,7 @@ def _run_post_turn_followups(
+     steer = result.get("pending_steer") if isinstance(result, dict) else None
+     if isinstance(steer, str) and steer.strip():
+         with session["history_lock"]:
+-            _enqueue_prompt(session, steer, session.get("transport"))
++            _enqueue_prompt(session, steer, session.get("transport"), turn_origin="person")  # a person's /steer
+     if _drain_queued_prompt(rid, sid, session):
+         return
+     if goal_followup:
+@@ -1124,7 +1124,9 @@ def _run_prompt_submit(
+     display_metadata: dict | None = None, image_paths: list[str] | None = None,
+     queued_prompt_generation: int | None = None,
+     terminal_callback: Callable[[dict[str, Any]], None] | None = None,
+-    turn_author: dict | None = None, report_ownership_refusal: bool = True) -> bool:
++    turn_author: dict | None = None, report_ownership_refusal: bool = True, turn_origin: str = "") -> bool:
++    # turn_origin: "person" from prompt.submit and the queue of a person's prompts only (agent/turn_origin.py); the
++    # synthesized turns that enter here directly (notices, wake-ups, auto-continue, goal steps) leave it "".
+     # Every dispatch binds the session's own row (session_key, real source) before the turn writes:
+     # the synthesized turns that enter here directly (crash auto-continue, queued-prompt drain,
+     # wake-ups) bypass prompt.submit's persist, and a row-less turn is otherwise materialized by
+@@ -1188,9 +1190,11 @@ def _run_prompt_submit(
+                     st.receipt_committed = True
+                 return
+             prompt, run_message, cols, streamer = prepared
+-            _invoke_agent(
+-                sid, session, st, prompt, run_message, streamer, images, display_kind,
+-                display_metadata, turn_author, text)
++            from agent.turn_origin import turn_opened_by
++            with turn_opened_by(turn_origin):  # this thread runs the turn: the mark holds for its run_conversation
++                _invoke_agent(
++                    sid, session, st, prompt, run_message, streamer, images, display_kind,
++                    display_metadata, turn_author, text)
+             status_note = _absorb_turn_result(
+                 sid, session, st, text, display_kind, display_metadata)
+             payload, raw, status = _complete_turn_payload(session, st, status_note, cols)
+diff --git a/tui_gateway/session_auto_continue.py b/tui_gateway/session_auto_continue.py
+index 59c87b6..0800afb 100644
+--- a/tui_gateway/session_auto_continue.py
++++ b/tui_gateway/session_auto_continue.py
+@@ -146,7 +146,7 @@ def _ac_inflight_original(session: dict) -> str:
+ 
+ 
+ def _enqueue_prompt(session: dict, text: Any, transport: Any, image_paths: list[str] | None = None,
+-                    turn_author: dict | None = None) -> dict | None:
++                    turn_author: dict | None = None, turn_origin: str = "") -> dict | None:
+     """Queue a message for the next turn. Text-only arrivals share a slot and merge losslessly (like the
+     consecutive-user merge in ``repair_message_sequence``); image-bearing and authored ones stay separate
+     envelopes so attachment chronology and the sender survive. ``transport`` is pinned so the drained turn
+@@ -161,11 +161,15 @@ def _enqueue_prompt(session: dict, text: Any, transport: Any, image_paths: list[
+     # A text-only self-copy of the live prompt would restart it on drain; an authored copy is another sender's message.
+     if text_only and not turn_author and text.strip() == _ac_inflight_original(session) != "":
+         return None
++    # turn_origin: "person" for a person's prompt (agent/turn_origin.py); a plugin's injected prompt has none, and the
++    # two never share an envelope, or the drained turn would count the injected text as the person's.
+     queued = {"text": text, "transport": transport, **({"image_paths": image_paths} if image_paths else {}),
+-              **({"turn_author": turn_author} if turn_author else {})}
++              **({"turn_author": turn_author} if turn_author else {}),
++              **({"turn_origin": turn_origin} if turn_origin else {})}
+     existing = session.get("queued_prompt")
+     if (existing and text_only and not turn_author and isinstance(existing.get("text"), str)
+             and not existing.get("image_paths") and not existing.get("turn_author")
++            and existing.get("turn_origin", "") == (turn_origin or "")
+             and not session.get("queued_prompts")):
+         prev = existing["text"]
+         existing["text"] = f"{prev}\n\n{text}" if prev and text else (prev or text)
+@@ -399,7 +403,8 @@ def _replace_queued_user_row_for_turn(session: dict, queued: dict, is_dispatchin
+ 
+ 
+ def _handle_busy_submit(rid, sid: str, session: dict, text: Any, transport: Any, queued: bool = False,
+-                        turn_author: dict | None = None, display_kind: str | None = None) -> dict | None:
++                        turn_author: dict | None = None, display_kind: str | None = None,
++                        turn_origin: str = "") -> dict | None:
+     """Apply ``display.busy_input_mode`` to a mid-turn prompt instead of rejecting it (rejection made clients busy-retry
+     and drop sends): ``interrupt`` (default) → redirect, falling back to hard interrupt + queue; ``queue`` → queue only;
+     ``steer`` → inject after the current atomic action. ``queued=True`` (client queue drain) forces queue mode: a "run
+@@ -437,7 +442,8 @@ def _handle_busy_submit(rid, sid: str, session: dict, text: Any, transport: Any,
+             if image_paths:
+                 session["attached_images"] = image_paths + list(session.get("attached_images", []))
+             return None
+-        envelope = _enqueue_prompt(session, text, transport, image_paths=image_paths, turn_author=turn_author)
++        envelope = _enqueue_prompt(session, text, transport, image_paths=image_paths, turn_author=turn_author,
++                                   turn_origin=turn_origin)
+         # Durable AT ACCEPT (not when the turn runs): a cold resume sees the queued message and a
+         # backend restart cannot lose it. Lives on the envelope, never the shared session slot.
+         if envelope is not None:
+@@ -485,6 +491,8 @@ def _drain_queued_prompt(rid, sid: str, session: dict) -> bool:
+     kwargs: dict = {"queued_prompt_generation": queue_generation}
+     if queued.get("image_paths"):
+         kwargs["image_paths"] = queued["image_paths"]
++    if queued.get("turn_origin"):
++        kwargs["turn_origin"] = queued["turn_origin"]
+     # Re-place the accept-time rows (if any) at the transcript END before the turn's rows follow
+     # them, and slot the dispatching envelope's fresh row for adoption. EVERY queued envelope is
+     # re-placed in acceptance order: a later-accepted prompt's row must never sit behind while an

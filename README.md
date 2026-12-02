@@ -1,0 +1,65 @@
+# Agents’ Memory Ledger
+
+**让 Codex 和 Hermes 共用一套本地、可追溯的长期记忆。** 一端写入，另一端无需复制数据库即可召回。它不是给每个 Agent 同步一份文件，而是让它们连接同一个版本化 SQLite 事实账本。
+
+[下载源码 ZIP](https://github.com/liwangcc/agents-memory-ledger/archive/refs/heads/main.zip) · [安装手册](docs/INSTALL.md) · [召回评测与微调](benchmarks/README.md) · [MIT](LICENSE)
+
+## 能做什么
+
+| 能力 | 实际行为 |
+|---|---|
+| **跨 Agent 共享** | Codex 用 MCP + 提交前钩子；Hermes 用 Memory Provider 插件预取，并通过 MCP 提供记忆工具。两端连接同一个数据目录的本地服务。 |
+| **防双写与并发覆盖** | 同一个数据目录只起一个服务；重复正文可去重。同一事实的多方改写必须带读到的 `expect` 版本，版本不符即拒绝；审批后执行前再验一次，避免后提交的旧文本覆盖别人刚写的新事实。它不保证把两条语义相近但文字不同的事实自动合并。 |
+| **防继续使用过期记忆** | 记录近期召回或读到的事实版本。对受跟踪的事实，宿主在工具返回或下一轮边界收到更正；旧版写入仍会被拒绝。不会中断已经发出的模型请求，也不检查没有经过账本的普通工具动作。 |
+| **召回边界** | 对新对话消息预取，跳过寒暄、已识别的后台消息和同轮重复输入；默认允许无法验证来源的宿主事件，严格模式可拒绝 `unverified`，但会影响没有来源标记的宿主自动召回。也能用 `recall` 主动读。 |
+| **审批与历史** | 改写/删除等操作按宿主的审批模式走，通常先显示差异，拒绝、超时或审批后事实已变则不执行。显式开启全自动的宿主可以不弹窗；写入仍受版本检查。 |
+| **本地 UI** | `agents-memory-ledger ui` 查看服务、数据、连接中的 Agent、召回和配置诊断。只监听回环地址，定位为单机、单用户，不要对公网开放端口。 |
+
+![从独立测试库运行的本地 UI](docs/images/ledger-ui.png)
+
+## 下载、安装和接入
+
+安装 **Ledger 服务**需要 Python 3.11+。Windows PowerShell：
+
+```powershell
+git clone https://github.com/liwangcc/agents-memory-ledger.git
+cd agents-memory-ledger
+powershell -ExecutionPolicy Bypass -File installers/windows/install.ps1
+```
+
+新开终端，再执行：
+
+```powershell
+agents-memory-ledger setup --no-agents
+agents-memory-ledger agents install codex
+agents-memory-ledger agents install hermes
+agents-memory-ledger doctor
+agents-memory-ledger ui
+```
+
+1. **Codex：**重启，输入 `/hooks` 并信任这套钩子。已经有旧的记忆 MCP、提交前钩子或另一个共享记忆服务时，先备份配置，再停用旧接入，避免同一轮注入两次或把两份库当成一份。
+2. **Hermes：**把安装输出指向的 `hermes-mcp-server.yaml` 中 `agents_memory_ledger` 项合并到目标档案 `config.yaml` 的 `mcp_servers`，不要覆盖别的服务器；然后针对同一档案运行 `hermes config set memory.provider agents-memory-ledger`，重启相关宿主。只启用一套记忆工具。详见 [Agent 接入](docs/AGENT-ADAPTERS.md#hermes)。
+3. **试共享：**在一端明确存一条无隐私的虚构事实（例如「灰桦学习小组用蓝色便签记单词」），另一端开新会话问它。用 `agents-memory-ledger agents list` 和 `doctor` 检查两端是否指向同一库。
+
+在已有 Python 虚拟环境中，也可用 `python -m pip install ".[mcp]"` 从克隆/ZIP 安装。**没有 PyPI 发行**；Linux/WSL、迁移旧库与回滚见 [安装](docs/INSTALL.md) 和 [迁移](docs/MIGRATION.md)。
+
+### Hermes 宿主的 Python 版本
+
+| Hermes 的解释器 | 默认 MCP 路线 |
+|---|---|
+| **3.14** | 已验收支持 MCP elicitation 的构建，无需打审批补丁，推荐。未来 Python 版本仍需 Hermes 本身支持，不承诺未发布版本。 |
+| **3.13** | `threading.Lock` 已是类，不应触发下述注解问题；本项目未做该版本 Hermes 全链路验收。 |
+| **3.11 / 3.12** | 受影响旧构建会在加载 `tools/mcp_oauth.py` 时因 `threading.Lock \| None` 跳过工具发现。升级 Hermes 的 Python，或对匹配的源码基线应用 [3.11/3.12 兼容补丁](patches/README.md)。注解补丁不同于 `--tools plugin` 路线的审批补丁。 |
+
+### CPU、CUDA、MPS 与模型
+
+- **没有显卡也能用**：默认词法召回，不需要下载模型、不依赖 Torch。可选本地侧车在词法结果上做 **BGE-M3** 向量补充，再用 **Qwen3-Reranker-0.6B** 复核/排序。侧车没就绪、失联或超时会降级，不把部分结果说成完整语义召回。
+- **CUDA**：侧车在可用时自动选择 CUDA。**CPU-only** 可跑语义模型，但通常更慢。**Apple MPS**：用 `SEMANTIC_DEVICE=mps` 显式启用，现有侧车代码有这一路；前身在一台 M5 有实测，Ledger 本身还未完成 macOS/MPS 全链路验收。
+- **耗时、资源和召回精度**：见 [可复算的本地测量和历史 Holographic 对照](benchmarks/README.md)。新测的 Ledger 与前身插件的基准分别列示，不把历史数字冒充此版本成绩。
+- **模型微调**：已有 Qwen3 复核器的 LoRA 实验，公开合成训练数据、留出分数和历史评测；未把微调权重作为默认模型，也不随仓库分发权重。可用自己生成的完整兼容模型目录，详见 [语义召回](docs/USER-GUIDE.md#语义召回)。
+
+## 文档与测试
+
+- [日常用法与设置](docs/USER-GUIDE.md) · [Agent 和 MCP 接入](docs/AGENT-ADAPTERS.md) · [排查](docs/TROUBLESHOOTING.md) · [架构与 HTTP 接口](docs/ARCHITECTURE.md)
+- `python -m pip install -e ".[dev]"` 后运行 `python -m pytest -q`。测试使用虚构事实和临时库，不需要日常数据库、模型权重或账号凭据。
+- [合成学习场景](benchmarks/synthetic.json) · [跨引擎回放夹具](tests/parity/hermes_transcript.json) · [第三方归属](NOTICE)

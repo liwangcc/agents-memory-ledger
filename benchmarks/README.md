@@ -1,0 +1,55 @@
+# 召回、资源与微调证据
+
+先区分两组结果：**首发 Ledger 的实时服务测量**，以及**前身日常插件与 Holographic 原版的历史对照**。两组不能混成一张榜，也不能用检索结果推断最终模型回答正确率。
+
+## Ledger 0.1.0：不下载模型的回环测试
+
+[合成输入和标签](synthetic.json)包含 8 条虚构事实、10 条有目标问题和 2 条无须召回的负例，覆盖中文、英文、跨语关键词和近邻干扰；无真实学习者或个人库资料。
+
+| 实测项 | Windows / i7-12650H / Python 3.14.6 / 纯词法 |
+|---|---:|
+| 命中@5（有答案题） | 10 / 10 |
+| 无目标但有输出 | 0 / 2 |
+| 前五中展示的非目标事实 | 0 |
+| 热态服务往返延迟（120 次串行） | P50 15.059 ms / P95 26.821 ms |
+| 冷启动到服务可达（一次） | 835.429 ms |
+| 服务进程采样峰值 RSS | 89.85 MiB |
+| 热态批次服务 CPU 时间 / 墙钟 | 0.3438 s / 1.7596 s |
+
+[逐次回执](results/windows-lexical.json)。计时包含本地 HTTP 往返，不含宿主、主模型、浏览器或可选模型进程；RSS 是服务进程采样值，不是整机占用或最小配置。小样本只用于安装冒烟和复算示例；不是召回质量排名。
+
+```bash
+python -m pip install ".[mcp]" psutil
+python benchmarks/run.py --repeats 10 > lexical.json
+python benchmarks/run.py --verify benchmarks/results/windows-lexical.json
+```
+
+## Holographic 原版对照：历史 618 行
+
+来源：[冻结的对照报告与方法](https://github.com/liwangcc/hermes-optimization/blob/9305d5112f2b461d1a4704db269a670638a56924/memory/recall-race/VS-OFFICIAL.md)。同一批 618 行（其中 300 道有标准答案），只数展示全文，指针另计；公平基线是**带同一套关键词**的 Holographic 主线（当时的 v0.31.4，`67229de`），这不是与最新版的比较。
+
+| 当时的实验臂 | 命中@5 | 展示 | 非目标 | 噪声行 | 混淆行 |
+|---|---:|---:|---:|---:|---:|
+| Holographic 原版，不带关键词 | 206 / 300 | 1139 | 915 | 142 | 45 |
+| Holographic 原版，带关键词 | 244 / 300 | 1273 | 1004 | 155 | 52 |
+| 前身日常版，开复核（当时 CUDA 读取策略） | 273 / 300 | 822 | 524 | 129 | 31 |
+| 前身日常版，LoRA + 重拟合系数 | 276 / 300 | 673 | 365 | 122 | 31 |
+
+命中@5 按题计，前五包含任一目标即算命中；非目标按展示事实条数计；噪声行是没标签目标/闲聊却展示事实的查询；混淆沿用各数据集的干扰项定义。日常版虽然提高了总体命中，并未满足上游「一个目标都不丢」门禁。不要外推到长库、自然对话、所有语言或当前 Ledger 二进制。
+
+原版两臂用 [逐题行](https://github.com/liwangcc/hermes-optimization/tree/9305d5112f2b461d1a4704db269a670638a56924/memory/recall-race/vs-official/rows) 和 `pack/labels.json` 已复算。把那个仓库检出到上面的固定 SHA，再运行 `python benchmarks/recount_holographic.py <检出>/memory/recall-race`。日常版历史结果来自冻结回放，LoRA 与微调前的数字可对照 [原始输出](https://github.com/liwangcc/hermes-optimization/blob/9305d5112f2b461d1a4704db269a670638a56924/memory/recall-race/finetune/receipts/subset-618.txt)；旧实验完整 harness 未公开，不能只靠公开工件从零重跑日常臂。
+
+## 可选语义侧车：CPU、CUDA、MPS
+
+| 路线 | 如何选 | 依据与边界 |
+|---|---|---|
+| 纯词法 | 默认；没有 Torch 或 GPU 也能用 | 当前 Ledger 的实测见上表 |
+| BGE-M3 + Qwen3-Reranker-0.6B，CUDA | 普通方式启动；PyTorch 可用 CUDA 时自动选 | 前身在 RTX 4060 笔记本上，热 `/judge` 两档约 0.24 / 0.38 秒；不是当前 Ledger 端到端数字 |
+| 同样的模型，CPU | 无 CUDA 默认走 CPU；或给服务继承 `SEMANTIC_DEVICE=cpu` | 前身在同机 CPU 的 123 题整轮召回中位 1.1 秒、P95 2.7 秒；较长候选可能超预算 |
+| Apple Silicon MPS | 给服务继承 `SEMANTIC_DEVICE=mps`；PyTorch 必须支持 MPS | 前身的一台 M5 用户回执：本地召回 0.18～0.27 秒，热 `/judge` 0.08～0.33 秒；**当前 Ledger 未在 Mac 上重测** |
+
+历史耗时和测量口径见 [前身的平台实测](https://github.com/liwangcc/hermes-optimization/blob/9305d5112f2b461d1a4704db269a670638a56924/docs/platforms.md#复核召回在没有-cuda-的机器上)。BGE-M3 权重约 2.3 GB；当时的 Qwen3-0.6B 合并权重约 1.2 GB。**权重文件大小不是 RAM/VRAM 需求**；两模型的驻留与峰值没有本版可发布的分设备测量，不写成固定占用。Ledger `setup` 会加载、计时并报告当前侧车与精排是否在预算内；[使用手册](../docs/USER-GUIDE.md#语义召回)有模型路径和诊断字段。修改设备环境变量后需要重启 Ledger 服务才能让新的侧车继承它。
+
+## Qwen3 复核器的 LoRA 实验
+
+[冻结的训练方法、合成数据和留出分数](https://github.com/liwangcc/hermes-optimization/tree/9305d5112f2b461d1a4704db269a670638a56924/memory/recall-race/finetune)：30 个自写合成库，27 个用于训练、3 个留出；在 Qwen3-Reranker-0.6B 上做 `q_proj` / `v_proj` LoRA；官方题集未用于 LoRA 训练，历史对照的三项系数是在开发池重拟合。冻结系数与重拟合的结果分别报告，不把增益全归因于 LoRA。**本仓库没有训练器、默认微调权重或自动下载**；自己的兼容完整模型可传给 `setup --reranker-model <模型目录>`。

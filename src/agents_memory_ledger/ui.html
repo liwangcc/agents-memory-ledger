@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agents' Memory Ledger</title>
+<style>
+:root { --bg:#f6f6f3; --panel:#fff; --ink:#1f2328; --soft:#5d6675; --line:#dcdcd6; --accent:#2f6f5e; --accent-ink:#fff; --bad:#b42318; --warn:#93370d; }
+@media (prefers-color-scheme: dark) { :root { --bg:#16181b; --panel:#1f2226; --ink:#e6e7e9; --soft:#a4abb5; --line:#33373d; --accent:#6fc3a8; --accent-ink:#0d2019; --bad:#f97066; --warn:#fdb022; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.55 system-ui, "Segoe UI", "Microsoft YaHei", sans-serif; }
+header { display:flex; flex-wrap:wrap; gap:12px; align-items:baseline; padding:14px 20px; border-bottom:1px solid var(--line); }
+header h1 { margin:0; font-size:17px; }
+#state { color:var(--soft); }
+nav { display:flex; flex-wrap:wrap; gap:4px; padding:10px 16px 0; }
+nav button { border:1px solid transparent; border-bottom:none; background:none; color:var(--soft); padding:7px 12px; border-radius:6px 6px 0 0; cursor:pointer; font:inherit; }
+nav button[aria-selected=true] { background:var(--panel); border-color:var(--line); color:var(--ink); }
+main { margin:0 16px 24px; padding:18px; background:var(--panel); border:1px solid var(--line); border-radius:0 6px 6px 6px; min-height:300px; }
+h2 { font-size:15px; margin:18px 0 8px; } h2:first-child { margin-top:0; }
+table { border-collapse:collapse; width:100%; }
+th, td { text-align:left; padding:5px 10px 5px 0; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color:var(--soft); font-weight:500; white-space:nowrap; }
+td { overflow-wrap:anywhere; }
+input, select, textarea { font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:5px; padding:6px 8px; max-width:100%; }
+textarea { width:100%; min-height:70px; }
+button.act { font:inherit; font-weight:600; background:var(--accent); color:var(--accent-ink); border:none; border-radius:5px; padding:7px 14px; cursor:pointer; }
+button.act:disabled { opacity:.5; cursor:default; }
+pre { background:var(--bg); border:1px solid var(--line); border-radius:5px; padding:10px; overflow:auto; white-space:pre-wrap; word-break:break-word; margin:8px 0; max-height:340px; }
+.error { color:var(--bad); } .warning { color:var(--warn); } .muted { color:var(--soft); }
+.notice { border:1px solid var(--warn); border-radius:5px; padding:8px 12px; margin:8px 0; }
+.row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:10px 0; }
+.form { display:grid; grid-template-columns:minmax(150px, 260px) minmax(160px, 320px); gap:10px 18px; align-items:center; margin:12px 0; }
+.form input, .form select { width:100%; }
+@media (max-width: 560px) { .form { grid-template-columns:1fr; gap:4px 0; } .form label { margin-top:8px; } }
+</style>
+</head>
+<body>
+<header><h1>Agents' Memory Ledger</h1><span id="state">正在连接…</span></header>
+<nav id="tabs"></nav>
+<main id="view"></main>
+<script>
+"use strict";
+const token = decodeURIComponent(location.hash.slice(1));
+const instance = "ui-" + Math.random().toString(16).slice(2, 14);
+const view = document.getElementById("view"), state = document.getElementById("state");
+const esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const registered = { installed: "已登记", missing: "未登记", differs: "登记已过期" };
+// 这一项由人抄进 Hermes 的 config.yaml，本程序只读不写
+function hermesServer(h) {
+  if (h.tools === "plugin") return h.mcp_server === "missing" ? "没有（不需要）" : '<span class="warning">多余：模型会看到两套记忆工具，请从 config.yaml 里去掉这一项</span>';
+  if (h.mcp_server === "installed") return "已登记";
+  const detail = h.mcp_server === "differs" ? "与本次安装不一致，可能指向别的数据目录" : "未登记，Hermes 里的模型没有 Agents' Memory Ledger 工具";
+  return '<span class="warning">' + detail + "。把数据目录里 hermes-mcp-server.yaml 的内容抄进这个档案的 config.yaml。已有 mcp_servers 时，只抄 agents_memory_ledger 一项，与其他服务器对齐，替换原有同名项。然后重启 Hermes。</span>";
+}
+
+async function api(method, path, body) {
+  const response = await fetch(path, { method, body: body === undefined ? undefined : JSON.stringify(body),
+    headers: { "Authorization": "Bearer " + token, "X-Agent-Id": "ui", "X-Agent-Instance": instance, "Content-Type": "application/json" } });
+  const data = await response.json();
+  if (!response.ok) throw new Error((data.code || response.status) + ": " + (data.message || ""));
+  return data;
+}
+const rows = (pairs) => "<table>" + pairs.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${v}</td></tr>`).join("") + "</table>";
+const grid = (heads, lines) => "<table><tr>" + heads.map((h) => `<th>${esc(h)}</th>`).join("") + "</tr>" +
+  lines.map((line) => "<tr>" + line.map((cell) => `<td>${cell}</td>`).join("") + "</tr>").join("") + "</table>";
+function fail(root, message) { const p = document.createElement("p"); p.className = "error"; p.textContent = message; root.prepend(p); }
+function button(root, label, run) {
+  const el = document.createElement("button"); el.className = "act"; el.textContent = label;
+  el.onclick = async () => { el.disabled = true; try { await run(); } catch (e) { fail(root, e.message); } el.disabled = false; };
+  return el;
+}
+
+// The semantic side as /v1/health and /v1/diagnostics give it: what is configured, and what the sidecar can do now.
+const semanticStates = { starting: "侧车正在加载模型，召回暂时只用词法", indexing: "可用，但精排读取的索引还没建完", failed: "侧车没有在服务，只用词法",
+  absent: "没有侧车应答，只用词法", foreign: "地址上的侧车属于别的事实库，没有使用它",
+  incompatible: "侧车答完就断开连接，不向它发送查找、精排或索引请求，召回只用词法" };
+const semanticNow = (s) => !s.enabled ? "关闭（词法）" : (s.state === "ready" ? "可用" : `<span class="warning">${esc(semanticStates[s.state] || s.state)}</span>`) +
+  (s.device ? `（${esc(s.device)}，已索引 ${esc(s.facts_indexed)}/${esc(s.facts)} 条）` : "") + (s.detail ? `<br><span class="muted">${esc(s.detail)}</span>` : "");
+function judgeNow(s) {
+  if (!s.judge) return "关闭";
+  if (s.state === "incompatible" || s.state === "foreign") return '<span class="warning">已开启，当前侧车不可用</span>';
+  if (s.judge_loaded) return "已开启，模型已加载";
+  return `<span class="warning">已开启，${s.state === "ready" || s.state === "indexing" ? "但侧车没有加载精排模型" : "侧车就绪后才能用"}</span>`;
+}
+const stageText = { ran: "已运行", skipped: "这条消息不需要", failed: "没有成功", off: "未开启" };
+const reasonText = { timeout: "侧车没有在等待时间内答完", unavailable: "侧车不可用", starting: "侧车还在加载模型", failed: "侧车没有在服务", foreign: "地址上的侧车属于别的事实库", incompatible: "侧车不保持连接，不能用",
+  no_judge: "侧车没有加载精排模型", judge_paused: "精排上次失败后暂停中", invalid_answer: "侧车的精排应答无法使用", indexing: "精排读取的索引还缺事实", error: "召回出错" };
+
+// Each page fills the element it is given. A page that answers after the reader moved on fills an element that
+// is no longer shown.
+const pages = {
+  "概览": async (root) => {
+    const d = await api("GET", "/v1/diagnostics");
+    root.innerHTML = "<h2>服务</h2>" + rows([["版本", esc(d.version)], ["数据目录", esc(d.data_dir)], ["事实库", esc(d.database.file)],
+      ["事实数量", esc(d.database.facts)], ["语义召回", semanticNow(d.semantic)], ["复核精排", judgeNow(d.semantic)],
+      ["上一次用到语义的召回", !d.semantic.enabled ? "—" : d.semantic.degraded ? '<span class="warning">有降级，原因见日志的召回行</span>' : "正常"], ["待批准的写入", esc(d.pending_approvals)]]) +
+      "<h2>在线的 Agent</h2>" + (d.clients.length ? grid(["Agent", "版本", "上次心跳（秒前）"], d.clients.map((c) => [esc(c.agent), esc(c.version), esc(c.last_seen_seconds)])) : '<p class="muted">没有客户端在线。这个页面开着时服务不会闲置退出。</p>') +
+      (d.config_warnings.length ? "<h2>配置警告</h2>" + d.config_warnings.map((w) => `<p class="warning">${esc(w)}</p>`).join("") : "");
+  },
+  "召回": async (root) => {
+    root.innerHTML = '<h2>召回测试</h2><p class="muted">和 Agent 提交前召回走同一条路径。测试会计入事实的召回次数；同一会话在重复窗口内不会重复给出同一条事实。</p>' +
+      '<textarea id="prompt" placeholder="输入一句会对 Agent 说的话"></textarea><div class="row" id="go"></div><div id="out"></div>';
+    root.querySelector("#go").append(button(root, "召回", async () => {
+      const started = performance.now();
+      const found = await api("POST", "/v1/recall", { prompt: root.querySelector("#prompt").value, session_id: "ui-" + Date.now() });
+      root.querySelector("#out").innerHTML = rows([["命中", esc(found.count)], ["耗时", Math.round(performance.now() - started) + " 毫秒"],
+        ["各阶段", ["lexical", "semantic", "judge"].map((k, i) => ["词法", "语义", "精排"][i] + "：" + esc(stageText[found.stages[k]] || found.stages[k])).join("；")],
+        ["降级", found.degraded ? `<span class="warning">是：${esc(reasonText[found.degraded_reason] || found.degraded_reason)}</span>` : "否"], ["召回编号", esc(found.recall_id)]]) +
+        (found.facts.length ? grid(["编号", "可信度", "来源", "正文"], found.facts.map((f) => ["#" + esc(f.fact_id), esc(f.trust), esc(f.origin), esc(f.content)])) : "") +
+        '<p class="muted">各阶段只说这一次有没有运行、为什么没成功。引擎不对外给出每个阶段各自的候选和分数，下面是最终命中。</p>';
+    }));
+  },
+  "Agent": async (root) => {
+    const [a, d] = await Promise.all([api("GET", "/v1/agents"), api("GET", "/v1/diagnostics")]);
+    root.innerHTML = "<h2>Codex</h2>" + (a.codex ? rows([["设置目录", esc(a.codex.home)], ["MCP 登记", esc(registered[a.codex.mcp_server] || a.codex.mcp_server)], ["提交前钩子", a.codex.hook ? "已登记" : '<span class="error">缺失</span>'],
+      ["旧的 hermes_shared_memory", a.codex.older_bridge_registered ? '<span class="warning">仍在登记，会重复召回</span>' : "没有"]]) + '<div class="row" id="fix-codex"></div>' : '<p class="muted">这台机器上没有找到 Codex。</p>') +
+      "<h2>Hermes</h2>" + (a.hermes ? rows([["档案", esc(a.hermes.home)], ["Provider 插件", esc(registered[a.hermes.plugin] || a.hermes.plugin)], ["当前 memory.provider", esc(a.hermes.active_provider || "未设置")],
+        ["记忆工具来自", a.hermes.tools === "plugin" ? "Provider 插件（改写和删除的确认需要带审批补丁的 Hermes）" : "MCP 服务器（经 Hermes 的 MCP 询问确认）"],
+        ["config.yaml 里的 mcp_servers.agents_memory_ledger", hermesServer(a.hermes)]]) + '<div class="row" id="fix-hermes"></div>' : '<p class="muted">这台机器上没有找到 Hermes 档案。</p>') +
+      "<h2>现在连着的</h2>" + (d.clients.length ? grid(["Agent", "上次心跳（秒前）"], d.clients.map((c) => [esc(c.agent), esc(c.last_seen_seconds)])) : '<p class="muted">没有。</p>') +
+      '<p class="muted">Codex 的登记修复后要重启 Codex；如果 /hooks 里把记忆钩子标成未信任，需要重新信任，否则不会自动召回。<br>通用 MCP Agent：把 <code>python -m agents_memory_ledger.adapters.mcp --agent 名称</code> 登记成 STDIO MCP 服务器。没有提交前钩子的 Agent 不会自动召回。</p>';
+    for (const [agent, label] of [["codex", "安装或修复 Codex 的登记"], ["hermes", "安装或修复 Hermes 的插件"]]) { const slot = root.querySelector("#fix-" + agent);
+      if (slot) slot.append(button(root, label, async () => { await api("POST", "/v1/agents/repair", { agent }); await show("Agent"); })); }
+  },
+  "模型": async (root) => {
+    const [d, doc] = await Promise.all([api("GET", "/v1/diagnostics"), api("GET", "/v1/doctor")]);
+    const m = d.config.models, found = doc.findings.filter((f) => f.check.startsWith("models") || f.check === "recall");
+    root.innerHTML = "<h2>向量模型</h2>" + rows([["模式", m.embedding.mode === "local" ? "本机侧车" : "关闭"], ["侧车地址", esc(m.embedding.url)], ["状态", semanticNow(d.semantic)], ["召回等它多久", esc(d.config.recall.semantic_timeout_ms) + " 毫秒"]]) +
+      "<h2>复核精排</h2>" + rows([["启用", m.reranker.enabled ? "是" : "否"], ["模型目录", esc(m.reranker.model || "未设置")], ["状态", judgeNow(d.semantic)]]) +
+      (found.length ? "<h2>实测和问题</h2>" + found.map((f) => `<p class="${esc(f.level)}">${esc(f.message)}` + (f.fix ? `<br><span class="muted">${esc(f.fix)}</span>` : "") + "</p>").join("") : "") +
+      '<p class="muted">侧车就绪时，打开本页会先让它把还没索引的事实索引上，再实测三次查找、取最慢的一次（开了精排再测一次精排），慢的机器上要等几秒到十几秒；索引没建完或侧车不应答时每个探测最多等 10 秒，会更久。</p>' +
+      '<p class="muted">这一版不下载模型。开启语义召回：<code>agents-memory-ledger setup --semantic-python &lt;装有 torch 的 Python&gt; --embedding-model &lt;模型目录&gt;</code>，它会实测查找耗时并写好等待时间。模型测试须发出请求并等满时间才记为超时。侧车由服务启动、随服务停止；加载期间和召回超时时会退回词法。</p>';
+  },
+  "审批": async (root) => {
+    const d = await api("GET", "/v1/diagnostics"), a = d.config.approvals;
+    root.innerHTML = "<h2>写入要不要问</h2>" + grid(["类别", "例子", "处理"], [["读取", "检索、按编号读、历史、统计", "不询问"], ["纯新增", "新增事实、新别名、加关键词", "不询问"],
+      ["改写", "改写、修正、去掉关键词或标签、降低可信度", "每次询问"], ["高影响", "结束、合并、重命名、拆分", "每次询问并显示影响范围"], ["永久删除", "删除、批量删除", "单条逐个确认，批量一次确认"]]) +
+      "<h2>设置</h2>" + rows([["批准界面", "由宿主 Agent（Codex 或 Hermes）显示"], ["确认文字的语言", a.language === "zh" ? "中文" : "English"], ["批量删除", "一次确认"], ["批准的有效期", esc(a.token_seconds) + " 秒"], ["等待批准的写入", esc(d.pending_approvals)]]) +
+      '<p class="muted">服务只执行带着一次性批准令牌、并且事实在预览之后没有变过的写入。两个 Agent 同时改同一条事实时只有一个成功。</p>';
+  },
+  "分区": async (root) => {
+    root.innerHTML = '<h2>分区</h2><p>当前只有共享分区：所有 Agent 读写同一个事实库。</p><p class="muted">按 Agent 或按用户隔离是预留能力，这一版没有实现；配置里写其他取值会直接报错，而不是装作隔离了。</p>';
+  },
+  "数据": async (root) => {
+    const [s, m] = await Promise.all([api("GET", "/v1/stats"), api("GET", "/v1/migration")]);
+    root.innerHTML = "<h2>事实库</h2>" + rows([["文件", esc(s.file)], ["大小", Math.round(s.bytes / 1024) + " KB"], ["日志模式", esc(s.journal_mode)]]) +
+      '<div class="row" id="backup"></div><div id="backup-out"></div>' +
+      grid(["表", "行数"], Object.entries(s.tables).filter(([name]) => !name.includes("_fts_")).map(([name, count]) => [esc(name), esc(count)])) +
+      (m.source ? "<h2>迁移记录</h2>" + rows([["时间", esc(m.migrated_at)], ["来源", esc(m.source)], ["来源的备份", esc(m.backup)], ["迁移前事实数", esc(m.tables_before.facts)], ["迁移后事实数", esc(m.tables_after.facts)],
+        ["没带过来的设置", esc((m.settings_skipped || []).join("；") || "没有")]]) : "");
+    root.querySelector("#backup").append(button(root, "备份事实库", async () => {
+      const done = await api("POST", "/v1/backup", {});
+      root.querySelector("#backup-out").innerHTML = `<p>已备份到 ${esc(done.backup)}</p><p class="muted">备份不含导出的正文文件。恢复用 agents-memory-ledger restore。</p>`;
+    }));
+  },
+  "诊断": async (root) => {
+    const [doc, logs] = await Promise.all([api("GET", "/v1/doctor"), api("GET", "/v1/logs")]);
+    const level = { error: "错误", warning: "警告", info: "说明" };
+    root.innerHTML = "<h2>检查结果</h2>" + (doc.findings.length ? doc.findings.map((f) => `<p class="${esc(f.level)}">${esc(level[f.level] || f.level)} [${esc(f.check)}] ${esc(f.message)}` + (f.fix ? `<br><span class="muted">${esc(f.fix)}</span>` : "") + "</p>").join("") : "<p>没有发现问题。</p>") +
+      '<div class="row" id="acts"></div><p class="muted">一键修复只做能安全自动做的：重新登记适配器、重建全文索引。</p><h2>服务日志（最后 200 行）</h2><pre>' + esc(logs.lines.join("\n")) + "</pre>";
+    root.querySelector("#acts").append(button(root, "一键修复", async () => { await api("POST", "/v1/doctor/fix", {}); await show("诊断"); }),
+      button(root, "复制诊断报告", async () => { await navigator.clipboard.writeText(JSON.stringify(await api("GET", "/v1/diagnostics"), null, 2)); }));
+  },
+  "设置": async (root, note) => {
+    const got = await api("GET", "/v1/config"), c = got.file;  // what memory.toml says, not what the service started with
+    const onOff = [["true", "开"], ["false", "关"]];
+    const fields = [["lifecycle.idle_seconds", "没有客户端多久后退出（秒）", c.lifecycle.idle_seconds, "number"], ["recall.enabled", "提交前召回", c.recall.enabled, onOff],
+      ["recall.repeat_turns", "同一事实隔多少轮才再给", c.recall.repeat_turns, "number"], ["recall.min_trust", "召回的最低可信度", c.recall.min_trust, "number"],
+      ["recall.trivial_prompts", "寒暄和纯确认", c.recall.trivial_prompts, [["skip", "跳过，不召回"], ["recall", "照常召回"]]],
+      ["recall.semantic_timeout_ms", "召回等语义侧车多久（毫秒，最多 7000）", c.recall.semantic_timeout_ms, "number"], ["models.embedding.mode", "语义召回", c.models.embedding.mode, [["off", "关闭"], ["local", "本机侧车"]]],
+      ["models.embedding.url", "侧车地址", c.models.embedding.url, "text"], ["models.reranker.enabled", "复核精排", c.models.reranker.enabled, onOff], ["models.reranker.model", "精排模型目录", c.models.reranker.model, "text"],
+      ["approvals.language", "确认弹窗的语言", c.approvals.language, [["en", "English"], ["zh", "中文"]]]];
+    root.innerHTML = "<h2>常用设置</h2>" + (note ? `<p>${esc(note)}</p>` : "") +
+      (got.restart_required ? '<p class="notice">下面是已经保存在 memory.toml 里的值，正在运行的服务还在用旧值。要生效：在终端执行 <code>agents-memory-ledger service stop</code>，下一个客户端会用新设置启动服务；再用 <code>agents-memory-ledger ui</code> 重新打开本页。</p>' : "") +
+      '<p class="muted">写进数据目录的 memory.toml（原文件留一份 .bak）。其余设置直接编辑该文件。</p><div class="form" id="form"></div><div class="row" id="save"></div>';
+    const form = root.querySelector("#form");
+    for (const [name, label, value, kind] of fields) {
+      const id = "f-" + name.replace(/\./g, "-"), text = document.createElement("label"); text.htmlFor = id; text.textContent = label;
+      let input;
+      if (Array.isArray(kind)) { input = document.createElement("select");
+        for (const [option, shown] of kind) { const o = document.createElement("option"); o.value = option; o.textContent = shown; input.append(o); } input.value = String(value); }
+      else { input = document.createElement("input"); input.type = kind; if (kind === "number") input.step = "any"; input.value = value; }
+      input.id = id; input.dataset.name = name; input.dataset.kind = kind === onOff ? "bool" : Array.isArray(kind) ? "text" : kind; input.dataset.was = String(value);
+      form.append(text, input);
+    }
+    root.querySelector("#save").append(button(root, "保存", async () => {
+      const updates = {};
+      for (const input of form.querySelectorAll("[data-name]")) { if (input.value === input.dataset.was) continue;
+        updates[input.dataset.name] = input.dataset.kind === "number" ? Number(input.value) : input.dataset.kind === "bool" ? input.value === "true" : input.value; }
+      if (!Object.keys(updates).length) { await show("设置", "没有改动：表单里的值和 memory.toml 里的一样。"); return; }
+      await api("POST", "/v1/config", { updates });
+      await show("设置", "已写入 memory.toml：" + Object.keys(updates).join("、") + "。");
+    }));
+  },
+};
+
+async function show(name, note) {
+  for (const tab of document.querySelectorAll("#tabs button")) tab.setAttribute("aria-selected", tab.textContent === name);
+  const root = document.createElement("div");
+  root.innerHTML = '<p class="muted">读取中…</p>';
+  view.replaceChildren(root);
+  try { await pages[name](root, note); } catch (e) { root.innerHTML = ""; fail(root, e.message); }
+}
+for (const name of Object.keys(pages)) { const tab = document.createElement("button"); tab.textContent = name; tab.onclick = () => show(name); document.getElementById("tabs").append(tab); }
+
+(async () => {
+  if (!token) { state.textContent = "缺少令牌：请在终端执行 agents-memory-ledger ui 打开本页。"; return; }
+  try {
+    const hello = await api("POST", "/v1/sessions/connect", { capabilities: ["settings-page"] });
+    state.textContent = "已连接";
+    setInterval(() => api("POST", "/v1/sessions/heartbeat", {}).catch(() => { state.textContent = "服务没有应答：它可能已停止。请重新执行 agents-memory-ledger ui。"; }), hello.heartbeat_seconds * 1000);
+    await show("概览");
+  } catch (e) { state.textContent = "连接失败：" + e.message + "。令牌在服务每次启动时更换，请重新执行 agents-memory-ledger ui。"; }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,379 @@
+diff --git a/README.md b/README.md
+index 3a44dbf..0d948b6 100644
+--- a/README.md
++++ b/README.md
+@@ -790,6 +790,10 @@ plugins:
+     embedding_key_env: OPENAI_API_KEY           # the NAME of a variable (e.g. in ~/.hermes/.env), never the key
+ ```
+ 
++The Hermes Desktop edits these keys in its memory provider settings (`config_schema.py`), in the config.yaml of the
++profile it is configuring. A blank field is unset, so the default applies; a key pasted where the variable's name goes
++is refused, not saved.
++
+ | Endpoint | `embedding_url` | `embedding_model` | Key |
+ |---|---|---|---|
+ | OpenAI | `https://api.openai.com/v1` | `text-embedding-3-small` | `OPENAI_API_KEY` |
+diff --git a/__init__.py b/__init__.py
+index d6d4949..081520e 100644
+--- a/__init__.py
++++ b/__init__.py
+@@ -30,6 +30,7 @@ from typing import Any, Dict, List
+ from agent.memory_provider import MemoryProvider
+ from tools.registry import tool_error
+ from utils import is_truthy_value
++from . import config_fields
+ from . import embeddings
+ from . import holographic as hrr
+ from . import rerank
+@@ -910,6 +911,14 @@ class HolographicMemoryProvider(MemoryProvider):
+         finally:
+             reset_hermes_home_override(token)
+ 
++    def read_config_fields(self, hermes_home: str) -> dict:
++        """The Desktop panel's settings (config_schema.py) as *hermes_home* stores them."""
++        return {"values": config_fields.stored(hermes_home, _load_plugin_config), "placeholders": {}}
++
++    def write_config_fields(self, values: dict, hermes_home: str) -> None:
++        self.save_config(config_fields.to_save(values, config_fields.stored(hermes_home, _load_plugin_config)),
++                         hermes_home)
++
+     def get_config_schema(self):
+         """Setup fields. ``default`` is the value saved now (falling back to the factory default), so re-running
+         ``hermes memory setup`` keeps the current database and switches instead of resetting them."""
+diff --git a/config_fields.py b/config_fields.py
+new file mode 100644
+index 0000000..d78d07b
+--- /dev/null
++++ b/config_fields.py
+@@ -0,0 +1,33 @@
++"""read_config_fields / write_config_fields: the Desktop's memory provider panel (config_schema.py) reads and writes
++plugins.hermes-memory-store of the profile it configures, through the writer `hermes memory setup` uses."""
++
++from __future__ import annotations
++
++from typing import Callable
++
++from .embeddings import _RE_ENV_NAME, _RE_KEY_PREFIX
++
++
++def stored(hermes_home: str, load: Callable[[], dict]) -> dict:
++    """The panel's keys as *hermes_home* stores them, not the profile this process runs; a null is unset. Only a
++    Hermes with the panel calls this, and only it has the module the schema imports."""
++    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
++
++    from .config_schema import CONFIG_SCHEMA
++
++    token = set_hermes_home_override(hermes_home)
++    try:
++        section = load()
++    finally:
++        reset_hermes_home_override(token)
++    return {f.key: section[f.key] for f in CONFIG_SCHEMA.fields if section.get(f.key) is not None}
++
++
++def to_save(values: dict, stored_now: dict) -> dict:
++    """The submitted fields as setup writes them. A cleared one (None) that is stored is written empty, which the
++    plugin reads as unset (the merging writer cannot drop a key); one never stored is left out, not written as null.
++    An API key pasted where its variable's name goes is refused before it reaches config.yaml."""
++    name = values.get("embedding_key_env")
++    if isinstance(name, str) and (not _RE_ENV_NAME.fullmatch(name) or _RE_KEY_PREFIX.match(name)):
++        raise ValueError("API key variable must be the name of an environment variable, not the key itself")
++    return {key: value for key, value in values.items() if value is not None or key in stored_now}
+diff --git a/config_schema.py b/config_schema.py
+new file mode 100644
+index 0000000..27ea829
+--- /dev/null
++++ b/config_schema.py
+@@ -0,0 +1,67 @@
++"""Desktop settings for search by meaning. Hermes renders this schema in its memory provider panel and hands reads and
++writes to read_config_fields / write_config_fields (config_fields.py): plugins.hermes-memory-store in the config.yaml of
++the profile being configured, the section `hermes memory setup` writes. The other settings stay with setup.
++
++Hermes reads this file from disk and never imports it as part of the package: it may import only the pure-data module.
++A blank field is unset, so the plugin's own default applies; the placeholder shows it.
++"""
++
++from plugins.memory.config_schema import (
++    KIND_BOOL,
++    KIND_NUMBER,
++    KIND_SELECT,
++    STORAGE_PROVIDER,
++    ProviderConfigSchema,
++    ProviderField,
++    ProviderFieldOption,
++)
++
++_MORE = "Search by meaning"
++
++CONFIG_SCHEMA = ProviderConfigSchema(
++    name="holographic",
++    label="Holographic",
++    storage=STORAGE_PROVIDER,
++    fields=(
++        ProviderField(
++            "embeddings", "Search by meaning", KIND_BOOL, default="false", inline=True,
++            description="ONLINE: fact texts, messages and fact_store search queries are sent to the embeddings API "
++                        "below, so a question worded differently from a fact can still find it. Off: no network "
++                        "calls, and the next writable session deletes stored vectors. Applies from the next session."),
++        ProviderField(
++            "embedding_url", "Embeddings API", placeholder="https://api.openai.com/v1", inline=True,
++            description="OpenAI-compatible (https; plain http only to localhost or a private address, e.g. Ollama)."),
++        ProviderField(
++            "embedding_model", "Embedding model", placeholder="text-embedding-3-small", inline=True,
++            description="Changing it makes every fact's vector again."),
++        ProviderField(
++            "embedding_key_env", "API key variable", placeholder="OPENAI_API_KEY", inline=True,
++            description="Name of the environment variable (e.g. in .env) that holds the API key; the key itself is "
++                        "never written to config. A local endpoint needs none."),
++        ProviderField(
++            "embedding_prefetch_facts", "Facts recalled on meaning alone", KIND_SELECT, default="1", group=_MORE,
++            options=tuple(ProviderFieldOption(n, n) for n in "0123"),
++            description="Before a turn, when they stand far out (0 = meaning only reorders facts that share words, "
++                        "and fact_store search uses it)."),
++        ProviderField(
++            "embedding_dimensions", "Vector size", KIND_NUMBER, group=_MORE,
++            description="Ask the model for vectors of this size; blank = the model's own. A model that cannot "
++                        "shorten its vectors rejects it."),
++        ProviderField(
++            "embedding_timeout", "Timeout", KIND_NUMBER, placeholder="3.0", group=_MORE,
++            description="Seconds one request may take (0.5-6)."),
++        ProviderField(
++            "embedding_min_score", "Minimum similarity", KIND_NUMBER, group=_MORE,
++            description="Optional floor (-1 to 1) for a fact recalled on meaning alone; blank = none."),
++        ProviderField(
++            "embedding_weight", "Weight of meaning", KIND_NUMBER, placeholder="0.3", group=_MORE,
++            description="How much meaning counts in the blended score (0-0.8)."),
++        ProviderField(
++            "embedding_space", "Vector space label", group=_MORE,
++            description="A label of your own: change it when the server starts serving another model under the same "
++                        "address and name, and every vector is made again."),
++        ProviderField(
++            "embedding_catch_up_seconds", "Vector time after a turn", KIND_NUMBER, placeholder="8", group=_MORE,
++            description="Seconds the fact vectors after a turn may take (2-60)."),
++    ),
++)
+diff --git a/embeddings.py b/embeddings.py
+index fe53f57..68186d9 100644
+--- a/embeddings.py
++++ b/embeddings.py
+@@ -573,6 +573,21 @@ class Embedder:
+                                    or (given.worker.is_alive() and now - given.at <= self._grace()))
+                    for given in self._abandoned)
+ 
++    def _wire_request(self, batch: list[str]) -> urllib.request.Request:
++        body = {"model": self.settings.model, "input": batch}
++        if self.settings.dimensions:
++            body["dimensions"] = self.settings.dimensions
++        headers = {"Content-Type": "application/json", "Accept": "application/json",
++                   "User-Agent": "hermes-plugin-holographic"}
++        key = self._key()
++        if key:
++            headers["Authorization"] = f"Bearer {key}"
++        return urllib.request.Request(self._url, data=json.dumps(body).encode("utf-8"), headers=headers,
++                                         method="POST")
++
++    def _decode_vectors(self, raw: bytes, count: int) -> list:
++        return _vectors(json.loads(raw), count, self.settings.dimensions)
++
+     def _request(self, batch: list[str], budget: float | None = None, fact: bool = False, timing: dict | None = None):
+         """One request. It runs on a daemon thread and the caller waits *budget* seconds — embedding_timeout when none
+         is given (a message's vector before a turn), the remaining after-turn budget for fact vectors, which no reply
+@@ -617,16 +632,7 @@ class Embedder:
+             if running:
+                 return _BUSY
+             timeout = max(0.1, timeout - (time.perf_counter() - started))
+-        body = {"model": self.settings.model, "input": batch}
+-        if self.settings.dimensions:
+-            body["dimensions"] = self.settings.dimensions
+-        headers = {"Content-Type": "application/json", "Accept": "application/json",
+-                   "User-Agent": "hermes-plugin-holographic"}
+-        key = self._key()
+-        if key:
+-            headers["Authorization"] = f"Bearer {key}"
+-        request = urllib.request.Request(self._url, data=json.dumps(body).encode("utf-8"), headers=headers,
+-                                         method="POST")
++        request = self._wire_request(batch)
+         held = net.wire(request)  # the request's socket, for the caller to end the read on its deadline (issue #26)
+         with self._lock:
+             if self._paused_until > _now():  # another caller's failure came while this one waited
+@@ -647,7 +653,7 @@ class Embedder:
+                     box["error"] = exc
+                     return
+                 try:
+-                    box["vectors"] = _vectors(json.loads(raw), len(batch), self.settings.dimensions)
++                    box["vectors"] = self._decode_vectors(raw, len(batch))
+                 except ValueError as exc:  # our own wording, or the JSON parser's position
+                     box["malformed"] = str(exc)[:120]
+             finally:
+diff --git a/store.py b/store.py
+index 1b62152..ed4a132 100644
+--- a/store.py
++++ b/store.py
+@@ -4,6 +4,7 @@ import contextlib
+ from collections import Counter
+ import logging
+ import os
++import re
+ import sqlite3
+ import threading
+ from pathlib import Path
+@@ -20,6 +21,12 @@ from .experience import ExperienceMixin
+ from .graph import GRAPH_SCHEMA, GraphMixin
+ 
+ logger = logging.getLogger(__name__)
++_INLINE_SPACE = re.compile(r"[ \t]+")
++
++
++def same_fact_spacing(old: str, new: str) -> bool:
++    """Compare text while ignoring only the width of an existing horizontal gap."""
++    return _INLINE_SPACE.sub(" ", old) == _INLINE_SPACE.sub(" ", new)
+ 
+ # FTS is re-indexed only when indexed text changes: counters, trust and vectors are updated far more often.
+ _FACTS_AU = """CREATE TRIGGER IF NOT EXISTS facts_au AFTER UPDATE OF content, tags ON facts BEGIN
+@@ -425,9 +432,8 @@ class MemoryStore(EntityMixin, GraphMixin, HistoryMixin, ExperienceMixin):
+         empty content and DuplicateContentError when another fact already has the new content. touch=False keeps
+         updated_at (temporal decay and "recently changed" read it): for search aids that do not change the fact.
+ 
+-        A new text is a correction (as history.correct_fact): the old text stays as a `corrected` version, and the new
+-        one starts at its origin's trust with no helpful marks, recalls or confirmations. Tags and category change the
+-        current version in place."""
++        A new claim is a correction (as history.correct_fact): its new version starts at its origin's trust.
++        Changes to existing horizontal gaps, tags or category edit the current version in place."""
+         if content is not None:
+             content = content.strip()
+             if not content:
+@@ -441,7 +447,9 @@ class MemoryStore(EntityMixin, GraphMixin, HistoryMixin, ExperienceMixin):
+                 self._reconcile_history()
+             # A new text is a new claim (as correct_fact): it starts at its origin's trust, without the helpful marks,
+             # recalls and confirmations the old text earned; trust_delta, when given, moves that start
+-            new_claim = content is not None and content != row["content"]
++            changed = content is not None and content != row["content"]
++            formatting = changed and same_fact_spacing(row["content"], content)
++            new_claim = changed and not formatting
+             base = row["trust_score"]
+             if new_claim and history:
+                 other = self._one("SELECT fact_id FROM facts WHERE content = ? AND fact_id != ?", (content, fact_id))
+@@ -454,9 +462,10 @@ class MemoryStore(EntityMixin, GraphMixin, HistoryMixin, ExperienceMixin):
+                 self._replace_current(fact_id, "corrected", content, category or row["category"],
+                                       row["tags"] if tags is None else tags, valid_from=cur["valid_from"],
+                                       source=source, trust=row["trust_score"])
+-            elif history and (tags is not None or category is not None):
+-                self._write("UPDATE fact_versions SET tags = COALESCE(?, tags), category = COALESCE(?, category) "
+-                            "WHERE fact_id = ? AND status = 'current'", (tags, category, fact_id))
++            elif history and (formatting or tags is not None or category is not None):
++                self._write("UPDATE fact_versions SET content = COALESCE(?, content), tags = COALESCE(?, tags), "
++                            "category = COALESCE(?, category) WHERE fact_id = ? AND status = 'current'",
++                            (content if formatting else None, tags, category, fact_id))
+             if new_claim:
+                 start = self.start_trust((source or {}).get("origin"))  # no history: the origin given still counts
+                 base = self.default_trust if start is None else start
+@@ -467,6 +476,8 @@ class MemoryStore(EntityMixin, GraphMixin, HistoryMixin, ExperienceMixin):
+             }.items() if val is not None}
+             if new_claim:
+                 self._drop_confirmations(fact_id)
++            if formatting and tags is None and category is None and trust_delta is None and not entities:
++                touch = False
+             assignments = ", ".join((["updated_at = CURRENT_TIMESTAMP"] if touch else []) + [f"{col} = ?" for col in changes])
+             if not assignments and not entities:
+                 return True
+@@ -475,7 +486,7 @@ class MemoryStore(EntityMixin, GraphMixin, HistoryMixin, ExperienceMixin):
+                     self._write(f"UPDATE facts SET {assignments} WHERE fact_id = ?", [*changes.values(), fact_id])
+             except sqlite3.IntegrityError:
+                 raise self._duplicate(content) from None
+-            if content is not None:  # re-extract entities and recompute the vector; with a new text, names given replace
++            if content is not None and not formatting:  # re-extract entities and recompute the vector; with a new text, names given replace
+                 # the declared ones and a declared name only the old text gave goes (_relink_fact); with the same text
+                 # names are added, as by entities alone
+                 rewritten = content != row["content"]
+diff --git a/tests/test_holographic_config_schema.py b/tests/test_holographic_config_schema.py
+new file mode 100644
+index 0000000..561f21f
+--- /dev/null
++++ b/tests/test_holographic_config_schema.py
+@@ -0,0 +1,86 @@
++"""The Desktop's memory provider panel for search by meaning: config_schema.py, read_config_fields, write_config_fields.
++
++Hermes loads config_schema.py by path from where the plugin is installed and hands reads and writes to the provider
++with the home of the profile being configured. What the panel saves must land in that profile's
++plugins.hermes-memory-store, be what search by meaning then runs with, and never put an API key into config.yaml.
++"""
++from __future__ import annotations
++
++import shutil
++from pathlib import Path
++
++import hermes_yaml as yaml
++import pytest
++
++from hermes_plugin_holographic import HolographicMemoryProvider
++
++REPO = Path(__file__).resolve().parent.parent
++
++
++def test_hermes_loads_the_schema_from_where_the_plugin_is_installed(_isolated_hermes_home):
++    from plugins.memory.config_schema import STORAGE_PROVIDER, get_provider_config_schema
++
++    plugin = _isolated_hermes_home / "plugins" / "holographic"  # as `hermes plugins install` lays it out
++    plugin.mkdir(parents=True)
++    for name in ("__init__.py", "config_schema.py"):  # the loader runs only config_schema.py, never the package
++        shutil.copy(REPO / name, plugin / name)
++
++    schema = get_provider_config_schema("holographic")
++
++    assert schema is not None and schema.storage == STORAGE_PROVIDER
++    assert "embeddings" in {field.key for field in schema.inline_fields()}
++
++
++def test_a_save_lands_in_that_profile_and_is_what_search_by_meaning_runs_with(tmp_path, monkeypatch,
++                                                                              _isolated_hermes_home):
++    profile = tmp_path / "work"
++    profile.mkdir()
++    (profile / "config.yaml").write_text("model:\n  default: keep-me\nplugins:\n  hermes-memory-store:\n"
++                                         "    scope: user\n")
++
++    HolographicMemoryProvider(config={}).write_config_fields({  # natives, as Hermes coerces the form
++        "embeddings": True, "embedding_url": "http://127.0.0.1:11434/v1", "embedding_model": "bge-m3",
++        "embedding_key_env": None, "embedding_prefetch_facts": "2", "embedding_dimensions": None,
++        "embedding_timeout": 5, "embedding_weight": 0.5, "embedding_space": "local",
++    }, str(profile))
++
++    raw = yaml.safe_load((profile / "config.yaml").read_text())
++    assert raw["model"]["default"] == "keep-me"
++    section = raw["plugins"]["hermes-memory-store"]
++    assert section["scope"] == "user"
++    assert "embedding_key_env" not in section and "embedding_dimensions" not in section  # blank, never stored
++    assert not (_isolated_hermes_home / "config.yaml").exists()  # the profile this process runs is untouched
++
++    monkeypatch.setenv("HERMES_HOME", str(profile))
++    on = HolographicMemoryProvider()._embedding
++    assert (on.url, on.model, on.key_env, on.recall_facts, on.dimensions, on.timeout, on.weight, on.space) == (
++        "http://127.0.0.1:11434/v1", "bge-m3", "OPENAI_API_KEY", 2, None, 5, 0.5, "local")
++
++
++def test_the_panel_reads_that_profile_and_a_cleared_field_goes_back_to_its_default(tmp_path, monkeypatch):
++    profile = tmp_path / "work"
++    profile.mkdir()
++    (profile / "config.yaml").write_text("plugins:\n  hermes-memory-store:\n    embeddings: on\n"
++                                         "    embedding_model: old-model\n    db_path: custom.db\n")
++    provider = HolographicMemoryProvider(config={})
++
++    values = provider.read_config_fields(str(profile))["values"]
++    assert values == {"embeddings": True, "embedding_model": "old-model"}  # YAML's on; only the panel's keys
++
++    provider.write_config_fields({"embedding_model": None}, str(profile))
++
++    assert provider.read_config_fields(str(profile))["values"] == {"embeddings": True}
++    monkeypatch.setenv("HERMES_HOME", str(profile))
++    assert HolographicMemoryProvider()._embedding.model == "text-embedding-3-small"
++
++
++@pytest.mark.parametrize("pasted", ["sk-proj-abc123", "OPENAI API KEY"])
++def test_an_api_key_pasted_as_the_variable_name_never_reaches_config(_isolated_hermes_home, pasted):
++    before = "plugins:\n  hermes-memory-store:\n    embeddings: off\n"
++    (_isolated_hermes_home / "config.yaml").write_text(before)
++
++    with pytest.raises(ValueError):
++        HolographicMemoryProvider(config={}).write_config_fields({"embedding_key_env": pasted},
++                                                                 str(_isolated_hermes_home))
++
++    assert (_isolated_hermes_home / "config.yaml").read_text() == before

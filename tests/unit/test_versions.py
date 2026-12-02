@@ -1,0 +1,191 @@
+"""Optimistic locking with the version in the request: every place a fact is shown carries its version_id, and a
+write to facts it names gives the version of each as it read it (expect), or is refused and shown them as they are now.
+Synthetic facts in a temporary store."""
+import re
+
+UMBRELLA = "Where is the red umbrella beside the garden gate?"
+
+
+def current(memory, fact):
+    """The fact's current version_id, read from the store itself."""
+    rows = memory.provider._store.read(
+        "SELECT version_id FROM fact_versions WHERE fact_id = ? AND status = 'current'", (fact,))
+    return rows[0][0] if rows else None
+
+
+def write(memory, agent, **args):
+    """A write as an agent's session asks for it: previewed, approved when asked, run. What it was refused with
+    ({code, error}), or the engine's answer. Without expect it gives the versions the facts are at: it read them just
+    now."""
+    if "expect" not in args:
+        args["expect"] = {str(fact): current(memory, fact) for fact in memory._named(args)}
+    directive = memory.preview("fact_store", args, agent=agent, session_id="s")
+    if directive and directive["action"] != "approve":
+        return {"code": directive["action"], "error": directive["message"]}
+    return memory.call("fact_store", args, directive, agent=agent, session_id="s")
+
+
+def read(memory, agent, fact):
+    return memory.call("fact_store", {"action": "get", "fact_ids": [fact]}, agent=agent, session_id="s")["facts"][0]
+
+
+def test_recall_reads_and_writes_show_each_facts_version(memory):
+    """A recalled line carries its fact's version in the bracket after the id; reads put version_id beside each
+    fact shown as it is now; a write says the versions it made (version_ids). The tool description says how."""
+    umbrella = memory.ids[0]
+    first = current(memory, umbrella)
+    found = memory.recall(UMBRELLA, agent="codex", session_id="a", source="person")
+    assert re.search(rf"^- #{umbrella} \[\d\.\d v{first}\] The red umbrella", found["block"], re.M), found["block"]
+    assert f"v{first}]" in found["context"] and found["facts"][0]["version_id"] == first
+    assert read(memory, "codex", umbrella)["version_id"] == first
+    searched = memory.call("fact_store", {"action": "search", "query": "red umbrella"}, agent="codex", session_id="a")
+    assert searched["results"][0]["version_id"] == first
+    changed = write(memory, "codex", action="change", fact_id=umbrella, content="The red umbrella is in the hallway.")
+    assert changed["status"] == "changed" and changed["version_ids"] == {str(umbrella): current(memory, umbrella)}
+    assert current(memory, umbrella) != first
+    added = memory.call("fact_store", {"action": "add", "content": "The pond pump runs at dawn.", "origin": "said"})
+    assert added["version_ids"] == {str(added["fact_id"]): current(memory, added["fact_id"])}
+    store = next(schema for schema in memory.tool_schemas() if schema["name"] == "fact_store")
+    described = store["parameters"]["properties"]["expect"]["description"]
+    assert described.startswith("Required") and "recalled line" in described
+
+
+def test_an_old_version_is_refused_unasked_and_the_current_one_goes_through(memory):
+    """expect: {"<fact_id>": <version_id>}. A session that never read the fact gives an old version: refused before
+    anyone is asked, nothing written. It gives the current one: previewed, approved, written."""
+    fact = memory.ids[0]
+    old = current(memory, fact)
+    assert "error" not in write(memory, "agent-2", action="change", fact_id=fact, content="The red umbrella is in the car.")
+    new = current(memory, fact)
+    attic = {"action": "change", "fact_id": fact, "content": "The red umbrella is in the attic."}
+    assert memory.preview("fact_store", {**attic, "expect": {str(fact): old}}, agent="agent-3",
+                          session_id="s")["action"] == "changed"
+    refused = memory.call("fact_store", {**attic, "expect": {str(fact): old}}, agent="agent-3", session_id="s")
+    assert refused["code"] == "changed" and f"#{fact} v{new} “The red umbrella is in the car.”" in refused["error"], refused
+    assert read(memory, "agent-9", fact)["content"] == "The red umbrella is in the car."
+    assert write(memory, "agent-3", **attic, expect={str(fact): new}).get("status") == "changed"
+    assert read(memory, "agent-9", fact)["content"] == "The red umbrella is in the attic."
+
+
+def test_what_the_session_was_shown_plays_no_part_only_the_versions_given(memory):
+    """A session last shown an old version that gives the current one goes through; one shown the current version
+    that gives an old one is refused. No guess at the session a call comes from can change that."""
+    fact = memory.ids[0]
+    old = current(memory, fact)
+    read(memory, "agent-1", fact)  # shown the version before agent 2's change
+    assert "error" not in write(memory, "agent-2", action="change", fact_id=fact, content="The red umbrella is in the car.")
+    read(memory, "agent-4", fact)  # shown the current version
+    cellar = {"action": "change", "fact_id": fact, "content": "The red umbrella is in the cellar."}
+    assert write(memory, "agent-4", **cellar, expect={str(fact): old})["code"] == "changed"
+    assert write(memory, "agent-1", **cellar, expect={str(fact): current(memory, fact)}).get("status") == "changed"
+
+
+def test_a_write_without_versions_is_refused_and_shown_the_facts_as_they_are_now(memory):
+    """No expect, or a fact a call names without its version in expect: nothing is written, the call is told each such
+    fact as it is now, version and text, and the write on that goes through. A preview says to read them first. A
+    write that names no fact (an add) needs no version."""
+    umbrella, telescope, _ = memory.ids
+    attic = {"action": "change", "fact_id": umbrella, "content": "The red umbrella is in the attic."}
+    previewed = memory.preview("fact_store", attic, agent="agent-1", session_id="s")
+    assert previewed["action"] == "changed" and "expect must give the version of fact" in previewed["message"]
+    assert "Read it (fact_store get)" in previewed["message"] and "garden gate" not in previewed["message"], previewed
+    refused = memory.call("fact_store", attic, agent="agent-1", session_id="s")
+    now = current(memory, umbrella)
+    assert refused["code"] == "changed" and f"#{umbrella} v{now} “The red umbrella is beside the garden gate.”" in \
+        refused["error"] and "keeping what" not in refused["error"], refused
+    assert read(memory, "agent-9", umbrella)["content"] == "The red umbrella is beside the garden gate."
+    assert write(memory, "agent-1", **attic, expect={str(umbrella): now}).get("status") == "changed"
+
+    batch = {"action": "forget_many", "fact_ids": [umbrella, telescope], "expect": {str(umbrella): current(memory, umbrella)}}
+    partly = memory.call("fact_store", batch, agent="agent-1", session_id="s")
+    assert partly["code"] == "changed" and f"#{telescope} v{current(memory, telescope)}" in partly["error"], partly
+    assert f"#{umbrella} " not in partly["error"] and read(memory, "agent-9", telescope)  # nothing deleted
+    assert "error" not in memory.call("fact_store", {"action": "add", "content": "The pond pump runs at dawn.",
+                                                     "origin": "said"}, agent="agent-1", session_id="s")
+
+
+def test_one_call_that_names_several_facts(memory):
+    """A batch deletion and a merge give a version for each fact they name. One of them moved on: nothing is done,
+    and the refusal speaks of that one alone. All current: it goes through. A copy merged away is said to be."""
+    umbrella, telescope, meeting = memory.ids
+    old = {fact: current(memory, fact) for fact in memory.ids}
+    attic = "The copper telescope is in the attic."
+    assert "error" not in write(memory, "agent-2", action="change", fact_id=telescope, content=attic)
+    batch = {"action": "forget_many", "fact_ids": [umbrella, telescope],
+             "expect": {str(umbrella): old[umbrella], str(telescope): old[telescope]}}
+    assert memory.preview("fact_store", batch, agent="agent-1", session_id="s")["action"] == "changed"
+    refused = memory.call("fact_store", batch, agent="agent-1", session_id="s")
+    assert refused["code"] == "changed" and f"#{telescope} v{current(memory, telescope)} “{attic}”" in refused["error"]
+    assert f"#{umbrella}" not in refused["error"], refused
+    assert current(memory, umbrella) == old[umbrella] and read(memory, "agent-1", telescope)["content"] == attic
+
+    merge = {"action": "merge", "fact_id": umbrella, "from": [meeting],
+             "expect": {str(umbrella): old[umbrella], str(meeting): old[meeting]}}
+    merged = write(memory, "agent-1", **merge)
+    assert merged.get("merged") == [meeting] and merged["version_ids"] == {str(umbrella): old[umbrella]}, merged
+    again = memory.call("fact_store", {"action": "forget", "fact_id": meeting, "expect": {str(meeting): old[meeting]}},
+                        agent="agent-1", session_id="s")
+    assert again["code"] == "changed" and f"#{meeting} was merged into #{umbrella}" in again["error"], again
+
+
+def test_a_refusal_never_gives_a_new_version_without_its_text(memory):
+    """Told only the new version, a model could send its old change again under it unread. A call's refusal shows a
+    fact that moved on as it is now, version and text together, on the session's budget of reads; past that budget,
+    and in a preview, it shows neither. A fact with no current version is said to be ended or gone."""
+    umbrella, telescope, meeting = memory.ids
+    old = {fact: current(memory, fact) for fact in memory.ids}
+    assert "error" not in write(memory, "agent-2", action="change", fact_id=umbrella, content="The red umbrella is in the car.")
+    new = current(memory, umbrella)
+    attic = {"action": "change", "fact_id": umbrella, "content": "The red umbrella is in the attic.",
+             "expect": {str(umbrella): old[umbrella]}}
+    previewed = memory.preview("fact_store", attic, agent="agent-1", session_id="s")
+    assert previewed["action"] == "changed" and "Read it again" in previewed["message"]  # it changed: read again
+    assert f"v{new}" not in previewed["message"] and "car" not in previewed["message"], previewed
+
+    memory.recall("ok", agent="agent-1", session_id="s", source="person")  # a new message of this session: its reads start over
+    memory.call("fact_store", {"action": "get", "fact_ids": [telescope] * 10}, agent="agent-1", session_id="s")
+    spent = memory.call("fact_store", attic, agent="agent-1", session_id="s")
+    assert spent["code"] == "changed" and "no reads are left" in spent["error"], spent
+    assert f"v{new}" not in spent["error"] and "car" not in spent["error"], spent
+
+    memory.recall("ok", agent="agent-1", session_id="s", source="person")
+    shown = memory.call("fact_store", attic, agent="agent-1", session_id="s")
+    assert f"#{umbrella} v{new} “The red umbrella is in the car.”" in shown["error"], shown
+    assert re.findall(r"\bv(\d+)", shown["error"]) == [str(new)]  # the one version in it stands by its text
+
+    assert "error" not in write(memory, "agent-2", action="end", fact_id=telescope)
+    assert "error" not in write(memory, "agent-2", action="forget", fact_id=meeting)
+    for fact, said in ((telescope, "has ended"), (meeting, "is not in the store")):
+        gone = memory.call("fact_store", {"action": "forget", "fact_id": fact, "expect": {str(fact): old[fact]}},
+                           agent="agent-1", session_id="s")
+        assert gone["code"] == "changed" and f"#{fact} {said}" in gone["error"], gone
+
+
+def test_versions_that_cannot_be_read_are_refused(memory):
+    fact = memory.ids[0]
+    for expect in ({}, [], {"umbrella": 1}, {str(fact): "1"}, {str(fact): True}):
+        args = {"action": "change", "fact_id": fact, "content": "The red umbrella is in the car.", "expect": expect}
+        assert memory.call("fact_store", args)["code"] == "invalid", expect
+        assert memory.preview("fact_store", args)["action"] == "invalid", expect
+    assert read(memory, "agent-1", fact)["content"] == "The red umbrella is beside the garden gate."
+
+
+def test_writes_to_existing_facts_are_counted_by_the_versions_they_give(memory):
+    """Each write to an existing fact counts once, when it is decided (not its preview, not the call that is told
+    to ask first); the versions it gave, and whether they were current; one refused for giving none counts as without.
+    Reads, new facts and input refused as invalid do not."""
+    umbrella, telescope, _ = memory.ids
+    given = {str(umbrella): current(memory, umbrella)}
+    hallway = {"action": "change", "fact_id": umbrella, "content": "The red umbrella is in the hallway.", "expect": given}
+    assert memory.call("fact_store", hallway, agent="a", session_id="s")["code"] == "approval_required"
+    assert write(memory, "a", **hallway).get("status") == "changed"
+    car = {**hallway, "content": "The red umbrella is in the car."}  # the version it gives is an old one now
+    memory.call("fact_store", car, agent="a", session_id="s")
+    keywords = {"action": "update", "fact_id": telescope, "keywords": ["telescope", "optics"]}  # runs unasked
+    assert memory.call("fact_store", keywords, agent="a", session_id="s")["code"] == "changed"  # no version given
+    assert "error" not in memory.call("fact_store", {**keywords, "expect": {str(telescope): current(memory, telescope)}},
+                                      agent="a", session_id="s")
+    memory.call("fact_store", {**hallway, "expect": {"x": 1}}, agent="a", session_id="s")  # refused as invalid
+    memory.call("fact_store", {"action": "add", "content": "The pond pump runs at dawn.", "origin": "said"})
+    memory.call("fact_store", {"action": "search", "query": "umbrella"})
+    assert memory.lock_counts == {"writes": 4, "with_version": 3, "version_current": 2}, memory.lock_counts

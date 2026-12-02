@@ -1,0 +1,10 @@
+name: Bug report
+description: Report a reproducible issue without including private memories
+body:
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps and expected behavior
+      description: Use a synthetic fact and an isolated data directory. Include the Ledger, agent and Python versions. Do not upload tokens, databases, prompt transcripts, private logs or actual memory content.
+    validations:
+      required: true

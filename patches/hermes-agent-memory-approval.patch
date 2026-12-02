@@ -1,0 +1,443 @@
+diff --git a/apps/desktop/src/app/command-center/memory-checkup.test.tsx b/apps/desktop/src/app/command-center/memory-checkup.test.tsx
+index 5d3f49ac1abdd62c2336b8406557995186754f24..779f521c35114e0ec5c1d83a553cca014c870857 100644
+--- a/apps/desktop/src/app/command-center/memory-checkup.test.tsx
++++ b/apps/desktop/src/app/command-center/memory-checkup.test.tsx
+@@ -5,7 +5,8 @@ import type * as SystemApi from '@/api/system'
+ import { runMemoryCheckup } from '@/api/system'
+ import type * as ComposerFocus from '@/app/chat/composer/focus'
+ import { requestComposerInsert } from '@/app/chat/composer/focus'
+-import type { MemoryCheckupLayer, MemoryCheckupResponse } from '@/types/memory-checkup'
++import { memoryCheckupRequest } from '@/lib/memory-checkup-request'
++import type { MemoryCheckupLayer, MemoryCheckupProposal, MemoryCheckupResponse } from '@/types/memory-checkup'
+ 
+ vi.mock('@/api/system', async importOriginal => ({
+   ...(await importOriginal<typeof SystemApi>()),
+@@ -25,6 +26,22 @@ const { $memoryCheckupReminder, checkMemoryCheckupDue, setMemoryCheckupReminder
+ 
+ const { MemoryCheckupPanel } = await import('./memory-checkup')
+ 
++it('asks for a single approval for the selected fact removals', () => {
++  const removes = (['7', '9', '12'] as const).map((id): MemoryCheckupProposal => ({
++    action: 'remove',
++    target: { layer: 'facts', id, text: `Fact ${id}` },
++    with: [],
++    basis: 'outdated',
++    evidence: '',
++    preserve: '',
++    new_text: ''
++  }))
++  expect(memoryCheckupRequest(removes.slice(0, 1))).not.toContain('forget_many')
++  const prompt = memoryCheckupRequest(removes)
++  expect(prompt).toContain('a single forget_many call with these exact fact_ids: 7, 9, 12')
++  expect(prompt).toContain('do not retry those removals individually')
++})
++
+ const DAY = 24 * 60 * 60 * 1000
+ 
+ const layer = (over: Partial<MemoryCheckupLayer> = {}): MemoryCheckupLayer => ({
+diff --git a/apps/desktop/src/components/assistant-ui/tool/approval.test.tsx b/apps/desktop/src/components/assistant-ui/tool/approval.test.tsx
+index a607c07340158df77de3cfb104836e239688e136..7d36c0e3b806dd15f4e8e3d1aca267a02e9faa2e 100644
+--- a/apps/desktop/src/components/assistant-ui/tool/approval.test.tsx
++++ b/apps/desktop/src/components/assistant-ui/tool/approval.test.tsx
+@@ -106,6 +106,16 @@ describe('PendingApprovalStack', () => {
+     expect(screen.getByText(/Plugin requires approval for terminal: run/)).toBeTruthy()
+     expect(screen.getByText(/pwd/)).toBeTruthy()
+     expect(screen.queryByText(/plugin approval rule/)).toBeNull()
++    expect(screen.getByRole('button', { name: /Allow once/ })).toBeTruthy()
++  })
++
++  it('shows only one-time approval and denial for a fact deletion', () => {
++    setRequest('<fact_store> (plugin approval rule)', false, { choices: ['once', 'deny'] })
++    render(<PendingApprovalStack />)
++
++    expect(screen.getByRole('button', { name: /Allow once/ })).toBeTruthy()
++    expect(screen.getByRole('button', { name: /Reject/ })).toBeTruthy()
++    expect(screen.queryByRole('button', { name: /Always allow/ })).toBeNull()
+   })
+ 
+   it('keeps showing the real command for ordinary dangerous-command approvals', () => {
+diff --git a/apps/desktop/src/components/assistant-ui/tool/approval.tsx b/apps/desktop/src/components/assistant-ui/tool/approval.tsx
+index 679258bbd66a8299994f04702cdccbcfaa84f885..28410b5e8a089ee8b553fcccddd29a16a92295f2 100644
+--- a/apps/desktop/src/components/assistant-ui/tool/approval.tsx
++++ b/apps/desktop/src/components/assistant-ui/tool/approval.tsx
+@@ -293,6 +293,7 @@ const ApprovalCard: FC<ApprovalCardProps> = ({ request, total, position, stack }
+   const showsDescription = !hasCommand || SYNTHETIC_COMMAND_RE.test(request.command.trim())
+ 
+   const details = showsDescription ? request.description.trim() : request.command.trim()
++  const runLabel = request.command.trim().endsWith(' (plugin approval rule)') ? copy.allowOnce : copy.run
+ 
+   const respond = useCallback(
+     async (choice: ApprovalChoice) => {
+@@ -383,7 +384,7 @@ const ApprovalCard: FC<ApprovalCardProps> = ({ request, total, position, stack }
+           </DropdownMenu>
+         )}
+         <Button data-approval-run="" disabled={busy} onClick={() => void respond('once')} size="sm">
+-          {submitting === 'once' ? <Loader2 className="size-3 animate-spin" /> : copy.run}
++          {submitting === 'once' ? <Loader2 className="size-3 animate-spin" /> : runLabel}
+           <span className="opacity-60">↵</span>
+         </Button>
+       </div>
+diff --git a/apps/desktop/src/i18n/ar_assistant.ts b/apps/desktop/src/i18n/ar_assistant.ts
+index 452ce4ee5f1ce261f3f1a18b4796a7fb4a385497..3d103938af5ba55a12aeeecc63080e1d3dbe4515 100644
+--- a/apps/desktop/src/i18n/ar_assistant.ts
++++ b/apps/desktop/src/i18n/ar_assistant.ts
+@@ -291,6 +291,7 @@ export const arAssistant = {
+       command: 'الأمر',
+       moreOptions: 'خيارات إضافية',
+       allowSession: 'السماح لهذه الجلسة',
++      allowOnce: 'السماح مرة واحدة',
+       alwaysAllowMenu: 'السماح دائما',
+       jumpToApproval: 'الموافقة مطلوبة',
+       reject: 'رفض',
+diff --git a/apps/desktop/src/i18n/de.ts b/apps/desktop/src/i18n/de.ts
+index f0c91fa930c78665606fe2f1da9d13b83b99b5ad..4ce29fd657866afd9af763c5ee314f104888c08d 100644
+--- a/apps/desktop/src/i18n/de.ts
++++ b/apps/desktop/src/i18n/de.ts
+@@ -5168,6 +5168,7 @@ export const deOverrides = {
+       command: 'Befehl',
+       moreOptions: 'Weitere Genehmigungsoptionen',
+       allowSession: 'Diese Session erlauben',
++      allowOnce: 'Einmal erlauben',
+       alwaysAllowMenu: 'Immer erlauben…',
+       jumpToApproval: 'Genehmigung erforderlich',
+       reject: 'Ablehnen',
+diff --git a/apps/desktop/src/i18n/en.ts b/apps/desktop/src/i18n/en.ts
+index 024aafe68bc10be31fc9a61274f5954ea511b5eb..13740bf86ed2fe96647379059578ccc4f0c2bb7c 100644
+--- a/apps/desktop/src/i18n/en.ts
++++ b/apps/desktop/src/i18n/en.ts
+@@ -4595,6 +4595,7 @@ export const en: Translations = {
+       commandDetails: 'Command details',
+       moreOptions: 'More approval options',
+       allowSession: 'Allow this session',
++      allowOnce: 'Allow once',
+       alwaysAllowMenu: 'Always allow…',
+       jumpToApproval: 'Approval needed',
+       reject: 'Reject',
+diff --git a/apps/desktop/src/i18n/es.ts b/apps/desktop/src/i18n/es.ts
+index ca2b93c1726c5f23f53349d5c7b572893744fd12..e0d5a88f73d7d49f95ffb2f772a24a474cc60003 100644
+--- a/apps/desktop/src/i18n/es.ts
++++ b/apps/desktop/src/i18n/es.ts
+@@ -5153,6 +5153,7 @@ export const esOverrides = {
+       command: 'Comando',
+       moreOptions: 'Más opciones de aprobación',
+       allowSession: 'Permitir esta sesión',
++      allowOnce: 'Permitir una vez',
+       alwaysAllowMenu: 'Permitir siempre…',
+       jumpToApproval: 'Aprobación necesaria',
+       reject: 'Rechazar',
+diff --git a/apps/desktop/src/i18n/fr.ts b/apps/desktop/src/i18n/fr.ts
+index f29ac1d4377975d868268d434ba8d19304691998..6cd07a511b7a1ca07f1f4a1d6f5a7a4267ca6fee 100644
+--- a/apps/desktop/src/i18n/fr.ts
++++ b/apps/desktop/src/i18n/fr.ts
+@@ -5177,6 +5177,7 @@ export const frOverrides = {
+       command: 'Commande',
+       moreOptions: "Plus d'options d'approbation",
+       allowSession: 'Autoriser cette session',
++      allowOnce: 'Autoriser une fois',
+       alwaysAllowMenu: 'Toujours autoriser…',
+       jumpToApproval: 'Approbation requise',
+       reject: 'Rejeter',
+diff --git a/apps/desktop/src/i18n/ja.ts b/apps/desktop/src/i18n/ja.ts
+index 90d388d3bef6215e24afbb58b4c52184efb55c83..fe13f85e8ca56def10f75d0955133e92f81942aa 100644
+--- a/apps/desktop/src/i18n/ja.ts
++++ b/apps/desktop/src/i18n/ja.ts
+@@ -3487,6 +3487,7 @@ export const jaOverrides = {
+       command: 'コマンド',
+       moreOptions: 'その他の承認オプション',
+       allowSession: 'このセッションで許可',
++      allowOnce: '今回のみ許可',
+       alwaysAllowMenu: '常に許可…',
+       jumpToApproval: '承認が必要',
+       reject: '拒否',
+diff --git a/apps/desktop/src/i18n/ru.ts b/apps/desktop/src/i18n/ru.ts
+index 42c3badc8846e99f6aed6e444914c07472817fed..070fca5cf1f3f036c3d2c8b834dee75ebf132174 100644
+--- a/apps/desktop/src/i18n/ru.ts
++++ b/apps/desktop/src/i18n/ru.ts
+@@ -3636,6 +3636,7 @@ export const ruOverrides = {
+       command: 'Команда',
+       moreOptions: 'Больше опций подтверждения',
+       allowSession: 'Разрешить в этом сеансе',
++      allowOnce: 'Разрешить один раз',
+       alwaysAllowMenu: 'Всегда разрешать…',
+       jumpToApproval: 'Нужно подтверждение',
+       reject: 'Отклонить',
+diff --git a/apps/desktop/src/i18n/types.ts b/apps/desktop/src/i18n/types.ts
+index fca75e643bb964c87d6288b435bd37bc6edbac48..a3907bbc956be4aed0f0ccc4d2eb799be8f7f3f2 100644
+--- a/apps/desktop/src/i18n/types.ts
++++ b/apps/desktop/src/i18n/types.ts
+@@ -4080,6 +4080,7 @@ export interface Translations extends NoticeTranslations {
+       commandDetails: string
+       moreOptions: string
+       allowSession: string
++      allowOnce: string
+       alwaysAllowMenu: string
+       jumpToApproval: string
+       reject: string
+diff --git a/apps/desktop/src/i18n/zh-hant_assistant.ts b/apps/desktop/src/i18n/zh-hant_assistant.ts
+index e4d9216411bc8b637c645e503d1bcbe44f2f3d77..d4a4f8a6d4c8cd427feccb5dffe392971b9af9a6 100644
+--- a/apps/desktop/src/i18n/zh-hant_assistant.ts
++++ b/apps/desktop/src/i18n/zh-hant_assistant.ts
+@@ -297,6 +297,7 @@ export const zhHantAssistant = {
+       command: '指令',
+       moreOptions: '更多核准選項',
+       allowSession: '允許本工作階段',
++      allowOnce: '允許這一次',
+       alwaysAllowMenu: '一律允許…',
+       jumpToApproval: '需要核准',
+       reject: '拒絕',
+diff --git a/apps/desktop/src/i18n/zh.ts b/apps/desktop/src/i18n/zh.ts
+index b47d4dece30b83e4948b0a11441cb6341002234c..37f5eb23cceded6581a246dcbdb4d7d0d0be9d58 100644
+--- a/apps/desktop/src/i18n/zh.ts
++++ b/apps/desktop/src/i18n/zh.ts
+@@ -4466,6 +4466,7 @@ export const zhOverrides = {
+       command: '命令',
+       moreOptions: '更多审批选项',
+       allowSession: '允许本会话',
++      allowOnce: '允许这一次',
+       alwaysAllowMenu: '始终允许…',
+       jumpToApproval: '需要审批',
+       reject: '拒绝',
+diff --git a/apps/desktop/src/lib/memory-checkup-request.ts b/apps/desktop/src/lib/memory-checkup-request.ts
+index 049d1019c3afcca1fbdefa6af9511706b554dbfc..6d82db3d1e814dbd7976d93b01012afc72c6d9f7 100644
+--- a/apps/desktop/src/lib/memory-checkup-request.ts
++++ b/apps/desktop/src/lib/memory-checkup-request.ts
+@@ -29,6 +29,10 @@ function step(p: MemoryCheckupProposal): string {
+  * other inserted requests.
+  */
+ export function memoryCheckupRequest(proposals: MemoryCheckupProposal[]): string {
++  const deletes = proposals.filter(p => p.action === 'remove' && p.target.layer === 'facts')
++  const batch = deletes.length > 1
++    ? `If fact_store supports forget_many, submit a single forget_many call with these exact fact_ids: ${deletes.map(p => p.target.id).join(', ')}. These are the selected standalone fact removals below. If the batch is blocked or denied, do not retry those removals individually.`
++    : ''
+   const lines = proposals.map(
+     (p, index) =>
+       `${index + 1}. ${step(p)}${p.evidence ? ` Why: ${p.evidence}` : ''}${p.preserve ? ` Preserve: ${p.preserve}` : ''}`
+@@ -36,6 +40,7 @@ export function memoryCheckupRequest(proposals: MemoryCheckupProposal[]): string
+ 
+   return [
+     'I reviewed my memory and approved the changes below. Make exactly these with your normal memory tools and nothing else, then list what you changed.',
++    ...(batch ? [batch] : []),
+     '',
+     ...lines
+   ].join('\n')
+diff --git a/hermes_cli/plugins.py b/hermes_cli/plugins.py
+index ca0e2623d033b739992b11f036e7565395c5a899..c2684006bfa1706e5a775c822b35d11fbb9de387 100644
+--- a/hermes_cli/plugins.py
++++ b/hermes_cli/plugins.py
+@@ -1115,6 +1115,8 @@ class _PreToolCallDirective:
+     message: Optional[str] = None
+     rule_key: Optional[str] = None
+     modified_args: Optional[dict[str, Any]] = None
++    approval_scope: str = ""
++    approved_args: Optional[dict[str, Any]] = None
+ 
+ 
+ def set_thread_tool_whitelist(
+@@ -1136,7 +1138,8 @@ def _get_pre_tool_call_directive_details(
+ ) -> _PreToolCallDirective:
+     """Check ``pre_tool_call`` hooks for ``{"action": "block", "message"}`` (veto; message becomes
+     the tool result) or ``{"action": "approve", "message", "rule_key"?}`` (escalate ANY tool to the
+-    human-approval gate; ``rule_key`` picks the ``[a]lways`` allowlist grain). Precedence is
++    human-approval gate; ``rule_key`` picks the allowlist grain). An approval can restrict the offered choices with
++    ``approval_scope`` ("once" or "session") and supply exact ``approved_args`` to dispatch on success. Precedence is
+     ``block`` > ``approve`` > none, not registration order: any plugin's valid veto wins over an
+     earlier plugin's request for human confirmation (#87420); among approves the first valid one
+     wins. Irrelevant returns are ignored."""
+@@ -1151,7 +1154,7 @@ def _get_pre_tool_call_directive_details(
+         api_request_id=api_request_id, middleware_trace=list(middleware_trace or []), conversation_id=conversation_id,
+     )
+     modified_args: Optional[dict[str, Any]] = None
+-    first_approve: Optional[tuple[Optional[str], Optional[str]]] = None  # (message, rule_key)
++    first_approve: Optional[_PreToolCallDirective] = None
+     for result in hook_results:
+         if not isinstance(result, dict):
+             continue
+@@ -1177,10 +1180,22 @@ def _get_pre_tool_call_directive_details(
+         # approve is held back until the whole list has been scanned for a veto.
+         if first_approve is None:
+             rule_key = result.get("rule_key")
+-            first_approve = (message, (rule_key.strip() or None) if isinstance(rule_key, str) else None)
++            scope = result.get("approval_scope")
++            approved_args = result.get("approved_args")
++            first_approve = _PreToolCallDirective(
++                action="approve", message=message,
++                rule_key=(rule_key.strip() or None) if isinstance(rule_key, str) else None,
++                approval_scope=scope if scope in ("once", "session") else "",
++                approved_args=approved_args if isinstance(approved_args, dict) else None,
++            )
+     if first_approve is not None:
+-        return _PreToolCallDirective(action="approve", message=first_approve[0], rule_key=first_approve[1],
+-                                     modified_args=modified_args)
++        if first_approve.approved_args is not None and modified_args is not None and modified_args != args:
++            return _PreToolCallDirective(action="block", message="Tool input changed after the approval preview.")
++        return _PreToolCallDirective(
++            action="approve", message=first_approve.message, rule_key=first_approve.rule_key,
++            approval_scope=first_approve.approval_scope, approved_args=first_approve.approved_args,
++            modified_args=modified_args,
++        )
+     return _PreToolCallDirective(modified_args=modified_args)
+ 
+ 
+@@ -1227,7 +1242,9 @@ def _resolve_block_from_details(
+             approval_tokens = set_current_observability_context(
+                 turn_id=turn_id, tool_call_id=tool_call_id, session_id=session_id)
+         try:
+-            result = request_tool_approval(tool_name, details.message or "", rule_key=details.rule_key or tool_name)
++            scope = {"approval_scope": details.approval_scope} if details.approval_scope else {}
++            result = request_tool_approval(tool_name, details.message or "", rule_key=details.rule_key or tool_name,
++                                           **scope)
+         finally:
+             if approval_tokens is not None:
+                 with suppress(Exception):
+@@ -1249,7 +1266,9 @@ def _dispatch_pre_tool_call_hooks(
+     details = _get_pre_tool_call_directive_details(tool_name, args, **hook_kwargs)
+     block_msg = _resolve_block_from_details(
+         details, tool_name, **{k: hook_kwargs.get(k, "") for k in ("turn_id", "tool_call_id", "session_id")})
+-    return (block_msg, details.modified_args)
++    if block_msg is None and details.approved_args is not None:
++        return None, details.approved_args
++    return block_msg, details.modified_args
+ 
+ 
+ def get_pre_verify_continue_message(
+diff --git a/tools/approval.py b/tools/approval.py
+index 7e619c6a9178679029b7a64654781908b0fc58b9..6f7f80fec44e3c8a977fb3523f53533195c0b0c6 100644
+--- a/tools/approval.py
++++ b/tools/approval.py
+@@ -453,7 +453,7 @@ def _session_grant_key(session_key: str) -> str | tuple[str, str]:
+     return (session_key, hermes_home_key())
+ 
+ 
+-def _approval_scope(session_key: str, pattern_key: str) -> str | None:
++def _approval_scope(session_key: str, pattern_key: str, *, session_only: bool = False) -> str | None:
+     """``'permanent'``, ``'session'`` or None for one key, from ONE read of both stores, so the
+     decision and its provenance label cannot disagree when a grant is revoked concurrently.
+     Accepts the canonical key and the legacy regex-derived key so existing command_allowlist
+@@ -465,7 +465,7 @@ def _approval_scope(session_key: str, pattern_key: str) -> str | None:
+     with _lock:
+         permanent = _permanent_set()
+         session = _session_approved.get(_session_grant_key(session_key), set())
+-        if any(alias in permanent for alias in aliases):
++        if not session_only and any(alias in permanent for alias in aliases):
+             return "permanent"
+         if any(alias in session for alias in aliases):
+             return "session"
+@@ -1013,7 +1013,7 @@ def _smart_gate(spec: _GateSpec, command: str, description: str, pattern_key: st
+ def _human_decision(spec: _GateSpec, *, command: str, description: str,
+                     pattern_key: str, pattern_keys: list[str],
+                     session_key: str, approval_callback, is_cli: bool, is_gateway: bool,
+-                    is_ask: bool, smart: bool = False, pending_body=None) -> dict:
++                    is_ask: bool, smart: bool = False, pending_body=None, approval_scope: str = "") -> dict:
+     """Ask a human (after the optional guardian-LLM step) and turn the answer into the gate result.
+ 
+     ``pattern_keys`` are what :func:`_persist_choice` stores on session/always; a smart-DENY
+@@ -1037,8 +1037,8 @@ def _human_decision(spec: _GateSpec, *, command: str, description: str,
+     # A command the scanners could not read to the end is approved one run at a time: a session or
+     # always grant on its key would wave through every later command that trips the scan budget.
+     # A manual-only class (an osascript program that can discard unsaved work) is one run too.
+-    one_shot = smart_denied or manual_only or _SCAN_INCOMPLETE_DESCRIPTION in pattern_keys
+-    allow_permanent = not one_shot
++    one_shot = smart_denied or manual_only or _SCAN_INCOMPLETE_DESCRIPTION in pattern_keys or approval_scope == "once"
++    allow_permanent = not one_shot and approval_scope != "session"
+ 
+     def deny(template: str, outcome: str, **fmt) -> dict:
+         breaker = ""
+@@ -1063,7 +1063,7 @@ def _human_decision(spec: _GateSpec, *, command: str, description: str,
+                            description=description, outcome="unrecognized_answer", noun=spec.noun)
+         # A smart-DENY owner override or a manual-only class is always one operation, even if an older
+         # client returns "session" or "always".
+-        if not one_shot:
++        if not one_shot and (choice != "always" or allow_permanent):
+             _persist_choice(session_key, choice, pattern_keys)
+         if spec.user_approved:
+             return _user_approved(session_key, description)
+@@ -1098,7 +1098,7 @@ def _human_decision(spec: _GateSpec, *, command: str, description: str,
+             data = {
+                 "command": display_command, "pattern_key": pattern_key,
+                 "pattern_keys": pattern_keys, "description": display_description,
+-                "allow_permanent": not one_shot,
++                "allow_permanent": allow_permanent,
+                 "allow_session": not one_shot,
+             }
+             if smart_denied:
+@@ -1210,7 +1210,7 @@ def _run_approval_gate(
+     advice: str = "Find an alternative approach that avoids this action.",
+     cron_deny_message: str = "", single_query_deny_message: str = "", unattended_deny_message: str = "",
+     autoapprove_log_prefix: str, fail_closed_when_no_human: bool = False, no_human_block_message: str = "",
+-    pattern_keys: list[str] | None = None,
++    pattern_keys: list[str] | None = None, approval_scope: str = "",
+ ) -> dict:
+     """Shared human-approval gate for a flagged action (tool call or write): decision core for
+     :func:`request_tool_approval` and the file-tool write gates.
+@@ -1231,7 +1231,9 @@ def _run_approval_gate(
+     if _yolo_active() or approval_context._get_approval_mode() == "off":
+         return _approved()
+     session_key = get_current_session_key()
+-    if is_approved(session_key, pattern_key):
++    cached = (_approval_scope(session_key, pattern_key, session_only=True) == "session"
++              if approval_scope == "session" else approval_scope != "once" and is_approved(session_key, pattern_key))
++    if cached:
+         return _approved()
+ 
+     approval_callback, is_cli, is_gateway, is_ask = _presence(approval_callback)
+@@ -1276,6 +1278,7 @@ def _run_approval_gate(
+         _ACTION_GATE, command=display_target, description=description, pattern_key=pattern_key,
+         pattern_keys=pattern_keys or [pattern_key], session_key=session_key,
+         approval_callback=approval_callback, is_cli=is_cli, is_gateway=is_gateway, is_ask=is_ask,
++        approval_scope=approval_scope,
+     )
+ 
+ 
+@@ -1369,7 +1372,8 @@ def check_dangerous_command(command: str, env_type: str,
+     )
+ 
+ 
+-def request_tool_approval(tool_name: str, reason: str, *, rule_key: str = "", approval_callback=None) -> dict:
++def request_tool_approval(tool_name: str, reason: str, *, rule_key: str = "", approval_callback=None,
++                          approval_scope: str = "") -> dict:
+     """Escalate an arbitrary tool call to the human-approval gate.
+ 
+     Entry point for a plugin ``pre_tool_call`` hook returning ``{"action": "approve", ...}``:
+@@ -1378,7 +1382,8 @@ def request_tool_approval(tool_name: str, reason: str, *, rule_key: str = "", ap
+     the LLM cannot skip it. Cron honors ``approvals.cron_mode``; any OTHER non-interactive
+     context without an approval bridge fails CLOSED. ``rule_key`` controls the ``[a]lways``
+     allowlist grain; when empty it is ``tool_name`` + a hash of ``reason`` so DISTINCT reasons
+-    on the same tool persist independently. Returns the ``check_dangerous_command`` result shape.
++    on the same tool persist independently. ``approval_scope`` restricts choices to one use
++    ("once") or at most the current session ("session"). Returns the ``check_dangerous_command`` result shape.
+     """
+     description = reason or f"Plugin requires approval for {tool_name}"
+     if not rule_key:
+@@ -1391,7 +1396,7 @@ def request_tool_approval(tool_name: str, reason: str, *, rule_key: str = "", ap
+         display_target=f"<{tool_name}> (plugin approval rule)", approval_callback=approval_callback,
+         subject=subject, advice="Find an alternative approach.",
+         autoapprove_log_prefix=f"plugin-escalated tool call '{tool_name}' in non-interactive non-gateway context",
+-        fail_closed_when_no_human=True,
++        fail_closed_when_no_human=True, approval_scope=approval_scope,
+         no_human_block_message=(f"BLOCKED: {subject} but no interactive user or gateway is present "
+                                 "to approve it. A plugin flagged this action for human confirmation."),
+     )
+diff --git a/website/docs/developer-guide/observer-hooks.md b/website/docs/developer-guide/observer-hooks.md
+index 58a527062ecdab6e152140d6c51b77c0df024eb6..06d309b04b9e37a5f609b7559ce60c300e698791 100644
+--- a/website/docs/developer-guide/observer-hooks.md
++++ b/website/docs/developer-guide/observer-hooks.md
+@@ -60,7 +60,7 @@ behavior-affecting hooks:
+ | Hook | Return behavior |
+ | --- | --- |
+ | `pre_llm_call` | May return a string or `{"context": "..."}` to inject ephemeral context into the current user message, or `{"action": "block", "message": "..."}` to end the turn before any inference request (the message becomes the reply and the prompt is stored as a withheld placeholder; see [Event Hooks](../user-guide/features/hooks.md)). A callback that raises or times out is skipped, so it never blocks. |
+-| `pre_tool_call` | May return `{"action": "block", "message": "..."}` to block a tool before execution, or `{"action": "modify", "args": {...}}` to transform the tool's input arguments. |
++| `pre_tool_call` | May return `{"action": "block", "message": "..."}` to block a tool, `{"action": "modify", "args": {...}}` to transform its arguments, or `{"action": "approve", "message": "..."}` to request approval. An approval may set `rule_key`, restrict consent with `approval_scope` (`once` or `session`), or supply a complete `approved_args` object for dispatch after approval. If a separate hook also changes the input of a call with `approved_args`, Hermes blocks the call. |
+ | `transform_tool_result` | May return a replacement tool result string after `post_tool_call`. |
+ | `transform_llm_output` | May return a replacement final assistant text string. |
+ 
+diff --git a/locales/_keys.desktop.json b/locales/_keys.desktop.json
+--- a/locales/_keys.desktop.json
++++ b/locales/_keys.desktop.json
+@@ -103,6 +103,7 @@
+     "artifacts.tabImages",
+     "artifacts.tabLinks",
+     "artifacts.zero",
++    "assistant.approval.allowOnce",
+     "assistant.approval.allowSession",
+     "assistant.approval.alwaysAllow",
+     "assistant.approval.alwaysAllowMenu",

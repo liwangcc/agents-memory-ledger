@@ -1,0 +1,99 @@
+"""What the judge reads and how its pointers are listed, without torch: the model, the vectors and the judge's logits
+are stand-ins. The sidecar (engine/semantic/managed_server.py) reads the block and the 5 closest on CUDA, 1
+elsewhere, in the strict reading, and on request the generic reading of the facts it is given; the wrapper's rule
+(engine/semantic/judged_recall.py) lists the pointers 2+2 after that second look. Why: tests/JUDGE-PAIRS-OFFLINE.md,
+with Codex's timing on the real store (TEST-HANDOFF section 8)."""
+import importlib.util
+import os
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+SEMANTIC = Path(__file__).resolve().parents[2] / "src" / "agents_memory_ledger" / "engine" / "semantic"
+
+
+def load(name: str):
+    spec = importlib.util.spec_from_file_location(f"am_test_{name}", SEMANTIC / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.fixture
+def server(tmp_path, monkeypatch):
+    # the module sets some variables and takes the proxy ones out when it loads: a copy keeps the tests' own
+    monkeypatch.setattr(os, "environ", dict(os.environ))
+    monkeypatch.setenv("SEMANTIC_DB", str(tmp_path / "store.db"))
+    monkeypatch.setenv("SEMANTIC_STORE_ID", "synthetic")
+    monkeypatch.setenv("SEMANTIC_CACHE", str(tmp_path / "cache"))
+    monkeypatch.setenv("SEMANTIC_PORT", "9")  # never the daily sidecar's 8791
+    return load("managed_server")
+
+
+def judge(server, monkeypatch, device: str, ids=(15, 18), k=10, **reading) -> tuple[list, list]:
+    """/judge for a message on a store of 20 where fact n is the n-th closest: the rows it answers, and the
+    (message, fact) texts the judge was given."""
+    facts = [{"fact_id": n, "content": f"Synthetic fact {n}.", "tags": "", "trust_score": 0.5} for n in range(1, 21)]
+    given = []
+
+    class Model:
+        def encode(self, texts, **_kwargs):
+            return np.ones((len(texts), 1), dtype=np.float32)
+
+    def logits(texts):
+        given.extend(texts)
+        return [0.0] * len(texts)
+
+    monkeypatch.setattr(server, "read_facts", lambda: facts)
+    monkeypatch.setattr(server, "current_vector", lambda f: np.array([1.0 - f["fact_id"] / 100], dtype=np.float32))
+    monkeypatch.setattr(server, "_judge_whole", logits)
+    monkeypatch.setattr(server, "_judge_shared", logits)
+    server.STATE.update(model=Model(), device=device, judge=(None, None, 0, 0, device))
+    rows, _ = server.rank_and_judge("Where is synthetic fact 3?", list(ids), k, 0.0, **reading)
+    return rows, given
+
+
+def test_on_cuda_the_judge_reads_the_block_and_the_five_closest_once(server, monkeypatch):
+    rows, texts = judge(server, monkeypatch, "cuda")
+    assert [r["fact_id"] for r in rows] == [15, 18, *range(1, 11)]  # the ten closest still come with their cosine
+    assert [r["fact_id"] for r in rows if "strict" in r] == [15, 18, 1, 2, 3, 4, 5], rows
+    assert len(texts) == 7 and not [r for r in rows if "generic" in r]  # one reading
+
+
+def test_elsewhere_the_judge_reads_the_block_and_the_closest_once(server, monkeypatch):
+    rows, texts = judge(server, monkeypatch, "cpu")
+    assert [r["fact_id"] for r in rows if "strict" in r] == [15, 18, 1] and len(texts) == 3, rows
+    assert not [r for r in rows if "generic" in r]
+
+
+def test_the_generic_reading_reads_only_the_facts_it_is_given(server, monkeypatch):
+    rows, texts = judge(server, monkeypatch, "cuda", ids=(7, 9, 2), k=0, reading="generic")
+    assert [r["fact_id"] for r in rows] == [7, 9, 2] and all("generic" in r and "strict" not in r for r in rows), rows
+    assert len(texts) == 3 and all("retrieve relevant passages" in text for text in texts)
+
+
+def test_the_pointers_are_two_by_the_generic_reading_then_two_by_cosine():
+    """Nothing is shown in full (the strict reading rejects all). The four closest are looked at again: those the
+    generic reading passes come first, best first, then the closest by cosine; without that look, the four closest.
+    A message that is answered gets no pointers and no second look."""
+    rule = load("judged_recall")
+    rows = [{"fact_id": n, "cos": 0.9 - n / 100, "rank": n - 1, **({"strict": -9.0} if n <= 3 else {})}
+            for n in range(1, 9)]
+    looked = []
+
+    def generic(scores):
+        def read(ids):
+            looked.append(ids)
+            return scores
+        return read
+
+    def pointers(read=None, facts=rows):
+        return rule.decide(facts, [], set(), True, 0.55, 7, lambda _fact: True, read)
+
+    assert pointers(generic({3: 0.5, 4: -2.0, 1: -9.0, 2: -9.0})) == ([], [3, 4, 1, 2]) and looked == [[1, 2, 3, 4]]
+    assert pointers(generic({1: -9.0, 2: -9.0, 3: -9.0, 4: -9.0})) == ([], [1, 2])  # nothing passes: two by cosine
+    assert pointers() == pointers(generic(None)) == pointers(generic({})) == ([], [1, 2, 3, 4])
+    looked.clear()
+    answered = [{**rows[0], "strict": 9.0}, *rows[1:]]
+    assert pointers(generic({}), answered) == ([1], []) and not looked

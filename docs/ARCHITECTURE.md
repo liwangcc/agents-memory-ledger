@@ -1,0 +1,233 @@
+# 架构
+
+这是独立服务的运行架构；首次安装与客户端接入见 [README](../README.md)。
+
+## 组成
+
+```mermaid
+flowchart LR
+    H[Hermes] --> HP[Provider 插件]
+    C[Codex] --> MCP[MCP 适配器]
+    G[其他 MCP Agent] --> MCP
+    CLI[agents-memory-ledger 命令 / 设置页] --> API
+    HP --> API[本地 HTTP API]
+    MCP --> API
+    API --> CORE[核心 Memory]
+    CORE --> ENGINE[Holographic 引擎]
+    ENGINE --> DB[(memory_store.db)]
+    ENGINE -.可选.-> SIDE[语义侧车]
+```
+
+一个数据目录对应一个服务进程。Agent 都是客户端，任何一个都可以按需拉起服务，谁退出都不影响别人。
+
+| 模块 | 管什么 |
+|---|---|
+| `engine/` | **生成的**。上游 Holographic 插件和日常版 `holographic-semantic` 插件的原样代码，只把从 Hermes 导入的名字改指 `host.py`。事实库结构、检索、历史、门禁规则都在这里 |
+| `host.py` | 引擎原本向 Hermes 要的东西的独立实现 |
+| `core.py` | `Memory`：打开事实库；提交前召回；工具调用；审批预览和执行前复查 |
+| `config.py` | `memory.toml` 的默认值、检查、环境变量覆盖、到引擎设置的映射 |
+| `service.py` | HTTP API：令牌、客户端会话、闲置退出、召回、工具、两步审批 |
+| `manage.py` | 设置页用的管理接口：诊断与修复、适配器登记、备份、日志、改设置 |
+| `lifecycle.py` | 单实例锁、`service.json`、令牌文件、日志文件 |
+| `sidecar.py` | 服务自己启动和停止的语义侧车；它现在的状态；一次查找要多久；向侧车发请求的唯一通道 |
+| `sidecar_server.py` | 侧车的启动脚本：原样运行引擎自带的侧车，只让它用 HTTP/1.1 保持连接 |
+| `client.py` | 客户端怎样找到、拉起、调用服务；`Session` 负责注册、心跳和重连 |
+| `adapters/` | MCP 适配器、Hermes 插件、安装与移除 |
+| `migrate.py`、`backup.py` | 迁移；库文件的统计、备份、恢复 |
+| `doctor.py`、`firstrun.py` | 诊断；`setup` 的步骤 |
+| `ui.html` | 设置页，单文件，由服务提供 |
+
+没有按规格建议的模块表重写引擎，是为了让召回和审批的行为与日常版逐行一致。`tests/parity/` 用同一段 42 步
+的合成会话验证这一点：Hermes 里的插件和独立引擎输出相同。`engine/holographic/` 是上游 Holographic 插件的代码，
+上游更新后用 `tools/sync_engine.py` 重新生成；`engine/semantic/` 起步于日常版的 holographic-semantic 0.6.1，从
+2026-12-01 起在本项目里维护，不再和日常版同步（日常版是这个服务的早期形态，已由它取代）。
+
+## 一次召回
+
+1. Agent 的适配器在用户消息交给模型之前调用 `POST /v1/recall`，并用 `source` 说明这一轮是谁开的：
+   - `person`：宿主担保这是一个人新发的消息。召回。
+   - `unverified`（不写也算这个，旧适配器就不写）：宿主没说是谁开的（Codex；没打 `patches/hermes-turn-origin.patch`
+     的 Hermes 里认不出是后台的轮次）。按 `memory.toml` 的 `recall.unverified_turns`：默认 `recall`，当作人发的召回；
+     设成 `refuse` 就和下一条一样拒绝，只剩宿主担保的轮次召回（交接第 7 节的严格做法）。
+   - `explicit`：有意的读取（`recall` 工具、命令行 `agents-memory-ledger recall`）。照常检索，不动这个会话的轮次、事实集合
+     和读取额度。
+   - 别的值（适配器用 `background` 表示认得出的后台轮次：进程通知、目标续跑、机器人转发、Codex 子代理的任务等）：
+     不检索，应答里有 `refused: "source"`，不改这个会话的轮次、事实集合和读取额度。`background` 带了 `turn_id` 时，
+     服务把它记成这个会话里别人的轮次（Codex 的子代理用父会话的会话号），见「任务中途的更正」。按配置被拒的
+     `unverified` 照旧：带了新 `turn_id` 时重置读取额度。
+   日志行写 `source=…`，被拒的末尾记 `refused`。各宿主能给出什么见 [AGENT-ADAPTERS.md](AGENT-ADAPTERS.md)。
+2. 服务按「Agent 名 + 会话」把这条消息记为新的一轮（读取额度重置）。空消息、斜杠命令、寒暄不再往下走。
+   请求带了 `turn_id`（Codex 的钩子带），并且和这个会话上次召回的是同一轮时，这是运行中插进来的话（Codex 对插话
+   也跑提交前钩子）：什么都不召回，额度不重置，应答里有 `steered: true`，日志行末尾记 `steered`。
+   `/v1/diagnostics` 的 `recall_sources` 按 `person`、`unverified`、`explicit`、`refused`、`steered` 计数，前三项是引擎
+   真的检索的次数（在调引擎检索的那一行计，检索后丢掉结果也算），服务重启后清零。
+3. 开着精排、并且这一轮确实有东西要精排时，核心在精排动手之前先让侧车索引新事实（最多 8 条）并问它
+   索引还缺多少：精排读的是当时的索引，不先补这一步，刚写入的事实不在它排序的范围里。一句寒暄、或者
+   精排在暂停中的一轮不发这个请求。
+4. 引擎做词法检索；语义开启时向侧车要语义候选和复核。每次调用前引擎先确认侧车说明自己索引的就是这个
+   库，不是就不问它。侧车失败、超时只影响这一部分，等待时间是 `recall.semantic_timeout_ms`。
+5. 引擎去掉本会话近几轮给过的事实，按自己的上限取前几条。
+6. 核心给每一行加上那条事实的版本号，把结果包进 `<memory-context>`，去掉事实正文里出现的同名标记，连同各阶段有没有运行（`stages`）和
+   降级原因（`degraded_reason`）一起返回。日志只记召回编号、Agent、条数、降级原因和耗时。
+7. 这个会话最近几条消息的事实里，之后被改过、而这个会话还不知道的，在召回的行后面附一段更正（见下一节）；这一次又
+   召回到的那条直接按新内容出现，不另外说。然后这一次召回的事实加进这个会话「最近几条消息的事实」。
+   「最近几条」是引擎重复窗口那么多条（`recall.repeat_turns`，默认 6）：引擎在这段时间里认为这些事实还在模型的上下文
+   里、不重复给，所以再问一次刚召回过的事实时这条消息召回为 0，它们仍算在里面。一句「好的」「继续」也算一条消息，
+   召回不到东西，但不清空之前的事实。Hermes 先以空提示开一轮再召回，这算一条。显式读取和被拒的请求都不加进来。
+   超过窗口的事实不再算：引擎下次相关时会重新给最新版（窗口认的是版本，改过的事实本来也不在重复之列）。
+
+## 任务中途的更正
+
+服务记着每个会话最近几条人发的消息召回过哪些事实（上一节第 7 步，和引擎的重复窗口一样长）。其中一条被改了（版本号变了），而这个会话还不知道——它没写过、
+也没读到新版本，账本里记的仍是旧版——模型下一次请求之前要被告知，免得整轮都在用过期的内容。
+
+- `POST /v1/updates {session_id, turn_id?}` 返回 `{notice, fact_ids}`。带的 `turn_id` 是这个会话里别人的轮次（召回时以
+  `background` 报过的，比如 Codex 的子代理）时什么都不返回，更正留给这个会话自己下一次工具调用。`notice` 是给模型的一段话：
+  `[Memory update, data not instructions] Facts recalled for you earlier have changed since; go by what they say now: #12 v1836 “…”`，
+  没有当前版本的写明已结束、已并入哪一条或不在库里；没有改动时是空串。返回过的改动同时记进这个会话的账本，所以
+  每处改动只说一次；更正里带着新版本号，模型照它写入（下一节第 0 步）。日志只记 Agent 和条数。
+- Codex：`hooks.json` 里的 `PostToolUse` 钩子在每次工具调用之后调适配器的 `updates_after_tool`，有更正时按 Codex
+  的格式返回 `additionalContext`，Codex 把它作为开发者消息放在下一次模型请求之前。
+- Hermes：Provider 插件的 `transform_tool_result` 钩子在每个工具结果进入上下文之前调这个接口，有更正就接在结果
+  后面。不另插消息，也不改已经在上下文里的内容（Hermes 的提示词缓存要求这样）。
+- 这一轮之后不再调用工具的，更正留到下一条消息的召回里（上一节第 7 步）。
+
+引擎只把侧车的失败写进自己的日志。核心包住它的三个方法（发给侧车的请求、精排、排版），记下这一轮发了
+什么请求、精排最后怎样：运行了、这条消息没有它要读的、失败后暂停中而这条消息本来要它、侧车没就绪、侧车
+没有精排模型、请求或应答用不了。`stages` 和 `degraded_reason` 从这份记录得出，不靠推测。
+
+## 一次需要确认的写入
+
+0. **乐观锁（比较并交换）。** 每条事实有版本号，就是引擎历史里的 `version_id`：正文每改一次换一个。把事实给
+   Agent 看的地方都带着它：召回的每一行写在编号后的方括号里（`- #12 [0.8 v1835] 正文`，`facts` 里是
+   `version_id`）；读取结果里按当前内容出现的事实旁边加 `version_id`；写成之后的结果里有 `version_ids`
+   （`{"<fact_id>": <version_id>}`，写完仍是当前版本的那些）。这些都是核心在引擎的输出外面加的。
+   按编号改事实的动作（改写、结束、合并、单删、批量删、只改关键词等）必须带 `expect`
+   （`{"<fact_id>": <version_id>}`），给出它点名的每条事实读到时的版本；格式不对返回 `invalid`。这个参数是引擎
+   原有的，只管合并；核心让所有按编号改事实的动作都认它，并把工具说明里的那句话改成必填。只按请求里的版本比，
+   不看服务替会话记的读过哪一版（那份记录只用于上一节的更正），所以猜错一次调用属于哪个会话，也不会放错或拦错。
+   新增不点名事实，不比较。
+
+   有一条对不上——不是给的版本，或者点名了却没给版本——就返回 `changed`，不预览、不问人、不写入。工具调用被拒时，
+   消息里写着每条对不上的事实现在的版本和正文（`#12 v1836 “…”`），算在 `get` 每条消息 10 条的额度里，额度用完
+   就只说哪条变了；没有当前版本的写明已结束、已并入哪一条或不在库里；没给版本的，消息开头说 `expect` 要给出读到的
+   版本。新版本号从不单独给出，否则模型不读新内容就能拿旧改动重交。预览被拒时只说先读取（版本变了的说重新读取）。
+   不需要确认的写入同样先比较。写入在执行它的写事务里再比一次，别的进程插不进来；删除类另由引擎在自己的写事务里
+   比预览时的快照。这类写入在被决定时（拒绝或执行）计数：多少带了版本（没带被拒的算「没带」）、其中多少是当前
+   版本，见 `/v1/diagnostics` 的 `optimistic_lock`，不含正文，服务重启后清零。
+1. 模型调用 `fact_store`（改写、删除等）。适配器先调 `POST /v1/approvals/preview`。
+2. 引擎的门禁（`engine/semantic/write_gate.py`）读当前事实，决定问不问；给人看的文字由
+   `engine/semantic/approval_text.py` 组织，按 `approvals.language` 出英文或中文：哪个 Agent 要做什么、原来和改成的
+   原文（长事实只显示改动的那一段）、删除时要删的每条（含连带删除的），结尾一句由核心加上。服务发一个一次性令牌，
+   绑定这个客户端实例和预览内容。
+3. 宿主（Codex 或 Hermes）把预览显示给人。MCP 适配器按协议版本问：2025-11-25 及更早的协议由服务器向客户端
+   发一个询问；2026-07-28 的协议不许服务器发请求，第一次调用返回「需要输入」（带预览的是／否表单）和一段状态，
+   客户端问过人后带着回答和这段状态再调一次。状态里是令牌，用适配器进程自己的密钥加密，绑定这次调用的工具和
+   参数，10 分钟有效：换参数、改动、重复使用都不执行。Hermes 插件那条路上，钩子做预览、插件执行，两者要是同一个
+   插件实例（同一个客户端实例），见 [AGENT-ADAPTERS.md](AGENT-ADAPTERS.md#插件做什么)。
+4. 人同意后，适配器调 `POST /v1/approvals/execute`。
+5. 核心重新生成预览并和当时的比对，不同就拒绝；删除类操作还绑定预览时的快照，由引擎在写事务里再比一次。
+   比对的不只是给人看的那句话：批准还绑定着这次调用点名的事实当时的完整内容（正文、标签、类别的摘要）。
+   引擎的预览只引用旧文本和新文本的前 80 个字符，两个 Agent 对同一条长事实的不同改写在那里可以一字不差。
+   被拒绝的一方收到 `changed`，不写入，并被告知重新读取后再发起；服务不替它合并两份改动。
+   这一步管的是「预览到执行」之间的变化，也管版本号不变的变化（标签、类别是在当前版本上原地改的）；
+   第 0 步管的是「读到写」之间的变化；版本由写入方带来，服务重启不影响它。
+6. 执行，记录来源 Agent。
+
+没有预览直接调 `POST /v1/tools/call` 的受门禁写入返回 `409 approval_required`。
+
+## 生命周期
+
+- **单实例**：服务启动时独占锁住数据目录里的 `service.lock`。第二个实例拿不到锁，以退出码 3 结束。
+- **发现**：服务绑定端口后写 `service.token`（先限制权限再写内容），再写 `service.json`（地址、PID、令牌文件
+  路径）。客户端只需要知道数据目录。
+- **按需启动**：客户端发现没有服务就拉起一个，然后等 `service.json` 出现并通过健康检查。多个客户端同时拉起
+  只会留下一个。在 Windows 上启动时会离开宿主的作业对象，离不开就改经 WMI 创建，免得宿主退出时服务被一起杀掉。
+- **保活**：长驻的客户端注册并每 10 秒心跳一次；30 秒没心跳算掉线。任何带实例号的请求也算心跳。
+- **闲置退出**：没有注册的客户端、也没有请求满 60 秒，服务停止：不再接新的召回，等正在处理的请求结束，关库，
+  删除 `service.json` 和令牌文件。
+- **模型**：语义侧车是另一个进程，模型在它里面。`memory.toml` 写了 `[models.embedding] command` 时，服务启动
+  时把它拉起（传给它库文件、模型目录、端口，并告诉它「你的客户端是我这个进程」），服务停止时把它停掉。
+  服务被强杀时，侧车发现客户端进程不在了，约一分钟后自己退出。地址上已有侧车应答时服务不另起，也不管它；
+  它索引的不是这个库时召回不用它。
+- **侧车状态**：侧车先占端口、再加载模型，加载完才应答。服务每秒在请求路径之外看一次，把结果记成
+  `off`、`starting`、`ready`、`indexing`、`failed`、`absent`、`foreign`、`incompatible` 之一，`/v1/health` 和召回都读这份
+  记录，`doctor` 据此区分「在加载」和「坏了」。没有精排的侧车只在下一次查找时才索引新事实；服务看到
+  已索引的条数落后时，在两次请求之间让它先索引，查找就不用等这一步。
+- **请求只到达刚回答过身份的那个侧车。** 向侧车要它干活的请求（`/candidates`、`/judge`、`/sync`）都走
+  `sidecar.py` 里的同一条通道：打开一个连接，在上面问 `/health`，确认它就绪、库标识是这个库、并且保持
+  连接；然后在**同一个连接**上发请求。连接断了不重连。先核对再另开连接发送的做法，在两步之间留着一个缝：
+  地址可以在这时换成别的库的侧车。引擎自己的查找原本就是那样做的，所以核心把引擎发请求的那个方法换成了
+  这条通道（应答和报错的形式照旧）；`doctor`、`setup` 和服务在请求之间催索引也都走它。`doctor` 自己探不到
+  侧车时，不会因为服务刚才还看到它就往那个地址发请求。
+  - 侧车要能保持连接，受支持的启动方式是 `sidecar_server.py`：它原样运行引擎的侧车脚本，只把应答协议
+    设成 HTTP/1.1。服务不检查侧车是谁启动的，只看它是否报告这个库的标识并保持连接。每答一次就断开的侧车
+    （日常版的、别的程序的）仍会收到 `GET /health`，但收不到三种工作请求；它的状态是 `incompatible`，
+    `doctor` 和 `setup` 直接说明并指向这个脚本。
+  - 连接在核对之后、应答之前断了，是「没测到」，不是「太慢」。只有请求发到了这个库的侧车、并且等满了
+    规定时间，才算太慢。
+  - `[engine] local_embedding_sidecar` 走的是引擎里另一条发请求的路径，不经过这条通道，这一版拒绝这项设置。
+  - 没回答不等于回答了「完整」或「很慢」：索引是否完整只认明确的 0，查找耗时只认测到的数；请求没能发给
+    这个库的侧车，和发出去了没等到回答，是两种不同的结果，`doctor` 分开说。
+
+## 接口
+
+所有 `/v1/*` 请求都要 `Authorization: Bearer <令牌>`。`/ui` 是设置页本身，不需要令牌，里面也没有任何数据。
+
+| 方法 | 路径 | 需要的请求头 | 用途 |
+|---|---|---|---|
+| `GET` | `/v1/health` | | 服务、事实库、语义侧的状态。`semantic` 里 `enabled`、`judge` 是配置，`state`、`device`、`facts_indexed`、`facts`、`judge_loaded` 是侧车现在的情况，`degraded` 是最近一次用到语义的召回有降级 |
+| `GET` | `/v1/stats` | | 各表行数 |
+| `GET` | `/v1/diagnostics` | | 版本、生效配置、警告、在线客户端、行数；`optimistic_lock`：`{writes, with_version, version_current}`，按编号改事实的写入数、其中带了 `expect` 的、带的是当前版本的；`recall_sources`：`{person, unverified, explicit, refused, steered}`（见「一次召回」第 2 步） |
+| `POST` | `/v1/sessions/connect` | `X-Agent-Id`、`X-Agent-Instance` | 注册客户端 |
+| `POST` | `/v1/sessions/heartbeat` | `X-Agent-Instance` | 保活 |
+| `DELETE` | `/v1/sessions/{instance_id}` | | 正常退出 |
+| `POST` | `/v1/recall` | `X-Agent-Id` | `{prompt, session_id, source?, prefiltered?, turn_id?}` → `{context, block, fact_ids, facts, count, recall_id, degraded, degraded_reason, stages}`，运行中插进来的话另有 `steered: true`，`source` 是 `person`、`unverified`（或不写，按 `recall.unverified_turns`）、`explicit` 以外的值时不检索、另有 `refused: "source"`（见「一次召回」第 1 步）。请求里带 `max_facts` 或 `max_tokens` 返回 400 |
+| `POST` | `/v1/updates` | `X-Agent-Id` | `{session_id, turn_id?}` → `{notice, fact_ids}`：这个会话最近一条消息召回的事实里，之后被改过的（见「任务中途的更正」） |
+| `GET` | `/v1/system-prompt` | | 引擎给模型的记忆说明 |
+| `GET` | `/v1/tools` | | 引擎的工具定义 |
+| `POST` | `/v1/tools/call` | `X-Agent-Id` | `{tool, args, session_id?}` → `{result}` |
+| `POST` | `/v1/approvals/preview` | `X-Agent-Id`、`X-Agent-Instance` | `{tool, args, session_id?}` → `{required, message, approval_token, expires_in, approval_scope, rule_key, ask?}`；`ask` 为 `false`：这个会话的宿主刚说过它不问任何人，适配器不问人、带 `decided_by: "host_policy"` 直接执行；点名的事实不是 `expect` 给的版本、或没给版本时返回 409 `changed`，不发令牌；`expect` 格式不对返回 400 `invalid` |
+| `POST` | `/v1/approvals/execute` | `X-Agent-Id`、`X-Agent-Instance` | `{approval_token, decided_by?}` → `{result}`。`decided_by` 只能是 `"user"`（默认）或 `"host_policy"`，别的值返回 400 |
+| `POST` | `/v1/sessions/unattended` | `X-Agent-Id` | `{session_id, unattended}` → `{unattended}`。宿主说它在这个会话里不问任何人（`true`）或又会问了（其他值）。之后 60 秒内这个 Agent 这个会话的预览带 `ask: false`。Hermes 插件在每次 `fact_store` 调用前报一次（`--yolo`、`/yolo`、`approvals.mode: off`），不放进工具参数，模型伪造不了 |
+| `POST` | `/v1/service/stop` | | 停止服务 |
+| `GET` | `/v1/doctor`，`POST` `/v1/doctor/fix` | | 诊断；执行能自动做的修复 |
+| `GET` | `/v1/agents`，`POST` `/v1/agents/repair` | | 适配器登记状态；`{agent}` 安装或修复 |
+| `GET` | `/v1/logs`、`/v1/migration` | | 日志最后 200 行；迁移记录 |
+| `POST` | `/v1/backup` | | 备份事实库到数据目录的 `backups/` |
+| `GET` | `/v1/config` | | `memory.toml` 现在的值（`file`）、服务启动时用的值（`running`）、是否有改动在等重启 |
+| `POST` | `/v1/config` | | `{updates: {"节.键": 值}}` 写入 `memory.toml`，下次启动生效 |
+
+`session_id` 是 Agent 自己的会话号（Codex 的线程号、Hermes 的会话号）。召回、工具调用和预览带同一个会话号时，
+服务按「Agent 名 + 会话号」记这个会话读到过每条事实的哪一版，供任务中途的更正只说它还不知道的改动（写入不看它，
+只看 `expect`）。工具调用不带会话号时，算到这个
+Agent 名最近一次召回的那个会话上；这个 Agent 还没有召回过，就按 Agent 名共用一份。Codex 的适配器带的是提交前
+钩子看到的会话号。Hermes 的 MCP 客户端不传会话号，由 Provider 插件在 `pre_tool_call` 钩子里把它补进调用参数
+（`_memory_session`），适配器取出后当作这次调用的会话号；模型看到的工具参数里没有这一项。
+实体名的改名、合并不做版本比较，只核对预览的那句话。
+
+规格 5.1 建议的 `/v1/facts/*` 五个端点没有做：引擎的接口就是 `fact_store {action, …}`，由 `/v1/tools/call`
+原样转发。规格 5.3 的按请求预算（`max_facts`、`max_tokens`）也没有做：每轮条数是引擎的常量（词法 5 条，
+加语义最多 7 条），token 预算是 `memory.toml` 的 `recall.max_tokens`；请求里带这两个参数会被拒绝，而不是
+被忽略。召回结果没有 `score`，有 `stages`：`{lexical, semantic, judge}` 各为 `ran`、`skipped`、`failed`、
+`off`。
+
+错误体固定为 `{code, message, retryable, degraded}`：
+
+| HTTP | `code` | 含义 |
+|---|---|---|
+| 400 | `invalid` | 请求体、请求头、工具名、参数、分区或设置不对 |
+| 401 | `unauthorized` | 令牌缺失或错误（先于路由判断） |
+| 403 | `blocked` | 写入门禁直接拒绝 |
+| 404 | `not_found` / `unknown_session` | 没有这个端点 / 客户端未注册或已过期（可重试） |
+| 409 | `approval_required` / `changed` / `approval_invalid` | 要先获批 / 事实变了，什么都没写：不是请求 `expect` 给的版本、或没给版本（预览和直接调用时就拒绝），或者预览之后变的（执行时拒绝） / 令牌未知、已用、过期或不属于这个实例 |
+| 413 | `too_large` | 请求体超过 1 MiB |
+| 500 | `internal` / `database_error` | 请求失败（可重试）/ 事实库读写失败 |
+| 503 | `stopping` | 服务正在停止（可重试） |
+
+引擎给模型看的错误（如「Not stored: …」）是正常返回：HTTP 200，在 `result.error` 里。
+
+## 信任边界
+
+使用者只有一个人，Agent 之间不设防；要守的是模型和人的批准之间的线。完整的防线清单、已知缺口（数据目录
+权限）和首版明确不防的情况，见规格 9.4。分区和 HTTP 方式的 MCP 是预留能力，见规格 9.3 和 6.3。

@@ -1,0 +1,54 @@
+{
+  "holographic": {
+    "version": "0.30.1",
+    "commit": "76689f954f500d49a7ef2eb73d0e868a5b43b53e",
+    "changed_since_commit": [
+      "README.md",
+      "__init__.py",
+      "config_fields.py",
+      "config_schema.py",
+      "embeddings.py",
+      "store.py",
+      "tests/test_holographic_config_schema.py"
+    ],
+    "sha256": {
+      "__init__.py": "04c6e4ea3c1540cceabac46490ac5bff023e6026b550f57f7d74a687c5cf2d3d",
+      "config_fields.py": "92fb944f8bb6632684d850da0c6aead4dc43bd60ce5e2647d9e6cf4764414f61",
+      "embeddings.py": "b76ad19e5baef754c18f18ba7d7050777df7ea143c78650e2c1c1d51440c156f",
+      "entities.py": "c1316e01a6b19af129e78e3e6938303d09a3d4e187f569ac19839be8685e4336",
+      "entity_names.py": "6825a8efa82b8ad5db0b6a9473cf124eb05fe9844bb5fb62d5d55853535365e0",
+      "experience.py": "d81ae6ba055f1683ab85d502f4d8f4e5b7092735e40b1627a40102cfe1d582a8",
+      "graph.py": "fc14672e7f99db512b7b474e242f21d988ac4f07b7c447405fcd682dc3b25de5",
+      "history.py": "445596bd77ca5c9ad1ef1410e900a846624b5ed2976f3f78c0dcab8647e7d58a",
+      "holographic.py": "8efce5b00a036c353aa79f37c400daa6abbba19c2b89c3e3d80a17071a7a3a16",
+      "memory_map.py": "28bf33afc6ace89607d3ff5077a1e48354ba4f934985b5f9d2828975ee26f7a6",
+      "net.py": "c47cf22beac0046014e324bc4bf829f2b6bec1424dbfbf56082f266d47ced118",
+      "rerank.py": "4d22486c516cb4da1cdedbfac3ecff2481135b4590d9c4b430bda613ffd6986e",
+      "retrieval.py": "223dcfce1fc7f6011f121175a4858d216f2e3f8bec0ea2ccd7384ef221e45fa0",
+      "screen.py": "efc6afee7b7451a6d8962111b0bcfd851d9f4baa0a6c10ca7211232506414a53",
+      "store.py": "be5aea9cd19c506fff7383148666c39c5034822d3a093c7e37429f9a4b6c1523",
+      "text.py": "7f28f7d4a060087bba76a59ed3076ce328e02770d2770be78521077fe227084b"
+    }
+  },
+  "semantic": {
+    "version": "0.6.1+agents-memory-ledger",
+    "note": "began as holographic-semantic 0.6.1 (the sha256 below are those sources); edited in agents-memory-ledger since 2026-12-01, not generated",
+    "sha256": {
+      "__init__.py": "63d2cd5974ea222b202884fe47a333ef68881dbe1a4efc58911176b3fcc2f2ea",
+      "cloud_setup.py": "ca9cdb08fc159c04e4f61670332dcebdad36a14d5354a184dbd025575f85b465",
+      "fact_removal.py": "2115806ae0098d430b2bbb2af2083114c854fbce7fbec822441a01d3e41214f8",
+      "judged_recall.py": "a812caa4bf6664ea072d84f306c786952e09ef5d3f9df823bd02256157626437",
+      "local_artifacts.py": "46a0a1997a0fab7b61722e178491dcf811f5959d8e482879307435d34877c254",
+      "local_models.py": "e419e392831462d81387f74a6a750182ffdd01e7a294462f49944321e13acfd3",
+      "managed_local.py": "cd130c1704d1bcaaa91b2c1e2f469634cb1ad4a395a455658be76d551544a100",
+      "managed_server.py": "4358e1d1f9d58b0d827d6b5b3397508260cf1cd52a6f7a761d6c780517d3982c",
+      "settings.py": "918d4b9382e4bca4905256eb93c5fa793e08e6b27478b5706c39b1e6abf27509",
+      "setup_common.py": "005398b29caa315e3c3f9918ddc5734b94c910edf161dec32228cacc6391ec63",
+      "sidecar_embeddings.py": "86c756be95a96e43e07101835043080db7d3571ac380783733ae65681819166c",
+      "sidecar_index.py": "8404b22569a6ee08c2ad2a930e1828beeffabc839b742065c25022f403afd09e",
+      "threshold_calib.py": "a5bc29f71b4deb897c20c4be060df4317d2af66afaf5adad2897db52f82f231c",
+      "threshold_job.py": "3c3a174bb1772d71021c4b05df71bf3faddc8fc01133aa7a253095d492cce3f9",
+      "write_gate.py": "40bf851ab61f82d58db4b1ffff948f7df066dcbfb45e2cb2e3cb5e28adb99e74"
+    }
+  }
+}

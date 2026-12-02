@@ -1,0 +1,219 @@
+"""`agents-memory-ledger setup`: from an installed program to agents that recall. It makes the data directory and its
+settings, creates or migrates the store, registers the adapters of the agents it finds, starts the service and
+proves a write and a recall. Given a Python that can run the sidecar, it turns semantic recall on, times a
+lookup on this machine and sets how long recall waits for one. It downloads no model and does not switch Hermes'
+provider: it says how."""
+from __future__ import annotations
+
+import platform
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+from uuid import uuid4
+
+from . import backup, client, sidecar
+from . import config as settings
+from .adapters import install
+
+
+def _gpu() -> dict:
+    tool = shutil.which("nvidia-smi")
+    if tool:
+        try:
+            listed = subprocess.run([tool, "--query-gpu=name,memory.total", "--format=csv,noheader"], timeout=15,
+                                    capture_output=True, text=True, errors="replace",
+                                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout
+            names = [line.strip() for line in listed.splitlines() if line.strip()]
+            if names:
+                return {"device": "cuda", "gpus": names}
+        except (OSError, subprocess.SubprocessError):
+            pass
+    if sys.platform == "darwin" and platform.machine() == "arm64":
+        return {"device": "mps"}
+    return {"device": "cpu"}
+
+
+def _round_trip(data_dir: Path, write: bool, hold=None) -> dict:
+    """The service answers; with *write*, a probe fact is stored, recalled before a turn, and erased again
+    (through the approval the service asks for). The erased probe leaves one tombstone row in the store.
+    *hold(session)* runs while the probe is in the store: the reranker is timed on a store that holds a fact."""
+    session = client.Session(data_dir, "setup")
+    hold = hold or (lambda _session: None)
+    try:
+        _, health = session.request("GET", "/v1/health")
+        result = {"running": True, "facts": health["database"]["facts"]}
+        if not write:
+            hold(session)
+            return result
+        marker = uuid4().hex[:12]
+        tool = {"tool": "fact_store", "session_id": f"setup-{marker}"}
+        _, added = session.request("POST", "/v1/tools/call", {**tool, "args": {
+            "action": "add", "origin": "said",
+            "content": f"Agents' Memory Ledger setup probe {marker}: the lighthouse keeper files the tide report on Tuesdays."}})
+        fact = added.get("result", {}).get("fact_id")
+        if fact is None:
+            hold(session)
+            return {**result, "write_test": f"the probe was not stored: {added.get('result', added)}"}
+        _, found = session.request("POST", "/v1/recall", {
+            "prompt": f"When does the lighthouse keeper of setup probe {marker} file the tide report?",
+            "session_id": tool["session_id"], "source": "explicit"})
+        try:
+            hold(session)
+        finally:
+            # at the version it was stored with, as every write to an existing fact gives it
+            forget = {**tool, "args": {"action": "forget", "fact_id": fact,
+                                       "expect": added.get("result", {}).get("version_ids", {})}}
+            _, preview = session.request("POST", "/v1/approvals/preview", forget)
+            _, erased = session.request("POST", "/v1/approvals/execute",
+                                        {"approval_token": preview.get("approval_token", "")})
+        return {**result, "write_test": "stored, recalled and erased" if fact in found.get("fact_ids", [])
+                and erased.get("result", {}).get("forgotten") else "failed",
+                "recalled": fact in found.get("fact_ids", []), "erased": bool(erased.get("result", {}).get("forgotten"))}
+    finally:
+        session.close()
+
+
+def _semantic_on(data_dir: Path, command: list, embedding_model, reranker_model) -> None:
+    """Write the settings that make the service run a sidecar. Nothing is written when a model is not there."""
+    updates = {"models.embedding.mode": "local", "models.embedding.command": command}
+    if embedding_model:
+        updates["models.embedding.model"] = str(Path(embedding_model).expanduser().resolve())
+    if reranker_model:
+        updates.update({"models.reranker.enabled": True,
+                        "models.reranker.model": str(Path(reranker_model).expanduser().resolve())})
+    config = settings.load(data_dir)
+    models = [updates.get("models.embedding.model") or config.file(config.values["models"]["embedding"]["model"]),
+              *([updates["models.reranker.model"]] if reranker_model else [])]
+    for model in models:
+        if not (Path(model) / "config.json").is_file():
+            raise ValueError(f"{model} is not a downloaded model directory (it has no config.json): name it with "
+                             "--embedding-model / --reranker-model")
+    client.stop(data_dir)  # a running service would go on without the sidecar
+    settings.write(data_dir, updates)
+
+
+def _fit(session, data_dir: Path, codex_home: Path, hermes_home: Path, wait: float) -> dict:
+    """Semantic recall was just turned on: wait for the sidecar to load, and let the doctor time a lookup and the
+    reranker. What it measured, what it said, and the settings that have to change ("changes": written by run())."""
+    from . import doctor
+
+    deadline = time.monotonic() + wait
+    while True:
+        seen = session.request("GET", "/v1/health")[1]["semantic"]
+        if seen["state"] != "starting" or time.monotonic() > deadline:
+            break
+        time.sleep(1.0)
+    report = {key: seen[key] for key in ("state", "detail", "device", "judge_loaded") if seen.get(key) is not None}
+    report["loaded"] = seen["state"] in ("ready", "indexing")
+    if not report["loaded"]:
+        why = {"starting": f"is still loading its models after {wait:.0f} seconds",
+               "incompatible": f"cannot be used ({sidecar.INCOMPATIBLE})"}.get(seen["state"], "is not serving")
+        return {**report, "calibrated": False, "changes": {},
+                "problem": f"The sidecar {why}, so nothing was timed and recall is lexical for now. What it printed "
+                           f"is in {data_dir / sidecar.OUTPUT}; agents-memory-ledger doctor says what to do."}
+    config = settings.load(data_dir)
+    url, store = sidecar.address(config), sidecar.store_id(config.file(config.values["storage"]["database"]))
+    deadline = time.monotonic() + wait
+    while time.monotonic() < deadline:  # a migrated store is indexed first: only then is a lookup's time a lookup's
+        if sidecar.lacking(url, store, index=True, timeout=min(60.0, max(1.0, deadline - time.monotonic()))) == 0:
+            break
+        time.sleep(0.5)
+    report.update(measured={}, said=[], changes={})
+    for finding in doctor.examine(data_dir, codex_home, hermes_home)["findings"]:
+        if finding["check"] in ("models.speed", "models.index", "models.embedding", "models.reranker"):
+            report["measured"].update(finding.get("measured", {}))
+            report["said"].append(finding["message"])
+            report["changes"].update(finding.get("set", {}))
+    # calibrated: a lookup was timed (a number, not the lack of an answer). Without it nothing is changed.
+    report["calibrated"] = isinstance(report["measured"].get("lookup_ms"), int)
+    if not report["calibrated"]:
+        report["changes"] = {}
+        report["problem"] = ("The sidecar serves, but a lookup could not be timed yet (models.sidecar.said has why): "
+                             "the settings are as they were. Run agents-memory-ledger doctor in a while; it names what to set.")
+    return report
+
+
+def run(data_dir: Path, *, source: Path | None = None, from_hermes: Path | None = None, codex_home: Path,
+        hermes_home: Path, agents: bool = True, write_test: bool = True, sidecar_command: list | None = None,
+        embedding_model: Path | None = None, reranker_model: Path | None = None, sidecar_wait: float = 180.0) -> dict:
+    data_dir = Path(data_dir).expanduser().resolve()
+    data_dir.mkdir(parents=True, exist_ok=True)
+    report: dict = {"data_dir": str(data_dir)}
+    config = settings.load(data_dir)
+    database = config.file(config.values["storage"]["database"])
+    if database.exists():
+        report["store"] = {"kept": str(database), "facts": backup.stats(database)["tables"].get("facts")}
+    elif source or from_hermes:
+        from . import migrate
+
+        found = migrate.from_hermes(from_hermes) if from_hermes else {"database": source, "updates": None, "skipped": []}
+        moved = migrate.migrate(source or found["database"], data_dir, updates=found["updates"],
+                                skipped=found["skipped"])
+        report["store"] = {"migrated_from": moved["source"], "backup": moved["backup"],
+                           "facts": moved["tables_after"].get("facts"), "settings_written": moved["settings_written"],
+                           "settings_skipped": found["skipped"]}
+    else:
+        report["store"] = {"new": str(database)}
+    if not config.path.exists():
+        config.path.write_text(settings.default_text(), encoding="utf-8")
+    if sidecar_command:
+        _semantic_on(data_dir, sidecar_command, embedding_model, reranker_model)
+    config = settings.load(data_dir)
+    report["settings"] = {"file": str(config.path), "warnings": config.warnings}
+    report["gpu"] = _gpu()
+    embedding = config.values["models"]["embedding"]
+    report["models"] = {"semantic_recall": embedding["mode"], "reranker": config.values["models"]["reranker"]["enabled"]}
+    next_steps = []
+    if embedding["mode"] == "local" and not embedding["command"]:
+        next_steps.append("Semantic recall is on but nothing starts its sidecar: set [models.embedding] command (and "
+                          f'model) in memory.toml, or run a sidecar for this store yourself (SEMANTIC_DB="{database}"). '
+                          "Until one answers, recall is lexical.")
+    elif embedding["mode"] != "local":
+        next_steps.append("Recall is lexical. For semantic recall: agents-memory-ledger setup --semantic-python <a Python "
+                          "with torch and sentence-transformers> --embedding-model <the downloaded bge-m3 directory> "
+                          "[--reranker-model <directory>]. It times a lookup on this machine and sets how long recall "
+                          "waits for one (docs/USER-GUIDE.md).")
+    report["agents"] = {}
+    for agent, home in (("codex", codex_home), ("hermes", hermes_home)):
+        if not home.is_dir():
+            report["agents"][agent] = "not found"
+        elif not agents:
+            report["agents"][agent] = getattr(install, f"{agent}_status")(data_dir, home)
+        else:
+            status = getattr(install, f"install_{agent}")(data_dir, home)
+            report["agents"][agent] = {k: v for k, v in status.items() if k not in ("next", "rollback", "approvals")}
+            next_steps.append(status["next"])
+            if status.get("older_bridge_registered"):
+                next_steps.append("The older hermes_shared_memory bridge is still registered in Codex and would recall "
+                                  "a second time: agents-memory-ledger agents remove bridge")
+    fitted: dict = {}
+    report["service"] = _round_trip(
+        data_dir, write_test,
+        (lambda session: fitted.update(_fit(session, data_dir, codex_home, hermes_home, sidecar_wait)))
+        if sidecar_command else None)
+    if sidecar_command:
+        changes = fitted.pop("changes", {})
+        if changes:
+            settings.write(data_dir, changes)
+            client.stop(data_dir)  # the next client starts the service with them
+        values = settings.load(data_dir).values
+        # what the request came to: as memory.toml now has it
+        report["models"].update(semantic_recall=values["models"]["embedding"]["mode"],
+                                reranker=values["models"]["reranker"]["enabled"])
+        report["models"]["sidecar"] = {**fitted, "written": changes,
+                                       "wait_ms": values["recall"]["semantic_timeout_ms"]}
+        if reranker_model and not values["models"]["reranker"]["enabled"] and "problem" not in fitted:
+            next_steps.append("The reranker was turned off (models.sidecar.said has why). To try again, run this "
+                              "setup command again when the store holds facts, or agents-memory-ledger config --set "
+                              "models.reranker.enabled true, agents-memory-ledger service stop, and then agents-memory-ledger doctor.")
+    from . import doctor
+
+    checked = doctor.examine(data_dir, codex_home, hermes_home)
+    report["doctor"] = {"ok": checked["ok"], "errors": checked["errors"], "warnings": checked["warnings"]}
+    report["next"] = [*next_steps, "agents-memory-ledger doctor shows what is left; agents-memory-ledger ui opens the settings page."]
+    report["rollback"] = ("agents-memory-ledger agents remove codex; agents-memory-ledger agents remove hermes; set Hermes' "
+                          "memory.provider back and take the agents_memory_ledger entry out of mcp_servers in its config.yaml. "
+                          "A migrated source store was only read and is unchanged.")
+    return report

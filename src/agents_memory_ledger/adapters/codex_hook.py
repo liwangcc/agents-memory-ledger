@@ -1,0 +1,58 @@
+"""Codex's UserPromptSubmit hook as a command (hooks.json "type": "command"). Codex writes the whole event to stdin,
+agent_id included when the prompt is a subagent's task: Codex's own mark, which a hook of type mcp_tool cannot ask
+for (a placeholder for a field the event lacks fails that hook). A subagent's task comes under its parent's session id
+and was written by the parent's model: background, recalled for by nobody, and its turn is the service's to keep apart
+from the parent's (its tools take none of the parent's corrections). Any other prompt is unverified: Codex does not
+say whether a person, an automation or a script wrote it, and the service recalls for it unless its
+recall.unverified_turns is "refuse". Messages between agents (InterAgentCommunication) never reach this hook.
+
+Prints Codex's added context, or nothing; whatever fails, the prompt goes on without recalled memory.
+
+    python -m agents_memory_ledger.adapters.codex_hook --agent codex --data-dir DIR   (stdin: the hook event, JSON)"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from .. import client
+from .. import config as settings
+
+_WAIT = 6.0  # seconds to reach or start the service, inside Codex's 8 for the hook
+
+
+def answer(event: dict, data_dir: Path, agent: str) -> dict:
+    """Codex's hook output for *event*: {} for nothing to add."""
+    prompt, session, turn = event.get("prompt"), event.get("session_id"), event.get("turn_id")
+    if not isinstance(prompt, str) or not isinstance(session, str) or not 0 < len(session) <= 128:
+        return {}
+    body = {"prompt": prompt, "session_id": session, "source": "background" if event.get("agent_id") else "unverified"}
+    if isinstance(turn, str) and 0 < len(turn) <= 128:
+        body["turn_id"] = turn
+    status, found = client.call(client.ensure(data_dir, wait=_WAIT), "POST", "/v1/recall", body, agent=agent,
+                                timeout=7.0)
+    if status != 200 or not found.get("context"):
+        return {}
+    return {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": found["context"]}}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--agent", default="codex")
+    parser.add_argument("--data-dir", type=Path)
+    options = parser.parse_args()
+    try:
+        event = json.loads(sys.stdin.buffer.read().decode("utf-8"))
+        out = answer(event if isinstance(event, dict) else {},
+                     Path(options.data_dir or settings.default_data_dir()).expanduser().resolve(), options.agent)
+    except Exception as exc:  # noqa: BLE001 - a failing hook must not hold up the person's prompt
+        print(f"agents-memory-ledger: no recall for this prompt ({type(exc).__name__})", file=sys.stderr)
+        return
+    if out:  # ASCII JSON: Codex reads the output as UTF-8, whatever this console's code page is
+        sys.stdout.write(json.dumps(out))
+        sys.stdout.flush()
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,498 @@
+"""Profile-managed embedding service for one pinned model. It uses the same protocol as the manual sidecar.
+
+Localhost-only HTTP. Read-only on the fact DB. Fail-safe: any error -> HTTP 5xx, and the caller
+falls back to lexical recall. No network egress (the model is loaded offline from disk).
+
+Run:
+    python server.py
+
+Environment overrides:
+    SEMANTIC_DB     path to your holographic fact store (SQLite). REQUIRED in practice —
+                    point this at the DB used by the holographic memory provider.
+    SEMANTIC_MODEL  path to a local model directory (default: ./models/bge-m3)
+    SEMANTIC_PORT   listen port (default: 8791)
+    SEMANTIC_CACHE  vector cache directory, one per model and version (default: ./cache)
+    SEMANTIC_MODEL_ID, SEMANTIC_MODEL_REV   the model and pinned version /health reports (default: bge-m3)
+    SEMANTIC_DIM    the vector size the model must have; another size refuses to serve
+    SEMANTIC_JUDGE_MODEL   optional: a local Qwen3-Reranker directory; with it /judge is served
+    SEMANTIC_DEVICE cuda, mps or cpu (default: CUDA when present, else CPU; Apple's GPU only when asked for)
+
+Endpoints:
+    GET  /health                 readiness, device, indexed fact count, the store's fact count
+    POST /sync                   {limit} -> index new/changed facts now (at most limit), drop deleted ones
+    POST /candidates             {query, tau, limit, min_trust} -> ranked cosine candidates
+    POST /embed                  {texts: [...]} -> normalized vectors
+    POST /judge                  {query, ids, k, min_trust} -> for the facts in ids and the k closest by cosine:
+                                 cos, its rank in the store, and the judge's reading of (query, fact) for the
+                                 facts in ids and the JUDGE_NEAREST closest; with reading "generic" (and k 0),
+                                 the generic reading of the facts in ids only
+"""
+import hashlib
+import json
+import math
+import os
+import sqlite3
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+os.environ.setdefault("HF_HUB_OFFLINE", "1")
+os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
+for k in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy"):
+    os.environ.pop(k, None)
+
+SVC = Path(__file__).resolve().parent
+# Point SEMANTIC_DB at your holographic fact store. The default is a placeholder next to this file.
+DB = Path(os.environ["SEMANTIC_DB"]).resolve()
+MODEL = Path(os.environ.get("SEMANTIC_MODEL", str(SVC / "models" / "bge-m3")))
+CACHE = Path(os.environ.get("SEMANTIC_CACHE", str(SVC / "cache")))
+PORT = int(os.environ.get("SEMANTIC_PORT", "8791"))
+STORE_ID = os.environ["SEMANTIC_STORE_ID"]
+MODEL_ID = os.environ.get("SEMANTIC_MODEL_ID", "bge-m3")
+MODEL_REV = os.environ.get("SEMANTIC_MODEL_REV", "")
+DIM = int(os.environ.get("SEMANTIC_DIM", "0"))
+JUDGE = os.environ.get("SEMANTIC_JUDGE_MODEL", "")
+# shortcut: mps is asked for, never picked: one Mac (an M5) has run it; pick it by default once more have
+DEVICE = os.environ.get("SEMANTIC_DEVICE", "")
+# The judge reads a message and a fact together (Qwen3-Reranker's own input format) and answers with its
+# yes-minus-no logit: the strict reading decides what recall shows in full; the generic one is asked for the few
+# closest facts not shown, to rank the wrapper's pointers. Both texts are the ones memory/recall-race/round2
+# measured; the wrapper's constants belong to them.
+_JUDGE_HEAD = ('<|im_start|>system\nJudge whether the Document meets the requirements based on the Query and the '
+               'Instruct provided. Note that the answer can only be "yes" or "no".<|im_end|>\n<|im_start|>user\n')
+_JUDGE_TAIL = '<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n'
+_JUDGE_READINGS = {
+    "strict": ("The query is a message from a user to their assistant; the document is a note from the assistant's "
+               "memory. Decide whether the assistant needs this note to reply: it must be about the same person or "
+               "thing the message is about and hold the information the message asks for. Small talk needs no note."),
+    "generic": "Given a web search query, retrieve relevant passages that answer the query",
+}
+# How many of the closest facts the judge reads beside the block's own. CUDA: 5, read once. On the real store (130
+# facts) that recalls in 0.8 s against 1.9 s for 10 read twice, showing the same facts for 18 of 20 messages; offline
+# it finds as much as 10 up to 300 facts (agents-memory-ledger/tests/JUDGE-PAIRS-OFFLINE.md). Elsewhere 1: a pair costs
+# seconds on a CPU.
+JUDGE_NEAREST = {"cuda": 5}
+_KW = "keywords: "  # the base's marker line in a fact's tags
+CACHE.mkdir(parents=True, exist_ok=True)
+
+def log(msg):
+    print(f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] {msg}", flush=True)
+
+LOCK = threading.RLock()
+INDEX_LOCK = threading.Lock()
+_INDEX_BATCH = 4
+_INDEX_INTERVAL = 2.0
+STATE = {"model": None, "device": "cpu", "dim": 0, "vecs": {}, "hashes": {}, "ready": False, "error": "",
+         "judge": None}
+
+_TRIM_ABOVE = 512 << 20  # bytes resident before Windows is told to take pages back: serving needs about 150 MB
+
+def release():
+    """Give back what is held but not used, after loading and after every request: PyTorch's cached GPU blocks,
+    and on Windows the resident pages once they pass _TRIM_ABOVE. Loading leaves 2.8 GB of them that no request
+    touches again; so does a spell beside a program that filled the card, when Windows keeps this service's
+    weights in RAM. With both models on an 8 GB laptop: RAM in use 2.85 -> 0.15 GB, card 2.78 -> 2.40 GB, a
+    message 317 ms before and after (taking the pages back after every request made it 335 ms)."""
+    try:
+        if STATE["device"] == "cuda":
+            import torch
+            torch.cuda.empty_cache()
+        if os.name == "nt":
+            import ctypes
+            k = ctypes.windll.kernel32
+            k.GetCurrentProcess.restype = ctypes.c_void_p
+            me = ctypes.c_void_p(k.GetCurrentProcess())
+            info = (ctypes.c_size_t * 9)(72)  # PROCESS_MEMORY_COUNTERS, 72 bytes: [0] its size, [2] the working set
+            if k.K32GetProcessMemoryInfo(me, info, 72) and info[2] > _TRIM_ABOVE:
+                k.K32EmptyWorkingSet(me)
+    except Exception as e:  # housekeeping never fails a request
+        log(f"release failed: {type(e).__name__}: {e}")
+
+CLIENTS = {}  # pid -> its process handle on Windows (else None): the Hermes processes that have used this service
+_CLIENTS_LOCK = threading.Lock()
+_CLIENT_POLL, _CLIENT_GRACE = 5.0, 60.0  # seconds; the grace keeps the models through a restart of Hermes
+
+def note_client(pid):
+    """Remember a Hermes process that uses this service: the one that launched it (SEMANTIC_CLIENT_PID), then
+    every X-Hermes-Pid a request carries. A gateway is one of them."""
+    try:
+        pid = int(pid)
+    except (TypeError, ValueError):
+        return
+    with _CLIENTS_LOCK:
+        if pid <= 0 or pid in CLIENTS:
+            return
+        handle = None
+        if os.name == "nt":  # the handle, not the number: Windows gives a dead process's pid to the next one
+            import ctypes
+            k = ctypes.windll.kernel32
+            k.OpenProcess.restype = ctypes.c_void_p
+            handle = k.OpenProcess(0x00100000, False, pid)  # SYNCHRONIZE
+            if not handle:
+                return
+        CLIENTS[pid] = handle
+        STATE["served"] = True
+
+def _running(pid, handle):
+    if os.name == "nt":
+        import ctypes
+        return ctypes.windll.kernel32.WaitForSingleObject(ctypes.c_void_p(handle), 0) == 0x102  # WAIT_TIMEOUT
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except OSError:
+        pass  # it runs, as someone else
+    return True
+
+def clients_gone():
+    """True once the service has had clients and none of them still runs. One nobody has used yet was started by
+    hand and stays."""
+    with _CLIENTS_LOCK:
+        for pid in [p for p, h in CLIENTS.items() if not _running(p, h)]:
+            handle = CLIENTS.pop(pid)
+            if handle:
+                import ctypes
+                ctypes.windll.kernel32.CloseHandle(ctypes.c_void_p(handle))
+        return bool(STATE.get("served")) and not CLIENTS
+
+def leave_with_clients(srv):
+    """Stop the service once every Hermes process that used it has been gone for _CLIENT_GRACE, so the models do
+    not stay loaded with nobody to serve. The next session starts it again; until it is ready recall is lexical."""
+    empty_since = None
+    while True:
+        time.sleep(_CLIENT_POLL)
+        if not clients_gone():
+            empty_since = None
+        elif empty_since is None:
+            empty_since = time.monotonic()
+        elif time.monotonic() - empty_since >= _CLIENT_GRACE:
+            log("every Hermes process that used this service has exited: stopping")
+            return srv.shutdown()
+
+def load_model():
+    import numpy as np
+    import torch
+    from sentence_transformers import SentenceTransformer
+    dev = DEVICE or ("cuda" if torch.cuda.is_available() else "cpu")
+    kw = {"torch_dtype": torch.float16} if dev == "cuda" else {}
+    t0 = time.time()
+    m = SentenceTransformer(str(MODEL), device=dev, model_kwargs=kw, local_files_only=True)
+    dim = len(m.encode(["warmup"], normalize_embeddings=True, show_progress_bar=False)[0])  # CUDA kernel warmup
+    if DIM and dim != DIM:  # not the model this profile deployed: its vectors must never reach the index
+        STATE.update(dim=dim, error=f"the model returns {dim}-dimensional vectors, expected {DIM}")
+        log(STATE["error"])
+        return
+    STATE.update(model=m, device=dev, dim=dim, ready=True)
+    log(f"model {MODEL_ID} loaded on {dev} in {time.time()-t0:.1f}s")
+    vf, hf = CACHE / "vectors.npz", CACHE / "hashes.json"
+    if vf.exists() and hf.exists():
+        try:
+            data = np.load(vf)
+            STATE["vecs"] = {int(k): data[k] for k in data.files if data[k].shape == (dim,)}
+            hashes = {int(k): v for k, v in json.loads(hf.read_text(encoding="utf-8")).items()}
+            STATE["hashes"] = {k: v for k, v in hashes.items() if k in STATE["vecs"]}  # another size: made again
+            log(f"cache loaded: {len(STATE['vecs'])} vectors")
+        except Exception as e:
+            log(f"cache load failed, rebuilding: {e}")
+            STATE["vecs"], STATE["hashes"] = {}, {}
+
+def load_judge():
+    """The optional judge. Any failure leaves /judge unserved: the wrapper then recalls as without it."""
+    if not JUDGE:
+        return
+    try:
+        import torch
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+        t0 = time.time()
+        dev = DEVICE or ("cuda" if torch.cuda.is_available() else "cpu")
+        # mps: float32 was no faster than the CPU of the M5 it ran on; float16 took 2.1 s for 5.0 s and scores
+        # within 0.03 of float32 (CUDA's bfloat16, which the wrapper's constants were fitted on, is 0.4 off)
+        dtype = (torch.bfloat16 if dev == "cuda" and torch.cuda.is_bf16_supported()
+                 else torch.float16 if dev == "mps" else torch.float32)
+        tok = AutoTokenizer.from_pretrained(JUDGE, local_files_only=True, padding_side="left")
+        model = AutoModelForCausalLM.from_pretrained(JUDGE, local_files_only=True, dtype=dtype).to(dev).eval()
+        yes, no = tok.convert_tokens_to_ids(["yes", "no"])
+        STATE["judge"] = (tok, model, yes, no, dev)
+        judge_scores("warmup", ["warmup"] * 2)  # two: the reading this device will use
+        log(f"judge loaded on {dev} in {time.time()-t0:.1f}s")
+    except Exception as e:
+        STATE["judge"] = None
+        log(f"judge not loaded, /judge is off: {type(e).__name__}: {e}")
+
+def judge_scores(query, docs, reading="strict"):
+    """{reading: [yes-minus-no logit per doc]}, in one reading. Reading every pair twice took half the judge's time
+    on the real store (1.9 s -> 1.0 s): the generic reading is asked for the pointers' few facts only."""
+    n, cuda = len(docs), STATE["judge"][4] == "cuda"
+    texts = [f"{_JUDGE_HEAD}<Instruct>: {_JUDGE_READINGS[reading]}\n<Query>: {query}\n<Document>: {d}{_JUDGE_TAIL}"
+             for d in docs]
+    # CUDA is quickest with every pair in one call. Elsewhere the tokens are the cost (a CPU: 34 pairs 19 s -> 8.6 s).
+    if cuda or n < 2:
+        flat = _judge_whole(texts)
+    else:
+        flat = [score for i in range(0, len(texts), n) for score in _judge_shared(texts[i:i + n])]
+    return {reading: flat}
+
+def _judge_whole(texts):
+    """The yes-minus-no logit of each text, every text read whole in one batch."""
+    import torch
+    tok, model, yes, no, dev = STATE["judge"]
+    enc = tok(texts, return_tensors="pt", padding=True, add_special_tokens=False).to(dev)
+    with torch.inference_mode():  # logits_to_keep: the vocabulary head on the last position only
+        logits = model(**enc, use_cache=False, logits_to_keep=1).logits[:, -1].float()
+    return (logits[:, yes] - logits[:, no]).tolist()
+
+def _judge_shared(texts):
+    """The same logits (in float32 equal to 1e-5), with the tokens every text starts with read once: the pairs of
+    one reading share the instruction and the message, about two thirds of each text."""
+    import torch
+    tok, model, yes, no, dev = STATE["judge"]
+    rows = tok(texts, add_special_tokens=False)["input_ids"]
+    shortest = min(map(len, rows))
+    shared = next((i for i in range(shortest - 1) if any(r[i] != rows[0][i] for r in rows)), shortest - 1)
+    ends = [len(r) - shared for r in rows]
+    rest = torch.full((len(rows), max(ends)), tok.pad_token_id)  # padded on the right: no real token reads a pad
+    for at, r in enumerate(rows):
+        rest[at, :ends[at]] = torch.tensor(r[shared:])
+    with torch.inference_mode():
+        past = model(torch.tensor([rows[0][:shared]], device=dev), use_cache=True).past_key_values
+        past.batch_repeat_interleave(len(rows))
+        hidden = model.model(rest.to(dev), past_key_values=past, use_cache=False).last_hidden_state
+        last = hidden[torch.arange(len(rows), device=dev), torch.tensor(ends, device=dev) - 1]
+        logits = model.lm_head(last).float()
+    return (logits[:, yes] - logits[:, no]).tolist()
+
+def judge_doc(content, tags):
+    """The fact as the judge reads it: its text, then its keywords (the other ways someone asks for it)."""
+    tags = tags or ""
+    keywords = tags[len(_KW):] if tags.startswith(_KW) else tags.rpartition("\n" + _KW)[2] if "\n" + _KW in tags else ""
+    return f"{content or ''}\nKeywords: {keywords}" if keywords else (content or "")
+
+def save_cache():
+    import numpy as np
+    vectors = CACHE / "vectors.npz"
+    hashes = CACHE / "hashes.json"
+    vector_part = vectors.with_suffix(".partial")
+    hash_part = hashes.with_suffix(".partial")
+    with vector_part.open("wb") as stream:
+        np.savez(stream, **{str(k): v for k, v in STATE["vecs"].items()})
+    hash_part.write_text(json.dumps({str(k): v for k, v in STATE["hashes"].items()}), encoding="utf-8")
+    vector_part.replace(vectors)
+    hash_part.replace(hashes)
+
+def fact_hash(content, tags):
+    return hashlib.sha256(((content or "") + "\x00" + (tags or "")).encode("utf-8")).hexdigest()[:16]
+
+def read_facts():
+    if not DB.is_file():
+        return []
+    con = sqlite3.connect(f"{DB.as_uri()}?mode=ro", uri=True)
+    con.row_factory = sqlite3.Row
+    try:
+        return [dict(r) for r in con.execute("SELECT fact_id, content, tags, trust_score FROM facts")]
+    finally:
+        con.close()
+
+
+def fact_count():
+    if not DB.is_file():
+        return 0
+    con = sqlite3.connect(f"{DB.as_uri()}?mode=ro", uri=True)
+    try:
+        return con.execute("SELECT COUNT(*) FROM facts").fetchone()[0]
+    finally:
+        con.close()
+
+def sync(limit=None, *, background=False):
+    """Embed new or changed facts (at most `limit` of them) and drop deleted ones.
+    Returns (facts, embedded, remaining): the store's rows, vectors made now, facts still without a current one."""
+    import numpy as np
+    # One index writer at a time. Read SQLite and save the cache outside the inference lock.
+    with INDEX_LOCK:
+        facts = read_facts()
+        live = {f["fact_id"] for f in facts}
+        deleted = (STATE["vecs"].keys() | STATE["hashes"].keys()) - live
+        stale = [(f, fact_hash(f["content"], f["tags"])) for f in facts]
+        stale = [(f, h) for f, h in stale if STATE["hashes"].get(f["fact_id"]) != h or f["fact_id"] not in STATE["vecs"]]
+        batch = stale if limit is None else stale[:limit]
+        if not (batch or deleted) or not LOCK.acquire(blocking=not background):
+            return facts, 0, len(stale)
+        try:
+            if batch:
+                texts = [(f["content"] or "") + " " + (f.get("tags") or "") for f, _ in batch]
+                vecs = STATE["model"].encode(texts, normalize_embeddings=True, batch_size=16, show_progress_bar=False)
+                for (f, h), v in zip(batch, vecs):  # the hash only once the vector exists
+                    STATE["vecs"][f["fact_id"]] = np.asarray(v, dtype=np.float32)
+                    STATE["hashes"][f["fact_id"]] = h
+            for fid in deleted:
+                STATE["vecs"].pop(fid, None)
+                STATE["hashes"].pop(fid, None)
+        finally:
+            LOCK.release()
+        save_cache()
+        return facts, len(batch), len(stale) - len(batch)
+
+
+def index_in_background(stop):
+    while not stop.wait(_INDEX_INTERVAL):
+        try:
+            sync(_INDEX_BATCH, background=True)
+        except Exception as e:
+            log(f"background index error: {type(e).__name__}: {e}")
+
+
+def current_vector(fact):
+    fid = fact["fact_id"]
+    vector = STATE["vecs"].get(fid)
+    if vector is not None and STATE["hashes"].get(fid) == fact_hash(fact["content"], fact["tags"]):
+        return vector
+    return None
+
+
+def sync_and_candidates(query, tau, limit, min_trust):
+    import numpy as np
+    facts, embedded, _ = sync()
+    with LOCK:
+        m = STATE["model"]
+        qv = np.asarray(m.encode([query], normalize_embeddings=True, show_progress_bar=False)[0], dtype=np.float32)
+        out = []
+        for f in facts:
+            fid = f["fact_id"]
+            if f["trust_score"] < min_trust:
+                continue
+            vector = current_vector(f)
+            if vector is None:
+                continue
+            cos = float(vector @ qv)
+            if cos >= tau:
+                out.append({"fact_id": fid, "cos": round(cos, 4)})
+        out.sort(key=lambda x: -x["cos"])
+        return out[:limit], embedded, len(facts)
+
+def rank_and_judge(query, ids, k, min_trust, reading="strict"):
+    """The facts in *ids* and the *k* closest by cosine, each with its cosine and its rank among the store's trusted
+    facts (0 = closest); the ones the judge read also with its *reading*: the strict one reads the facts in ids and
+    the JUDGE_NEAREST closest, the generic one the facts in ids only. A fact without a vector yet has no cosine and no
+    rank."""
+    import numpy as np
+    facts = read_facts()
+    with LOCK:
+        m = STATE["model"]
+        qv = np.asarray(m.encode([query], normalize_embeddings=True, show_progress_bar=False)[0], dtype=np.float32)
+        rows = {f["fact_id"]: f for f in facts}
+        cos = {}
+        for fid, f in rows.items():
+            if f["trust_score"] < min_trust:
+                continue
+            vector = current_vector(f)
+            if vector is not None:
+                c = float(vector @ qv)
+                if math.isfinite(c):
+                    cos[fid] = c
+        order = sorted(cos, key=cos.get, reverse=True)
+        rank = {fid: n for n, fid in enumerate(order)}
+        picked = list(dict.fromkeys([i for i in ids if i in rows] + order[:k]))
+        # The judge reads the block and the JUDGE_NEAREST closest; the other close facts go out with their cosine,
+        # for the wrapper's pointers.
+        nearest = JUDGE_NEAREST.get(STATE["device"], 1) if reading == "strict" else 0
+        read = [i for i in picked if i in ids or i in order[:nearest]]
+        scores = judge_scores(query, [judge_doc(rows[i]["content"], rows[i]["tags"]) for i in read],
+                              reading) if read else {}
+        at = {fid: n for n, fid in enumerate(read)}
+        out = [{"fact_id": fid, "cos": cos.get(fid), "rank": rank.get(fid),
+                **({name: values[at[fid]] for name, values in scores.items()} if fid in at else {})} for fid in picked]
+        return out, len(facts)
+
+class Handler(BaseHTTPRequestHandler):
+    def _send(self, code, obj):
+        body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        note_client(self.headers.get("X-Hermes-Pid"))
+        if self.path == "/health":
+            try:
+                facts = fact_count()
+            except sqlite3.Error:
+                facts = None  # the store is missing or unreadable: say so instead of failing the probe
+            self._send(200, {"ok": STATE["ready"], "model": MODEL_ID, "revision": MODEL_REV, "dim": STATE["dim"],
+                             "device": STATE["device"], "facts_indexed": len(STATE["vecs"]), "facts": facts,
+                             "error": STATE["error"], "store_id": STORE_ID, "judge": STATE["judge"] is not None})
+        else:
+            self._send(404, {"error": "not found"})
+
+    def do_POST(self):
+        note_client(self.headers.get("X-Hermes-Pid"))
+        try:
+            n = int(self.headers.get("Content-Length", 0))
+            if not 0 <= n <= 1_048_576:
+                return self._send(413, {"error": "request too large"})
+            req = json.loads(self.rfile.read(n) or b"{}")
+        except Exception:
+            return self._send(400, {"error": "bad json"})
+        if not STATE["ready"]:
+            return self._send(503, {"error": "model not ready", "detail": STATE["error"]})
+        try:
+            if self.path == "/candidates":
+                t0 = time.time()
+                cands, embedded, total = sync_and_candidates(
+                    str(req.get("query", "")), float(req.get("tau", 0.55)),
+                    int(req.get("limit", 8)), float(req.get("min_trust", 0.3)))
+                self._send(200, {"candidates": cands, "embedded": embedded, "facts": total,
+                                 "ms": round((time.time() - t0) * 1000, 1)})
+            elif self.path == "/judge":
+                if STATE["judge"] is None:
+                    return self._send(404, {"error": "no judge model"})
+                t0 = time.time()
+                ids = [int(i) for i in req.get("ids") or []]
+                reading = str(req.get("reading") or "strict")
+                if reading not in _JUDGE_READINGS:
+                    return self._send(400, {"error": f"no reading {reading!r}"})
+                out, total = rank_and_judge(str(req.get("query", "")), ids, int(req.get("k", 10)),
+                                            float(req.get("min_trust", 0.3)), reading)
+                self._send(200, {"facts": out, "embedded": 0, "total": total,
+                                 "ms": round((time.time() - t0) * 1000, 1)})
+            elif self.path == "/sync":
+                t0 = time.time()
+                limit = req.get("limit")
+                facts, embedded, remaining = sync(int(limit) if limit is not None else None)
+                self._send(200, {"embedded": embedded, "remaining": remaining, "facts": len(facts),
+                                 "facts_indexed": len(STATE["vecs"]), "ms": round((time.time() - t0) * 1000, 1)})
+            elif self.path == "/embed":
+                import numpy as np
+                with LOCK:
+                    vs = STATE["model"].encode(req.get("texts", []), normalize_embeddings=True,
+                                               batch_size=16, show_progress_bar=False)
+                self._send(200, {"vectors": np.asarray(vs).tolist()})
+            else:
+                self._send(404, {"error": "not found"})
+        except Exception as e:
+            log(f"request error: {type(e).__name__}: {e}")
+            self._send(500, {"error": f"{type(e).__name__}: {e}"})
+        finally:
+            release()
+
+    def log_message(self, fmt, *args):
+        pass
+
+if __name__ == "__main__":
+    log(f"starting: db={DB} model={MODEL} port={PORT}")
+    with ThreadingHTTPServer(("127.0.0.1", PORT), Handler) as srv:
+        load_model()
+        load_judge()
+        release()
+        note_client(os.environ.get("SEMANTIC_CLIENT_PID"))
+        threading.Thread(target=leave_with_clients, args=(srv,), daemon=True).start()
+        stop_index = threading.Event()
+        if STATE["ready"] and STATE["judge"] is not None:
+            threading.Thread(target=index_in_background, args=(stop_index,), daemon=True).start()
+        log(f"listening on 127.0.0.1:{srv.server_port}")
+        try:
+            srv.serve_forever()
+        finally:
+            stop_index.set()

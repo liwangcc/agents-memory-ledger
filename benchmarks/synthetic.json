@@ -1,0 +1,26 @@
+{
+  "facts": [
+    {"id": "garden", "content": "In fictional Cedar Lab, the greenhouse watering schedule starts at 07:20 on Tuesdays.", "keywords": ["greenhouse", "watering", "Tuesdays", "温室浇水"]},
+    {"id": "robot", "content": "The fictional school robotics club stores its soldering goggles in cabinet B4.", "keywords": ["robotics club", "soldering goggles", "cabinet", "机器人社", "焊接护目镜"]},
+    {"id": "geometry", "content": "在虚构的杉木学习小组，几何作业允许使用坐标法，最后要附一张示意图。", "keywords": ["几何作业", "坐标法", "示意图", "geometry assignment", "coordinate method"]},
+    {"id": "museum", "content": "The fictional Northbridge Museum's quiet opening hour is Friday at 09:00.", "keywords": ["Northbridge Museum", "quiet opening hour", "Friday", "博物馆安静开放"]},
+    {"id": "lab-report", "content": "虚构的蓝屿科学社把实验报告分为假设、测量和复盘三部分。", "keywords": ["蓝屿科学社", "实验报告", "三部分", "lab report", "experiment write-up"]},
+    {"id": "herbs", "content": "The fictional Willow Lab waters its indoor herbs on Fridays.", "keywords": ["Willow Lab", "watering", "indoor herbs", "Friday", "室内香草"]},
+    {"id": "language", "content": "The fictional language study group uses orange cards for irregular verbs.", "keywords": ["language study group", "orange cards", "irregular verbs", "不规则动词"]},
+    {"id": "fiction", "content": "虚构书友会的科幻读书笔记按世界观、角色和冲突归档。", "keywords": ["科幻读书笔记", "世界观", "角色", "冲突", "science fiction notes"]}
+  ],
+  "queries": [
+    {"id": "q01", "text": "When does Cedar Lab start greenhouse watering on Tuesdays?", "targets": ["garden"]},
+    {"id": "q02", "text": "Where are the robotics club's soldering goggles?", "targets": ["robot"]},
+    {"id": "q03", "text": "几何作业能用坐标法吗？", "targets": ["geometry"]},
+    {"id": "q04", "text": "What is the quiet opening hour at Northbridge Museum?", "targets": ["museum"]},
+    {"id": "q05", "text": "蓝屿科学社的实验报告分几部分？", "targets": ["lab-report"]},
+    {"id": "q06", "text": "How should I structure the experiment write-up?", "targets": ["lab-report"]},
+    {"id": "q07", "text": "温室浇水是几点？", "targets": ["garden"]},
+    {"id": "q08", "text": "What color cards are used for irregular verbs?", "targets": ["language"]},
+    {"id": "q09", "text": "科幻读书笔记怎么归档？", "targets": ["fiction"]},
+    {"id": "q10", "text": "Which day does Willow Lab water the indoor herbs?", "targets": ["herbs"]},
+    {"id": "q11", "text": "What is the capital of Iceland?", "targets": []},
+    {"id": "q12", "text": "帮我把两个随机产生的整数相加。", "targets": []}
+  ]
+}
