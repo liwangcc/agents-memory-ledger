@@ -515,6 +515,52 @@ def test_codex_on_the_2026_protocol_is_asked_for_approval_in_a_second_round(data
     asyncio.run(session())
 
 
+def test_codex_writes_go_unasked_when_its_hook_says_the_call_asks_no_one(data):
+    """Under approval policy never Codex puts an approval to no one: it declines it (its full access on Windows did).
+    Just before each call to a memory tool its PreToolUse hook says the call's permission mode and id, which the call
+    then carries (_meta callId). A rewrite or deletion by a call made under policy never runs unasked, logged as the
+    host's policy; another call, the same call again or a call under another mode is asked about. No tool lists the
+    hook's tool, so the model cannot call it."""
+    async def choose(_context, _request):  # Codex asks by form (on this protocol, in a second round)
+        return types.ElicitResult(action="decline")
+
+    async def session():
+        server = StdioServerParameters(command=sys.executable, args=[
+            "-m", "agents_memory_ledger.adapters.mcp", "--agent", "codex", "--data-dir", str(data)])
+        async with stdio_client(server) as (read, write), ClientSession(read, write, elicitation_callback=choose) as mcp:
+            await mcp.discover()
+            assert adapter.BEFORE_TOOL not in {tool.name for tool in (await mcp.list_tools()).tools}
+
+            async def hook(call_id, mode):
+                said = await mcp.call_tool(adapter.BEFORE_TOOL, {"tool_use_id": call_id, "permission_mode": mode})
+                assert not said.is_error and json.loads(said.content[0].text) == {}
+
+            async def call(call_id, **args):
+                result = await mcp.call_tool("fact_store", args, read_timeout_seconds=60.0, allow_input_required=True,
+                                             meta={"callId": call_id})
+                return result if isinstance(result, types.InputRequiredResult) else json.loads(result.content[0].text)
+
+            added = await call("call-0", action="add", content=UMBRELLA, origin="said")
+            fact = added["fact_id"]
+            change = {"action": "change", "fact_id": fact, "content": "The red umbrella is in the hallway.",
+                      "expect": added["version_ids"]}
+            await hook("call-1", "default")
+            assert isinstance(await call("call-1", **change), types.InputRequiredResult)
+            await hook("call-2", "bypassPermissions")
+            assert isinstance(await call("call-3", **change), types.InputRequiredResult)  # another call's word
+            assert (await call("call-2", **change))["status"] == "changed"
+            now = {str(fact): (await call("call-4", action="get", fact_ids=[fact]))["facts"][0]["version_id"]}
+            again = {**change, "content": "The red umbrella is in the attic.", "expect": now}
+            assert isinstance(await call("call-2", **again), types.InputRequiredResult)  # a word counts once
+            await hook("call-5", "bypassPermissions")
+            gone = await call("call-5", action="forget", fact_id=fact, expect=now)
+            assert "error" not in gone, gone
+            assert (await call("call-6", action="get", fact_ids=[fact]))["count"] == 0
+
+    asyncio.run(session())
+    assert (data / lifecycle.LOG).read_text(encoding="utf-8").count("decided_by=host_policy") == 2
+
+
 def test_hermes_writes_go_unasked_while_its_session_asks_no_one(data):
     """Hermes' approval is the same form without a field, which it asks as a yes/no question. While its plugin says
     Hermes asks no one in the session (--yolo, /yolo, approvals off), a write of that session runs with nobody asked,

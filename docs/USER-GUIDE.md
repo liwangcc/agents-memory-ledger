@@ -301,8 +301,9 @@ agents-memory-ledger backup "<数据目录>\memory_store.db" --out <备份目录
   `catalog_enabled = true`。
 - **Hermes 桌面端的记忆面板是空的**（那是日常版插件的功能），用 `agents-memory-ledger ui` 代替。
 - **没有提交前钩子的 Agent 不会自动召回**，要靠模型自己调用 `recall` 工具。
-- Codex 的确认是「接受／拒绝」。在「完全访问」下 Codex 什么都不问，记忆的改写和删除也直接执行（它自动接受确认），
-  旧版本留在历史里。`approval_policy = "never"` 配受限的沙箱时，需要确认的改写和删除不会执行，新增和读取照常。
+- Codex 的确认是「接受／拒绝」。在「完全访问」（审批策略 `never`）下 Codex 什么都不问，记忆的改写和删除也直接执行：
+  工具调用前钩子告诉适配器这次调用不问人，日志记 `decided_by=host_policy`，旧版本留在历史里。这个钩子没装或没在
+  `/hooks` 里信任时，Codex 会拒绝这类写入，表现为「没有获批」。
 - Hermes 默认从 MCP 服务器拿记忆工具，改写和删除的确认是一个「是／否」的问题。适配器最多等 280 秒，
   Hermes 的界面可能更早超时。超时算不同意。Hermes 全自动时（`--yolo`、`/yolo`、桌面端「Approvals: off」）
   不问，直接执行，日志记 `decided_by=host_policy`，旧版本留在历史里。

@@ -27,13 +27,17 @@ tool_timeout_sec = 115
 default_tools_approval_mode = "approve"
 ```
 
-以及 `hooks.json` 里的两个钩子，超时都是 8 秒：
+以及 `hooks.json` 里的三个钩子，超时都是 8 秒：
 
 - `UserPromptSubmit`：一条命令，`<agents-memory-ledger 的 python.exe> -m agents_memory_ledger.adapters.codex_hook --agent codex
   --data-dir <数据目录>`。Codex 把整个事件从标准输入交给它，它按事件决定这一轮算什么，去召回，把 Codex 格式的
   `additionalContext` 打印出来。Codex 对运行中插进来的话也跑这个钩子，带的是同一个 `turn_id`；服务据此认出插话，不召回。
   程序或数据目录的路径里有空格或 shell 字符时（Codex 在 Windows 上用 `cmd.exe /C` 跑命令，命令里不能再带引号），
   装的是旧的 `mcp_tool` 钩子（调 `prefetch_for_prompt`），那样认不出子代理的任务，其余一样。
+- `PreToolUse`：只匹配本服务的工具（`matcher` 为 `^mcp__agents_memory_ledger__`），每次调用之前调用
+  `permission_mode_before_tool`（`mcp_tool`），传 `tool_use_id` 和 `permission_mode`。前者就是这次调用的编号，Codex 在
+  随后的 MCP 请求里以 `_meta.callId` 带上；后者在审批策略为 `never` 时是 `bypassPermissions`。这个工具不在工具列表里
+  （Codex 的钩子按名字调工具），模型调不到它。用途见下面「完全访问」一条。
 - `PostToolUse`：每次工具调用之后调用 `updates_after_tool`（`mcp_tool`），传 `session_id` 和 `turn_id`。最近一条消息召回的
   事实被别人改了时，返回的 `additionalContext` 写着它现在的样子，Codex 在下一次模型请求之前加给模型。
 
@@ -49,17 +53,20 @@ default_tools_approval_mode = "approve"
   召回；`recall.unverified_turns = "refuse"` 时 Codex 不再自动召回，也收不到任务中途的更正。
 
 其余内容不动，第一次改动前留 `.agents-memory-ledger.bak`。装完要重启 Codex，并在 `/hooks` 里信任新钩子。之前装过的，
-重新执行一次 `agents-memory-ledger agents install codex`：提交前钩子换成命令、工具调用后钩子多传 `turn_id`（`doctor` 会提示），
-之后要在 `/hooks` 里重新信任。
+重新执行一次 `agents-memory-ledger agents install codex`：提交前钩子换成命令、工具调用后钩子多传 `turn_id`、新增工具调用前
+钩子（`doctor` 会提示），之后要在 `/hooks` 里重新信任。
 
 - **`default_tools_approval_mode = "approve"`**：Codex 自己不再为这组工具询问。改写和删除由适配器用一次带预览
   的询问确认，新增和读取不问。没有这一行时，Codex 会对每次调用都问一遍，改写会问两遍。
 - **确认是一个「接受／拒绝」**：发给 Codex 的确认表单不带任何字段，Codex 画成接受和拒绝两个按钮，点「接受」就执行。
-- **「完全访问」下不问、直接执行**：完全访问就是 `approval_policy = "never"` 加上不受限的沙箱（完全写盘权限），Codex 在这种
-  模式下对 shell 命令也不问。它会自动接受不带字段的确认表单（Codex 0.171 的 `codex-rs/codex-mcp/src/elicitation.rs`，
-  `can_auto_accept_elicitation`），所以改写和删除直接执行；服务日志里照样记成 `decided_by=user`，分不出是自动接受的。
-  `never` 配受限的沙箱时，Codex 仍然自动拒绝询问，需要确认的写入不执行，新增和读取照常；要放行，用 Codex 的细分策略
-  打开 `mcp_elicitations`。Hermes 的全自动见下面 Hermes 一节。
+- **「完全访问」下不问、直接执行**：完全访问的审批策略是 `approval_policy = "never"`，这时 Codex 不把确认交给任何人：
+  只有它把本服务的沙箱算作完全写盘权限时才自动接受不带字段的表单，否则直接拒绝（Codex 0.171 的
+  `codex-rs/codex-mcp/src/elicitation.rs`）。2026-12-02 实测 Windows 桌面端的完全访问是后一种，改写和删除 50 毫秒
+  左右就「没有获批」。所以由 `PreToolUse` 钩子在每次调用前报这次调用的 `permission_mode`：是 `bypassPermissions`
+  （策略 `never`）时，适配器对编号相同的那一次调用不问、直接执行，日志记 `decided_by=host_policy`，旧版本留在历史里。
+  一次报告只对那一次调用有效，60 秒内没等到就作废；别的调用、别的模式、没装或没信任这个钩子时照常询问（策略
+  `never` 下即被 Codex 拒绝）。`never` 配受限的沙箱也按不问执行：Codex 这时同样不问任何人。细分策略（`granular`）
+  报的是 `default`，照常询问，关了 `mcp_elicitations` 就会被拒绝。Hermes 的全自动见下面 Hermes 一节。
 - **MCP 2026-07-28 协议**：这一版不许服务器反过来向客户端发请求，确认改成两轮：第一次调用返回「需要输入」和
   预览表单，Codex 问过你后带着回答再调一次，适配器这才执行（见 [ARCHITECTURE.md](ARCHITECTURE.md#一次需要确认的写入)
   第 3 步）。你考虑的时间不占 `tool_timeout_sec`，上限是批准的有效期（默认 10 分钟）。旧协议的客户端照旧一轮。
@@ -186,6 +193,8 @@ hermes config set memory.provider agents-memory-ledger
 | `prefetch_for_prompt` | 旧的 Codex 提交前钩子（`mcp_tool`），以 `unverified` 召回，返回格式是 Codex 的；现在的安装用 `agents_memory_ledger.adapters.codex_hook` 命令，只在路径不适合命令时才用它 |
 | `updates_after_tool` | 给 Codex 的工具调用后钩子用，传 `session_id` 和 `turn_id`（子代理的轮次拿不到更正），返回格式是 Codex 的。Hermes 那几行配置把它和上一个都排除了 |
 | `memory_status` | 服务是否健康、事实数量、在线客户端 |
+
+另有一个不列出的 `permission_mode_before_tool`，只给 Codex 的工具调用前钩子用（见上面 Codex 一节），模型看不到也调不到。
 
 MCP 服务器进程要以你的普通用户身份运行，否则读不到令牌文件。它在沙箱里执行的命令读不到令牌，这是有意的。
 

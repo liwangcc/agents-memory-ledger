@@ -49,6 +49,9 @@ def test_codex_install_repair_and_remove(tmp_path):
     assert hooks["hooks"]["UserPromptSubmit"] == [{"hooks": [OTHER_HOOK]}, {"hooks": [prompt_hook]}]
     assert hooks["hooks"]["PostToolUse"] == [{"hooks": [install.AFTER_TOOL]}]
     assert install.AFTER_TOOL["input"] == {"session_id": "${session_id}", "turn_id": "${turn_id}"}
+    # before a memory tool only (Codex's name for it: mcp__<server>__<tool>), with fields every PreToolUse event has
+    assert hooks["hooks"]["PreToolUse"] == [{"matcher": "^mcp__agents_memory_ledger__", "hooks": [install.BEFORE_TOOL]}]
+    assert install.BEFORE_TOOL["input"] == {"tool_use_id": "${tool_use_id}", "permission_mode": "${permission_mode}"}
     assert hooks["hooks"]["Stop"] == [{"hooks": [OTHER_HOOK]}]
     assert (home / "config.toml.agents-memory-ledger.bak").read_text(encoding="utf-8") == CODEX_BEFORE
 
@@ -66,6 +69,12 @@ def test_codex_install_repair_and_remove(tmp_path):
     assert install.install_codex(data, home)["hook"]
     assert codex(home)[1]["hooks"]["UserPromptSubmit"] == [{"hooks": [prompt_hook]}]
     assert codex(home)[1]["hooks"]["PostToolUse"] == [{"hooks": [install.AFTER_TOOL]}]
+    # the installation before the PreToolUse hook: incomplete until repaired too
+    hooks = codex(home)[1]
+    del hooks["hooks"]["PreToolUse"]
+    (home / "hooks.json").write_text(json.dumps(hooks), encoding="utf-8")
+    assert not install.codex_status(data, home)["hook"]
+    assert install.install_codex(data, home)["hook"] and len(codex(home)[1]["hooks"]["PreToolUse"]) == 1
     # a data directory with a space in its path: cmd.exe /C takes no quotes inside a command, so the mcp_tool hook
     spaced = tmp_path / "my data"
     assert install.codex_hooks(spaced)["UserPromptSubmit"] == install.HOOK
@@ -85,6 +94,7 @@ def test_codex_install_repair_and_remove(tmp_path):
     config, hooks = codex(home)
     assert set(config["mcp_servers"]) == {"hermes_shared_memory"} and config["features"] == {"hooks": True}
     assert hooks["hooks"]["UserPromptSubmit"] == [] and hooks["hooks"]["PostToolUse"] == []
+    assert hooks["hooks"]["PreToolUse"] == []
 
 
 def test_codex_install_into_an_empty_home(tmp_path):

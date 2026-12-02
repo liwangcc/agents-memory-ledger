@@ -23,8 +23,14 @@ HOOK = {"type": "mcp_tool", "server": SERVER, "tool": "prefetch_for_prompt",
 # tool's turn tells a subagent's tools (under the parent's session id) apart, and they are told nothing
 AFTER_TOOL = {"type": "mcp_tool", "server": SERVER, "tool": "updates_after_tool",
               "input": {"session_id": "${session_id}", "turn_id": "${turn_id}"}, "timeout": 8}
+# before each call to a memory tool: Codex's permission mode for that call. Under approval policy never Codex puts an
+# approval to no one, so the adapter runs that call's rewrite or deletion unasked instead of having it declined
+BEFORE_TOOL = {"type": "mcp_tool", "server": SERVER, "tool": "permission_mode_before_tool",
+               "input": {"tool_use_id": "${tool_use_id}", "permission_mode": "${permission_mode}"}, "timeout": 8}
 CODEX_HOOK = "agents_memory_ledger.adapters.codex_hook"  # the before-turn hook as a command, which reads the whole event
-_EVENT_TOOLS = {"UserPromptSubmit": HOOK["tool"], "PostToolUse": AFTER_TOOL["tool"]}  # Codex's events we hook
+_EVENT_TOOLS = {"UserPromptSubmit": HOOK["tool"], "PreToolUse": BEFORE_TOOL["tool"],  # Codex's events we hook
+                "PostToolUse": AFTER_TOOL["tool"]}
+_MATCHERS = {"PreToolUse": f"^mcp__{SERVER}__"}  # Codex names an MCP tool mcp__<server>__<tool> to its hooks
 _UNQUOTED = re.compile(r'[\s"&<>()@^|%!]')  # what cmd.exe /C would need quotes for, which it cannot take inside
 _PROVIDER = re.compile(r"(?m)^memory:[ \t]*\n(?:[ \t]+.*\n)*?[ \t]+provider:[ \t]*([^\s#]+)")
 _PACKAGE = Path(__file__).resolve().parent.parent
@@ -104,7 +110,7 @@ def _prompt_hook(data_dir: Path) -> dict:
 
 def codex_hooks(data_dir: Path) -> dict:
     """Codex's hooks.json event -> our hook in it."""
-    return {"UserPromptSubmit": _prompt_hook(data_dir), "PostToolUse": AFTER_TOOL}
+    return {"UserPromptSubmit": _prompt_hook(data_dir), "PreToolUse": BEFORE_TOOL, "PostToolUse": AFTER_TOOL}
 
 
 def _without_hook(groups: list, server: str, tool: str) -> list:
@@ -140,7 +146,8 @@ def _set_codex(home: Path, entry: dict | None, server: str = SERVER, hooks_wante
         groups = _without_hook(data["hooks"].get(event, []), server, tool)
         if entry is not None:
             ours = (hooks_wanted or {})[event]
-            groups.append({"hooks": [{**ours, "server": server} if ours["type"] == "mcp_tool" else ours]})
+            groups.append({**({"matcher": _MATCHERS[event]} if event in _MATCHERS else {}),
+                           "hooks": [{**ours, "server": server} if ours["type"] == "mcp_tool" else ours]})
         if groups or event in data["hooks"]:
             data["hooks"][event] = groups
     rendered = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
@@ -163,10 +170,11 @@ def install_codex(data_dir: Path, home: Path) -> dict:
     _set_codex(home, _server(data_dir), hooks_wanted=codex_hooks(data_dir))
     _remember(data_dir, "codex", home)
     return {**codex_status(data_dir, home),
-            "next": "Restart Codex (or refresh its tools) and trust the new UserPromptSubmit and PostToolUse hooks "
-                    "in /hooks.",
+            "next": "Restart Codex (or refresh its tools) and trust the new UserPromptSubmit, PreToolUse and "
+                    "PostToolUse hooks in /hooks.",
             "approvals": "Codex runs these tools without its own prompt (default_tools_approval_mode = approve); "
-                         "a rewrite or deletion is asked about by the adapter, with a preview of the change."}
+                         "a rewrite or deletion is asked about by the adapter, with a preview of the change, and "
+                         "runs unasked under approval policy never (full access)."}
 
 
 def remove_codex(data_dir: Path, home: Path) -> dict:

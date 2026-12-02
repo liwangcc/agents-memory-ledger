@@ -29,7 +29,7 @@ agents-memory-ledger doctor --fix    # 自动做能安全自动做的：重新�
 | 换了模型供应商之后记忆工具没了 | 切换工具覆盖了 Codex 的设置 | `agents-memory-ledger agents install codex`，或 `doctor --fix`；然后重启 Codex |
 | 修复登记之后工具回来了，但还是不自动召回 | 整份 Codex 设置被覆盖时，钩子的信任也丢了 | 在 Codex 的 `/hooks` 里重新信任 `agents_memory_ledger` 的钩子，再重启 |
 | Codex 对每次记忆工具调用都问，改写问两遍 | 登记里少了 `default_tools_approval_mode = "approve"` | `agents-memory-ledger agents install codex` |
-| 改写和删除总是「没有获批」，但没见到询问 | Codex 的 `approval_policy = "never"` 配受限的沙箱，自动拒绝了询问（「完全访问」时会直接执行） | 换成 `on-request` 或完全访问，或用细分策略打开 `mcp_elicitations` |
+| 改写和删除总是「没有获批」，但没见到询问 | Codex 的审批策略是 `never`（如完全访问），而工具调用前钩子没装或没被信任，Codex 拒绝了询问；或细分策略关了 `mcp_elicitations` | `agents-memory-ledger agents install codex`，在 `/hooks` 里信任 `PreToolUse` 钩子后重启 Codex；用细分策略的，打开 `mcp_elicitations` |
 | 工具返回 `approval_invalid` | 确认等得太久（默认 10 分钟），或令牌已经用过 | 让模型重新发起；要更久就调大 `approvals.token_seconds` |
 | 工具返回 `changed`，**没有**弹过确认 | 这个会话读过这条事实之后，别处（比如另一个 Agent）改了它。提交时就被拒绝，什么都没写 | 正常的乐观锁行为。模型会被告知重新读这条事实，在现在的内容上重新发起。服务不会自动合并两边的改动 |
 | 工具返回 `changed`，确认框**已经弹过**、你也点了同意 | 从弹出确认到执行之间，这条事实又被别处改了。你同意的那份改动没有写入 | 同上：让模型重读后重新发起，你会再看到一次确认 |
