@@ -1,21 +1,36 @@
 # Agents’ Memory Ledger
 
-**让 Codex 和 Hermes 共用一套本地、可追溯的长期记忆。** 一端写入，另一端无需复制数据库即可召回。它不是给每个 Agent 同步一份文件，而是让它们连接同一个版本化 SQLite 事实账本。
+**让多个 Agent 共用一套本地、可追溯的长期记忆。** Ledger 提供 Codex、Hermes、OpenCode 2、DeepSeek Harness 和 ZCode 的接入适配。一个 Agent 写入，另一个可以从同一个版本化 SQLite 账本召回；已经召回的事实被改写时，正在运行的会话也能在下一次工具返回时收到更正。
 
-[下载源码 ZIP](https://github.com/liwangcc/agents-memory-ledger/archive/refs/heads/main.zip) · [安装手册](docs/INSTALL.md) · [召回评测与微调](benchmarks/README.md) · [MIT](LICENSE)
+[下载源码 ZIP](https://github.com/liwangcc/agents-memory-ledger/archive/refs/heads/main.zip) · [客户端兼容表](#客户端兼容表) · [安装手册](docs/INSTALL.md) · [召回评测与微调](benchmarks/README.md) · [MIT](LICENSE)
 
 ## 能做什么
 
 | 能力 | 实际行为 |
 |---|---|
-| **跨 Agent 共享** | Codex、Hermes、OpenCode 2、DeepSeek Harness、ZCode 和 WorkBuddy 都能连接同一个本地服务，使用记忆增删改查。自动召回和审批界面取决于各端接入方式。 |
+| **跨 Agent 共享** | 各客户端连接同一个本地服务，不用复制各自的数据库。只登记通用 MCP 不会自动加载召回和更正钩子。 |
 | **防双写与并发覆盖** | 同一个数据目录只起一个服务；重复正文可去重。同一事实的多方改写必须带读到的 `expect` 版本，版本不符即拒绝；审批后执行前再验一次，避免后提交的旧文本覆盖别人刚写的新事实。它不保证把两条语义相近但文字不同的事实自动合并。 |
 | **防继续使用过期记忆** | 记录近期召回或读到的事实版本。对受跟踪的事实，宿主在工具返回或下一轮边界收到更正；旧版写入仍会被拒绝。不会中断已经发出的模型请求，也不检查没有经过账本的普通工具动作。 |
 | **召回边界** | 对新对话消息预取，跳过寒暄、已识别的后台消息和同轮重复输入；默认允许无法验证来源的宿主事件，严格模式可拒绝 `unverified`，但会影响没有来源标记的宿主自动召回。也能用 `recall` 主动读。 |
 | **审批与历史** | 改写/删除等操作需确认，拒绝、超时或审批后事实已变则不执行。能传递自动批准的宿主可免问；是否显示差异、用客户端表单还是 Windows 本地弹窗，见 [交互体验兼容性一览](docs/INTERACTION-COMPATIBILITY.md)。 |
 | **本地 UI** | `agents-memory-ledger ui` 查看服务、数据、连接中的 Agent、召回和配置诊断。只监听回环地址，定位为单机、单用户，不要对公网开放端口。 |
 
-![从独立测试库运行的本地 UI](docs/images/ledger-ui.png)
+## 客户端兼容表
+
+以下为 **Windows 已验证的接入路径**。「自动召回」指消息送入模型前注入记忆；「轮中更正」指随后有工具返回时，将已召回事实的新版本交给当前会话，而不是打断正在执行的模型请求。
+
+| 客户端 | 接入方式 | 按需读写／检索 | 自动召回 | 轮中更正 | 改写／删除确认及免问条件 |
+|---|---|---|---|---|---|
+| [Codex](docs/AGENT-ADAPTERS.md#codex) | MCP + Ledger 钩子 | 支持 | 实测 | 实测 | 客户端「接受／拒绝」；安装并信任 `PreToolUse` 钩子后，完全访问可免问 |
+| [Hermes](docs/AGENT-ADAPTERS.md#hermes) | Provider 插件 + 默认 MCP | 支持 | 实测 | 实测 | 客户端「是／否」；Provider 插件识别到全自动时免问 |
+| [OpenCode 2.4.3（终端）](docs/AGENT-ADAPTERS.md#opencode) | OpenCode 插件 | 支持 | 实测 | 实测 | 客户端权限提示，终端不显示改动预览；`--auto` 可免问，显式拒绝规则仍生效 |
+| [DeepSeek Harness 0.2.2-rc.5（Web）](docs/AGENT-ADAPTERS.md#deepseek-harnessdsh) | Cordis 插件 + MCP | 支持 | 实测 | 实测 | 客户端审批卡，带改动预览；完全权限可免问 |
+| [ZCode CLI 0.18.3](docs/AGENT-ADAPTERS.md#zcode) | 手工登记 MCP + Ledger 双钩子 | 支持 | 实测 | 实测 | 必须明确选 **Yes** 再提交；只点「接受」不执行，完全访问仍需确认 |
+| [Claude Code 2.1.322](docs/INTERACTION-COMPATIBILITY.md#claude-code) | **临时桥接验证，非正式适配** | 已验证状态工具，未逐项验证读写 | 实测 | 实测 | 本次未验收 |
+| [WorkBuddy 5.11.3（桌面）](docs/INTERACTION-COMPATIBILITY.md#workbuddy) | **仅通用 MCP，不继续适配** | 支持 | 不支持 | 不支持 | 不兼容客户端确认；仅 Windows 本地弹窗，完全访问仍需确认 |
+
+- **OpenCode Desktop 2.4.3**：源码确认与终端共用同一后端和插件，无需额外钩子；未实测桌面 UI。**ZCode** 的自动召回和轮中更正实测用的是 CLI，不是桌面 UI；**DeepSeek Harness** 的子代理未实测。
+- 免问不等于跳过版本校验。表单差异、回退行为和临时桥接边界见[交互体验兼容性详情](docs/INTERACTION-COMPATIBILITY.md)。
 
 ## 下载、安装和接入
 
@@ -31,7 +46,7 @@ powershell -ExecutionPolicy Bypass -File installers/windows/install.ps1
 
 ```powershell
 agents-memory-ledger setup --no-agents
-agents-memory-ledger agents install    # 本机找到的 Codex、Hermes、OpenCode、DeepSeek Harness、ZCode 都配置好
+agents-memory-ledger agents install    # 为检测到的客户端安装适配器，剩余配置见 next
 agents-memory-ledger doctor
 agents-memory-ledger ui
 ```
@@ -43,13 +58,15 @@ agents-memory-ledger ui
 
 1. **Codex：**重启，输入 `/hooks` 并信任这套钩子。已经有旧的记忆 MCP、提交前钩子或另一个共享记忆服务时，先备份配置，再停用旧接入，避免同一轮注入两次或把两份库当成一份。
 2. **Hermes：**把安装输出指向的 `hermes-mcp-server.yaml` 中 `agents_memory_ledger` 项合并到目标档案 `config.yaml` 的 `mcp_servers`，不要覆盖别的服务器；然后针对同一档案运行 `hermes config set memory.provider agents-memory-ledger`，重启相关宿主。只启用一套记忆工具。详见 [Agent 接入](docs/AGENT-ADAPTERS.md#hermes)。
-3. **OpenCode 2（可选）：**`agents-memory-ledger agents install opencode`，插件自己登记 MCP，不改 `opencode.json`。已在 Windows 2.4.3 的终端接入验证召回和审批；桌面端仅核对源码。详见 [Agent 接入](docs/AGENT-ADAPTERS.md#opencode)。
-4. **ZCode（可选）：**先按[其他 MCP Agent](docs/AGENT-ADAPTERS.md#其他-mcp-agent)登记 MCP 工具（`--agent zcode`），再 `agents-memory-ledger agents install zcode` 在用户级配置里开启每轮自动召回（已实测）。详见 [ZCode 接入](docs/AGENT-ADAPTERS.md#zcode)。
-5. **DeepSeek Harness（可选）：**`agents-memory-ledger agents install dsh`，把数据目录里 `dsh-cordis-patch.yml` 的几行粘进 dsh 的 `cordis.patch.yml`，重启 dsh。详见 [Agent 接入](docs/AGENT-ADAPTERS.md#deepseek-harnessdsh)。
-6. **WorkBuddy（可选）：**[手工登记 MCP](docs/AGENT-ADAPTERS.md#workbuddy)，记忆增删改查可用；改写和删除由 Windows 弹窗确认。
-7. **试共享：**在一端明确存一条无隐私的虚构事实（例如「灰桦学习小组用蓝色便签记单词」），另一端开新会话问它。没有自动召回的接入可以让 Agent 调用 `recall`。用 `agents-memory-ledger agents list` 和 `doctor` 检查两端是否指向同一库。
+3. **OpenCode 2：**`agents-memory-ledger agents install opencode`，插件自己登记 MCP，不改 `opencode.json`。详见 [OpenCode 接入](docs/AGENT-ADAPTERS.md#opencode)。
+4. **DeepSeek Harness：**`agents-memory-ledger agents install dsh`，把数据目录里 `dsh-cordis-patch.yml` 的几行粘进 dsh 的 `cordis.patch.yml`，重启 dsh。详见 [DeepSeek Harness 接入](docs/AGENT-ADAPTERS.md#deepseek-harnessdsh)。
+5. **ZCode：**按[其他 MCP Agent](docs/AGENT-ADAPTERS.md#其他-mcp-agent)登记 MCP 工具（`--agent zcode`），再 `agents-memory-ledger agents install zcode` 安装提交前召回、工具后更正两条钩子。详见 [ZCode 接入](docs/AGENT-ADAPTERS.md#zcode)。
+
+**试共享：**在一端明确存一条无隐私的虚构事实（例如「灰桦学习小组用蓝色便签记单词」），另一端开新会话问它。没有自动召回的接入可以让 Agent 调用 `recall`。用 `agents-memory-ledger agents list` 和 `doctor` 检查两端是否指向同一库。
 
 在已有 Python 虚拟环境中，也可用 `python -m pip install ".[mcp]"` 从克隆/ZIP 安装。**没有 PyPI 发行**；Linux/WSL、迁移旧库与回滚见 [安装](docs/INSTALL.md) 和 [迁移](docs/MIGRATION.md)。
+
+![从独立测试库运行的本地 UI](docs/images/ledger-ui.png)
 
 ### Hermes 宿主的 Python 版本
 
