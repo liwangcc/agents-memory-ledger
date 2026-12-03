@@ -2,7 +2,7 @@
 
 **让多个 Agent 共用一套本地、可追溯的长期记忆。** Ledger 提供 Codex、Hermes、OpenCode 2、DeepSeek Harness 和 ZCode 的接入适配。一个 Agent 写入，另一个可以从同一个版本化 SQLite 账本召回；已经召回的事实被改写时，正在运行的会话也能在下一次工具返回时收到更正。
 
-[下载源码 ZIP](https://github.com/liwangcc/agents-memory-ledger/archive/refs/heads/main.zip) · [客户端兼容表](#客户端兼容表) · [安装手册](docs/INSTALL.md) · [召回评测与微调](benchmarks/README.md) · [MIT](LICENSE)
+[下载源码 ZIP](https://github.com/liwangcc/agents-memory-ledger/archive/refs/heads/main.zip) · [客户端兼容表](#客户端兼容表) · [召回对照与微调](#召回对照与微调) · [安装手册](docs/INSTALL.md) · [MIT](LICENSE)
 
 ## 能做什么
 
@@ -31,6 +31,29 @@
 
 - **OpenCode Desktop 2.4.3**：源码确认与终端共用同一后端和插件，无需额外钩子；未实测桌面 UI。**ZCode** 的自动召回和轮中更正实测用的是 CLI，不是桌面 UI；**DeepSeek Harness** 的子代理未实测。
 - 免问不等于跳过版本校验。表单差异、回退行为和临时桥接边界见[交互体验兼容性详情](docs/INTERACTION-COMPATIBILITY.md)。
+
+## 召回对照与微调
+
+共享事实库之外，还做了**语义候选、本地交叉编码器精挑和复核模型 LoRA 微调**。下面把前身实验与当前 Ledger 的测量分开；命中指检索结果含目标事实，不等于模型最终回答正确。
+
+**前身对 Holographic 原版的同题对照。** 固定同一批 618 行，其中 300 道有目标；原版是当时的 v0.31.4，比较时带同一套关键词。以下只数展示全文，未展示的指针另计。
+
+| 前身实验臂 | 命中@5 | 展示全文 | 其中非目标 | 噪声行 | 混淆行 |
+|---|---:|---:|---:|---:|---:|
+| Holographic 原版，不带关键词 | 206 / 300 | 1139 | 915 | 142 | 45 |
+| Holographic 原版，带关键词（公平基线） | 244 / 300 | 1273 | 1004 | 155 | 52 |
+| 前身日常版，Qwen3-Reranker-0.6B 复核 | 273 / 300 | 822 | 524 | 129 | 31 |
+| 前身日常版，LoRA + 重拟合系数 | **276 / 300** | **673** | **365** | **122** | **31** |
+
+相对**带关键词**的原版，日常版多命中 29 题，LoRA 配置多命中 32 题（+13.1%）；关键词本身带来的 38 题不算这些优化的增益。原版两臂可用公开逐题行复算；日常版两臂是冻结历史回执，完整 harness 未公开。[对照方法、复算入口与逐格原始输出](benchmarks/README.md#同题对照前身-vs-holographic历史-618-行)来自 [`hermes-optimization`](https://github.com/liwangcc/hermes-optimization)。
+
+### 微调过的 Qwen3-Reranker-0.6B
+
+不是只接一个现成模型：在原版权重上训练了 `q_proj` / `v_proj` 的 LoRA，只替换复核打分器。**30 个自写合成库，27 个训练（23,328 对），3 个留出（2,592 对）**，官方题集不参与 LoRA 训练。留出库 AUC **0.9919 → 0.9976**；上述 618 行中，复核模型微调前后命中 **273 → 276**，非目标 **524 → 365**。
+
+这组 LoRA 结果另用开发池重拟合了三个系数，不能把全部差异只归因于权重；沿用原系数的另一臂是 **272 / 300**、非目标 **263**。[训练方法、合成数据、留出分数和两种配置](benchmarks/README.md#qwen3-复核器的-lora-实验)均公开。仍丢 1 个原版能命中的目标，没有通过「一个目标都不丢」的门禁；这些是合成题上的前身历史结果，**不是当前 Ledger 的新测成绩**。
+
+**微调权重和训练器不随本仓库分发，也不是默认模型。** 已有完整兼容模型目录时，可用 `setup --reranker-model <模型目录>` 接入 Ledger；默认仍是不需要模型下载的词法召回。当前 Ledger 另有 8 条虚构事实、12 个查询的独立服务冒烟测量，详见[完整评测说明](benchmarks/README.md)。
 
 ## 下载、安装和接入
 
@@ -80,8 +103,8 @@ agents-memory-ledger ui
 
 - **没有显卡也能用**：默认词法召回，不需要下载模型、不依赖 Torch。可选本地侧车在词法结果上做 **BGE-M3** 向量补充，再用 **Qwen3-Reranker-0.6B** 复核/排序。侧车没就绪、失联或超时会降级，不把部分结果说成完整语义召回。
 - **CUDA**：侧车在可用时自动选择 CUDA。**CPU-only** 可跑语义模型，但通常更慢。**Apple MPS**：用 `SEMANTIC_DEVICE=mps` 显式启用，现有侧车代码有这一路；前身在一台 M5 有实测，Ledger 本身还未完成 macOS/MPS 全链路验收。
-- **耗时、资源和召回精度**：见 [可复算的本地测量和历史 Holographic 对照](benchmarks/README.md)。新测的 Ledger 与前身插件的基准分别列示，不把历史数字冒充此版本成绩。
-- **模型微调**：已有 Qwen3 复核器的 LoRA 实验，公开合成训练数据、留出分数和历史评测；未把微调权重作为默认模型，也不随仓库分发权重。可用自己生成的完整兼容模型目录，详见 [语义召回](docs/USER-GUIDE.md#语义召回)。
+- **耗时、资源和召回精度**：首页给出前身与 Holographic 的同题对照，[完整评测](benchmarks/README.md)另列当前 Ledger 的服务测量和复算边界，不混用数字。
+- **模型微调**：[LoRA 方法与结果](#微调过的-qwen3-reranker-06b)见上；接入自己的兼容模型目录见[语义召回](docs/USER-GUIDE.md#语义召回)。
 
 ## 路线图
 

@@ -24,7 +24,7 @@ python benchmarks/run.py --repeats 10 > lexical.json
 python benchmarks/run.py --verify benchmarks/results/windows-lexical.json
 ```
 
-## Holographic 原版对照：历史 618 行
+## 同题对照：前身 vs Holographic（历史 618 行）
 
 来源：[冻结的对照报告与方法](https://github.com/liwangcc/hermes-optimization/blob/9305d5112f2b461d1a4704db269a670638a56924/memory/recall-race/VS-OFFICIAL.md)。同一批 618 行（其中 300 道有标准答案），只数展示全文，指针另计；公平基线是**带同一套关键词**的 Holographic 主线（当时的 v0.31.4，`67229de`），这不是与最新版的比较。
 
@@ -52,4 +52,17 @@ python benchmarks/run.py --verify benchmarks/results/windows-lexical.json
 
 ## Qwen3 复核器的 LoRA 实验
 
-[冻结的训练方法、合成数据和留出分数](https://github.com/liwangcc/hermes-optimization/tree/9305d5112f2b461d1a4704db269a670638a56924/memory/recall-race/finetune)：30 个自写合成库，27 个用于训练、3 个留出；在 Qwen3-Reranker-0.6B 上做 `q_proj` / `v_proj` LoRA；官方题集未用于 LoRA 训练，历史对照的三项系数是在开发池重拟合。冻结系数与重拟合的结果分别报告，不把增益全归因于 LoRA。**本仓库没有训练器、默认微调权重或自动下载**；自己的兼容完整模型可传给 `setup --reranker-model <模型目录>`。
+只替换复核打分器，不改召回规则。[冻结的训练方法、合成数据、留出分数和系数](https://github.com/liwangcc/hermes-optimization/tree/9305d5112f2b461d1a4704db269a670638a56924/memory/recall-race/finetune)在 `hermes-optimization` 公开；合并权重、训练器和本地 harness 不分发。
+
+| 项目 | 方法与结果 |
+|---|---|
+| 训练数据 | 30 个自写合成库，每库 24 条事实、36 条消息；27 个训练（23,328 对），每第 10 个库留出（3 个库、2,592 对、87 个目标答案）。官方题集不参与 LoRA 训练。 |
+| 训练配置 | 原版 Qwen3-Reranker-0.6B，逐层 `q_proj` / `v_proj` LoRA，r=16、α/r=2、float32；3 轮、batch 8、lr 1e-4，yes/no logit 差的 BCE。 |
+| 留出打分 | 2,592 对上 AUC **0.9919 → 0.9976**。不是官方题集成绩。 |
+| 同题对照 | 上节同一批 618 行：微调前 **273/300**、非目标 **524**；LoRA + 重拟合三系数 **276/300**、非目标 **365**。仍丢 1 个原版目标，未过零丢失门禁。 |
+| 只换权重、不改系数 | **272/300**、展示 **565**、非目标 **263**、丢 **3** 个原版目标。重拟合的增益不能全归因于 LoRA。 |
+| 全 6 集池 | 460 道有目标、8,389 对：AUC **0.9787 → 0.9864**，命中 **433 → 436**（重拟合），非目标 **564 → 389**。含开发池，不能当作独立留出成绩。 |
+
+原始输出固定在同一提交：[618 行子集](https://github.com/liwangcc/hermes-optimization/blob/9305d5112f2b461d1a4704db269a670638a56924/memory/recall-race/finetune/receipts/subset-618.txt)、[各池完整回执](https://github.com/liwangcc/hermes-optimization/blob/9305d5112f2b461d1a4704db269a670638a56924/memory/recall-race/finetune/receipts/all-pools.txt)。这些是前身合成题的历史结果，不是当前 Ledger 的新测量，也不证明真实个人库或多轮任务的最终回答正确率。
+
+**本仓库没有训练器、默认微调权重或自动下载。** 已有完整兼容模型目录时，可传给 `setup --reranker-model <模型目录>`；接入步骤和实测等待预算见[语义召回](../docs/USER-GUIDE.md#语义召回)。
