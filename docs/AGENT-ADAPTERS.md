@@ -317,6 +317,16 @@ agents-memory-ledger agents install dsh    # --dsh-home 指定 dsh 的主目录�
 
 记忆增删改查可以正常使用。要主动检索时可让 Agent 调用 `recall`，这个接法不安装自动召回钩子。改写和删除由 Ledger 的 Windows 本地弹窗确认，「完全访问」下也一样，见 [WorkBuddy 审批体验](INTERACTION-COMPATIBILITY.md#workbuddy)。
 
+## 实验：无钩子时随 MCP 工具结果返回更正
+
+仅在 `experiment/mcp-piggyback-updates` 分支提供，默认关闭。要试用，请在隔离数据目录中运行本分支的服务及 MCP 适配器，在客户端现有的 `-m agents_memory_ledger.adapters.mcp` 启动参数后加 `--piggyback-updates`；不需要修改工具参数或安装钩子。
+
+例如，会话 A 主动用 `recall` 或 `fact_store get` 读到“周五交稿”。另一个会话把日期改为周四后，A 下次成功调用 `memory_status` 或其他普通 Ledger 工具时，原来的结果仍是第一个内容块，第二个文本块附上新日期。没有变化就没有第二块。只检查该会话最近见过版本的最多 16 条事实，不是每次重搜整个库。服务重启后不会保留这份会话跟踪记录。
+
+- 客户端必须在调用的 `_meta` 里提供可识别的对话标识，如 `sessionId`。缺少标识不附带更正；宿主把不同任务标成同一个会话时，不能保证任务级隔离。不要为多窗口硬编码同一 ID。
+- 只适用于**无专用钩子**的接法。它不能在第一条消息到达时自动召回，也看不到终端或其他服务器的工具。错误结果、审批表单和内部钩子调用不附带通知。
+- 消费端需读取第二个文本块。通过 STDIO 返回不等于客户端把它交给了模型；即使收到，模型也不一定采用。此分支未改写入审批规则。
+
 ## 其他 MCP Agent
 
 把下面这条登记成它的 STDIO MCP 服务器，`--agent` 后面的名字会记成写入来源：

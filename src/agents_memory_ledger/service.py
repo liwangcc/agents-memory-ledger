@@ -267,7 +267,8 @@ class Service:
         self._need(request, "agent")
         self._partition(request["data"])
         found = self.memory.updates(agent=request["agent"], session_id=self._text(request["data"], "session_id", 128),
-                                    turn_id=self._text(request["data"], "turn_id", 128, required=False))
+                                    turn_id=self._text(request["data"], "turn_id", 128, required=False),
+                                    recent_seen=request["data"].get("recent_seen") is True)
         if found["fact_ids"]:
             LOG.info("updates agent=%s count=%d", request["agent"], len(found["fact_ids"]))
         return found

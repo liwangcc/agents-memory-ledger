@@ -343,6 +343,40 @@ def test_zcode_hooks_recall_then_tell_of_a_change_after_a_tool(data):
     assert run(**after) == {} and client.find(data) is None
 
 
+@pytest.mark.parametrize("enabled,read_tool", [(False, "recall"), (True, "recall"), (True, "get")])
+def test_piggyback_without_hooks(data, enabled, read_tool):
+    service = client.ensure(data)
+    made = client.call(service, "POST", "/v1/tools/call", {"tool": "fact_store", "args": {
+        "action": "add", "content": UMBRELLA, "origin": "said"}}, agent="writer")[1]["result"]
+
+    async def run():
+        server = StdioServerParameters(command=sys.executable, env={"PYTHONPATH": str(SRC)}, args=[
+            "-m", "agents_memory_ledger.adapters.mcp", "--agent", "reader", "--data-dir", str(data),
+            *(["--piggyback-updates"] if enabled else [])])
+        async with stdio_client(server) as (read, write), ClientSession(read, write) as mcp:
+            await mcp.initialize()
+            chat = {"sessionId": "A"}
+            if read_tool == "recall":
+                first = await mcp.call_tool("recall", {"prompt": ASK}, meta=chat)
+            else:
+                first = await mcp.call_tool("fact_store", {"action": "get", "fact_ids": [made["fact_id"]]}, meta=chat)
+            assert not first.is_error and UMBRELLA in first.content[0].text
+            writer = {"agent": "writer", "instance": "test-writer"}
+            change = {"tool": "fact_store", "session_id": "W", "args": {"action": "change", "fact_id": made["fact_id"],
+                      "content": "The umbrella is in the hallway.", "expect": made["version_ids"]}}
+            token = client.call(service, "POST", "/v1/approvals/preview", change, **writer)[1]["approval_token"]
+            assert client.call(service, "POST", "/v1/approvals/execute", {"approval_token": token}, **writer)[0] == 200
+            for metadata in ({"sessionId": "B"}, None):
+                other = await mcp.call_tool("memory_status", {}, meta=metadata)
+                assert not other.is_error and len(other.content) == 1
+            result = await mcp.call_tool("memory_status", {}, meta=chat)
+            assert json.loads(result.content[0].text)["ok"] and len(result.content) == (2 if enabled else 1)
+            if enabled:
+                assert "in the hallway" in result.content[1].text
+            assert len((await mcp.call_tool("memory_status", {}, meta=chat)).content) == 1
+    asyncio.run(run())
+
+
 def test_codex_and_zcode_calls_count_for_the_session_their_host_names(data):
     """Codex names a call's session in _meta (sessionId, its hooks' session id), ZCode in its request context: a
     call counts for that session, not for whichever session spoke last. Seen in the read budget of each message."""

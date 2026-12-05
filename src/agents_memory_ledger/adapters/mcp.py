@@ -126,7 +126,8 @@ async def confirm(context, prompt: str, form: dict = CONFIRM_FORM) -> bool:
 
 
 class Bridge:
-    def __init__(self, session: client.Session, language: str = "en"):
+    def __init__(self, session: client.Session, language: str = "en", *, piggyback_updates: bool = False):
+        self.piggyback_updates = piggyback_updates
         self.session = session
         self.zcode_note = _ZCODE_NOTE.get(language, _ZCODE_NOTE["en"])
         self.turn = ""  # the session whose message the hook saw last: its tool calls share that message's budget
@@ -206,6 +207,27 @@ class Bridge:
 
     async def call_tool(self, context,
                         params: types.CallToolRequestParams) -> types.CallToolResult | types.InputRequiredResult:
+        result = await self._dispatch(context, params)
+        if (not self.piggyback_updates or params.name in (HOOK, BEFORE_TOOL, AFTER_TOOL)
+                or not isinstance(result, types.CallToolResult) or result.is_error):
+            return result
+        meta = params.meta or {}
+        session = self.host_session(meta)
+        if not isinstance(session, str) or not 0 < len(session) <= 128:
+            return result  # never guess a chat from a connection, previous call or tool argument
+        body = {"session_id": session, "recent_seen": True}
+        scope = meta.get(ZCODE_CONTEXT, meta)
+        if isinstance(scope, dict) and isinstance(scope.get("turn_id"), str):
+            body["turn_id"] = scope["turn_id"]
+        try:
+            status, found = await self.ask("POST", "/v1/updates", body)
+            if status == 200 and found.get("notice"):
+                result.content.append(types.TextContent(type="text", text=found["notice"]))
+        except Exception as exc:  # keep the original result even when the optional check fails
+            LOG.warning("piggyback check failed (%s)", type(exc).__name__)
+        return result
+
+    async def _dispatch(self, context, params):
         name, args = params.name, dict(params.arguments or {})
         meta = params.meta or {}
         said = args.pop(SESSION, None)
@@ -297,7 +319,7 @@ class Bridge:
                                         {"approval_token": approval_token, "decided_by": decided_by}))
 
 
-async def serve(data_dir: Path, agent: str) -> None:
+async def serve(data_dir: Path, agent: str, *, piggyback_updates: bool = False) -> None:
     session = client.Session(data_dir, agent, version=__version__, capabilities=("tools", "recall-hook"))
     try:  # read once, as the service reads it at its start
         language = settings.load(data_dir).values["approvals"]["language"]
@@ -305,7 +327,7 @@ async def serve(data_dir: Path, agent: str) -> None:
         language = "en"
     async with stdio_server() as (read, write):
         with contextlib.redirect_stdout(sys.stderr):  # stdout is the MCP channel
-            bridge = Bridge(session, language)
+            bridge = Bridge(session, language, piggyback_updates=piggyback_updates)
             server = Server("agents-memory-ledger", version=__version__, instructions=_INSTRUCTIONS,
                             on_list_tools=bridge.list_tools, on_call_tool=bridge.call_tool)
             # the state a client echoes in an approval's second round: encrypted under a key of this process, bound
@@ -321,6 +343,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--agent", default="mcp", help="the name this client's writes are recorded under")
     parser.add_argument("--data-dir", type=Path)
+    parser.add_argument("--piggyback-updates", action="store_true",
+                        help="append changed facts to successful tool results for the host-named chat")
     parser.add_argument("--approval-seconds", type=int, default=APPROVAL_TIMEOUT,
                         help="how long a person has to answer a write's preview; keep it under the client's own "
                              "timeout for a tool call (default: %(default)s)")
@@ -330,7 +354,8 @@ def main() -> None:
     if options.confirm and os.name == "nt":
         local_dialog()
     logging.basicConfig(level=logging.WARNING, stream=sys.stderr)
-    asyncio.run(serve(Path(options.data_dir or settings.default_data_dir()).expanduser().resolve(), options.agent))
+    asyncio.run(serve(Path(options.data_dir or settings.default_data_dir()).expanduser().resolve(), options.agent,
+                      piggyback_updates=options.piggyback_updates))
 
 
 if __name__ == "__main__":

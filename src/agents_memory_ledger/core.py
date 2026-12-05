@@ -214,7 +214,7 @@ class Memory:
         return {"context": context, "block": _FENCE.sub("", block), "fact_ids": ids, "facts": facts,
                 "count": len(ids), "degraded": bool(why), "degraded_reason": why, "stages": stages}
 
-    def updates(self, *, agent: str, session_id: str, turn_id: str = "") -> dict:
+    def updates(self, *, agent: str, session_id: str, turn_id: str = "", recent_seen: bool = False) -> dict:
         """For a host to put before the model in the middle of a turn (after a tool's result): what changed
         among the facts recalled for this session's latest message since it last saw them. notice: "" when
         nothing did. A tool of a turn that is not the session's own (*turn_id*, a subagent's) gets nothing and
@@ -223,7 +223,7 @@ class Memory:
         with self._lock:
             if turn_id and turn_id in self._side_turns.get(key, []):
                 return {"notice": "", "fact_ids": []}
-            notice, ids = self._updates(key)
+            notice, ids = self._updates(key, recent_seen=recent_seen)
         return {"notice": notice, "fact_ids": ids}
 
     def _watch(self) -> None:
@@ -424,7 +424,10 @@ class Memory:
         this returns ({fact id: version_id})."""
         seen = self._versions(ids)
         if seen:
-            self._shown.setdefault(key, {}).update(seen)
+            known = self._shown.setdefault(key, {})
+            for i in seen:
+                known.pop(i, None)  # keep most recently observed versions last
+            known.update(seen)
         return seen
 
     def _read_in(self, key: str, result) -> None:
@@ -518,11 +521,14 @@ class Memory:
         del history[:-max(1, int(self.provider._repeat_turns))]
         self._recalled[key] = list(dict.fromkeys(i for turn in history for i in turn))
 
-    def _updates(self, key: str) -> tuple[str, list[int]]:
+    def _updates(self, key: str, *, recent_seen: bool = False) -> tuple[str, list[int]]:
         """What changed, since session *key* last saw them, among the facts of its last messages (_keep): the notice
         for the model ("" when nothing did) and those facts. The session knows them so from then on, so each change
         is told once; what it wrote or read itself it knows already, and is not told."""
         ids, seen = self._recalled.get(key, []), self._shown.get(key, {})
+        if recent_seen:  # explicit reads have no host turn; never discover new facts here
+            from itertools import islice
+            ids = list(islice(reversed(seen), 16))
         current = self._versions(ids)
         moved = [i for i in ids if i in current and current[i] != seen.get(i)]
         if not moved:
