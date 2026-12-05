@@ -306,16 +306,31 @@ def test_codex_prompt_hook_as_the_command_codex_runs(data):
     assert hook(**base, turn_id="turn-1", prompt="Where is the copper telescope?") == {}  # steered: same turn
 
 
-def test_zcode_hooks_recall_then_tell_of_a_change_after_a_tool(data):
-    """ZCode runs the installed command as a process (argv, no shell) with the event on stdin: before a turn it
-    recalls under ZCode's name; after a tool it tells, once, of a change to a fact recalled for that session, in the
-    added-context shape ZCode takes. With no service running it starts none and adds nothing."""
+@pytest.mark.parametrize("agent", ["zcode", "claude-code"])
+def test_hooks_recall_then_tell_of_a_change_after_a_tool(data, agent):
+    """Exercise the event commands against a live isolated service, not a model or an authenticated host."""
     import subprocess
-
-    hook = install._zcode_hook(data, "PostToolUse")
+    import shutil
+    if agent == "claude-code":
+        home = data.parent / "Claude profile"
+        data = data / "store with spaces"
+        status = install.install_claude_code(data, home)
+        groups = json.loads(Path(status['settings']).read_text(encoding='utf-8'))['hooks']
+        bash = shutil.which('bash')
+        if sys.platform == 'win32' and shutil.which('git'):
+            git_bash = Path(shutil.which('git')).resolve().parents[1] / 'bin' / 'bash.exe'
+            if git_bash.is_file():
+                bash = str(git_bash)
+        if not bash:
+            pytest.skip('Claude Code command hooks require Bash')
 
     def run(**event):
-        ran = subprocess.run([hook["command"], *hook["args"]], input=json.dumps(event).encode("utf-8"),
+        if agent == 'claude-code':
+            argv = [bash, '-c', groups[event['hook_event_name']][0]['hooks'][0]['command']]
+        else:
+            hook = install._zcode_hook(data, event['hook_event_name'])
+            argv = [hook['command'], *hook['args']]
+        ran = subprocess.run(argv, input=json.dumps(event).encode("utf-8"),
                              capture_output=True, timeout=60)
         assert ran.returncode == 0, ran.stderr
         return json.loads(ran.stdout) if ran.stdout.strip() else {}

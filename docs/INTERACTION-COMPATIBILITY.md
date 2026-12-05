@@ -1,6 +1,6 @@
 # Agent 交互体验兼容性一览
 
-各端的接入、自动召回和轮中更正见 [README 客户端兼容表](../README.md#客户端兼容表)。下表细化五个已适配客户端**改写和删除时怎么确认**，并单列 WorkBuddy 的通用 MCP 和 Claude Code 临时桥接边界。各项以已验证的 Windows 接入为准；即使允许免问，写入仍受 Ledger 的版本校验约束。
+各端的接入、自动召回和轮中更正见 [README 客户端兼容表](../README.md#客户端兼容表)。下表细化五个已验收审批的客户端**改写和删除时怎么确认**，并单列 WorkBuddy 的通用 MCP 和 Claude Code 的审批验收边界。各项以已验证的 Windows 接入为准；即使允许免问，写入仍受 Ledger 的版本校验约束。
 
 | Agent | 确认表单／界面 | 表单是否有歧义 | 完全访问／全自动是否免问放行 |
 |---|---|---|---|
@@ -33,4 +33,4 @@
 
 ## Claude Code
 
-**仅临时桥接验证，不属于正式适配。** 在 Windows Claude Code 2.1.322 上，使用本地 STDIO MCP 与临时 `UserPromptSubmit`、`PostToolUse` 钩子，验证了状态工具调用、自动召回，以及其他客户端改写后在同一轮收到并采用新值。未逐项验收读写、改写／删除审批或多会话写入归属；`agents install` 不会安装这套临时接入。
+**双钩子现已纳入[正式安装](AGENT-ADAPTERS.md#claude-code)。** 在 Windows Claude Code 2.1.322 上，使用本地 STDIO MCP 与临时 `UserPromptSubmit`、`PostToolUse` 钩子，验证了状态工具调用、自动召回，以及其他客户端改写后在同一轮收到并采用新值。未逐项验收读写、改写／删除审批或多会话写入归属；这些能力不随双钩子转正而视为已通过。

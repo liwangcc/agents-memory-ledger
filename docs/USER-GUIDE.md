@@ -296,7 +296,7 @@ CUDA 时只读最近的 1 条，指针按余弦排。关精排约 0.2 秒。依�
 | Hermes | `MEMORY.md`、`USER.md`，**设了记忆提供者也一直开着** | 先把两个文件里的内容存进账本，再对同一档案执行 `hermes config set memory.memory_enabled false` 和 `hermes config set memory.user_profile_enabled false`，然后重启；两项都关掉，Hermes 才不再给模型它自带的 `memory` 工具 |
 | OpenCode | `home_memory` 特性（默认关） | 保持关闭 |
 | DeepSeek Harness | 没有自带的长期记忆 | 不用管 |
-| Claude Code | 自动记忆 | 随 Claude Code 适配一起定 |
+| Claude Code | 自动记忆 | 双钩子安装不会更改 Claude Code 自带记忆的设置 |
 
 `AGENTS.md`、`CLAUDE.md` 这类文件是给模型的工作规则，不算记忆，不用关；只是别把事实写进去。
 

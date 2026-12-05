@@ -159,6 +159,21 @@ def _agents(config, codex_home: Path, hermes_home: Path, note) -> None:
                                          "plugin as installed from here: dsh has no memory tools and no recall.",
                  f"copy {Path(data_dir) / install.DSH_PATCH} into {dsh / 'cordis.patch.yml'}; then restart dsh")
         by_mcp.append("DeepSeek Harness")
+    if "claude-code" in wanted:
+        claude = Path(wanted["claude-code"])
+        try:
+            status = install.claude_code_status(data_dir, claude)
+        except ValueError as exc:
+            note("claude-code", "error", str(exc), f"correct {claude / 'settings.json'}")
+        else:
+            issues = [f"{event}: {state}" for event, state in status["events"].items() if state != "installed"]
+            if issues:
+                note("claude-code", "error", f"{status['settings']}: " + "; ".join(issues),
+                     f'agents-memory-ledger agents install claude-code --claude-home "{claude}"',
+                     lambda: install.install_claude_code(data_dir, claude))
+            if status["disabled"]:
+                note("claude-code.disabled", "error", f"{status['settings']}: disableAllHooks is true; neither hook runs.",
+                     "Enable hooks in Claude Code if intended.")
     if "zcode" in wanted:  # ZCode's before-turn and after-tool hooks, in the config they were installed into from here
         config = Path(wanted["zcode"])
         _, problems = install.zcode_hook_check(data_dir, config)

@@ -34,6 +34,7 @@ def homes(tmp_path, monkeypatch):
     monkeypatch.setenv("HERMES_HOME", str(hermes))
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg"))
     monkeypatch.setenv("DSH_HOME", str(tmp_path / "dsh"))
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "claude"))
     monkeypatch.setattr(Path, "home", lambda: tmp_path / "home")  # ZCode's user config is under the home directory
     monkeypatch.setenv("PYTHONPATH", str(SRC))
     return codex, hermes
@@ -112,6 +113,7 @@ def test_setup_from_a_hermes_profile(tmp_path, homes, capsys):
     data = tmp_path / "data"
     arguments = ["--data-dir", str(data), "--codex-home", str(codex), "--hermes-home", str(hermes)]
     (tmp_path / "xdg" / "opencode").mkdir(parents=True)  # OpenCode is here too; DeepSeek Harness is not
+    (tmp_path / "claude").mkdir()
     try:
         assert main(["setup", "--from-hermes", str(hermes), *arguments]) == 0
         report = json.loads(capsys.readouterr().out)
@@ -119,6 +121,7 @@ def test_setup_from_a_hermes_profile(tmp_path, homes, capsys):
         assert report["agents"]["codex"]["mcp_server"] == "installed" and report["agents"]["hermes"]["plugin"] == "installed"
         assert report["agents"]["opencode"]["plugin"] == "installed" and report["agents"]["dsh"] == "not found"
         assert report["agents"]["zcode"] == "not found"
+        assert report["agents"]["claude-code"]["events"] == {"UserPromptSubmit": "installed", "PostToolUse": "installed"}
         assert report["service"] == {"running": True, "facts": len(FACTS), "write_test": "stored, recalled and erased",
                                      "recalled": True, "erased": True}
         assert report["doctor"]["ok"] and report["gpu"]["device"] in ("cuda", "mps", "cpu")

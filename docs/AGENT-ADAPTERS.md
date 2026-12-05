@@ -3,7 +3,7 @@
 适配器把一个 Agent 接到记忆服务上。它要做的事（规格第 6 节）：找到或拉起服务、注册并心跳、在用户消息提交
 前请求召回、把工具暴露给模型、把需要确认的写入交给宿主的批准界面、退出时注销。
 
-`agents-memory-ledger agents install` 不写名字时，给本机找到的 Codex、Hermes、OpenCode、DeepSeek Harness、ZCode 都装上（看
+`agents-memory-ledger agents install` 不写名字时，给本机找到的 Codex、Hermes、OpenCode、DeepSeek Harness、ZCode、Claude Code 都装上（看
 各自的设置目录在不在，ZCode 看 `.zcode`；`setup` 也这样做）；每个 Agent 剩下要人做的事在输出的 `next` 里。下面各节是点名安装时
 每个 Agent 写了什么。ZCode 默认用用户级的 `~/.zcode/cli/config.json`，装过别的位置（比如测试工作区）时沿用记下的那个，
 要换位置就点名并给 `--zcode-config`。
@@ -24,9 +24,9 @@
 
 | 配置或报错里的名字 | 哪些客户端用 | 什么时候做什么 | 缺了会怎样 |
 |---|---|---|---|
-| `UserPromptSubmit` | Codex、ZCode | **回答前找记忆。** 你发来新消息时，Ledger 查找相关事实，再把命中的内容交给模型。本地查找不消耗对话模型的 token；交给模型的内容计入输入 token。[RTX 4060 笔记本实测](USER-GUIDE.md)召回中位数为 0.79 秒。 | 模型回答前不会通过这个钩子收到记忆。已配置的 MCP 工具仍可主动查。 |
+| `UserPromptSubmit` | Codex、ZCode、Claude Code | **回答前找记忆。** 你发来新消息时，Ledger 查找相关事实，再把命中的内容交给模型。本地查找不消耗对话模型的 token；交给模型的内容计入输入 token。[RTX 4060 笔记本实测](USER-GUIDE.md)召回中位数为 0.79 秒。 | 模型回答前不会通过这个钩子收到记忆。已配置的 MCP 工具仍可主动查。 |
 | `PreToolUse` | 仅 Codex | 调用 Ledger 工具**之前**，把本次调用的审批模式告诉 Ledger。它不负责召回，也不是一律批准写入。 | Ledger 收不到这次调用的免问信号。需要确认的改写或删除仍走确认流程；如果 Codex 禁止询问，写入可能被拒。 |
-| `PostToolUse` | Codex、ZCode | 工具返回**之后**，检查当前会话先前召回的事实有没有被改过；有变化才把更正交给模型。 | 开头的自动召回仍可正常工作，但模型可能继续用旧值。这个钩子不保存工具结果，也不会重新搜索整个库。 |
+| `PostToolUse` | Codex、ZCode、Claude Code | 工具返回**之后**，检查当前会话先前召回的事实有没有被改过；有变化才把更正交给模型。 | 开头的自动召回仍可正常工作，但模型可能继续用旧值。这个钩子不保存工具结果，也不会重新搜索整个库。 |
 
 例如，你发消息时，助手记得“周五交稿”；它运行工具期间，你在另一个客户端把日期改成了周四。`UserPromptSubmit` 负责把“周五”带进来，`PostToolUse` 负责在工具返回后把“已改为周四”告诉它。**ZCode 只装这两个，没有 `PreToolUse` 是正常的。**
 
@@ -367,4 +367,12 @@ HTTP 方式的 MCP 接入是预留能力，没有做（规格 6.3）。
    `409 changed`（版本对不上，或按编号改事实却没带 `expect`）里写着事实现在的版本和正文，模型靠它在新内容上重来。
 7. 退出时 `DELETE /v1/sessions/{instance_id}`。
 
-不要把 Claude Code 登记成客户端：规格 6.4 规定首版不提供 Claude Code 的适配器。
+## Claude Code
+
+安装：`agents-memory-ledger agents install claude-code`，然后重新打开 Claude Code。无需配置 MCP 即可使用两项自动功能：提交消息时自动召回；工具返回时收到当前会话已召回事实的更正。
+
+安装器把 `UserPromptSubmit`、`PostToolUse` 合并进当前配置的 `settings.json`，使用 Claude Code 默认的 Bash 命令钩子。配置目录优先取 `--claude-home`、`CLAUDE_CONFIG_DIR`、该库上次登记的位置，最后才是 `~/.claude`。使用隔离配置时请指定对应目录。不会修改权限、代理、模型或 `disableAllHooks`。首次改动前备份原文件；重装不会重复添加本适配器的钩子。
+
+- **检查／修复**：`agents-memory-ledger agents list` 分别显示两个事件；`agents-memory-ledger doctor` 指出哪个钩子缺失，`doctor --fix` 可以补回。若提示 `disableAllHooks`，由你决定是否启用，安装器不会代改。
+- **需要按需调用记忆工具**：在同一个 Claude 配置环境按安装输出 `next` 的 `claude mcp add --scope user …` 命令单独注册，再用 `claude mcp list` 检查；已有正确注册不必重复添加。这一步不影响双钩子。
+- **卸载**：`agents-memory-ledger agents remove claude-code`，然后重启。若还要删除手工注册的 MCP，在同一配置环境运行 `claude mcp remove --scope user agents_memory_ledger`。

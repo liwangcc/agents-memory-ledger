@@ -136,7 +136,7 @@ def test_agents_command(tmp_path, capsys):
     zcode = tmp_path / "home" / ".zcode" / "cli" / "config.json"  # where ZCode keeps a user's own config
     homes = ["--codex-home", str(tmp_path / "codex"), "--hermes-home", str(tmp_path / "hermes"),
              "--opencode-home", str(tmp_path / "opencode"), "--dsh-home", str(tmp_path / "dsh"),
-             "--zcode-config", str(zcode), "--data-dir", str(tmp_path / "data")]
+             "--zcode-config", str(zcode), "--claude-home", str(tmp_path / "claude"), "--data-dir", str(tmp_path / "data")]
     assert main(["agents", "install", "codex", *homes]) == 0
     assert main(["agents", "install", "hermes", *homes]) == 0
     capsys.readouterr()
@@ -146,10 +146,12 @@ def test_agents_command(tmp_path, capsys):
     assert listed["connected"] == []
     # no agent named: every agent whose settings directory is here, with what is left for each to do
     (tmp_path / "opencode").mkdir()
+    (tmp_path / "claude").mkdir()
     assert main(["agents", "install", *homes]) == 0
     found = json.loads(capsys.readouterr().out)
     assert found["codex"]["mcp_server"] == "installed" and found["hermes"]["plugin"] == "installed"
     assert found["opencode"]["plugin"] == "installed" and found["dsh"] == found["zcode"] == "not found"
+    assert found["claude-code"]["events"] == {"UserPromptSubmit": "installed", "PostToolUse": "installed"}
     (tmp_path / "home" / ".zcode").mkdir(parents=True)  # ZCode has run here: its user config is set up too
     assert main(["agents", "install", *homes]) == 0
     assert json.loads(capsys.readouterr().out)["zcode"]["hook"] == "installed" and zcode.is_file()
