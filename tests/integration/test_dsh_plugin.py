@@ -40,7 +40,7 @@ def test_the_dsh_plugin_recalls_asks_through_dsh_and_tells_of_changes(data, tmp_
     the other one is; after a tool, word of a fact changed elsewhere joins the added context, once."""
     service = client.ensure(data)
     fact = client.call(service, "POST", "/v1/tools/call", {"tool": "fact_store", "args": {
-        "action": "add", "content": UMBRELLA, "origin": "said"}}, agent="codex")[1]["result"]
+        "action": "add", "title": "Red umbrella", "content": UMBRELLA, "origin": "said"}}, agent="codex")[1]["result"]
     change = {"action": "change", "fact_id": fact["fact_id"], "expect": fact["version_ids"]}
     home = tmp_path / "dsh"
     install.install_dsh(data, home)

@@ -50,7 +50,7 @@ def _round_trip(data_dir: Path, write: bool, hold=None) -> dict:
         marker = uuid4().hex[:12]
         tool = {"tool": "fact_store", "session_id": f"setup-{marker}"}
         _, added = session.request("POST", "/v1/tools/call", {**tool, "args": {
-            "action": "add", "origin": "said",
+            "action": "add", "title": "Setup probe", "origin": "said",
             "content": f"Agents' Memory Ledger setup probe {marker}: the lighthouse keeper files the tide report on Tuesdays."}})
         fact = added.get("result", {}).get("fact_id")
         if fact is None:

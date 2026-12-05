@@ -71,7 +71,8 @@ def test_two_clients_start_one_service(data):
 def test_a_service_that_died_is_replaced(data):
     first = client.ensure(data)
     stored = client.call(first, "POST", "/v1/tools/call", {"tool": "fact_store", "args": {
-        "action": "add", "content": "The red umbrella is beside the garden gate.", "origin": "said"}})[1]["result"]
+        "action": "add", "title": "Red umbrella",
+            "content": "The red umbrella is beside the garden gate.", "origin": "said"}})[1]["result"]
     os.kill(first["pid"], signal.SIGTERM)  # on Windows: TerminateProcess, nothing is cleaned up
     assert gone(data) and (data / lifecycle.ADDRESS).exists()  # its address is left behind
     second = client.ensure(data)
@@ -172,7 +173,8 @@ SHELF = iter(range(1, 1000))
 def remember(service, count: int) -> None:
     for number in (next(SHELF) for _ in range(count)):
         added = client.call(service, "POST", "/v1/tools/call", {"tool": "fact_store", "args": {
-            "action": "add", "content": f"Synthetic shelf {number} holds the {number}-litre copper kettle.",
+            "action": "add", "title": f"Shelf {number}",
+                "content": f"Synthetic shelf {number} holds the {number}-litre copper kettle.",
             "origin": "said"}}, agent="t")
         assert added[1]["result"]["status"] == "added", added
 
@@ -217,7 +219,8 @@ def test_an_index_that_lacks_facts_is_said(data, tmp_path, monkeypatch):
     assert seen["judge"] and seen["judge_loaded"] and (seen["facts_indexed"], seen["facts"]) == (0, 3)
     assert model_findings(data, tmp_path) == [("models.index", "warning")]
     added = client.call(service, "POST", "/v1/tools/call", {"tool": "fact_store", "args": {
-        "action": "add", "content": "The red umbrella is kept beside the garden gate.", "origin": "said"}}, agent="t")
+        "action": "add", "title": "Red umbrella",
+            "content": "The red umbrella is kept beside the garden gate.", "origin": "said"}}, agent="t")
     assert added[1]["result"]["status"] == "added", added
     status, found = client.call(service, "POST", "/v1/recall", {"source": "person", "prompt": ASK, "session_id": "s"}, agent="t")
     assert status == 200 and found["count"] == 1 and found["stages"]["judge"] == "ran", found

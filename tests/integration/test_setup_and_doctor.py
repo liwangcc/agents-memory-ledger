@@ -152,7 +152,7 @@ def test_what_the_settings_page_calls(tmp_path, homes):
 
     try:
         assert ask("POST", "/v1/tools/call", {"tool": "fact_store", "args": {
-            "action": "add", "content": FACTS[0][0], "origin": "said"}})[0] == 200
+            "action": "add", "title": "Red umbrella", "content": FACTS[0][0], "origin": "said"}})[0] == 200
         assert ask("GET", "/v1/agents")[1]["codex"]["mcp_server"] == "missing"
         assert ask("POST", "/v1/agents/repair", {"agent": "codex"})[1]["mcp_server"] == "installed"
         assert ask("POST", "/v1/agents/repair", {"agent": "claude"})[0] == 400

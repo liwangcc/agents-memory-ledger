@@ -157,6 +157,17 @@ def lower_trust(orig, who: str, fact_id, text: str) -> str:
     return f"{head}\n\n{_shown(orig, flat(text))}" if text else head
 
 
+def document(orig, who: str, fact_id, text: str, old: int, new: int) -> str:
+    """Replacing the document kept with a fact (*old* characters now, *new* after), or deleting it (*new* 0). The
+    fact's own text says which document it is."""
+    head = _head("{who} wants to replace the document kept with a memory (#{id}): {old} characters now, {new} after.",
+                 "{who} 想替换一条记忆（#{id}）附带的文档：现在 {old} 字，替换后 {new} 字。",
+                 who, id=fact_id, old=old, new=new) if new else _head(
+        "{who} wants to delete the document kept with a memory (#{id}, {old} characters). The memory itself stays.",
+        "{who} 想删除一条记忆（#{id}）附带的文档（{old} 字）。记忆本身保留。", who, id=fact_id, old=old)
+    return f"{head}\n\n{_shown(orig, flat(text))}" if text else head
+
+
 def revise_experience(who: str, record: str) -> str:
     return _head("{who} wants to revise an experience record ({record}).", "{who} 想修订一条经验记录（{record}）。",
                  who, record=_cut(record, 120))

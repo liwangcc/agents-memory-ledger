@@ -43,7 +43,8 @@ def test_recall_reads_and_writes_show_each_facts_version(memory):
     changed = write(memory, "codex", action="change", fact_id=umbrella, content="The red umbrella is in the hallway.")
     assert changed["status"] == "changed" and changed["version_ids"] == {str(umbrella): current(memory, umbrella)}
     assert current(memory, umbrella) != first
-    added = memory.call("fact_store", {"action": "add", "content": "The pond pump runs at dawn.", "origin": "said"})
+    added = memory.call("fact_store", {"action": "add", "title": "Pond pump",
+        "content": "The pond pump runs at dawn.", "origin": "said"})
     assert added["version_ids"] == {str(added["fact_id"]): current(memory, added["fact_id"])}
     store = next(schema for schema in memory.tool_schemas() if schema["name"] == "fact_store")
     described = store["parameters"]["properties"]["expect"]["description"]
@@ -100,7 +101,8 @@ def test_a_write_without_versions_is_refused_and_shown_the_facts_as_they_are_now
     partly = memory.call("fact_store", batch, agent="agent-1", session_id="s")
     assert partly["code"] == "changed" and f"#{telescope} v{current(memory, telescope)}" in partly["error"], partly
     assert f"#{umbrella} " not in partly["error"] and read(memory, "agent-9", telescope)  # nothing deleted
-    assert "error" not in memory.call("fact_store", {"action": "add", "content": "The pond pump runs at dawn.",
+    assert "error" not in memory.call("fact_store", {"action": "add", "title": "Pond pump",
+        "content": "The pond pump runs at dawn.",
                                                      "origin": "said"}, agent="agent-1", session_id="s")
 
 
@@ -186,6 +188,7 @@ def test_writes_to_existing_facts_are_counted_by_the_versions_they_give(memory):
     assert "error" not in memory.call("fact_store", {**keywords, "expect": {str(telescope): current(memory, telescope)}},
                                       agent="a", session_id="s")
     memory.call("fact_store", {**hallway, "expect": {"x": 1}}, agent="a", session_id="s")  # refused as invalid
-    memory.call("fact_store", {"action": "add", "content": "The pond pump runs at dawn.", "origin": "said"})
+    memory.call("fact_store", {"action": "add", "title": "Pond pump",
+        "content": "The pond pump runs at dawn.", "origin": "said"})
     memory.call("fact_store", {"action": "search", "query": "umbrella"})
     assert memory.lock_counts == {"writes": 4, "with_version": 3, "version_current": 2}, memory.lock_counts

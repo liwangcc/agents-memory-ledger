@@ -61,7 +61,8 @@ def test_codex_through_mcp(data):
             tools = {tool.name for tool in (await mcp.list_tools()).tools}
             assert {"fact_store", "fact_feedback", "recall", "prefetch_for_prompt", "memory_status"} <= tools
 
-            added, failed = await call("fact_store", action="add", content=UMBRELLA, origin="said")
+            added, failed = await call("fact_store", action="add", title="Red umbrella",
+                content=UMBRELLA, origin="said")
             assert not failed and added["status"] == "added" and not prompts
             fact = added["fact_id"]
             status, failed = await call("memory_status")
@@ -91,7 +92,7 @@ def test_codex_through_mcp(data):
             assert [v["source"]["platform"] for v in history["versions"]] == ["codex", "codex"]
 
             # the read budget is per turn of the thread the hook last saw
-            made = [(await call("fact_store", action="add", origin="said",
+            made = [(await call("fact_store", action="add", title=f"Crate {n}", origin="said",
                                 content=f"Synthetic crate {n} is stored in bay {n * 7}."))[0] for n in range(12)]
             ids = [one["fact_id"] for one in made]
             await hook("next message", "thread-1", "turn-2")
@@ -132,7 +133,7 @@ def test_a_manual_recall_does_not_pin_hermes_to_an_old_session(data):
                 result = await mcp.call_tool(tool, args, read_timeout_seconds=30.0)
                 return json.loads(result.content[0].text), result.is_error
 
-            added = (await call("fact_store", action="add", content=UMBRELLA, origin="said"))[0]
+            added = (await call("fact_store", action="add", title="Red umbrella", content=UMBRELLA, origin="said"))[0]
             fact = added["fact_id"]
             await call("recall", prompt="Where is the copper telescope?")
             service = client.find(data)
@@ -180,7 +181,8 @@ def test_a_call_that_names_its_session_counts_for_that_session(data):
                 result = await mcp.call_tool(tool, args, read_timeout_seconds=30.0)
                 return json.loads(result.content[0].text), result.is_error
 
-            added, failed = await call("fact_store", action="add", content=UMBRELLA, origin="said",
+            added, failed = await call("fact_store", action="add", title="Red umbrella",
+                content=UMBRELLA, origin="said",
                                        **{adapter.SESSION: "chat-a"})
             assert not failed and added["status"] == "added", added
             fact = added["fact_id"]
@@ -247,9 +249,10 @@ def test_codex_hooks_leave_steered_input_and_tell_changes_after_a_tool(data):
                 return json.loads(result.content[0].text)
 
             assert adapter.AFTER_TOOL in {tool.name for tool in (await mcp.list_tools()).tools}
-            added = await call("fact_store", action="add", content=UMBRELLA, origin="said")
+            added = await call("fact_store", action="add", title="Red umbrella", content=UMBRELLA, origin="said")
             fact = added["fact_id"]
-            await call("fact_store", action="add", content="The copper telescope is in the cedar cabinet.", origin="said")
+            await call("fact_store", action="add", title="Copper telescope",
+                content="The copper telescope is in the cedar cabinet.", origin="said")
             first = await call("prefetch_for_prompt", prompt=ASK, session_id="thread-1", turn_id="turn-1")
             assert f"#{fact} " in first["hookSpecificOutput"]["additionalContext"]
             assert await call("prefetch_for_prompt", prompt="Where is the copper telescope kept?",
@@ -295,7 +298,8 @@ def test_codex_prompt_hook_as_the_command_codex_runs(data):
         return json.loads(ran.stdout) if ran.stdout.strip() else {}
 
     fact = client.call(client.ensure(data), "POST", "/v1/tools/call", {"tool": "fact_store", "args": {
-        "action": "add", "content": UMBRELLA, "origin": "said"}}, agent="codex")[1]["result"]["fact_id"]
+        "action": "add", "title": "Red umbrella",
+            "content": UMBRELLA, "origin": "said"}}, agent="codex")[1]["result"]["fact_id"]
     base = {"session_id": "thread-1", "hook_event_name": "UserPromptSubmit", "cwd": ".", "model": "m",
             "permission_mode": "default", "transcript_path": None}
     assert hook(**base, turn_id="sub-1", prompt=ASK, agent_id="agent-7", agent_type="worker") == {}
@@ -337,7 +341,7 @@ def test_hooks_recall_then_tell_of_a_change_after_a_tool(data, agent):
 
     service = client.ensure(data)
     added = client.call(service, "POST", "/v1/tools/call", {"tool": "fact_store", "args": {
-        "action": "add", "content": UMBRELLA, "origin": "said"}}, agent="codex")[1]["result"]
+        "action": "add", "title": "Red umbrella", "content": UMBRELLA, "origin": "said"}}, agent="codex")[1]["result"]
     base = {"session_id": "z-1", "cwd": ".", "transcript_path": None, "permission_mode": "default",
             "agent_type": "main"}
     told = run(**base, hook_event_name="UserPromptSubmit", prompt=ASK)["hookSpecificOutput"]
@@ -374,7 +378,8 @@ def test_codex_and_zcode_calls_count_for_the_session_their_host_names(data):
 
             service = client.find(data)
             made = [client.call(service, "POST", "/v1/tools/call", {"tool": "fact_store", "args": {
-                "action": "add", "content": f"Synthetic {agent} crate {n} is stored in bay {n * 7}.",
+                "action": "add", "title": f"{agent} crate {n}",
+                    "content": f"Synthetic {agent} crate {n} is stored in bay {n * 7}.",
                 "origin": "said"}}, agent=agent)[1]["result"]["fact_id"] for n in range(10)]
             for chat in ("A", "B"):  # a message in each session; B spoke last
                 client.call(service, "POST", "/v1/recall", {"source": "unverified", "prompt": "next message",
@@ -470,8 +475,9 @@ def test_the_hermes_plugin_recalls_nothing_for_a_turn_hermes_or_a_bot_opened(dat
     provider.initialize("chat", platform="desktop")
     try:
         def add(content):
-            return json.loads(provider.handle_tool_call("fact_store", {"action": "add", "content": content,
-                                                                       "origin": "said"}))["fact_id"]
+            return json.loads(provider.handle_tool_call("fact_store", {
+                "action": "add", "content": content, "title": " ".join(content.split()[1:3]),
+                "origin": "said"}))["fact_id"]
 
         def turn(text, **kwargs):
             provider.on_turn_start(1, text, **kwargs)
@@ -498,7 +504,8 @@ def test_hermes_schema_discovery_before_initialize_preserves_platform(data, tmp_
         # MemoryManager.add_provider reads schemas before initialize_for_agent supplies the platform.
         assert "fact_store" in {tool["name"] for tool in provider.get_tool_schemas()}
         provider.initialize("chat", platform="desktop")
-        added = json.loads(provider.handle_tool_call("fact_store", {"action": "add", "content": UMBRELLA}))
+        added = json.loads(provider.handle_tool_call("fact_store", {
+            "action": "add", "content": UMBRELLA, "title": "Red umbrella"}))
         history = json.loads(provider.handle_tool_call("fact_store", {"action": "history", "fact_id": added["fact_id"]}))
         assert history["versions"][0]["source"]["platform"] == "hermes-desktop"
         clients = client.call(client.find(data), "GET", "/v1/diagnostics")[1]["clients"]
@@ -526,7 +533,7 @@ def test_the_hermes_plugin_acts_for_a_session_through_the_provider_that_runs_it(
         def run(args):
             return json.loads(provider.handle_tool_call("fact_store", args))
 
-        added = run({"action": "add", "content": UMBRELLA, "origin": "said"})
+        added = run({"action": "add", "title": "Red umbrella", "content": UMBRELLA, "origin": "said"})
         fact = added["fact_id"]
         provider.on_turn_start(1, ASK, turn_origin="person")
         assert f"#{fact} " in provider.prefetch(ASK, session_id="chat-a")
@@ -577,7 +584,7 @@ def test_codex_on_the_2026_protocol_is_asked_for_approval_in_a_second_round(data
             def text(result):
                 return json.loads(result.content[0].text)
 
-            added = text(await call(action="add", content=UMBRELLA, origin="said"))
+            added = text(await call(action="add", title="Red umbrella", content=UMBRELLA, origin="said"))
             change = {"action": "change", "fact_id": added["fact_id"], "content": "The red umbrella is in the hallway.",
                       "expect": added["version_ids"]}
             first = await call(**change)
@@ -626,7 +633,7 @@ def test_codex_writes_go_unasked_when_its_hook_says_the_call_asks_no_one(data):
                                              meta={"callId": call_id})
                 return result if isinstance(result, types.InputRequiredResult) else json.loads(result.content[0].text)
 
-            added = await call("call-0", action="add", content=UMBRELLA, origin="said")
+            added = await call("call-0", action="add", title="Red umbrella", content=UMBRELLA, origin="said")
             fact = added["fact_id"]
             change = {"action": "change", "fact_id": fact, "content": "The red umbrella is in the hallway.",
                       "expect": added["version_ids"]}
@@ -677,7 +684,8 @@ def test_zcode_declined_or_expired_approval_cannot_write_or_prompt_again_in_the_
                 got = await mcp.call_tool("fact_store", args, meta=meta, read_timeout_seconds=15.0)
                 return json.loads(got.content[0].text), got.is_error
 
-            added, failed = await call("one", {"action": "add", "content": UMBRELLA, "origin": "said"})
+            added, failed = await call("one", {"action": "add", "title": "Red umbrella",
+                "content": UMBRELLA, "origin": "said"})
             assert not failed
             fact = added["fact_id"]
             delete = {"action": "forget", "fact_id": fact, "expect": added["version_ids"]}
@@ -737,7 +745,8 @@ def test_zcode_modern_form_refusal_is_final_for_the_approval_and_turn(data):
             def text(result):
                 return json.loads(result.content[0].text)
 
-            added = text(await call("one", {"action": "add", "content": UMBRELLA, "origin": "said"}))
+            added = text(await call("one", {"action": "add", "title": "Red umbrella",
+                "content": UMBRELLA, "origin": "said"}))
             fact = added["fact_id"]
             delete = {"action": "forget", "fact_id": fact, "expect": added["version_ids"]}
             yes = types.ElicitResult(action="accept", content={"approve": True})
@@ -794,7 +803,7 @@ def test_opencode_writes_go_unasked_once_its_permission_prompt_allowed_them(data
                                              meta={adapter.OPENCODE_SESSION: chat})
                 return json.loads(result.content[0].text), result.is_error
 
-            added, _ = await call("ses-1", action="add", content=UMBRELLA, origin="said")
+            added, _ = await call("ses-1", action="add", title="Red umbrella", content=UMBRELLA, origin="said")
             change = {"action": "change", "fact_id": added["fact_id"], "content": "The red umbrella is in the hallway.",
                       "expect": added["version_ids"]}
             answers.append(types.ElicitResult(action="accept", content={}))  # what OpenCode sends for a form unshown
@@ -841,7 +850,7 @@ def test_hermes_writes_go_unasked_while_its_session_asks_no_one(data):
                 result = await mcp.call_tool("fact_store", {**args, adapter.SESSION: "chat-a"}, read_timeout_seconds=30.0)
                 return json.loads(result.content[0].text), result.is_error
 
-            added, _ = await call(action="add", content=UMBRELLA, origin="said")
+            added, _ = await call(action="add", title="Red umbrella", content=UMBRELLA, origin="said")
             change = {"action": "change", "fact_id": added["fact_id"], "content": "The red umbrella is in the hallway.",
                       "expect": added["version_ids"]}
             refused, failed = await call(**change)

@@ -14,7 +14,7 @@ import time
 from contextlib import closing
 from pathlib import Path
 
-from . import __version__, backup, client, lifecycle, sidecar
+from . import __version__, backup, client, documents, lifecycle, sidecar
 from . import config as settings
 from .adapters import install
 
@@ -59,6 +59,15 @@ def _store(config, note) -> None:
                      lambda table=table: _rebuild(database, table))
             finally:
                 conn.execute("ROLLBACK")
+        if "document_files" in tables:  # a document's file that is gone, or that memory could not take in
+            folder = config.data_dir / documents.FOLDER
+            for fact, path, issue in conn.execute("SELECT fact_id, path, issue FROM document_files ORDER BY fact_id"):
+                issue = issue or (None if (folder / path).is_file() else "missing")
+                if issue:
+                    note("document.file", "warning",
+                         f"The file of fact #{fact}'s document ({folder / path}) {documents.ISSUES.get(issue, issue)}. "
+                         "Memory still holds the document as it was.",
+                         "ask an agent to delete the document from memory too, or to write its file again")
 
 
 def _service(config, note) -> None:

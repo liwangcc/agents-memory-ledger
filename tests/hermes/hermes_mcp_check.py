@@ -74,7 +74,7 @@ def check(core: Path, home: Path) -> None:
         store = "mcp__agents_memory_ledger__fact_store"
         assert store in names and "mcp__agents_memory_ledger__recall" in names, names
         assert not any(name.endswith("prefetch_for_prompt") for name in names), names  # the provider recalls here
-        added = execute(action="add", content=UMBRELLA, origin="said")
+        added = execute(action="add", title="Red umbrella", content=UMBRELLA, origin="said")
         assert added.get("status") == "added" and not asked, added
         fact = added["fact_id"]
         print("PASS the provider offers no tools and names Hermes' own; Hermes' MCP client lists them; an add runs unasked")

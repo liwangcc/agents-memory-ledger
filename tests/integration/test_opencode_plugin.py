@@ -35,7 +35,7 @@ def test_the_opencode_plugin_recalls_asks_through_opencode_and_tells_of_changes(
     after a tool, adds word of a fact changed elsewhere to the result, once."""
     service = client.ensure(data)
     fact = client.call(service, "POST", "/v1/tools/call", {"tool": "fact_store", "args": {
-        "action": "add", "content": UMBRELLA, "origin": "said"}}, agent="codex")[1]["result"]
+        "action": "add", "title": "Red umbrella", "content": UMBRELLA, "origin": "said"}}, agent="codex")[1]["result"]
     change = {"action": "change", "fact_id": fact["fact_id"], "content": "The red umbrella is in the hallway.",
               "expect": fact["version_ids"]}
     attic = {**change, "content": "The red umbrella is in the attic."}

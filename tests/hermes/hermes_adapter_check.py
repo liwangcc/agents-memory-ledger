@@ -83,7 +83,7 @@ def check(core: Path, home: Path) -> None:
         assert {"fact_store", "fact_feedback"} <= {tool["name"] for tool in provider.get_tool_schemas()}
         assert "Where a new memory goes" in provider.system_prompt_block()
         with answer("deny"):
-            added = execute(action="add", content=UMBRELLA, origin="said")
+            added = execute(action="add", title="Red umbrella", content=UMBRELLA, origin="said")
             assert added.get("status") == "added" and not asked, added
         fact = added["fact_id"]
         print("PASS the provider loads through Hermes, lists the service's tools, and an add runs unasked")
@@ -115,7 +115,8 @@ def check(core: Path, home: Path) -> None:
         codex = {"agent": "codex", "instance": "codex-check"}
         assert client.call(service, "POST", "/v1/sessions/connect", {}, **codex)[0] == 200
         theirs = client.call(service, "POST", "/v1/tools/call", {"tool": "fact_store", "args": {
-            "action": "add", "content": "The copper telescope is in the cedar cabinet.", "origin": "said"}},
+            "action": "add", "title": "Copper telescope",
+                "content": "The copper telescope is in the cedar cabinet.", "origin": "said"}},
             **codex)[1]["result"]["fact_id"]
         telescope = "Where is the copper telescope kept?"
         refused = client.call(service, "GET", "/v1/diagnostics")[1]["recall_sources"]["refused"]
