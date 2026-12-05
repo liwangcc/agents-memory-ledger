@@ -319,6 +319,12 @@ agents-memory-ledger agents install dsh    # --dsh-home 指定 dsh 的主目录�
 
 ## 实验：无钩子时随 MCP 工具结果返回更正
 
+**没有钩子或插件时，怎么提醒模型查记忆？** 对于 WorkBuddy 这类只通过 MCP 接入 Ledger 的 Agent，如果宿主每轮都会把原有的 `memory` 文件放进上下文，可以在文件里写：
+
+> 收到用户提示词时，请先用 `agents-memory-ledger` 的 `recall` 工具召回相关记忆，再回答用户的问题。
+
+这只是给模型的软约束，不是自动召回：无法保证 `hy4` 等模型每轮都照做。这句话也不会开启实时记忆更新；即使启用下面的实验功能，也只有在客户端提供可识别的会话标识、且模型再次调用 Ledger 工具时，才可能随结果收到更正。
+
 仅在 `experiment/mcp-piggyback-updates` 分支提供，默认关闭。要试用，请在隔离数据目录中运行本分支的服务及 MCP 适配器，在客户端现有的 `-m agents_memory_ledger.adapters.mcp` 启动参数后加 `--piggyback-updates`；不需要修改工具参数或安装钩子。
 
 例如，会话 A 主动用 `recall` 或 `fact_store get` 读到“周五交稿”。另一个会话把日期改为周四后，A 下次成功调用 `memory_status` 或其他普通 Ledger 工具时，原来的结果仍是第一个内容块，第二个文本块附上新日期。没有变化就没有第二块。只检查该会话最近见过版本的最多 16 条事实，不是每次重搜整个库。服务重启后不会保留这份会话跟踪记录。
