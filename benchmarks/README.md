@@ -52,7 +52,7 @@ python benchmarks/run.py --verify benchmarks/results/windows-lexical.json
 
 ## Qwen3 复核器的 LoRA 实验
 
-只替换复核打分器，不改召回规则。[冻结的训练方法、合成数据、留出分数和系数](https://github.com/liwangcc/hermes-optimization/tree/9305d5112f2b461d1a4704db269a670638a56924/memory/recall-race/finetune)在 `hermes-optimization` 公开；合并权重、训练器和本地 harness 不分发。
+只替换复核打分器，不改召回规则。[冻结的训练方法、合成数据、留出分数和系数](https://github.com/liwangcc/hermes-optimization/tree/9305d5112f2b461d1a4704db269a670638a56924/memory/recall-race/finetune)在 `hermes-optimization` 公开；该前身仓库不分发合并权重；Ledger 现提供[同一实验的 LoRA 权重和合并脚本](../models/recall-lora/README.zh-CN.md)，训练器和本地 harness 不随本仓库分发。
 
 | 项目 | 方法与结果 |
 |---|---|

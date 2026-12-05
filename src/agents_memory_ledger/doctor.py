@@ -14,7 +14,7 @@ import time
 from contextlib import closing
 from pathlib import Path
 
-from . import __version__, backup, client, lifecycle, sidecar
+from . import __version__, backup, client, documents, lifecycle, sidecar
 from . import config as settings
 from .adapters import install
 
@@ -59,6 +59,15 @@ def _store(config, note) -> None:
                      lambda table=table: _rebuild(database, table))
             finally:
                 conn.execute("ROLLBACK")
+        if "document_files" in tables:  # a document's file that is gone, or that memory could not take in
+            folder = config.data_dir / documents.FOLDER
+            for fact, path, issue in conn.execute("SELECT fact_id, path, issue FROM document_files ORDER BY fact_id"):
+                issue = issue or (None if (folder / path).is_file() else "missing")
+                if issue:
+                    note("document.file", "warning",
+                         f"The file of fact #{fact}'s document ({folder / path}) {documents.ISSUES.get(issue, issue)}. "
+                         "Memory still holds the document as it was.",
+                         "ask an agent to delete the document from memory too, or to write its file again")
 
 
 def _service(config, note) -> None:
@@ -159,12 +168,31 @@ def _agents(config, codex_home: Path, hermes_home: Path, note) -> None:
                                          "plugin as installed from here: dsh has no memory tools and no recall.",
                  f"copy {Path(data_dir) / install.DSH_PATCH} into {dsh / 'cordis.patch.yml'}; then restart dsh")
         by_mcp.append("DeepSeek Harness")
+    if "claude-code" in wanted:
+        claude = Path(wanted["claude-code"])
+        try:
+            status = install.claude_code_status(data_dir, claude)
+        except ValueError as exc:
+            note("claude-code", "error", str(exc), f"correct {claude / 'settings.json'}")
+        else:
+            issues = [f"{event}: {state}" for event, state in status["events"].items() if state != "installed"]
+            if issues:
+                note("claude-code", "error", f"{status['settings']}: " + "; ".join(issues),
+                     f'agents-memory-ledger agents install claude-code --claude-home "{claude}"',
+                     lambda: install.install_claude_code(data_dir, claude))
+            if status["disabled"]:
+                note("claude-code.disabled", "error", f"{status['settings']}: disableAllHooks is true; Ledger hooks are disabled.",
+                     "Enable hooks in Claude Code if intended.")
     if "zcode" in wanted:  # ZCode's before-turn and after-tool hooks, in the config they were installed into from here
         config = Path(wanted["zcode"])
-        _, problems = install.zcode_hook_check(data_dir, config)
-        if problems:
-            note("zcode", "error", f"ZCode [{config}]: {'; '.join(problems)}.",
-                 "agents-memory-ledger agents install zcode", lambda: install.install_zcode(data_dir, config))
+        try:
+            _, problems = install.zcode_hook_check(data_dir, config)
+        except ValueError as exc:  # not JSON: installing would fail on it too, so no automatic repair
+            note("zcode", "error", f"ZCode [{config}]: not valid JSON ({exc}).", f"correct {config}")
+        else:
+            if problems:
+                note("zcode", "error", f"ZCode [{config}]: {'; '.join(problems)}.",
+                     "agents-memory-ledger agents install zcode", lambda: install.install_zcode(data_dir, config))
     if by_mcp and importlib.util.find_spec("mcp") is None:
         note("adapter.mcp", "error", "The memory tools' MCP server cannot start: the mcp package is not installed in "
                                      f"{sys.executable}. Until it is, {' and '.join(by_mcp)} have no memory tools.",

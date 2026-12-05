@@ -7,18 +7,20 @@ say whether a person, an automation or a script wrote it, and the service recall
 recall.unverified_turns is "refuse". Messages between agents (InterAgentCommunication) never reach this hook.
 
 Prints Codex's added context, or nothing; whatever fails, the prompt goes on without recalled memory. ZCode runs the
-same command for its UserPromptSubmit and, after each tool, its PostToolUse (word of changed facts, in the same shape).
+same command for its UserPromptSubmit, PreToolUse (the current mode) and PostToolUse (word of changed facts).
 
     python -m agents_memory_ledger.adapters.codex_hook --agent codex --data-dir DIR   (stdin: the hook event, JSON)"""
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
 from .. import client
 from .. import config as settings
+from . import edits_fact, zcode
 
 _WAIT = 6.0  # seconds to reach or start the service, inside Codex's 8 for the hook
 
@@ -36,6 +38,17 @@ def after_tool(session, data_dir: Path, agent: str) -> dict:
 
 def answer(event: dict, data_dir: Path, agent: str) -> dict:
     """Codex's hook output for *event*: {} for nothing to add."""
+    if event.get("hook_event_name") == "PreToolUse" and agent == "zcode":
+        return zcode.before_tool(event, data_dir)
+    if event.get("hook_event_name") == "PreToolUse" and agent == "claude-code":
+        call_id, args = event.get("tool_use_id"), event.get("tool_input")
+        if (event.get("permission_mode") in ("auto", "bypassPermissions")
+                and event.get("tool_name") == "mcp__agents_memory_ledger__fact_store"
+                and edits_fact("fact_store", args)
+                and isinstance(call_id, str) and re.fullmatch(r"[A-Za-z0-9_.:-]{1,128}", call_id)):
+            client.call(client.ensure(data_dir, wait=_WAIT), "POST", f"/v1/approvals/grant/{call_id}",
+                        {"tool": "fact_store", "args": args}, agent=agent, instance="claude-pre-tool", timeout=5)
+        return {}  # Claude still decides whether the tool call will reach MCP.
     if event.get("hook_event_name") == "PostToolUse":
         return after_tool(event.get("session_id"), data_dir, agent)
     prompt, session, turn = event.get("prompt"), event.get("session_id"), event.get("turn_id")

@@ -3,7 +3,7 @@
 适配器把一个 Agent 接到记忆服务上。它要做的事（规格第 6 节）：找到或拉起服务、注册并心跳、在用户消息提交
 前请求召回、把工具暴露给模型、把需要确认的写入交给宿主的批准界面、退出时注销。
 
-`agents-memory-ledger agents install` 不写名字时，给本机找到的 Codex、Hermes、OpenCode、DeepSeek Harness、ZCode 都装上（看
+`agents-memory-ledger agents install` 不写名字时，给本机找到的 Codex、Hermes、OpenCode、DeepSeek Harness、ZCode、Claude Code 都装上（看
 各自的设置目录在不在，ZCode 看 `.zcode`；`setup` 也这样做）；每个 Agent 剩下要人做的事在输出的 `next` 里。下面各节是点名安装时
 每个 Agent 写了什么。ZCode 默认用用户级的 `~/.zcode/cli/config.json`，装过别的位置（比如测试工作区）时沿用记下的那个，
 要换位置就点名并给 `--zcode-config`。
@@ -24,11 +24,11 @@
 
 | 配置或报错里的名字 | 哪些客户端用 | 什么时候做什么 | 缺了会怎样 |
 |---|---|---|---|
-| `UserPromptSubmit` | Codex、ZCode | 你提交新消息时，按这条消息查找相关记忆；有命中才交给模型。 | 模型回答前不会通过这个钩子收到记忆。已配置的 MCP 工具仍可主动查。 |
-| `PreToolUse` | 仅 Codex | 调用 Ledger 工具**之前**，把本次调用的审批模式告诉 Ledger。它不负责召回，也不是一律批准写入。 | Ledger 收不到这次调用的免问信号。需要确认的改写或删除仍走确认流程；如果 Codex 禁止询问，写入可能被拒。 |
-| `PostToolUse` | Codex、ZCode | 工具返回**之后**，检查当前会话先前召回的事实有没有被改过；有变化才把更正交给模型。 | 开头的自动召回仍可正常工作，但模型可能继续用旧值。这个钩子不保存工具结果，也不会重新搜索整个库。 |
+| `UserPromptSubmit` | Codex、ZCode、Claude Code | **回答前找记忆。** 你发来新消息时，Ledger 查找相关事实，再把命中的内容交给模型。本地查找不消耗对话模型的 token；交给模型的内容计入输入 token。[RTX 4060 笔记本实测](USER-GUIDE.md)召回中位数为 0.79 秒。 | 模型回答前不会通过这个钩子收到记忆。已配置的 MCP 工具仍可主动查。 |
+| `PreToolUse` | Codex、ZCode、Claude Code | 调用 Ledger 工具**之前**，把本次调用的审批模式告诉 Ledger。它不负责召回，也不是一律批准写入。 | Ledger 收不到这次调用的免问信号。需要确认的改写或删除仍走确认流程；如果 Codex 禁止询问，写入可能被拒。 |
+| `PostToolUse` | Codex、ZCode、Claude Code | 工具返回**之后**，检查当前会话先前召回的事实有没有被改过；有变化才把更正交给模型。 | 开头的自动召回仍可正常工作，但模型可能继续用旧值。这个钩子不保存工具结果，也不会重新搜索整个库。 |
 
-例如，你发消息时，助手记得“周五交稿”；它运行工具期间，你在另一个客户端把日期改成了周四。`UserPromptSubmit` 负责把“周五”带进来，`PostToolUse` 负责在工具返回后把“已改为周四”告诉它。**ZCode 只装这两个，没有 `PreToolUse` 是正常的。**
+例如，你发消息时，助手记得“周五交稿”；它运行工具期间，你在另一个客户端把日期改成了周四。`UserPromptSubmit` 负责把“周五”带进来，`PostToolUse` 负责在工具返回后把“已改为周四”告诉它。
 
 **其他客户端叫什么？** 下列名字由各自插件处理，不要照着 Codex 的 `hooks.json` 手动添加。
 
@@ -259,14 +259,16 @@ agents-memory-ledger agents install zcode
 
 钩子复用 `agents_memory_ledger.adapters.codex_hook` 的 JSON 输入输出，以 `--agent zcode` 请求 Ledger，
 把命中的 `additionalContext` 交给 ZCode。宿主无法可靠标记来源时按 `recall.unverified_turns` 处理；没命中就不注入。
-同一条命令还装成 `PostToolUse` 钩子（不设 matcher，每个工具成功后都跑）：这一会话召回过的事实被别人改了，就把更正作为`additionalContext` 交给 ZCode，在工具结果交给模型之前加上，每处改动只说一次；服务没在运行时直接返回，不去启动它。ZCode 的配置只支持进程钩子，所以每次工具调用多一次 Python 启动，本机实测约 0.3 秒。ZCode 的钩子输入不带轮次号，子代理的工具也会收到这个会话的更正。不接管 ZCode 的写入审批。2026-12-02 之前装的只有提交前那一条，`agents install zcode` 或 `doctor --fix` 补上。
+同一条命令也用作 `PostToolUse` 钩子。每个工具成功后，它会把本会话已召回事项的更正作为 `additionalContext` 加到工具结果中，每处改动只报告一次。子代理的工具也会收到这个会话的更正。这个钩子每次启动一个 Python 进程（本机约 0.3 秒），服务未运行时直接返回。
 **MCP 工具是独立配置**：按[其他 MCP Agent](#其他-mcp-agent)的方式添加 stdio 服务器，`--agent` 填 `zcode`，
 如果用的是非默认库，再传 `--data-dir`。已经登记过的服务器不必重加。
 
 对需要确认的写入，Ledger 给 ZCode 一个必填的 Yes/No 字段。只有明确选择 **Yes** 才执行；**No**、拒绝、取消或空响应都不执行。
 确认文字末尾多一句「只有选择『是』才会执行……」，和整段确认一样按 `approvals.language` 出英文或中文（适配器启动时读）。
 只要 ZCode 随工具调用提供会话和轮次编号，同一轮、同一操作不会再弹 Ledger 的确认；用户下一轮重新提出时可以再问。适配器也按这个会话号记写入和读取属于哪个会话（和钩子给的 `session_id` 是同一个号），同时开几个会话时更正不会发错。
-ZCode 的「完全访问」只管宿主权限，当前 MCP 调用没有携带可信的逐次模式信号，所以 Ledger 仍会确认。不改 ZCode 的工具超时。
+安装并信任 `PreToolUse` 后，ZCode 只在 `mcp__agents_memory_ledger__.*` 调用前报告当前会话的权限模式。
+在自主模式（`guarded`）和完全访问（`yolo`）中，钩子放行现有事实的改写、纠正和删除；适配器用 MCP 元数据核对会话号，按 `host_policy` 执行并记入审计。版本校验仍然生效。
+普通模式（`build`）、规划模式和未知模式的下一次 Ledger 调用会撤销免问状态。旧安装可用 `agents install zcode` 补上钩子后重新加载。
 
 ## DeepSeek Harness（dsh）
 
@@ -383,4 +385,26 @@ HTTP 方式的 MCP 接入是预留能力，没有做（规格 6.3）。
    `409 changed`（版本对不上，或按编号改事实却没带 `expect`）里写着事实现在的版本和正文，模型靠它在新内容上重来。
 7. 退出时 `DELETE /v1/sessions/{instance_id}`。
 
-不要把 Claude Code 登记成客户端：规格 6.4 规定首版不提供 Claude Code 的适配器。
+## Claude Code
+
+安装：`agents-memory-ledger agents install claude-code`，然后重新打开 Claude Code。无需配置 MCP 即可使用两项自动功能：提交消息时自动召回；工具返回时收到当前会话已召回事实的更正。
+
+安装器把 `UserPromptSubmit`、`PreToolUse`、`PostToolUse` 合并进当前配置的 `settings.json`，使用 Claude Code 默认的 Bash 命令钩子。配置目录优先取 `--claude-home`、`CLAUDE_CONFIG_DIR`、该库上次登记的位置，最后才是 `~/.claude`。使用隔离配置时请指定对应目录。不会修改权限、代理、模型或 `disableAllHooks`。首次改动前备份原文件；重装不会重复添加本适配器的钩子。
+
+Windows Claude Code 2.1.322 的 Auto 模式已通过读取、改写、回读和删除验收。[验收记录](INTERACTION-COMPATIBILITY.md#claude-code)
+
+复现 Auto 自动放行读取和改写的配置：
+
+| 位置 | 验收时的设置 |
+|---|---|
+| Claude Code 启动进程 | 环境变量 `CLAUDE_CODE_AUTO_MODE_SERVER=0`，启动参数 `--permission-mode auto`。这个变量仅在该次启动的进程环境中设置，由客户端发起安全分类请求。 |
+| MCP 注册 | 服务器名 `agents_memory_ledger`，通过 stdio 启动 `python -m agents_memory_ledger.adapters.mcp --agent claude-code --data-dir "<数据目录>"`。 |
+| Ledger 权限钩子 | `settings.json` 的 `hooks.PreToolUse`，matcher 为 `^mcp__agents_memory_ledger__fact_store$`。安装器使用安装环境的 Python 执行 `-m agents_memory_ledger.adapters.codex_hook --agent claude-code --data-dir "<数据目录>"`，超时 15 秒。两处使用同一数据目录。 |
+
+安装器负责登记钩子，Auto 分类方式由启动 Claude Code 的配置决定。实现和回归测试见[钩子注册](../src/agents_memory_ledger/adapters/install.py)、[权限上报](../src/agents_memory_ledger/adapters/codex_hook.py)、[MCP 调用核对](../src/agents_memory_ledger/adapters/mcp.py)及 [MCP 集成测试](../tests/integration/test_mcp_adapter.py)。
+
+在 Auto 或 bypassPermissions 模式下，`PreToolUse` 将一次事实改写或删除的调用号和参数登记到本地 Ledger。Claude 自己决定是否放行。工具到达 MCP 后，适配器用 `_meta["claudecode/toolUseId"]` 和实际参数核对，匹配的调用只消费一次授权，日志记为 `host_policy`。普通模式、调用号缺失、参数被改动或授权过期时仍显示 Ledger 写入确认。
+
+- **检查／修复**：`agents-memory-ledger agents list` 分别显示三个事件；`agents-memory-ledger doctor` 指出哪个钩子缺失，`doctor --fix` 可以补回。若提示 `disableAllHooks`，由你决定是否启用，安装器不会代改。
+- **需要按需调用记忆工具**：在同一个 Claude 配置环境按安装输出 `next` 的 `claude mcp add --scope user …` 命令单独注册，再用 `claude mcp list` 检查；已有正确注册不必重复添加。
+- **卸载**：`agents-memory-ledger agents remove claude-code`，然后重启。若还要删除手工注册的 MCP，在同一配置环境运行 `claude mcp remove --scope user agents_memory_ledger`。

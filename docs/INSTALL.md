@@ -48,7 +48,7 @@ agents-memory-ledger recall "一句你会对 Agent 说的话"
    要多久，并把召回的等待时间调到够用；连上限都等不及、或测不了的那一项会被关掉并说明。侧车没起来或
    还没法实测时退出码是 4，其余步骤照常完成。输出怎么读见
    [USER-GUIDE.md](USER-GUIDE.md#开启)。不带这些参数时，输出的 `next` 里会给出这条命令。
-4. 找本机的 Codex（`~/.codex`）和 Hermes 档案（`~/.hermes`），给找到的登记适配器。不想登记加 `--no-agents`。
+4. 发现本机的 Codex、Hermes、OpenCode、DeepSeek Harness、ZCode、Claude Code 配置并安装相应适配器（[各端说明](AGENT-ADAPTERS.md)）。不想登记加 `--no-agents`。
 5. 启动服务，存一条探针事实、召回它、再清除，证明读写和召回是通的。清除后库里会留一行墓碑记录（一个哈希，
    没有正文）。不想写入加 `--no-write-test`。开语义召回时，实测就在探针还在库里的时候做：空库里精排
    才有东西可读。

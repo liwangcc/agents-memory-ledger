@@ -6,7 +6,7 @@ import threading
 import time
 
 import pytest
-from conftest import versions
+from conftest import title, versions
 
 from agents_memory_ledger import client, lifecycle, sidecar
 from agents_memory_ledger import config as settings
@@ -33,7 +33,7 @@ class Api:
         return status, out.get("result", out)
 
     def add(self, text=UMBRELLA):
-        status, out = self.tool(action="add", content=text, origin="said")
+        status, out = self.tool(action="add", content=text, origin="said", title=title(text))
         assert status == 200 and out["status"] == "added", out
         return out["fact_id"]
 
@@ -131,7 +131,8 @@ def test_a_dead_sidecar_degrades_the_recall(tmp_path):
 
 def test_a_gated_write_takes_a_preview_and_one_execution(api):
     fact = api.add()
-    assert api.preview(action="add", content="The pond pump runs at dawn.", origin="said") == {"required": False}
+    assert api.preview(action="add", title="Pond pump",
+        content="The pond pump runs at dawn.", origin="said") == {"required": False}
     change = {"action": "change", "fact_id": fact, "content": "The red umbrella is in the hallway.",
               "expect": api.seen(fact)}
     preview = api.preview(**change)
@@ -209,7 +210,7 @@ def test_health_stats_and_diagnostics_carry_no_fact_text(api):
 def test_a_session_that_reports_messages_reads_ten_facts_a_message(tmp_path):
     memory = Memory(tmp_path / "data")
     try:
-        ids = [memory.call("fact_store", {"action": "add", "origin": "said",
+        ids = [memory.call("fact_store", {"action": "add", "title": f"Crate {n}", "origin": "said",
                                           "content": f"Synthetic crate {n} is stored in bay {n * 7}."})["fact_id"]
                for n in range(12)]
 
@@ -264,7 +265,7 @@ def test_over_http(served):
     def write(agent):  # two agents writing at once: every fact lands, each under its own source
         for n in range(10):
             status, out = client.call(service, "POST", "/v1/tools/call", agent=agent, body={
-                "tool": "fact_store", "args": {"action": "add", "origin": "said",
+                "tool": "fact_store", "args": {"action": "add", "title": f"Parcel {n}", "origin": "said",
                                                "content": f"Agent {agent} filed synthetic parcel {n} on shelf {n}."}})
             assert status == 200 and out["result"]["status"] == "added", out
 
@@ -348,7 +349,7 @@ def test_agents_racing_to_rewrite_one_fact_do_not_overwrite_each_other(served):
         return client.call(service, "POST", path, body, agent=agent, instance=f"{agent}-1")
 
     added = ask("/v1/tools/call", {"tool": "fact_store", "args": {
-        "action": "add", "content": UMBRELLA, "origin": "said"}}, "agent-0")[1]["result"]
+        "action": "add", "title": "Red umbrella", "content": UMBRELLA, "origin": "said"}}, "agent-0")[1]["result"]
     fact, seen = added["fact_id"], added["version_ids"]  # each racer read it as it was stored
     wanted = {f"agent-{n}": f"The red umbrella is in room {n}." for n in range(6)}
     tokens = {agent: ask("/v1/approvals/preview", {"tool": "fact_store", "args": {
@@ -592,6 +593,19 @@ def test_a_call_its_host_approved_goes_unasked_once(api, monkeypatch):
     assert api.ask("POST", "/v1/approvals/grant", change, agent="opencode", instance="")[0] == 400  # which client
 
 
+def test_claude_call_grant_is_consumed_once_even_when_the_hook_repeats(api):
+    fact = api.add()
+    body = {"tool": "fact_store", "args": {"action": "forget", "fact_id": fact, "expect": api.seen(fact)}}
+    for _ in range(2):
+        assert api.ask("POST", "/v1/approvals/grant/toolu_1", body, agent="claude-code",
+                       instance="claude-pre-tool") == (200, {"granted": True})
+    for call_id, expected in [("toolu_other", False), ("toolu_1", True), ("toolu_1", False)]:
+        status, preview = api.ask("POST", "/v1/approvals/preview", {**body, "host_tool_use_id": call_id},
+                                  agent="claude-code", instance="claude-mcp")
+        assert status == 200 and preview["required"]
+        assert preview.get("host_call_granted", False) is expected
+
+
 def test_approvals_speak_the_language_memory_toml_names(tmp_path, monkeypatch):
     """approvals.language: English unless memory.toml says Chinese; nothing else is taken."""
     from agents_memory_ledger import host
@@ -606,3 +620,31 @@ def test_approvals_speak_the_language_memory_toml_names(tmp_path, monkeypatch):
         assert preview["message"].startswith(f"Codex 想永久删除一条记忆（#{fact}）") and UMBRELLA in preview["message"]
     finally:
         api.service.close()
+
+
+def test_a_document_over_the_api(api):
+    """A fact with its document: read by another agent, replaced through the two-step approval, and word of that
+    given to the session that recalled the fact."""
+    plan = "Lantern plan. " + "Hang a lantern on the north pier and check its wick. " * 20
+    status, added = api.tool(action="add", content="Lantern project: the plan for hanging the pier lanterns.",
+                             title="Lantern plan", origin="said", document=plan)
+    assert status == 200 and added["document"]["chars"] == len(plan), added
+    fact, rev = added["fact_id"], added["document"]["rev"]
+    hermes = {"agent": "hermes", "instance": "hermes-1"}
+
+    def call(args):
+        return api.ask("POST", "/v1/tools/call", {"tool": "fact_store", "args": args}, **hermes)
+
+    assert call({"action": "get", "fact_ids": [fact]})[1]["result"]["facts"][0]["document"]["text"] == plan
+    recalled = api.ask("POST", "/v1/recall", {"source": "person", "session_id": "thread-1",
+                                              "prompt": "What is the plan for the lantern project?"})[1]
+    assert recalled["fact_ids"] == [fact] and f"+document r{rev}" in recalled["context"], recalled
+    replace = {"action": "document", "fact_id": fact, "document": plan + "Light them at dusk.", "document_rev": rev}
+    status, asked = call(replace)
+    assert status == 409 and asked["code"] == "approval_required", asked
+    preview = api.ask("POST", "/v1/approvals/preview", {"tool": "fact_store", "args": replace}, **hermes)[1]
+    assert preview["required"] and "replace the document" in preview["message"], preview
+    status, done = api.ask("POST", "/v1/approvals/execute", {"approval_token": preview["approval_token"]}, **hermes)
+    assert status == 200 and done["result"]["status"] == "document_stored", done
+    told = api.ask("POST", "/v1/updates", {"session_id": "thread-1"})[1]
+    assert told["fact_ids"] == [fact] and "its document changed" in told["notice"], told

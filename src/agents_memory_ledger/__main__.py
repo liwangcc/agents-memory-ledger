@@ -101,6 +101,7 @@ def _agents(options) -> dict:
     data_dir = _dir(options)
     homes = {"codex": install.codex_home(options.codex_home), "hermes": install.hermes_home(options.hermes_home),
              "opencode": install.opencode_home(options.opencode_home),
+             "claude-code": install.claude_home(data_dir, options.claude_home),
              "zcode": install.zcode_config(data_dir, options.zcode_config), "dsh": install.dsh_home(options.dsh_home)}
     if options.action == "list":
         service = client.find(data_dir)
@@ -110,10 +111,11 @@ def _agents(options) -> dict:
             if steps:
                 hermes["next"] = "; ".join([*steps, "restart Hermes"]) + "."
         return {"data_dir": str(data_dir),
-                "codex": install.codex_status(data_dir, homes["codex"]), "hermes": hermes,
-                "opencode": install.opencode_status(data_dir, homes["opencode"]),
-                "zcode": install.zcode_status(data_dir, homes["zcode"]),
-                "dsh": install.dsh_status(data_dir, homes["dsh"]),
+                "codex": install.guarded(install.codex_status, data_dir, homes["codex"]), "hermes": hermes,
+                "opencode": install.guarded(install.opencode_status, data_dir, homes["opencode"]),
+                "zcode": install.guarded(install.zcode_status, data_dir, homes["zcode"]),
+                "dsh": install.guarded(install.dsh_status, data_dir, homes["dsh"]),
+                "claude-code": install.guarded(install.claude_code_status, data_dir, homes["claude-code"]),
                 "connected": client.call(service, "GET", "/v1/diagnostics")[1]["clients"] if service else []}
     if options.agent == "bridge":
         if options.action != "remove":
@@ -124,9 +126,9 @@ def _agents(options) -> dict:
     if not options.agent:
         if options.action == "install":  # every agent whose settings directory is on this machine
             return install.install_found(data_dir, homes)
-        raise ValueError("name the agent to remove: codex, hermes, opencode, zcode or dsh")
+        raise ValueError("name the agent to remove: " + ", ".join(install.FOUND))
     more = {"tools": options.tools} if options.tools else {}
-    return getattr(install, f"{options.action}_{options.agent}")(data_dir, homes[options.agent], **more)
+    return getattr(install, f"{options.action}_{options.agent.replace('-', '_')}")(data_dir, homes[options.agent], **more)
 
 
 def _homes(options) -> tuple[Path, Path]:
@@ -167,7 +169,7 @@ def _setup(options):
     report = firstrun.run(_dir(options), source=options.migrate, from_hermes=options.from_hermes,
                           codex_home=codex_home, hermes_home=hermes_home, agents=not options.no_agents,
                           opencode_home=install.opencode_home(options.opencode_home), dsh_home=install.dsh_home(),
-                          zcode_config=install.zcode_config(_dir(options)),
+                          zcode_config=install.zcode_config(_dir(options)), claude_home=install.claude_home(_dir(options), options.claude_home),
                           write_test=not options.no_write_test, sidecar_command=command,
                           embedding_model=options.embedding_model, reranker_model=options.reranker_model)
     # the store and the adapters are set up either way; the semantic recall that was asked for is not
@@ -213,14 +215,15 @@ def main(argv: list[str] | None = None) -> int:
     command.add_argument("-n", "--lines", type=int, default=50)
     command.set_defaults(run=_logs)
     command = commands.add_parser("agents", parents=[where],
-                                  help="the adapters of Codex, Hermes, OpenCode, ZCode and DeepSeek Harness (dsh)")
+                                  help="list, install or remove agent adapters, including Claude Code's memory hooks")
     command.add_argument("action", choices=["list", "install", "remove"],
                          help="list: what is registered and who is connected; install also repairs")
-    command.add_argument("agent", nargs="?", choices=["codex", "hermes", "opencode", "zcode", "dsh", "bridge"],
+    command.add_argument("agent", nargs="?", choices=["codex", "hermes", "opencode", "zcode", "dsh", "claude-code", "bridge"],
                          help="left out with install: every agent whose settings are on this machine (codex, hermes, "
-                              "opencode, dsh, zcode). bridge (remove only): the older hermes_shared_memory entries in "
+                              "opencode, dsh, zcode, claude-code). bridge (remove only): the older hermes_shared_memory entries in "
                               "Codex")
     command.add_argument("--dsh-home", type=Path, help="DeepSeek Harness' home (default: DSH_HOME, ~/.dsh)")
+    command.add_argument("--claude-home", type=Path, help="Claude Code configuration directory (CLAUDE_CONFIG_DIR or ~/.claude)")
     command.add_argument("--zcode-config", type=Path, help="ZCode's config file (default: the recorded path or "
                                                            "~/.zcode/cli/config.json)")
     command.add_argument("--tools", choices=["mcp", "plugin"],
@@ -229,6 +232,7 @@ def main(argv: list[str] | None = None) -> int:
                               "Hermes' approval prompt; needs a Hermes that carries approved_args")
     command.set_defaults(run=_agents)
     command = commands.add_parser("setup", parents=[where], help="settings, store, adapters and a first recall")
+    command.add_argument("--claude-home", type=Path, help="Claude Code configuration directory")
     command.add_argument("--migrate", type=Path, metavar="STORE", help="bring this store file into the data directory")
     command.add_argument("--from-hermes", type=Path, metavar="PROFILE", help="migrate a Hermes profile's store and settings")
     command.add_argument("--no-agents", action="store_true", help="do not register adapters in Codex and Hermes")

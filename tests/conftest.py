@@ -49,8 +49,13 @@ def no_daily_sidecar(monkeypatch):
     assert not reached, f"a test tried to reach the daily sidecar's port: {reached}"
 
 
+def title(text) -> str:
+    """A title for a synthetic fact: its opening words, as a new fact must have one."""
+    return " ".join(text.split()[:3]).strip(" .,:;，。")[:40]
+
+
 def add(memory, text, keywords=None):
-    out = memory.call("fact_store", {"action": "add", "content": text, "origin": "said",
+    out = memory.call("fact_store", {"action": "add", "content": text, "origin": "said", "title": title(text),
                                      **({"keywords": keywords} if keywords else {})})
     assert out.get("status") == "added", out
     return out["fact_id"]
