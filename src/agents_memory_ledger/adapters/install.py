@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shlex
 import shutil
 import sys
 import tomllib
@@ -651,7 +652,6 @@ _CLAUDE_EVENTS = {"UserPromptSubmit": 15, "PostToolUse": 8}
 
 
 def _claude_group(data_dir, event):
-    import shlex
     command = shlex.join([Path(sys.executable).as_posix(), "-m", CODEX_HOOK, "--agent", "claude-code",
                           "--data-dir", Path(data_dir).resolve().as_posix()])
     return {**({"matcher": "*"} if event == "PostToolUse" else {}),
@@ -659,7 +659,6 @@ def _claude_group(data_dir, event):
 
 
 def _claude_owned(entry):
-    import shlex
     if not isinstance(entry, dict) or entry.get("type") != "command" or not isinstance(entry.get("command"), str):
         return False
     try:
@@ -682,8 +681,7 @@ def claude_code_status(data_dir: Path, home: Path) -> dict:
 
 
 def _set_claude(data_dir, home, add):
-    obj = _claude_settings(home)
-    original = obj
+    original = _claude_settings(home)
     obj = dict(original)
     hooks = dict(obj.get("hooks", {}))
     for event in _CLAUDE_EVENTS:
@@ -714,7 +712,6 @@ def _set_claude(data_dir, home, add):
 
 def install_claude_code(data_dir: Path, home: Path) -> dict:
     status = _set_claude(data_dir, home, True)
-    import shlex
     mcp = shlex.join(["claude", "mcp", "add", "--scope", "user", SERVER, "--", Path(sys.executable).as_posix(),
                       "-m", "agents_memory_ledger.adapters.mcp", "--agent", "claude-code", "--data-dir",
                       Path(data_dir).resolve().as_posix()])
@@ -737,12 +734,21 @@ def found(agent: str, home: Path) -> bool:
     return Path(home).is_dir()
 
 
+def guarded(step, data_dir: Path, home: Path) -> dict:
+    """step(data_dir, home), or {"error": ...} when that agent's settings cannot be read or written: one agent's
+    broken file must not stop the others from being set up or listed."""
+    try:
+        return step(data_dir, home)
+    except (OSError, ValueError) as exc:  # JSON and TOML decode errors are ValueErrors
+        return {"error": str(exc)}
+
+
 def install_found(data_dir: Path, homes: dict) -> dict:
     """Each agent of FOUND whose settings are here, installed (which also repairs); the others "not found". What is
     left for a person (a file of the agent's own to edit, a restart, the trust of a hook) is each one's "next"."""
     installers = {"codex": install_codex, "hermes": install_hermes, "opencode": install_opencode, "dsh": install_dsh,
                   "zcode": install_zcode, "claude-code": install_claude_code}
-    return {agent: installers[agent](data_dir, homes[agent]) if found(agent, homes[agent]) else "not found"
+    return {agent: guarded(installers[agent], data_dir, homes[agent]) if found(agent, homes[agent]) else "not found"
             for agent in FOUND}
 
 

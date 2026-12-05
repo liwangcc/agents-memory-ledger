@@ -183,14 +183,15 @@ def run(data_dir: Path, *, source: Path | None = None, from_hermes: Path | None 
     homes = {"codex": codex_home, "hermes": hermes_home, "opencode": opencode_home, "dsh": dsh_home,
              "zcode": zcode_config, "claude-code": claude_home}
     for agent, home in ((agent, homes[agent]) for agent in install.FOUND if homes[agent] is not None):
+        name = agent.replace("-", "_")
         if not install.found(agent, home):
             report["agents"][agent] = "not found"
         elif not agents:
-            report["agents"][agent] = getattr(install, f"{agent.replace('-', '_')}_status")(data_dir, home)
+            report["agents"][agent] = install.guarded(getattr(install, f"{name}_status"), data_dir, home)
         else:
-            status = getattr(install, f"install_{agent.replace('-', '_')}")(data_dir, home)
+            status = install.guarded(getattr(install, f"install_{name}"), data_dir, home)
             report["agents"][agent] = {k: v for k, v in status.items() if k not in ("next", "rollback", "approvals")}
-            next_steps.append(status["next"])
+            next_steps.append(status["next"] if "next" in status else f"{agent} was not set up: {status['error']}")
             if status.get("older_bridge_registered"):
                 next_steps.append("The older hermes_shared_memory bridge is still registered in Codex and would recall "
                                   "a second time: agents-memory-ledger agents remove bridge")

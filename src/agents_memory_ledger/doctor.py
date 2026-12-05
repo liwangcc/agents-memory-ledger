@@ -176,10 +176,14 @@ def _agents(config, codex_home: Path, hermes_home: Path, note) -> None:
                      "Enable hooks in Claude Code if intended.")
     if "zcode" in wanted:  # ZCode's before-turn and after-tool hooks, in the config they were installed into from here
         config = Path(wanted["zcode"])
-        _, problems = install.zcode_hook_check(data_dir, config)
-        if problems:
-            note("zcode", "error", f"ZCode [{config}]: {'; '.join(problems)}.",
-                 "agents-memory-ledger agents install zcode", lambda: install.install_zcode(data_dir, config))
+        try:
+            _, problems = install.zcode_hook_check(data_dir, config)
+        except ValueError as exc:  # not JSON: installing would fail on it too, so no automatic repair
+            note("zcode", "error", f"ZCode [{config}]: not valid JSON ({exc}).", f"correct {config}")
+        else:
+            if problems:
+                note("zcode", "error", f"ZCode [{config}]: {'; '.join(problems)}.",
+                     "agents-memory-ledger agents install zcode", lambda: install.install_zcode(data_dir, config))
     if by_mcp and importlib.util.find_spec("mcp") is None:
         note("adapter.mcp", "error", "The memory tools' MCP server cannot start: the mcp package is not installed in "
                                      f"{sys.executable}. Until it is, {' and '.join(by_mcp)} have no memory tools.",

@@ -39,9 +39,21 @@ def test_claude_hook_lifecycle(tmp_path, monkeypatch, capsys):
     assert 'claude-code' not in install.installed(data)
 
 
-def test_invalid_claude_settings_untouched(tmp_path):
+def test_invalid_claude_settings_untouched(tmp_path, capsys):
     path = tmp_path / 'settings.json'
     path.write_bytes(b'{ broken')
     with pytest.raises(ValueError, match='settings.json'):
         install.install_claude_code(tmp_path/'data', tmp_path)
+    assert path.read_bytes() == b'{ broken'
+    # installing every agent found, or listing them, goes on past the broken file and names it
+    homes = {agent: tmp_path / 'absent' / agent for agent in install.FOUND}
+    homes['opencode'], homes['claude-code'] = tmp_path / 'opencode', tmp_path
+    homes['opencode'].mkdir()
+    found = install.install_found(tmp_path / 'data', homes)
+    assert found['opencode']['plugin'] == 'installed' and 'settings.json' in found['claude-code']['error']
+    flags = {'codex': '--codex-home', 'hermes': '--hermes-home', 'opencode': '--opencode-home',
+             'dsh': '--dsh-home', 'zcode': '--zcode-config', 'claude-code': '--claude-home'}
+    where = [word for agent, flag in flags.items() for word in (flag, str(homes[agent]))]
+    assert main(['agents', 'list', '--data-dir', str(tmp_path / 'data'), *where]) == 0
+    assert 'settings.json' in json.loads(capsys.readouterr().out)['claude-code']['error']
     assert path.read_bytes() == b'{ broken'

@@ -100,7 +100,8 @@ def _agents(options) -> dict:
 
     data_dir = _dir(options)
     homes = {"codex": install.codex_home(options.codex_home), "hermes": install.hermes_home(options.hermes_home),
-             "opencode": install.opencode_home(options.opencode_home), "claude-code": install.claude_home(data_dir, options.claude_home),
+             "opencode": install.opencode_home(options.opencode_home),
+             "claude-code": install.claude_home(data_dir, options.claude_home),
              "zcode": install.zcode_config(data_dir, options.zcode_config), "dsh": install.dsh_home(options.dsh_home)}
     if options.action == "list":
         service = client.find(data_dir)
@@ -110,11 +111,11 @@ def _agents(options) -> dict:
             if steps:
                 hermes["next"] = "; ".join([*steps, "restart Hermes"]) + "."
         return {"data_dir": str(data_dir),
-                "codex": install.codex_status(data_dir, homes["codex"]), "hermes": hermes,
-                "opencode": install.opencode_status(data_dir, homes["opencode"]),
-                "zcode": install.zcode_status(data_dir, homes["zcode"]),
-                "dsh": install.dsh_status(data_dir, homes["dsh"]),
-                "claude-code": install.claude_code_status(data_dir, homes["claude-code"]),
+                "codex": install.guarded(install.codex_status, data_dir, homes["codex"]), "hermes": hermes,
+                "opencode": install.guarded(install.opencode_status, data_dir, homes["opencode"]),
+                "zcode": install.guarded(install.zcode_status, data_dir, homes["zcode"]),
+                "dsh": install.guarded(install.dsh_status, data_dir, homes["dsh"]),
+                "claude-code": install.guarded(install.claude_code_status, data_dir, homes["claude-code"]),
                 "connected": client.call(service, "GET", "/v1/diagnostics")[1]["clients"] if service else []}
     if options.agent == "bridge":
         if options.action != "remove":

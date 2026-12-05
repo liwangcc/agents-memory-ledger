@@ -102,6 +102,13 @@ def test_zcode_gets_the_recall_and_the_after_tool_hook_and_an_older_install_is_c
     finding, = (f for f in report["findings"] if f["check"] == "zcode")
     assert finding["message"] == f"ZCode [{config.resolve()}]: PostToolUse (fact updates after a tool): Ledger hook missing."
     assert finding["fix"] == "agents-memory-ledger agents install zcode"
+    saved = config.read_bytes()
+    config.write_text("{ broken", encoding="utf-8")  # the doctor reports a config that is not JSON; it repairs nothing
+    report = doctor.examine(data, tmp_path / "no-codex", tmp_path / "no-hermes", fix=True)
+    finding, = (f for f in report["findings"] if f["check"] == "zcode")
+    assert "not valid JSON" in finding["message"] and finding["fix"] == f"correct {config.resolve()}"
+    assert "repaired" not in report and config.read_text(encoding="utf-8") == "{ broken"
+    config.write_bytes(saved)
     assert install.install_zcode(data, config)["hook"] == "installed"
     assert install.remove_zcode(data, config)["hook"] == "missing"
     assert json.loads(config.read_text(encoding="utf-8"))["hooks"]["events"] == {}
