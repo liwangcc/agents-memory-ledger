@@ -451,21 +451,37 @@ def _ours_zcode(hook: dict) -> bool:
     return hook.get("type") == "process" and (hook.get("args") or [])[:len(_ZCODE_ARGS)] == _ZCODE_ARGS
 
 
-def zcode_status(data_dir: Path, config: Path) -> dict:
-    """"installed" when both of our hooks are there as this installation writes them, once each, with hooks on."""
+def zcode_hook_check(data_dir: Path, config: Path) -> tuple[str, list[str]]:
+    if not config.exists():
+        return "missing", ["config file not found"]
     settings = json.loads(_read(config) or "{}")
-    states = set()
+    problems = []
+    missing = 0
     for event in _ZCODE_EVENTS:
         ours = [hook for group in _zcode_groups(settings, event) for hook in group["hooks"] if _ours_zcode(hook)]
-        expected = _zcode_hook(data_dir, event)
+        label = "recall before a turn" if event == "UserPromptSubmit" else "fact updates after a tool"
+        prefix = f"{event} ({label}): "
         if not ours:
-            states.add("missing")
-        elif len(ours) == 1 and settings["hooks"].get("enabled") is True and all(
-                ours[0].get(key) == value for key, value in expected.items()):
-            states.add("installed")
+            problems.append(prefix + "Ledger hook missing")
+            missing += 1
+        elif len(ours) > 1:
+            problems.append(prefix + f"Ledger hook registered {len(ours)} times")
         else:
-            states.add("differs")
-    return {"config": str(config), "hook": states.pop() if len(states) == 1 else "differs"}
+            if ours[0].get("enabled") is not True:
+                problems.append(prefix + "Ledger hook not enabled")
+            wrong = [key for key, value in _zcode_hook(data_dir, event).items()
+                     if key != "enabled" and ours[0].get(key) != value]
+            if wrong:
+                problems.append(prefix + "settings differ from this installation: " + ", ".join(wrong))
+    if missing < len(_ZCODE_EVENTS) and settings["hooks"].get("enabled") is not True:
+        problems.insert(0, "hooks.enabled is not true; ZCode hooks are off")
+    state = "missing" if missing == len(_ZCODE_EVENTS) else "differs" if problems else "installed"
+    return state, problems
+
+
+def zcode_status(data_dir: Path, config: Path) -> dict:
+    state, _ = zcode_hook_check(data_dir, config)
+    return {"config": str(config), "hook": state}
 
 
 def _set_zcode(config: Path, data_dir: Path | None) -> None:

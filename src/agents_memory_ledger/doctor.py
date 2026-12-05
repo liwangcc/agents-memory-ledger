@@ -161,9 +161,9 @@ def _agents(config, codex_home: Path, hermes_home: Path, note) -> None:
         by_mcp.append("DeepSeek Harness")
     if "zcode" in wanted:  # ZCode's before-turn and after-tool hooks, in the config they were installed into from here
         config = Path(wanted["zcode"])
-        if install.zcode_status(data_dir, config)["hook"] != "installed":
-            note("zcode", "error", f"ZCode's memory hooks in {config} are missing, off or out of date: ZCode may "
-                                   "recall nothing before a turn or miss word of changed facts after a tool.",
+        _, problems = install.zcode_hook_check(data_dir, config)
+        if problems:
+            note("zcode", "error", f"ZCode [{config}]: {'; '.join(problems)}.",
                  "agents-memory-ledger agents install zcode", lambda: install.install_zcode(data_dir, config))
     if by_mcp and importlib.util.find_spec("mcp") is None:
         note("adapter.mcp", "error", "The memory tools' MCP server cannot start: the mcp package is not installed in "

@@ -97,6 +97,11 @@ def test_zcode_gets_the_recall_and_the_after_tool_hook_and_an_older_install_is_c
     del settings["hooks"]["events"]["PostToolUse"]  # as installed before there was a hook after each tool
     config.write_text(json.dumps(settings), encoding="utf-8")
     assert install.zcode_status(data, config)["hook"] == "differs"
+    from agents_memory_ledger import doctor
+    report = doctor.examine(data, tmp_path / "no-codex", tmp_path / "no-hermes")
+    finding, = (f for f in report["findings"] if f["check"] == "zcode")
+    assert finding["message"] == f"ZCode [{config.resolve()}]: PostToolUse (fact updates after a tool): Ledger hook missing."
+    assert finding["fix"] == "agents-memory-ledger agents install zcode"
     assert install.install_zcode(data, config)["hook"] == "installed"
     assert install.remove_zcode(data, config)["hook"] == "missing"
     assert json.loads(config.read_text(encoding="utf-8"))["hooks"]["events"] == {}
