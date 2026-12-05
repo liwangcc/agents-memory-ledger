@@ -1,7 +1,7 @@
 """Registering the adapters with their agents and taking them out again: Codex's MCP server and its before-turn
 and after-tool hooks (config.toml, hooks.json), the Hermes provider plugin (a directory in the profile) with,
 when Hermes gets the memory tools from the MCP server, the lines for its config.yaml, the OpenCode plugin (which
-registers its own MCP server), ZCode's before-turn and after-tool process hooks, and DeepSeek Harness' plugin with
+registers its own MCP server), ZCode's recall, permission and fact-update process hooks, and DeepSeek Harness' plugin with
 the lines for its cordis.patch.yml. Installing twice changes nothing the second time, so it also repairs a registration another tool
 overwrote. Everything else in an agent's settings is left as it is; Hermes' config.yaml, OpenCode's opencode.json and
 dsh's cordis.patch.yml are never written."""
@@ -423,7 +423,9 @@ def remove_opencode(data_dir: Path, home: Path) -> dict:
 
 # -- ZCode ------------------------------------------------------------------------------------------------------
 
-_ZCODE_EVENTS = ("UserPromptSubmit", "PostToolUse")  # recall before a turn; word of changed facts after a tool
+_ZCODE_EVENTS = {"UserPromptSubmit": "recall before a turn", "PreToolUse": "permission mode before a Ledger tool",
+                 "PostToolUse": "fact updates after a tool"}
+_ZCODE_MATCHER = f"mcp__{SERVER}__.*"
 _ZCODE_ARGS = ["-m", CODEX_HOOK, "--agent", "zcode"]
 
 
@@ -439,6 +441,8 @@ def _zcode_hook(data_dir: Path, event: str) -> dict:
     # After a tool it runs for every tool: no status line, and a shorter wait than the recall's.
     hook = {"type": "process", "command": sys.executable, "args": [*_ZCODE_ARGS, "--data-dir", str(data_dir)],
             "enabled": True}
+    if event == "PreToolUse":
+        return {**hook, "timeoutMs": 15000}
     if event == "PostToolUse":
         return {**hook, "timeoutMs": 8000}
     return {**hook, "timeoutMs": 15000, "statusMessage": "Recalling shared memory"}
@@ -458,9 +462,8 @@ def zcode_hook_check(data_dir: Path, config: Path) -> tuple[str, list[str]]:
     settings = json.loads(_read(config) or "{}")
     problems = []
     missing = 0
-    for event in _ZCODE_EVENTS:
-        ours = [hook for group in _zcode_groups(settings, event) for hook in group["hooks"] if _ours_zcode(hook)]
-        label = "recall before a turn" if event == "UserPromptSubmit" else "fact updates after a tool"
+    for event, label in _ZCODE_EVENTS.items():
+        ours = [(group, hook) for group in _zcode_groups(settings, event) for hook in group["hooks"] if _ours_zcode(hook)]
         prefix = f"{event} ({label}): "
         if not ours:
             problems.append(prefix + "Ledger hook missing")
@@ -468,10 +471,13 @@ def zcode_hook_check(data_dir: Path, config: Path) -> tuple[str, list[str]]:
         elif len(ours) > 1:
             problems.append(prefix + f"Ledger hook registered {len(ours)} times")
         else:
-            if ours[0].get("enabled") is not True:
+            group, hook = ours[0]
+            if event == "PreToolUse" and group.get("matcher") != _ZCODE_MATCHER:
+                problems.append(prefix + "matcher must select Ledger tools")
+            if hook.get("enabled") is not True:
                 problems.append(prefix + "Ledger hook not enabled")
             wrong = [key for key, value in _zcode_hook(data_dir, event).items()
-                     if key != "enabled" and ours[0].get(key) != value]
+                     if key != "enabled" and hook.get(key) != value]
             if wrong:
                 problems.append(prefix + "settings differ from this installation: " + ", ".join(wrong))
     if missing < len(_ZCODE_EVENTS) and settings["hooks"].get("enabled") is not True:
@@ -499,7 +505,10 @@ def _set_zcode(config: Path, data_dir: Path | None) -> None:
             if hooks or not group["hooks"]:
                 groups.append({**group, "hooks": hooks})
         if data_dir is not None:
-            groups.append({"hooks": [_zcode_hook(data_dir, event)]})
+            group = {"hooks": [_zcode_hook(data_dir, event)]}
+            if event == "PreToolUse":
+                group["matcher"] = _ZCODE_MATCHER
+            groups.append(group)
         if groups != original:
             changed[event] = groups
     if not changed and (data_dir is None or root.get("enabled") is True):
@@ -648,13 +657,14 @@ def _claude_settings(home: Path) -> dict:
         raise ValueError(f"{path}: {exc}; not modifying settings") from exc
 
 
-_CLAUDE_EVENTS = {"UserPromptSubmit": 15, "PostToolUse": 8}
+_CLAUDE_EVENTS = {"UserPromptSubmit": 15, "PreToolUse": 15, "PostToolUse": 8}
 
 
 def _claude_group(data_dir, event):
     command = shlex.join([Path(sys.executable).as_posix(), "-m", CODEX_HOOK, "--agent", "claude-code",
                           "--data-dir", Path(data_dir).resolve().as_posix()])
-    return {**({"matcher": "*"} if event == "PostToolUse" else {}),
+    matcher = {"PostToolUse": "*", "PreToolUse": f"^mcp__{SERVER}__fact_store$"}.get(event)
+    return {**({"matcher": matcher} if matcher else {}),
             "hooks": [{"type": "command", "command": command, "timeout": _CLAUDE_EVENTS[event]}]}
 
 

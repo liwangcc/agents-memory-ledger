@@ -181,7 +181,7 @@ def _agents(config, codex_home: Path, hermes_home: Path, note) -> None:
                      f'agents-memory-ledger agents install claude-code --claude-home "{claude}"',
                      lambda: install.install_claude_code(data_dir, claude))
             if status["disabled"]:
-                note("claude-code.disabled", "error", f"{status['settings']}: disableAllHooks is true; neither hook runs.",
+                note("claude-code.disabled", "error", f"{status['settings']}: disableAllHooks is true; Ledger hooks are disabled.",
                      "Enable hooks in Claude Code if intended.")
     if "zcode" in wanted:  # ZCode's before-turn and after-tool hooks, in the config they were installed into from here
         config = Path(wanted["zcode"])

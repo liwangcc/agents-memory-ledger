@@ -654,6 +654,106 @@ def test_codex_writes_go_unasked_when_its_hook_says_the_call_asks_no_one(data):
     assert (data / lifecycle.LOG).read_text(encoding="utf-8").count("decided_by=host_policy") == 2
 
 
+def test_claude_auto_skips_only_the_matching_ledger_form(data):
+    from agents_memory_ledger.adapters import codex_hook
+
+    def hook(call_id, args, mode="auto"):
+        assert codex_hook.answer({"hook_event_name": "PreToolUse", "permission_mode": mode, "tool_use_id": call_id,
+                                  "tool_input": args, "tool_name": "mcp__agents_memory_ledger__fact_store"},
+                                 data, "claude-code") == {}
+
+    async def session():
+        async def choose(_context, _request):
+            return types.ElicitResult(action="decline")
+
+        server = StdioServerParameters(command=sys.executable, args=[
+            "-m", "agents_memory_ledger.adapters.mcp", "--agent", "claude-code", "--data-dir", str(data)])
+        async with stdio_client(server) as (read, write), ClientSession(read, write, elicitation_callback=choose) as mcp:
+            await mcp.discover()
+
+            async def call(args, call_id=None):
+                meta = {"claudecode/toolUseId": call_id} if call_id else {}
+                result = await mcp.call_tool("fact_store", args, meta=meta, allow_input_required=True)
+                return result if isinstance(result, types.InputRequiredResult) else json.loads(result.content[0].text)
+
+            added = await call({"action": "add", "title": "Red umbrella", "origin": "said", "content": UMBRELLA})
+            fact = added["fact_id"]
+            change = {"action": "change", "fact_id": fact, "content": "The umbrella is in the hallway.",
+                      "expect": added["version_ids"]}
+            hook("ordinary", change, "default")
+            assert isinstance(await call(change, "ordinary"), types.InputRequiredResult)
+            hook("auto-change", change)
+            assert isinstance(await call(change), types.InputRequiredResult)
+            assert isinstance(await call(change, "other"), types.InputRequiredResult)
+            assert isinstance(await call({**change, "content": "A different change."}, "auto-change"), types.InputRequiredResult)
+            assert (await call(change, "auto-change"))["status"] == "changed"
+            got = await call({"action": "get", "fact_ids": [fact]})
+            delete = {"action": "forget", "fact_id": fact, "expect": {str(fact): got["facts"][0]["version_id"]}}
+            assert isinstance(await call(delete, "auto-change"), types.InputRequiredResult)
+            hook("auto-delete", delete)
+            assert "error" not in await call(delete, "auto-delete")
+            assert (await call({"action": "get", "fact_ids": [fact]}))["count"] == 0
+
+    asyncio.run(session())
+    log = (data / lifecycle.LOG).read_text(encoding="utf-8")
+    for action in ("change", "forget"):
+        assert log.count(f"approved tool=fact_store action={action} agent=claude-code decided_by=host_policy") == 1
+
+
+@pytest.mark.parametrize("mode", ["guarded", "yolo"])
+def test_zcode_mode_controls_edits_and_deletions(data, mode):
+    import subprocess
+
+    def report(permission_mode):
+        hook = install._zcode_hook(data, "PreToolUse")
+        event = {"hook_event_name": "PreToolUse", "session_id": "test-chat",
+                 "tool_name": "mcp__agents_memory_ledger__fact_store", "permission_mode": permission_mode,
+                 "tool_input": {"action": "change"}}
+        ran = subprocess.run([hook["command"], *hook["args"]], input=json.dumps(event), text=True, check=True,
+                             capture_output=True, timeout=20)
+        if permission_mode in ("guarded", "yolo"):
+            assert json.loads(ran.stdout)["hookSpecificOutput"]["permissionDecision"] == "allow"
+        else:
+            assert not ran.stdout.strip()
+
+    async def session():
+        server = StdioServerParameters(command=sys.executable, args=[
+            "-m", "agents_memory_ledger.adapters.mcp", "--agent", "zcode", "--data-dir", str(data)])
+        async def choose(_context, _request):
+            return types.ElicitResult(action="decline")
+
+        async with stdio_client(server) as (read, write), ClientSession(read, write, elicitation_callback=choose) as mcp:
+            await mcp.discover()
+
+            async def call(args, turn, chat="test-chat"):
+                meta = {"com.zcode/request-context": {"session_id": chat, "turn_id": turn}} if chat else {}
+                result = await mcp.call_tool("fact_store", args, meta=meta, allow_input_required=True)
+                return result if isinstance(result, types.InputRequiredResult) else json.loads(result.content[0].text)
+
+            added = await call({"action": "add", "title": "Red umbrella", "content": UMBRELLA, "origin": "said"}, "1")
+            fact = added["fact_id"]
+            change = {"action": "change", "fact_id": fact, "content": "The red umbrella is at the station.",
+                      "expect": added["version_ids"]}
+            report(mode)
+            assert isinstance(await call(change, "2", "other-chat"), types.InputRequiredResult)
+            assert isinstance(await call({**change, adapter.SESSION: "test-chat"}, "3", None), types.InputRequiredResult)
+            assert (await call(change, "4"))["status"] == "changed"
+            read = await call({"action": "get", "fact_ids": [fact]}, "5")
+            delete = {"action": "forget", "fact_id": fact, "expect": {str(fact): read["facts"][0]["version_id"]}}
+            for turn, ordinary in enumerate(("build", "plan", None, "unknown"), 6):
+                report(mode)
+                report(ordinary)
+                assert isinstance(await call(delete, str(turn)), types.InputRequiredResult)
+            report(mode)
+            assert "error" not in await call(delete, "10")
+            assert (await call({"action": "get", "fact_ids": [fact]}, "11"))["count"] == 0
+
+    asyncio.run(session())
+    log = (data / lifecycle.LOG).read_text(encoding="utf-8")
+    for action in ("change", "forget"):
+        assert log.count(f"approved tool=fact_store action={action} agent=zcode decided_by=host_policy") == 1
+
+
 def test_zcode_declined_or_expired_approval_cannot_write_or_prompt_again_in_the_same_turn(data):
     """ZCode can time out the parent MCP request without dismissing its approval form. Answering an expired
     form cannot commit; a fresh tool call in the same turn must not reopen it. A new user turn can ask again."""

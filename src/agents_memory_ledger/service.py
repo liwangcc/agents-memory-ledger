@@ -41,10 +41,11 @@ def _error(code: str, message: str, retryable: bool = False) -> tuple[int, dict]
     return _STATUS[code], {"code": code, "message": message, "retryable": retryable, "degraded": False}
 
 
-def _call_key(agent: str, session: str, tool: str, args: dict) -> tuple[str, str, str]:
+def _call_key(agent: str, session: str, tool: str, args: dict, call_id: str = "") -> tuple[str, str, str]:
     """One call of an agent's session as every preview of it sees it: its arguments in one canonical form."""
     exact = json.dumps([tool, args], sort_keys=True, ensure_ascii=False).encode("utf-8")
-    return agent, session, hashlib.sha256(exact).hexdigest()
+    scope = "call:" + call_id if call_id else "session:" + session
+    return agent, scope, hashlib.sha256(exact).hexdigest()
 
 
 class Service:
@@ -83,7 +84,7 @@ class Service:
             ("POST", r"/v1/tools/call", self._call),
             ("POST", r"/v1/approvals/preview", self._preview), ("POST", r"/v1/approvals/execute", self._execute),
             ("POST", r"/v1/sessions/unattended", self._unattended_report),
-            ("POST", r"/v1/approvals/grant", self._grant),
+            ("POST", r"/v1/approvals/grant(?:/(?P<call_id>[A-Za-z0-9_.:-]{1,128}))?", self._grant),
             ("POST", r"/v1/service/stop", self._stop),
         ]
         from . import manage  # it names Refused from this module
@@ -303,13 +304,14 @@ class Service:
             raise Refused({"block": "blocked"}.get(directive["action"], directive["action"]), directive["message"])
         # hex, like the engine's own snapshot digests: a host that scrubs secrets out of tool arguments lets it through
         token, seconds = secrets.token_hex(32), self.config.values["approvals"]["token_seconds"]
-        key, now = _call_key(request["agent"], session, tool, args), time.monotonic()
+        call_id = self._text(request["data"], "host_tool_use_id", 128, required=False)
+        key, now = _call_key(request["agent"], session, tool, args, call_id), time.monotonic()
         with self._guard:
             self.approvals[token] = {"instance": request["instance"], "tool": tool, "args": args, "session": session,
                                      "directive": directive, "until": now + seconds}
             said = self._unattended.get((request["agent"], session))
             # another client's grant only: the host's own preview, made to ask, must not spend its approval
-            fresh = [one for one in self._granted.pop(key, []) if now - one[0] < UNATTENDED_SECONDS]
+            fresh = [one for one in self._granted.pop(key, []) if now < one[0]]
             spent = next((one for one in fresh if one[1] != request["instance"]), None)
             if spent:
                 fresh.remove(spent)
@@ -318,7 +320,8 @@ class Service:
         unasked = spent is not None or (said is not None and now - said < UNATTENDED_SECONDS)
         return {"required": True, "message": directive["message"], "approval_token": token,
                 "expires_in": seconds, "approval_scope": directive.get("approval_scope", "once"),
-                "rule_key": directive.get("rule_key", ""), **({"ask": False} if unasked else {})}
+                "rule_key": directive.get("rule_key", ""), **({"ask": False} if unasked else {}),
+                **({"host_call_granted": True} if call_id and spent else {})}
 
     def _unattended_report(self, request: dict) -> dict:
         """A host's word that it asks no one in one of its sessions, or does again: Hermes on --yolo, /yolo or
@@ -340,11 +343,16 @@ class Service:
         false). One grant lets one such call through."""
         self._need(request, "agent", "instance")
         tool, args, session = self._tool(request)
-        key, now = _call_key(request["agent"], session, tool, args), time.monotonic()
+        call_id = request["match"].group("call_id") or ""
+        key, now = _call_key(request["agent"], session, tool, args, call_id), time.monotonic()
         with self._guard:
             self._granted = {k: kept for k, v in self._granted.items()
-                             if (kept := [one for one in v if now - one[0] < UNATTENDED_SECONDS])}
-            self._granted.setdefault(key, []).append((now, request["instance"]))
+                             if (kept := [one for one in v if now < one[0]])}
+            if call_id:
+                # Claude may wait for a person at its own prompt. A repeated hook for this ID grants it once.
+                self._granted[key] = [(now + self.config.values["approvals"]["token_seconds"], request["instance"])]
+            else:
+                self._granted.setdefault(key, []).append((now + UNATTENDED_SECONDS, request["instance"]))
         return {"granted": True}
 
     def _execute(self, request: dict) -> dict:

@@ -6,6 +6,7 @@ the name of its document's file, and what a longer fact is listed by. Synthetic 
 from pathlib import Path
 
 from agents_memory_ledger import doctor, documents, titles
+from agents_memory_ledger.adapters import edits_fact
 from conftest import Memory, add, versions
 
 PLAN = "Lantern project plan. " + " ".join(
@@ -85,6 +86,8 @@ def test_replacing_a_document_is_asked_about_and_held_to_the_rev_that_was_read(m
     assert made["status"] == "document_stored"
     assert Path(made["document"]["file"]).name == f"{umbrella}-The-red-umbrella.md"
     assert memory.lock_counts["writes"] == 0  # held to a document's rev: not counted among writes held to versions
+    # replacing or deleting a document goes with a host's own approval, as a rewrite of the fact does
+    assert edits_fact("fact_store", args) and not edits_fact("fact_store", {"action": "get", "fact_ids": [fact]})
 
 
 def test_a_session_is_told_once_when_the_document_of_a_fact_it_recalled_changes(memory):

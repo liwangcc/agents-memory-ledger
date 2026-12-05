@@ -121,7 +121,7 @@ def test_setup_from_a_hermes_profile(tmp_path, homes, capsys):
         assert report["agents"]["codex"]["mcp_server"] == "installed" and report["agents"]["hermes"]["plugin"] == "installed"
         assert report["agents"]["opencode"]["plugin"] == "installed" and report["agents"]["dsh"] == "not found"
         assert report["agents"]["zcode"] == "not found"
-        assert report["agents"]["claude-code"]["events"] == {"UserPromptSubmit": "installed", "PostToolUse": "installed"}
+        assert report["agents"]["claude-code"]["events"] == dict.fromkeys(("UserPromptSubmit", "PreToolUse", "PostToolUse"), "installed")
         assert report["service"] == {"running": True, "facts": len(FACTS), "write_test": "stored, recalled and erased",
                                      "recalled": True, "erased": True}
         assert report["doctor"]["ok"] and report["gpu"]["device"] in ("cuda", "mps", "cpu")

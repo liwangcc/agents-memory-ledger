@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 from agents_memory_ledger.__main__ import main
-from agents_memory_ledger.adapters import install
+from agents_memory_ledger.adapters import install, zcode
 
 
 def test_zcode_install_list_and_remove(tmp_path, capsys):
@@ -88,6 +88,9 @@ def test_zcode_gets_the_recall_and_the_after_tool_hook_and_an_older_install_is_c
     install.install_zcode(data, config)
     events = json.loads(config.read_text(encoding="utf-8"))["hooks"]["events"]
     before, = events["UserPromptSubmit"][0]["hooks"]
+    pre, = events["PreToolUse"]
+    assert pre["matcher"] == "mcp__agents_memory_ledger__.*"
+    assert pre["hooks"][0]["args"] == before["args"]
     group, = events["PostToolUse"]
     after, = group["hooks"]
     assert "matcher" not in group and after["args"] == before["args"] and after["command"] == before["command"]
@@ -112,3 +115,40 @@ def test_zcode_gets_the_recall_and_the_after_tool_hook_and_an_older_install_is_c
     assert install.install_zcode(data, config)["hook"] == "installed"
     assert install.remove_zcode(data, config)["hook"] == "missing"
     assert json.loads(config.read_text(encoding="utf-8"))["hooks"]["events"] == {}
+
+
+def test_zcode_upgrade_and_matcher_repair(tmp_path):
+    data, config = tmp_path / "data", tmp_path / "config.json"
+    install.install_zcode(data, config)
+    settings = json.loads(config.read_text(encoding="utf-8"))
+    original = settings["hooks"]["events"].pop("PreToolUse")
+    for stale in ([], [{**original[0], "matcher": ".*"}]):
+        settings["hooks"]["events"]["PreToolUse"] = stale
+        config.write_text(json.dumps(settings), encoding="utf-8")
+        state, problems = install.zcode_hook_check(data, config)
+        assert state == "differs" and problems[0].startswith("PreToolUse")
+        assert install.install_zcode(data, config)["hook"] == "installed"
+        assert json.loads(config.read_text(encoding="utf-8"))["hooks"]["events"]["PreToolUse"] == original
+
+
+def test_zcode_hook_limits_its_permission_decision_to_fact_edits(tmp_path, monkeypatch):
+    monkeypatch.setattr(zcode.client, "ensure", lambda *a, **kw: {})
+    reports = []
+
+    def report(service, method, path, body, **kwargs):
+        reports.append(body)
+        return 200, body
+
+    monkeypatch.setattr(zcode.client, "call", report)
+    event = {"session_id": "chat", "permission_mode": "guarded", "tool_input": {"action": "get"},
+             "tool_name": "mcp__agents_memory_ledger__fact_store"}
+    assert zcode.before_tool({**event, "tool_name": "Read"}, tmp_path) == {} and not reports
+    assert zcode.before_tool(event, tmp_path) == {} and reports[-1]["unattended"] is True
+    for action in ("change", "correct", "update", "forget", "remove", "forget_many"):
+        edit = {**event, "tool_input": {"action": action}}
+        assert zcode.before_tool(edit, tmp_path)["hookSpecificOutput"]["permissionDecision"] == "allow"
+        assert zcode.before_tool({**edit, "permission_mode": "build"}, tmp_path) == {}
+        assert reports[-1] == {"session_id": "chat", "unattended": False}
+    monkeypatch.setattr(zcode.client, "call", lambda *a, **kw: (503, {}))
+    assert zcode.before_tool(edit, tmp_path)["hookSpecificOutput"]["permissionDecision"] == "ask"
+    assert zcode.before_tool(event, tmp_path) == {}

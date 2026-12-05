@@ -593,6 +593,19 @@ def test_a_call_its_host_approved_goes_unasked_once(api, monkeypatch):
     assert api.ask("POST", "/v1/approvals/grant", change, agent="opencode", instance="")[0] == 400  # which client
 
 
+def test_claude_call_grant_is_consumed_once_even_when_the_hook_repeats(api):
+    fact = api.add()
+    body = {"tool": "fact_store", "args": {"action": "forget", "fact_id": fact, "expect": api.seen(fact)}}
+    for _ in range(2):
+        assert api.ask("POST", "/v1/approvals/grant/toolu_1", body, agent="claude-code",
+                       instance="claude-pre-tool") == (200, {"granted": True})
+    for call_id, expected in [("toolu_other", False), ("toolu_1", True), ("toolu_1", False)]:
+        status, preview = api.ask("POST", "/v1/approvals/preview", {**body, "host_tool_use_id": call_id},
+                                  agent="claude-code", instance="claude-mcp")
+        assert status == 200 and preview["required"]
+        assert preview.get("host_call_granted", False) is expected
+
+
 def test_approvals_speak_the_language_memory_toml_names(tmp_path, monkeypatch):
     """approvals.language: English unless memory.toml says Chinese; nothing else is taken."""
     from agents_memory_ledger import host

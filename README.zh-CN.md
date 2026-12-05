@@ -36,8 +36,8 @@ Windows 已有 **Claude Code、Codex、Hermes、OpenCode、DeepSeek Harness、ZC
 | [Hermes](docs/AGENT-ADAPTERS.md#hermes) | Provider 插件 + 默认 MCP | 支持 | 实测 | 实测 | 客户端「是／否」；Provider 插件识别到全自动时免问 |
 | [OpenCode 2.4.3（终端）](docs/AGENT-ADAPTERS.md#opencode) | OpenCode 插件 | 支持 | 实测 | 实测 | 客户端权限提示，终端不显示改动预览；`--auto` 可免问，显式拒绝规则仍生效 |
 | [DeepSeek Harness 0.2.2-rc.5（Web）](docs/AGENT-ADAPTERS.md#deepseek-harnessdsh) | Cordis 插件 + MCP | 支持 | 实测 | 实测 | 客户端审批卡，带改动预览；完全权限可免问 |
-| [ZCode CLI 0.18.3](docs/AGENT-ADAPTERS.md#zcode) | 手工登记 MCP + Ledger 双钩子 | 支持 | 实测 | 实测 | 必须明确选 **Yes** 再提交；只点「接受」不执行，完全访问仍需确认 |
-| [Claude Code 2.1.322](docs/AGENT-ADAPTERS.md#claude-code) | Ledger 双钩子（正式安装）＋可选手工登记 MCP | 已验证状态工具，未逐项验证读写 | 实测 | 实测 | 本次未验收 |
+| [ZCode CLI](docs/AGENT-ADAPTERS.md#zcode) | 手工登记 MCP + Ledger 进程钩子 | 支持 | 实测 | 实测 | 普通模式选 **Yes** 并提交；启用并信任权限钩子后，自主模式和完全访问直接放行事实改写、删除 |
+| [Claude Code 2.1.322](docs/AGENT-ADAPTERS.md#claude-code) | Ledger 进程钩子＋可选手工登记 MCP | 读取、改写和删除实测通过 | 实测 | 实测 | Auto 模式验收通过，Ledger 沿用 Claude 对本次改写或删除的授权 |
 | [WorkBuddy 5.11.3（桌面）](docs/INTERACTION-COMPATIBILITY.md#workbuddy) | **仅通用 MCP，不继续适配** | 支持 | 不支持 | 不支持 | 不兼容客户端确认；仅 Windows 本地弹窗，完全访问仍需确认 |
 
 - **OpenCode Desktop 2.4.3**：源码确认与终端共用同一后端和插件，无需额外钩子；未实测桌面 UI。**ZCode** 的自动召回和轮中更正实测用的是 CLI，不是桌面 UI；**DeepSeek Harness** 的子代理未实测。
@@ -94,7 +94,7 @@ agents-memory-ledger ui
 2. **Hermes：**把安装输出指向的 `hermes-mcp-server.yaml` 中 `agents_memory_ledger` 项合并到目标档案 `config.yaml` 的 `mcp_servers`，不要覆盖别的服务器；然后针对同一档案运行 `hermes config set memory.provider agents-memory-ledger`，重启相关宿主。只启用一套记忆工具。详见 [Agent 接入](docs/AGENT-ADAPTERS.md#hermes)。
 3. **OpenCode 2：**`agents-memory-ledger agents install opencode`，插件自己登记 MCP，不改 `opencode.json`。详见 [OpenCode 接入](docs/AGENT-ADAPTERS.md#opencode)。
 4. **DeepSeek Harness：**`agents-memory-ledger agents install dsh`，把数据目录里 `dsh-cordis-patch.yml` 的几行粘进 dsh 的 `cordis.patch.yml`，重启 dsh。详见 [DeepSeek Harness 接入](docs/AGENT-ADAPTERS.md#deepseek-harnessdsh)。
-5. **ZCode：**按[其他 MCP Agent](docs/AGENT-ADAPTERS.md#其他-mcp-agent)登记 MCP 工具（`--agent zcode`），再 `agents-memory-ledger agents install zcode` 安装提交前召回、工具后更正两条钩子。详见 [ZCode 接入](docs/AGENT-ADAPTERS.md#zcode)。
+5. **ZCode：**按[其他 MCP Agent](docs/AGENT-ADAPTERS.md#其他-mcp-agent)登记 MCP 工具（`--agent zcode`），再 `agents-memory-ledger agents install zcode` 安装提交前召回、Ledger 调用前权限上报和工具后更正钩子。详见 [ZCode 接入](docs/AGENT-ADAPTERS.md#zcode)。
 
 6. **Claude Code：**`agents-memory-ledger agents install claude-code`，重启后即可使用回答前召回和工具后更正。需要主动存取事实时，按安装输出 `next` 登记 MCP。[Claude Code 接入](docs/AGENT-ADAPTERS.md#claude-code)
 

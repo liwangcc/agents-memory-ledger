@@ -151,7 +151,7 @@ def test_agents_command(tmp_path, capsys):
     found = json.loads(capsys.readouterr().out)
     assert found["codex"]["mcp_server"] == "installed" and found["hermes"]["plugin"] == "installed"
     assert found["opencode"]["plugin"] == "installed" and found["dsh"] == found["zcode"] == "not found"
-    assert found["claude-code"]["events"] == {"UserPromptSubmit": "installed", "PostToolUse": "installed"}
+    assert found["claude-code"]["events"] == dict.fromkeys(("UserPromptSubmit", "PreToolUse", "PostToolUse"), "installed")
     (tmp_path / "home" / ".zcode").mkdir(parents=True)  # ZCode has run here: its user config is set up too
     assert main(["agents", "install", *homes]) == 0
     assert json.loads(capsys.readouterr().out)["zcode"]["hook"] == "installed" and zcode.is_file()

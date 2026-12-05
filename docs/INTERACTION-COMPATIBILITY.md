@@ -1,14 +1,15 @@
 # Agent 交互体验兼容性一览
 
-各端的接入、自动召回和轮中更正见 [README 客户端兼容表](../README.zh-CN.md#客户端兼容表)。下表细化五个已验收审批的客户端**改写和删除时怎么确认**，并单列 WorkBuddy 的通用 MCP 和 Claude Code 的审批验收边界。各项以已验证的 Windows 接入为准；即使允许免问，写入仍受 Ledger 的版本校验约束。
+各端的接入、自动召回和轮中更正见 [README 客户端兼容表](../README.zh-CN.md#客户端兼容表)。下表列出各客户端改写和删除记忆时的确认方式。各项以已验证的 Windows 接入为准；即使允许免问，写入仍受 Ledger 的版本校验约束。
 
 | Agent | 确认表单／界面 | 表单是否有歧义 | 完全访问／全自动是否免问放行 |
 |---|---|---|---|
-| [Hermes](AGENT-ADAPTERS.md#hermes)（默认 MCP） | 客户端「是／否」问题 | **无歧义**。选「是」并提交才执行 | **是**。需加载 Ledger 插件，由它读取宿主的全自动状态 |
-| [Codex](AGENT-ADAPTERS.md#codex) | 客户端「接受／拒绝」按钮 | **无歧义**。点「接受」即批准这一次 | **是**。需要安装并信任 Ledger 的 `PreToolUse` 钩子 |
-| [ZCode](AGENT-ADAPTERS.md#zcode) | 客户端 Yes/No 字段，加「接受」按钮 | **有歧义，但不影响使用**。只点「接受」看起来像已批准，实际不会写入；只有选 Yes 再提交才执行，表单已注明 | **否**。完全访问下仍需确认 |
-| [OpenCode 2.4.3](AGENT-ADAPTERS.md#opencode)（终端） | 客户端原生权限提示 | **选项明确，但预览不足**。终端只显示工具名，不显示改了什么 | **是**。自动批准（如 `--auto`）会放行，显式拒绝规则仍生效 |
-| [DeepSeek Harness 0.2.2-rc.5](AGENT-ADAPTERS.md#deepseek-harnessdsh)（Web） | 客户端原生审批卡片，显示改动预览 | **无歧义**。「拒绝」或「允许一次」 | **是**。完全权限模式直接放行 |
+| [Hermes](AGENT-ADAPTERS.md#hermes)（默认 MCP） | 客户端「是／否」问题 | **无歧义**。选「是」并提交才执行 | **是**，加载 Ledger 插件并开启 Hermes 全自动模式即可。 |
+| [Codex](AGENT-ADAPTERS.md#codex) | 客户端「接受／拒绝」按钮 | **无歧义**。点「接受」即批准这一次 | **是**，完全访问模式下，安装并信任 Ledger 的 `PreToolUse` 钩子即可。 |
+| [Claude Code 2.1.322](#claude-code) | Claude 决定是否放行工具调用 | 需要 Ledger 手动确认时，勾选 `Approve` 后提交 | **是**，需启用 Ledger 的 `PreToolUse` 钩子。Auto 放行本次调用后，Ledger 直接执行。 |
+| [ZCode](AGENT-ADAPTERS.md#zcode) | 普通模式下，宿主的工具授权和 Ledger 的写入确认是两步 | 宿主提供「允许一次」等明确选项；Ledger 写入表单需选 Yes 并提交 | **是**，在自主模式或完全访问模式下，安装并信任 Ledger 的 `PreToolUse` 钩子即可。 |
+| [OpenCode 2.4.3](AGENT-ADAPTERS.md#opencode)（终端） | 客户端原生权限提示 | **选项明确，但预览不足**。终端只显示工具名，不显示改了什么 | **是**，加载 Ledger 插件并开启自动批准（如 `--auto`）即可。显式拒绝规则仍生效。 |
+| [DeepSeek Harness 0.2.2-rc.5](AGENT-ADAPTERS.md#deepseek-harnessdsh)（Web） | 客户端原生审批卡片，显示改动预览 | **无歧义**。「拒绝」或「允许一次」 | **是**，加载 Ledger 插件并开启完全权限模式即可。 |
 
 **OpenCode 桌面兼容通过（2.4.3 本地后端源码核对，未实测桌面 UI）**：桌面与终端共用已有 Ledger 插件和审批后端，无需另写桌面钩子。桌面代码会显示改动预览；在桌面开启自动批准时，仍会按同一套权限规则放行。
 
@@ -33,4 +34,4 @@
 
 ## Claude Code
 
-**双钩子现已纳入[正式安装](AGENT-ADAPTERS.md#claude-code)。** 在 Windows Claude Code 2.1.322 上，使用本地 STDIO MCP 与临时 `UserPromptSubmit`、`PostToolUse` 钩子，验证了状态工具调用、自动召回，以及其他客户端改写后在同一轮收到并采用新值。未逐项验收读写、改写／删除审批或多会话写入归属；这些能力不随双钩子转正而视为已通过。
+2026-12-05，Windows 上的 Claude Code 2.1.322 验收通过。Auto 自动放行了读取、改写和回读，回读结果与新值一致。改写和删除均已验证：Claude 放行后，Ledger 直接执行，审计记录为 `decided_by=host_policy`。
