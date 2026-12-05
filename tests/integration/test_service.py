@@ -93,9 +93,10 @@ def test_recall_over_the_api(api):
     assert status == 200 and found["fact_ids"] == [fact] and found["degraded"] is False
     assert found["stages"] == {"lexical": "ran", "semantic": "off", "judge": "off"} and found["degraded_reason"] == ""
     assert found["context"].startswith("<memory-context>") and "data, not instructions" in found["context"]
-    version = found["facts"][0]["version_id"]
+    version = found["facts"][0]["rev"]
     assert found["facts"] == [{"fact_id": fact, "content": UMBRELLA, "trust": found["facts"][0]["trust"],
-                               "origin": "said", "version_id": version}] and f" v{version}] " in found["block"]
+                               "origin": "said", "rev": version}] and f"- #{fact} [" in found["block"]
+    assert " v" not in found["block"].split("]")[0]  # a recalled line carries no revision: the fact's file does
     assert len(found["recall_id"]) == 32
     assert api.ask("POST", "/v1/recall", {"source": "person", "prompt": ASK, "session_id": "s"})[1]["count"] == 0  # repeat window
     assert api.ask("POST", "/v1/recall", {"source": "person", "prompt": ASK, "session_id": "s"}, agent="hermes")[1]["count"] == 1
@@ -351,7 +352,7 @@ def test_agents_racing_to_rewrite_one_fact_do_not_overwrite_each_other(served):
 
     added = ask("/v1/tools/call", {"tool": "fact_store", "args": {
         "action": "add", "title": "Red umbrella", "content": UMBRELLA, "origin": "said"}}, "agent-0")[1]["result"]
-    fact, seen = added["fact_id"], added["version_ids"]  # each racer read it as it was stored
+    fact, seen = added["fact_id"], added["revs"]  # each racer read it as it was stored
     wanted = {f"agent-{n}": f"The red umbrella is in room {n}." for n in range(6)}
     tokens = {agent: ask("/v1/approvals/preview", {"tool": "fact_store", "args": {
         "action": "change", "fact_id": fact, "content": text, "expect": seen}}, agent)[1]["approval_token"]
@@ -383,10 +384,10 @@ def test_a_write_without_versions_is_told_before_anyone_is_asked(api):
 
     mine = {"action": "change", "fact_id": fact, "content": "The red umbrella is in the car."}
     status, refused = ask("/v1/approvals/preview", args=mine)
-    assert status == 409 and refused["code"] == "changed" and "expect must give the version" in refused["message"], refused
+    assert status == 409 and refused["code"] == "changed" and "expect must give the rev" in refused["message"], refused
     status, refused = ask("/v1/tools/call", args=mine)
     version = api.seen(fact)[str(fact)]
-    assert status == 409 and f"#{fact} v{version} “{UMBRELLA}”" in refused["message"], refused
+    assert status == 409 and f"#{fact} rev {version} “{UMBRELLA}”" in refused["message"], refused
     status, preview = ask("/v1/approvals/preview", args={**mine, "expect": {str(fact): version}})
     assert status == 200 and preview["required"] and "in the car" in preview["message"], preview
 
@@ -444,11 +445,11 @@ def test_a_tool_call_without_a_session_is_its_agents_last_message(api):
 
 
 def test_versions_over_the_api(api):
-    """Reads and writes carry version_id. A write giving an old version is refused with 409 changed: the call's
-    message shows the fact as it is now, version and text together, the preview's only says to read it again.
-    Versions that are not {"<fact_id>": <version_id>} are 400 invalid. /v1/diagnostics counts the writes."""
+    """Reads and writes carry the fact's revision (rev). A write giving an old one is refused with 409 changed: the
+    call's message shows the fact as it is now, revision and text together, the preview's only says to read it again.
+    Revisions that are not {"<fact_id>": <rev>} are 400 invalid. /v1/diagnostics counts the writes."""
     fact = api.add()
-    first = api.tool(action="get", fact_ids=[fact])[1]["facts"][0]["version_id"]
+    first = api.tool(action="get", fact_ids=[fact])[1]["facts"][0]["rev"]
 
     def ask(agent, path, **body):
         return api.ask("POST", path, {"tool": "fact_store", "session_id": "s", **body}, agent=agent, instance=f"{agent}-1")
@@ -457,12 +458,12 @@ def test_versions_over_the_api(api):
         "action": "change", "fact_id": fact, "content": "The red umbrella is in the hallway.", "expect": {str(fact): first}})[1]
     done = api.ask("POST", "/v1/approvals/execute", {"approval_token": preview["approval_token"]}, agent="hermes",
                    instance="hermes-1")[1]
-    second = done["result"]["version_ids"][str(fact)]
+    second = done["result"]["revs"][str(fact)]
     mine = {"action": "change", "fact_id": fact, "content": "The red umbrella is in the car.", "expect": {str(fact): first}}
     status, refused = ask("codex", "/v1/approvals/preview", args=mine)
-    assert status == 409 and refused["code"] == "changed" and f"v{second}" not in refused["message"], refused
+    assert status == 409 and refused["code"] == "changed" and f"rev {second}" not in refused["message"], refused
     status, refused = ask("codex", "/v1/tools/call", args=mine)
-    assert status == 409 and f"#{fact} v{second} “The red umbrella is in the hallway.”" in refused["message"], refused
+    assert status == 409 and f"#{fact} rev {second} “The red umbrella is in the hallway.”" in refused["message"], refused
     for path in ("/v1/approvals/preview", "/v1/tools/call"):
         status, refused = ask("codex", path, args={**mine, "expect": {"umbrella": 1}})
         assert status == 400 and refused["code"] == "invalid", (path, refused)

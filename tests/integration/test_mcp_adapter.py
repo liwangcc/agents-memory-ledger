@@ -80,7 +80,7 @@ def test_codex_through_mcp(data):
 
             # a rewrite asks the person through the client, once
             change = {"action": "change", "fact_id": fact, "content": "The red umbrella is in the hallway.",
-                      "expect": added["version_ids"]}
+                      "expect": added["revs"]}
             refused, failed = await call("fact_store", **change)
             assert failed and len(prompts) == 1 and "hallway" in prompts[0] and "not approved" in refused["error"]
             assert forms[0] == {"type": "object", "properties": {}} and "勾选" not in prompts[0]
@@ -103,7 +103,7 @@ def test_codex_through_mcp(data):
 
             answer["action"] = "cancel"
             batch = {"action": "forget_many", "fact_ids": ids[:2],
-                     "expect": {**made[0]["version_ids"], **made[1]["version_ids"]}}
+                     "expect": {**made[0]["revs"], **made[1]["revs"]}}
             assert (await call("fact_store", **batch))[1] and len(prompts) == 3
             answer["action"] = "accept"
             erased, failed = await call("fact_store", **batch)
@@ -145,7 +145,7 @@ def test_a_manual_recall_does_not_pin_hermes_to_an_old_session(data):
 
             other = {"agent": "codex", "instance": "test-writer"}
             assert client.call(service, "POST", "/v1/sessions/connect", {}, **other)[0] == 200
-            change = {"tool": "fact_store", "args": {"action": "change", "fact_id": fact, "expect": added["version_ids"],
+            change = {"tool": "fact_store", "args": {"action": "change", "fact_id": fact, "expect": added["revs"],
                                                      "content": "The red umbrella is in the hallway."}}
             status, preview = client.call(service, "POST", "/v1/approvals/preview", change, **other)
             assert status == 200
@@ -198,20 +198,20 @@ def test_a_call_that_names_its_session_counts_for_that_session(data):
             assert client.call(service, "POST", "/v1/sessions/connect", {}, **other)[0] == 200
             theirs = {"tool": "fact_store", "args": {"action": "change", "fact_id": fact,
                                                      "content": "The red umbrella is in the hallway."}}
-            theirs["args"]["expect"] = added["version_ids"]
+            theirs["args"]["expect"] = added["revs"]
             preview = client.call(service, "POST", "/v1/approvals/preview", theirs, **other)[1]
             assert client.call(service, "POST", "/v1/approvals/execute",
                                {"approval_token": preview["approval_token"]}, **other)[0] == 200
             assert f"#{fact} " not in recall("Where is the copper telescope kept?", "chat-b").get("block", "")
 
             mine = {"action": "change", "fact_id": fact, "content": "The red umbrella is in the attic."}
-            late, failed = await call("fact_store", **mine, expect=added["version_ids"], **{adapter.SESSION: "chat-a"})
-            assert failed and f"Now: #{fact} v" in late["error"] and "hallway" in late["error"] and not prompts, late
+            late, failed = await call("fact_store", **mine, expect=added["revs"], **{adapter.SESSION: "chat-a"})
+            assert failed and f"Now: #{fact} rev " in late["error"] and "hallway" in late["error"] and not prompts, late
             read, failed = await call("fact_store", action="get", fact_ids=[fact], **{adapter.SESSION: "chat-a"})
             assert not failed and read["count"] == 1, read
             told = client.call(service, "POST", "/v1/updates", {"session_id": "chat-a"}, **provider)[1]
             assert told["fact_ids"] == [], told  # the read was chat-a's, not chat-b's
-            mine["expect"] = {str(fact): read["facts"][0]["version_id"]}
+            mine["expect"] = {str(fact): read["facts"][0]["rev"]}
             unsaid, failed = await call("fact_store", **mine)  # at the version now: asked
             assert failed and "not approved" in unsaid["error"] and len(prompts) == 1, (unsaid, prompts)
             assert "接受" not in prompts[0]  # Hermes draws a yes/no question: no line about a box to tick
@@ -264,7 +264,7 @@ def test_codex_hooks_leave_steered_input_and_tell_changes_after_a_tool(data):
 
             other = {"agent": "hermes", "instance": "test-writer"}
             assert client.call(service, "POST", "/v1/sessions/connect", {}, **other)[0] == 200
-            theirs = {"tool": "fact_store", "args": {"action": "change", "fact_id": fact, "expect": added["version_ids"],
+            theirs = {"tool": "fact_store", "args": {"action": "change", "fact_id": fact, "expect": added["revs"],
                                                      "content": "The red umbrella is in the hallway."}}
             preview = client.call(service, "POST", "/v1/approvals/preview", theirs, **other)[1]
             assert client.call(service, "POST", "/v1/approvals/execute",
@@ -351,7 +351,7 @@ def test_hooks_recall_then_tell_of_a_change_after_a_tool(data, agent):
     hermes = {"agent": "hermes", "instance": "hermes-1"}
     change = {"tool": "fact_store", "session_id": "chat-a", "args": {
         "action": "change", "fact_id": added["fact_id"], "content": "The red umbrella is in the hallway.",
-        "expect": added["version_ids"]}}
+        "expect": added["revs"]}}
     preview = client.call(service, "POST", "/v1/approvals/preview", change, **hermes)[1]
     assert client.call(service, "POST", "/v1/approvals/execute",
                        {"approval_token": preview["approval_token"]}, **hermes)[0] == 200
@@ -539,7 +539,7 @@ def test_the_hermes_plugin_acts_for_a_session_through_the_provider_that_runs_it(
         assert f"#{fact} " in provider.prefetch(ASK, session_id="chat-a")
         # Hermes asks the person from the pre_tool_call hook, then has the provider run the approved arguments
         change = {"action": "change", "fact_id": fact, "content": "The red umbrella is in the hallway.",
-                  "expect": added["version_ids"]}
+                  "expect": added["revs"]}
         asked = hooks["pre_tool_call"](tool_name="fact_store", args=change, session_id="chat-a", tool_call_id="c1")
         assert asked["action"] == "approve" and "hallway" in asked["message"], asked
         done = run(asked["approved_args"])
@@ -549,7 +549,7 @@ def test_the_hermes_plugin_acts_for_a_session_through_the_provider_that_runs_it(
         service = client.find(data)
         other = {"agent": "codex", "instance": "test-writer"}
         assert client.call(service, "POST", "/v1/sessions/connect", {}, **other)[0] == 200
-        theirs = {"tool": "fact_store", "args": {"action": "change", "fact_id": fact, "expect": done["version_ids"],
+        theirs = {"tool": "fact_store", "args": {"action": "change", "fact_id": fact, "expect": done["revs"],
                                                  "content": "The red umbrella is in the attic."}}
         preview = client.call(service, "POST", "/v1/approvals/preview", theirs, **other)[1]
         assert client.call(service, "POST", "/v1/approvals/execute",
@@ -586,7 +586,7 @@ def test_codex_on_the_2026_protocol_is_asked_for_approval_in_a_second_round(data
 
             added = text(await call(action="add", title="Red umbrella", content=UMBRELLA, origin="said"))
             change = {"action": "change", "fact_id": added["fact_id"], "content": "The red umbrella is in the hallway.",
-                      "expect": added["version_ids"]}
+                      "expect": added["revs"]}
             first = await call(**change)
             assert isinstance(first, types.InputRequiredResult), first
             assert "hallway" in first.input_requests["approve"].params.message
@@ -636,13 +636,13 @@ def test_codex_writes_go_unasked_when_its_hook_says_the_call_asks_no_one(data):
             added = await call("call-0", action="add", title="Red umbrella", content=UMBRELLA, origin="said")
             fact = added["fact_id"]
             change = {"action": "change", "fact_id": fact, "content": "The red umbrella is in the hallway.",
-                      "expect": added["version_ids"]}
+                      "expect": added["revs"]}
             await hook("call-1", "default")
             assert isinstance(await call("call-1", **change), types.InputRequiredResult)
             await hook("call-2", "bypassPermissions")
             assert isinstance(await call("call-3", **change), types.InputRequiredResult)  # another call's word
             assert (await call("call-2", **change))["status"] == "changed"
-            now = {str(fact): (await call("call-4", action="get", fact_ids=[fact]))["facts"][0]["version_id"]}
+            now = {str(fact): (await call("call-4", action="get", fact_ids=[fact]))["facts"][0]["rev"]}
             again = {**change, "content": "The red umbrella is in the attic.", "expect": now}
             assert isinstance(await call("call-2", **again), types.InputRequiredResult)  # a word counts once
             await hook("call-5", "bypassPermissions")
@@ -679,7 +679,7 @@ def test_claude_auto_skips_only_the_matching_ledger_form(data):
             added = await call({"action": "add", "title": "Red umbrella", "origin": "said", "content": UMBRELLA})
             fact = added["fact_id"]
             change = {"action": "change", "fact_id": fact, "content": "The umbrella is in the hallway.",
-                      "expect": added["version_ids"]}
+                      "expect": added["revs"]}
             hook("ordinary", change, "default")
             assert isinstance(await call(change, "ordinary"), types.InputRequiredResult)
             hook("auto-change", change)
@@ -688,7 +688,7 @@ def test_claude_auto_skips_only_the_matching_ledger_form(data):
             assert isinstance(await call({**change, "content": "A different change."}, "auto-change"), types.InputRequiredResult)
             assert (await call(change, "auto-change"))["status"] == "changed"
             got = await call({"action": "get", "fact_ids": [fact]})
-            delete = {"action": "forget", "fact_id": fact, "expect": {str(fact): got["facts"][0]["version_id"]}}
+            delete = {"action": "forget", "fact_id": fact, "expect": {str(fact): got["facts"][0]["rev"]}}
             assert isinstance(await call(delete, "auto-change"), types.InputRequiredResult)
             hook("auto-delete", delete)
             assert "error" not in await call(delete, "auto-delete")
@@ -733,13 +733,13 @@ def test_zcode_mode_controls_edits_and_deletions(data, mode):
             added = await call({"action": "add", "title": "Red umbrella", "content": UMBRELLA, "origin": "said"}, "1")
             fact = added["fact_id"]
             change = {"action": "change", "fact_id": fact, "content": "The red umbrella is at the station.",
-                      "expect": added["version_ids"]}
+                      "expect": added["revs"]}
             report(mode)
             assert isinstance(await call(change, "2", "other-chat"), types.InputRequiredResult)
             assert isinstance(await call({**change, adapter.SESSION: "test-chat"}, "3", None), types.InputRequiredResult)
             assert (await call(change, "4"))["status"] == "changed"
             read = await call({"action": "get", "fact_ids": [fact]}, "5")
-            delete = {"action": "forget", "fact_id": fact, "expect": {str(fact): read["facts"][0]["version_id"]}}
+            delete = {"action": "forget", "fact_id": fact, "expect": {str(fact): read["facts"][0]["rev"]}}
             for turn, ordinary in enumerate(("build", "plan", None, "unknown"), 6):
                 report(mode)
                 report(ordinary)
@@ -788,7 +788,7 @@ def test_zcode_declined_or_expired_approval_cannot_write_or_prompt_again_in_the_
                 "content": UMBRELLA, "origin": "said"})
             assert not failed
             fact = added["fact_id"]
-            delete = {"action": "forget", "fact_id": fact, "expect": added["version_ids"]}
+            delete = {"action": "forget", "fact_id": fact, "expect": added["revs"]}
             read_back = {"action": "get", "fact_ids": [fact]}
             denied, failed = await call("one", delete)
             assert failed and "not approved" in denied["error"]
@@ -848,7 +848,7 @@ def test_zcode_modern_form_refusal_is_final_for_the_approval_and_turn(data):
             added = text(await call("one", {"action": "add", "title": "Red umbrella",
                 "content": UMBRELLA, "origin": "said"}))
             fact = added["fact_id"]
-            delete = {"action": "forget", "fact_id": fact, "expect": added["version_ids"]}
+            delete = {"action": "forget", "fact_id": fact, "expect": added["revs"]}
             yes = types.ElicitResult(action="accept", content={"approve": True})
             for index, no in enumerate((types.ElicitResult(action="accept", content={"approve": False}),
                                         types.ElicitResult(action="decline"), types.ElicitResult(action="cancel"),
@@ -905,7 +905,7 @@ def test_opencode_writes_go_unasked_once_its_permission_prompt_allowed_them(data
 
             added, _ = await call("ses-1", action="add", title="Red umbrella", content=UMBRELLA, origin="said")
             change = {"action": "change", "fact_id": added["fact_id"], "content": "The red umbrella is in the hallway.",
-                      "expect": added["version_ids"]}
+                      "expect": added["revs"]}
             answers.append(types.ElicitResult(action="accept", content={}))  # what OpenCode sends for a form unshown
             refused, failed = await call("ses-1", **change)
             assert failed and "not approved" in refused["error"] and forms == [adapter.ASK_FORM], refused
@@ -918,7 +918,7 @@ def test_opencode_writes_go_unasked_once_its_permission_prompt_allowed_them(data
             assert failed and "not approved" in elsewhere["error"] and len(forms) == 2
             done, failed = await call("ses-1", **change)
             assert not failed and done["status"] == "changed" and len(forms) == 2, done
-            now = done["version_ids"]
+            now = done["revs"]
             answers.append(types.ElicitResult(action="accept", content={adapter.APPROVE: True}))  # a person's yes
             attic = {**change, "content": "The red umbrella is in the attic.", "expect": now}
             yes, failed = await call("ses-1", **attic)
@@ -952,7 +952,7 @@ def test_hermes_writes_go_unasked_while_its_session_asks_no_one(data):
 
             added, _ = await call(action="add", title="Red umbrella", content=UMBRELLA, origin="said")
             change = {"action": "change", "fact_id": added["fact_id"], "content": "The red umbrella is in the hallway.",
-                      "expect": added["version_ids"]}
+                      "expect": added["revs"]}
             refused, failed = await call(**change)
             assert failed and "not approved" in refused["error"] and forms == [{"type": "object", "properties": {}}]
             plugin = {"agent": "hermes", "instance": "plugin"}

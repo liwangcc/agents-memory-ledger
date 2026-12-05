@@ -12,7 +12,7 @@ import urllib.error
 from pathlib import Path
 from uuid import uuid4
 
-from . import documents, host, sidecar, standing, titles, toolface
+from . import documents, host, mapped, sidecar, standing, titles, toolface
 
 # A message with nothing to recall for: Hermes' TRIVIAL_PROMPT_RE, with any closing punctuation (full-width too).
 _TRIVIAL = re.compile(
@@ -28,12 +28,7 @@ _READS = {"search", "probe", "related", "reason", "contradict", "history", "list
           "entities", "enrich"}
 _INDEX_NOW = 8  # facts the sidecar is asked to index right before a recall its judge may read
 _IDENTITY_SECONDS = 0.5  # how long a sidecar has to say which store it indexes, before each request to it
-_VERSIONED = re.compile(r"^(- #(\d+) \[[^\]\n]*)\]", re.M)  # a recalled line, to the end of the bracket after its id
-# fact_store's expect: the engine's own description covers merge alone; the core holds every write to it
-_EXPECT = ("Required for any action that changes facts by id: {\"<fact_id>\": <version_id>} for each of them as last "
-           "seen: the v number on a recalled line (#12 [0.8 v1835]), or version_id / version_ids in a result (get, "
-           "search). Nothing is written unless each fact is still at that version; if one changed or has no version "
-           "here, you are told what it says now. Versions are for this tool only: do not mention them to the user.")
+_LINE = re.compile(r"^(- #(\d+) \[[^\]\n]*)\]", re.M)  # a recalled line, to the end of the bracket after its id
 _KEEP = "keeping what the other change added unless the user wants it gone."
 # Material longer than a fact: a file, and a fact that points to it and says what it is (documents.py). An agent's
 # own memory beside this one leaves the model two places to keep a fact; it is told this one is the user's.
@@ -97,9 +92,9 @@ class Memory:
         # Fact ids read by `get` since the last message of each session that reports its messages (recall).
         # shortcut: one number per such session until the process exits; drop them with the session if that grows.
         self._read: dict[str, int] = {}
-        # Optimistic locking, compare-and-swap: the version of each fact a session was last shown ({session: {fact
-        # id: the engine's version_id, None for a fact that is ended or gone}}). A write that names a fact goes
-        # through only while the fact is still at that version; else the session reads again and tries again.
+        # The text of each fact as a session was last shown it ({session: {fact id: the engine's version_id of that
+        # text, None for a fact that is ended or gone}}): what it is told changes of (updates()). A write is not held
+        # to this but to the revision the call gives (expect, mapped.py), which no guess at a session can get wrong.
         # shortcut: kept until the process exits, as _read is, and gone with it: a write after a restart is held
         # to the fact as it was when the write was previewed. Drop them with the session if that grows.
         self._shown: dict[str, dict[int, int | None]] = {}
@@ -145,15 +140,9 @@ class Memory:
         self._watch()
         self._schemas = {schema["name"]: copy.deepcopy(schema) for schema in self.provider.get_tool_schemas()}
         properties = self._schemas["fact_store"]["parameters"]["properties"]
-        properties["expect"]["description"] = _EXPECT
-        properties["content"]["description"] += (f" A fact is at most {self._engine.FACT_CHARS} characters, so recall "
-                                                 "shows it whole: keep the conclusion, or split it into facts that each "
-                                                 f"stand alone. {_LONGER}")
         if "get" not in properties["action"]["enum"]:  # the engine lists it only with the catalog on; it always works
             properties["action"]["enum"].append("get")
-            properties.setdefault("fact_ids", {"type": "array", "items": {"type": "integer"},
-                                               "description": "Fact IDs for get."})
-            self._schemas["fact_store"]["description"] += "\n• get {fact_ids} — read current facts by ID."
+            properties.setdefault("fact_ids", {"type": "array", "items": {"type": "integer"}})
         self._documents = documents.Documents(self.provider._store, self._engine._orig._split_tags, self._fact_id,
                                               self.data_dir / documents.FOLDER)
         self._titles = titles.Titles(self.provider._store, self._engine._orig, self._fact_id, self._documents.current)
@@ -162,8 +151,12 @@ class Memory:
         self._standing = standing.Standing(self.data_dir, self.provider._store,
                                            lambda text: self._engine._orig._write_problem(text, True))
         standing.describe(self._schemas["fact_store"])
-        # what the model is shown is short (toolface.py); all of the above is what the help action answers with
-        self._reference = toolface.present(self._schemas["fact_store"])
+        # every current fact as a file an agent reads and changes with its own tools (mapped.py)
+        self._mapped = mapped.Mapped(self.provider._store, self._engine._orig, self.data_dir / mapped.FOLDER,
+                                     self._apply)
+        # what the model is shown is short (toolface.py): the actions and arguments files do not stand in for
+        self._reference = toolface.present(self._schemas["fact_store"], self._mapped.folder,
+                                           self._documents.folder)
 
     def close(self) -> None:
         self.provider.shutdown()
@@ -214,7 +207,7 @@ class Memory:
                 return nothing()
             provider = self.provider
             self._asked, self._judge, self._lacks = [], None, None
-            self._documents.sync()  # how the documents' files are now, before anything is said of them
+            self._look()  # what was done to the files since, before anything is said of the facts
             provider.on_turn_start(0, prompt)
             self.recall_counts[source] += 1  # the engine searches: counted here, whatever becomes of what it finds
             # a fact listed under the block by its label: by its title when it is too long to be its own label
@@ -225,23 +218,23 @@ class Memory:
                 f"SELECT fact_id, content, trust_score FROM facts WHERE fact_id IN ({','.join('?' * len(ids))})",
                 ids)} if ids else {}
             origins = provider._store.origins(ids) if ids else {}
-            versions, held = self._showed(key, ids), self._documents.current(ids)
+            revs, held = self._showed(key, ids), self._documents.current(ids)
             notice = files = ""
             if person:  # the news of the last messages' facts goes with this one's lines; these facts join them
                 notice, _ = self._updates(key)
                 self._keep(key, ids, opens=False)
-                files = self._documents.report()  # a document's file that is gone: for the person to decide on
+                # a document's file that is gone, a change to a fact's file that was not taken: for the person
+                files = "\n\n".join(filter(None, [self._documents.report(), self._mapped.report()]))
             cue = _CUE if person and _KEEPS.search(prompt) else ""
             self.saving["reminded"] += bool(cue)
             # what the user set for every session: with the session's first message, and when it changed
             always = self._standing.due(key) if person else ""
-        # each line gets its fact's version in the bracket after the id, and where its document is when it has
-        # one: - #12 [0.8 v1835 +document C:/notes/plan.md] text
-        block = _VERSIONED.sub(lambda m: m[1] + (f" v{versions[int(m[2])]}" if versions.get(int(m[2])) else "")
-                               + documents.mark(held.get(int(m[2]))) + "]", block)
+        # a line says where its fact's document is when it has one: - #12 [0.8 +document C:/notes/plan.md] text. The
+        # fact's own file needs no word here: #12 is <data dir>/facts/12.md, which the tool's description says once
+        block = _LINE.sub(lambda m: m[1] + documents.mark(held.get(int(m[2]))) + "]", block)
         block = "\n\n".join(part for part in (block, notice, files) if part)
         facts = [{"fact_id": i, "content": rows[i]["content"], "trust": rows[i]["trust_score"],
-                  "origin": (origins.get(i) or {}).get("origin") or "", "version_id": versions.get(i)}
+                  "origin": (origins.get(i) or {}).get("origin") or "", "rev": revs.get(i)}
                  for i in ids if i in rows]
         # a stored fact must not be able to close the block and speak outside it
         context = f"<memory-context>\n{_NOTE}\n\n{_FENCE.sub('', block)}\n</memory-context>" if block.strip() else ""
@@ -261,9 +254,26 @@ class Memory:
         with self._lock:
             if turn_id and turn_id in self._side_turns.get(key, []):
                 return {"notice": "", "fact_ids": []}
-            self._documents.sync()
+            self._look(agent)  # the tool that just ran may have written a fact's file: taken or refused here
             notice, ids = self._updates(key)
+            notice = "\n\n".join(filter(None, [notice, self._mapped.report()]))
         return {"notice": notice, "fact_ids": ids}
+
+    def _look(self, agent: str = "") -> None:
+        """How the files are now: the documents facts point to (their size and time), and the facts' own files, where
+        what was done to one since the last look is taken into the store or refused (mapped.py). *agent*: whose tool
+        call this follows, if any."""
+        self._documents.sync()
+        self._mapped.look(agent)
+
+    def _apply(self, args: dict, agent: str) -> dict:
+        """A change made in a fact's file, run as the fact_store call that says the same: with every check a call
+        gets (length, title, the engine's screen for credentials and injected instructions, the revision), and
+        without Ledger asking a person, for the host's permission to write the file stood in for that."""
+        who = agent or "file"
+        self.provider._platform = who  # the engine's label for where a write came from
+        refused = self._too_long("fact_store", args) or self._misfit("fact_store", args)
+        return refused or self._run("fact_store", args, self._review("fact_store", args, who), f"{who}:", who)
 
     def _watch(self) -> None:
         """Have the engine tell what one recall did. It reports a sidecar failure to its log only, so three of its
@@ -385,6 +395,13 @@ class Memory:
         with self._lock:
             return self._standing.state() if text is None else self._standing.write(text)
 
+    def files(self) -> dict:
+        """The facts' files, for /v1/diagnostics: where they are, how many facts have one, how often every fact was
+        read to bring the revisions up to the store, and how many refused changes are kept."""
+        with self._lock:
+            return {"folder": str(self._mapped.folder), "facts": len(self._mapped._now),
+                    "passes": self._mapped.passes, "rejected": len(mapped.rejected(self.data_dir))}
+
     def status(self) -> dict:
         """The store and the semantic side as they are now; no fact text."""
         provider = self.provider
@@ -400,9 +417,9 @@ class Memory:
         """What a person approves before this call runs: None when it runs unasked, else the gate's directive
         (action "approve" or "block", the message to show, and for a deletion the snapshot it is bound to).
         Action "changed": nobody is asked, a fact the call names is not at the version the call gives for it, or the
-        call gives none for it. Action "invalid": the versions it gives are not {"<fact_id>": <version_id>}."""
+        call gives none for it. Action "invalid": the revisions it gives are not {"<fact_id>": <rev>}."""
         with self._lock:
-            self._documents.sync()
+            self._look()
             refused = (self._too_long(name, args) or self._misfit(name, args)
                        or self._stale(f"{agent}:{session_id}", name, args))
             return {"action": refused["code"], "message": refused["error"]} if refused else self._review(name, args, agent)
@@ -472,7 +489,15 @@ class Memory:
                        if i is not None})
 
     def _versions(self, ids) -> dict:
-        """{fact id: its current version_id, None for one that is ended or gone}; {} before the store has history."""
+        """{fact id: its revision, None for one that is ended or gone}: the number its file shows as rev, which a
+        write is held to. It moves with anything the file shows, where the engine's version_id moves with the text
+        alone (mapped.py)."""
+        return self._mapped.revs(list(ids))
+
+    def _texts(self, ids) -> dict:
+        """{fact id: the engine's version_id of its text now, None for one that is ended or gone}; {} before the store
+        has history. It moves with the text alone: a change of keywords or tags is a new revision of the fact and no
+        news to a session that recalled what it says."""
         store, ids = self.provider._store, list(ids)
         if not ids or not store.history_ready():
             return {}
@@ -482,18 +507,18 @@ class Memory:
         return {i: current.get(i) for i in ids}
 
     def _showed(self, key: str, ids) -> dict:
-        """Session *key* now knows these facts as they are: its writes to them are held to these versions, which
-        this returns ({fact id: version_id})."""
+        """Session *key* now knows these facts as they are, and is told when one says something else. Returns their
+        revisions ({fact id: rev}), which a write to them gives in expect."""
         seen = self._versions(ids)
         if seen:
-            self._shown.setdefault(key, {}).update(seen)
+            self._shown.setdefault(key, {}).update(self._texts(seen))
             held = self._documents.current(seen)
             self._shown_documents.setdefault(key, {}).update({i: held.get(i, (None,))[0] for i in seen})
         return seen
 
     def _read_in(self, key: str, result) -> None:
-        """Note the facts a tool result shows as they are now, and put each one's version_id beside it. One it shows
-        as it was (a past version, a state at a date) is not one the session knows now."""
+        """Note the facts a tool result shows as they are now, and put each one's revision beside it (rev). One it
+        shows as it was (a past version, a state at a date) is not one the session knows now."""
         pairs = {self._fact_id(fact): text for fact, text in self._engine._orig._iter_fact_pairs(result)}
         pairs.pop(None, None)
         if not pairs:
@@ -507,7 +532,7 @@ class Memory:
             if isinstance(value, dict):
                 fact = self._fact_id(value.get("fact_id"))
                 if versions.get(fact) and value.get("content") == now[fact]:
-                    value["version_id"] = versions[fact]
+                    value["rev"] = versions[fact]
                 for inner in list(value.values()):
                     mark(inner)
             elif isinstance(value, list):
@@ -531,9 +556,9 @@ class Memory:
         return self._expected(args, key if show else None)
 
     def _expected(self, args: dict, shown_to: str | None) -> dict | None:
-        """The compare for a write that names facts, held to the version of each as it read it (expect:
-        {"<fact_id>": <version_id>}): None while every fact it names, and any other it gives, is still at the version
-        given, else the refusal; a fact given no version is refused the same way. That never gives a new version
+        """The compare for a write that names facts, held to the revision of each as it read it (expect:
+        {"<fact_id>": <rev>}): None while every fact it names, and any other it gives, is still at the revision
+        given, else the refusal; a fact given no revision is refused the same way. That never gives a new revision
         without its text, or a model could send its old change again under it unread. To session *shown_to* (a call)
         it says what each such fact says now, as get would, on get's budget, and the session knows them so from then
         on; with None (a preview) it says to read them first."""
@@ -541,9 +566,8 @@ class Memory:
         expect = {self._fact_id(k): v for k, v in given.items()} if isinstance(given, dict) else {}
         if given is not None and (not expect or None in expect or not all(
                 isinstance(v, int) and not isinstance(v, bool) for v in expect.values())):
-            return _refused("invalid", 'expect is an object {"<fact_id>": <version_id>}, from recall or a read.')
-        if not self.provider._store.history_ready():  # no versions to hold a write to yet: the engine writes none
-            return None
+            return _refused("invalid", 'expect is an object {"<fact_id>": <rev>}: the rev line of each fact\'s file, '
+                                       "or rev in a result.")
         ids = list(dict.fromkeys([*self._named(args), *expect]))
         current = self._versions(ids)
         moved = [i for i in ids if current.get(i) != expect.get(i)]
@@ -552,16 +576,17 @@ class Memory:
         one, facts = len(moved) == 1, ", ".join(f"#{i}" for i in moved)
         unread = all(i not in expect for i in moved)  # only versions not given: nothing says another changed them
         if unread:
-            head = (f"Nothing was written: expect must give the version of {'fact' if one else 'each of facts'} {facts} "
+            head = (f"Nothing was written: expect must give the rev of {'fact' if one else 'each of facts'} {facts} "
                     "as you last read it")
-            then = "make the change on that, with those versions in expect."
+            then = "make the change on that, with those revs in expect."
         else:
             head = (f"Nothing was written: {'fact' if one else 'facts'} {facts} {'is' if one else 'are'} not at the "
-                    f"version{'' if one else 's'} you gave in expect")
+                    f"rev{'' if one else 's'} you gave in expect")
             then = f"make the change on that, {_KEEP}"
         if shown_to is None:
             again = "" if unread else " again"
-            return _refused("changed", f"{head}. Read {'it' if one else 'them'}{again} (fact_store get) and {then}")
+            return _refused("changed", f"{head}. Read {'it' if one else 'them'}{again} (the fact's file, or fact_store "
+                                       f"get) and {then}")
         provider = self.provider
         shown = [i for i in moved if current.get(i)][:max(self._engine._GET_MAX - provider._got, 0)]
         provider._got += len(shown)
@@ -587,7 +612,7 @@ class Memory:
         for the model ("" when nothing did) and those facts. The session knows them so from then on, so each change
         is told once; what it wrote or read itself it knows already, and is not told."""
         ids, seen = self._recalled.get(key, []), self._shown.get(key, {})
-        current = self._versions(ids)
+        current = self._texts(ids)
         moved = [i for i in ids if i in current and current[i] != seen.get(i)]
         # a fact that says the same, whose document is another (or gone) since the session last saw the fact
         held, known = self._documents.current(ids), self._shown_documents.get(key, {})
@@ -596,17 +621,17 @@ class Memory:
         if not moved and not redone:
             return "", []
         self._showed(key, [*moved, *redone])
-        told = [self._as_now(moved, current)] if moved else []
+        told = [self._as_now(moved, self._versions(moved))] if moved else []
         told += [documents.news(i, held.get(i)) for i in redone]
         return f"{_UPDATED} {'; '.join(told)}", [*moved, *redone]
 
     def _as_now(self, ids: list[int], current: dict, shown: list[int] | None = None) -> str:
-        """The facts as they are now, for the model: "#12 v1836 “its text”", or what became of one with no current
-        version. A live one that is not in *shown* (None: every live one is) is named without version or text."""
+        """The facts as they are now, for the model: "#12 rev 58 “its text”", or what became of one that is current
+        no more. A live one that is not in *shown* (None: every live one is) is named without revision or text."""
         shown = [i for i in ids if current.get(i)] if shown is None else shown
         texts = {row["fact_id"]: row["content"] for row in self.provider._store.read(
             f"SELECT fact_id, content FROM facts WHERE fact_id IN ({','.join('?' * len(shown))})", shown)} if shown else {}
-        return "; ".join(f"#{i} v{current[i]} “{texts[i]}”" if i in texts else
+        return "; ".join(f"#{i} rev {current[i]} “{texts[i]}”" if i in texts else
                          f"#{i} not shown: no reads are left for this message" if current.get(i) else
                          f"#{i} {self._gone(i)}" for i in ids)
 
@@ -655,10 +680,11 @@ class Memory:
             key = f"{agent}:{session_id}"
             provider._got = self._read.get(key, 0)
             try:
-                self._documents.sync()
+                self._look()
                 refused = (self._too_long(name, args) or self._misfit(name, args)
                            or self._stale(key, name, args, show=True))
                 out = refused or self._run(name, args, approved, key, agent)
+                self._mapped.refresh(agent)  # what the call changed has its new revision, and its file says so
                 if (self._changes(name, args) and self._named(args) and isinstance(out, dict)
                         and out.get("code") not in ("approval_required", "invalid")):  # decided: refused, or run
                     self.lock_counts["writes"] += 1
@@ -668,10 +694,10 @@ class Memory:
                 if name == "fact_store" and isinstance(out, dict) and "error" not in out:
                     self._read_in(key, out)
                     if self._changes(name, args):
-                        # the swap went through: the writer knows the fact at the version it just made, and is told it
+                        # the swap went through: the writer knows the fact at the revision it just made, and is told it
                         made = self._showed(key, {*self._named(args), *filter(None, [self._fact_id(out.get("fact_id"))])})
                         if any(made.values()):
-                            out["version_ids"] = {str(i): v for i, v in made.items() if v}
+                            out["revs"] = {str(i): v for i, v in made.items() if v}
                         self._documents.purge()  # a fact deleted for good: its pointer goes, the file stays
                         if args.get("action") == "add" and out.get("status") == "added":
                             self.saving["added"][agent] = self.saving["added"].get(agent, 0) + 1
@@ -708,6 +734,7 @@ class Memory:
             return json.loads(provider.handle_tool_call(name, snapshot))
         if name == "fact_store" and action not in _READS:
             with provider._store._tx():  # another process may write the same file between the preview and here
+                self._mapped.refresh()  # then the revisions are that store's, before the call's are compared
                 if _fingerprint(self._review(name, args, agent)) != _fingerprint(fresh):
                     return _refused("changed", "The fact changed before execution, so nothing was written. Read "
                                                "it again (fact_store get) and base the new text on what it says now.")
@@ -715,6 +742,9 @@ class Memory:
                 refused = self._stale(key, name, args, show=True)
 
                 def engine(known: dict) -> dict:
+                    if known.get("action") == "merge" and isinstance(known.get("expect"), dict):
+                        # the engine holds a merge to its own version ids: the compare above stood for it
+                        known = {key: value for key, value in known.items() if key != "expect"}
                     return json.loads(provider.handle_tool_call(name, known))
 
                 # the fact's title around the write (titles.py), and its pointer to a file within it (documents.py)

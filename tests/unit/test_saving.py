@@ -31,22 +31,31 @@ def test_an_agent_is_told_when_to_save_and_reminded_in_the_turn(memory):
 
 
 def test_the_model_is_shown_a_short_tool_and_given_the_rest_when_it_asks_or_errs(memory):
-    """fact_store as the model sees it: when to save, the everyday actions, a few words for each argument. Every
-    action and argument is still there; what is said of them in full comes with the help action, and a call that
-    gets something wrong is told what, and where the rest is."""
+    """fact_store as the model sees it: when to save, the actions files do not stand in for, where the facts' files
+    are, a few words for each argument. The arguments only the engine's other actions took are gone, and the reads
+    files stand in for; the actions that change a fact by id stay for an agent without file tools. What is said in
+    full comes with the help action, and a call that gets something wrong is told what, and where the rest is."""
     import json
 
     store = next(tool for tool in memory.tool_schemas() if tool["name"] == "fact_store")
-    arguments = store["parameters"]["properties"]
-    assert len(store["description"]) < 1800 and len(json.dumps(store, ensure_ascii=False)) < 6500
-    assert all(len(argument.get("description", "")) <= 220 for name, argument in arguments.items() if name != "file")
-    assert {"merge", "rebuild_entities", "help"} <= set(arguments["action"]["enum"])
-    assert {"keywords", "expect", "trust_delta", "file", "title"} <= arguments.keys()
+    arguments, folder = store["parameters"]["properties"], str(memory.data_dir / "facts").replace("\\", "/")
+    assert len(store["description"]) < 1900 and len(json.dumps(store, ensure_ascii=False)) < 4200
+    assert f"{folder}/N.md" in store["description"]
+    assert all(len(argument.get("description", "")) <= 160 for argument in arguments.values())
+    assert set(arguments) == {"action", "content", "query", "title", "origin", "keywords", "entities", "entity",
+                              "fact_id", "fact_ids", "expect", "limit", "file", "from"}
+    actions = set(arguments["action"]["enum"])
+    assert {"search", "add", "forget", "standing", "help", "merge", "history", "revert", "probe", "alias"} <= actions
+    assert {"change", "correct", "end", "update", "get", "list"} <= actions  # for an agent without file tools
+    assert not {"related", "reason", "contradict", "export", "enrich", "rebuild_entities"} & actions
     whole = memory.call("fact_store", {"action": "help"})["help"]
-    assert len(whole) > 8000 and "delete_entity" in whole and "Arguments" in whole
-    assert "день рождения" in whole  # the engine's own, longer word on keywords, with its example
+    assert "Fact files" in whole and folder in whole and "delete_entity" in whole and "Without file tools" in whole
     about = memory.call("fact_store", {"action": "help", "query": "MERGE"})["help"]
     assert "merge {fact_id" in about and len(about) < len(whole) / 2
+    gone = memory.call("fact_store", {"action": "add", "content": "The pond pump runs at dawn.", "title": "Pond pump",
+                                      "category": "tool"})
+    assert gone["code"] == "invalid" and "no argument category" in gone["error"]
+    assert memory.call("fact_store", {"action": "reason", "entities": ["Pond"]})["code"] == "invalid"
     assert memory.preview("fact_store", {"action": "help"}) is None
     wrong = memory.call("fact_store", {"action": "add", "content": "The pond pump runs at dawn.", "colour": "red"})
     assert wrong["code"] == "invalid" and "no argument colour" in wrong["error"] and "fact_store help" in wrong["error"]

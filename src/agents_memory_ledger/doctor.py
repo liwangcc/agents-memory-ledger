@@ -14,7 +14,7 @@ import time
 from contextlib import closing
 from pathlib import Path
 
-from . import __version__, backup, client, lifecycle, sidecar
+from . import __version__, backup, client, lifecycle, mapped, sidecar
 from . import config as settings
 from .adapters import install
 
@@ -64,6 +64,12 @@ def _store(config, note) -> None:
                 if not Path(path).is_file():
                     note("document.file", "warning", f"Fact #{fact} points to a document that is gone: {path}.",
                          "ask an agent to point the fact at where the file is now, or to take the pointer off")
+    kept = mapped.rejected(config.data_dir)  # changes to facts' files that were not taken (mapped.py)
+    if kept:
+        note("facts.rejected", "warning",
+             f"{len(kept)} change{'' if len(kept) == 1 else 's'} to fact files {'was' if len(kept) == 1 else 'were'} "
+             f"not saved; what was not saved is kept in {kept[0].parent} for {mapped.KEEP_DAYS} days.",
+             "read them, make the changes that still matter again in the facts' files, then delete them")
 
 
 def _service(config, note) -> None:

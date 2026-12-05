@@ -41,7 +41,7 @@ def test_the_dsh_plugin_recalls_asks_through_dsh_and_tells_of_changes(data, tmp_
     service = client.ensure(data)
     fact = client.call(service, "POST", "/v1/tools/call", {"tool": "fact_store", "args": {
         "action": "add", "title": "Red umbrella", "content": UMBRELLA, "origin": "said"}}, agent="codex")[1]["result"]
-    change = {"action": "change", "fact_id": fact["fact_id"], "expect": fact["version_ids"]}
+    change = {"action": "change", "fact_id": fact["fact_id"], "expect": fact["revs"]}
     home = tmp_path / "dsh"
     install.install_dsh(data, home)
 
@@ -72,7 +72,7 @@ def test_the_dsh_plugin_recalls_asks_through_dsh_and_tells_of_changes(data, tmp_
         == PLACES["ATTIC"]
 
     hermes = {"agent": "hermes", "instance": "hermes-1"}
-    moved = {**change, "expect": json.loads(turn["never"]["text"])["version_ids"], "content": CELLAR}
+    moved = {**change, "expect": json.loads(turn["never"]["text"])["revs"], "content": CELLAR}
     preview = client.call(service, "POST", "/v1/approvals/preview", {
         "tool": "fact_store", "args": moved, "session_id": "chat-a"}, **hermes)[1]
     assert client.call(service, "POST", "/v1/approvals/execute",

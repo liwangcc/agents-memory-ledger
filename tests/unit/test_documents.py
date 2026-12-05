@@ -19,7 +19,7 @@ UMBRELLA = "Where is the red umbrella beside the garden gate?"
 def call(memory, agent="codex", **args):
     """A fact_store call as an agent's session "s" makes it: previewed, approved when asked, run. A write that names
     facts gives their versions as read just now."""
-    if args["action"] not in ("add", "get"):
+    if args["action"] not in ("add", "get", "help"):
         args.setdefault("expect", versions(memory, *memory._named(args)))
     directive = memory.preview("fact_store", args, agent=agent, session_id="s")
     if directive and directive["action"] != "approve":
@@ -66,7 +66,9 @@ def test_a_fact_points_to_a_file_and_recall_says_where(memory, file):
     assert "Wharf rota" not in recalled["context"] and "Step 3" not in recalled["context"]  # nothing of it is read
     store = next(t for t in memory.tool_schemas() if t["name"] == "fact_store")["parameters"]["properties"]
     assert "file" in store and "document" not in store["action"]["enum"]
-    assert str(memory.data_dir / "documents") in store["file"]["description"] and (memory.data_dir / "documents").is_dir()
+    # the place for a document that belongs to no project: said by help, with the rest about files
+    place = str(memory.data_dir / "documents").replace("\\", "/")
+    assert place in call(memory, action="help", query="document")["help"] and (memory.data_dir / "documents").is_dir()
     # an existing fact is pointed at a file, unasked: nothing it says changes
     umbrella = memory.ids[0]
     point = {"action": "update", "fact_id": umbrella, "file": str(file), "expect": versions(memory, umbrella)}
@@ -209,9 +211,9 @@ def test_a_title_stays_the_first_keyword_and_lists_a_longer_fact(tmp_path, file)
         assert not memory.provider._store.read("SELECT 1 FROM facts WHERE content LIKE '%boathouse%'")
         titled = call(memory, action="add", content="The boathouse is painted white.", origin="said", title="Boathouse")
         assert titled["status"] == "added" and keywords(titled["fact_id"]) == ["Boathouse"]
-        # one that replaces a fact keeps that fact's title
-        again = call(memory, action="add", content="The boathouse is painted green.", origin="said",
-                     supersedes=titled["fact_id"], expect=versions(memory, titled["fact_id"]))
+        # a change of its text keeps that fact's title
+        again = call(memory, action="change", fact_id=titled["fact_id"], content="The boathouse is painted green.",
+                     origin="said")
         assert "error" not in again and keywords(titled["fact_id"])[0] == "Boathouse", again
         store = next(t for t in memory.tool_schemas() if t["name"] == "fact_store")
         assert "add {content, title, origin" in store["description"]
