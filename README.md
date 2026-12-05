@@ -2,7 +2,7 @@
 
 **让多个 Agent 共用一套本地、可追溯的长期记忆。** Ledger 提供 Codex、Hermes、OpenCode 2、DeepSeek Harness 和 ZCode 的接入适配。一个 Agent 写入，另一个可以从同一个版本化 SQLite 账本召回；已经召回的事实被改写时，正在运行的会话也能在下一次工具返回时收到更正。
 
-[下载源码 ZIP](https://github.com/liwangcc/agents-memory-ledger/archive/refs/heads/main.zip) · [客户端兼容表](#客户端兼容表) · [召回对照与微调](#召回对照与微调) · [安装手册](docs/INSTALL.md) · [MIT](LICENSE)
+[下载源码 ZIP](https://github.com/liwangcc/agents-memory-ledger/archive/refs/heads/main.zip) · [客户端兼容表](#客户端兼容表) · [钩子速查：什么时候触发、缺了有什么影响](docs/AGENT-ADAPTERS.md#钩子速查) · [召回对照与微调](#召回对照与微调) · [安装手册](docs/INSTALL.md) · [MIT](LICENSE)
 
 ## 能做什么
 

@@ -18,6 +18,28 @@
 
 各端的表单、提示歧义及完全访问行为见 [交互体验兼容性一览](INTERACTION-COMPATIBILITY.md)。这些是审批体验差异，不是记忆增删改查的可用性差异。
 
+## 钩子速查
+
+**钩子是客户端在指定时机自动执行的动作。** MCP 工具让模型可以主动查账本；钩子让客户端在你发消息、模型用工具时自动做事。能手动查到记忆，不代表自动召回也装好了。
+
+| 配置或报错里的名字 | 哪些客户端用 | 什么时候做什么 | 缺了会怎样 |
+|---|---|---|---|
+| `UserPromptSubmit` | Codex、ZCode | 你提交新消息时，按这条消息查找相关记忆；有命中才交给模型。 | 模型回答前不会通过这个钩子收到记忆。已配置的 MCP 工具仍可主动查。 |
+| `PreToolUse` | 仅 Codex | 调用 Ledger 工具**之前**，把本次调用的审批模式告诉 Ledger。它不负责召回，也不是一律批准写入。 | Ledger 收不到这次调用的免问信号。需要确认的改写或删除仍走确认流程；如果 Codex 禁止询问，写入可能被拒。 |
+| `PostToolUse` | Codex、ZCode | 工具返回**之后**，检查当前会话先前召回的事实有没有被改过；有变化才把更正交给模型。 | 开头的自动召回仍可正常工作，但模型可能继续用旧值。这个钩子不保存工具结果，也不会重新搜索整个库。 |
+
+例如，你发消息时，助手记得“周五交稿”；它运行工具期间，你在另一个客户端把日期改成了周四。`UserPromptSubmit` 负责把“周五”带进来，`PostToolUse` 负责在工具返回后把“已改为周四”告诉它。**ZCode 只装这两个，没有 `PreToolUse` 是正常的。**
+
+**其他客户端叫什么？** 下列名字由各自插件处理，不要照着 Codex 的 `hooks.json` 手动添加。
+
+| 客户端 | 消息进入时 | 工具调用前或执行时 | 工具返回后 |
+|---|---|---|---|
+| [Hermes](#hermes) | `on_turn_start` 判断消息来源；`prefetch` 取回记忆 | `pre_tool_call` 在 MCP 模式下关联当前会话并传递审批模式；使用插件工具时发起写入审批 | `transform_tool_result` 把事实更正附在工具结果后 |
+| [OpenCode 2](#opencode) | `prompt` 把召回结果放进当前会话 | `execute.before` 检查本次写入是否需要确认；`evaluate` 处理 Ledger 的权限询问，不覆盖显式拒绝规则 | `execute.after` 在工具成功返回后附上事实更正 |
+| [DeepSeek Harness](#deepseek-harnessdsh) | `subagent/start` 标记子代理；`agent/pre-step` 为符合条件的新消息召回 | `tools/pre-execute` 处理写入确认；`tools/execute` 把需要区分会话的记忆读写算到发起调用的会话 | `tools/post-execute` 把事实更正交给当前会话 |
+
+**看到 `Ledger hook missing` 怎么办？** 例如 ZCode 只报 `PostToolUse ... Ledger hook missing`，缺的是工具返回后的更正通知，不是事实库丢了。运行 `agents-memory-ledger agents install zcode` 补上，再在 ZCode 新开任务或 `/reload`；工作区配置还要在「设置 → 钩子」里信任它。Codex 的钩子缺失则运行 `agents-memory-ledger agents install codex`，重启 Codex 后在 `/hooks` 里信任。最后运行 `agents-memory-ledger doctor` 检查登记状态。
+
 ## Codex
 
 ```powershell
