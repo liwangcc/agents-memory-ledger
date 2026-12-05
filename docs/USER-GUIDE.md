@@ -145,7 +145,7 @@ Agent 写的。
 
 需要两样东西：一个独立的模型 Python 环境（安装与设备匹配的 [PyTorch](https://pytorch.org/get-started/locally/)、`sentence-transformers`），以及已经下载到本机的模型目录。模型从 [BAAI/bge-m3](https://huggingface.co/BAAI/bge-m3) 和可选的 [Qwen/Qwen3-Reranker-0.6B](https://huggingface.co/Qwen/Qwen3-Reranker-0.6B) 下载。安装 Hugging Face CLI 后，可用 `hf download BAAI/bge-m3 --local-dir ./models/bge-m3` 和 `hf download Qwen/Qwen3-Reranker-0.6B --local-dir ./models/qwen3-reranker-0.6b`。下面把示例路径换成自己的下载目录和解释器：
 
-上面下载的是 **Qwen 官方原版**。要使用记忆复核微调版，见[下载底座、合并 LoRA 并启用](../models/recall-lora/)；已有官方底座不必重复下载。
+上面下载的是 **Qwen 官方原版**。要使用记忆复核微调版，见[下载底座、合并 LoRA 并启用](../models/recall-lora/README.zh-CN.md)；已有官方底座不必重复下载。
 
 ```powershell
 agents-memory-ledger setup --semantic-python C:\Example\ModelEnv\Scripts\python.exe --embedding-model C:\Example\Models\bge-m3
