@@ -1,16 +1,14 @@
 """A fact's title: the few words that name it most exactly, kept as the first of its keywords. It is given with
 `title` on a write. A write that replaces a fact's keywords (update) or drops them (change) leaves its title first;
-only a write that gives another title changes it. A new document must have one, since its file is named for it. Where
-facts are listed as `#id=label` (recall's pointers, the catalog), a fact too long to be its own label is listed by
-its title, and one with a document is marked +document."""
+only a write that gives another title changes it. A new fact must have one. Where facts are listed as `#id=label`
+(recall's pointers, the catalog), a fact too long to be its own label is listed by its title, and one that points to
+a document is marked +document."""
 from __future__ import annotations
 
 import re
 
-from . import documents
-
-CHARS = 40  # the engine's limit for one keyword, and short enough for a file's name
-_TAKES = ("add", "update", "change", "correct", documents.ACTION)  # fact_store's actions that take a title
+CHARS = 40  # the engine's limit for one keyword
+_TAKES = ("add", "update", "change", "correct")  # fact_store's actions that take a title
 _LISTED = re.compile(r"^#(\d+)=(.*)$", re.M)  # a fact listed by its label
 
 
@@ -18,20 +16,19 @@ def describe(schema: dict) -> None:
     """Add the title to fact_store's schema."""
     schema["parameters"]["properties"]["title"] = {"type": "string", "description": (
         f"Required with 'add'. The fact's title: the few words that name it most exactly (up to {CHARS} characters), "
-        "such as 'Release plan' or 'Mom's birthday'. It is kept first among the fact's keywords, lists the fact where "
-        "recall shows #id=label, and names the file of the fact's document. With update, change or correct it "
-        "renames the fact.")}
+        "such as 'Release plan' or 'Mom's birthday'. It is kept first among the fact's keywords and lists the fact "
+        "where recall shows #id=label. With update, change or correct it renames the fact.")}
     # the engine's own line for add, which knows no title
     schema["description"] = schema["description"].replace("add {content, origin,", "add {content, title, origin,")
     schema["description"] += (
         "\n• Every new fact needs a title (add {content, title, …}): the few words that name it most exactly. Recall "
-        "lists a longer fact by it, and a document's file is named for it. Other keywords can change; the title "
-        "stays until a write gives another.")
+        "lists a longer fact by it. Other keywords can change; the title stays until a write gives another.")
 
 
 class Titles:
     """The titles of the facts in *store*. *orig*: the engine, for its reading of a fact's keywords; *fact_id*: a
-    fact id as the engine reads it, or None; *held*: of some facts, those that have a document (Documents.current)."""
+    fact id as the engine reads it, or None; *held*: of some facts, those that point to a document
+    (Documents.current)."""
 
     def __init__(self, store, orig, fact_id, held):
         self._store, self._split_tags, self._fact_id, self._held = store, orig._split_tags, fact_id, held
@@ -49,21 +46,16 @@ class Titles:
         """Why a fact_store call cannot do what it asks of a title, or lacks one it needs; else None."""
         if name != "fact_store":
             return None
-        action, title, text = args.get("action"), args.get("title"), args.get("document")
+        action, title = args.get("action"), args.get("title")
         if title is not None and action not in _TAKES:
-            return "Nothing was written: title goes with add, update, change, correct or document."
-        if title is not None and not (isinstance(title, str) and documents.file_name(title) and len(title) <= CHARS):
+            return "Nothing was written: title goes with add, update, change or correct."
+        if title is not None and not (isinstance(title, str) and title.strip() and len(title) <= CHARS):
             return (f"Nothing was written: title is the few words that name the fact most exactly, at most {CHARS} "
                     "characters.")
-        fact = self._named(args)
-        if title or self.of(fact):
-            return None
-        if action == "add":  # a new fact, or one that replaces a fact that had no title
+        if action == "add" and not title and not self.of(self._named(args)):
+            # a new fact, or one that replaces a fact that had no title
             return ("Nothing was written: a new fact needs a title. Send it again with title: the few words that "
                     f"name it most exactly (at most {CHARS} characters), such as 'Mom's birthday'.")
-        if action == documents.ACTION and isinstance(text, str) and text.strip() and fact not in self._held([fact]):
-            return ("Nothing was written: a new document needs a title. Give the few words that name it in title "
-                    f"(at most {CHARS} characters): its file is named for it, and it finds the fact.")
         return None
 
     def _named(self, args: dict) -> int | None:
@@ -89,8 +81,8 @@ class Titles:
 
     def run(self, args: dict, inner, engine) -> dict:
         """A fact_store write with what it does to titles, inside the caller's write transaction. *inner* runs the
-        write as known() gives it (a new document's file is named for the title); *engine* runs a call the engine
-        knows. Afterwards the title is the first of the fact's keywords, whatever the write made of them."""
+        write as known() gives it; *engine* runs a call the engine knows. Afterwards the title is the first of the
+        fact's keywords, whatever the write made of them."""
         known, named = self.known(args), self._named(args)
         want = known.get("title")
         out = inner(known)

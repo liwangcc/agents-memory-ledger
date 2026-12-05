@@ -401,6 +401,7 @@ class Service:
                 "config": self.config.values, "config_warnings": self.config.warnings, "clients": clients,
                 "pending_approvals": len(self.approvals), "optimistic_lock": dict(self.memory.lock_counts),
                 "recall_sources": dict(self.memory.recall_counts),
+                "saving": {"reminded": self.memory.saving["reminded"], "added": dict(self.memory.saving["added"])},
                 **self._status(), "stats": self._stats(_request)}
 
 

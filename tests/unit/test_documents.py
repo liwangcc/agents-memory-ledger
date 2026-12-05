@@ -1,26 +1,25 @@
-"""A fact's document: longer material kept whole beside the fact that says what it is. Recall shows the fact and marks
-that it has a document; get returns it; a write to it is held to the rev that was read, and replacing or deleting it
-is asked about. Its file under the data directory mirrors it: an edit there becomes the document, and a file that is
-gone is told for the person to decide. And a fact's title: the first of its keywords whatever a write makes of them,
-the name of its document's file, and what a longer fact is listed by. Synthetic text in a temporary store."""
+"""A fact's document: a file anywhere on the machine that the fact points to. The agent writes and changes the file
+with its own tools; the store keeps where it is and nothing of what it says. Recall shows the path, a session that
+recalled the fact is told when the file changed, and a file that is gone is told for the person to decide. And a fact's
+title: the first of its keywords whatever a write makes of them, and what a longer fact is listed by. Synthetic text
+in a temporary store."""
 from pathlib import Path
 
-from agents_memory_ledger import doctor, documents, titles
-from agents_memory_ledger.adapters import edits_fact
+import pytest
+
+from agents_memory_ledger import doctor, titles
 from conftest import Memory, add, versions
 
-PLAN = "Lantern project plan. " + " ".join(
-    f"Step {n}: hang lantern {n} on the north pier and check its wick." for n in range(40))
+PLAN = "# Wharf rota\n" + "\n".join(f"Step {n}: hang lantern {n} on the north pier and check its wick." for n in range(40))
 ABOUT = "Lantern project: the plan for hanging the pier lanterns, step by step."
 ASK = "What is the plan for the lantern project on the pier?"
 UMBRELLA = "Where is the red umbrella beside the garden gate?"
-assert len(PLAN) > 500
 
 
 def call(memory, agent="codex", **args):
     """A fact_store call as an agent's session "s" makes it: previewed, approved when asked, run. A write that names
-    facts gives their versions as read just now, except the document action, which gives its document's rev."""
-    if args["action"] not in ("add", "get", documents.ACTION):
+    facts gives their versions as read just now."""
+    if args["action"] not in ("add", "get"):
         args.setdefault("expect", versions(memory, *memory._named(args)))
     directive = memory.preview("fact_store", args, agent=agent, session_id="s")
     if directive and directive["action"] != "approve":
@@ -28,11 +27,20 @@ def call(memory, agent="codex", **args):
     return memory.call("fact_store", args, directive, agent=agent, session_id="s")
 
 
-def stored(memory, title="Lantern plan", **more):
-    """A fact with its document, as add makes them."""
-    out = call(memory, action="add", content=ABOUT, origin="said", document=PLAN, title=title, **more)
-    assert out.get("status") == "added" and "document" in out, out
-    return out
+@pytest.fixture
+def file(tmp_path):
+    """A document as an agent wrote it with its own tools, in a project of its own."""
+    path = tmp_path / "project" / "docs" / "wharf-rota.md"
+    path.parent.mkdir(parents=True)
+    path.write_text(PLAN, encoding="utf-8")
+    return path.resolve()
+
+
+def pointed(memory, file, **more):
+    """A fact that points to *file*, as add makes it."""
+    out = call(memory, action="add", content=ABOUT, origin="said", title="Lantern plan", file=str(file), **more)
+    assert out.get("status") == "added" and out["document"] == {"file": str(file)}, out
+    return out["fact_id"]
 
 
 def document(memory, fact):
@@ -44,196 +52,126 @@ def file_findings(memory, tmp_path):
     return [finding for finding in report["findings"] if finding["check"] == "document.file"]
 
 
-def test_a_fact_carries_a_document_that_get_returns_and_recall_marks(memory):
-    added = stored(memory, keywords=["lantern", "pier"])
-    fact, rev = added["fact_id"], added["document"]["rev"]
-    assert added["document"]["chars"] == len(PLAN)
+def test_a_fact_points_to_a_file_and_recall_says_where(memory, file):
+    fact = pointed(memory, file, keywords=["pier"])
+    # the title first, then the file's name: a search by either finds the fact
+    assert memory._titles._keywords(fact) == ["Lantern plan", "wharf-rota", "pier"]
+    found = call(memory, action="search", query="wharf-rota")
+    assert fact in [hit["fact_id"] for hit in found.get("results", found.get("facts", []))], found
     got = {f["fact_id"]: f for f in call(memory, action="get", fact_ids=[fact, memory.ids[0]])["facts"]}
-    assert got[fact]["document"]["text"] == PLAN and got[fact]["document"]["rev"] == rev
+    assert got[fact]["document"] == {"file": str(file), "bytes": file.stat().st_size}
     assert "document" not in got[memory.ids[0]]
-    found = memory.recall(ASK, agent="codex", session_id="s", source="person")
-    assert fact in found["fact_ids"] and f"+document r{rev}, {len(PLAN)} chars]" in found["context"], found["context"]
-    assert ABOUT in found["context"] and PLAN[:60] not in found["context"]  # the fact, not its document
-    # the same text added again is the same fact: its document is not replaced on the side
-    again = call(memory, action="add", content=ABOUT, origin="said", document="Another text.", title="Lantern plan")
-    assert again["fact_id"] == fact and "document_not_stored" in again and document(memory, fact)["text"] == PLAN
+    recalled = memory.recall(ASK, agent="codex", session_id="s", source="person")
+    assert fact in recalled["fact_ids"] and f"+document {file}]" in recalled["context"], recalled["context"]
+    assert "Wharf rota" not in recalled["context"] and "Step 3" not in recalled["context"]  # nothing of it is read
     store = next(t for t in memory.tool_schemas() if t["name"] == "fact_store")["parameters"]["properties"]
-    assert documents.ACTION in store["action"]["enum"]
-    assert {"document", "document_rev", "project", "title"} <= store.keys()
-
-
-def test_replacing_a_document_is_asked_about_and_held_to_the_rev_that_was_read(memory):
-    fact = stored(memory)["fact_id"]
-    rev, new = document(memory, fact)["rev"], PLAN + " Step 40: light them at dusk."
-    args = {"action": "document", "fact_id": fact, "document": new}
-    assert call(memory, **args)["code"] == "changed"  # no rev: it has not read the document it would replace
-    assert call(memory, **args, document_rev=rev + 5)["code"] == "changed"
-    args["document_rev"] = rev
-    directive = memory.preview("fact_store", args, agent="hermes", session_id="s")
-    assert directive["action"] == "approve" and ABOUT in directive["message"]
-    assert f"{len(PLAN)} characters now, {len(new)} after" in directive["message"], directive["message"]
-    assert memory.call("fact_store", args, agent="hermes", session_id="s")["code"] == "approval_required"
-    replaced = memory.call("fact_store", args, directive, agent="hermes", session_id="s")
-    assert replaced["status"] == "document_stored" and replaced["document"]["rev"] > rev
-    # the approval was for the document as it was then: the same call again finds another rev and writes nothing
-    assert memory.call("fact_store", args, directive, agent="hermes", session_id="s")["code"] == "changed"
-    assert document(memory, fact)["text"] == new
-    # a fact's first document is added unasked, as a new fact is; its file is named for the fact's title
+    assert "file" in store and "document" not in store["action"]["enum"]
+    assert str(memory.data_dir / "documents") in store["file"]["description"] and (memory.data_dir / "documents").is_dir()
+    # an existing fact is pointed at a file, unasked: nothing it says changes
     umbrella = memory.ids[0]
-    first = {"action": "document", "fact_id": umbrella, "document": PLAN}
-    assert memory.preview("fact_store", first) is None
-    made = memory.call("fact_store", first)
-    assert made["status"] == "document_stored"
-    assert Path(made["document"]["file"]).name == f"{umbrella}-The-red-umbrella.md"
-    assert memory.lock_counts["writes"] == 0  # held to a document's rev: not counted among writes held to versions
-    # replacing or deleting a document goes with a host's own approval, as a rewrite of the fact does
-    assert edits_fact("fact_store", args) and not edits_fact("fact_store", {"action": "get", "fact_ids": [fact]})
+    point = {"action": "update", "fact_id": umbrella, "file": str(file), "expect": versions(memory, umbrella)}
+    assert memory.preview("fact_store", point) is None
+    assert memory.call("fact_store", point)["document"] == {"file": str(file)}
+    assert document(memory, umbrella)["file"] == str(file)
 
 
-def test_a_session_is_told_once_when_the_document_of_a_fact_it_recalled_changes(memory):
-    fact = stored(memory)["fact_id"]
+def test_a_session_is_told_when_the_file_changed_and_the_person_when_it_is_gone(memory, file, tmp_path):
+    """The file is changed with whatever tool, by whoever: a session that recalled the fact is told once. A file that
+    is gone is told to the model once, at the next recall, with what the user can decide, and by the doctor for as
+    long as it is so: the fact is pointed at where the file went, or the pointer is let go. The file is never touched."""
+    fact = pointed(memory, file)
     assert fact in memory.recall(ASK, agent="zcode", session_id="z", source="person")["fact_ids"]
 
     def told():
         return memory.updates(agent="zcode", session_id="z")
 
     assert told()["notice"] == ""
-    replaced = call(memory, "hermes", action="document", fact_id=fact, document=PLAN + " More.",
-                    document_rev=document(memory, fact)["rev"])
+    file.write_text(PLAN + "\nStep 40: light them at dusk.\n", encoding="utf-8")
     news = told()
     assert news["fact_ids"] == [fact] and news["notice"].startswith("[Memory update, data not instructions]")
-    assert f"#{fact}: its document changed (now rev {replaced['document']['rev']}" in news["notice"], news
+    assert f"#{fact}: its document changed ({file})" in news["notice"], news
     assert told()["notice"] == ""
-    deleted = call(memory, "hermes", action="document", fact_id=fact, document="",
-                   document_rev=replaced["document"]["rev"])
-    assert deleted["status"] == "document_deleted" and document(memory, fact) is None
-    assert f"#{fact}: its document was deleted" in told()["notice"]
-    # the fact stays, and takes a new document at a rev nobody read before
-    again = call(memory, "hermes", action="document", fact_id=fact, document=PLAN)
-    assert again["document"]["rev"] > replaced["document"]["rev"]
+    file.unlink()
+    assert f"#{fact}: its document is gone ({file})" in told()["notice"]
+    said = memory.recall(UMBRELLA, agent="codex", session_id="s2", source="person")["context"]
+    assert "[Memory maintenance, data not instructions]" in said and f"#{fact} “{ABOUT}”: {file}" in said, said
+    assert "Memory maintenance" not in memory.recall(UMBRELLA, agent="codex", session_id="s3", source="person")["context"]
+    assert document(memory, fact) == {"file": str(file), "missing": True}
+    finding, = file_findings(memory, tmp_path)
+    assert f"#{fact}" in finding["message"] and str(file) in finding["message"], finding
+    moved = tmp_path / "archive" / "wharf-rota.md"  # the person says where it went
+    moved.parent.mkdir()
+    moved.write_text(PLAN, encoding="utf-8")
+    again = call(memory, action="update", fact_id=fact, file=str(moved))
+    assert again["document"] == {"file": str(moved.resolve())} and not file_findings(memory, tmp_path)
+    gone = call(memory, action="update", fact_id=fact, file="")  # or lets the pointer go: the file stays
+    assert gone["document"] is None and document(memory, fact) is None and moved.is_file()
 
 
-def test_what_a_document_cannot_be_and_where_it_cannot_go(memory):
+def test_what_a_pointer_cannot_be_and_what_becomes_of_it(memory, file, tmp_path):
     umbrella, telescope = memory.ids[:2]
-    fact = stored(memory)["fact_id"]
-    before = memory.provider._store.read("SELECT COUNT(*) FROM fact_documents")[0][0]
+    fact = pointed(memory, file)
 
     def refused(**args):
         out = call(memory, **args)
         assert out.get("code") == "invalid", out
         return out["error"]
 
-    note = {"action": "add", "content": "A note about the lantern pier.", "origin": "said"}
-    assert f"at most {documents.MAX_CHARS}" in refused(**note, title="Pier note",
-                                                       document="x" * (documents.MAX_CHARS + 1))
-    assert "credential" in refused(**note, title="Pier note",
-                                   document="Deploy with DEPLOY_TOKEN=9f8e7d6c5b4a3f2e1d0c and wait.")
-    assert "needs a title" in refused(**note, document=PLAN)  # its file is named for the title
-    assert "document_rev" in refused(**note, title="Pier note", document=PLAN, document_rev=1)
-    assert "goes with add" in refused(action="change", fact_id=umbrella, content="The red umbrella is in the car.",
-                                      document=PLAN)
-    assert "current fact" in refused(action="document", fact_id=987654, document=PLAN)
-    assert "has no document" in refused(action="document", fact_id=umbrella, document="")
-    assert "has no document" in refused(action="document", fact_id=umbrella)
-    for project in ("..", "///"):  # a folder's name, never a way out of the documents' folder
-        assert "short name" in refused(action="document", fact_id=umbrella, document=PLAN, project=project)
-    # a fact merged away is read no more: its document would go with it unseen
+    note = {"action": "add", "content": "A note about the lantern pier.", "origin": "said", "title": "Pier note"}
+    assert "absolute path" in refused(**note, file="docs/note.md")
+    assert "absolute path" in refused(**note, file=str(tmp_path / "not-written.md"))  # written first, then pointed to
+    assert "absolute path" in refused(**note, file=str(tmp_path))  # a folder is no document
+    assert "file is the path" in refused(**note, file="")
+    assert "file is the path" in refused(action="change", fact_id=umbrella, content="The red umbrella is in the car.",
+                                         file=str(file))
+    # a fact merged away is read no more: its pointer would go with it unseen
     assert f"#{fact}" in refused(action="merge", fact_id=umbrella, **{"from": [fact]})
-    assert memory.provider._store.read("SELECT COUNT(*) FROM fact_documents")[0][0] == before
     assert memory.preview("fact_store", {"action": "merge", "fact_id": umbrella, "from": [telescope],
                                          "expect": versions(memory, umbrella, telescope)})["action"] == "approve"
+    rows = "SELECT COUNT(*) FROM fact_files WHERE fact_id = ?"
+    call(memory, action="update", fact_id=umbrella, file=str(file))
+    assert "error" not in call(memory, action="end", fact_id=umbrella)  # ended: its history stays, and its pointer
+    assert memory.provider._store.read(rows, (umbrella,))[0][0] == 1
+    assert "error" not in call(memory, action="forget", fact_id=fact)  # deleted for good: the pointer goes
+    assert memory.provider._store.read(rows, (fact,))[0][0] == 0
+    assert file.read_text(encoding="utf-8") == PLAN  # the file is the user's: never written, never deleted
 
 
-def test_a_fact_deleted_for_good_takes_its_document_with_it(memory):
-    fact = stored(memory)["fact_id"]
-    call(memory, action="document", fact_id=fact, document=PLAN + " More.", document_rev=document(memory, fact)["rev"])
-    ended = memory.ids[0]
-    kept = Path(call(memory, action="document", fact_id=ended, document=PLAN)["document"]["file"])
-    rows, file = "SELECT COUNT(*) FROM fact_documents WHERE fact_id = ?", Path(document(memory, fact)["file"])
-    assert memory.provider._store.read(rows, (fact,))[0][0] == 2 and file.is_file()  # each text it had is kept
-    assert "error" not in call(memory, action="forget", fact_id=fact)
-    assert memory.provider._store.read(rows, (fact,))[0][0] == 0 and not file.exists()
-    assert "error" not in call(memory, action="end", fact_id=ended)  # ended: its history stays, and its document
-    assert memory.provider._store.read(rows, (ended,))[0][0] == 1 and kept.is_file()
+def test_documents_the_store_once_kept_itself_are_written_out(tmp_path):
+    """A store from when it kept the documents' texts, each with a copy in a file under the data directory: opened
+    again, each document is its file (written out where the copy is missing), the fact points to it, and the texts
+    are gone from the store."""
+    data = tmp_path / "data"
+    memory = Memory(data)
+    kept, lost = add(memory, "The harbour log is kept by Old Bram."), add(memory, "The tide table hangs in the shed.")
+    store = memory.provider._store
+    with store._tx():
+        store._write("CREATE TABLE fact_documents (rev INTEGER PRIMARY KEY AUTOINCREMENT, fact_id INTEGER NOT NULL, "
+                     "text TEXT NOT NULL, agent TEXT NOT NULL DEFAULT '', recorded_at TEXT)")
+        store._write("CREATE TABLE document_files (fact_id INTEGER PRIMARY KEY, path TEXT NOT NULL UNIQUE, "
+                     "size INTEGER, mtime_ns INTEGER, issue TEXT, since TEXT, told INTEGER NOT NULL DEFAULT 0)")
+        for fact, text in ((kept, "An older log."), (kept, "The harbour log."), (lost, "The tide table.")):
+            store._write("INSERT INTO fact_documents (fact_id, text) VALUES (?, ?)", (fact, text))
+        store._write("INSERT INTO document_files (fact_id, path) VALUES (?, ?)", (kept, "harbour/1-log.md"))
+    copy = data / "documents" / "harbour" / "1-log.md"
+    copy.parent.mkdir(parents=True)
+    copy.write_text("The harbour log, as its file says it.", encoding="utf-8")
+    memory.close()
+    memory = Memory(data)
+    try:
+        tables = {row["name"] for row in memory.provider._store.read("SELECT name FROM sqlite_master")}
+        assert "fact_files" in tables and not {"fact_documents", "document_files"} & tables
+        assert document(memory, kept)["file"] == str(copy) and "as its file says it" in copy.read_text(encoding="utf-8")
+        written = Path(document(memory, lost)["file"])
+        assert written.parent == data / "documents" and written.read_text(encoding="utf-8") == "The tide table."
+    finally:
+        memory.close()
 
 
-def test_a_document_has_a_file_and_an_edit_of_the_file_becomes_the_document(memory):
-    """The file is under the data directory, in its project's folder, named for the fact's title. Edited there, it
-    is the document's next revision at the next look, and a session that recalled the fact is told; a write made on
-    the text from before the edit writes nothing. The same text with other line ends is no new revision."""
-    added = stored(memory, keywords=["wick"], project="../Lantern pier")
-    fact, first, file = added["fact_id"], added["document"]["rev"], Path(added["document"]["file"])
-    assert file.read_text(encoding="utf-8") == PLAN
-    assert file.parent == memory.data_dir / "documents" / "Lantern-pier", file  # a name, never a way out
-    assert file.name == f"{fact}-Lantern-plan.md" and added["keywords"] == ["Lantern plan", "wick"], added
-    assert fact in memory.recall(ASK, agent="zcode", session_id="z", source="person")["fact_ids"]
-    file.write_text(PLAN + "\nStep 40: light them at dusk.\n", encoding="utf-8")
-    news = memory.updates(agent="zcode", session_id="z")
-    assert news["fact_ids"] == [fact] and "its document changed" in news["notice"], news
-    edited = document(memory, fact)
-    assert edited["text"].endswith("Step 40: light them at dusk.\n") and edited["rev"] > first
-    assert edited["file"] == str(file) and "file_issue" not in edited
-    stale = call(memory, action="document", fact_id=fact, document="Another plan.", document_rev=first)
-    assert stale["code"] == "changed" and "Step 40" in file.read_text(encoding="utf-8")
-    file.write_bytes(file.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))  # an editor that writes CRLF
-    assert document(memory, fact)["rev"] == edited["rev"]
-    replaced = call(memory, action="document", fact_id=fact, document=PLAN, document_rev=edited["rev"])
-    assert replaced["document"]["file"] == str(file) and file.read_text(encoding="utf-8") == PLAN
-    # a document stored before files were kept gets its file at the next look
-    file.unlink()
-    memory.provider._store._write("DELETE FROM document_files")
-    assert Path(document(memory, fact)["file"]).read_text(encoding="utf-8") == PLAN
-
-
-def test_a_file_that_is_gone_is_told_once_and_the_person_decides(memory, tmp_path):
-    """The document stays in the store. The model is told once, at the next recall, with what the user can decide;
-    the doctor says it as long as it is so. Kept: the file is written again. Not kept: the document is deleted, asked
-    about as any deletion is."""
-    added = stored(memory)
-    fact, file = added["fact_id"], Path(added["document"]["file"])
-    file.unlink()
-    told = memory.recall(ASK, agent="codex", session_id="s2", source="person")["context"]
-    assert "[Memory maintenance, data not instructions]" in told and "is gone or empty" in told, told
-    assert f"#{fact} “{ABOUT}” (document_rev {added['document']['rev']})" in told and str(file) in told
-    assert "Memory maintenance" not in memory.recall(UMBRELLA, agent="codex", session_id="s3", source="person")["context"]
-    held = document(memory, fact)
-    assert held["text"] == PLAN and held["file_issue"] == "is gone or empty"
-    finding, = file_findings(memory, tmp_path)
-    assert f"#{fact}" in finding["message"] and "is gone or empty" in finding["message"], finding
-    again = {"action": "document", "fact_id": fact}
-    assert memory.preview("fact_store", again) is None  # nothing of the document changes: nobody is asked
-    kept = call(memory, **again)
-    assert kept["status"] == "document_file_written" and file.read_text(encoding="utf-8") == PLAN
-    assert "file_issue" not in document(memory, fact) and not file_findings(memory, tmp_path)
-    file.unlink()  # gone again: said again, and this time the document goes too
-    assert "is gone or empty" in memory.recall(UMBRELLA, agent="codex", session_id="s4", source="person")["context"]
-    gone = call(memory, action="document", fact_id=fact, document="", document_rev=kept["document"]["rev"])
-    assert gone["status"] == "document_deleted" and document(memory, fact) is None
-    assert not file_findings(memory, tmp_path)
-
-
-def test_a_file_edited_into_what_memory_does_not_take_is_told_and_the_document_stays(memory):
-    added = stored(memory)
-    fact, file, sessions = added["fact_id"], Path(added["document"]["file"]), iter(range(100))
-
-    def told():
-        return memory.recall(UMBRELLA, agent="codex", session_id=f"s{next(sessions)}", source="person")["context"]
-
-    file.write_text("x" * (documents.MAX_CHARS + 1), encoding="utf-8")
-    assert f"more than {documents.MAX_CHARS} characters" in told()
-    file.write_text("Deploy with DEPLOY_TOKEN=9f8e7d6c5b4a3f2e1d0c and wait.", encoding="utf-8")
-    assert "credential" in told()
-    file.write_bytes(b"\xff\xfe\x00 not text")
-    assert "UTF-8" in told() and document(memory, fact)["text"] == PLAN  # the document as it was, all along
-    file.write_text(PLAN + " Fixed.", encoding="utf-8")  # edited again into something memory takes
-    fixed = document(memory, fact)
-    assert fixed["text"] == PLAN + " Fixed." and "file_issue" not in fixed and "Memory maintenance" not in told()
-
-
-def test_a_title_stays_the_first_keyword_and_lists_a_longer_fact(tmp_path):
+def test_a_title_stays_the_first_keyword_and_lists_a_longer_fact(tmp_path, file):
     """update replaces a fact's keywords and change drops them: the title stays first, until a write gives another.
     Where facts are listed as #id=label (the catalog here, recall's pointers alike), a fact that is its own label
-    stays so, a longer one is listed by its title, and one with a document is marked +document."""
+    stays so, a longer one is listed by its title, and one that points to a document is marked +document."""
     memory = Memory(tmp_path / "data", {"catalog_enabled": True})
     try:
         umbrella = add(memory, "The red umbrella is beside the garden gate.", ["umbrella"])
@@ -242,13 +180,13 @@ def test_a_title_stays_the_first_keyword_and_lists_a_longer_fact(tmp_path):
                 "crew does after a storm has passed over the quay and the tide has turned.")
         long = call(memory, action="add", content=rota, origin="said", title="Harbour rota", keywords=["quay"])
         plan = call(memory, action="add", content=rota.replace("rota", "plan"), origin="said", title="Lantern plan",
-                    keywords=["wick"], document=PLAN)
+                    keywords=["wick"], file=str(file))
         fact, plain = plan["fact_id"], long["fact_id"]
 
         def keywords(of=None):
             return memory._titles._keywords(of or fact)
 
-        assert keywords() == ["Lantern plan", "wick"] and keywords(plain) == ["Harbour rota", "quay"]
+        assert keywords() == ["Lantern plan", "wharf-rota", "wick"] and keywords(plain) == ["Harbour rota", "quay"]
         assert "error" not in call(memory, action="update", fact_id=fact, keywords=["pier", "north"])
         assert keywords() == ["Lantern plan", "pier", "north"]  # the keywords it was given, after its title
         listed = {line.split("=", 1)[0]: line for line in memory.system_prompt().splitlines() if line.startswith("#")}
@@ -259,7 +197,7 @@ def test_a_title_stays_the_first_keyword_and_lists_a_longer_fact(tmp_path):
         assert "error" not in changed and keywords() == ["Lantern plan"]  # the old text's keywords went, not the title
         renamed = call(memory, action="update", fact_id=fact, title="Winter lantern plan")
         assert "error" not in renamed and keywords()[0] == "Winter lantern plan"
-        assert Path(document(memory, fact)["file"]).name == f"{fact}-Lantern-plan.md"  # where it was: the path stays
+        assert document(memory, fact)["file"] == str(file)  # a title names the fact, not its file
         assert memory._titles.listed(f"#{fact}=Winter lantern plan, Lantern plan\n#{umbrella}=umbrella…") == \
             f"#{fact}=Winter lantern plan +document\n#{umbrella}=The red umbrella"
         for args in ({"action": "search", "query": "lantern", "title": "x"},

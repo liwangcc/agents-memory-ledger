@@ -110,6 +110,25 @@ const pages = {
         '<p class="muted">各阶段只说这一次有没有运行、为什么没成功。引擎不对外给出每个阶段各自的候选和分数，下面是最终命中。</p>';
     }));
   },
+  "常驻记忆": async (root, note) => {
+    const s = await api("GET", "/v1/standing");
+    root.innerHTML = "<h2>常驻记忆</h2>" + (note ? `<p>${esc(note)}</p>` : "") +
+      '<p class="muted">每个 Agent 在每次会话开始时都会看到这里的内容并照做，不管你那句话在说什么。适合放对所有工作都适用的规则和偏好，比如' +
+      "「提交信息一律用英文」「回答用中文」，以及你是谁。只和某个项目、某件事有关的，让 Agent 存成普通事实，用到时会被召回。</p>" +
+      '<p class="muted">一行一条。Agent 只能往里加一条，而且每次都要你确认；修改和删除只能在这里做。</p>' +
+      '<textarea id="standing" style="min-height:220px" spellcheck="false"></textarea><p id="used" class="muted"></p><div class="row" id="save"></div>' +
+      `<p class="muted">保存在 ${esc(s.file)}，也可以直接用编辑器改。新开的会话会带上它；正在进行的会话在下一条消息时收到新的内容。` +
+      "用 Hermes 的话，这里就是所有 Agent 共用的 USER.md，搬过来之后可以把 Hermes 自带的那份关掉。</p>";
+    const box = root.querySelector("#standing"), used = root.querySelector("#used");
+    box.value = s.text;
+    const count = () => { const n = box.value.split("\n").map((line) => line.trim()).filter(Boolean).join("\n").length;
+      used.textContent = `已用 ${n} / ${s.limit} 个字符` + (n > s.limit ? "，超出上限，保存不了" : ""); used.className = n > s.limit ? "error" : "muted"; };
+    box.oninput = count; count();
+    root.querySelector("#save").append(button(root, "保存", async () => {
+      await api("POST", "/v1/standing", { text: box.value });
+      await show("常驻记忆", "已保存。");
+    }));
+  },
   "Agent": async (root) => {
     const [a, d] = await Promise.all([api("GET", "/v1/agents"), api("GET", "/v1/diagnostics")]);
     root.innerHTML = "<h2>Codex</h2>" + (a.codex ? rows([["设置目录", esc(a.codex.home)], ["MCP 登记", esc(registered[a.codex.mcp_server] || a.codex.mcp_server)], ["提交前钩子", a.codex.hook ? "已登记" : '<span class="error">缺失</span>'],
