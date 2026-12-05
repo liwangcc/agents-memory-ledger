@@ -1,8 +1,17 @@
 # Agents’ Memory Ledger
 
-**让多个 Agent 共用一套本地、可追溯的长期记忆。** Ledger 提供 Codex、Hermes、OpenCode 2、DeepSeek Harness 和 ZCode 的接入适配。一个 Agent 写入，另一个可以从同一个版本化 SQLite 账本召回；已经召回的事实被改写时，正在运行的会话也能在下一次工具返回时收到更正。
+**开新对话，不必从头交代项目；换个 Agent，也不用再交代一遍。** Ledger 把你决定保留的项目规则、偏好和更正存在本机。接好适配器后，新消息到来时先查相关记忆，再把命中的内容交给模型，不需要每轮塞入整本笔记。
 
-[下载源码 ZIP](https://github.com/liwangcc/agents-memory-ledger/archive/refs/heads/main.zip) · [客户端兼容表](#客户端兼容表) · [钩子速查：什么时候触发、缺了有什么影响](docs/AGENT-ADAPTERS.md#钩子速查) · [召回对照与微调](#召回对照与微调) · [安装手册](docs/INSTALL.md) · [MIT](LICENSE)
+[开始安装](#下载安装和接入) · [看我的客户端能用什么](#客户端兼容表) · [下载微调权重](models/recall-lora/) · [下载源码 ZIP](https://github.com/liwangcc/agents-memory-ledger/archive/refs/heads/main.zip)
+
+| 你的用法 | Ledger 帮你省下什么 |
+|---|---|
+| **只用一个 Agent，常开新对话** | 比如让 Claude Code 记住「这个项目的回归测试要用独立数据库」。下次开新会话讨论怎么跑测试，它能在回答前找回这条规则。以后规则变了，可以改写同一条事实，有版本历史可查。 |
+| **在多个 Agent 或窗口之间切换** | 比如 Codex 已经读到「周五交付」，你在 Hermes 里把同一条事实改成「周四」。两端连的是同一本机账本，Codex 可以在下次工具返回时收到更正；它若拿旧版本回写，也不会覆盖新日期。 |
+
+**想多找回有用的，又少看无关的？** 默认按词检索，不需要显卡或模型下载；也可以用 BGE-M3 按意思找候选，再用针对记忆任务微调的 Qwen3 精排。前身在同一套合成题上，对比带相同关键词的 Holographic 原版，LoRA＋重拟合配置让前五条命中目标的题数从 **244/300 增至 276/300**，同时展示的非目标事实从 **1,004 条降至 365 条**。[查看逐项对照与评测限制](#召回对照与微调)。这是前身的检索实验，不是当前默认安装的回答正确率。
+
+Windows 已有 **Claude Code、Codex、Hermes、OpenCode、DeepSeek Harness、ZCode** 六种正式接入；WorkBuddy 仅支持按需调用 MCP，没有自动召回或轮中更正。[逐端能力与条件](#客户端兼容表)
 
 ## 能做什么
 
@@ -85,7 +94,9 @@ agents-memory-ledger ui
 4. **DeepSeek Harness：**`agents-memory-ledger agents install dsh`，把数据目录里 `dsh-cordis-patch.yml` 的几行粘进 dsh 的 `cordis.patch.yml`，重启 dsh。详见 [DeepSeek Harness 接入](docs/AGENT-ADAPTERS.md#deepseek-harnessdsh)。
 5. **ZCode：**按[其他 MCP Agent](docs/AGENT-ADAPTERS.md#其他-mcp-agent)登记 MCP 工具（`--agent zcode`），再 `agents-memory-ledger agents install zcode` 安装提交前召回、工具后更正两条钩子。详见 [ZCode 接入](docs/AGENT-ADAPTERS.md#zcode)。
 
-**试共享：**在一端明确存一条无隐私的虚构事实（例如「灰桦学习小组用蓝色便签记单词」），另一端开新会话问它。没有自动召回的接入可以让 Agent 调用 `recall`。用 `agents-memory-ledger agents list` 和 `doctor` 检查两端是否指向同一库。
+6. **Claude Code：**`agents-memory-ledger agents install claude-code`，重启后即可使用回答前召回和工具后更正。需要主动存取事实时，按安装输出 `next` 登记 MCP。[Claude Code 接入](docs/AGENT-ADAPTERS.md#claude-code)
+
+**试一下，不需要第二个 Agent。** 在已接好记忆工具的客户端里说：「请把这条存进 Ledger：灰桦学习小组用蓝色便签记单词。」确认保存后，开一个空白对话，只问「灰桦学习小组用什么颜色的便签？」不要在问题里带答案。想试跨 Agent，就把同一个问题发给接入同一库的另一个客户端。纯 MCP 接入需主动调用 `recall`；若没召回，可以用 `agents-memory-ledger agents list` 和 `agents-memory-ledger doctor` 检查接入状态。
 
 在已有 Python 虚拟环境中，也可用 `python -m pip install ".[mcp]"` 从克隆/ZIP 安装。**没有 PyPI 发行**；Linux/WSL、迁移旧库与回滚见 [安装](docs/INSTALL.md) 和 [迁移](docs/MIGRATION.md)。
 
