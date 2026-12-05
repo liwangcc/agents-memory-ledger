@@ -16,4 +16,5 @@ dist/
 *.bak
 *.whl
 *.safetensors
+!/models/recall-lora/adapter.safetensors
 *.pt
