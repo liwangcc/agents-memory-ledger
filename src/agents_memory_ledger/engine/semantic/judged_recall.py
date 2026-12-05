@@ -10,8 +10,7 @@ any other candidate is added from ADD when the message is worth asking about and
 The pointers come from the RECHECK closest facts not shown: the judge looks at them once more in its generic
 reading (it ranks a convention a task needs without asking for it), and the best of them by it are listed, then the
 closest by cosine (it catches what both readings reject). Without that look (no CUDA, or it failed) they are the
-closest by cosine. They are left out when a shown fact already reaches ANSWERED. On the probe sets this keeps the
-missed answers listed as before and halves the lines where nothing is needed (agents-memory-ledger/tests/JUDGE-PAIRS-OFFLINE.md).
+closest by cosine. A strong match for one fact does not rule out other facts the same task needs.
 
 Every constant was measured with BGE-M3 and Qwen3-Reranker-0.6B on the official probe sets
 (memory/recall-race/round2: fitted on its dev pool, judged once on the held-out pool). Another embedding model
@@ -22,7 +21,7 @@ from __future__ import annotations
 import math
 
 _STRICT, _WORDS, _CLOSEST, _BIAS = 0.5502, 0.5578, 2.3547, -2.1772  # round2/model.json
-ADD, KEEP, ANSWERED = 0.2, 0.03, 0.9
+ADD, KEEP = 0.2, 0.03
 POINTER_JUDGE, POINTER_COS = (2, -5.0), (2, 0.40)  # (how many, the floor) by the generic reading, then by cosine
 RECHECK = 4  # how many of the closest facts not shown the generic reading looks at
 TOP_K = 10  # how many of the closest facts /judge returns beside the base's block; its judge reads the first few
@@ -59,7 +58,7 @@ def decide(facts: list, base: list, words: set, ask: bool, tau: float, cap: int,
     shown.sort(key=lambda item: -item[0])
     del shown[cap:]
     ids = [fact_id for _, fact_id in shown]
-    if not ask or (shown and shown[0][0] >= ANSWERED):
+    if not ask:
         return ids, []
     rest = [f for f in facts if f["fact_id"] not in ids]
     close = [f for f in sorted(rest, key=lambda f: -(f.get("cos") or -1.0)) if (f.get("cos") or -1.0) >= POINTER_COS[1]]

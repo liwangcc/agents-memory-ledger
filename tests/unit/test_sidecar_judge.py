@@ -76,7 +76,7 @@ def test_the_generic_reading_reads_only_the_facts_it_is_given(server, monkeypatc
 def test_the_pointers_are_two_by_the_generic_reading_then_two_by_cosine():
     """Nothing is shown in full (the strict reading rejects all). The four closest are looked at again: those the
     generic reading passes come first, best first, then the closest by cosine; without that look, the four closest.
-    A message that is answered gets no pointers and no second look."""
+    A strong full-text match doesn't suppress pointers to other facts."""
     rule = load("judged_recall")
     rows = [{"fact_id": n, "cos": 0.9 - n / 100, "rank": n - 1, **({"strict": -9.0} if n <= 3 else {})}
             for n in range(1, 9)]
@@ -96,4 +96,16 @@ def test_the_pointers_are_two_by_the_generic_reading_then_two_by_cosine():
     assert pointers() == pointers(generic(None)) == pointers(generic({})) == ([], [1, 2, 3, 4])
     looked.clear()
     answered = [{**rows[0], "strict": 9.0}, *rows[1:]]
-    assert pointers(generic({}), answered) == ([1], []) and not looked
+    assert pointers(generic({4: 1.0, 5: 2.0}), answered) == ([1], [5, 4, 2, 3])
+    assert looked == [[2, 3, 4, 5]]
+
+
+def test_a_full_block_keeps_a_sixth_ranked_pointer_only_on_semantic_queries():
+    rule = load("judged_recall")
+    base = [1, 2, 3, 4, 5]
+    rows = [{"fact_id": n, "rank": n - 1, "cos": 0.8, "strict": 9.0} for n in base]
+    rows += [{"fact_id": 36, "rank": 5, "cos": 0.65}, {"fact_id": 37, "rank": 6, "cos": 0.39}]
+    for ask, expected in ((True, [36]), (False, [])):
+        shown, pointers = rule.decide(rows, base, set(base), ask, 0.55, len(base), lambda _: True)
+        assert shown == base
+        assert pointers == expected
