@@ -63,7 +63,7 @@ if (phase === "turn") {
   await enter({ agent: other, messages: [said(process.env.ASK)], turn: 1 }) // the agent's latest message: another's
   report.allowed = await run(tool({ ...change, content: process.env.HALLWAY }))
   report.otherTold = (await run({ name: "bash", arguments: {}, callId: "bash-1", agent: other })).told
-  const expect = JSON.parse(report.allowed.text).version_ids // the version the rewrite made
+  const expect = JSON.parse(report.allowed.text).revs // the revision the rewrite made
   answer = "rejected"
   report.rejected = await run(tool({ ...change, expect, content: process.env.GARAGE }))
   report.read = await run(tool({ action: "search", query: "umbrella" }))

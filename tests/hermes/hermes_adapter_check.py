@@ -99,7 +99,7 @@ def check(core: Path, home: Path) -> None:
         looked = load_memory_provider("agents-memory-ledger", register_skills=False)
         assert looked is not None and looked is not provider
         change = {"action": "change", "fact_id": fact, "content": "The red umbrella is in the hallway.",
-                  "expect": added["version_ids"]}
+                  "expect": added["revs"]}
         with answer("deny"):
             assert "blocked" in execute(**change) and len(asked) == 1 and "hallway" in asked[0]
         assert execute(action="get", fact_ids=[fact])["facts"][0]["content"] == UMBRELLA
@@ -134,7 +134,7 @@ def check(core: Path, home: Path) -> None:
         assert f"#{fact} " in turn("Where is the red umbrella now?")
         assert turn("Where is the copper telescope kept now?", person=False) == ""  # does not take the set over
         reread = {"tool": "fact_store", "args": {"action": "get", "fact_ids": [fact]}}
-        seen = client.call(service, "POST", "/v1/tools/call", reread, **codex)[1]["result"]["facts"][0]["version_id"]
+        seen = client.call(service, "POST", "/v1/tools/call", reread, **codex)[1]["result"]["facts"][0]["rev"]
         rewrite = {"tool": "fact_store", "args": {"action": "change", "fact_id": fact, "expect": {str(fact): seen},
                                                   "content": "The red umbrella is in the porch."}}
         token = client.call(service, "POST", "/v1/approvals/preview", rewrite, **codex)[1]["approval_token"]
@@ -144,7 +144,7 @@ def check(core: Path, home: Path) -> None:
         assert told.startswith(ran) and "[Memory update" in told and "in the porch" in told, told
         print("PASS another agent's change to a fact recalled for the turn is told after the session's next tool result")
         shown = execute(action="get", fact_ids=[fact, theirs])["facts"]
-        both = {str(one["fact_id"]): one["version_id"] for one in shown}
+        both = {str(one["fact_id"]): one["rev"] for one in shown}
         with answer("once"):
             assert sorted(execute(action="forget_many", fact_ids=[fact, theirs], expect=both)["forgotten"]) == [fact, theirs]
         print("PASS one approval deletes a batch")

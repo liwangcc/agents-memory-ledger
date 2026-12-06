@@ -59,7 +59,18 @@ def routes(service) -> list:
         except settings.ConfigError as exc:
             raise Refused("invalid", str(exc)) from None
 
-    return [("GET", r"/v1/doctor", lambda _request: doctor.examine(data_dir, *homes())),
+    def standing(request: dict) -> dict:
+        """The user's own text in place of the standing memory."""
+        text = request["data"].get("text")
+        if not isinstance(text, str):
+            raise Refused("invalid", "text is the standing memory, one entry a line.")
+        try:
+            return service.memory.standing(text)
+        except ValueError as exc:
+            raise Refused("invalid", str(exc)) from None
+
+    return [("GET", r"/v1/standing", lambda _request: service.memory.standing()), ("POST", r"/v1/standing", standing),
+            ("GET", r"/v1/doctor", lambda _request: doctor.examine(data_dir, *homes())),
             ("POST", r"/v1/doctor/fix", lambda _request: doctor.examine(data_dir, *homes(), fix=True)),
             ("GET", r"/v1/agents", agents), ("POST", r"/v1/agents/repair", repair), ("GET", r"/v1/logs", logs),
             ("POST", r"/v1/backup", copy), ("GET", r"/v1/migration", migration), ("GET", r"/v1/config", current),

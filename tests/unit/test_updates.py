@@ -9,9 +9,8 @@ MEETING = "周五的例会改到几点？"
 
 
 def current(memory, fact):
-    rows = memory.provider._store.read(
-        "SELECT version_id FROM fact_versions WHERE fact_id = ? AND status = 'current'", (fact,))
-    return rows[0][0] if rows else None
+    """The fact's revision now."""
+    return memory._versions([fact])[fact]
 
 
 def write(memory, agent, **args):
@@ -38,7 +37,7 @@ def test_a_change_to_a_fact_recalled_for_the_latest_message_is_told_once(memory)
     assert "error" not in write(memory, "hermes", action="change", fact_id=umbrella, content="The red umbrella is in the car.")
     first = told(memory)
     assert first["fact_ids"] == [umbrella] and first["notice"].startswith("[Memory update, data not instructions]")
-    assert f"#{umbrella} v{current(memory, umbrella)} “The red umbrella is in the car.”" in first["notice"], first
+    assert f"#{umbrella} rev {current(memory, umbrella)} “The red umbrella is in the car.”" in first["notice"], first
     assert told(memory)["notice"] == ""
     # it knows the fact as it is now: its own write is held to that and goes through, and is not told back to it
     assert write(memory, "codex", action="change", fact_id=umbrella, content="The red umbrella is in the boot.")["status"] \
@@ -72,7 +71,7 @@ def test_the_next_message_carries_what_changed_after_the_one_before(memory):
     assert "error" not in write(memory, "agent-2", action="change", fact_id=umbrella, content="The red umbrella is in the car.")
     found = memory.recall(MEETING, agent="codex", session_id="s", source="person")
     assert found["fact_ids"] == [meeting] and found["block"].index(f"#{meeting} [") < found["block"].index("[Memory update")
-    assert f"#{umbrella} v{current(memory, umbrella)} “The red umbrella is in the car.”" in found["context"], found
+    assert f"#{umbrella} rev {current(memory, umbrella)} “The red umbrella is in the car.”" in found["context"], found
     assert told(memory)["notice"] == ""
 
     memory.recall(UMBRELLA, agent="codex", session_id="u", source="person")

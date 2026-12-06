@@ -429,7 +429,7 @@ def test_a_write_is_held_to_the_version_its_writer_read(memory):
 
     def read(agent: str) -> tuple[str, dict]:
         shown = memory.call("fact_store", {"action": "get", "fact_ids": [fact]}, agent=agent, session_id="s")
-        return shown["facts"][0]["content"], {str(fact): shown["facts"][0]["version_id"]}
+        return shown["facts"][0]["content"], {str(fact): shown["facts"][0]["rev"]}
 
     def write(agent: str, code: str, seen: dict) -> str:
         args = {**change, "content": f"The pantry code is {code}.", "expect": seen}

@@ -37,7 +37,7 @@ def test_the_opencode_plugin_recalls_asks_through_opencode_and_tells_of_changes(
     fact = client.call(service, "POST", "/v1/tools/call", {"tool": "fact_store", "args": {
         "action": "add", "title": "Red umbrella", "content": UMBRELLA, "origin": "said"}}, agent="codex")[1]["result"]
     change = {"action": "change", "fact_id": fact["fact_id"], "content": "The red umbrella is in the hallway.",
-              "expect": fact["version_ids"]}
+              "expect": fact["revs"]}
     attic = {**change, "content": "The red umbrella is in the attic."}
     home = tmp_path / "opencode"
     install.install_opencode(data, home)

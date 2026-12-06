@@ -4,6 +4,7 @@ import http.client
 import json
 import threading
 import time
+from pathlib import Path
 
 import pytest
 from conftest import title, versions
@@ -92,9 +93,10 @@ def test_recall_over_the_api(api):
     assert status == 200 and found["fact_ids"] == [fact] and found["degraded"] is False
     assert found["stages"] == {"lexical": "ran", "semantic": "off", "judge": "off"} and found["degraded_reason"] == ""
     assert found["context"].startswith("<memory-context>") and "data, not instructions" in found["context"]
-    version = found["facts"][0]["version_id"]
+    version = found["facts"][0]["rev"]
     assert found["facts"] == [{"fact_id": fact, "content": UMBRELLA, "trust": found["facts"][0]["trust"],
-                               "origin": "said", "version_id": version}] and f" v{version}] " in found["block"]
+                               "origin": "said", "rev": version}] and f"- #{fact} [" in found["block"]
+    assert " v" not in found["block"].split("]")[0]  # a recalled line carries no revision: the fact's file does
     assert len(found["recall_id"]) == 32
     assert api.ask("POST", "/v1/recall", {"source": "person", "prompt": ASK, "session_id": "s"})[1]["count"] == 0  # repeat window
     assert api.ask("POST", "/v1/recall", {"source": "person", "prompt": ASK, "session_id": "s"}, agent="hermes")[1]["count"] == 1
@@ -306,7 +308,7 @@ def test_a_stop_waits_for_the_request_being_answered(served, monkeypatch):
 def test_what_a_host_that_fences_memory_itself_gets(api):
     fact = api.add()
     block = api.ask("GET", "/v1/system-prompt")[1]["block"]
-    assert "Where a new memory goes" in block and "not in another memory feature" in block  # the one memory to use
+    assert "Where a new memory goes" in block and "shared by their agents" in block
     found = api.ask("POST", "/v1/recall", {"source": "person", "prompt": ASK, "session_id": "s", "prefiltered": True})[1]
     assert found["block"].startswith("## Holographic Memory") and f"#{fact} " in found["block"]
     assert "memory-context" not in found["block"] and found["context"].startswith("<memory-context>")
@@ -350,7 +352,7 @@ def test_agents_racing_to_rewrite_one_fact_do_not_overwrite_each_other(served):
 
     added = ask("/v1/tools/call", {"tool": "fact_store", "args": {
         "action": "add", "title": "Red umbrella", "content": UMBRELLA, "origin": "said"}}, "agent-0")[1]["result"]
-    fact, seen = added["fact_id"], added["version_ids"]  # each racer read it as it was stored
+    fact, seen = added["fact_id"], added["revs"]  # each racer read it as it was stored
     wanted = {f"agent-{n}": f"The red umbrella is in room {n}." for n in range(6)}
     tokens = {agent: ask("/v1/approvals/preview", {"tool": "fact_store", "args": {
         "action": "change", "fact_id": fact, "content": text, "expect": seen}}, agent)[1]["approval_token"]
@@ -382,10 +384,10 @@ def test_a_write_without_versions_is_told_before_anyone_is_asked(api):
 
     mine = {"action": "change", "fact_id": fact, "content": "The red umbrella is in the car."}
     status, refused = ask("/v1/approvals/preview", args=mine)
-    assert status == 409 and refused["code"] == "changed" and "expect must give the version" in refused["message"], refused
+    assert status == 409 and refused["code"] == "changed" and "expect must give the rev" in refused["message"], refused
     status, refused = ask("/v1/tools/call", args=mine)
     version = api.seen(fact)[str(fact)]
-    assert status == 409 and f"#{fact} v{version} “{UMBRELLA}”" in refused["message"], refused
+    assert status == 409 and f"#{fact} rev {version} “{UMBRELLA}”" in refused["message"], refused
     status, preview = ask("/v1/approvals/preview", args={**mine, "expect": {str(fact): version}})
     assert status == 200 and preview["required"] and "in the car" in preview["message"], preview
 
@@ -443,11 +445,11 @@ def test_a_tool_call_without_a_session_is_its_agents_last_message(api):
 
 
 def test_versions_over_the_api(api):
-    """Reads and writes carry version_id. A write giving an old version is refused with 409 changed: the call's
-    message shows the fact as it is now, version and text together, the preview's only says to read it again.
-    Versions that are not {"<fact_id>": <version_id>} are 400 invalid. /v1/diagnostics counts the writes."""
+    """Reads and writes carry the fact's revision (rev). A write giving an old one is refused with 409 changed: the
+    call's message shows the fact as it is now, revision and text together, the preview's only says to read it again.
+    Revisions that are not {"<fact_id>": <rev>} are 400 invalid. /v1/diagnostics counts the writes."""
     fact = api.add()
-    first = api.tool(action="get", fact_ids=[fact])[1]["facts"][0]["version_id"]
+    first = api.tool(action="get", fact_ids=[fact])[1]["facts"][0]["rev"]
 
     def ask(agent, path, **body):
         return api.ask("POST", path, {"tool": "fact_store", "session_id": "s", **body}, agent=agent, instance=f"{agent}-1")
@@ -456,12 +458,12 @@ def test_versions_over_the_api(api):
         "action": "change", "fact_id": fact, "content": "The red umbrella is in the hallway.", "expect": {str(fact): first}})[1]
     done = api.ask("POST", "/v1/approvals/execute", {"approval_token": preview["approval_token"]}, agent="hermes",
                    instance="hermes-1")[1]
-    second = done["result"]["version_ids"][str(fact)]
+    second = done["result"]["revs"][str(fact)]
     mine = {"action": "change", "fact_id": fact, "content": "The red umbrella is in the car.", "expect": {str(fact): first}}
     status, refused = ask("codex", "/v1/approvals/preview", args=mine)
-    assert status == 409 and refused["code"] == "changed" and f"v{second}" not in refused["message"], refused
+    assert status == 409 and refused["code"] == "changed" and f"rev {second}" not in refused["message"], refused
     status, refused = ask("codex", "/v1/tools/call", args=mine)
-    assert status == 409 and f"#{fact} v{second} “The red umbrella is in the hallway.”" in refused["message"], refused
+    assert status == 409 and f"#{fact} rev {second} “The red umbrella is in the hallway.”" in refused["message"], refused
     for path in ("/v1/approvals/preview", "/v1/tools/call"):
         status, refused = ask("codex", path, args={**mine, "expect": {"umbrella": 1}})
         assert status == 400 and refused["code"] == "invalid", (path, refused)
@@ -622,29 +624,37 @@ def test_approvals_speak_the_language_memory_toml_names(tmp_path, monkeypatch):
         api.service.close()
 
 
-def test_a_document_over_the_api(api):
-    """A fact with its document: read by another agent, replaced through the two-step approval, and word of that
-    given to the session that recalled the fact."""
-    plan = "Lantern plan. " + "Hang a lantern on the north pier and check its wick. " * 20
+def test_a_document_over_the_api(api, tmp_path):
+    """A fact that points to a file an agent wrote: another agent is told where it is, recall shows the path, and
+    the session that recalled the fact is told when the file changed. Nothing of the file passes through the API."""
+    file = (tmp_path / "lantern-plan.md").resolve()
+    file.write_text("Lantern plan. " + "Hang a lantern on the north pier and check its wick. " * 20, encoding="utf-8")
     status, added = api.tool(action="add", content="Lantern project: the plan for hanging the pier lanterns.",
-                             title="Lantern plan", origin="said", document=plan)
-    assert status == 200 and added["document"]["chars"] == len(plan), added
-    fact, rev = added["fact_id"], added["document"]["rev"]
-    hermes = {"agent": "hermes", "instance": "hermes-1"}
-
-    def call(args):
-        return api.ask("POST", "/v1/tools/call", {"tool": "fact_store", "args": args}, **hermes)
-
-    assert call({"action": "get", "fact_ids": [fact]})[1]["result"]["facts"][0]["document"]["text"] == plan
+                             title="Lantern plan", origin="said", file=str(file))
+    assert status == 200 and added["document"] == {"file": str(file)}, added
+    fact, hermes = added["fact_id"], {"agent": "hermes", "instance": "hermes-1"}
+    read = api.ask("POST", "/v1/tools/call", {"tool": "fact_store", "args": {"action": "get", "fact_ids": [fact]}},
+                   **hermes)[1]["result"]["facts"][0]
+    assert read["document"] == {"file": str(file), "bytes": file.stat().st_size} and "north pier" not in json.dumps(read)
     recalled = api.ask("POST", "/v1/recall", {"source": "person", "session_id": "thread-1",
                                               "prompt": "What is the plan for the lantern project?"})[1]
-    assert recalled["fact_ids"] == [fact] and f"+document r{rev}" in recalled["context"], recalled
-    replace = {"action": "document", "fact_id": fact, "document": plan + "Light them at dusk.", "document_rev": rev}
-    status, asked = call(replace)
-    assert status == 409 and asked["code"] == "approval_required", asked
-    preview = api.ask("POST", "/v1/approvals/preview", {"tool": "fact_store", "args": replace}, **hermes)[1]
-    assert preview["required"] and "replace the document" in preview["message"], preview
-    status, done = api.ask("POST", "/v1/approvals/execute", {"approval_token": preview["approval_token"]}, **hermes)
-    assert status == 200 and done["result"]["status"] == "document_stored", done
+    assert recalled["fact_ids"] == [fact] and f"+document {file}" in recalled["context"], recalled
+    file.write_text("Lantern plan, revised.", encoding="utf-8")  # with whatever tool the agent has
     told = api.ask("POST", "/v1/updates", {"session_id": "thread-1"})[1]
-    assert told["fact_ids"] == [fact] and "its document changed" in told["notice"], told
+    assert told["fact_ids"] == [fact] and f"its document changed ({file})" in told["notice"], told
+def test_the_settings_page_edits_the_standing_memory(api):
+    """The standing memory over the API the settings page uses: read, replaced by the user's own text, refused when
+    it is too long. An agent's next session starts with it. The page has a place for it."""
+    import agents_memory_ledger
+
+    assert api.ask("GET", "/v1/standing")[1]["text"] == ""
+    status, saved = api.ask("POST", "/v1/standing", {"text": "- Write commit messages in English.\n\nAnswer in Chinese."})
+    assert status == 200 and saved["text"] == "Write commit messages in English.\nAnswer in Chinese."
+    assert api.ask("GET", "/v1/standing")[1]["used"] == len(saved["text"])
+    recalled = api.ask("POST", "/v1/recall", {"source": "person", "session_id": "thread-9", "prompt": ASK})[1]
+    assert recalled["context"].startswith("[Standing memory") and "- Answer in Chinese." in recalled["context"]
+    status, refused = api.ask("POST", "/v1/standing", {"text": "x" * 2000})
+    assert status == 400 and "at most" in refused["message"], refused
+    assert api.ask("POST", "/v1/standing", {})[0] == 400
+    page = Path(agents_memory_ledger.__file__).with_name("ui.html").read_text(encoding="utf-8")
+    assert '"常驻记忆"' in page and "/v1/standing" in page

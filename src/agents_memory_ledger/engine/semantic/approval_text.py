@@ -157,15 +157,11 @@ def lower_trust(orig, who: str, fact_id, text: str) -> str:
     return f"{head}\n\n{_shown(orig, flat(text))}" if text else head
 
 
-def document(orig, who: str, fact_id, text: str, old: int, new: int) -> str:
-    """Replacing the document kept with a fact (*old* characters now, *new* after), or deleting it (*new* 0). The
-    fact's own text says which document it is."""
-    head = _head("{who} wants to replace the document kept with a memory (#{id}): {old} characters now, {new} after.",
-                 "{who} 想替换一条记忆（#{id}）附带的文档：现在 {old} 字，替换后 {new} 字。",
-                 who, id=fact_id, old=old, new=new) if new else _head(
-        "{who} wants to delete the document kept with a memory (#{id}, {old} characters). The memory itself stays.",
-        "{who} 想删除一条记忆（#{id}）附带的文档（{old} 字）。记忆本身保留。", who, id=fact_id, old=old)
-    return f"{head}\n\n{_shown(orig, flat(text))}" if text else head
+def standing(orig, who: str, line: str) -> str:
+    """Adding a line to the standing memory, which every agent is shown at the start of every session and follows."""
+    head = _head("{who} wants to add a line to the standing memory. Every agent is shown it at the start of every "
+                 "session and follows it:", "{who} 想往常驻记忆里加一条。每个 Agent 在每次会话开始时都会看到并照做：", who)
+    return f"{head}\n\n{_shown(orig, flat(line))}"
 
 
 def revise_experience(who: str, record: str) -> str:

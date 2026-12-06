@@ -106,7 +106,7 @@ def check(core: Path, home: Path) -> None:
         print("PASS the provider recalls before a turn; manual recall and status work through Hermes' MCP client")
 
         change = {"action": "change", "fact_id": fact, "content": "The red umbrella is in the hallway.",
-                  "expect": added["version_ids"]}
+                  "expect": added["revs"]}
         refused = execute("No", **change)
         assert "not approved" in str(refused) and len(asked) == 1 and "hallway" in asked[0] and UMBRELLA in asked[0], refused
         assert execute(action="get", fact_ids=[fact])["facts"][0]["content"] == UMBRELLA
@@ -121,7 +121,7 @@ def check(core: Path, home: Path) -> None:
         from tools.approval_context import reset_current_session_key, set_current_session_key
 
         def version():
-            return {str(fact): execute(action="get", fact_ids=[fact])["facts"][0]["version_id"]}
+            return {str(fact): execute(action="get", fact_ids=[fact])["facts"][0]["rev"]}
 
         bound = set_current_session_key("chat-1")
         enable_session_yolo("chat-1")
@@ -145,7 +145,7 @@ def check(core: Path, home: Path) -> None:
         def theirs(content):
             """The other agent rewrites the fact, at the version it reads just before."""
             read = {"tool": "fact_store", "session_id": "codex-1", "args": {"action": "get", "fact_ids": [fact]}}
-            seen = client.call(service, "POST", "/v1/tools/call", read, **codex)[1]["result"]["facts"][0]["version_id"]
+            seen = client.call(service, "POST", "/v1/tools/call", read, **codex)[1]["result"]["facts"][0]["rev"]
             write = {"tool": "fact_store", "session_id": "codex-1", "args": {
                 "action": "change", "fact_id": fact, "content": content, "expect": {str(fact): seen}}}
             token = client.call(service, "POST", "/v1/approvals/preview", write, **codex)[1]["approval_token"]
@@ -154,7 +154,7 @@ def check(core: Path, home: Path) -> None:
         theirs("The red umbrella is in the car.")
         bare = execute("Yes", action="change", fact_id=fact, content="The red umbrella is in the attic.")
         now = re.search(rf"#{fact} v(\d+) “The red umbrella is in the car\.”", str(bare))
-        assert now and "expect must give the version" in str(bare) and len(asked) == 3, bare
+        assert now and "expect must give the rev" in str(bare) and len(asked) == 3, bare
         merged = execute("Yes", action="change", fact_id=fact, content="The red umbrella is in the car, not the attic.",
                          expect={str(fact): int(now[1])})
         assert merged.get("status") == "changed" and len(asked) == 4, merged
@@ -178,7 +178,7 @@ def check(core: Path, home: Path) -> None:
 
         # the version in the request (expect): Hermes reads the fact's version_id, the other agent rewrites it; a
         # rewrite giving the old version is refused unasked and shows the fact as it is now, with its version
-        seen = execute(chat="chat-1", action="get", fact_ids=[fact])["facts"][0]["version_id"]
+        seen = execute(chat="chat-1", action="get", fact_ids=[fact])["facts"][0]["rev"]
         theirs("The red umbrella is in the boot.")
         old = execute("Yes", chat="chat-1", action="change", fact_id=fact, content="The red umbrella is in the garage.",
                       expect={str(fact): seen})
@@ -186,7 +186,7 @@ def check(core: Path, home: Path) -> None:
         assert now and int(now[1]) != seen and len(asked) == 4, (old, asked)
         versioned = execute("Yes", chat="chat-1", action="change", fact_id=fact,
                             content="The red umbrella is in the boot, not the garage.", expect={str(fact): int(now[1])})
-        assert versioned.get("status") == "changed" and str(fact) in versioned["version_ids"] and len(asked) == 5, versioned
+        assert versioned.get("status") == "changed" and str(fact) in versioned["revs"] and len(asked) == 5, versioned
         print("PASS a rewrite that gives the version it read: refused unasked with the fact as it is now; giving that "
               "version, asked once and written")
 

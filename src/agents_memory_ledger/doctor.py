@@ -14,7 +14,7 @@ import time
 from contextlib import closing
 from pathlib import Path
 
-from . import __version__, backup, client, documents, lifecycle, sidecar
+from . import __version__, backup, client, lifecycle, mapped, sidecar
 from . import config as settings
 from .adapters import install
 
@@ -59,15 +59,17 @@ def _store(config, note) -> None:
                      lambda table=table: _rebuild(database, table))
             finally:
                 conn.execute("ROLLBACK")
-        if "document_files" in tables:  # a document's file that is gone, or that memory could not take in
-            folder = config.data_dir / documents.FOLDER
-            for fact, path, issue in conn.execute("SELECT fact_id, path, issue FROM document_files ORDER BY fact_id"):
-                issue = issue or (None if (folder / path).is_file() else "missing")
-                if issue:
-                    note("document.file", "warning",
-                         f"The file of fact #{fact}'s document ({folder / path}) {documents.ISSUES.get(issue, issue)}. "
-                         "Memory still holds the document as it was.",
-                         "ask an agent to delete the document from memory too, or to write its file again")
+        if "fact_files" in tables:  # a document a fact points to that is not where it was
+            for fact, path in conn.execute("SELECT fact_id, path FROM fact_files ORDER BY fact_id"):
+                if not Path(path).is_file():
+                    note("document.file", "warning", f"Fact #{fact} points to a document that is gone: {path}.",
+                         "ask an agent to point the fact at where the file is now, or to take the pointer off")
+    kept = mapped.rejected(config.data_dir)  # changes to facts' files that were not taken (mapped.py)
+    if kept:
+        note("facts.rejected", "warning",
+             f"{len(kept)} change{'' if len(kept) == 1 else 's'} to fact files {'was' if len(kept) == 1 else 'were'} "
+             f"not saved; what was not saved is kept in {kept[0].parent} for {mapped.KEEP_DAYS} days.",
+             "read them, make the changes that still matter again in the facts' files, then delete them")
 
 
 def _service(config, note) -> None:

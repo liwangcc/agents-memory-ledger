@@ -62,9 +62,9 @@ def _round_trip(data_dir: Path, write: bool, hold=None) -> dict:
         try:
             hold(session)
         finally:
-            # at the version it was stored with, as every write to an existing fact gives it
+            # at the revision it was stored with, as every write to an existing fact gives it
             forget = {**tool, "args": {"action": "forget", "fact_id": fact,
-                                       "expect": added.get("result", {}).get("version_ids", {})}}
+                                       "expect": added.get("result", {}).get("revs", {})}}
             _, preview = session.request("POST", "/v1/approvals/preview", forget)
             _, erased = session.request("POST", "/v1/approvals/execute",
                                         {"approval_token": preview.get("approval_token", "")})
