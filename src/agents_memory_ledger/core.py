@@ -218,8 +218,7 @@ class Memory:
                 f"SELECT fact_id, content, trust_score FROM facts WHERE fact_id IN ({','.join('?' * len(ids))})",
                 ids)} if ids else {}
             origins = provider._store.origins(ids) if ids else {}
-            # a read asked for (the recall tool) is a tool's: its facts are watched as those of the message are
-            revs, held = self._showed(key, ids, read=not person), self._documents.current(ids)
+            revs, held = self._showed(key, ids), self._documents.current(ids)
             notice = files = ""
             if person:  # the news of the last messages' facts goes with this one's lines; these facts join them
                 notice, _ = self._updates(key)
@@ -509,8 +508,10 @@ class Memory:
 
     def _showed(self, key: str, ids, read: bool = False) -> dict:
         """Session *key* now knows these facts as they are, and is told when one says something else. Returns their
-        revisions ({fact id: rev}), which a write to them gives in expect. *read*: a tool showed them or wrote them,
-        so they join the facts of the session's latest message (_keep): in the model's context as those are."""
+        revisions ({fact id: rev}), which a write to them gives in expect. *read*: fact_store showed them or wrote
+        them, so they join the facts of the session's latest message (_keep): in the model's context as those are.
+        shortcut: a subagent's call under the session's id (Codex) counts as the session's, a call names no turn;
+        pass the turn with the call if a word about a fact only the subagent read gets in the way."""
         seen = self._versions(ids)
         if seen:
             self._shown.setdefault(key, {}).update(self._texts(seen))

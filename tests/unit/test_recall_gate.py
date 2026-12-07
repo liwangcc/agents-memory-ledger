@@ -67,7 +67,7 @@ def test_anything_but_a_person_recalls_nothing_and_changes_nothing(memory, searc
     recall(memory, UMBRELLA, "person")
     memory.call("fact_store", {"action": "get", "fact_ids": [telescope] * 4}, agent="hermes", session_id="s")
     assert recall(memory, f"[user] {TELESCOPE}", source) == {**nothing(), "refused": "source"}
-    assert len(searches) == 1 and watched(memory) == [umbrella] and memory._read["hermes:s"] == 4
+    assert len(searches) == 1 and watched(memory) == [umbrella, telescope] and memory._read["hermes:s"] == 4
     assert memory.recall_counts["refused"] == 1
     with pytest.raises(TypeError):  # a caller that names no source at all does not get as far as the gate
         memory.recall(TELESCOPE, agent="hermes", session_id="s")
@@ -81,7 +81,7 @@ def test_a_new_turn_of_an_unnamed_source_starts_the_read_budget_only(memory, sea
     recall(memory, UMBRELLA, "person", turn_id="t1")
     memory.call("fact_store", {"action": "get", "fact_ids": [telescope] * 10}, agent="hermes", session_id="s")
     assert recall(memory, TELESCOPE, "unverified-refused", turn_id="t2")["refused"] == "source"
-    assert memory._read["hermes:s"] == 0 and watched(memory) == [umbrella] and len(searches) == 1
+    assert memory._read["hermes:s"] == 0 and watched(memory) == [umbrella, telescope] and len(searches) == 1
     assert recall(memory, TELESCOPE, "", turn_id="t2") == {**nothing(), "steered": True}
 
 
@@ -93,7 +93,7 @@ def test_a_subagents_turn_under_the_sessions_id_is_kept_apart(memory, searches):
     recall(memory, UMBRELLA, "person", turn_id="t1")
     memory.call("fact_store", {"action": "get", "fact_ids": [telescope] * 3}, agent="hermes", session_id="s")
     assert recall(memory, TELESCOPE, "background", turn_id="sub-1")["refused"] == "source"
-    assert memory._turns["hermes:s"] == "t1" and memory._read["hermes:s"] == 3 and watched(memory) == [umbrella]
+    assert memory._turns["hermes:s"] == "t1" and memory._read["hermes:s"] == 3 and watched(memory) == [umbrella, telescope]
     assert recall(memory, TELESCOPE, "person", turn_id="t1") == {**nothing(), "steered": True}
     assert "error" not in write(memory, "codex", action="change", fact_id=umbrella, content="The red umbrella is in the car.")
     assert memory.updates(agent="hermes", session_id="s", turn_id="sub-1")["fact_ids"] == []
@@ -107,7 +107,7 @@ def test_input_steered_into_a_persons_turn_keeps_its_set_and_budget(memory, sear
     recall(memory, UMBRELLA, "person", turn_id="t1")
     memory.call("fact_store", {"action": "get", "fact_ids": [telescope] * 3}, agent="hermes", session_id="s")
     assert recall(memory, TELESCOPE, "person", turn_id="t1") == {**nothing(), "steered": True}
-    assert len(searches) == 1 and watched(memory) == [umbrella] and memory._read["hermes:s"] == 3
+    assert len(searches) == 1 and watched(memory) == [umbrella, telescope] and memory._read["hermes:s"] == 3
     assert memory.recall_counts["steered"] == 1
 
 
