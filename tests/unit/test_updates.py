@@ -110,6 +110,27 @@ def test_a_fact_the_repeat_window_holds_back_is_still_told_of(memory):
     assert news["fact_ids"] == [umbrella] and "in the car" in news["notice"], news
 
 
+def test_a_fact_a_tool_showed_or_wrote_is_told_of_as_a_recalled_one_is(memory):
+    """Read in the first round, changed by another after the third, used in the fourth: what a tool showed the session
+    (get) or the session wrote itself (add) is in the model's context as what was recalled for it is, so the fourth
+    message carries the change. A session that reports no messages is told nothing and keeps no list."""
+    _, telescope, _ = memory.ids
+    memory.recall("Tell me about the trip.", agent="codex", session_id="s", source="person")
+    memory.call("fact_store", {"action": "get", "fact_ids": [telescope]}, agent="codex", session_id="s")
+    kite = memory.call("fact_store", {"action": "add", "content": "The blue kite is in the shed.", "origin": "said",
+                                      "title": "The blue kite"}, agent="codex", session_id="s")["fact_id"]
+    for n in range(2):
+        memory.recall(f"Something else entirely, number {n}", agent="codex", session_id="s", source="person")
+    assert "error" not in write(memory, "hermes", action="change", fact_id=telescope,
+                                content="The copper telescope is in the attic.")
+    assert "error" not in write(memory, "hermes", action="change", fact_id=kite, content="The blue kite is in the loft.")
+    assert "hermes:s" not in memory._recalled
+    fourth = memory.recall("Please go on with the packing list.", agent="codex", session_id="s", source="person")
+    assert f"#{telescope} rev {current(memory, telescope)} “The copper telescope is in the attic.”" in fourth["context"]
+    assert f"#{kite} rev {current(memory, kite)} “The blue kite is in the loft.”" in fourth["context"], fourth
+    assert told(memory)["notice"] == ""
+
+
 def test_a_short_reply_keeps_the_facts_of_the_messages_before(memory):
     """A person's "ok" opens a turn that recalls nothing; the facts of the messages before are still in the model's
     context, so a change to one of them is told in that turn too."""

@@ -218,7 +218,8 @@ class Memory:
                 f"SELECT fact_id, content, trust_score FROM facts WHERE fact_id IN ({','.join('?' * len(ids))})",
                 ids)} if ids else {}
             origins = provider._store.origins(ids) if ids else {}
-            revs, held = self._showed(key, ids), self._documents.current(ids)
+            # a read asked for (the recall tool) is a tool's: its facts are watched as those of the message are
+            revs, held = self._showed(key, ids, read=not person), self._documents.current(ids)
             notice = files = ""
             if person:  # the news of the last messages' facts goes with this one's lines; these facts join them
                 notice, _ = self._updates(key)
@@ -506,14 +507,18 @@ class Memory:
         current = {row["fact_id"]: row["version_id"] for row in rows}
         return {i: current.get(i) for i in ids}
 
-    def _showed(self, key: str, ids) -> dict:
+    def _showed(self, key: str, ids, read: bool = False) -> dict:
         """Session *key* now knows these facts as they are, and is told when one says something else. Returns their
-        revisions ({fact id: rev}), which a write to them gives in expect."""
+        revisions ({fact id: rev}), which a write to them gives in expect. *read*: a tool showed them or wrote them,
+        so they join the facts of the session's latest message (_keep): in the model's context as those are."""
         seen = self._versions(ids)
         if seen:
             self._shown.setdefault(key, {}).update(self._texts(seen))
             held = self._documents.current(seen)
             self._shown_documents.setdefault(key, {}).update({i: held.get(i, (None,))[0] for i in seen})
+            if read and self._history.get(key):  # only a session that reports its messages is told anything
+                self._history[key][-1] = list(dict.fromkeys([*self._history[key][-1], *seen]))
+                self._recalled[key] = list(dict.fromkeys([*self._recalled[key], *seen]))
         return seen
 
     def _read_in(self, key: str, result) -> None:
@@ -526,7 +531,7 @@ class Memory:
         rows = self.provider._store.read(
             f"SELECT fact_id, content FROM facts WHERE fact_id IN ({','.join('?' * len(pairs))})", list(pairs))
         now = {row["fact_id"]: row["content"] for row in rows if row["content"] == pairs[row["fact_id"]]}
-        versions = self._showed(key, now)
+        versions = self._showed(key, now, read=True)
 
         def mark(value) -> None:
             if isinstance(value, dict):
@@ -590,7 +595,7 @@ class Memory:
         provider = self.provider
         shown = [i for i in moved if current.get(i)][:max(self._engine._GET_MAX - provider._got, 0)]
         provider._got += len(shown)
-        self._showed(shown_to, shown)
+        self._showed(shown_to, shown, read=True)
         return _refused("changed", f"{head}. Now: {self._as_now(moved, current, shown)} — {then}")
 
     def _keep(self, key: str, ids: list[int], opens: bool) -> None:
@@ -695,7 +700,8 @@ class Memory:
                     self._read_in(key, out)
                     if self._changes(name, args):
                         # the swap went through: the writer knows the fact at the revision it just made, and is told it
-                        made = self._showed(key, {*self._named(args), *filter(None, [self._fact_id(out.get("fact_id"))])})
+                        made = self._showed(key, {*self._named(args), *filter(None, [self._fact_id(out.get("fact_id"))])},
+                                            read=True)
                         if any(made.values()):
                             out["revs"] = {str(i): v for i, v in made.items() if v}
                         self._documents.purge()  # a fact deleted for good: its pointer goes, the file stays
