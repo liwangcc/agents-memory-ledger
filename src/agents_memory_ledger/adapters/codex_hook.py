@@ -61,7 +61,10 @@ def answer(event: dict, data_dir: Path, agent: str) -> dict:
                                 timeout=7.0)
     if status != 200 or not found.get("context"):
         return {}
-    return {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": found["context"]}}
+    out = {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": found["context"]}}
+    # A line for the person that facts were recalled, and which: the hosts show systemMessage and give the model none
+    # of it (Codex: a warning under the hook's run; Claude Code: a hook message; ZCode ignores a field it does not know)
+    return {**out, "systemMessage": found["indicator"]} if found.get("indicator") else out
 
 
 def main() -> None:

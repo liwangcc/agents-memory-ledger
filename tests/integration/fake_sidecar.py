@@ -47,7 +47,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         asked = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
-        ASKED[self.path] = ASKED.get(self.path, 0) + 1
+        if self.path != "/embed":  # keeping.py's library: asked for in the background, at a time of its own
+            ASKED[self.path] = ASKED.get(self.path, 0) + 1
         if self.path == os.environ.get("FAKE_SIDECAR_DROP"):
             self.close_connection = True  # the connection ends with no answer
             return

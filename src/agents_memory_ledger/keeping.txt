@@ -1,0 +1,140 @@
+# The library a message is compared with, by meaning, to tell whether the model is reminded to save (keeping.py).
+# One message per line, in any language the embedding model reads. A sentence of the user's message that is closer
+# to a [keep] line than to any [plain] line brings the reminder; what is saved stays the model's decision.
+# It is a fixed reference for that comparison, as the word list is for words: it does not grow with use.
+# To see how well the lines tell each other apart on a model: python -m agents_memory_ledger.keeping
+
+[keep]
+# what the user will want in later sessions: a preference or a rule
+以后提交信息都用英文写
+以后回答我都用中文
+记住，发布前要先跑一遍集成测试
+别忘了这个仓库不允许直接推到主分支
+从现在起所有新文件都要加类型注解
+我喜欢简短的回答，不要长篇大论
+我更习惯用 pnpm，不用 npm
+我讨厌在代码里看到多余的注释
+回复里不要用表情符号
+代码注释一律用英文
+缩进用四个空格，不要用制表符
+不要再自动帮我提交代码了
+不要动 legacy 目录下的任何文件
+凡是涉及金额的地方都用整数分来存
+From now on, write commit messages in English.
+Always answer me in short paragraphs.
+Remember that the staging server is rebuilt every night.
+Don't forget this repo forbids force pushes.
+I prefer tabs over spaces in Go files.
+I don't like comments that restate the code.
+Never commit directly to main in this project.
+Keep all money amounts as integer cents.
+函数名用下划线命名，不用驼峰
+日志统一输出到 logs 目录
+Use single quotes in all JavaScript files.
+# a decision
+我们决定用 SQLite，不上 Postgres 了
+就这么定了，接口统一走 REST
+最后选了方案二，方案一放弃
+We've decided to drop Redis and keep everything in SQLite.
+Let's go with the second design.
+讨论完了，数据库就用 Postgres
+We settled on REST for the public API.
+# a correction
+不对，默认分支是 main，不是 master
+你搞错了，测试命令是 make check
+更正一下，服务端口是 8080
+Actually, the default branch is main, not master.
+Correction: the test command is make check.
+不是 3000 端口，是 8080
+No, the config lives in settings.toml, not config.yaml.
+# a fact about the user, a person or the project
+我是这个项目唯一的维护者
+我的电脑是 Windows，没有装 WSL
+我们团队每周三发版
+这个项目只支持 Python 3.11 以上
+线上数据库只有运维能改
+老王负责前端，接口的事找他
+这个仓库只在 Linux 上部署，不用考虑 Windows
+生产环境的配置只有管理员能改
+后端的问题找小李，她负责接口
+叫我阿明就行
+我的时区是东八区
+I'm the only maintainer of this project.
+My machine runs Windows without WSL.
+Our team releases every Wednesday.
+Call me Ming.
+# put off, or a result to use again
+这个以后再说吧
+缓存的方案先放一放
+这个问题下次再处理
+重构的事改天再聊，先记着
+这个方向待定，我还没想好
+部署流程跑通了，以后都照这个来
+刚才那个排查办法很管用，下次遇到同样的问题直接用
+We'll revisit the caching design next week.
+Let's put this off for now.
+Park this idea, I haven't made up my mind.
+That workaround worked; use it whenever this comes up again.
+
+[plain]
+# a question, a task for this turn, talk about code: nothing to keep beyond the session
+这个函数为什么会返回 None
+帮我看看这个报错是什么意思
+把这个函数改成异步的
+给这个模块补上单元测试
+测试挂了，帮我查一下原因
+这段代码是做什么的
+解释一下这个正则表达式
+把变量名改得更清楚一点
+这次先不要跑测试，直接改
+先看一下日志再说
+继续刚才没做完的部分
+运行一下构建，看看有没有警告
+这个接口现在返回什么格式
+现在的默认分支是哪个
+提交信息现在是用什么语言写的
+帮我把这两个文件合并成一个
+把这个 bug 修掉
+这里为什么总是超时
+这个循环永远不会结束，帮我看看
+列出最近的五次提交
+生成一份变更说明
+把这段话翻译成英文
+这个依赖的最新版本是多少
+重构一下这个类，拆成两个
+加一个命令行参数控制输出格式
+这一步跳过，做下一步
+把输出打印出来给我看
+对比一下这两种写法哪个更快
+帮我写一个脚本批量重命名文件
+你刚才改了哪些文件
+Why does this function return None?
+What does this error mean?
+Make this function async.
+Add unit tests for this module.
+The tests are failing, find out why.
+Explain what this code does.
+Rename this variable to something clearer.
+Skip the tests this time and just apply the change.
+Run the build and show me the warnings.
+What format does this endpoint return now?
+Which branch is the default right now?
+Fix this bug.
+This loop never terminates, take a look.
+This function always returns null.
+List the last five commits.
+Translate this paragraph into English.
+Refactor this class into two.
+Add a command line flag for the output format.
+Show me the files you just changed.
+Compare these two approaches for speed.
+先跑一遍测试再说
+等构建完了再看结果
+# pasted with a message: code, logs, paths
+TypeError: Cannot read properties of undefined (reading 'map')
+Traceback (most recent call last):
+npm ERR! code ELIFECYCLE
+def load(path): return json.load(open(path))
+const result = await fetch(url, { method: "POST" })
+src/utils/format.ts 第 42 行报错了
+2026-12-07 10:15:32 ERROR connection refused

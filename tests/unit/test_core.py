@@ -46,6 +46,23 @@ def test_store_search_get(memory):
     assert {"fact_store", "fact_feedback"} <= {schema["name"] for schema in memory.tool_schemas()}
 
 
+def test_a_recall_comes_with_a_line_for_the_person(memory, monkeypatch):
+    """Where a host has a place for a word the model does not read: how many facts were recalled and the titles of the
+    first few, never their text, in approvals.language. None for a read that was asked for, or when nothing was
+    recalled."""
+    from agents_memory_ledger import host
+    from conftest import FACTS, title
+
+    umbrella, telescope, meeting = memory.ids
+    found = memory.recall(UMBRELLA, agent="codex", session_id="a", source="person")
+    assert found["indicator"] == "Memory: 1 recalled · The red umbrella" and "Memory: 1" not in found["context"]
+    assert memory.recall(UMBRELLA, agent="codex", session_id="b", source="explicit")["indicator"] == ""
+    assert memory.recall("Kumquats and quinces?", agent="codex", session_id="a", source="person")["indicator"] == ""
+    monkeypatch.setattr(host, "language", "zh")
+    assert memory._indicator([umbrella, telescope, meeting, umbrella]) == (
+        f"记忆：召回 4 条 · The red umbrella · The copper telescope · {title(FACTS[2][0])} · +1")
+
+
 def test_recall_before_a_turn(memory):
     umbrella, _, meeting = memory.ids
     for trivial in ("", "   ", "hello", "ok。", "thanks!", "/status"):
@@ -223,6 +240,9 @@ def semantic_memory(tmp_path, judge: bool = False):
     sidecar = _Sidecar(models.store_id(tmp_path / "data" / "memory_store.db"), judge)
     settings = {"semantic_enabled": True, "semantic_url": sidecar.url, "semantic_timeout_ms": 300}
     memory = Memory(tmp_path / "data", {**settings, **({"semantic_judge": True} if judge else {})})
+    # the library of messages to keep aside (test_keeping.py): it asks the sidecar in the background, at a time of its
+    # own, and these tests count what a recall asked
+    memory._keeping._again = float("inf")
     return memory, sidecar, add(memory, KEY, ["greenhouse key"])
 
 

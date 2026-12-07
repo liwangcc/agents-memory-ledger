@@ -227,7 +227,9 @@ class Bridge:
                 LOG.warning("automatic recall failed (%s)", type(exc).__name__)
                 found = {}
             return output({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit",
-                                                  "additionalContext": found["context"]}}
+                                                  "additionalContext": found["context"]},
+                           # for the person, not the model: as codex_hook.py gives it
+                           **({"systemMessage": found["indicator"]} if found.get("indicator") else {})}
                           if found.get("context") else {})
         if name == AFTER_TOOL:
             try:  # as the before-turn hook: a failure here leaves the tool's result as it is

@@ -303,8 +303,13 @@ def test_codex_prompt_hook_as_the_command_codex_runs(data):
     base = {"session_id": "thread-1", "hook_event_name": "UserPromptSubmit", "cwd": ".", "model": "m",
             "permission_mode": "default", "transcript_path": None}
     assert hook(**base, turn_id="sub-1", prompt=ASK, agent_id="agent-7", agent_type="worker") == {}
-    told = hook(**base, turn_id="turn-1", prompt=ASK)["hookSpecificOutput"]
+    out = hook(**base, turn_id="turn-1", prompt=ASK)
+    told = out["hookSpecificOutput"]
     assert told["hookEventName"] == "UserPromptSubmit" and f"#{fact} " in told["additionalContext"], told
+    # and a line for the person, which Codex shows under the hook's run and gives the model none of. Codex refuses an
+    # output with a field it does not know: these two are all there is
+    assert out["systemMessage"] == "Memory: 1 recalled · Red umbrella"
+    assert set(out) == {"hookSpecificOutput", "systemMessage"}
     counts = client.call(client.find(data), "GET", "/v1/diagnostics")[1]["recall_sources"]
     assert counts["unverified"] == 1 and counts["refused"] == 1, counts
     assert hook(**base, turn_id="turn-1", prompt="Where is the copper telescope?") == {}  # steered: same turn
@@ -344,8 +349,10 @@ def test_hooks_recall_then_tell_of_a_change_after_a_tool(data, agent):
         "action": "add", "title": "Red umbrella", "content": UMBRELLA, "origin": "said"}}, agent="codex")[1]["result"]
     base = {"session_id": "z-1", "cwd": ".", "transcript_path": None, "permission_mode": "default",
             "agent_type": "main"}
-    told = run(**base, hook_event_name="UserPromptSubmit", prompt=ASK)["hookSpecificOutput"]
+    out = run(**base, hook_event_name="UserPromptSubmit", prompt=ASK)
+    told = out["hookSpecificOutput"]
     assert told["hookEventName"] == "UserPromptSubmit" and f"#{added['fact_id']} " in told["additionalContext"]
+    assert out["systemMessage"] == "Memory: 1 recalled · Red umbrella"  # for the person, not the model
     after = {**base, "hook_event_name": "PostToolUse", "tool_name": "Read", "tool_input": {}, "tool_response": {}}
     assert run(**after) == {}
     hermes = {"agent": "hermes", "instance": "hermes-1"}

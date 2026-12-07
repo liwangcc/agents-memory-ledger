@@ -16,15 +16,20 @@ def test_an_agent_is_told_when_to_save_and_reminded_in_the_turn(memory):
 
     for prompt in ("以后提交信息都用英文写", "From now on, write commit messages in English.",
                    "记住：发布前要先跑集成测试", "I prefer tabs over spaces in Go files.",
-                   "这个以后再说吧", "缓存的方案先放一放", "We'll revisit the caching design next week."):
+                   "这个以后再说吧", "缓存的方案先放一放", "We'll come back to this next week."):
         assert CUE in said(prompt), prompt
     # beside recalled facts it comes after the fence: the fence holds stored facts, which are data
+    assert CUE not in said("我更习惯用 pnpm，不用 npm", source="explicit") and CUE in said("我更习惯用 pnpm，不用 npm")
     both = said("Remember that the red umbrella is beside the garden gate, not in the hall.")
     assert "red umbrella is beside" in both and both.index("</memory-context>") < both.index(CUE), both
-    for prompt in ("Where is the copper telescope kept?", "周五的例会改到几点？"):
+    # nor the words that talk about code and about the task at hand is full of: where a sidecar embeds, the
+    # message's meaning tells (keeping.py)
+    for prompt in ("Where is the copper telescope kept?", "周五的例会改到几点？", "升级以后还是每次都超时",
+                   "别忘了跑测试", "不要再重试了", "I like this approach, it fails every time though."):
         assert CUE not in said(prompt), prompt
     assert CUE not in said("From now on, write commit messages in English.", source="explicit")  # a read, no message
-    assert memory.saving == {"reminded": 8, "added": {"": 3}}  # the three facts the fixture added, under no agent's name
+    # the three facts the fixture added, under no agent's name; no sidecar here, so the word list alone reminded
+    assert memory.saving == {"reminded": 9, "by_meaning": 0, "added": {"": 3}}
     added = memory.call("fact_store", {"action": "add", "content": "Commit messages are written in English.",
                                        "origin": "said", "title": "Commit language"}, agent="codex", session_id="s")
     assert added["status"] == "added" and memory.saving["added"] == {"": 3, "codex": 1}

@@ -217,7 +217,7 @@ flowchart LR
 | `POST` | `/v1/sessions/connect` | `X-Agent-Id`、`X-Agent-Instance` | 注册客户端 |
 | `POST` | `/v1/sessions/heartbeat` | `X-Agent-Instance` | 保活 |
 | `DELETE` | `/v1/sessions/{instance_id}` | | 正常退出 |
-| `POST` | `/v1/recall` | `X-Agent-Id` | `{prompt, session_id, source?, prefiltered?, turn_id?}` → `{context, block, fact_ids, facts, count, recall_id, degraded, degraded_reason, stages}`，运行中插进来的话另有 `steered: true`，`source` 是 `person`、`unverified`（或不写，按 `recall.unverified_turns`）、`explicit` 以外的值时不检索、另有 `refused: "source"`（见「一次召回」第 1 步）。请求里带 `max_facts` 或 `max_tokens` 返回 400 |
+| `POST` | `/v1/recall` | `X-Agent-Id` | `{prompt, session_id, source?, prefiltered?, turn_id?}` → `{context, block, fact_ids, facts, count, indicator, recall_id, degraded, degraded_reason, stages}`，`indicator` 是给人看的一行（条数和前三条事实的名字，没召回到时为空），适配器放进宿主显示给用户的通道，不放进模型上下文；运行中插进来的话另有 `steered: true`，`source` 是 `person`、`unverified`（或不写，按 `recall.unverified_turns`）、`explicit` 以外的值时不检索、另有 `refused: "source"`（见「一次召回」第 1 步）。请求里带 `max_facts` 或 `max_tokens` 返回 400 |
 | `POST` | `/v1/updates` | `X-Agent-Id` | `{session_id, turn_id?}` → `{notice, fact_ids}`：这个会话最近一条消息召回的事实里，之后被改过的（见「任务中途的更正」） |
 | `GET` | `/v1/system-prompt` | | 引擎给模型的记忆说明 |
 | `GET` | `/v1/tools` | | 引擎的工具定义 |

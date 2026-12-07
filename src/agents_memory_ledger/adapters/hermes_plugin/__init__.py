@@ -66,6 +66,7 @@ class AgentsMemoryLedgerProvider(MemoryProvider):
     def __init__(self):
         self._agent, self._session_id = "hermes", ""
         self._source = "unverified"  # who opened the current turn, as on_turn_start found: person, background, unverified
+        self._recalled = 0  # the facts the last prefetch brought: what Hermes' recall indicator shows the person
         self._where: dict | None = None
         self._connection = None
         self._tools: list | None = None
@@ -181,6 +182,7 @@ class AgentsMemoryLedgerProvider(MemoryProvider):
                                          "source": self._source}, timeout=5.0)
 
     def prefetch(self, query: str, *, session_id: str = "") -> str:
+        self._recalled = 0
         if not query:
             return ""
         self._runs(session_id)
@@ -188,7 +190,22 @@ class AgentsMemoryLedgerProvider(MemoryProvider):
         status, found = self._ask("POST", "/v1/recall", {
             "prompt": query, "session_id": session_id or self._session_id or "hermes", "prefiltered": True,
             "source": self._source}, timeout=8.0)
-        return found.get("block", "") if status == 200 else ""  # Hermes fences recalled memory itself
+        if status != 200:
+            return ""
+        count = found.get("count")
+        self._recalled = count if isinstance(count, int) else 0
+        return found.get("block", "")  # Hermes fences recalled memory itself
+
+    def recall_status(self):
+        """What the last prefetch brought, for the recall indicator of a Hermes that has one: a line it shows the
+        person, no part of what the model reads. None: nothing was recalled, or this Hermes has no indicator."""
+        if not self._recalled:
+            return None
+        try:
+            from agent.memory_provider import RecallStatus
+        except ImportError:
+            return None
+        return RecallStatus(provider_label="Memory Ledger", count=self._recalled)
 
     # -- tools and the approval of a write ------------------------------------------------------------------------
 
