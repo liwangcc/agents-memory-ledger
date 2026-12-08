@@ -38,12 +38,12 @@
 | [OpenCode 2](#opencode) | `prompt` 把召回结果放进当前会话 | `execute.before` 检查本次写入是否需要确认；`evaluate` 处理 Ledger 的权限询问，不覆盖显式拒绝规则 | `execute.after` 在工具成功返回后附上事实更正 |
 | [DeepSeek Harness](#deepseek-harnessdsh) | `subagent/start` 标记子代理；`agent/pre-step` 为符合条件的新消息召回 | `tools/pre-execute` 处理写入确认；`tools/execute` 把需要区分会话的记忆读写算到发起调用的会话 | `tools/post-execute` 把事实更正交给当前会话 |
 
-**召回了什么，你看得到。** 自动召回命中时，服务另给一行只给人看的提示（`/v1/recall` 的 `indicator`：条数和前三条
-事实的名字，不含正文），适配器把它放进宿主显示给用户、不交给模型的通道，不占 token：
+自动召回命中时，`/v1/recall` 的 `indicator` 包含条数和前三条事实的标题。适配器通过宿主的钩子输出或召回指示器传递这行提示，
+显示位置由宿主决定。提示与模型收到的记忆正文分开传递。
 
 | 客户端 | 通道 | 状态 |
 |---|---|---|
-| Codex | 钩子输出的 `systemMessage`，显示在这次钩子运行下面（Codex 把它标成 warning） | 2026-12-07 读源码确认它只进界面、不进模型上下文（`codex-rs/hooks/src/events/user_prompt_submit.rs`）；未实机看过 |
+| Codex 桌面端 | 钩子输出的 `systemMessage` | 对话内直接提示尚未支持。当前桌面端将这类消息放在回复下方的「更多操作 → Hook stats → Run history」的钩子详情中 |
 | Claude Code | 钩子输出的 `systemMessage`，显示为一条钩子消息 | 按官方钩子文档；未实机看过 |
 | ZCode | 钩子输出的 `systemMessage` | 官方文档没写这个字段，只写了不认识的字段会被忽略：显示与否未实测，不影响召回 |
 | Hermes | 核心自带的召回指示器（`recall_status`），只有条数，没有名字 | 需要带召回指示器的 Hermes；未实机测 |
