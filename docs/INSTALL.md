@@ -29,6 +29,10 @@ powershell -ExecutionPolicy Bypass -File installers\windows\install.ps1 -Source 
 
 可选参数：`-InstallDir <目录>` 换安装位置，`-NoPath` 不改 PATH。
 
+**升级**就是再执行一次同一条命令。装完后脚本会停掉正在运行的服务（它还带着旧程序），下一个需要它的 Agent
+会用新程序把它拉起来，不用重启 Agent。脚本只停默认数据目录的服务；用 `--data-dir` 另起的要自己停：
+`agents-memory-ledger service stop --data-dir <目录>`。
+
 装完**新开一个终端**，然后：
 
 ```powershell

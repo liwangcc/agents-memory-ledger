@@ -62,6 +62,8 @@ if (-not $python) {
 }
 
 $venv = Join-Path $InstallDir "venv"
+$cli = Join-Path $venv "Scripts\agents-memory-ledger.exe"
+$upgrade = Test-Path -LiteralPath $cli
 if (-not (Test-Path -LiteralPath (Join-Path $venv "Scripts\python.exe"))) {
     $rest = @($python | Select-Object -Skip 1)
     & $python[0] @rest -m venv $venv
@@ -71,6 +73,17 @@ $target = if (Test-Path -LiteralPath $Source) { "$Source[mcp]" } else { $Source 
 & (Join-Path $venv "Scripts\python.exe") -m pip install --upgrade --disable-pip-version-check $target
 if ($LASTEXITCODE -ne 0) { throw "pip could not install $Source. Nothing was added to PATH." }
 
+# An upgrade: a running service still holds the old program. Stopped, the next agent that needs it starts the new one.
+# shortcut: the default data directory's service; one run with --data-dir is stopped with `service stop --data-dir`
+if ($upgrade) {
+    $stopped = (& $cli service stop | Out-String) | ConvertFrom-Json
+    if ($LASTEXITCODE -ne 0) {
+        Write-Warning "The memory service still runs the old program. Run: agents-memory-ledger service stop"
+    } elseif ($stopped.was_running) {
+        Write-Output "The running memory service was stopped; the next agent that needs it starts the new program."
+    }
+}
+
 New-Item -ItemType Directory -Force -Path $bin | Out-Null
 Set-Content -LiteralPath (Join-Path $bin "agents-memory-ledger.cmd") -Encoding ASCII -Value @(
     "@echo off",
@@ -78,7 +91,7 @@ Set-Content -LiteralPath (Join-Path $bin "agents-memory-ledger.cmd") -Encoding A
 )
 if (-not $NoPath) { Set-UserPath $true }
 
-$version = & (Join-Path $venv "Scripts\agents-memory-ledger.exe") --version
+$version = & $cli --version
 Write-Output "Agents' Memory Ledger $version is installed in $InstallDir."
 if ($NoPath) { Write-Output "Command: $(Join-Path $bin 'agents-memory-ledger.cmd')" }
 else { Write-Output "Open a new terminal so that 'agents-memory-ledger' is found, then:" }
