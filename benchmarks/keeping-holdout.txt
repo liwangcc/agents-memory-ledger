@@ -1,0 +1,157 @@
+# Messages the library (src/agents_memory_ledger/keeping.txt) was not written from, to check it against:
+#     python -m agents_memory_ledger.keeping --check benchmarks/keeping-holdout.txt
+# Written by another model for the acceptance of 2026-12-07 (its own results then: holdout.md), in other
+# subjects than the library's. The library and the rules for what is compared have been changed by what these
+# showed since, so they no longer measure sentences nobody has looked at: for that, write new ones.
+# One message under each blank line; a message may run over lines.
+
+[keep]
+
+我偏好把评审意见写成完整句子，避免只有几个孤立的词。
+
+发给合作方的演示稿统一去掉页脚的工单号。
+
+I prefer meeting notes organized by decision owner.
+
+Reports for this team spell out time zones next to every deadline.
+
+验收样本的抽取方式已经定下来了，按客户规模分层抽样。
+
+这套旧报表直接退役，后续由结算看板接替。
+
+We've decided to ship the glossary as a separate booklet.
+
+The cutover is set for after the August invoice run.
+
+刚才把备份周期说错了，实际是每隔两周一次。
+
+我前面说小陆负责采购，其实采购由顾玟负责。
+
+I gave you the wrong room number earlier. The design team is in suite 204.
+
+Correction to the handoff notes: Idris owns renewals and Priya owns onboarding.
+
+我的工作手机在地下实验室没有信号。
+
+盐沼监测项目的原始水位记录以协调世界时归档。
+
+Our field team has a single satellite modem shared across three boats.
+
+I can read Dutch but I need an interpreter when speaking it.
+
+纸质档案的扫描先放一放，等保管室完成搬迁再排期。
+
+日文帮助页暂缓，译者休假结束后再继续校对。
+
+Let's put this off until procurement sends the new vendor list. The import mapping is already drafted.
+
+The badge refresh is on hold pending the accessibility audit. We have already ordered samples.
+
+请看这段堆栈，问题出在哪？
+Job worker stack trace:
+  File "load_fixture.py", line 8, in <module>
+跨组交接一律附上负责人的值班表。
+    batch = parse(raw)
+ValueError: expected a positive count
+请指出最先失败的那一行。
+
+Can you check the output shape here?
+```python
+pages = read_pages(folder)
+```
+The archives team has permanently moved its scanning station from Dock 2 to Dock 5.
+```python
+print(len(pages))
+```
+Could the last line be reached with an empty folder?
+
+这段导入日志在第几步开始出错？
+  File "ingest_batch.py", line 31, in start_batch
+    pipeline.open(source)
+  File "pipeline_runner.py", line 88, in open
+    loader.resolve(source)
+  File "fixture_loader.py", line 47, in resolve
+    adapter.transform(record)
+  File "shape_adapter.py", line 26, in transform
+补充更正：绢云项目的值班交接时间是周四下午三点，之前把日期写成了周五。
+    normalizer.clean(record)
+  File "shape_normalizer.py", line 72, in clean
+    parse_record(record)
+  File "record_parser.py", line 20, in parse_record
+    convert_field(raw)
+  File "value_codec.py", line 12, in convert_field
+    int(raw)
+ValueError: invalid value
+请指出负责转换的函数。
+
+[plain]
+
+这个折线图的第二个峰值是怎么来的？
+
+铜管受热之后会伸长多少？
+
+我偏好的显示模式在哪个菜单里改？
+
+导入前有必要先合并这些空行吗？
+
+目录为什么跳过了第三节？
+
+Which ferry arrives at the island before noon?
+
+How many rows have a blank shipping date?
+
+Can this function accept a list of tuples?
+
+What does this purple triangle mean on the map?
+
+Do you remember what was in the paragraph I just pasted?
+
+把下面这段通知缩成一句话就行。
+
+读完这三行以后，告诉我哪个数字重复了。
+
+这张图把背景换成浅灰，再给我看一下。
+
+这一轮只检查表格的最后一列。
+
+先帮我把这份临时清单按日期倒序排列。
+
+Translate only the caption under this image.
+
+For this reply, put the sample output in a code block.
+
+Round the values in this chart to one decimal place.
+
+Please total the numbers in the two rows below.
+
+Remember to include the legend in this one screenshot.
+
+这段堆栈里哪一层第一次读到空列表？
+Job worker stack trace:
+  File "count_bins.py", line 14, in scan
+    return grouped[0]
+IndexError: list index out of range
+把对应的那一行贴出来就行。
+
+Could you show what this prints for the sample input?
+```python
+values = [8, 1, 3]
+ordered = sorted(values)
+print(ordered[:2])
+```
+Keep the reply to one line.
+
+这段日志看上去有两次重试，能标出它们吗？
+09:30:01 starting job
+09:30:02 reading sample
+09:30:03 lookup entered
+09:30:04 upstream returned 503
+09:30:05 waiting for slot
+09:30:06 attempt 2
+09:30:07 upstream returned 503
+09:30:08 waiting for slot
+09:30:09 attempt 3
+09:30:10 got status 200
+09:30:11 decoding response
+09:30:12 finished sample
+只给我这次的时间戳。

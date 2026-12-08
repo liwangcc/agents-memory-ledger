@@ -5,7 +5,9 @@ reminded to save (core._CUE); what is saved, and whether, stays that model's to 
 the library nothing reads so, and the word list (core._KEEPS) is all there is.
 
     python -m agents_memory_ledger.keeping [--data-dir DIR]    how well the library's lines tell each other apart on
-                                                               the embedding model in use (its sidecar must be up)"""
+                                                               the embedding model in use (its sidecar must be up)
+    python -m agents_memory_ledger.keeping --check FILE        what messages the library has never seen are taken for:
+                                                               FILE as keeping.txt, a blank line between messages"""
 from __future__ import annotations
 
 import argparse
@@ -22,15 +24,26 @@ except ImportError:  # the engine runs without it too: then only the word list r
     np = None
 
 FILE = Path(__file__).with_name("keeping.txt")
-# How much closer to a line to keep than to an ordinary one a sentence must be. Measured 2026-12-07 with the command
-# above, each line against the others, on bge-m3: at 0.00 / 0.02 / 0.05 the word list and the library together
-# reminded for 62 / 57 / 55 of 65 lines to keep, and the library for 5 / 2 / 1 of 59 ordinary ones. A message is
-# compared sentence by sentence, so the ordinary ones add up: 0.02, not 0.
+# How much closer to a line to keep than to an ordinary one a sentence must be. Measured 2026-12-07 on bge-m3 with the
+# two commands above, the word list and the library together, at 0.00 / 0.02 / 0.05. The library's lines, each against
+# the others: reminded for 69 / 61 / 54 of 73 to keep and 6 / 2 / 1 of 68 ordinary. The messages another model wrote
+# (benchmarks/keeping-holdout.txt; the library was changed by what they showed, so they flatter it): for 22 / 19 / 12
+# of 23 to keep and 2 / 1 / 0 of 23 ordinary. 0.02, not 0: most messages are ordinary, so the reminders for nothing
+# count for more than these shares show, and what 0 adds lies within the noise (in one of those messages a question
+# read more like a line to keep than the fact stated beside it). Not 0.05: it loses 7 of the 19.
 # shortcut: one margin for every embedding model, measured on bge-m3; run the command on another and set it by that
 MARGIN = 0.02
 # where a sentence ends; its closing mark stays with it: a question mark is much of what makes a question one
 _SPLIT = re.compile(r"(?<=[。！？!?；;])|\n+|(?<=\.)\s+")
-_SHORTEST, _LONGEST = 4, 200  # characters: a shorter sentence is not compared, a longer one is cut
+# Pasted with the message, not what the person says: a fenced block; a line that is indented (a frame of a stack
+# trace, code) or begins with a date or a time (a log)
+_FENCED = re.compile(r"```.*?(?:```|\Z)", re.S)
+_PASTED = re.compile(r"(?m)^(?:[ \t]+|\[?(?:\d{4}-\d{2}-\d{2}|\d{1,2}:\d{2})).*$")
+# written without spaces (kana, Han, hangul): a character counts as a word
+_CJK = re.compile("[%c-%c%c-%c%c-%c]" % (0x3040, 0x30FF, 0x3400, 0x9FFF, 0xAC00, 0xD7AF))
+_WORD = re.compile(r"[^\W\d_]+")
+_FEWEST = 4  # words: a shorter piece (a fragment of a log, "ok then") says too little to be told apart
+_LONGEST = 200  # characters: a longer sentence is cut
 _EACH_END = 6  # of a message with more sentences, those at its start and at its end are compared (pasted text between)
 _BATCH = 16  # library lines per request: a recall's own request to the sidecar waits for one batch at most
 _LOAD_SECONDS, _PAUSE = 30.0, 60.0  # what a batch may take (a CPU); how long a sidecar that failed is left alone
@@ -50,10 +63,28 @@ def lists(text: str | None = None) -> tuple[list[str], list[str]]:
     return found["[keep]"], found["[plain]"]
 
 
+def messages(text: str) -> tuple[list[str], list[str]]:
+    """As lists(), of a file whose messages may run over lines (--check): a blank line ends one."""
+    found: dict = {"[keep]": [], "[plain]": []}
+    into, lines = None, []
+    for line in [*text.splitlines(), ""]:
+        if line.strip() in found or not line.strip():
+            if lines and into is not None:
+                into.append("\n".join(lines))
+            into, lines = found.get(line.strip(), into), []
+        elif lines or not line.startswith("#"):  # a line of a pasted log may begin with #: a note stands alone
+            lines.append(line.rstrip())
+    return found["[keep]"], found["[plain]"]
+
+
 def pieces(prompt: str) -> list[str]:
-    """The sentences of a message that are compared."""
-    found = [piece.strip()[:_LONGEST] for piece in _SPLIT.split(prompt)]
-    found = [piece for piece in found if len(piece) >= _SHORTEST]
+    """The sentences of a message that are compared: what the person wrote, without what was pasted with it (a
+    fenced block, indented or time-stamped lines) and without pieces of fewer than a few words. shortcut: pasted
+    lines that look like neither are read as sentences, and of more than twelve only those at the two ends."""
+    found = [piece.strip()[:_LONGEST]
+             for piece in _SPLIT.split(_PASTED.sub("", _FENCED.sub("\n", prompt.strip())))]
+    found = [piece for piece in found
+             if len(_CJK.findall(piece)) + len(_WORD.findall(_CJK.sub(" ", piece))) >= _FEWEST]
     return found if len(found) <= 2 * _EACH_END else found[:_EACH_END] + found[-_EACH_END:]
 
 
@@ -82,6 +113,13 @@ class Library:
         except _FAILED:
             self._again = time.monotonic() + _PAUSE
 
+    def margins(self, texts: list[str], seconds: float):
+        """How much closer each of *texts* is to a line to keep than to any ordinary one; raises what the request
+        raises."""
+        keep, plain = self.vectors
+        got = np.asarray(self._embed(texts, seconds), dtype="float32")
+        return (got @ keep.T).max(axis=1) - (got @ plain.T).max(axis=1)
+
     def like(self, prompt: str, seconds: float) -> bool:
         """Is a sentence of *prompt* closer, by MARGIN, to a line to keep than to any ordinary one? False as well
         while the library is being embedded (started here, in the background) and after the sidecar failed."""
@@ -96,9 +134,7 @@ class Library:
         if not texts:
             return False
         try:
-            keep, plain = self.vectors
-            got = np.asarray(self._embed(texts, seconds), dtype="float32")
-            return bool(((got @ keep.T).max(axis=1) - (got @ plain.T).max(axis=1) >= MARGIN).any())
+            return bool((self.margins(texts, seconds) >= MARGIN).any())
         except _FAILED as failed:
             if isinstance(failed, ValueError):  # vectors of another length: the sidecar serves another model now
                 self.vectors = None
@@ -110,42 +146,61 @@ def main() -> None:
     from . import config as settings
     from . import sidecar
 
-    parser = argparse.ArgumentParser(description="How well the library's lines tell each other apart on the embedding "
-                                                 "model in use: each line against all the others.")
+    parser = argparse.ArgumentParser(description="How well the library tells what states something to keep from what "
+                                                 "does not, on the embedding model in use.")
     parser.add_argument("--data-dir", type=Path)
-    config = settings.load(parser.parse_args().data_dir)
+    parser.add_argument("--check", type=Path, metavar="FILE",
+                        help="messages the library has never seen, under [keep] and [plain] with a blank line between "
+                             "them; without it, the library's own lines, each against all the others")
+    options = parser.parse_args()
+    config = settings.load(options.data_dir)
     url, store = sidecar.address(config), sidecar.store_id(config.file(config.values["storage"]["database"]))
     library = Library(
         lambda texts, seconds: sidecar.send(url, store, "/embed", {"texts": texts}, seconds)[1]["vectors"])
     try:
         library.load()
+        if options.check:
+            keep, plain = messages(options.check.read_text(encoding="utf-8"))
+            read = [_read(library, message) for message in keep + plain]
+            closest, said = np.array([margin for margin, _ in read]), [sentence for _, sentence in read]
+            as_keep, as_plain = closest[:len(keep)], closest[len(keep):]
+        else:  # a line's closeness to the closest of the others, itself left out
+            (keep, plain), (kept, ordinary) = lists(), library.vectors
+            among = [lines @ lines.T - 2 * np.eye(len(lines), dtype="float32") for lines in (kept, ordinary)]
+            as_keep = among[0].max(axis=1) - (kept @ ordinary.T).max(axis=1)
+            as_plain = (ordinary @ kept.T).max(axis=1) - among[1].max(axis=1)
+            said = [""] * len(keep + plain)
     except _FAILED as failed:
-        sys.exit(f"The sidecar of this store did not embed the library ({type(failed).__name__}: {failed}).")
-    (keep, plain), (kept, ordinary) = lists(), library.vectors
-
-    def nearest(lines, others, same: bool):  # how close each line is to the closest of the others, itself left out
-        close = lines @ others.T
-        if same:
-            np.fill_diagonal(close, -1.0)
-        return close.max(axis=1)
+        sys.exit(f"The sidecar of this store did not embed the text ({type(failed).__name__}: {failed}).")
 
     from .core import _KEEPS  # the word list: a message it knows is reminded for before the library is asked
 
-    as_keep = nearest(kept, kept, True) - nearest(kept, ordinary, False)
-    as_plain = nearest(ordinary, kept, False) - nearest(ordinary, ordinary, True)
-    worded = np.array([bool(_KEEPS.search(line)) for line in keep])
+    worded = [np.array([bool(_KEEPS.search(line)) for line in lines]) for lines in (keep, plain)]
     sys.stdout.reconfigure(encoding="utf-8")
     print(f"model: {(sidecar.health(url) or {}).get('model')}")
     for margin in sorted({0.0, 0.02, 0.05, 0.08, 0.12, MARGIN}):
         print(f"margin {margin:.2f}{' (in use)' if margin == MARGIN else '':9}  reminds for "
-              f"{(as_keep >= margin).sum()} of {len(keep)} to keep ({((as_keep >= margin) | worded).sum()} with the "
-              f"word list), and for {(as_plain >= margin).sum()} of {len(plain)} ordinary")
-    for title, lines, margins, wrong in (
-            ("to keep, reminded for by neither", keep, as_keep, (as_keep < MARGIN) & ~worded),
-            ("ordinary, reminded for", plain, as_plain, as_plain >= MARGIN)):
+              f"{(as_keep >= margin).sum()} of {len(keep)} to keep ({((as_keep >= margin) | worded[0]).sum()} with "
+              f"the word list), and for {(as_plain >= margin).sum()} of {len(plain)} ordinary "
+              f"({((as_plain >= margin) | worded[1]).sum()} with the word list)")
+    for title, lines, margins, words, wrong, told in (
+            ("to keep, reminded for by neither", keep, as_keep, worded[0], (as_keep < MARGIN) & ~worded[0], said),
+            ("ordinary, reminded for", plain, as_plain, worded[1], (as_plain >= MARGIN) | worded[1], said[len(keep):])):
         print(f"\n{title}:")
-        for line, margin in sorted(zip(np.array(lines)[wrong], margins[wrong]), key=lambda pair: pair[1]):
-            print(f"  {margin:+.3f}  {line}")
+        for n in sorted(np.flatnonzero(wrong), key=lambda n: margins[n]):
+            first = lines[n].splitlines()[0]
+            by = "the word list" if words[n] and margins[n] < MARGIN else told[n] if told[n] != first else ""
+            print(f"  {margins[n]:+.3f}  {first[:100]}" + (f"   <- {by[:80]}" if by else ""))
+
+
+def _read(library: Library, message: str) -> tuple[float, str]:
+    """(the margin of the sentence of *message* that reads most like one to keep, that sentence); -1 with nothing to
+    compare."""
+    texts = pieces(message)
+    if not texts:
+        return -1.0, ""
+    margins = library.margins(texts, _LOAD_SECONDS)
+    return float(margins.max()), texts[int(margins.argmax())]
 
 
 if __name__ == "__main__":

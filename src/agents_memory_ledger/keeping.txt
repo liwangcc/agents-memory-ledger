@@ -39,6 +39,8 @@ We've decided to drop Redis and keep everything in SQLite.
 Let's go with the second design.
 讨论完了，数据库就用 Postgres
 We settled on REST for the public API.
+旧系统下个月停用，之后都走新平台
+The launch is scheduled for after the security audit.
 # a correction
 不对，默认分支是 main，不是 master
 你搞错了，测试命令是 make check
@@ -47,6 +49,7 @@ Actually, the default branch is main, not master.
 Correction: the test command is make check.
 不是 3000 端口，是 8080
 No, the config lives in settings.toml, not config.yaml.
+Correction: Ana owns billing and Tom owns support.
 # a fact about the user, a person or the project
 我是这个项目唯一的维护者
 我的电脑是 Windows，没有装 WSL
@@ -57,6 +60,11 @@ No, the config lives in settings.toml, not config.yaml.
 这个仓库只在 Linux 上部署，不用考虑 Windows
 生产环境的配置只有管理员能改
 后端的问题找小李，她负责接口
+我对花生过敏
+我每周三下午不在办公室
+这个项目的数据每晚零点同步一次
+I work from the Berlin office on Fridays.
+All invoices in this project are archived in UTC.
 叫我阿明就行
 我的时区是东八区
 I'm the only maintainer of this project.
@@ -130,6 +138,16 @@ Show me the files you just changed.
 Compare these two approaches for speed.
 先跑一遍测试再说
 等构建完了再看结果
+# how this one answer should look: said for the turn, not for good
+给我个大概的数字就行
+把结果直接贴出来就行
+这次的回复写短一点
+这张表换成横向的再发我一次
+只看这一页，别的先不管
+Just give me the short version this time.
+For this one, a rough estimate is enough.
+Make this chart's title bigger and show it again.
+Only look at the first page for now.
 # pasted with a message: code, logs, paths
 TypeError: Cannot read properties of undefined (reading 'map')
 Traceback (most recent call last):

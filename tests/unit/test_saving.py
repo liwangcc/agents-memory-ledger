@@ -25,7 +25,9 @@ def test_an_agent_is_told_when_to_save_and_reminded_in_the_turn(memory):
     # nor the words that talk about code and about the task at hand is full of: where a sidecar embeds, the
     # message's meaning tells (keeping.py)
     for prompt in ("Where is the copper telescope kept?", "周五的例会改到几点？", "升级以后还是每次都超时",
-                   "别忘了跑测试", "不要再重试了", "I like this approach, it fails every time though."):
+                   "别忘了跑测试", "不要再重试了", "I like this approach, it fails every time though.",
+                   "我偏好的主题在哪里改？", "Do you remember which file we changed?",
+                   "Remember to run the linter on this one."):
         assert CUE not in said(prompt), prompt
     assert CUE not in said("From now on, write commit messages in English.", source="explicit")  # a read, no message
     # the three facts the fixture added, under no agent's name; no sidecar here, so the word list alone reminded

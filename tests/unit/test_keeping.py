@@ -26,6 +26,9 @@ def test_the_library_holds_two_kinds_the_word_list_agrees_with():
     # an ordinary line the word list reminds for would be told two ways
     assert [line for line in PLAIN if core._KEEPS.search(line)] == []
     assert keeping.lists("[keep]\n# a note\n a \n\n[plain]\nb\n") == (["a"], ["b"])
+    # a file of messages to check the library against: one may run over lines, a blank line ends it
+    assert keeping.messages("# why\n[keep]\n# a note\none\n# pasted\ntwo\n\nthree\n[plain]\n\nfour\n") == (
+        ["one\n# pasted\ntwo", "three"], ["four"])
 
 
 def test_a_sentence_closer_to_a_line_to_keep_brings_the_reminder():
@@ -39,8 +42,16 @@ def test_a_sentence_closer_to_a_line_to_keep_brings_the_reminder():
     assert [text for batch in asked for text in batch] == KEEP + PLAIN
     assert library.like(RULE, 1.0) and not library.like(ASK, 1.0) and not library.like("ok", 1.0)
     assert library.like(f"Fix the failing test first.\n{RULE}\nThen run the build", 1.0)
-    assert keeping.pieces("好。把构建跑一遍；然后看日志吗？" + "x" * 300) == ["把构建跑一遍；", "然后看日志吗？", "x" * 200]
-    assert len(keeping.pieces("\n".join(f"line number {n}" for n in range(40)))) == 12
+    assert keeping.pieces("好。把构建跑一遍；然后看日志吗？" + "word " * 100) == [
+        "把构建跑一遍；", "然后看日志吗？", ("word " * 100)[:200]]
+    assert len(keeping.pieces("\n".join(f"this is line number {n}" for n in range(40)))) == 12
+    # what the person wrote, not what was pasted with it: a fenced block, an indented line (a frame of a trace), a
+    # line with a time before it (a log); nor a fragment of a few words
+    pasted = ("看下这个报错：\n```\nTypeError: x is not a function\n```\nwaiting for slot\n"
+              '  File "load.py", line 8, in read_all_the_rows\n09:30:04 upstream returned 503 to the caller\n'
+              "[2026-12-07 10:15:32] the worker gave up on it\n以后遇到这种先查类型定义")
+    assert keeping.pieces(pasted) == ["看下这个报错：", "以后遇到这种先查类型定义"]
+    assert keeping.pieces("  以后都用中文回答我") == ["以后都用中文回答我"]  # a space before the message is not a paste
 
     def down(texts, seconds):
         raise ConnectionRefusedError("no sidecar")
