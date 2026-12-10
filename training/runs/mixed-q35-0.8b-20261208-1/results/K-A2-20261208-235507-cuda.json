@@ -1,0 +1,176 @@
+{
+  "test": "K-A2",
+  "run": "mixed-q35-0.8b-20261208-1",
+  "source": "K-A2（Claude 保管，句子不进仓库）",
+  "sha256": "221e43202b2e3672e1cb7129fce17c6f0125abd969a1bc3514b0b24af88f55b7",
+  "references": null,
+  "device": "cuda",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "torch": "2.15.0+cu132",
+  "dtype": "bf16",
+  "cpu_threads": null,
+  "thresholds": [
+    {
+      "threshold": 0.3,
+      "hits": [
+        50,
+        50
+      ],
+      "false_positives": [
+        2,
+        50
+      ],
+      "zh_hits": [
+        28,
+        28
+      ],
+      "zh_false_positives": [
+        1,
+        28
+      ]
+    },
+    {
+      "threshold": 0.4,
+      "hits": [
+        50,
+        50
+      ],
+      "false_positives": [
+        2,
+        50
+      ],
+      "zh_hits": [
+        28,
+        28
+      ],
+      "zh_false_positives": [
+        1,
+        28
+      ]
+    },
+    {
+      "threshold": 0.5,
+      "hits": [
+        50,
+        50
+      ],
+      "false_positives": [
+        2,
+        50
+      ],
+      "zh_hits": [
+        28,
+        28
+      ],
+      "zh_false_positives": [
+        1,
+        28
+      ]
+    },
+    {
+      "threshold": 0.6,
+      "hits": [
+        50,
+        50
+      ],
+      "false_positives": [
+        2,
+        50
+      ],
+      "zh_hits": [
+        28,
+        28
+      ],
+      "zh_false_positives": [
+        1,
+        28
+      ]
+    },
+    {
+      "threshold": 0.7,
+      "hits": [
+        50,
+        50
+      ],
+      "false_positives": [
+        2,
+        50
+      ],
+      "zh_hits": [
+        28,
+        28
+      ],
+      "zh_false_positives": [
+        1,
+        28
+      ]
+    },
+    {
+      "threshold": 0.8,
+      "hits": [
+        50,
+        50
+      ],
+      "false_positives": [
+        2,
+        50
+      ],
+      "zh_hits": [
+        28,
+        28
+      ],
+      "zh_false_positives": [
+        1,
+        28
+      ]
+    },
+    {
+      "threshold": 0.9,
+      "hits": [
+        50,
+        50
+      ],
+      "false_positives": [
+        2,
+        50
+      ],
+      "zh_hits": [
+        28,
+        28
+      ],
+      "zh_false_positives": [
+        1,
+        28
+      ]
+    }
+  ],
+  "errors_at_half": [
+    {
+      "id": "plain/39",
+      "label": "plain",
+      "zh": true,
+      "p": 0.9914224743843079,
+      "ms": 43.234579999989364,
+      "pieces": 1
+    },
+    {
+      "id": "plain/40",
+      "label": "plain",
+      "zh": false,
+      "p": 0.9399133324623108,
+      "ms": 45.97155599913094,
+      "pieces": 1
+    }
+  ],
+  "latency": {
+    "unit": "ms/message",
+    "warmups": 46,
+    "warmup_source": "keeping-holdout.txt",
+    "n": 100,
+    "p50": 44.09342300004937,
+    "p95": 48.77499599961083
+  },
+  "peak_allocated_mib": 1460.06396484375,
+  "peak_reserved_mib": 1486.0,
+  "note": "Claude 独立验收，WSL 同一环境，每个候选只评分一遍；K-A2 已用过，以后只做相对比较"
+}

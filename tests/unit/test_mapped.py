@@ -85,11 +85,9 @@ def test_each_fact_is_a_file_that_says_what_the_store_holds(memory):
         "---", NOTE, f"fact: {umbrella}", f"rev: {rev(memory, umbrella)}", "title: The red umbrella",
         "keywords: umbrella", "origin: said", "---", "The red umbrella is beside the garden gate.", ""])
     assert FACTS[2][0] in said(memory, meeting) and "keywords: 例会" in said(memory, meeting)
-    # a recalled line names the fact and carries no revision: #N is N.md, which the tool's description says once
+    # A recalled line names the fact and omits its revision.
     found = memory.recall(UMBRELLA, agent="codex", session_id="s", source="person")
     assert f"- #{umbrella} [" in found["context"] and "rev" not in found["block"] and " v" not in found["block"]
-    store = next(tool for tool in memory.tool_schemas() if tool["name"] == "fact_store")
-    assert f"{str(folder(memory)).replace(chr(92), '/')}/N.md" in store["description"]
     assert memory.files()["facts"] == 3
 
 

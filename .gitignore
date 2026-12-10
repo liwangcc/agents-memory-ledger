@@ -17,4 +17,12 @@ dist/
 *.whl
 *.safetensors
 !/models/recall-lora/adapter.safetensors
+!/models/keep-lora/adapter_model.safetensors
 *.pt
+/training/keeping/sentences.jsonl
+/training/keeping/corrections.jsonl
+/training/keeping/vectors.npz
+/training/keeping/head.npz
+/training/runs/**/*.safetensors
+/training/runs/**/*.npz
+!/training/runs/**/train.log

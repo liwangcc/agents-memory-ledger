@@ -37,6 +37,7 @@ _HERE = Path(__file__).resolve().parent
 _TOKEN = "_approval_token"  # rides in the approved arguments from Hermes' approval prompt to the tool call
 _RETRY_AFTER = 30.0  # seconds without the service before the next attempt to reach or start it
 _START_WAIT = 10.0  # the longest a turn waits for the service to start
+_REMINDER = "[Memory] Saving reminder for the current user message."
 # Hermes names an MCP server's tools mcp__<server>__<tool>; the service's instructions name them bare
 _MCP_PREFIX = "mcp__agents_memory_ledger__"
 _SESSION = "_memory_session"  # adapters/mcp.py SESSION: the argument that tells the MCP server whose call it is
@@ -194,7 +195,10 @@ class AgentsMemoryLedgerProvider(MemoryProvider):
             return ""
         count = found.get("count")
         self._recalled = count if isinstance(count, int) else 0
-        return found.get("block", "")  # Hermes fences recalled memory itself
+        # Hermes wraps everything from prefetch as reference data. Carry the reminder as a signal for fact_store's
+        # instructions, using the service's flag so it also arrives on turns that recalled zero facts.
+        reminder = _REMINDER if found.get("reminded") else ""
+        return "\n\n".join(filter(None, (found.get("block", ""), reminder)))
 
     def recall_status(self):
         """What the last prefetch brought, for the recall indicator of a Hermes that has one: a line it shows the

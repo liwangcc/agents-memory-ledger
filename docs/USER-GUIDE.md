@@ -15,6 +15,10 @@
 - **模型要记东西时**，新增直接写入，不问你。一条事实最多 500 个字符，召回时整条显示，模型不用再去读全文；更长的
   不写入，模型会被要求只存结论、拆成几条各自能读懂的事实，或者写成文件、让事实指向它（见下面「长内容写成文件，
   事实指向它」）。之前存进去、超过 500 字的事实保留原样，召回时只显示前 500 字，下次改写时要拆短。
+- **同一件事不存两遍，由模型判断**。新增一条之后，服务把说法相近的已有事实列在结果里给模型看：词面重合高的；开了
+  语义召回时，还有换了说法、向量上接近的（`similar` 里带 `similarity` 的那些，最多 3 条）。是把旧的那条改成新的、
+  合并成一条，还是两条都留，由模型决定；服务不拦截、不自动合并。只在新增时比，改已有事实时不比。「多接近才列出来」
+  是一个固定的余弦门槛（`alike.py` 里的 `COS`），换了向量模型要重新量：`python -m agents_memory_ledger.alike`。
 - **让模型主动存**。服务在工具说明的开头告诉每个 Agent 什么时候该存：你说了偏好或规则、做了决定、纠正了它、
   讲了关于你自己或项目的事实，或者一项工作有了以后还要接着用的结果；并说明新增不需要批准、存错了能改、拿不准
   就标成推断。你的话里带有「记住」「从现在起」「一律」「我习惯」「先放一放」、句首的「以后」这类单看就表示要长期记住的词时，召回内容旁边还会加一句提醒，
@@ -22,13 +26,18 @@
   的提示词库（`keeping.txt`，一组「该存的话」和一组「普通的话」做对照，不随使用增长），用同一个向量模型把你这句话
   逐句和库比对，离「该存的」更近也加这句提醒；存不存、存什么仍由模型决定。
   诊断信息里有提醒的次数（`by_meaning` 是其中靠比对触发的）和各 Agent 新增的条数，能看出哪个模型还是不爱存。
+  这组计数只算服务这一次启动以来的；跨天要看日志（`agents-memory-ledger logs`）：召回那一行的
+  `reminded=words|meaning|adapter|decision|no`，和每新增一条事实的 `added agent=…`。对照库在没见过的话上只接得住一半
+  左右；想更准，有 CUDA 的机器可以挂本机的提醒 adapter，见[用提醒 adapter 判断要不要提醒](#用提醒-adapter-判断要不要提醒可选要-cuda)；
+  也可以接一个决策模型，见[用决策模型判断要不要提醒](#用决策模型判断要不要提醒可选)。
 - **看得到它在工作**。自动召回到事实时，Agent 界面里多一行给你看的提示，例如「记忆：召回 3 条 · 发版计划 ·
   默认分支 · 提交语言」：条数和前三条事实的名字，不含正文，语言跟 `approvals.language`。这一行只给人看，不进
   模型的上下文，不占 token；没召回到东西时不显示。各 Agent 显示成什么样、哪些还没有，见
   [Agent 适配器](AGENT-ADAPTERS.md#钩子速查)。
+- **模型用 `fact_store` 增删改查事实。** 用 `search` 查找，用 `get` 按编号读正文和修订号。改写时用 `change` 或
+  `correct` 提交整条新正文，`expect` 带上最近读到的修订号。附件正文由模型用原生文件工具读写。
 - **每条事实也是一个文件**，在数据目录的 `facts/` 里，文件名是事实编号（`#12` 就是 `facts/12.md`）。文件开头
-  是几行头部（名字、关键词、来源等），下面是事实正文。模型用它自己的文件工具读、搜、改这些文件，你也可以用
-  编辑器直接改：
+  是几行头部（名字、关键词、来源等），下面是事实正文。你可以用编辑器直接改：
   - 改正文或头部的行，就是改这条事实；删掉文件，就是把这条事实标为不再成立（能退回）；新建一个文件，就是新增
     一条事实，没写 `title` 行时用文件名当名字，收下后文件会改名成它的编号。
   - 库仍然是准的那份，只有服务写库。服务在每次召回、每次工具调用之后查看这些文件，把改动按工具写入的同一套
@@ -164,6 +173,11 @@ Agent 写的。
 | `models.embedding.command` | 空 | 启动侧车的命令。写了之后由服务启动和停止侧车，见[语义召回](#语义召回) |
 | `models.embedding.model` | `models/bge-m3` | 向量模型目录，服务启动侧车时用 |
 | `models.reranker.enabled` / `model` | `false` / 空 | 复核精排和它的模型目录 |
+| `models.reranker.adapter` | 空 | 召回 adapter 的文件（`models/recall-lora/adapter.safetensors`）。写了它，`model` 就要指向官方原版底座，不是合并出来的目录 |
+| `models.reminder.adapter` | 空 | 提醒 adapter 的目录（`models/keep-lora`），和精排共用底座，只在 CUDA 上加载。见[用提醒 adapter 判断要不要提醒](#用提醒-adapter-判断要不要提醒可选要-cuda) |
+| `models.decision.url` | 空 | 决策模型的接口地址，不带末尾的 `/systemone`；空着就不用。只接受 https，或本机的 http。见[用决策模型判断要不要提醒](#用决策模型判断要不要提醒可选) |
+| `models.decision.model` / `threshold` | 空 / `0.4` | 模型名，和「是」的概率到多少才提醒 |
+| `models.decision.key_env` | `AGENTS_MEMORY_LEDGER_DECISION_KEY` | 从哪个环境变量读密钥。密钥不写进 `memory.toml` |
 | `lifecycle.idle_seconds` | `60` | 没有客户端多久后服务退出 |
 | `lifecycle.heartbeat_seconds` / `stale_after_seconds` | `10` / `30` | 客户端心跳间隔，多久没心跳算掉线 |
 | `approvals.token_seconds` | `600` | 一次确认最长可以等多久 |
@@ -174,6 +188,75 @@ Agent 写的。
 `adapters.*`、`storage.backup_before_migration`。只接受一个取值、写别的值直接报错的：
 `recall.max_facts = 5`（引擎每轮固定最多 5 条词法事实，加语义最多 7 条；想压缩召回内容用 `recall.max_tokens`）、
 `approvals.mode = "inherit-host"`、`approvals.batch_delete = "one-confirmation"`、`partitions.mode = "shared"`。
+
+## 用决策模型判断要不要提醒（可选）
+
+「让模型主动存」里说的那句提醒，默认由词表和对照库决定给不给。对照库在没见过的话上只接得住一半左右。决策模型
+是另一类模型：给它一段文字和一个是否问题，它只回一个概率，不生成文字。拿它来问「这句话是不是以后还用得上的
+表态」，准得多。这一层默认关闭，开了以后它排在对照库前面，存不存、存什么仍然由干活的模型决定。
+
+```toml
+[models.decision]
+url = "https://<服务商给的地址>/compatible-mode/v1"   # 不带 /systemone
+model = "decision-model"
+threshold = 0.4
+```
+
+密钥放进环境变量 `AGENTS_MEMORY_LEDGER_DECISION_KEY`（或用 `key_env` 指到你已有的变量），再
+`agents-memory-ledger service stop` 让服务重新读配置。本机跑的决策模型服务没有密钥，地址写成
+`http://127.0.0.1:<端口>/v1` 即可。
+
+开之前要知道的：
+
+- **你的话会发给这个接口**。每条消息去掉粘贴内容（代码块、缩进行、带时间戳的行）后拆成句子，每句问一次，同时
+  发出；一条消息通常 1 到 3 次请求，最多 12 次。含密钥的消息整条不发。词表已经命中的消息不问。用云端接口就是
+  把这些句子发到服务商那里；不想发出去就别开，或者用本机的模型。
+- **接口没应答时退回对照库和词表**，那一轮照常进行；之后一分钟内不再问它。所有句子合起来最多等 1 秒。
+- **门槛跟着模型走**。`0.4` 是在阿里云百炼的 `decision-model` 上量的（2026-12-08，三份测试文件共 67 条该存的、
+  67 条普通的）：提醒到 65 条，误提醒 0 条；同样的文件上对照库是 47 条。同一家的免费预览版
+  `decision-model-preview` 不如对照库，不要用。别的模型概率分布不一样，要自己量：
+  `python benchmarks/decide.py <模型> <测试文件>` 打印各门槛下的命中和误报。
+- **花费**。一次请求大约 150 个 token；按百炼每百万输入 token 0.3 元算，一年几块钱。
+- 接口用的是 System One 这套请求格式：`POST <url>/systemone`，`{"model", "state", "questions"}`，一个 `noul`
+  （是否）问题。说这套格式的服务都能接，云端的和几个开源决策模型自带的本机服务都是。
+- 诊断信息的 `saving.by_decision` 和日志里的 `reminded=decision` 是它促成的提醒。
+
+## 用提醒 adapter 判断要不要提醒（可选，要 CUDA）
+
+对照库之外的另一条路，句子不出本机：在精排用的 Qwen3-Reranker-0.6B 底座上再挂一个约 9 MB 的提醒 adapter
+（[`models/keep-lora`](../models/keep-lora/README.zh-CN.md)），由它逐句判断「这句话以后的会话里还用得上吗」。
+底座只加载一次，召回和提醒各用各的 adapter。
+
+两个前提：
+
+- **有 CUDA**。CPU 上一条消息要 0.9 到 2.4 秒，所以没有 CUDA 时侧车不加载它，提醒照旧由对照库和词表决定。
+- **精排改用「原版底座加 adapter」**。`[models.reranker] model` 指向官方原版底座，不是 `merge.py` 合并出来的
+  目录；`adapter` 指向召回的 `adapter.safetensors`。侧车启动时会校验底座的 SHA-256，对不上就不加载精排。
+
+```toml
+[models.reranker]
+enabled = true
+model = "C:\\Example\\Models\\qwen3-base"                                # 官方原版底座，不是合并后的目录
+adapter = "C:\\Example\\agents-memory-ledger\\models\\recall-lora\\adapter.safetensors"
+
+[models.reminder]
+adapter = "C:\\Example\\agents-memory-ledger\\models\\keep-lora"
+```
+
+改完 `agents-memory-ledger service stop` 让服务重新起侧车，再跑 `agents-memory-ledger doctor`：侧车没带上
+提醒 adapter 时它会说明原因。
+
+开之前要知道的：
+
+- **效果**（2026-12-09 量的）。在没用来调过任何东西的 100 条消息上（该存的和普通的各 50 条），它提醒到 50 条、
+  误提醒 3 条；对照库是 29 条和 14 条。数字的来历见 [TRAINING-RESULTS.md](TRAINING-RESULTS.md)。
+- **耗时**。同一台笔记本上，整次召回的中位数从 511 毫秒变成 562 到 577 毫秒。底座是共用的，两个 adapter 各约 9 MB；
+  连同向量模型，侧车进程在那台笔记本上约占 2.6 GB 显存。
+- **先后**。词表命中的消息谁也不问。配了决策模型时先问它，它没应答再问 adapter；adapter 没应答时退回对照库，
+  之后一分钟内不再问它。
+- **精排的打分会有很小的数值差**。「原版底座加 adapter」和合并后的模型算出来的分数最多差 0.5，在留出的测试上
+  各项指标没有变化。
+- 诊断信息的 `saving.by_adapter` 和日志里的 `reminded=adapter` 是它促成的提醒。
 
 ## 语义召回
 

@@ -1,0 +1,66 @@
+{
+  "comparison": "exact Unicode original strings; individual keep sentences, recall queries and fact bodies",
+  "reference": "mixed-q35-0.8b-20261209-2",
+  "distinct_text_matches": {
+    "K-T1": {
+      "keep": 0,
+      "judge": 0
+    },
+    "K-T2": {
+      "keep": 0,
+      "judge": 0
+    },
+    "K-T3": {
+      "keep": 0,
+      "judge": 0
+    },
+    "J-H": {
+      "keep": 0,
+      "judge": 0,
+      "judge_full_pair_matches": 0
+    },
+    "J-T": {
+      "keep": 0,
+      "judge": 1,
+      "judge_full_pair_matches": 0
+    },
+    "J-dev": {
+      "keep": 0,
+      "judge": 0,
+      "judge_full_pair_matches": 0
+    }
+  },
+  "matched_evaluation_queries": [
+    {
+      "row": "task:T12",
+      "field": "query",
+      "sha256": "0ca9702222744a22c8bdb7bf70568089a1a1a41ced97f7bba1c749192397aa14",
+      "train_keys": [
+        "lib_05/18/a1",
+        "lib_05/18/a2",
+        "lib_05/18/a3",
+        "lib_05/18/a4",
+        "lib_05/18/a5",
+        "lib_05/18/a6",
+        "lib_05/18/a7",
+        "lib_05/18/a8",
+        "lib_05/18/a9",
+        "lib_05/18/a10",
+        "lib_05/18/a11",
+        "lib_05/18/a12",
+        "lib_05/18/a13",
+        "lib_05/18/a14",
+        "lib_05/18/a15",
+        "lib_05/18/a16",
+        "lib_05/18/a17",
+        "lib_05/18/a18",
+        "lib_05/18/a19",
+        "lib_05/18/a20",
+        "lib_05/18/a21",
+        "lib_05/18/a22",
+        "lib_05/18/a23",
+        "lib_05/18/a24"
+      ]
+    }
+  ]
+}

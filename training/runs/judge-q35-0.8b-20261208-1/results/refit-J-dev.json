@@ -1,0 +1,25 @@
+{
+  "run": "judge-q35-0.8b-20261208-1",
+  "refit": [
+    0.7321,
+    0.527,
+    1.9926,
+    -0.8087
+  ],
+  "original": [
+    0.5502,
+    0.5578,
+    2.3547,
+    -2.1772
+  ],
+  "order": [
+    "strict",
+    "words",
+    "closest",
+    "bias"
+  ],
+  "add": 0.2,
+  "keep": 0.03,
+  "fitted_on": "J-dev, 2713 pairs, 156 targets; LogisticRegression(C=1.0), as round2/finetune_formal.py",
+  "adapter_sha256": "639173b2ea2b5cbf69563f1e271d70d58c9e3749ab38bffd32f861b6493d8b80"
+}

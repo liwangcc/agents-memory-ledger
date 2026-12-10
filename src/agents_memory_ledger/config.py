@@ -20,6 +20,7 @@ LOOPBACK = {"127.0.0.1", "::1", "localhost"}
 # The longest recall may wait for the semantic sidecar: Codex's hook and the Hermes provider give recall 8 seconds.
 RECALL_LIMIT_MS = 7000
 _SIDECAR_URL = re.compile(r"http://(127\.0\.0\.1|localhost):\d{1,5}/?")
+_DECISION_URL = re.compile(r"https://[^\s/@]+(/\S*)?|http://(127\.0\.0\.1|localhost|\[::1\])(:\d{1,5})?(/\S*)?")
 
 DEFAULTS: dict = {
     "version": 1,
@@ -32,9 +33,18 @@ DEFAULTS: dict = {
                "trivial_prompts": "skip", "semantic_timeout_ms": 400, "unverified_turns": "recall"},
     # command: the program that serves the semantic sidecar for this store, run and stopped by the service;
     # "{server}" in it is the sidecar script this package ships. Empty: the service starts none.
+    # decision: a decision model asked whether a message states something to keep (deciding.py). url: where its
+    # System One endpoint is, without /systemone; empty: none is asked. key_env: the environment variable its key
+    # is read from (no key belongs in this file). threshold: the probability of yes that brings the reminder.
+    # reranker.adapter: the recall adapter's file (models/recall-lora/adapter.safetensors). With it, reranker.model
+    # is the base it was trained on, not a merged model, and reminder.adapter, a reminder adapter's directory
+    # (models/keep-lora), rides the same base on CUDA: it then says which messages bring the reminder (reminding.py).
     "models": {"embedding": {"mode": "off", "model": "models/bge-m3", "url": "auto", "command": [],
                              "idle_unload_seconds": 60},
-               "reranker": {"enabled": False, "model": "", "cpu_strategy": "reduced"}},
+               "reranker": {"enabled": False, "model": "", "adapter": "", "cpu_strategy": "reduced"},
+               "reminder": {"adapter": ""},
+               "decision": {"url": "", "model": "", "key_env": "AGENTS_MEMORY_LEDGER_DECISION_KEY",
+                            "threshold": 0.4}},
     "lifecycle": {"start_on_client_connect": True, "idle_seconds": 60, "heartbeat_seconds": 10,
                   "stale_after_seconds": 30},
     # token_seconds: how long a person has to answer a preview (Hermes waits 300 seconds for an approval by default)
@@ -185,6 +195,17 @@ def _checked_whole(given: dict, config: Config) -> dict:
         raise ConfigError('models.embedding.url must be "auto" or a local address such as http://127.0.0.1:8791')
     # the sidecar listens on 127.0.0.1: "localhost" is tried as ::1 first, half a second lost on every request
     values["models"]["embedding"]["url"] = url.replace("//localhost:", "//127.0.0.1:")
+    decision = values["models"]["decision"]
+    if decision["url"] and not _DECISION_URL.fullmatch(decision["url"]):  # its key goes with every request
+        raise ConfigError("models.decision.url must be an https address, or an http one on this machine "
+                          "(http://127.0.0.1:8765/v1)")
+    if not 0 < decision["threshold"] <= 1:
+        raise ConfigError("models.decision.threshold must be a probability above 0, at most 1")
+    reranker, reminder = values["models"]["reranker"], values["models"]["reminder"]["adapter"]
+    # a warning, not an error: setup turns a slow reranker off by itself, and the file must still load then
+    if reminder and not (reranker["enabled"] and reranker["model"] and reranker["adapter"]):
+        config.warnings.append("models.reminder.adapter has no effect: it shares the reranker's base, so "
+                               "[models.reranker] must be enabled, with model (the base) and adapter set")
     return values
 
 

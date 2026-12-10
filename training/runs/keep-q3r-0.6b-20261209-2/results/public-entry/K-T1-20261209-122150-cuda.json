@@ -1,0 +1,221 @@
+{
+  "test": "K-T1",
+  "run": "keep-q3r-0.6b-20261209-2",
+  "source": "K-T1.txt",
+  "sha256": "02b1913d9d3abe5e0b6f6bbd4863b4f91852147099e0aaf346b3b333a6a11a2d",
+  "references": {
+    "source_sha256": "02b1913d9d3abe5e0b6f6bbd4863b4f91852147099e0aaf346b3b333a6a11a2d",
+    "bge_m3_library_at_0.02": {
+      "hits": [
+        18,
+        23
+      ],
+      "false_positives": [
+        0,
+        23
+      ]
+    },
+    "bge_m3_library_plus_words": {
+      "hits": [
+        19,
+        23
+      ],
+      "false_positives": [
+        0,
+        23
+      ]
+    },
+    "decision_model_at_0.5": {
+      "hits": [
+        21,
+        23
+      ],
+      "false_positives": [
+        0,
+        23
+      ]
+    },
+    "mixed_2_at_0.5": {
+      "archive": "training/runs/mixed-q35-0.8b-20261209-2/results/K-T1-20261209-032629-cuda.json",
+      "threshold": 0.5,
+      "hits": [
+        23,
+        23
+      ],
+      "false_positives": [
+        0,
+        23
+      ],
+      "zh_hits": [
+        12,
+        12
+      ],
+      "zh_false_positives": [
+        0,
+        12
+      ]
+    }
+  },
+  "device": "cuda",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "torch": "2.15.0+cu132",
+  "dtype": "bf16",
+  "cpu_threads": null,
+  "thresholds": [
+    {
+      "threshold": 0.3,
+      "hits": [
+        22,
+        23
+      ],
+      "false_positives": [
+        0,
+        23
+      ],
+      "zh_hits": [
+        11,
+        12
+      ],
+      "zh_false_positives": [
+        0,
+        12
+      ]
+    },
+    {
+      "threshold": 0.4,
+      "hits": [
+        22,
+        23
+      ],
+      "false_positives": [
+        0,
+        23
+      ],
+      "zh_hits": [
+        11,
+        12
+      ],
+      "zh_false_positives": [
+        0,
+        12
+      ]
+    },
+    {
+      "threshold": 0.5,
+      "hits": [
+        22,
+        23
+      ],
+      "false_positives": [
+        0,
+        23
+      ],
+      "zh_hits": [
+        11,
+        12
+      ],
+      "zh_false_positives": [
+        0,
+        12
+      ]
+    },
+    {
+      "threshold": 0.6,
+      "hits": [
+        22,
+        23
+      ],
+      "false_positives": [
+        0,
+        23
+      ],
+      "zh_hits": [
+        11,
+        12
+      ],
+      "zh_false_positives": [
+        0,
+        12
+      ]
+    },
+    {
+      "threshold": 0.7,
+      "hits": [
+        22,
+        23
+      ],
+      "false_positives": [
+        0,
+        23
+      ],
+      "zh_hits": [
+        11,
+        12
+      ],
+      "zh_false_positives": [
+        0,
+        12
+      ]
+    },
+    {
+      "threshold": 0.8,
+      "hits": [
+        22,
+        23
+      ],
+      "false_positives": [
+        0,
+        23
+      ],
+      "zh_hits": [
+        11,
+        12
+      ],
+      "zh_false_positives": [
+        0,
+        12
+      ]
+    },
+    {
+      "threshold": 0.9,
+      "hits": [
+        21,
+        23
+      ],
+      "false_positives": [
+        0,
+        23
+      ],
+      "zh_hits": [
+        11,
+        12
+      ],
+      "zh_false_positives": [
+        0,
+        12
+      ]
+    }
+  ],
+  "errors_at_half": [
+    {
+      "id": "keep/9",
+      "label": "keep",
+      "zh": true,
+      "p": 7.48462334740907e-05,
+      "ms": 35.63619499982451,
+      "pieces": 1,
+      "message": "刚才把备份周期说错了，实际是每隔两周一次。",
+      "deciding_sentence": "刚才把备份周期说错了，实际是每隔两周一次。"
+    }
+  ],
+  "latency": {
+    "unit": "ms/message",
+    "warmups": 46,
+    "warmup_source": "keeping-holdout.txt",
+    "n": 46,
+    "p50": 33.62706750067446,
+    "p95": 40.50968875071703
+  },
+  "peak_allocated_mib": 1169.580078125,
+  "peak_reserved_mib": 1196.0
+}

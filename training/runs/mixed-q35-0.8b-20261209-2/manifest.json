@@ -1,0 +1,391 @@
+{
+  "run_id": "mixed-q35-0.8b-20261209-2",
+  "task": "mixed",
+  "recipe": "v3",
+  "data_round": "20261209-keep-only",
+  "base": {
+    "repo": "Qwen/Qwen3.5-0.8B-Base",
+    "revision": "dc7cdfe2ee4154fa7e30f5b51ca41bfa40174e68"
+  },
+  "script": "training/train.py",
+  "script_sha256": "255f440aef9c20d8aab094c2857f7a968493d1876c521716a9f04e1129f38f2d",
+  "git_commit": "e64109d564e32ea11d08726d107e2d4f04e92010",
+  "git_dirty": true,
+  "data": {
+    "files": [
+      {
+        "path": "training/keeping/sentences.jsonl",
+        "sha256": "8f17c11ef43030e8bc0770ed00f921560a5f80fed1fa76a12f61007c0c54dc03",
+        "rows": 4000
+      },
+      {
+        "path": "training/keeping/corrections.jsonl",
+        "sha256": "0d9259e86c0bd1f668c41f0c43916ff56639d541cda389a7173609fba0b44845",
+        "rows": 600
+      },
+      {
+        "path": "training/keeping/paired-20261209.jsonl",
+        "sha256": "fc11e45b749c4b3bfc35a0454cd89a65b6f2fcc9e801c500f634c6e98d580abe",
+        "rows": 240
+      },
+      {
+        "path": "../hermes-optimization/memory/recall-race/finetune/data/lib_01.json",
+        "sha256": "e001365e97d5ec99dd281fb54dd7e6efb5cd9e87ea315a035270151b31e9544d",
+        "rows": 864,
+        "split": "train",
+        "messages": 36,
+        "facts": 24
+      },
+      {
+        "path": "../hermes-optimization/memory/recall-race/finetune/data/lib_02.json",
+        "sha256": "f218cb0c2e5b9903c2d5331b3209bab01a9d60d18c78921e25c00da6c68cbe73",
+        "rows": 864,
+        "split": "train",
+        "messages": 36,
+        "facts": 24
+      },
+      {
+        "path": "../hermes-optimization/memory/recall-race/finetune/data/lib_03.json",
+        "sha256": "5a88cabe7976aa8771e0c74e553638611e4dcdcde2aedaed304d639ad83eefc7",
+        "rows": 864,
+        "split": "train",
+        "messages": 36,
+        "facts": 24
+      },
+      {
+        "path": "../hermes-optimization/memory/recall-race/finetune/data/lib_04.json",
+        "sha256": "6a1c2ecb5dfdb28c9e326df31e0e237887d6b61ecc1d3f356ed26ad9c09d5848",
+        "rows": 864,
+        "split": "train",
+        "messages": 36,
+        "facts": 24
+      },
+      {
+        "path": "../hermes-optimization/memory/recall-race/finetune/data/lib_05.json",
+        "sha256": "9c3ad49acfd0bac5f36a568e3df8a49a240c3f2be40131fdb11ed39cd013df3c",
+        "rows": 864,
+        "split": "train",
+        "messages": 36,
+        "facts": 24
+      },
+      {
+        "path": "../hermes-optimization/memory/recall-race/finetune/data/lib_06.json",
+        "sha256": "4020460a652e1bb71400edc256782b771a56b4b4458025d9a918d664de6452f1",
+        "rows": 864,
+        "split": "train",
+        "messages": 36,
+        "facts": 24
+      },
+      {
+        "path": "../hermes-optimization/memory/recall-race/finetune/data/lib_07.json",
+        "sha256": "e0ebeec0ff7cb33911cde807e8986c125e3aa2b73f5e0064168f6a89f4f6ec8c",
+        "rows": 864,
+        "split": "train",
+        "messages": 36,
+        "facts": 24
+      },
+      {
+        "path": "../hermes-optimization/memory/recall-race/finetune/data/lib_08.json",
+        "sha256": "1ab208f1888ee73ddd06276a539d30212f79f486e3617fdeb6f07b9026c503f9",
+        "rows": 864,
+        "split": "train",
+        "messages": 36,
+        "facts": 24
+      },
+      {
+        "path": "../hermes-optimization/memory/recall-race/finetune/data/lib_09.json",
+        "sha256": "0b94c9e0a63311efcb0304907f4324e694bf8c2c618206229b5e56715a2e0114",
+        "rows": 864,
+        "split": "train",
+        "messages": 36,
+        "facts": 24
+      },
+      {
+        "path": "../hermes-optimization/memory/recall-race/finetune/data/lib_10.json",
+        "sha256": "6cf1d2fa94b7c08c709ba65f0919a8ca8843c97614a6e6d239b17703c88fbcc5",
+        "rows": 864,
+        "split": "dev",
+        "messages": 36,
+        "facts": 24
+      },
+      {
+        "path": "../hermes-optimization/memory/recall-race/finetune/data/lib_11.json",
+        "sha256": "2a3605e74cc1ecedbf622b83edfffa56e23e1564e2708bdec960cdd127436f63",
+        "rows": 864,
+        "split": "train",
+        "messages": 36,
+        "facts": 24
+      },
+      {
+        "path": "../hermes-optimization/memory/recall-race/finetune/data/lib_12.json",
+        "sha256": "e3ee0d6346488ec97d19f99546106aa9efc79f0867bb4e81c43752bfe327664c",
+        "rows": 864,
+        "split": "train",
+        "messages": 36,
+        "facts": 24
+      },
+      {
+        "path": "../hermes-optimization/memory/recall-race/finetune/data/lib_13.json",
+        "sha256": "d7385126abe7d57f9f1798bc2279fe736db4d22efacb94e3373394e83a308d33",
+        "rows": 864,
+        "split": "train",
+        "messages": 36,
+        "facts": 24
+      },
+      {
+        "path": "../hermes-optimization/memory/recall-race/finetune/data/lib_14.json",
+        "sha256": "4c711e4ad0895a5d587570238c71768627297c9b65d5bd6da9e0e687c54e5177",
+        "rows": 864,
+        "split": "train",
+        "messages": 36,
+        "facts": 24
+      },
+      {
+        "path": "../hermes-optimization/memory/recall-race/finetune/data/lib_15.json",
+        "sha256": "85a6921160a99474cd2fccfc65810f45ea9566594b849b0b957460624fc3cc37",
+        "rows": 864,
+        "split": "train",
+        "messages": 36,
+        "facts": 24
+      },
+      {
+        "path": "../hermes-optimization/memory/recall-race/finetune/data/lib_16.json",
+        "sha256": "770d5753f64f8cdab42ceb1130cc8f6d508d65473cdbd35b6440be6ca60d912f",
+        "rows": 864,
+        "split": "train",
+        "messages": 36,
+        "facts": 24
+      },
+      {
+        "path": "../hermes-optimization/memory/recall-race/finetune/data/lib_17.json",
+        "sha256": "ce893ad7e302e21b2feb7ef8c8aef9cd53a2791a2c2177a4cdccac367fd46214",
+        "rows": 864,
+        "split": "train",
+        "messages": 36,
+        "facts": 24
+      },
+      {
+        "path": "../hermes-optimization/memory/recall-race/finetune/data/lib_18.json",
+        "sha256": "1bfaec8d7286f2810bef80bf85362b1064c4f7887f4c4cf64c89e485671fe6b5",
+        "rows": 864,
+        "split": "train",
+        "messages": 36,
+        "facts": 24
+      },
+      {
+        "path": "../hermes-optimization/memory/recall-race/finetune/data/lib_19.json",
+        "sha256": "14c5d5a6acafa9256774063f54c10347f5e9e8fcdf03bec83531c460398f2288",
+        "rows": 864,
+        "split": "train",
+        "messages": 36,
+        "facts": 24
+      },
+      {
+        "path": "../hermes-optimization/memory/recall-race/finetune/data/lib_20.json",
+        "sha256": "58e6d9c6ad87566af944facab91174d41c58327d8aaf5b76df11b3ecb524bbb3",
+        "rows": 864,
+        "split": "dev",
+        "messages": 36,
+        "facts": 24
+      },
+      {
+        "path": "../hermes-optimization/memory/recall-race/finetune/data/lib_21.json",
+        "sha256": "f0c5b0928e9f02deac45d95da97e31b423501e11308b7fb0d032eaf2ff87f40a",
+        "rows": 864,
+        "split": "train",
+        "messages": 36,
+        "facts": 24
+      },
+      {
+        "path": "../hermes-optimization/memory/recall-race/finetune/data/lib_22.json",
+        "sha256": "5f4ba23e3f177b9561730904098f9dd3ff1ad4c9d66943e8c2d0a9943abf3bf3",
+        "rows": 864,
+        "split": "train",
+        "messages": 36,
+        "facts": 24
+      },
+      {
+        "path": "../hermes-optimization/memory/recall-race/finetune/data/lib_23.json",
+        "sha256": "b116758980da6262d7330999e358bf5935089d0a681235f56d04c26a5dfb9ede",
+        "rows": 864,
+        "split": "train",
+        "messages": 36,
+        "facts": 24
+      },
+      {
+        "path": "../hermes-optimization/memory/recall-race/finetune/data/lib_24.json",
+        "sha256": "ad10eddf8be794406b51202e886f8afc2c69f17b5f9d2a77a62a597581c3f4d7",
+        "rows": 864,
+        "split": "train",
+        "messages": 36,
+        "facts": 24
+      },
+      {
+        "path": "../hermes-optimization/memory/recall-race/finetune/data/lib_25.json",
+        "sha256": "ed62c61c298a5066e5808d267b04dbfbfe6a7f28b4e177bf6da78901b61973f7",
+        "rows": 864,
+        "split": "train",
+        "messages": 36,
+        "facts": 24
+      },
+      {
+        "path": "../hermes-optimization/memory/recall-race/finetune/data/lib_26.json",
+        "sha256": "bb7cbfc91e39d6e987ff175780c0135d6cef8e6058573dd88a444589e4f77785",
+        "rows": 864,
+        "split": "train",
+        "messages": 36,
+        "facts": 24
+      },
+      {
+        "path": "../hermes-optimization/memory/recall-race/finetune/data/lib_27.json",
+        "sha256": "c9db81bbce88d97b7ea2fd5170d8bbfce8a313366691461410cc61ecbdcd90f2",
+        "rows": 864,
+        "split": "train",
+        "messages": 36,
+        "facts": 24
+      },
+      {
+        "path": "../hermes-optimization/memory/recall-race/finetune/data/lib_28.json",
+        "sha256": "629cce334d317dffceae28a3b2b3536c9d16bc1ed8d5e79b168585d97864cc96",
+        "rows": 864,
+        "split": "train",
+        "messages": 36,
+        "facts": 24
+      },
+      {
+        "path": "../hermes-optimization/memory/recall-race/finetune/data/lib_29.json",
+        "sha256": "403a9c4bcd9855638daabe7a79d448faa65c002228a33fee6bab2facc7e20f8d",
+        "rows": 864,
+        "split": "train",
+        "messages": 36,
+        "facts": 24
+      },
+      {
+        "path": "../hermes-optimization/memory/recall-race/finetune/data/lib_30.json",
+        "sha256": "1afa5acaac515d68ddd4f05e8468e83de1ff5ec7c11544c1aac910fc669a2a72",
+        "rows": 864,
+        "split": "dev",
+        "messages": 36,
+        "facts": 24
+      }
+    ],
+    "grouping": {
+      "keep": 3376,
+      "judge": {
+        "train_libraries": 27,
+        "dev_libraries": [
+          "lib_10",
+          "lib_20",
+          "lib_30"
+        ]
+      }
+    },
+    "truncated": {
+      "keep": 0,
+      "judge": 0
+    },
+    "counts": {
+      "train": {
+        "keep": 4333,
+        "judge": 23328
+      },
+      "dev": {
+        "keep": 507,
+        "judge": 2592
+      }
+    },
+    "split_sha256": "b9f3a7c4e46cdb0400753607364b7fb5ecfbef4f60b1ee31031cd1d019a08897"
+  },
+  "prompt_sha256": {
+    "keep": "0b822257d97c2790ac70f5ab2f5204b163b13d9fe13f5fc357cdc5b325a47136",
+    "strict": "b9b57ba86281fd6353c428648d4687f373665904e5051aecf876b2dbe31b72b2",
+    "generic": "530d14b8bd99d766dfcb63b6f55032c0207b9f1ee457ec40d4009f55e83c8620"
+  },
+  "seed": 0,
+  "versions": {
+    "torch": "2.15.0",
+    "transformers": "5.24.0",
+    "peft": "0.22.0"
+  },
+  "kernels": {
+    "flash-linear-attention": {
+      "version": "0.6.1",
+      "implementation": "fla.ops.gated_delta_rule.chunk.chunk_gated_delta_rule"
+    },
+    "causal-conv1d": {
+      "version": "1.7.0",
+      "implementation": "causal_conv1d.causal_conv1d_interface.causal_conv1d_fn"
+    }
+  },
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "rental_cost": 0,
+  "hyperparameters": {
+    "rank": 16,
+    "alpha": 16,
+    "dropout": 0,
+    "target_modules": [
+      "q_proj",
+      "v_proj"
+    ],
+    "modules_per_layer": [
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      2
+    ],
+    "trainable_parameters": 638976,
+    "effective_batch": 16,
+    "micro_batch": 16,
+    "grad_accum": 1,
+    "epochs": 3,
+    "optimizer": "AdamW",
+    "lr": 0.0002,
+    "weight_decay": 0,
+    "warmup_steps": 0,
+    "schedule": "constant",
+    "total_steps": 5187,
+    "loss": "full_vocabulary_CE",
+    "precision": "bf16",
+    "keep_max_tokens": 256,
+    "judge_max_tokens": 512,
+    "logits_to_keep": 1,
+    "gradient_checkpointing": true,
+    "bucket_window_examples": 512,
+    "shuffle_seed": 0,
+    "judge_training_readings": [
+      "strict"
+    ],
+    "keep_prompt_answers": [
+      2083,
+      9405
+    ],
+    "sampling": "one visit per training example per epoch"
+  },
+  "selected_epoch": 3,
+  "elapsed_seconds": 3669.9909237699976,
+  "train_peak_allocated_mib": 2055.3193359375,
+  "train_peak_reserved_mib": 2936.0,
+  "adapter_sha256": "c8f57e3d679af4d318018dec780351fcfb74f0176434a01d064b0e311a48e73a",
+  "status": "complete"
+}

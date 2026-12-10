@@ -1,0 +1,49 @@
+{
+  "platform": "Windows-10-10.0.26300-SP0",
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "versions": {
+    "torch": "2.11.0+cu128",
+    "transformers": "5.8.1",
+    "peft": "0.22.0"
+  },
+  "pid": 21048,
+  "consistency": {
+    "keep": {
+      "n": 100,
+      "max_abs": 0.0,
+      "passed": true
+    },
+    "judge": {
+      "n": 100,
+      "max_abs": 0.0,
+      "passed": true
+    }
+  },
+  "tolerance": 0.001,
+  "adapters": {
+    "keep": "78e935257c975ae6f937a2a367c8661c3b1030161f811404cb58880807d5e70c",
+    "judge": "e4a447093be12a63cf9a633f37741e7ef73ee4f572881e16a940064433fee4b6"
+  },
+  "embedding": "<local-workspace>/services\\semantic-memory\\models\\bge-m3",
+  "embedding_dtype": "torch.float16",
+  "data": "lib_10",
+  "max_batch": {
+    "lexical": 5,
+    "entity": 2,
+    "meaning": 0,
+    "nearest": 5,
+    "pairs": 12
+  },
+  "latency_ms": {
+    "n": 30,
+    "warmups": 6,
+    "p50": 220.91850000015256,
+    "p95": 228.46637000075134
+  },
+  "torch_peak_allocated_mib": 2331.55322265625,
+  "torch_peak_reserved_mib": 2440.0,
+  "nvidia_smi_pid_used_gpu_memory": "[N/A]",
+  "wddm_pid_dedicated_peak_mib": 2566.8203125,
+  "wddm_samples": 257,
+  "wddm_sample_interval_ms": 25
+}

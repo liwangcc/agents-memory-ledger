@@ -1,0 +1,79 @@
+{
+  "date": "2026-12-08",
+  "gate": "v2 best internal dev log loss must improve on v1; identical grouped dev ids, seed and 425-example denominator",
+  "v1": {
+    "run": "keep-q35-0.8b-20261208-3",
+    "epoch": 3,
+    "loss": 0.014202671513236842,
+    "accuracy": [
+      422,
+      425
+    ],
+    "hits": [
+      178,
+      178
+    ],
+    "false_positives": [
+      3,
+      247
+    ],
+    "trainable_parameters": 638976,
+    "elapsed_s": 277.6318569390005,
+    "peak_allocated_mib": 1921.77685546875,
+    "world_fact": {
+      "train": 170,
+      "n": 37,
+      "errors": 3,
+      "mean_nll": 0.13633112857214164,
+      "sum_nll": 5.04425175716924,
+      "median_p": 0.00015843621910252592,
+      "max_p": 0.8354835371034369,
+      "false_positive_probabilities": [
+        0.5621765008857981,
+        0.679178699175393,
+        0.8354835371034369
+      ]
+    }
+  },
+  "v2": {
+    "run": "keep-q35-0.8b-20261208-2",
+    "epoch": 2,
+    "loss": 0.04345712235550733,
+    "accuracy": [
+      418,
+      425
+    ],
+    "hits": [
+      178,
+      178
+    ],
+    "false_positives": [
+      7,
+      247
+    ],
+    "trainable_parameters": 10822656,
+    "elapsed_s": 347.6464993110003,
+    "peak_allocated_mib": 1885.9560546875,
+    "world_fact": {
+      "train": 170,
+      "n": 37,
+      "errors": 7,
+      "mean_nll": 0.45395751014228625,
+      "sum_nll": 16.79642787526459,
+      "median_p": 0.004609572179374208,
+      "max_p": 0.9579122720843811,
+      "false_positive_probabilities": [
+        0.8807970779778823,
+        0.9579122720843811,
+        0.9324533088603709,
+        0.9241418199787566,
+        0.9046505351008906,
+        0.7549149868676283,
+        0.9046505351008906
+      ]
+    }
+  },
+  "verdict": "stop before judge and mixed",
+  "world_fact_fraction_of_excess_nll": 0.9452298130801176,
+  "explanation": "All selected-checkpoint errors are false positives on plain world facts. 170 training and 37 dev examples are world_fact. In v2 epoch 3 the seven wrong world facts become more confident: even the smallest false-positive probability is 0.9466. The other 388 examples improve from summed loss 1.6728 to 0.4922 between v2 epochs 2 and 3. Layer coverage, loss and schedule changed together; this observation does not isolate their individual causal effects."
+}

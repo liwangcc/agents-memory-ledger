@@ -1,0 +1,28 @@
+LoRA modules per language layer: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+trainable params: 2,293,760 || all params: 598,070,272 || trainable%: 0.3835
+Data {'train': {'keep': 4689}, 'dev': {'keep': 551}} truncated {'keep': 0} kernels {}
+epoch 1/3 batch 1/294 elapsed 5.1s
+epoch 1/3 batch 50/294 elapsed 34.0s
+epoch 1/3 batch 100/294 elapsed 64.1s
+epoch 1/3 batch 150/294 elapsed 94.0s
+epoch 1/3 batch 200/294 elapsed 125.3s
+epoch 1/3 batch 250/294 elapsed 155.5s
+epoch 1/3 batch 294/294 elapsed 181.6s
+epoch 1 dev {'log_loss': 0.05871789940565715, 'correct': 541, 'n': 551, 'by_task': {'keep': {'n': 551, 'log_loss': 0.05871789940565715, 'hits': 235, 'positives': 241, 'false_positives': 4, 'errors_by_kind': {'rule_marked': 2, 'pasted_fragment': 1, 'pasted_turn_instruction': 1, 'world_fact': 2, 'fact_user': 2, 'result': 2}}}} best=1
+epoch 2/3 batch 1/294 elapsed 189.5s
+epoch 2/3 batch 50/294 elapsed 219.1s
+epoch 2/3 batch 100/294 elapsed 250.3s
+epoch 2/3 batch 150/294 elapsed 279.8s
+epoch 2/3 batch 200/294 elapsed 310.1s
+epoch 2/3 batch 250/294 elapsed 340.1s
+epoch 2/3 batch 294/294 elapsed 366.9s
+epoch 2 dev {'log_loss': 0.0393768233413548, 'correct': 539, 'n': 551, 'by_task': {'keep': {'n': 551, 'log_loss': 0.0393768233413548, 'hits': 240, 'positives': 241, 'false_positives': 11, 'errors_by_kind': {'passing_state': 3, 'marker_trap': 1, 'task_correction': 1, 'pasted_turn_instruction': 1, 'world_fact': 4, 'fact_user': 1, 'just_happened': 1}}}} best=2
+epoch 3/3 batch 1/294 elapsed 375.0s
+epoch 3/3 batch 50/294 elapsed 405.2s
+epoch 3/3 batch 100/294 elapsed 435.8s
+epoch 3/3 batch 150/294 elapsed 466.8s
+epoch 3/3 batch 200/294 elapsed 497.1s
+epoch 3/3 batch 250/294 elapsed 526.1s
+epoch 3/3 batch 294/294 elapsed 552.0s
+epoch 3 dev {'log_loss': 0.05156886058954178, 'correct': 541, 'n': 551, 'by_task': {'keep': {'n': 551, 'log_loss': 0.05156886058954178, 'hits': 233, 'positives': 241, 'false_positives': 2, 'errors_by_kind': {'rule_marked': 4, 'task_correction': 1, 'pasted_turn_instruction': 1, 'fact_project': 1, 'fact_user': 2, 'result': 1}}}} best=2
+Completed training\runs\keep-q3r-0.6b-20261209-3 selected epoch 2

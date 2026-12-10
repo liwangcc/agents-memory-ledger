@@ -1,0 +1,644 @@
+[
+  {
+    "epoch": 1,
+    "overall": 0.09221324677708045,
+    "kinds": {
+      "correction": {
+        "train": 164,
+        "n": 14,
+        "errors": 0,
+        "mean_nll": 5.612593184192429e-05,
+        "sum_nll": 0.0007857630457869401,
+        "median_p": 0.9999501160740354,
+        "max_p": 0.9999706884614404,
+        "false_positive_probabilities": []
+      },
+      "decision": {
+        "train": 160,
+        "n": 18,
+        "errors": 1,
+        "mean_nll": 0.11212267178486865,
+        "sum_nll": 2.0182080921276357,
+        "median_p": 0.9999667858050522,
+        "max_p": 0.9999852610180254,
+        "false_positive_probabilities": []
+      },
+      "fact_people": {
+        "train": 165,
+        "n": 13,
+        "errors": 0,
+        "mean_nll": 2.674178838662753e-05,
+        "sum_nll": 0.0003476432490261579,
+        "median_p": 0.9999724643088853,
+        "max_p": 0.9999861539954363,
+        "false_positive_probabilities": []
+      },
+      "fact_project": {
+        "train": 154,
+        "n": 24,
+        "errors": 0,
+        "mean_nll": 3.3870604896767406e-05,
+        "sum_nll": 0.0008128945175224177,
+        "median_p": 0.9999706884614404,
+        "max_p": 0.9999861539954363,
+        "false_positive_probabilities": []
+      },
+      "fact_user": {
+        "train": 164,
+        "n": 14,
+        "errors": 0,
+        "mean_nll": 3.1863743301148106e-05,
+        "sum_nll": 0.00044609240621607346,
+        "median_p": 0.999967791946829,
+        "max_p": 0.999979854309147,
+        "false_positive_probabilities": []
+      },
+      "just_happened": {
+        "train": 251,
+        "n": 16,
+        "errors": 0,
+        "mean_nll": 3.296366575842521e-05,
+        "sum_nll": 0.0005274186521348034,
+        "median_p": 3.321419494792514e-05,
+        "max_p": 5.829126566113865e-05,
+        "false_positive_probabilities": []
+      },
+      "marker_trap": {
+        "train": 186,
+        "n": 21,
+        "errors": 0,
+        "mean_nll": 0.00034233106885624056,
+        "sum_nll": 0.007188952445981052,
+        "median_p": 5.829126566113865e-05,
+        "max_p": 0.005220125693558397,
+        "false_positive_probabilities": []
+      },
+      "narration": {
+        "train": 199,
+        "n": 8,
+        "errors": 0,
+        "mean_nll": 0.00014232711801787017,
+        "sum_nll": 0.0011386169441429614,
+        "median_p": 7.616544308665924e-05,
+        "max_p": 0.00045831290063503817,
+        "false_positive_probabilities": []
+      },
+      "passing_state": {
+        "train": 232,
+        "n": 35,
+        "errors": 0,
+        "mean_nll": 5.638223424722162e-05,
+        "sum_nll": 0.0019733781986527566,
+        "median_p": 3.321419494792514e-05,
+        "max_p": 0.00027803096387751553,
+        "false_positive_probabilities": []
+      },
+      "pasted_fragment": {
+        "train": 179,
+        "n": 28,
+        "errors": 0,
+        "mean_nll": 0.001936193915303096,
+        "sum_nll": 0.05421342962848669,
+        "median_p": 5.3100991773351815e-05,
+        "max_p": 0.022977369910025615,
+        "false_positive_probabilities": []
+      },
+      "put_off": {
+        "train": 151,
+        "n": 27,
+        "errors": 0,
+        "mean_nll": 3.854471251682379e-05,
+        "sum_nll": 0.0010407072379542423,
+        "median_p": 0.9999646437492582,
+        "max_p": 0.999979854309147,
+        "false_positive_probabilities": []
+      },
+      "question": {
+        "train": 195,
+        "n": 13,
+        "errors": 0,
+        "mean_nll": 6.804387937894964e-05,
+        "sum_nll": 0.0008845704319263453,
+        "median_p": 7.031184266914956e-05,
+        "max_p": 0.00013135179706526775,
+        "false_positive_probabilities": []
+      },
+      "reaction": {
+        "train": 182,
+        "n": 26,
+        "errors": 0,
+        "mean_nll": 5.577250013993808e-05,
+        "sum_nll": 0.00145008500363839,
+        "median_p": 4.264746818557913e-05,
+        "max_p": 0.00016865275398914432,
+        "false_positive_probabilities": []
+      },
+      "result": {
+        "train": 144,
+        "n": 34,
+        "errors": 0,
+        "mean_nll": 4.160370603711733e-05,
+        "sum_nll": 0.0014145260052619891,
+        "median_p": 0.9999630753102102,
+        "max_p": 0.999983298578152,
+        "false_positive_probabilities": []
+      },
+      "rule_marked": {
+        "train": 155,
+        "n": 22,
+        "errors": 1,
+        "mean_nll": 0.2530432967612437,
+        "sum_nll": 5.566952528747362,
+        "median_p": 0.9999715763851629,
+        "max_p": 0.999981074851754,
+        "false_positive_probabilities": []
+      },
+      "rule_plain": {
+        "train": 165,
+        "n": 12,
+        "errors": 0,
+        "mean_nll": 2.6531093051870622e-05,
+        "sum_nll": 0.0003183731166224475,
+        "median_p": 0.9999724643088853,
+        "max_p": 0.9999852610180254,
+        "false_positive_probabilities": []
+      },
+      "small_talk": {
+        "train": 190,
+        "n": 17,
+        "errors": 0,
+        "mean_nll": 6.013186322213016e-05,
+        "sum_nll": 0.0010222416747762127,
+        "median_p": 5.829126566113865e-05,
+        "max_p": 9.028039015031105e-05,
+        "false_positive_probabilities": []
+      },
+      "task_correction": {
+        "train": 184,
+        "n": 23,
+        "errors": 0,
+        "mean_nll": 5.3258706667895964e-05,
+        "sum_nll": 0.0012249502533616071,
+        "median_p": 4.5397868702434395e-05,
+        "max_p": 0.00016865275398914432,
+        "false_positive_probabilities": []
+      },
+      "turn_instruction": {
+        "train": 185,
+        "n": 23,
+        "errors": 0,
+        "mean_nll": 4.93345653744194e-05,
+        "sum_nll": 0.0011346950036116462,
+        "median_p": 3.76364471809744e-05,
+        "max_p": 0.00015843621910252592,
+        "false_positive_probabilities": []
+      },
+      "world_fact": {
+        "train": 170,
+        "n": 37,
+        "errors": 7,
+        "mean_nll": 0.8521498627451108,
+        "sum_nll": 31.5295449215691,
+        "median_p": 0.00013135179706526775,
+        "max_p": 0.9984021545059827,
+        "false_positive_probabilities": [
+          0.9740426428022031,
+          0.9984021545059827,
+          0.9968273171575148,
+          0.9902915235185259,
+          0.9933071490757153,
+          0.7549149868676283,
+          0.9902915235185259
+        ]
+      }
+    }
+  },
+  {
+    "epoch": 2,
+    "overall": 0.04345712235550733,
+    "kinds": {
+      "correction": {
+        "train": 164,
+        "n": 14,
+        "errors": 0,
+        "mean_nll": 0.0025574812270858136,
+        "sum_nll": 0.03580473717920139,
+        "median_p": 0.998498817743263,
+        "max_p": 0.9989677689632452,
+        "false_positive_probabilities": []
+      },
+      "decision": {
+        "train": 160,
+        "n": 18,
+        "errors": 0,
+        "mean_nll": 0.012492034414669168,
+        "sum_nll": 0.22485661946404503,
+        "median_p": 0.998821373273016,
+        "max_p": 0.9994115911814431,
+        "false_positive_probabilities": []
+      },
+      "fact_people": {
+        "train": 165,
+        "n": 13,
+        "errors": 0,
+        "mean_nll": 0.0010268514750570513,
+        "sum_nll": 0.013349069175741666,
+        "median_p": 0.9990302480322174,
+        "max_p": 0.9994472213630764,
+        "false_positive_probabilities": []
+      },
+      "fact_project": {
+        "train": 154,
+        "n": 24,
+        "errors": 0,
+        "mean_nll": 0.0015613641033782363,
+        "sum_nll": 0.03747273848107767,
+        "median_p": 0.9987150671403492,
+        "max_p": 0.9994472213630764,
+        "false_positive_probabilities": []
+      },
+      "fact_user": {
+        "train": 164,
+        "n": 14,
+        "errors": 0,
+        "mean_nll": 0.001450280410456845,
+        "sum_nll": 0.020303925746395828,
+        "median_p": 0.998792823216428,
+        "max_p": 0.9992903296008995,
+        "false_positive_probabilities": []
+      },
+      "just_happened": {
+        "train": 251,
+        "n": 16,
+        "errors": 0,
+        "mean_nll": 0.0013714928020753152,
+        "sum_nll": 0.021943884833205043,
+        "median_p": 0.0013276008993531986,
+        "max_p": 0.0028009269671209736,
+        "false_positive_probabilities": []
+      },
+      "marker_trap": {
+        "train": 186,
+        "n": 21,
+        "errors": 0,
+        "mean_nll": 0.006561651838990946,
+        "sum_nll": 0.13779468861880986,
+        "median_p": 0.0033766123817395004,
+        "max_p": 0.033085978388704126,
+        "false_positive_probabilities": []
+      },
+      "narration": {
+        "train": 199,
+        "n": 8,
+        "errors": 0,
+        "mean_nll": 0.0035392698473961006,
+        "sum_nll": 0.028314158779168805,
+        "median_p": 0.002491821706233077,
+        "max_p": 0.009708476481474066,
+        "false_positive_probabilities": []
+      },
+      "passing_state": {
+        "train": 232,
+        "n": 35,
+        "errors": 0,
+        "mean_nll": 0.0026484583302231316,
+        "sum_nll": 0.09269604155780961,
+        "median_p": 0.0019267346633274757,
+        "max_p": 0.007577241267860811,
+        "false_positive_probabilities": []
+      },
+      "pasted_fragment": {
+        "train": 179,
+        "n": 28,
+        "errors": 0,
+        "mean_nll": 0.007713032193416231,
+        "sum_nll": 0.21596490141565447,
+        "median_p": 0.001988739101622427,
+        "max_p": 0.04742587317756678,
+        "false_positive_probabilities": []
+      },
+      "put_off": {
+        "train": 151,
+        "n": 27,
+        "errors": 0,
+        "mean_nll": 0.004346392308398512,
+        "sum_nll": 0.11735259232675982,
+        "median_p": 0.9975273768433653,
+        "max_p": 0.9988304897349445,
+        "false_positive_probabilities": []
+      },
+      "question": {
+        "train": 195,
+        "n": 13,
+        "errors": 0,
+        "mean_nll": 0.001796188587330651,
+        "sum_nll": 0.02335045163529846,
+        "median_p": 0.0019267346633274757,
+        "max_p": 0.0024726231566347743,
+        "false_positive_probabilities": []
+      },
+      "reaction": {
+        "train": 182,
+        "n": 26,
+        "errors": 0,
+        "mean_nll": 0.002774218331250161,
+        "sum_nll": 0.07212967661250419,
+        "median_p": 0.00160095233408614,
+        "max_p": 0.01098694263059318,
+        "false_positive_probabilities": []
+      },
+      "result": {
+        "train": 144,
+        "n": 34,
+        "errors": 0,
+        "mean_nll": 0.004108586314544581,
+        "sum_nll": 0.13969193469451577,
+        "median_p": 0.9983990476659139,
+        "max_p": 0.9993332976907565,
+        "false_positive_probabilities": []
+      },
+      "rule_marked": {
+        "train": 155,
+        "n": 22,
+        "errors": 0,
+        "mean_nll": 0.010033946688872987,
+        "sum_nll": 0.2207468271552057,
+        "median_p": 0.9982992775885648,
+        "max_p": 0.9993332976907565,
+        "false_positive_probabilities": []
+      },
+      "rule_plain": {
+        "train": 165,
+        "n": 12,
+        "errors": 0,
+        "mean_nll": 0.0011872802833679521,
+        "sum_nll": 0.014247363400415426,
+        "median_p": 0.9988304897349445,
+        "max_p": 0.9993736658418905,
+        "false_positive_probabilities": []
+      },
+      "small_talk": {
+        "train": 190,
+        "n": 17,
+        "errors": 0,
+        "mean_nll": 0.002034307468802257,
+        "sum_nll": 0.03458322696963837,
+        "median_p": 0.002050743539917378,
+        "max_p": 0.0031726828424851893,
+        "false_positive_probabilities": []
+      },
+      "task_correction": {
+        "train": 184,
+        "n": 23,
+        "errors": 0,
+        "mean_nll": 0.005485743083390843,
+        "sum_nll": 0.1261720909179894,
+        "median_p": 0.0033766123817395004,
+        "max_p": 0.033085978388704126,
+        "false_positive_probabilities": []
+      },
+      "turn_instruction": {
+        "train": 185,
+        "n": 23,
+        "errors": 0,
+        "mean_nll": 0.0041771389940258,
+        "sum_nll": 0.09607419686259341,
+        "median_p": 0.0029810327298548972,
+        "max_p": 0.014063627043245475,
+        "false_positive_probabilities": []
+      },
+      "world_fact": {
+        "train": 170,
+        "n": 37,
+        "errors": 7,
+        "mean_nll": 0.45395751014228625,
+        "sum_nll": 16.79642787526459,
+        "median_p": 0.004609572179374208,
+        "max_p": 0.9579122720843811,
+        "false_positive_probabilities": [
+          0.8807970779778823,
+          0.9579122720843811,
+          0.9324533088603709,
+          0.9241418199787566,
+          0.9046505351008906,
+          0.7549149868676283,
+          0.9046505351008906
+        ]
+      }
+    }
+  },
+  {
+    "epoch": 3,
+    "overall": 0.06836655198587234,
+    "kinds": {
+      "correction": {
+        "train": 164,
+        "n": 14,
+        "errors": 0,
+        "mean_nll": 0.0005364998926485023,
+        "sum_nll": 0.007510998497079032,
+        "median_p": 0.9995955185021579,
+        "max_p": 0.999704042886487,
+        "false_positive_probabilities": []
+      },
+      "decision": {
+        "train": 160,
+        "n": 18,
+        "errors": 0,
+        "mean_nll": 0.001467808239815525,
+        "sum_nll": 0.02642054831667945,
+        "median_p": 0.9996524883955834,
+        "max_p": 0.9998313472460109,
+        "false_positive_probabilities": []
+      },
+      "fact_people": {
+        "train": 165,
+        "n": 13,
+        "errors": 0,
+        "mean_nll": 0.00029576853229812606,
+        "sum_nll": 0.0038449909198756387,
+        "median_p": 0.9997219690361224,
+        "max_p": 0.9998313472460109,
+        "false_positive_probabilities": []
+      },
+      "fact_project": {
+        "train": 154,
+        "n": 24,
+        "errors": 0,
+        "mean_nll": 0.0004079551538276963,
+        "sum_nll": 0.009790923691864711,
+        "median_p": 0.9996423326773909,
+        "max_p": 0.9998313472460109,
+        "false_positive_probabilities": []
+      },
+      "fact_user": {
+        "train": 164,
+        "n": 14,
+        "errors": 0,
+        "mean_nll": 0.00038307811538719147,
+        "sum_nll": 0.005363093615420681,
+        "median_p": 0.999653839617248,
+        "max_p": 0.9998088956841223,
+        "false_positive_probabilities": []
+      },
+      "just_happened": {
+        "train": 251,
+        "n": 16,
+        "errors": 0,
+        "mean_nll": 0.0003488301175927812,
+        "sum_nll": 0.0055812818814844995,
+        "median_p": 0.00032900773931469,
+        "max_p": 0.0008040859356292354,
+        "false_positive_probabilities": []
+      },
+      "marker_trap": {
+        "train": 186,
+        "n": 21,
+        "errors": 0,
+        "mean_nll": 0.0025625190431853404,
+        "sum_nll": 0.05381289990689215,
+        "median_p": 0.0009110511944006454,
+        "max_p": 0.020332353342658753,
+        "false_positive_probabilities": []
+      },
+      "narration": {
+        "train": 199,
+        "n": 8,
+        "errors": 0,
+        "mean_nll": 0.001370206093786089,
+        "sum_nll": 0.010961648750288712,
+        "median_p": 0.0006097404730835944,
+        "max_p": 0.005220125693558397,
+        "false_positive_probabilities": []
+      },
+      "passing_state": {
+        "train": 232,
+        "n": 35,
+        "errors": 0,
+        "mean_nll": 0.0006798163925298678,
+        "sum_nll": 0.023793573738545376,
+        "median_p": 0.0005527786369235996,
+        "max_p": 0.0024726231566347743,
+        "false_positive_probabilities": []
+      },
+      "pasted_fragment": {
+        "train": 179,
+        "n": 28,
+        "errors": 0,
+        "mean_nll": 0.0035404468988812846,
+        "sum_nll": 0.09913251316867597,
+        "median_p": 0.000557095640445843,
+        "max_p": 0.02595735719779685,
+        "false_positive_probabilities": []
+      },
+      "put_off": {
+        "train": 151,
+        "n": 27,
+        "errors": 0,
+        "mean_nll": 0.000705546900260745,
+        "sum_nll": 0.019049766307040115,
+        "median_p": 0.9995121428772178,
+        "max_p": 0.9996849613059188,
+        "false_positive_probabilities": []
+      },
+      "question": {
+        "train": 195,
+        "n": 13,
+        "errors": 0,
+        "mean_nll": 0.00046084149528683474,
+        "sum_nll": 0.005990939438728852,
+        "median_p": 0.0004878571227822659,
+        "max_p": 0.0007096703991005881,
+        "false_positive_probabilities": []
+      },
+      "reaction": {
+        "train": 182,
+        "n": 26,
+        "errors": 0,
+        "mean_nll": 0.0007982990017884313,
+        "sum_nll": 0.020755774046499215,
+        "median_p": 0.0004496446896233958,
+        "max_p": 0.0033766123817395004,
+        "false_positive_probabilities": []
+      },
+      "result": {
+        "train": 144,
+        "n": 34,
+        "errors": 0,
+        "mean_nll": 0.0011270958458327385,
+        "sum_nll": 0.03832125875831311,
+        "median_p": 0.9995381068188314,
+        "max_p": 0.9998088956841223,
+        "false_positive_probabilities": []
+      },
+      "rule_marked": {
+        "train": 155,
+        "n": 22,
+        "errors": 0,
+        "mean_nll": 0.0017514244422535484,
+        "sum_nll": 0.03853133772957806,
+        "median_p": 0.9996430293649623,
+        "max_p": 0.9997694932780068,
+        "false_positive_probabilities": []
+      },
+      "rule_plain": {
+        "train": 165,
+        "n": 12,
+        "errors": 0,
+        "mean_nll": 0.00030963140597561786,
+        "sum_nll": 0.003715576871707414,
+        "median_p": 0.9996945020962029,
+        "max_p": 0.9998313472460109,
+        "false_positive_probabilities": []
+      },
+      "small_talk": {
+        "train": 190,
+        "n": 17,
+        "errors": 0,
+        "mean_nll": 0.0005511463100615748,
+        "sum_nll": 0.009369487271046771,
+        "median_p": 0.0005527786369235996,
+        "max_p": 0.0010322310367548194,
+        "false_positive_probabilities": []
+      },
+      "task_correction": {
+        "train": 184,
+        "n": 23,
+        "errors": 0,
+        "mean_nll": 0.003331022865812596,
+        "sum_nll": 0.07661352591368971,
+        "median_p": 0.001098731072924643,
+        "max_p": 0.042087727915618836,
+        "false_positive_probabilities": []
+      },
+      "turn_instruction": {
+        "train": 185,
+        "n": 23,
+        "errors": 0,
+        "mean_nll": 0.0014612561520472014,
+        "sum_nll": 0.03360889149708563,
+        "median_p": 0.0009110511944006454,
+        "max_p": 0.005911068856243796,
+        "false_positive_probabilities": []
+      },
+      "world_fact": {
+        "train": 170,
+        "n": 37,
+        "errors": 7,
+        "mean_nll": 0.7719896098290608,
+        "sum_nll": 28.56361556367525,
+        "median_p": 0.0015978454940173438,
+        "max_p": 0.9940889311437562,
+        "false_positive_probabilities": [
+          0.9770226300899744,
+          0.9940889311437562,
+          0.9875683491468141,
+          0.9859363729567544,
+          0.9840936082881853,
+          0.9465966702001757,
+          0.9796676466573412
+        ]
+      }
+    }
+  }
+]

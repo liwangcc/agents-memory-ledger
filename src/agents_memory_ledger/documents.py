@@ -44,17 +44,9 @@ def news(fact: int, held) -> str:
     return f"#{fact}: its document {'is gone' if held[0] is None else 'changed'} ({held[1]})"
 
 
-def describe(schema: dict, folder: Path) -> None:
-    """Add the pointer to a file to fact_store's schema. *folder*: where a document that belongs nowhere else goes."""
-    schema["parameters"]["properties"]["file"] = {"type": "string", "description": (
-        "add / update: the absolute path of a file that holds longer material, written first with your own file "
-        f"tools: in the project it belongs to, or, when it belongs to none, in {folder}. Empty with update: the "
-        "pointer is taken off, the file stays.")}
-    schema["description"] += (
-        "\n• Longer material (notes, a plan, a log) is a document: a file you write with your own file tools, and a "
-        "fact that points to it, add {content, title, file}. Recall shows the fact with the file's path "
-        "(+document <path>); read, search and change the file with your own tools. A session that recalled the fact "
-        "is told when the file changed. update {fact_id, file} points a fact at a file, or at where its file is now.")
+def describe(schema: dict) -> None:
+    """Add the document path to fact_store's schema."""
+    schema["parameters"]["properties"]["file"] = {"type": "string"}
 
 
 class Documents:
@@ -129,8 +121,7 @@ class Documents:
             return None  # update: the pointer taken off
         path = Path(file.strip()).expanduser()
         if not path.is_absolute() or not path.is_file():
-            return (f"Nothing was written: {file.strip()} is not the absolute path of a file that is there. Write "
-                    "the document first, with your own file tools, then give its path.")
+            return f"Nothing was written. Give the absolute path of an existing document in file. Received {file.strip()}."
         return None
 
     def run(self, args: dict, agent: str, engine) -> dict:

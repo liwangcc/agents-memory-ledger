@@ -1,0 +1,20 @@
+{
+  "reference": "mixed-q35-0.8b-20261209-1",
+  "control_data_round": "20261209-keep-only",
+  "removed_source": "training/recall/queries-20261209.json",
+  "removed_recall_train_pairs": 1632,
+  "removed_positives": 100,
+  "identical_retained_examples": 30760,
+  "identical_dev_examples": 3099,
+  "counts": {
+    "train": {
+      "keep": 4333,
+      "judge": 23328
+    },
+    "dev": {
+      "keep": 507,
+      "judge": 2592
+    }
+  },
+  "split_sha256": "b9f3a7c4e46cdb0400753607364b7fb5ecfbef4f60b1ee31031cd1d019a08897"
+}

@@ -1,0 +1,399 @@
+{
+  "files": {
+    "sentences": {
+      "path": "training/keeping/sentences.jsonl",
+      "sha256": "8f17c11ef43030e8bc0770ed00f921560a5f80fed1fa76a12f61007c0c54dc03",
+      "lines": 4000,
+      "labels": {
+        "plain": 2400,
+        "keep": 1600
+      },
+      "kinds": {
+        "reaction": 208,
+        "rule_plain": 177,
+        "small_talk": 207,
+        "fact_project": 178,
+        "task_correction": 207,
+        "question": 208,
+        "result": 178,
+        "pasted_fragment": 207,
+        "rule_marked": 177,
+        "just_happened": 267,
+        "decision": 178,
+        "narration": 207,
+        "marker_trap": 207,
+        "passing_state": 267,
+        "turn_instruction": 208,
+        "world_fact": 207,
+        "put_off": 178,
+        "fact_people": 178,
+        "correction": 178,
+        "fact_user": 178
+      },
+      "twins": {
+        "plain": 1113,
+        "keep": 1090
+      },
+      "twin_rate": 0.55075,
+      "languages": {
+        "zh": 2004,
+        "mixed": 591,
+        "en": 1405
+      },
+      "max_same_label_opening": 103,
+      "length": {
+        "zh": {
+          "min": 8,
+          "max": 29,
+          "mean": 16.26,
+          "outside": 0
+        },
+        "mixed": {
+          "min": 12,
+          "max": 33,
+          "mean": 20.93,
+          "outside": 0
+        },
+        "en": {
+          "min": 4,
+          "max": 17,
+          "mean": 9.92,
+          "outside": 29
+        }
+      }
+    },
+    "corrections": {
+      "path": "training/keeping/corrections.jsonl",
+      "sha256": "0d9259e86c0bd1f668c41f0c43916ff56639d541cda389a7173609fba0b44845",
+      "lines": 600,
+      "labels": {
+        "plain": 300,
+        "keep": 300
+      },
+      "kinds": {
+        "task_correction": 200,
+        "correction": 200,
+        "just_happened": 50,
+        "result": 50,
+        "rule_plain": 50,
+        "turn_instruction": 50
+      },
+      "twins": {
+        "plain": 0,
+        "keep": 0
+      },
+      "twin_rate": 0.0,
+      "languages": {
+        "mixed": 60,
+        "en": 240,
+        "zh": 300
+      },
+      "max_same_label_opening": 3,
+      "length": {
+        "mixed": {
+          "min": 34,
+          "max": 77,
+          "mean": 50.12,
+          "outside": 9
+        },
+        "en": {
+          "min": 7,
+          "max": 35,
+          "mean": 18.75,
+          "outside": 22
+        },
+        "zh": {
+          "min": 14,
+          "max": 66,
+          "mean": 28.87,
+          "outside": 1
+        }
+      }
+    },
+    "paired": {
+      "path": "training/keeping/paired-20261209.jsonl",
+      "sha256": "fc11e45b749c4b3bfc35a0454cd89a65b6f2fcc9e801c500f634c6e98d580abe",
+      "lines": 240,
+      "labels": {
+        "plain": 120,
+        "keep": 120
+      },
+      "kinds": {
+        "world_fact": 52,
+        "fact_user": 52,
+        "pasted_turn_instruction": 68,
+        "rule_plain": 68
+      },
+      "twins": {
+        "plain": 0,
+        "keep": 0
+      },
+      "twin_rate": 0.0,
+      "languages": {
+        "zh": 112,
+        "en": 92,
+        "mixed": 36
+      },
+      "max_same_label_opening": 10,
+      "length": {
+        "zh": {
+          "min": 16,
+          "max": 37,
+          "mean": 24.89,
+          "outside": 0
+        },
+        "en": {
+          "min": 9,
+          "max": 20,
+          "mean": 14.34,
+          "outside": 0
+        },
+        "mixed": {
+          "min": 22,
+          "max": 43,
+          "mean": 32.11,
+          "outside": 0
+        }
+      }
+    },
+    "dedup": {
+      "path": "training/keeping/sentences-dedup-20261209.jsonl",
+      "sha256": "a989252782078c3eaa72b9a3b89d86e19638d0c57fabf5ce9bf110c6ff94f3ad",
+      "lines": 2394,
+      "labels": {
+        "plain": 1591,
+        "keep": 803
+      },
+      "kinds": {
+        "reaction": 131,
+        "rule_plain": 116,
+        "small_talk": 190,
+        "fact_project": 96,
+        "task_correction": 73,
+        "question": 181,
+        "result": 69,
+        "pasted_fragment": 197,
+        "rule_marked": 84,
+        "just_happened": 175,
+        "decision": 80,
+        "narration": 146,
+        "marker_trap": 102,
+        "passing_state": 166,
+        "turn_instruction": 145,
+        "world_fact": 85,
+        "put_off": 94,
+        "fact_people": 91,
+        "correction": 66,
+        "fact_user": 107
+      },
+      "twins": {
+        "plain": 0,
+        "keep": 0
+      },
+      "twin_rate": 0.0,
+      "languages": {
+        "zh": 1339,
+        "mixed": 472,
+        "en": 583
+      },
+      "max_same_label_opening": 61,
+      "length": {
+        "zh": {
+          "min": 8,
+          "max": 29,
+          "mean": 15.19,
+          "outside": 0
+        },
+        "mixed": {
+          "min": 12,
+          "max": 33,
+          "mean": 20.62,
+          "outside": 0
+        },
+        "en": {
+          "min": 4,
+          "max": 17,
+          "mean": 9.1,
+          "outside": 28
+        }
+      },
+      "keep_correction": 66,
+      "plain_question": 181,
+      "expected_counts_match": true
+    },
+    "G": {
+      "path": "training/keeping/supplement-20261209-gpt.jsonl",
+      "sha256": "56d04f3f8f727fee0ce54edeb1eaa219ca9a021bd05611cd19c8a0d0a36f511e",
+      "lines": 400,
+      "labels": {
+        "plain": 200,
+        "keep": 200
+      },
+      "kinds": {
+        "world_fact": 80,
+        "fact_project": 46,
+        "fact_user": 34,
+        "turn_instruction": 80,
+        "put_off": 80,
+        "just_happened": 40,
+        "result": 40
+      },
+      "twins": {
+        "plain": 0,
+        "keep": 0
+      },
+      "twin_rate": 0.0,
+      "languages": {
+        "zh": 200,
+        "en": 140,
+        "mixed": 60
+      },
+      "max_same_label_opening": 2,
+      "length": {
+        "zh": {
+          "min": 12,
+          "max": 29,
+          "mean": 19.43,
+          "outside": 0
+        },
+        "en": {
+          "min": 8,
+          "max": 17,
+          "mean": 12.61,
+          "outside": 0
+        },
+        "mixed": {
+          "min": 17,
+          "max": 32,
+          "mean": 23.83,
+          "outside": 0
+        }
+      },
+      "domains_per_group": [
+        {
+          "count": 80,
+          "largest": 1
+        },
+        {
+          "count": 80,
+          "largest": 1
+        },
+        {
+          "count": 40,
+          "largest": 1
+        }
+      ],
+      "hard_checks": {
+        "valid_jsonl_400": true,
+        "numbered_pairs": true,
+        "one_each": true,
+        "same_language": true,
+        "kind_counts": true,
+        "single_line_text": true,
+        "twins_at_most_3_percent": true
+      }
+    },
+    "Q": {
+      "path": "training/keeping/supplement-20261209-qwen.jsonl",
+      "sha256": "c41dc77ddaaca3cc630d498fceda128ab43df8bb5debeb3ca77d87b14d99563b",
+      "lines": 400,
+      "labels": {
+        "plain": 200,
+        "keep": 200
+      },
+      "kinds": {
+        "world_fact": 80,
+        "fact_user": 54,
+        "fact_project": 26,
+        "turn_instruction": 80,
+        "put_off": 80,
+        "just_happened": 40,
+        "result": 40
+      },
+      "twins": {
+        "plain": 0,
+        "keep": 0
+      },
+      "twin_rate": 0.0,
+      "languages": {
+        "zh": 200,
+        "mixed": 60,
+        "en": 140
+      },
+      "max_same_label_opening": 4,
+      "length": {
+        "zh": {
+          "min": 13,
+          "max": 41,
+          "mean": 21.77,
+          "outside": 0
+        },
+        "mixed": {
+          "min": 14,
+          "max": 44,
+          "mean": 25.92,
+          "outside": 0
+        },
+        "en": {
+          "min": 7,
+          "max": 21,
+          "mean": 12.36,
+          "outside": 0
+        }
+      },
+      "domains_per_group": [
+        {
+          "count": 40,
+          "largest": 2
+        },
+        {
+          "count": 40,
+          "largest": 2
+        },
+        {
+          "count": 40,
+          "largest": 1
+        }
+      ],
+      "hard_checks": {
+        "valid_jsonl_400": true,
+        "numbered_pairs": true,
+        "one_each": true,
+        "same_language": true,
+        "kind_counts": true,
+        "single_line_text": true,
+        "twins_at_most_3_percent": true
+      },
+      "model": "qwen4-max",
+      "done_sha256": "c41dc77ddaaca3cc630d498fceda128ab43df8bb5debeb3ca77d87b14d99563b",
+      "done_matches": true
+    }
+  },
+  "splits": {
+    "original": {
+      "train": 4333,
+      "dev": 507,
+      "groups": 3376
+    },
+    "dedup_base": {
+      "train": 2928,
+      "dev": 306
+    },
+    "G": {
+      "train": 356,
+      "dev": 44,
+      "groups": 200
+    },
+    "Q": {
+      "train": 366,
+      "dev": 34,
+      "groups": 200
+    }
+  },
+  "cross_candidate_train_dev_texts": 0,
+  "spec": {
+    "path": "training/keeping/supplement-spec-20261209.md",
+    "sha256": "47e36ceadb23f04cddeb1d2e5e3d3f884157f0248881317d0d61593ece0124e3",
+    "lines": 94
+  }
+}

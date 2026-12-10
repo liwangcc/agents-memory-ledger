@@ -1,0 +1,168 @@
+{
+  "round": "20261209-writer-comparison",
+  "spec": {
+    "path": "training/keeping/supplement-spec-20261209.md",
+    "sha256": "47e36ceadb23f04cddeb1d2e5e3d3f884157f0248881317d0d61593ece0124e3",
+    "lines": 94
+  },
+  "writers": {
+    "G": {
+      "writer": "GPT (Codex)",
+      "path": "training/keeping/supplement-20261209-gpt.jsonl",
+      "sha256": "56d04f3f8f727fee0ce54edeb1eaa219ca9a021bd05611cd19c8a0d0a36f511e",
+      "pairs": 200,
+      "rows": 400,
+      "language_rows_zh_en_mixed": [
+        200,
+        140,
+        60
+      ],
+      "max_same_label_opening": 2,
+      "length_outside_spec": 0
+    },
+    "Q": {
+      "writer": "Qwen via Hermes",
+      "hermes_reported_model": "qwen4-max",
+      "model_provenance_status": "Hermes .done, file SHA-256 matched",
+      "path": "training/keeping/supplement-20261209-qwen.jsonl",
+      "sha256": "c41dc77ddaaca3cc630d498fceda128ab43df8bb5debeb3ca77d87b14d99563b",
+      "line_endings_as_received": "CRLF",
+      "lf_normalized_sha256": "6e9b07814c64b8402938071c6a79dda0311a36b8e3eaf9409ecd4593e6bacbed",
+      "pairs": 200,
+      "rows": 400,
+      "language_rows_zh_en_mixed": [
+        200,
+        140,
+        60
+      ],
+      "max_same_label_opening": 4,
+      "length_outside_spec": 0
+    }
+  },
+  "intake": {
+    "local_audit": "training/keeping/writer-audit-20261209.json",
+    "local_audit_sha256": "ba610ea4c24e1941a9ba189ccb540d95372470b55de403da0331e41fe7ed4a66",
+    "acceptance_overlap": "Claude checks after training. Any exact match or similarity >= 0.75 invalidates the affected candidates."
+  },
+  "split": {
+    "original_keep": "Use the mixed-2 reminder split, 4333 train / 507 dev.",
+    "original_keep_split_sha256": "a1e85644e770184778dd4b29a96ed1258396b52397aed07d0eca63f7fbaf7382",
+    "supplement_method": "Apply train.keep_split to each writer separately, with local pair IDs. Join each pair and all character 5-gram Jaccard >= 0.6 neighbors, then hold out groups whose SHA-256 modulo 10 equals zero. Reuse the identical assignments in every arm.",
+    "cross_source_check": "Check for any 5-gram Jaccard >= 0.6 neighbors on opposite sides across original, G and Q.",
+    "received_files_cross_source_cross_split_neighbors": 0,
+    "received_supplement_train_dev": {
+      "G": [
+        356,
+        44
+      ],
+      "Q": [
+        366,
+        34
+      ]
+    },
+    "dedup_base": "Inherit original keep IDs and fold assignments and retain the greedy subset; supplementary folds are reused across candidates.",
+    "cross_candidate_train_dev_texts": 0
+  },
+  "arms": {
+    "D": {
+      "keep_files": [
+        "dedup",
+        "corrections",
+        "paired"
+      ],
+      "recall": null,
+      "run_id": "keep-q3r-0.6b-20261209-2"
+    },
+    "G": {
+      "keep_files": [
+        "sentences",
+        "corrections",
+        "paired",
+        "G"
+      ],
+      "recall": null,
+      "run_id": "keep-q3r-0.6b-20261209-3"
+    },
+    "Q": {
+      "keep_files": [
+        "sentences",
+        "corrections",
+        "paired",
+        "Q"
+      ],
+      "recall": null,
+      "run_id": "keep-q3r-0.6b-20261209-4"
+    },
+    "GQ": {
+      "keep_files": [
+        "sentences",
+        "corrections",
+        "paired",
+        "G",
+        "Q"
+      ],
+      "recall": null,
+      "run_id": "keep-q3r-0.6b-20261209-5"
+    },
+    "DGQ": {
+      "keep_files": [
+        "dedup",
+        "corrections",
+        "paired",
+        "G",
+        "Q"
+      ],
+      "recall": null,
+      "run_id": "keep-q3r-0.6b-20261209-6"
+    },
+    "R8": {
+      "keep_files": [
+        "sentences",
+        "corrections",
+        "paired",
+        "G",
+        "Q"
+      ],
+      "recall": "mixed-2 27 train / 3 dev libraries, minus lib_05/18/a1..a24; 23304/2592; no supplement",
+      "run_id": "mixed-q35-0.8b-20261209-3"
+    }
+  },
+  "selection": {
+    "criterion": "Minimum internal dev log loss over 3 epochs, equal sample weights including both tasks for R8.",
+    "regression": "K-T1/K-T2/K-T3 on GPU; public K-T1 acceptance-entry smoke for each frozen candidate.",
+    "preregistered_text": "training/keeping/writer-criteria-20261209.md",
+    "criteria_sha256": "231155cd07afb71ca321838e514df9cbfa0e2ed9b85116f13918f564bf192a9d"
+  },
+  "inputs": {
+    "sentences": {
+      "path": "training/keeping/sentences.jsonl",
+      "lines": 4000,
+      "sha256": "8f17c11ef43030e8bc0770ed00f921560a5f80fed1fa76a12f61007c0c54dc03"
+    },
+    "corrections": {
+      "path": "training/keeping/corrections.jsonl",
+      "lines": 600,
+      "sha256": "0d9259e86c0bd1f668c41f0c43916ff56639d541cda389a7173609fba0b44845"
+    },
+    "paired": {
+      "path": "training/keeping/paired-20261209.jsonl",
+      "lines": 240,
+      "sha256": "fc11e45b749c4b3bfc35a0454cd89a65b6f2fcc9e801c500f634c6e98d580abe"
+    },
+    "dedup": {
+      "path": "training/keeping/sentences-dedup-20261209.jsonl",
+      "lines": 2394,
+      "sha256": "a989252782078c3eaa72b9a3b89d86e19638d0c57fabf5ce9bf110c6ff94f3ad"
+    },
+    "G": {
+      "path": "training/keeping/supplement-20261209-gpt.jsonl",
+      "lines": 400,
+      "sha256": "56d04f3f8f727fee0ce54edeb1eaa219ca9a021bd05611cd19c8a0d0a36f511e"
+    },
+    "Q": {
+      "path": "training/keeping/supplement-20261209-qwen.jsonl",
+      "lines": 400,
+      "sha256": "c41dc77ddaaca3cc630d498fceda128ab43df8bb5debeb3ca77d87b14d99563b"
+    }
+  }
+}

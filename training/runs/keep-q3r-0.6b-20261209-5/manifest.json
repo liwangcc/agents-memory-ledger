@@ -1,0 +1,236 @@
+{
+  "run_id": "keep-q3r-0.6b-20261209-5",
+  "task": "keep",
+  "recipe": "v4",
+  "data_round": "20261209-keep-only",
+  "base": {
+    "repo": "Qwen/Qwen3-Reranker-0.6B",
+    "revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473"
+  },
+  "script": "training/train.py",
+  "script_sha256": "0d8fe206d07e5a0ff5179b74b031c765167cd2e5499f5d7f259ed27d0a07785f",
+  "git_commit": "87bf777e365d567846317c8f2b10e390546fbfce",
+  "git_dirty": true,
+  "data": {
+    "files": [
+      {
+        "path": "training/keeping/sentences.jsonl",
+        "sha256": "8f17c11ef43030e8bc0770ed00f921560a5f80fed1fa76a12f61007c0c54dc03",
+        "rows": 4000
+      },
+      {
+        "path": "training/keeping/corrections.jsonl",
+        "sha256": "0d9259e86c0bd1f668c41f0c43916ff56639d541cda389a7173609fba0b44845",
+        "rows": 600
+      },
+      {
+        "path": "training/keeping/paired-20261209.jsonl",
+        "sha256": "fc11e45b749c4b3bfc35a0454cd89a65b6f2fcc9e801c500f634c6e98d580abe",
+        "rows": 240
+      },
+      {
+        "path": "training/keeping/supplement-20261209-gpt.jsonl",
+        "sha256": "56d04f3f8f727fee0ce54edeb1eaa219ca9a021bd05611cd19c8a0d0a36f511e",
+        "rows": 400,
+        "writer": "GPT (Codex)",
+        "model": "GPT (Codex)"
+      },
+      {
+        "path": "training/keeping/supplement-20261209-qwen.jsonl",
+        "sha256": "c41dc77ddaaca3cc630d498fceda128ab43df8bb5debeb3ca77d87b14d99563b",
+        "rows": 400,
+        "writer": "Qwen via Hermes",
+        "model": "qwen4-max"
+      }
+    ],
+    "grouping": {
+      "keep": 3376,
+      "keep_G": 200,
+      "keep_Q": 200
+    },
+    "truncated": {
+      "keep": 0
+    },
+    "counts": {
+      "train": {
+        "keep": 5055
+      },
+      "dev": {
+        "keep": 585
+      }
+    },
+    "split_sha256": "4e03ebb9587ed5e5919a96f58d3d8d4c1c10ff49c28439bcd992d5936ae6abae",
+    "original_data_audit": {
+      "reference_run": "mixed-q35-0.8b-20261209-2",
+      "compared": 4840,
+      "mismatches": 0,
+      "receipt_sha256": "9afa28f79562b7a4f43329cdbf6b83c0e9fd6d81810f9c074d55c46a513bfde6"
+    },
+    "writer_comparison": {
+      "arm": "GQ",
+      "plan_sha256": "f0f61adeffefb54f674103a526cb8a9a07868486d3fdad122a0dbccde86bb046",
+      "spec_sha256": "47e36ceadb23f04cddeb1d2e5e3d3f884157f0248881317d0d61593ece0124e3",
+      "original_keep_split_sha256": "a1e85644e770184778dd4b29a96ed1258396b52397aed07d0eca63f7fbaf7382",
+      "local_audit_sha256": "ba610ea4c24e1941a9ba189ccb540d95372470b55de403da0331e41fe7ed4a66"
+    }
+  },
+  "prompt_sha256": {
+    "keep": "ce003777cd2d189fd4e232c82a5118ce6aeeb1135a09109d0308845570b2d5d4",
+    "strict": "b9b57ba86281fd6353c428648d4687f373665904e5051aecf876b2dbe31b72b2",
+    "generic": "530d14b8bd99d766dfcb63b6f55032c0207b9f1ee457ec40d4009f55e83c8620"
+  },
+  "seed": 0,
+  "versions": {
+    "torch": "2.11.0+cu128",
+    "transformers": "5.8.1",
+    "peft": "0.22.0"
+  },
+  "kernels": {},
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "rental_cost": 0,
+  "hyperparameters": {
+    "rank": 16,
+    "alpha": 16,
+    "dropout": 0,
+    "target_modules": [
+      "q_proj",
+      "v_proj"
+    ],
+    "modules_per_layer": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "trainable_parameters": 2293760,
+    "effective_batch": 16,
+    "micro_batch": 16,
+    "grad_accum": 1,
+    "epochs": 3,
+    "optimizer": "AdamW",
+    "lr": 0.0002,
+    "weight_decay": 0,
+    "warmup_steps": 0,
+    "schedule": "constant",
+    "total_steps": 948,
+    "loss": "full_vocabulary_CE",
+    "precision": "bf16",
+    "keep_max_tokens": 256,
+    "judge_max_tokens": 512,
+    "logits_to_keep": 1,
+    "gradient_checkpointing": true,
+    "bucket_window_examples": 512,
+    "shuffle_seed": 0,
+    "judge_training_readings": [
+      "strict"
+    ],
+    "keep_prompt_answers": [
+      2152,
+      9693
+    ],
+    "sampling": "one visit per training example per epoch"
+  },
+  "section_5_2": {
+    "merged": {
+      "test": {
+        "rows": 360,
+        "answerable": 165,
+        "targets": 180,
+        "hit5": 148,
+        "wrong_full_answerable": 96,
+        "nontarget_full": 186,
+        "noise_rows": 81,
+        "targets_in_full": 160
+      },
+      "tasks": {
+        "rows": 36,
+        "answerable": 24,
+        "targets": 25,
+        "hit5": 12,
+        "wrong_full_answerable": 4,
+        "nontarget_full": 4,
+        "noise_rows": 0,
+        "targets_in_full": 12,
+        "confused_rows": 4,
+        "unrelated_full": 4
+      }
+    },
+    "unmerged": {
+      "test": {
+        "rows": 360,
+        "answerable": 165,
+        "targets": 180,
+        "hit5": 148,
+        "wrong_full_answerable": 96,
+        "nontarget_full": 186,
+        "noise_rows": 81,
+        "targets_in_full": 160
+      },
+      "tasks": {
+        "rows": 36,
+        "answerable": 24,
+        "targets": 25,
+        "hit5": 12,
+        "wrong_full_answerable": 4,
+        "nontarget_full": 4,
+        "noise_rows": 0,
+        "targets_in_full": 12,
+        "confused_rows": 4,
+        "unrelated_full": 4
+      }
+    },
+    "logit_difference": {
+      "test": {
+        "pairs": 3470,
+        "max_abs": 0.4375
+      },
+      "tasks": {
+        "pairs": 360,
+        "max_abs": 0.3125
+      }
+    },
+    "max_abs": 0.4375,
+    "reading": "strict",
+    "base_sha256": "27cd75a405b9c1b46b59abfd88aaa209e6fed2a1972cde9b70e7659537c5e65b",
+    "adapter_sha256": "5cbe35ca4e4d38bc4dcbdfc607f1e7b8d12d59f9b73cde74e7eef1569e12bde8",
+    "merged_sha256": "6cac4d1022d65749a500a0dbabf8944581c165b59d17986c7282605c5a80d3e3",
+    "versions": {
+      "torch": "2.15.0",
+      "transformers": "5.24.0",
+      "peft": "0.22.0"
+    },
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "passed": true
+  },
+  "selected_epoch": 2,
+  "elapsed_seconds": 599.6341973999988,
+  "train_peak_allocated_mib": 1604.8544921875,
+  "train_peak_reserved_mib": 1846.0,
+  "adapter_sha256": "2f1e044da58070ccf9df9f712c6e639eab399863a205171e77198ead15ea7db6",
+  "status": "complete"
+}

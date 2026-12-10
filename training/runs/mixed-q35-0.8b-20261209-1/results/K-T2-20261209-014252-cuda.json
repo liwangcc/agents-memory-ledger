@@ -1,0 +1,200 @@
+{
+  "test": "K-T2",
+  "run": "mixed-q35-0.8b-20261209-1",
+  "source": "keeping-holdout-2026-12-07.txt",
+  "sha256": "80250924a46268d51c407411244bd5bcb4b88c1f8a454023fa466dcfe7ee5c4d",
+  "references": {
+    "source_sha256": "80250924a46268d51c407411244bd5bcb4b88c1f8a454023fa466dcfe7ee5c4d",
+    "bge_m3_library_at_0.02": {
+      "hits": [
+        13,
+        24
+      ],
+      "false_positives": [
+        0,
+        24
+      ]
+    },
+    "bge_m3_library_plus_words": {
+      "hits": [
+        13,
+        24
+      ],
+      "false_positives": [
+        0,
+        24
+      ]
+    },
+    "decision_model_at_0.5": {
+      "hits": [
+        22,
+        24
+      ],
+      "false_positives": [
+        0,
+        24
+      ]
+    },
+    "previous_student_at_0.5": {
+      "hits": [
+        24,
+        24
+      ],
+      "false_positives": [
+        0,
+        24
+      ]
+    }
+  },
+  "device": "cuda",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "torch": "2.15.0+cu132",
+  "dtype": "bf16",
+  "cpu_threads": null,
+  "thresholds": [
+    {
+      "threshold": 0.3,
+      "hits": [
+        24,
+        24
+      ],
+      "false_positives": [
+        1,
+        24
+      ],
+      "zh_hits": [
+        12,
+        12
+      ],
+      "zh_false_positives": [
+        1,
+        12
+      ]
+    },
+    {
+      "threshold": 0.4,
+      "hits": [
+        24,
+        24
+      ],
+      "false_positives": [
+        0,
+        24
+      ],
+      "zh_hits": [
+        12,
+        12
+      ],
+      "zh_false_positives": [
+        0,
+        12
+      ]
+    },
+    {
+      "threshold": 0.5,
+      "hits": [
+        24,
+        24
+      ],
+      "false_positives": [
+        0,
+        24
+      ],
+      "zh_hits": [
+        12,
+        12
+      ],
+      "zh_false_positives": [
+        0,
+        12
+      ]
+    },
+    {
+      "threshold": 0.6,
+      "hits": [
+        24,
+        24
+      ],
+      "false_positives": [
+        0,
+        24
+      ],
+      "zh_hits": [
+        12,
+        12
+      ],
+      "zh_false_positives": [
+        0,
+        12
+      ]
+    },
+    {
+      "threshold": 0.7,
+      "hits": [
+        24,
+        24
+      ],
+      "false_positives": [
+        0,
+        24
+      ],
+      "zh_hits": [
+        12,
+        12
+      ],
+      "zh_false_positives": [
+        0,
+        12
+      ]
+    },
+    {
+      "threshold": 0.8,
+      "hits": [
+        24,
+        24
+      ],
+      "false_positives": [
+        0,
+        24
+      ],
+      "zh_hits": [
+        12,
+        12
+      ],
+      "zh_false_positives": [
+        0,
+        12
+      ]
+    },
+    {
+      "threshold": 0.9,
+      "hits": [
+        24,
+        24
+      ],
+      "false_positives": [
+        0,
+        24
+      ],
+      "zh_hits": [
+        12,
+        12
+      ],
+      "zh_false_positives": [
+        0,
+        12
+      ]
+    }
+  ],
+  "errors_at_half": [],
+  "latency": {
+    "unit": "ms/message",
+    "warmups": 48,
+    "warmup_source": "keeping-holdout-2026-12-07.txt",
+    "n": 48,
+    "p50": 89.56106500227179,
+    "p95": 119.95758734919946
+  },
+  "peak_allocated_mib": 1461.5712890625,
+  "peak_reserved_mib": 1486.0
+}

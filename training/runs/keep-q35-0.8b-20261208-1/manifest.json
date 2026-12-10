@@ -1,0 +1,55 @@
+{
+  "run_id": "keep-q35-0.8b-20261208-1",
+  "task": "keep",
+  "recipe": "v1",
+  "type": "historical archive",
+  "base": {
+    "repo": "Qwen/Qwen3.5-0.8B-Base",
+    "revision": "未知"
+  },
+  "source": "training/keeping/lora/",
+  "source_weight_sha256": {
+    "adapter_config.json": "b7dfddbc8a610b4aeb8f2a307dbfa12ecd100e36242b6ec562cceac586e77a42",
+    "adapter_model.safetensors": "a1d6664a3987c7ad98690c3c10664e7fe6712ff8cd2e91d2907b8b729a438579",
+    "README.md": "63badd7ba539e4c2e25c4d341a85cf7e17371c7f1c4fcf709527625292ba89c6"
+  },
+  "script": "training/keeping/lora.py",
+  "script_sha256_at_archive": "56163c294c1213227cb4c157e826edf41e712c5084305aff6950f335a845a78a",
+  "git_commit": "未知",
+  "git_dirty": "未知",
+  "seed": 0,
+  "data": [
+    {
+      "path": "training/keeping/sentences.jsonl",
+      "sha256": "8f17c11ef43030e8bc0770ed00f921560a5f80fed1fa76a12f61007c0c54dc03",
+      "rows": 4000
+    }
+  ],
+  "hyperparameters": {
+    "rank": 16,
+    "alpha": 16,
+    "dropout": 0,
+    "target_modules": [
+      "q_proj",
+      "v_proj"
+    ],
+    "lr": 0.0002,
+    "weight_decay": 0,
+    "epochs": 3,
+    "batch": 16,
+    "loss": "full_vocabulary_CE",
+    "precision": "bf16",
+    "warmup": 0,
+    "gradient_checkpointing": true,
+    "max_tokens": 256,
+    "seed": 0
+  },
+  "elapsed_seconds": 638.7,
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "versions": {
+    "peft": "0.22.0"
+  },
+  "rental_cost": 0,
+  "split": "historical pair/text hash; 3616 train, 384 dev",
+  "status": "archived"
+}

@@ -1,0 +1,221 @@
+{
+  "test": "K-T3",
+  "run": "keep-q3r-0.6b-20261209-1",
+  "source": "keeping-statements.txt",
+  "sha256": "15710226dcea725fb724c37050872d61a0ced5f00bd6fdca84f65afb3e6c705b",
+  "references": {
+    "source_sha256": "15710226dcea725fb724c37050872d61a0ced5f00bd6fdca84f65afb3e6c705b",
+    "bge_m3_library_at_0.02": {
+      "hits": [
+        15,
+        20
+      ],
+      "false_positives": [
+        0,
+        20
+      ]
+    },
+    "bge_m3_library_plus_words": {
+      "hits": [
+        15,
+        20
+      ],
+      "false_positives": [
+        0,
+        20
+      ]
+    },
+    "decision_model_at_0.5": {
+      "hits": [
+        18,
+        20
+      ],
+      "false_positives": [
+        0,
+        20
+      ]
+    },
+    "mixed_2_at_0.5": {
+      "archive": "training/runs/mixed-q35-0.8b-20261209-2/results/K-T3-20261209-032638-cuda.json",
+      "threshold": 0.5,
+      "hits": [
+        20,
+        20
+      ],
+      "false_positives": [
+        0,
+        20
+      ],
+      "zh_hits": [
+        10,
+        10
+      ],
+      "zh_false_positives": [
+        0,
+        10
+      ]
+    }
+  },
+  "device": "cuda",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "torch": "2.11.0+cu128",
+  "dtype": "bf16",
+  "cpu_threads": null,
+  "thresholds": [
+    {
+      "threshold": 0.3,
+      "hits": [
+        19,
+        20
+      ],
+      "false_positives": [
+        0,
+        20
+      ],
+      "zh_hits": [
+        9,
+        10
+      ],
+      "zh_false_positives": [
+        0,
+        10
+      ]
+    },
+    {
+      "threshold": 0.4,
+      "hits": [
+        19,
+        20
+      ],
+      "false_positives": [
+        0,
+        20
+      ],
+      "zh_hits": [
+        9,
+        10
+      ],
+      "zh_false_positives": [
+        0,
+        10
+      ]
+    },
+    {
+      "threshold": 0.5,
+      "hits": [
+        19,
+        20
+      ],
+      "false_positives": [
+        0,
+        20
+      ],
+      "zh_hits": [
+        9,
+        10
+      ],
+      "zh_false_positives": [
+        0,
+        10
+      ]
+    },
+    {
+      "threshold": 0.6,
+      "hits": [
+        19,
+        20
+      ],
+      "false_positives": [
+        0,
+        20
+      ],
+      "zh_hits": [
+        9,
+        10
+      ],
+      "zh_false_positives": [
+        0,
+        10
+      ]
+    },
+    {
+      "threshold": 0.7,
+      "hits": [
+        19,
+        20
+      ],
+      "false_positives": [
+        0,
+        20
+      ],
+      "zh_hits": [
+        9,
+        10
+      ],
+      "zh_false_positives": [
+        0,
+        10
+      ]
+    },
+    {
+      "threshold": 0.8,
+      "hits": [
+        19,
+        20
+      ],
+      "false_positives": [
+        0,
+        20
+      ],
+      "zh_hits": [
+        9,
+        10
+      ],
+      "zh_false_positives": [
+        0,
+        10
+      ]
+    },
+    {
+      "threshold": 0.9,
+      "hits": [
+        19,
+        20
+      ],
+      "false_positives": [
+        0,
+        20
+      ],
+      "zh_hits": [
+        9,
+        10
+      ],
+      "zh_false_positives": [
+        0,
+        10
+      ]
+    }
+  ],
+  "errors_at_half": [
+    {
+      "id": "keep/7",
+      "label": "keep",
+      "zh": true,
+      "p": 0.24508501589298248,
+      "ms": 83.60569999967993,
+      "pieces": 1,
+      "message": "我看英文文档没问题，但写英文邮件很慢。",
+      "deciding_sentence": "我看英文文档没问题，但写英文邮件很慢。"
+    }
+  ],
+  "latency": {
+    "unit": "ms/message",
+    "warmups": 40,
+    "warmup_source": "keeping-statements.txt",
+    "n": 40,
+    "p50": 88.11509999986811,
+    "p95": 111.81854000010388
+  },
+  "peak_allocated_mib": 1176.7412109375,
+  "peak_reserved_mib": 1196.0
+}

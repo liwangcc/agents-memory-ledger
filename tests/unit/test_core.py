@@ -243,7 +243,10 @@ def semantic_memory(tmp_path, judge: bool = False):
     # the library of messages to keep aside (test_keeping.py): it asks the sidecar in the background, at a time of its
     # own, and these tests count what a recall asked
     memory._keeping._again = float("inf")
-    return memory, sidecar, add(memory, KEY, ["greenhouse key"])
+    fact = add(memory, KEY, ["greenhouse key"])
+    sidecar.asked.clear()  # the add asked which stored facts say the same (test_alike.py)
+    sidecar.sent.clear()
+    return memory, sidecar, fact
 
 
 def test_only_a_sidecar_of_this_store_is_asked(tmp_path):

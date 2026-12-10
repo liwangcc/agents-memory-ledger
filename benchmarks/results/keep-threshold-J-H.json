@@ -1,0 +1,27 @@
+{
+  "test": "J-H",
+  "scores": "recall-race round2/scores_ft.json",
+  "old_keep": 0.03,
+  "keep": 0.2,
+  "add": 0.2,
+  "old": {
+    "hit5": 148,
+    "targets_in_full": 160,
+    "wrong_full_answerable": 97,
+    "noise_rows": 81
+  },
+  "new": {
+    "hit5": 147,
+    "targets_in_full": 156,
+    "wrong_full_answerable": 27,
+    "noise_rows": 31,
+    "lost": 0
+  },
+  "passed": {
+    "hit5": true,
+    "lost": true,
+    "wrong_full_answerable": true,
+    "noise_rows": true
+  },
+  "all_passed": true
+}

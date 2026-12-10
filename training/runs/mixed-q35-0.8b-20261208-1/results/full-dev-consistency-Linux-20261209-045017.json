@@ -1,0 +1,75 @@
+{
+  "run": "mixed-q35-0.8b-20261208-1",
+  "epoch": 1,
+  "tolerance": 0.001,
+  "by_task": {
+    "keep": {
+      "n": 483,
+      "archived": {
+        "n": 483,
+        "log_loss": 0.0837662455055375,
+        "hits": 206,
+        "positives": 207,
+        "false_positives": 16,
+        "errors_by_kind": {
+          "world_fact": 11,
+          "narration": 1,
+          "rule_marked": 1,
+          "passing_state": 1,
+          "pasted_fragment": 2,
+          "marker_trap": 1
+        }
+      },
+      "reloaded": {
+        "n": 483,
+        "log_loss": 0.0837662455055375,
+        "hits": 206,
+        "positives": 207,
+        "false_positives": 16,
+        "errors_by_kind": {
+          "world_fact": 11,
+          "narration": 1,
+          "rule_marked": 1,
+          "passing_state": 1,
+          "pasted_fragment": 2,
+          "marker_trap": 1
+        }
+      },
+      "log_loss_difference": 0.0,
+      "passed": true
+    },
+    "judge": {
+      "n": 2592,
+      "archived": {
+        "n": 2592,
+        "log_loss": 0.0216995672989063,
+        "hits": 77,
+        "positives": 87,
+        "false_positives": 5,
+        "errors_by_kind": {
+          "d": 3,
+          "m": 3,
+          "i": 5,
+          "t": 4
+        }
+      },
+      "reloaded": {
+        "n": 2592,
+        "log_loss": 0.0216995672989063,
+        "hits": 77,
+        "positives": 87,
+        "false_positives": 5,
+        "errors_by_kind": {
+          "d": 3,
+          "m": 3,
+          "i": 5,
+          "t": 4
+        }
+      },
+      "log_loss_difference": 0.0,
+      "passed": true
+    }
+  },
+  "passed": true,
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+}

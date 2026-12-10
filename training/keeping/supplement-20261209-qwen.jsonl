@@ -1,0 +1,400 @@
+{"text": "路由器就是给家里分网的，一根宽带进来，好几台设备一起用。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "路由器", "pair": 1}
+{"text": "弱电箱里那台路由器只拨号，WiFi 关了，信号全靠客厅的 AP。", "label": "keep", "kind": "fact_user", "lang": "zh", "domain": "路由器", "pair": 1}
+{"text": "Mesh 路由比单台贵，但大户型覆盖均匀，不容易有死角。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "路由器", "pair": 2}
+{"text": "家里那套 Mesh 是两只装的，主卧那只走有线回程，延迟稳在 3 毫秒。", "label": "keep", "kind": "fact_user", "lang": "zh", "domain": "路由器", "pair": 2}
+{"text": "NAS 说白了就是私有云，存照片、跑备份、挂影音都靠它。", "label": "plain", "kind": "world_fact", "lang": "mixed", "domain": "NAS", "pair": 3}
+{"text": "机房那台 NAS 插了四块 4T 盘，RAID 5，实际能用 11T 左右。", "label": "keep", "kind": "fact_project", "lang": "mixed", "domain": "NAS", "pair": 3}
+{"text": "A NAS is just a small server for your own files and backups.", "label": "plain", "kind": "world_fact", "lang": "en", "domain": "NAS", "pair": 4}
+{"text": "The staging NAS only serves the build cache; user uploads go to a different box.", "label": "keep", "kind": "fact_project", "lang": "en", "domain": "NAS", "pair": 4}
+{"text": "烤箱预热不到位，蛋糕容易塌，温度得先上去再放东西。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "烤箱", "pair": 5}
+{"text": "家里那台烤箱偏温 20 度，配方写 180 我都按 160 来。", "label": "keep", "kind": "fact_user", "lang": "zh", "domain": "烤箱", "pair": 5}
+{"text": "风炉比平炉上色匀，一次能烤好几层，平炉更适合单层。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "烤箱", "pair": 6}
+{"text": "店里那台风炉只烤可颂，平炉留给吐司，两层同烤会夹生。", "label": "keep", "kind": "fact_user", "lang": "zh", "domain": "烤箱", "pair": 6}
+{"text": "洗衣机用完把门开着晾一晾，胶圈不容易发霉。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "洗衣机", "pair": 7}
+{"text": "阳台那台洗衣机我设了 90 度筒自洁，每月一号跑一次。", "label": "keep", "kind": "fact_user", "lang": "zh", "domain": "洗衣机", "pair": 7}
+{"text": "洗烘一体机省地方，但烘干容量通常只有洗涤的一半。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "洗衣机", "pair": 8}
+{"text": "阳台那台洗烘一体洗 10 公斤烘 6 公斤，床单得分两批烘。", "label": "keep", "kind": "fact_user", "lang": "zh", "domain": "洗衣机", "pair": 8}
+{"text": "冰箱贴墙太近散热差，耗电还高，背后得留缝。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "冰箱", "pair": 9}
+{"text": "厨房那台冰箱背后留了 10 厘米，两侧各 5 厘米，说明书要求的。", "label": "keep", "kind": "fact_user", "lang": "zh", "domain": "冰箱", "pair": 9}
+{"text": "Fridges run more efficiently when the coils stay dust-free.", "label": "plain", "kind": "world_fact", "lang": "en", "domain": "冰箱", "pair": 10}
+{"text": "The garage fridge is set to 4C; the freezer holds at minus 18 for the meal prep.", "label": "keep", "kind": "fact_user", "lang": "en", "domain": "冰箱", "pair": 10}
+{"text": "空调滤网脏了制冷就弱，风量小还费电。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "空调", "pair": 11}
+{"text": "卧室那台空调我定了 26 度睡眠模式，风口朝上吹，不直吹床。", "label": "keep", "kind": "fact_user", "lang": "zh", "domain": "空调", "pair": 11}
+{"text": "空调就是调温湿度的，制冷制热除湿都算它的活。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "空调", "pair": 12}
+{"text": "客厅那台柜机只制冷，制热靠地暖，冬天它基本不开。", "label": "keep", "kind": "fact_user", "lang": "zh", "domain": "空调", "pair": 12}
+{"text": "行车记录仪循环覆盖，卡满了自动删最早的片段。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "行车记录仪", "pair": 13}
+{"text": "车上那台记录仪我锁了碰撞片段，停车监控只录移动侦测。", "label": "keep", "kind": "fact_user", "lang": "zh", "domain": "行车记录仪", "pair": 13}
+{"text": "记录仪走暗线接保险盒，停车监控才不亏电瓶。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "行车记录仪", "pair": 14}
+{"text": "车上那台记录仪接的是常电口，低压保护设 11.8 伏，低于就断。", "label": "keep", "kind": "fact_user", "lang": "zh", "domain": "行车记录仪", "pair": 14}
+{"text": "胎压低了费油还磨胎，高了抓地差，得按车门上的标。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "胎压", "pair": 15}
+{"text": "我那车胎压常年打 2.4，冬天补到 2.5，门框贴纸写 2.3 到 2.5。", "label": "keep", "kind": "fact_user", "lang": "zh", "domain": "胎压", "pair": 15}
+{"text": "Summer tires grip better warm; winter tires stay soft in cold.", "label": "plain", "kind": "world_fact", "lang": "en", "domain": "胎压", "pair": 16}
+{"text": "The car runs 2.4 bar all around; I bump it to 2.5 once the temperature drops below zero.", "label": "keep", "kind": "fact_user", "lang": "en", "domain": "胎压", "pair": 16}
+{"text": "打印机卡纸多半是纸潮了或者搓纸轮脏了。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "打印机", "pair": 17}
+{"text": "办公室那台打印机只走 A4 激光，彩喷在财务室，合同得去那边打。", "label": "keep", "kind": "fact_project", "lang": "zh", "domain": "打印机", "pair": 17}
+{"text": "激光打印机比喷墨快，单页成本低，喷墨胜在能打照片。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "打印机", "pair": 18}
+{"text": "仓库那台激光的硒鼓是国产兼容的，一支 80 块，原装要 260。", "label": "keep", "kind": "fact_project", "lang": "zh", "domain": "打印机", "pair": 18}
+{"text": "投影仪亮度不够白天就发灰，得拉窗帘或者上高亮。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "投影仪", "pair": 19}
+{"text": "书房那台投影标 2000 流明，白天拉纱帘能看，全遮光最好。", "label": "keep", "kind": "fact_user", "lang": "zh", "domain": "投影仪", "pair": 19}
+{"text": "A projector throws a big image but needs a dark room to look right.", "label": "plain", "kind": "world_fact", "lang": "en", "domain": "投影仪", "pair": 20}
+{"text": "The meeting-room projector is fixed at 1080p; the laptop must mirror, not extend, or it drops signal.", "label": "keep", "kind": "fact_user", "lang": "en", "domain": "投影仪", "pair": 20}
+{"text": "升降桌就是能调高度的桌子，站坐交替对腰好。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "升降桌", "pair": 21}
+{"text": "工位那台升降桌我设了记忆档，站姿 112 厘米，坐姿 74。", "label": "keep", "kind": "fact_user", "lang": "zh", "domain": "升降桌", "pair": 21}
+{"text": "桌板晃不晃看桌腿结构，双电机比单电机稳。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "升降桌", "pair": 22}
+{"text": "工位那台升降桌升到最高有点晃，我放显示器支架压住一角就好多了。", "label": "keep", "kind": "fact_user", "lang": "zh", "domain": "升降桌", "pair": 22}
+{"text": "IPS panels show wider angles; VA panels give deeper blacks.", "label": "plain", "kind": "world_fact", "lang": "en", "domain": "显示器", "pair": 23}
+{"text": "The dev monitor is locked to 60Hz; the second one runs 144 for the timeline scrubbing.", "label": "keep", "kind": "fact_project", "lang": "en", "domain": "显示器", "pair": 23}
+{"text": "显示器色准出厂会校，但用久了会偏，得定期校。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "显示器", "pair": 24}
+{"text": "设计那台显示器我每月校一次，色温锁 6500K，亮度 120。", "label": "keep", "kind": "fact_project", "lang": "zh", "domain": "显示器", "pair": 24}
+{"text": "机械键盘轴体分手感，linear 轻、tactile 有段落、clicky 响。", "label": "plain", "kind": "world_fact", "lang": "mixed", "domain": "键盘", "pair": 25}
+{"text": "我那把键盘换成了静音红轴，夜里打字不吵人，键帽是 PBT 的。", "label": "keep", "kind": "fact_user", "lang": "mixed", "domain": "键盘", "pair": 25}
+{"text": "Hot-swap boards let you change switches without soldering.", "label": "plain", "kind": "world_fact", "lang": "en", "domain": "键盘", "pair": 26}
+{"text": "The office board has silent tactiles; my home one is linear with a 45g spring.", "label": "keep", "kind": "fact_user", "lang": "en", "domain": "键盘", "pair": 26}
+{"text": "Noise-cancelling headphones cut steady drone best, not sudden voices.", "label": "plain", "kind": "world_fact", "lang": "en", "domain": "耳机", "pair": 27}
+{"text": "The commute pair only does ANC on the subway; at my desk I switch to transparency so I hear the doorbell.", "label": "keep", "kind": "fact_user", "lang": "en", "domain": "耳机", "pair": 27}
+{"text": "开放式耳机不堵耳道，久戴不胀，但漏音。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "耳机", "pair": 28}
+{"text": "跑步那副开放式我音量只开四成，再大旁边人就听得到了。", "label": "keep", "kind": "fact_user", "lang": "zh", "domain": "耳机", "pair": 28}
+{"text": "音箱摆位影响声场，两只和耳朵成等边三角形最好。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "音箱", "pair": 29}
+{"text": "客厅那对音箱我离墙 30 厘米，内拗 15 度，低音不轰头。", "label": "keep", "kind": "fact_user", "lang": "zh", "domain": "音箱", "pair": 29}
+{"text": "Bookshelf speakers need a stand; putting them in a cabinet muddies the bass.", "label": "plain", "kind": "world_fact", "lang": "en", "domain": "音箱", "pair": 30}
+{"text": "The studio pair sits on 60cm stands, tweeters at ear height when I'm seated.", "label": "keep", "kind": "fact_user", "lang": "en", "domain": "音箱", "pair": 30}
+{"text": "摄像头装高了拍头顶，装低了拍脸，角度得调。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "摄像头", "pair": 31}
+{"text": "门口那个摄像头我设了人形侦测，只推送到手机，不录全时。", "label": "keep", "kind": "fact_project", "lang": "zh", "domain": "摄像头", "pair": 31}
+{"text": "摄像头就是采集画面传出去的，本地存或者上云。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "摄像头", "pair": 32}
+{"text": "店里那排摄像头只存本地 NVR，云端关了，省带宽也省订阅费。", "label": "keep", "kind": "fact_project", "lang": "zh", "domain": "摄像头", "pair": 32}
+{"text": "智能门锁没电了会提前叫，真没电也能外接充电宝开。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "门锁", "pair": 33}
+{"text": "大门那把锁我设了双重验证，指纹加密码，电池低于 20% 就提醒。", "label": "keep", "kind": "fact_user", "lang": "zh", "domain": "门锁", "pair": 33}
+{"text": "Smart locks log every unlock; you can see who came and went.", "label": "plain", "kind": "world_fact", "lang": "en", "domain": "门锁", "pair": 34}
+{"text": "The office lock only opens with badge plus PIN after 8pm; daytime is badge alone.", "label": "keep", "kind": "fact_user", "lang": "en", "domain": "门锁", "pair": 34}
+{"text": "RO 净水器出废水，纯废比越低越省水。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "净水器", "pair": 35}
+{"text": "厨房那台净水器纯废比 2 比 1，滤芯我按提示换，PP 棉三个月一换。", "label": "keep", "kind": "fact_user", "lang": "zh", "domain": "净水器", "pair": 35}
+{"text": "A water filter past its life stops filtering and can re-contaminate.", "label": "plain", "kind": "world_fact", "lang": "en", "domain": "净水器", "pair": 36}
+{"text": "I turned off the auto-flush on that filter and flush it manually each week to save water.", "label": "keep", "kind": "fact_user", "lang": "en", "domain": "净水器", "pair": 36}
+{"text": "热水器镁棒耗完了内胆就腐蚀，得定期换。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "热水器", "pair": 37}
+{"text": "浴室那台热水器我设了 45 度，镁棒去年换过，下次后年。", "label": "keep", "kind": "fact_user", "lang": "zh", "domain": "热水器", "pair": 37}
+{"text": "即热式热水器不用等，但功率大，老房子线路未必扛得住。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "热水器", "pair": 38}
+{"text": "厨房那台即热的我限了 5500 瓦，单独走了 4 平方线，空开 32A。", "label": "keep", "kind": "fact_user", "lang": "zh", "domain": "热水器", "pair": 38}
+{"text": "Robot vacuums map the room first, then clean in rows.", "label": "plain", "kind": "world_fact", "lang": "en", "domain": "扫地机", "pair": 39}
+{"text": "The living-room bot only runs on weekdays at 10; I locked the rug zone so it skips the fringe.", "label": "keep", "kind": "fact_user", "lang": "en", "domain": "扫地机", "pair": 39}
+{"text": "扫地机边刷缠头发得定期清，不然扫不干净。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "扫地机", "pair": 40}
+{"text": "客厅那台扫地机我设了禁区，猫碗周围一米不进，拖布每周拆下来洗。", "label": "keep", "kind": "fact_user", "lang": "zh", "domain": "扫地机", "pair": 40}
+{"text": "微波炉加热靠水分子振动，金属和密封容器不能放。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "微波炉", "pair": 41}
+{"text": "公司那台微波炉我贴了条，热带壳的鸡蛋，上次有人炸过。", "label": "keep", "kind": "fact_user", "lang": "zh", "domain": "微波炉", "pair": 41}
+{"text": "微波炉就是快速加热食物的，解冻也行，但容易外熟内冰。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "微波炉", "pair": 42}
+{"text": "家里那台微波炉解冻档我按 500 克设三分钟，中途翻一次面。", "label": "keep", "kind": "fact_user", "lang": "zh", "domain": "微波炉", "pair": 42}
+{"text": "Espresso machines need a warm cup; a cold one kills the crema.", "label": "plain", "kind": "world_fact", "lang": "en", "domain": "咖啡机", "pair": 43}
+{"text": "The cafe machine holds 93C at 9 bar; I pull doubles only, never the single shot.", "label": "keep", "kind": "fact_user", "lang": "en", "domain": "咖啡机", "pair": 43}
+{"text": "Capsule machines are convenient but lock you into one brand of pods.", "label": "plain", "kind": "world_fact", "lang": "en", "domain": "咖啡机", "pair": 44}
+{"text": "The office one only takes the house blend; I descale it every two months with the citric pack.", "label": "keep", "kind": "fact_user", "lang": "en", "domain": "咖啡机", "pair": 44}
+{"text": "破壁机打豆浆不用滤渣，转速高，细胞壁都打碎。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "破壁机", "pair": 45}
+{"text": "厨房那台破壁机我打豆浆按五谷键，预约早上六点半，起来就能喝。", "label": "keep", "kind": "fact_user", "lang": "zh", "domain": "破壁机", "pair": 45}
+{"text": "破壁机声音大，早上用容易吵到邻居。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "破壁机", "pair": 46}
+{"text": "家用那台破壁机我垫了硅胶垫，底下再压块毛巾，声音小了一半。", "label": "keep", "kind": "fact_user", "lang": "zh", "domain": "破壁机", "pair": 46}
+{"text": "Rice cookers keep warm automatically once the cycle ends.", "label": "plain", "kind": "world_fact", "lang": "en", "domain": "电饭煲", "pair": 47}
+{"text": "The small cooker is for one cup; the big one handles the weekend batch and stays on warm till noon.", "label": "keep", "kind": "fact_user", "lang": "en", "domain": "电饭煲", "pair": 47}
+{"text": "电饭煲内胆涂层刮花了就粘锅，得换内胆。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "电饭煲", "pair": 48}
+{"text": "家里那电饭煲我设了杂粮饭模式，水比白米多半杯，泡半小时再煮。", "label": "keep", "kind": "fact_user", "lang": "zh", "domain": "电饭煲", "pair": 48}
+{"text": "超声波加湿器有白粉，蒸发式没有，但贵。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "加湿器", "pair": 49}
+{"text": "卧室那台加湿器我加的是纯净水，湿度锁 50%，高了自动停。", "label": "keep", "kind": "fact_user", "lang": "zh", "domain": "加湿器", "pair": 49}
+{"text": "加湿器就是往空气里补水，冬天暖气房尤其需要。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "加湿器", "pair": 50}
+{"text": "卧室那台加湿器我离床一米远，对着墙吹，不直吹人，早上不开。", "label": "keep", "kind": "fact_user", "lang": "zh", "domain": "加湿器", "pair": 50}
+{"text": "Power banks lose capacity over cycles; heat speeds that up.", "label": "plain", "kind": "world_fact", "lang": "en", "domain": "充电宝", "pair": 51}
+{"text": "The travel bank is 20000mAh but the airline limit is 100Wh, so it just passes; the 26800 one stays home.", "label": "keep", "kind": "fact_user", "lang": "en", "domain": "充电宝", "pair": 51}
+{"text": "充电宝容量虚标的多，看额定容量才准。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "充电宝", "pair": 52}
+{"text": "包里那个充电宝我标了额定 12000，实际充手机两次半，第三次就剩一点。", "label": "keep", "kind": "fact_user", "lang": "zh", "domain": "充电宝", "pair": 52}
+{"text": "平板配 keyboard 能当轻办公本，但多任务还是电脑顺手。", "label": "plain", "kind": "world_fact", "lang": "mixed", "domain": "平板", "pair": 53}
+{"text": "出差那台平板我装了离线地图，酒店 WiFi 不行就开热点，只同步文档。", "label": "keep", "kind": "fact_user", "lang": "mixed", "domain": "平板", "pair": 53}
+{"text": "A tablet is great for reading and sketching, less so for heavy typing.", "label": "plain", "kind": "world_fact", "lang": "en", "domain": "平板", "pair": 54}
+{"text": "The field tablet runs the survey app offline; it syncs only when I'm back on the office WiFi.", "label": "keep", "kind": "fact_user", "lang": "en", "domain": "平板", "pair": 54}
+{"text": "Laptops throttle when hot; a cool pad helps sustain speed.", "label": "plain", "kind": "world_fact", "lang": "en", "domain": "笔记本", "pair": 55}
+{"text": "The build laptop is plugged in only during compiles; on battery it drops to the quiet profile and fans stay off.", "label": "keep", "kind": "fact_project", "lang": "en", "domain": "笔记本", "pair": 55}
+{"text": "轻薄本便携但接口少，游戏本性能强但沉。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "笔记本", "pair": 56}
+{"text": "开发那台笔记本我外接了扩展坞，双屏加网口，本体只留一个 C 口充电。", "label": "keep", "kind": "fact_project", "lang": "zh", "domain": "笔记本", "pair": 56}
+{"text": "Desktops are easier to upgrade than laptops; parts are standard.", "label": "plain", "kind": "world_fact", "lang": "en", "domain": "台式机", "pair": 57}
+{"text": "The render desktop has 64GB and a 3090; the laptop is just for code, renders go to the desktop over SSH.", "label": "keep", "kind": "fact_user", "lang": "en", "domain": "台式机", "pair": 57}
+{"text": "台式机功耗高，但同价位 performance 比笔记本强不少。", "label": "plain", "kind": "world_fact", "lang": "mixed", "domain": "台式机", "pair": 58}
+{"text": "书房那台台式机我设了 power limit 200 瓦，风扇曲线拉平，夜里几乎听不见。", "label": "keep", "kind": "fact_user", "lang": "mixed", "domain": "台式机", "pair": 58}
+{"text": "A server is just a computer that stays on and serves requests.", "label": "plain", "kind": "world_fact", "lang": "en", "domain": "服务器", "pair": 59}
+{"text": "The staging server only runs the nightly job; the prod box is separate and I never deploy to staging on Fridays.", "label": "keep", "kind": "fact_project", "lang": "en", "domain": "服务器", "pair": 59}
+{"text": "Servers run hot in racks; airflow front-to-back matters.", "label": "plain", "kind": "world_fact", "lang": "en", "domain": "服务器", "pair": 60}
+{"text": "The rack server has its fans pinned at 40 percent; above that the noise carries into the office.", "label": "keep", "kind": "fact_project", "lang": "en", "domain": "服务器", "pair": 60}
+{"text": "数据库 index 能加快查询，但写多了 index 反而拖慢写入。", "label": "plain", "kind": "world_fact", "lang": "mixed", "domain": "数据库", "pair": 61}
+{"text": "订单库那张表我只留了三个 index，多余的删了，写入快了四成。", "label": "keep", "kind": "fact_project", "lang": "mixed", "domain": "数据库", "pair": 61}
+{"text": "关系型数据库适合结构化数据，文档型适合灵活字段。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "数据库", "pair": 62}
+{"text": "用户库用的 Postgres，日志库换成了 Mongo，字段天天变，关系型扛不住。", "label": "keep", "kind": "fact_project", "lang": "zh", "domain": "数据库", "pair": 62}
+{"text": "博客就是写东西发出去的地方，static 和 dynamic 的都算。", "label": "plain", "kind": "world_fact", "lang": "mixed", "domain": "博客", "pair": 63}
+{"text": "那个博客我关了 comment，垃圾留言太多，只留邮件订阅。", "label": "keep", "kind": "fact_project", "lang": "mixed", "domain": "博客", "pair": 63}
+{"text": "A blog is a place to publish; a static one needs no database.", "label": "plain", "kind": "world_fact", "lang": "en", "domain": "博客", "pair": 64}
+{"text": "The docs blog rebuilds on every push to main; drafts live on a branch and never hit the live site.", "label": "keep", "kind": "fact_project", "lang": "en", "domain": "博客", "pair": 64}
+{"text": "网店上架商品要填类目、属性、运费模板。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "网店", "pair": 65}
+{"text": "我那网店运费模板只发江浙沪皖，偏远地区设了不发货，客服自动回。", "label": "keep", "kind": "fact_user", "lang": "zh", "domain": "网店", "pair": 65}
+{"text": "网店评分掉了流量就少，差评得赶紧处理。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "网店", "pair": 66}
+{"text": "店里那家评分我盯着 4.9，低于 4.8 就停推广，先处理售后。", "label": "keep", "kind": "fact_user", "lang": "zh", "domain": "网店", "pair": 66}
+{"text": "收银机扫码枪分一维二维，二维能扫手机付款码。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "收银机", "pair": 67}
+{"text": "店里那台收银机我锁了退款权限，只有店长卡能退，店员不行。", "label": "keep", "kind": "fact_user", "lang": "zh", "domain": "收银机", "pair": 67}
+{"text": "收银系统断网也能离线开单，来电再同步。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "收银机", "pair": 68}
+{"text": "柜台那台收银机我设了离线模式，网断了照样打小票，恢复后自动传。", "label": "keep", "kind": "fact_user", "lang": "zh", "domain": "收银机", "pair": 68}
+{"text": "监控就是录像加 playback，出事能查。", "label": "plain", "kind": "world_fact", "lang": "mixed", "domain": "监控", "pair": 69}
+{"text": "仓库那套监控只录通道和门口，NVR 本地存，隐私考虑。", "label": "keep", "kind": "fact_project", "lang": "mixed", "domain": "监控", "pair": 69}
+{"text": "IP cameras need PoE; analog ones need a separate power run.", "label": "plain", "kind": "world_fact", "lang": "en", "domain": "监控", "pair": 70}
+{"text": "The yard cams run on PoE from the switch; the old analog ones still need the 12V wall wart.", "label": "keep", "kind": "fact_project", "lang": "en", "domain": "监控", "pair": 70}
+{"text": "域名到期不续就被别人抢注，得开 auto-renew。", "label": "plain", "kind": "world_fact", "lang": "mixed", "domain": "域名", "pair": 71}
+{"text": "那个主域名我开了 auto-renew，绑的卡是公司的，到期前 30 天邮件提醒。", "label": "keep", "kind": "fact_project", "lang": "mixed", "domain": "域名", "pair": 71}
+{"text": "域名就是网址的名字，解析到服务器才能访问。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "域名", "pair": 72}
+{"text": "备用域名我解析到了 CDN，主站挂了自动切，TTL 设 60 秒。", "label": "keep", "kind": "fact_project", "lang": "zh", "domain": "域名", "pair": 72}
+{"text": "A cert proves the site is who it says; browsers check it.", "label": "plain", "kind": "world_fact", "lang": "en", "domain": "证书", "pair": 73}
+{"text": "The wildcard cert auto-renews via DNS challenge; the API subdomain has its own cert pinned to the gateway.", "label": "keep", "kind": "fact_project", "lang": "en", "domain": "证书", "pair": 73}
+{"text": "证书过期网站就报不安全，用户不敢进。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "证书", "pair": 74}
+{"text": "那套证书我设了到期前 14 天告警，自动续，手动兜底。", "label": "keep", "kind": "fact_project", "lang": "zh", "domain": "证书", "pair": 74}
+{"text": "CI runs tests on every push so breaks surface early.", "label": "plain", "kind": "world_fact", "lang": "en", "domain": "CI", "pair": 75}
+{"text": "The main CI only runs unit tests on PRs; the full suite runs nightly on the release branch.", "label": "keep", "kind": "fact_project", "lang": "en", "domain": "CI", "pair": 75}
+{"text": "CI is the pipeline that builds and tests your code automatically.", "label": "plain", "kind": "world_fact", "lang": "en", "domain": "CI", "pair": 76}
+{"text": "The deploy CI is gated on two approvals; I can't push to prod without the lead signing off.", "label": "keep", "kind": "fact_project", "lang": "en", "domain": "CI", "pair": 76}
+{"text": "备份就是多留一份 backup，坏了能 restore。", "label": "plain", "kind": "world_fact", "lang": "mixed", "domain": "备份", "pair": 77}
+{"text": "那套备份我做了 3-2-1，本地一份、NAS 一份、异地对象存储一份。", "label": "keep", "kind": "fact_project", "lang": "mixed", "domain": "备份", "pair": 77}
+{"text": "备份不验证恢复等于没备，真出事可能恢复不出来。", "label": "plain", "kind": "world_fact", "lang": "zh", "domain": "备份", "pair": 78}
+{"text": "数据库备份我每周恢复演练一次，恢复到临时库，核对行数。", "label": "keep", "kind": "fact_project", "lang": "zh", "domain": "备份", "pair": 78}
+{"text": "网盘方便 share，但限速和和谐是常态。", "label": "plain", "kind": "world_fact", "lang": "mixed", "domain": "网盘", "pair": 79}
+{"text": "那个网盘我开了会员，下载不限速，敏感资料还是放本地 encrypted 盘。", "label": "keep", "kind": "fact_user", "lang": "mixed", "domain": "网盘", "pair": 79}
+{"text": "Cloud drives sync across devices but can eat bandwidth.", "label": "plain", "kind": "world_fact", "lang": "en", "domain": "网盘", "pair": 80}
+{"text": "The shared drive only syncs the project folder; personal photos stay off it so the work laptop stays clean.", "label": "keep", "kind": "fact_user", "lang": "en", "domain": "网盘", "pair": 80}
+{"text": "瓷砖先定下来，美缝剂我下午顺手就买。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "装修", "pair": 81}
+{"text": "美缝先不做，等师傅把地暖回填完再说。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "装修", "pair": 81}
+{"text": "The tile choice comes first; the trim goes up before the weekend.", "label": "plain", "kind": "turn_instruction", "lang": "en", "domain": "装修", "pair": 82}
+{"text": "The trim stays off until the walls get a second coat.", "label": "keep", "kind": "put_off", "lang": "en", "domain": "装修", "pair": 82}
+{"text": "书这就装箱，纸箱不够我马上就去买。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "搬家", "pair": 83}
+{"text": "大件这轮不搬，新房水电没通，搬过去也用不了。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "搬家", "pair": 83}
+{"text": "Box the books first; more boxes are a quick run after this.", "label": "plain", "kind": "turn_instruction", "lang": "en", "domain": "搬家", "pair": 84}
+{"text": "Hold the piano until the new place has power and water.", "label": "keep", "kind": "put_off", "lang": "en", "domain": "搬家", "pair": 84}
+{"text": "收入明细这就导，扣除项我今天之内填完。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "报税", "pair": 85}
+{"text": "申报这轮不交，年终奖的数没下来，交早了要更正。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "报税", "pair": 85}
+{"text": "扣除项先 check，明细我回头就导出来。", "label": "plain", "kind": "turn_instruction", "lang": "mixed", "domain": "报税", "pair": 86}
+{"text": "申报等财务把年终奖 confirm 了再 submit，这轮不碰。", "label": "keep", "kind": "put_off", "lang": "mixed", "domain": "报税", "pair": 86}
+{"text": "体检先约上，报告出来我回头就拿给医生。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "体检", "pair": 87}
+{"text": "复查先不约，等这次指标稳定三个月再说。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "体检", "pair": 87}
+{"text": "Book the checkup first; the doctor sees the report this week.", "label": "plain", "kind": "turn_instruction", "lang": "en", "domain": "体检", "pair": 88}
+{"text": "The follow-up scan waits until three months of results are stable.", "label": "keep", "kind": "put_off", "lang": "en", "domain": "体检", "pair": 88}
+{"text": "保单这就翻出来，保费我今天之内交掉。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "续保", "pair": 89}
+{"text": "续保这轮不办，新条款没到手，盲目续不划算。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "续保", "pair": 89}
+{"text": "新报价这就询，旧保单我今天 compare。", "label": "plain", "kind": "turn_instruction", "lang": "mixed", "domain": "续保", "pair": 90}
+{"text": "续保这轮不办，auto-renew 已关，新条款到手前不签。", "label": "keep", "kind": "put_off", "lang": "mixed", "domain": "续保", "pair": 90}
+{"text": "材料清单先列好，照片我晚点就去拍。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "签证", "pair": 91}
+{"text": "递签先不急，等护照换发下来再约号。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "签证", "pair": 91}
+{"text": "First the document list, then photos this afternoon.", "label": "plain", "kind": "turn_instruction", "lang": "en", "domain": "签证", "pair": 92}
+{"text": "Don't submit the application until the renewed passport arrives.", "label": "keep", "kind": "put_off", "lang": "en", "domain": "签证", "pair": 92}
+{"text": "节目单先排上，奖品我回头就采购。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "年会", "pair": 93}
+{"text": "场地先不定，等行政把预算批下来再说。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "年会", "pair": 93}
+{"text": "Draft the program first; prizes get ordered later today.", "label": "plain", "kind": "turn_instruction", "lang": "en", "domain": "年会", "pair": 94}
+{"text": "The venue waits until the admin budget is approved.", "label": "keep", "kind": "put_off", "lang": "en", "domain": "年会", "pair": 94}
+{"text": "JD 先挂出去，简历我下午就筛。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "招聘", "pair": 95}
+{"text": "终面先不排，等 HR 把背调做完再说。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "招聘", "pair": 95}
+{"text": "Post the JD first; resumes get screened before lunch.", "label": "plain", "kind": "turn_instruction", "lang": "en", "domain": "招聘", "pair": 96}
+{"text": "The final round waits until background checks are back from HR.", "label": "keep", "kind": "put_off", "lang": "en", "domain": "招聘", "pair": 96}
+{"text": "课件先改好，测验题我晚点就出。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "培训", "pair": 97}
+{"text": "开课先不排，等讲师把时间确认了再说。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "培训", "pair": 97}
+{"text": "教室先 book，设备我回头就调试。", "label": "plain", "kind": "turn_instruction", "lang": "mixed", "domain": "培训", "pair": 98}
+{"text": "开课等讲师把时间敲定再排，先放着。", "label": "keep", "kind": "put_off", "lang": "mixed", "domain": "培训", "pair": 98}
+{"text": "公告先写好，灰度我下午就开。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "发布", "pair": 99}
+{"text": "全量先不推，等灰度数据满 48 小时再说。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "发布", "pair": 99}
+{"text": "Announcement draft first; the canary opens this afternoon.", "label": "plain", "kind": "turn_instruction", "lang": "en", "domain": "发布", "pair": 100}
+{"text": "Hold the full rollout until the canary has 48 hours of clean data.", "label": "keep", "kind": "put_off", "lang": "en", "domain": "发布", "pair": 100}
+{"text": "旧库先导出来，校验我这就跑。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "迁移", "pair": 101}
+{"text": "切流量先不做，等新库压测过关再说。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "迁移", "pair": 101}
+{"text": "双写先开起来，回滚脚本我回头就测。", "label": "plain", "kind": "turn_instruction", "lang": "mixed", "domain": "迁移", "pair": 102}
+{"text": "流量等双写稳定一周再切，这轮不碰。", "label": "keep", "kind": "put_off", "lang": "mixed", "domain": "迁移", "pair": 102}
+{"text": "凭证先整理好，抽样我回头就发。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "审计", "pair": 103}
+{"text": "出报告先不急，等财务把往来账对平再说。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "审计", "pair": 103}
+{"text": "Sort the vouchers today; the sample goes out by Friday.", "label": "plain", "kind": "turn_instruction", "lang": "en", "domain": "审计", "pair": 104}
+{"text": "The report stays in draft; the intercompany balances aren't reconciled yet.", "label": "keep", "kind": "put_off", "lang": "en", "domain": "审计", "pair": 104}
+{"text": "货架这就数，差异我今天之内核完。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "盘点", "pair": 105}
+{"text": "调账这轮不做，串号的货没找到，账调了也对不上。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "盘点", "pair": 105}
+{"text": "Shelves get counted first; variances are checked before the day ends.", "label": "plain", "kind": "turn_instruction", "lang": "en", "domain": "盘点", "pair": 106}
+{"text": "The adjustment waits until the warehouse finds the mislabeled stock.", "label": "keep", "kind": "put_off", "lang": "en", "domain": "盘点", "pair": 106}
+{"text": "询价单先发出，比价我晚点就做。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "采购", "pair": 107}
+{"text": "下单先不批，等供应商把交期书面确认再说。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "采购", "pair": 107}
+{"text": "询价单这就发，比价我今天做完。", "label": "plain", "kind": "turn_instruction", "lang": "mixed", "domain": "采购", "pair": 108}
+{"text": "下单这轮不批，交期没书面 confirm，口头的不算。", "label": "keep", "kind": "put_off", "lang": "mixed", "domain": "采购", "pair": 108}
+{"text": "发票先贴好，流程我这就提。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "报销", "pair": 109}
+{"text": "打款先不催，等财务把上批的结清再说。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "报销", "pair": 109}
+{"text": "Receipts attached first; the claim goes in right after.", "label": "plain", "kind": "turn_instruction", "lang": "en", "domain": "报销", "pair": 110}
+{"text": "Don't chase the payout until finance clears the previous batch.", "label": "keep", "kind": "put_off", "lang": "en", "domain": "报销", "pair": 110}
+{"text": "条款先标出来，红线我回头就发法务。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "合同", "pair": 111}
+{"text": "用印先不约，等对方把附件补齐再说。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "合同", "pair": 111}
+{"text": "合同这就归档，扫描件我今天传完。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "合同", "pair": 112}
+{"text": "原件这轮不寄，对方盖章没回，寄过去也白寄。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "合同", "pair": 112}
+{"text": "到期清单先列好，该续的我下午就付。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "续费", "pair": 113}
+{"text": "那套软件先不续，等新版报价出来再比。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "续费", "pair": 113}
+{"text": "List the expirations today; the renewals get paid before close of business.", "label": "plain", "kind": "turn_instruction", "lang": "en", "domain": "续费", "pair": 114}
+{"text": "That license stays unrenewed; the new-version quote isn't out yet.", "label": "keep", "kind": "put_off", "lang": "en", "domain": "续费", "pair": 114}
+{"text": "材料先传上去，核验我这就做。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "备案", "pair": 115}
+{"text": "提交先不点，等域名实名过了再说。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "备案", "pair": 115}
+{"text": "材料这就 upload，核验我今天做完。", "label": "plain", "kind": "turn_instruction", "lang": "mixed", "domain": "备案", "pair": 116}
+{"text": "提交这轮不点，域名实名没过，点了也驳回。", "label": "keep", "kind": "put_off", "lang": "mixed", "domain": "备案", "pair": 116}
+{"text": "跑分先跑完，对比表我晚点就整理。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "评测", "pair": 117}
+{"text": "发结论先不急，等第三方复测出来再说。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "评测", "pair": 117}
+{"text": "benchmark 先跑，对比表我回头就整理。", "label": "plain", "kind": "turn_instruction", "lang": "mixed", "domain": "评测", "pair": 118}
+{"text": "发结论等第三方 retest 出来再发，这轮不碰。", "label": "keep", "kind": "put_off", "lang": "mixed", "domain": "评测", "pair": 118}
+{"text": "正文先翻好，术语表我这就核对。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "翻译", "pair": 119}
+{"text": "交付先不交，等客户把风格指南定下来再说。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "翻译", "pair": 119}
+{"text": "Translate the body today; the glossary check happens before the day is out.", "label": "plain", "kind": "turn_instruction", "lang": "en", "domain": "翻译", "pair": 120}
+{"text": "The delivery stays parked; the client hasn't fixed the style guide.", "label": "keep", "kind": "put_off", "lang": "en", "domain": "翻译", "pair": 120}
+{"text": "粗剪这就拉，字幕我今天加完。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "剪辑", "pair": 121}
+{"text": "成片这轮不出，配音干音没录，出了也要返工。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "剪辑", "pair": 121}
+{"text": "时间线先 rough cut，配乐我回头就挑。", "label": "plain", "kind": "turn_instruction", "lang": "mixed", "domain": "剪辑", "pair": 122}
+{"text": "成片等配音干音录完再出，这轮不碰。", "label": "keep", "kind": "put_off", "lang": "mixed", "domain": "剪辑", "pair": 122}
+{"text": "版式先定好，图注我回头就补。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "排版", "pair": 123}
+{"text": "付印先不送，等作者把参考文献核完再说。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "排版", "pair": 123}
+{"text": "Layout locked first; captions get added this afternoon.", "label": "plain", "kind": "turn_instruction", "lang": "en", "domain": "排版", "pair": 124}
+{"text": "Don't send to print until the author verifies the references.", "label": "keep", "kind": "put_off", "lang": "en", "domain": "排版", "pair": 124}
+{"text": "流水这就导，差异我今天标完。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "对账", "pair": 125}
+{"text": "调节表这轮不出，银行回单没补，出了也平不了。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "对账", "pair": 125}
+{"text": "Statements pulled first; differences flagged this afternoon.", "label": "plain", "kind": "turn_instruction", "lang": "en", "domain": "对账", "pair": 126}
+{"text": "The reconciliation waits until the bank's missing receipts arrive.", "label": "keep", "kind": "put_off", "lang": "en", "domain": "对账", "pair": 126}
+{"text": "抬头先核好，开票我下午就提。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "发票", "pair": 127}
+{"text": "红冲先不做，等对方把原票退回来再说。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "发票", "pair": 127}
+{"text": "抬头这就核，开票我今天提掉。", "label": "plain", "kind": "turn_instruction", "lang": "mixed", "domain": "发票", "pair": 128}
+{"text": "红冲这轮不做，原票没退回，系统里 cancel 不了。", "label": "keep", "kind": "put_off", "lang": "mixed", "domain": "发票", "pair": 128}
+{"text": "安全库存先改好，补货单我这就下。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "库存", "pair": 129}
+{"text": "清仓先不搞，等旺季把滞销款带一带再说。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "库存", "pair": 129}
+{"text": "Update the safety stock today; the replenishment order goes out now.", "label": "plain", "kind": "turn_instruction", "lang": "en", "domain": "库存", "pair": 130}
+{"text": "The clearance sale stays off; the slow movers might sell through in peak season.", "label": "keep", "kind": "put_off", "lang": "en", "domain": "库存", "pair": 130}
+{"text": "主图先拍好，详情页我晚点就传。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "上新", "pair": 131}
+{"text": "上架先不点，等质检把报告出来再说。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "上新", "pair": 131}
+{"text": "主图这就拍，详情页我今天传完。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "上新", "pair": 132}
+{"text": "上架这轮不点，质检报告没出，上了被投诉更麻烦。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "上新", "pair": 132}
+{"text": "班表先排好，调休我回头就批。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "排班", "pair": 133}
+{"text": "下月班表先不发，等店长把请假统计完再说。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "排班", "pair": 133}
+{"text": "Roster drafted first; swaps approved later today.", "label": "plain", "kind": "turn_instruction", "lang": "en", "domain": "排班", "pair": 134}
+{"text": "Hold next month's roster until the manager tallies the leave requests.", "label": "keep", "kind": "put_off", "lang": "en", "domain": "排班", "pair": 134}
+{"text": "方案这就定，报名我今天发出去。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "团建", "pair": 135}
+{"text": "订车这轮不订，人数没凑够，订了空座浪费。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "团建", "pair": 135}
+{"text": "场地先 book，物料我回头就采。", "label": "plain", "kind": "turn_instruction", "lang": "mixed", "domain": "团建", "pair": 136}
+{"text": "订车等人数凑够再订，这轮不碰。", "label": "keep", "kind": "put_off", "lang": "mixed", "domain": "团建", "pair": 136}
+{"text": "行程先订好，报销单我回头就填。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "出差", "pair": 137}
+{"text": "机票先不出，等客户把会议时间敲定再说。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "出差", "pair": 137}
+{"text": "Book the itinerary today; the expense form is a quick fill this afternoon.", "label": "plain", "kind": "turn_instruction", "lang": "en", "domain": "出差", "pair": 138}
+{"text": "The flight stays unissued; the client hasn't locked the meeting time.", "label": "keep", "kind": "put_off", "lang": "en", "domain": "出差", "pair": 138}
+{"text": "文档先写好，权限我这就转。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "交接", "pair": 139}
+{"text": "账号先不交，等接手人把培训做完再说。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "交接", "pair": 139}
+{"text": "handover 清单先列，设备我回头就点。", "label": "plain", "kind": "turn_instruction", "lang": "mixed", "domain": "交接", "pair": 140}
+{"text": "设备等接手人把 onboarding 做完再发，这轮不碰。", "label": "keep", "kind": "put_off", "lang": "mixed", "domain": "交接", "pair": 140}
+{"text": "用例先跑一遍，签字我下午就约。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "验收", "pair": 141}
+{"text": "终验先不做，等乙方把遗留 bug 清完再说。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "验收", "pair": 141}
+{"text": "用例这就跑，签字我今天约掉。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "验收", "pair": 142}
+{"text": "终验这轮不做，遗留 bug 没清，签了字就被动。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "验收", "pair": 142}
+{"text": "开关先配好，灰度我这就开。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "上线", "pair": 143}
+{"text": "全量先不放，等监控把基线跑满一天再说。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "上线", "pair": 143}
+{"text": "Set the flags first; grey traffic opens right after this call.", "label": "plain", "kind": "turn_instruction", "lang": "en", "domain": "上线", "pair": 144}
+{"text": "Don't go full traffic until the monitoring baseline runs a full day.", "label": "keep", "kind": "put_off", "lang": "en", "domain": "上线", "pair": 144}
+{"text": "版本先标好，回滚脚本我晚点就测。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "回滚", "pair": 145}
+{"text": "真回滚先不执行，等 DBA 把数据兼容性确认再说。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "回滚", "pair": 145}
+{"text": "版本先 tag，回滚脚本我今天测完。", "label": "plain", "kind": "turn_instruction", "lang": "mixed", "domain": "回滚", "pair": 146}
+{"text": "真回滚等 DBA 确认数据兼容性再执行，这轮不碰。", "label": "keep", "kind": "put_off", "lang": "mixed", "domain": "回滚", "pair": 146}
+{"text": "容量先算好，申请我这就提。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "扩容", "pair": 147}
+{"text": "加机器先不加，等大促把峰值摸清楚再说。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "扩容", "pair": 147}
+{"text": "容量这就算，申请我今天提掉。", "label": "plain", "kind": "turn_instruction", "lang": "mixed", "domain": "扩容", "pair": 148}
+{"text": "加机器这轮不加，峰值没摸清，盲目 scale 浪费钱。", "label": "keep", "kind": "put_off", "lang": "mixed", "domain": "扩容", "pair": 148}
+{"text": "脚本先写好，基线我下午就跑。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "压测", "pair": 149}
+{"text": "极限压测先不做，等运维把隔离环境搭好再说。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "压测", "pair": 149}
+{"text": "Write the script today; the baseline run happens before noon.", "label": "plain", "kind": "turn_instruction", "lang": "en", "domain": "压测", "pair": 150}
+{"text": "The stress-to-failure test stays off; the isolated environment isn't ready.", "label": "keep", "kind": "put_off", "lang": "en", "domain": "压测", "pair": 150}
+{"text": "目录这就列，正文我今天补完。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "文档", "pair": 151}
+{"text": "发布这轮不发，评审意见没收齐，发了也要改。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "文档", "pair": 151}
+{"text": "The outline is done first; the body is written this week.", "label": "plain", "kind": "turn_instruction", "lang": "en", "domain": "文档", "pair": 152}
+{"text": "Publishing waits until the review comments are all in.", "label": "keep", "kind": "put_off", "lang": "en", "domain": "文档", "pair": 152}
+{"text": "数据先拉好，汇总我晚点就写。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "周报", "pair": 153}
+{"text": "上报先不报，等各项目把风险项补齐再说。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "周报", "pair": 153}
+{"text": "Pull the numbers first; the summary is written by end of day.", "label": "plain", "kind": "turn_instruction", "lang": "en", "domain": "周报", "pair": 154}
+{"text": "Hold the report until every project fills in its risk items.", "label": "keep", "kind": "put_off", "lang": "en", "domain": "周报", "pair": 154}
+{"text": "科目这就拆，初稿我今天出完。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "预算", "pair": 155}
+{"text": "定稿这轮不送，CFO 盘子没敲定，送了也白送。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "预算", "pair": 155}
+{"text": "预算先报一版，审批我回头就催。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "预算", "pair": 156}
+{"text": "追加先不批，等季度复盘把数核完再说。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "预算", "pair": 156}
+{"text": "标书先发出，答疑我回头就整理。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "招标", "pair": 157}
+{"text": "开标先不开，等保证金把到账核完再说。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "招标", "pair": 157}
+{"text": "tender 公告先挂，保证金我回头就核。", "label": "plain", "kind": "turn_instruction", "lang": "mixed", "domain": "招标", "pair": 158}
+{"text": "开标等保证金把到账 reconcile 完再开，这轮不碰。", "label": "keep", "kind": "put_off", "lang": "mixed", "domain": "招标", "pair": 158}
+{"text": "条款先比好，意向我下午就发。", "label": "plain", "kind": "turn_instruction", "lang": "zh", "domain": "续约", "pair": 159}
+{"text": "签字先不签，等对方法务把违约条款改了再说。", "label": "keep", "kind": "put_off", "lang": "zh", "domain": "续约", "pair": 159}
+{"text": "Compare the terms today; the intent letter goes out before close.", "label": "plain", "kind": "turn_instruction", "lang": "en", "domain": "续约", "pair": 160}
+{"text": "The signature stays off; their legal hasn't reworked the penalty clause.", "label": "keep", "kind": "put_off", "lang": "en", "domain": "续约", "pair": 160}
+{"text": "The router dropped all devices just now; I power-cycled it and they're back.", "label": "plain", "kind": "just_happened", "lang": "en", "domain": "路由器", "pair": 161}
+{"text": "A full power cycle brings every device back when the router drops them all.", "label": "keep", "kind": "result", "lang": "en", "domain": "路由器", "pair": 161}
+{"text": "The printer jammed on the last page; I pulled the tray and cleared the sheet.", "label": "plain", "kind": "just_happened", "lang": "en", "domain": "打印机", "pair": 162}
+{"text": "Pull the tray and clear the sheet if the printer jams on the last page.", "label": "keep", "kind": "result", "lang": "en", "domain": "打印机", "pair": 162}
+{"text": "烤箱刚才不加热，我把插头重插了一下，现在热了。", "label": "plain", "kind": "just_happened", "lang": "zh", "domain": "烤箱", "pair": 163}
+{"text": "烤箱不加热的时候，把插头重插一下就能恢复。", "label": "keep", "kind": "result", "lang": "zh", "domain": "烤箱", "pair": 163}
+{"text": "洗衣机刚才不排水，我清了滤网，现在正常了。", "label": "plain", "kind": "just_happened", "lang": "zh", "domain": "洗衣机", "pair": 164}
+{"text": "洗衣机不排水，原来是滤网堵了，清一下就好。", "label": "keep", "kind": "result", "lang": "zh", "domain": "洗衣机", "pair": 164}
+{"text": "The fridge stopped cooling; I vacuumed the coils and it's cold again.", "label": "plain", "kind": "just_happened", "lang": "en", "domain": "冰箱", "pair": 165}
+{"text": "Vacuum the coils and the fridge cools again once it stops cooling.", "label": "keep", "kind": "result", "lang": "en", "domain": "冰箱", "pair": 165}
+{"text": "The AC blew warm air; I reset the breaker and it's cold now.", "label": "plain", "kind": "just_happened", "lang": "en", "domain": "空调", "pair": 166}
+{"text": "Reset the breaker when the AC blows warm; it cools right after.", "label": "keep", "kind": "result", "lang": "en", "domain": "空调", "pair": 166}
+{"text": "记录仪刚才不录了，我把卡格式化了一下，现在好了。", "label": "plain", "kind": "just_happened", "lang": "zh", "domain": "行车记录仪", "pair": 167}
+{"text": "记录仪不录的时候，把卡格式化一下就能恢复。", "label": "keep", "kind": "result", "lang": "zh", "domain": "行车记录仪", "pair": 167}
+{"text": "胎压刚才报警，我补了点气，现在不报了。", "label": "plain", "kind": "just_happened", "lang": "zh", "domain": "胎压", "pair": 168}
+{"text": "胎压报警的时候，补到标准值就不报了。", "label": "keep", "kind": "result", "lang": "zh", "domain": "胎压", "pair": 168}
+{"text": "The lock wouldn't open; I swapped the batteries and it works.", "label": "plain", "kind": "just_happened", "lang": "en", "domain": "门锁", "pair": 169}
+{"text": "Swapping the batteries opens a lock that won't open.", "label": "keep", "kind": "result", "lang": "en", "domain": "门锁", "pair": 169}
+{"text": "净水器刚才出水小，我换了 PP 棉，现在大了。", "label": "plain", "kind": "just_happened", "lang": "zh", "domain": "净水器", "pair": 170}
+{"text": "净水器出水小，原来是 PP 棉堵了，换一个就好。", "label": "keep", "kind": "result", "lang": "zh", "domain": "净水器", "pair": 170}
+{"text": "热水器刚才不打火，我换了电池，现在打着了。", "label": "plain", "kind": "just_happened", "lang": "zh", "domain": "热水器", "pair": 171}
+{"text": "热水器不打火，换电池就能解决。", "label": "keep", "kind": "result", "lang": "zh", "domain": "热水器", "pair": 171}
+{"text": "The bot kept spinning in place; I wiped the cliff sensors and it runs straight.", "label": "plain", "kind": "just_happened", "lang": "en", "domain": "扫地机", "pair": 172}
+{"text": "Wipe the cliff sensors and the bot runs straight instead of spinning.", "label": "keep", "kind": "result", "lang": "en", "domain": "扫地机", "pair": 172}
+{"text": "微波炉刚才不转，我把转盘摆正了，现在转了。", "label": "plain", "kind": "just_happened", "lang": "zh", "domain": "微波炉", "pair": 173}
+{"text": "微波炉不转的时候，把转盘摆正就能转。", "label": "keep", "kind": "result", "lang": "zh", "domain": "微波炉", "pair": 173}
+{"text": "The machine choked on a double; I switched to the single basket and it pours.", "label": "plain", "kind": "just_happened", "lang": "en", "domain": "咖啡机", "pair": 174}
+{"text": "Switch to the single basket if the machine chokes on a double.", "label": "keep", "kind": "result", "lang": "en", "domain": "咖啡机", "pair": 174}
+{"text": "破壁机刚才糊底了，我加了点水重打，现在好了。", "label": "plain", "kind": "just_happened", "lang": "zh", "domain": "破壁机", "pair": 175}
+{"text": "破壁机糊底的时候，加点水重打就好。", "label": "keep", "kind": "result", "lang": "zh", "domain": "破壁机", "pair": 175}
+{"text": "The cooker showed E3; I reseated the inner pot and it cooks.", "label": "plain", "kind": "just_happened", "lang": "en", "domain": "电饭煲", "pair": 176}
+{"text": "Reseat the inner pot when the cooker shows E3 and it cooks.", "label": "keep", "kind": "result", "lang": "en", "domain": "电饭煲", "pair": 176}
+{"text": "加湿器刚才不出雾，我把底座水垢擦了，现在出雾了。", "label": "plain", "kind": "just_happened", "lang": "zh", "domain": "加湿器", "pair": 177}
+{"text": "加湿器不出雾，把底座水垢擦掉就出雾。", "label": "keep", "kind": "result", "lang": "zh", "domain": "加湿器", "pair": 177}
+{"text": "The bank wouldn't charge my phone; I tried a different cable and it works.", "label": "plain", "kind": "just_happened", "lang": "en", "domain": "充电宝", "pair": 178}
+{"text": "Try a different cable if the bank won't charge the phone.", "label": "keep", "kind": "result", "lang": "en", "domain": "充电宝", "pair": 178}
+{"text": "平板刚才连不上 WiFi，我忘了网络重连，现在好了。", "label": "plain", "kind": "just_happened", "lang": "zh", "domain": "平板", "pair": 179}
+{"text": "平板连不上 WiFi，忘记网络重连就能好。", "label": "keep", "kind": "result", "lang": "zh", "domain": "平板", "pair": 179}
+{"text": "The laptop froze on wake; I held the power button and it boots.", "label": "plain", "kind": "just_happened", "lang": "en", "domain": "笔记本", "pair": 180}
+{"text": "Holding the power button forces a boot when the laptop freezes on wake.", "label": "keep", "kind": "result", "lang": "en", "domain": "笔记本", "pair": 180}
+{"text": "台式机刚才点不亮，我把内存拔下来擦了金手指，现在亮了。", "label": "plain", "kind": "just_happened", "lang": "zh", "domain": "台式机", "pair": 181}
+{"text": "台式机点不亮，原来是内存氧化，擦金手指就能亮。", "label": "keep", "kind": "result", "lang": "zh", "domain": "台式机", "pair": 181}
+{"text": "The server ran out of disk; I cleared the old logs and it's healthy.", "label": "plain", "kind": "just_happened", "lang": "en", "domain": "服务器", "pair": 182}
+{"text": "Clear the old logs and the server recovers once its disk fills.", "label": "keep", "kind": "result", "lang": "en", "domain": "服务器", "pair": 182}
+{"text": "The query timed out; I added an index on the filter column and it's fast.", "label": "plain", "kind": "just_happened", "lang": "en", "domain": "数据库", "pair": 183}
+{"text": "Add an index on the filter column if a query times out.", "label": "keep", "kind": "result", "lang": "en", "domain": "数据库", "pair": 183}
+{"text": "The blog showed a 502; I restarted the app and it loads.", "label": "plain", "kind": "just_happened", "lang": "en", "domain": "博客", "pair": 184}
+{"text": "Restart the app when the blog returns 502 and it loads.", "label": "keep", "kind": "result", "lang": "en", "domain": "博客", "pair": 184}
+{"text": "网店刚才图片不显示，我清了 CDN 缓存，现在显示了。", "label": "plain", "kind": "just_happened", "lang": "zh", "domain": "网店", "pair": 185}
+{"text": "网店图片不显示，清一下 CDN 缓存就好。", "label": "keep", "kind": "result", "lang": "zh", "domain": "网店", "pair": 185}
+{"text": "收银机刚才扫码没反应，我重启了 scan 服务，现在好了。", "label": "plain", "kind": "just_happened", "lang": "mixed", "domain": "收银机", "pair": 186}
+{"text": "收银机扫码没反应，重启 scan 服务就能好。", "label": "keep", "kind": "result", "lang": "mixed", "domain": "收银机", "pair": 186}
+{"text": "The camera went offline; I reseated the PoE cable and it's back.", "label": "plain", "kind": "just_happened", "lang": "en", "domain": "监控", "pair": 187}
+{"text": "An offline camera usually comes back after reseating its PoE cable.", "label": "keep", "kind": "result", "lang": "en", "domain": "监控", "pair": 187}
+{"text": "域名刚才解析不了，我改了 DNS 服务器，现在能解析了。", "label": "plain", "kind": "just_happened", "lang": "mixed", "domain": "域名", "pair": 188}
+{"text": "域名解析不了，换 DNS 服务器就能解析。", "label": "keep", "kind": "result", "lang": "mixed", "domain": "域名", "pair": 188}
+{"text": "The site flagged insecure; I renewed the cert and it's green.", "label": "plain", "kind": "just_happened", "lang": "en", "domain": "证书", "pair": 189}
+{"text": "Renew the cert when the site flags insecure.", "label": "keep", "kind": "result", "lang": "en", "domain": "证书", "pair": 189}
+{"text": "The build failed on a flaky test; I reran it and it passed.", "label": "plain", "kind": "just_happened", "lang": "en", "domain": "CI", "pair": 190}
+{"text": "Rerun the build if it fails on a flaky test.", "label": "keep", "kind": "result", "lang": "en", "domain": "CI", "pair": 190}
+{"text": "The backup job errored; I freed space on the target and it runs.", "label": "plain", "kind": "just_happened", "lang": "en", "domain": "备份", "pair": 191}
+{"text": "Free space on the target when the backup job errors.", "label": "keep", "kind": "result", "lang": "en", "domain": "备份", "pair": 191}
+{"text": "网盘刚才同步卡住，我清了 cache 重新同步，现在好了。", "label": "plain", "kind": "just_happened", "lang": "mixed", "domain": "网盘", "pair": 192}
+{"text": "网盘同步卡住，清 cache 重新同步就好。", "label": "keep", "kind": "result", "lang": "mixed", "domain": "网盘", "pair": 192}
+{"text": "The switch dropped a port; I swapped the cable and it links.", "label": "plain", "kind": "just_happened", "lang": "en", "domain": "交换机", "pair": 193}
+{"text": "Swap the cable if a switch port drops.", "label": "keep", "kind": "result", "lang": "en", "domain": "交换机", "pair": 193}
+{"text": "The UPS beeped nonstop; I replaced the battery and it's quiet.", "label": "plain", "kind": "just_happened", "lang": "en", "domain": "UPS", "pair": 194}
+{"text": "Replace the battery when the UPS beeps nonstop.", "label": "keep", "kind": "result", "lang": "en", "domain": "UPS", "pair": 194}
+{"text": "The GPU artifacted; I reseated it and the display is clean.", "label": "plain", "kind": "just_happened", "lang": "en", "domain": "显卡", "pair": 195}
+{"text": "Reseating the GPU clears up any artifacts on screen.", "label": "keep", "kind": "result", "lang": "en", "domain": "显卡", "pair": 195}
+{"text": "键盘刚才几个键没反应，我清了 keycap 下的灰，现在好了。", "label": "plain", "kind": "just_happened", "lang": "mixed", "domain": "键盘", "pair": 196}
+{"text": "键盘几个键没反应，清 keycap 下的灰就好。", "label": "keep", "kind": "result", "lang": "mixed", "domain": "键盘", "pair": 196}
+{"text": "One earbud went silent; I reset the pair and both play.", "label": "plain", "kind": "just_happened", "lang": "en", "domain": "耳机", "pair": 197}
+{"text": "Reset the pair when one earbud goes silent.", "label": "keep", "kind": "result", "lang": "en", "domain": "耳机", "pair": 197}
+{"text": "投影仪刚才没信号，我换了 HDMI 线，现在有画面了。", "label": "plain", "kind": "just_happened", "lang": "mixed", "domain": "投影仪", "pair": 198}
+{"text": "投影仪没信号，换 HDMI 线就有画面。", "label": "keep", "kind": "result", "lang": "mixed", "domain": "投影仪", "pair": 198}
+{"text": "升降桌刚才不动了，我 reset 了控制器，现在能升降了。", "label": "plain", "kind": "just_happened", "lang": "mixed", "domain": "升降桌", "pair": 199}
+{"text": "升降桌不动，reset 控制器就能升降。", "label": "keep", "kind": "result", "lang": "mixed", "domain": "升降桌", "pair": 199}
+{"text": "The monitor flickered; a new DisplayPort cable steadied the picture.", "label": "plain", "kind": "just_happened", "lang": "en", "domain": "显示器", "pair": 200}
+{"text": "A flickering monitor steadies once you swap the DisplayPort cable.", "label": "keep", "kind": "result", "lang": "en", "domain": "显示器", "pair": 200}

@@ -1,0 +1,23 @@
+{
+  "reference_run": "mixed-q35-0.8b-20261209-2",
+  "script_sha256": "255f440aef9c20d8aab094c2857f7a968493d1876c521716a9f04e1129f38f2d",
+  "fields": [
+    "key",
+    "kind",
+    "target",
+    "task",
+    "dev",
+    "token_ids"
+  ],
+  "excluded_train_pairs": 24,
+  "train": {
+    "compared": 23304,
+    "mismatches": 0,
+    "sha256": "251f50d9411acae3be6513a8062d46c10178c485dd5d6c14a4adc1f36d8ff343"
+  },
+  "dev": {
+    "compared": 2592,
+    "mismatches": 0,
+    "sha256": "ba2ddc43886d2cf6eca2cbcff7a3813552c5f88a541be2f944a5991115643ffa"
+  }
+}

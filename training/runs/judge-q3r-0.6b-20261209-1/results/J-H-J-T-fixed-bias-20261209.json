@@ -1,0 +1,139 @@
+{
+  "run": "judge-q3r-0.6b-20261209-1",
+  "adapter_sha256": "e4a447093be12a63cf9a633f37741e7ef73ee4f572881e16a940064433fee4b6",
+  "base_sha256": "27cd75a405b9c1b46b59abfd88aaa209e6fed2a1972cde9b70e7659537c5e65b",
+  "rule_sha256": "b98ea2c891c6c8a58adb8f069a668e7ad9447e6bb5343f2d86cfaa1d8109da2f",
+  "versions": {
+    "torch": "2.11.0+cu128",
+    "transformers": "5.8.1",
+    "peft": "0.22.0"
+  },
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "original_bias": -2.1772,
+  "fixed_bias": -2.976636,
+  "gates": {
+    "hit5_min": 148,
+    "wrong_full_answerable_max": 97,
+    "noise_rows_max": 81,
+    "without_T12_targets_min": 9
+  },
+  "passed": {
+    "hit5": true,
+    "wrong_full_answerable": true,
+    "noise_rows": false,
+    "without_T12": false
+  },
+  "all_passed": false,
+  "fixed": {
+    "J-H": {
+      "rows": 360,
+      "answerable": 165,
+      "targets": 180,
+      "hit5": 148,
+      "wrong_full_answerable": 53,
+      "nontarget_full": 139,
+      "noise_rows": 82,
+      "targets_in_full": 157
+    },
+    "J-T": {
+      "rows": 36,
+      "answerable": 24,
+      "targets": 25,
+      "hit5": 8,
+      "wrong_full_answerable": 5,
+      "nontarget_full": 5,
+      "noise_rows": 0,
+      "targets_in_full": 8,
+      "confused_rows": 5,
+      "unrelated_full": 5
+    },
+    "J-T_without_T12": {
+      "rows": 35,
+      "answerable": 23,
+      "targets": 24,
+      "hit5": 7,
+      "wrong_full_answerable": 5,
+      "nontarget_full": 5,
+      "noise_rows": 0,
+      "targets_in_full": 7,
+      "confused_rows": 5,
+      "unrelated_full": 5
+    }
+  },
+  "scored_pairs": {
+    "J-H": 3470,
+    "J-T": 360
+  },
+  "original": {
+    "J-H": {
+      "rows": 360,
+      "answerable": 165,
+      "targets": 180,
+      "hit5": 151,
+      "wrong_full_answerable": 98,
+      "nontarget_full": 212,
+      "noise_rows": 100,
+      "targets_in_full": 163
+    },
+    "J-T": {
+      "rows": 36,
+      "answerable": 24,
+      "targets": 25,
+      "hit5": 9,
+      "wrong_full_answerable": 7,
+      "nontarget_full": 7,
+      "noise_rows": 0,
+      "targets_in_full": 9,
+      "confused_rows": 6,
+      "unrelated_full": 6
+    },
+    "J-T_without_T12": {
+      "rows": 35,
+      "answerable": 23,
+      "targets": 24,
+      "hit5": 8,
+      "wrong_full_answerable": 7,
+      "nontarget_full": 7,
+      "noise_rows": 0,
+      "targets_in_full": 8,
+      "confused_rows": 6,
+      "unrelated_full": 6
+    }
+  },
+  "recall_lora_original": {
+    "J-H": {
+      "rows": 360,
+      "answerable": 165,
+      "targets": 180,
+      "hit5": 148,
+      "wrong_full_answerable": 96,
+      "nontarget_full": 186,
+      "noise_rows": 81,
+      "targets_in_full": 160
+    },
+    "J-T": {
+      "rows": 36,
+      "answerable": 24,
+      "targets": 25,
+      "hit5": 12,
+      "wrong_full_answerable": 4,
+      "nontarget_full": 4,
+      "noise_rows": 0,
+      "targets_in_full": 12,
+      "confused_rows": 4,
+      "unrelated_full": 4
+    },
+    "J-T_without_T12": {
+      "rows": 35,
+      "answerable": 23,
+      "targets": 24,
+      "hit5": 11,
+      "wrong_full_answerable": 4,
+      "nontarget_full": 4,
+      "noise_rows": 0,
+      "targets_in_full": 11,
+      "confused_rows": 4,
+      "unrelated_full": 4
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "student": {
+    "metrics": {
+      "rows": 360,
+      "answerable": 165,
+      "targets": 180,
+      "hit5": 151,
+      "wrong_full_answerable": 119,
+      "nontarget_full": 208,
+      "noise_rows": 75,
+      "targets_in_full": 163
+    },
+    "latency": {
+      "10_strict": {
+        "unit": "ms/round",
+        "n": 30,
+        "warmups": 5,
+        "p50": 121.98182599968277,
+        "p95": 130.4133498993906
+      },
+      "6_strict_4_generic": {
+        "unit": "ms/round",
+        "n": 30,
+        "warmups": 5,
+        "p50": 125.07785149864503,
+        "p95": 136.8225773989252
+      }
+    },
+    "peak_allocated_mib": 1633.544921875,
+    "peak_reserved_mib": 1784.0
+  },
+  "0.6B-recall-lora": {
+    "metrics": {
+      "rows": 360,
+      "answerable": 165,
+      "targets": 180,
+      "hit5": 148,
+      "wrong_full_answerable": 96,
+      "nontarget_full": 186,
+      "noise_rows": 81,
+      "targets_in_full": 160
+    },
+    "latency": {
+      "10_strict": {
+        "unit": "ms/round",
+        "n": 30,
+        "warmups": 5,
+        "p50": 114.17358250037069,
+        "p95": 119.59602469851234
+      },
+      "6_strict_4_generic": {
+        "unit": "ms/round",
+        "n": 30,
+        "warmups": 5,
+        "p50": 108.52173450075497,
+        "p95": 117.97824014865908
+      }
+    },
+    "peak_allocated_mib": 1209.41748046875,
+    "peak_reserved_mib": 1288.0
+  },
+  "test": "J-H",
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "versions": {
+    "torch": "2.15.0",
+    "transformers": "5.24.0",
+    "peft": "0.22.0"
+  },
+  "run": "mixed-q35-0.8b-20261209-1",
+  "archived_decision_model": {
+    "hit5": 158,
+    "wrong_full_answerable": 61,
+    "nontarget_full": 163,
+    "noise_rows": 94,
+    "conventions_full": null
+  },
+  "judge": "N=10; frozen judged_recall.decide; full text",
+  "rule_sha256": "b98ea2c891c6c8a58adb8f069a668e7ad9447e6bb5343f2d86cfaa1d8109da2f"
+}

@@ -216,6 +216,7 @@ def test_a_title_stays_the_first_keyword_and_lists_a_longer_fact(tmp_path, file)
                      origin="said")
         assert "error" not in again and keywords(titled["fact_id"])[0] == "Boathouse", again
         store = next(t for t in memory.tool_schemas() if t["name"] == "fact_store")
-        assert "add {content, title, origin" in store["description"]
+        assert "Required for add" in store["parameters"]["properties"]["title"]["description"]
+        assert "add {content, title, origin" in call(memory, action="help", query="add")["help"]
     finally:
         memory.close()

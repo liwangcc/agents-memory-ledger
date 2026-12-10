@@ -68,7 +68,7 @@ flowchart LR
    库，不是就不问它。侧车失败、超时只影响这一部分，等待时间是 `recall.semantic_timeout_ms`。
 5. 引擎去掉本会话近几轮给过的事实，按自己的上限取前几条。
 6. 核心给每一行加上那条事实的版本号，把结果包进 `<memory-context>`，去掉事实正文里出现的同名标记，连同各阶段有没有运行（`stages`）和
-   降级原因（`degraded_reason`）一起返回。日志只记召回编号、Agent、条数、降级原因和耗时。
+   降级原因（`degraded_reason`）一起返回。日志只记召回编号、Agent、条数、降级原因、有没有加「该存」的提醒（`reminded=words|meaning|adapter|decision|no`）和耗时。
 7. 这个会话最近几条消息的事实里，之后被改过、而这个会话还不知道的，在召回的行后面附一段更正（见下一节）；这一次又
    召回到的那条直接按新内容出现，不另外说。然后这一次召回的事实加进这个会话「最近几条消息的事实」。
    「最近几条」是引擎重复窗口那么多条（`recall.repeat_turns`，默认 6）：引擎在这段时间里认为这些事实还在模型的上下文
@@ -101,8 +101,8 @@ flowchart LR
 ## 事实文件
 
 每条当前有效的事实在 `<数据目录>/facts/<编号>.md` 有一个文件（`mapped.py`）：头部几行（`fact`、`rev`、`title`、
-`keywords`、`origin`，有值时还有 `about`、`category`、`tags`、`since`、`file`），下面是正文。Agent 用自己的文件
-工具读、搜、改、删，库仍然只由服务写。
+`keywords`、`origin`，有值时还有 `about`、`category`、`tags`、`since`、`file`），下面是正文。Agent 默认通过
+`fact_store` 操作事实。文件仍可直接编辑，库只由服务写。
 
 - **库到文件。** 每次工具调用之后、每次查看开始时，核心让 `mapped.refresh()` 把修订号对到库上。它先比引擎的
   `facts_version()`，库没变就什么都不读；变了才把全部当前事实读一遍，文件上要显示的内容和上一个修订号时不一样
@@ -217,7 +217,7 @@ flowchart LR
 | `POST` | `/v1/sessions/connect` | `X-Agent-Id`、`X-Agent-Instance` | 注册客户端 |
 | `POST` | `/v1/sessions/heartbeat` | `X-Agent-Instance` | 保活 |
 | `DELETE` | `/v1/sessions/{instance_id}` | | 正常退出 |
-| `POST` | `/v1/recall` | `X-Agent-Id` | `{prompt, session_id, source?, prefiltered?, turn_id?}` → `{context, block, fact_ids, facts, count, indicator, recall_id, degraded, degraded_reason, stages}`，`indicator` 是给人看的一行（条数和前三条事实的名字，没召回到时为空），适配器放进宿主显示给用户的通道，不放进模型上下文；运行中插进来的话另有 `steered: true`，`source` 是 `person`、`unverified`（或不写，按 `recall.unverified_turns`）、`explicit` 以外的值时不检索、另有 `refused: "source"`（见「一次召回」第 1 步）。请求里带 `max_facts` 或 `max_tokens` 返回 400 |
+| `POST` | `/v1/recall` | `X-Agent-Id` | `{prompt, session_id, source?, prefiltered?, turn_id?}` → `{context, block, fact_ids, facts, count, indicator, reminded, recall_id, degraded, degraded_reason, stages}`，`indicator` 是给人看的一行（条数和前三条事实的名字，没召回到时为空），适配器放进宿主显示给用户的通道，不放进模型上下文；`reminded` 说这次有没有加「该存」的提醒、由谁触发（`words` 词表、`meaning` 语义比对、`decision` 配置里指定的决策模型、空为没有）；运行中插进来的话另有 `steered: true`，`source` 是 `person`、`unverified`（或不写，按 `recall.unverified_turns`）、`explicit` 以外的值时不检索、另有 `refused: "source"`（见「一次召回」第 1 步）。请求里带 `max_facts` 或 `max_tokens` 返回 400 |
 | `POST` | `/v1/updates` | `X-Agent-Id` | `{session_id, turn_id?}` → `{notice, fact_ids}`：这个会话最近一条消息召回的事实里，之后被改过的（见「任务中途的更正」） |
 | `GET` | `/v1/system-prompt` | | 引擎给模型的记忆说明 |
 | `GET` | `/v1/tools` | | 引擎的工具定义 |

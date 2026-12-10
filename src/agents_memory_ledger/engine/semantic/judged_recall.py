@@ -21,7 +21,9 @@ from __future__ import annotations
 import math
 
 _STRICT, _WORDS, _CLOSEST, _BIAS = 0.5502, 0.5578, 2.3547, -2.1772  # round2/model.json
-ADD, KEEP = 0.2, 0.03
+# KEEP was 0.03: a fact sharing one name with a message stayed though the judge found it off it. The word stream
+# already counts in the probability (words); on J-dev, KEEP = ADD cut the noise rows from 32 to 11 (docs/SAVING-SCOPE.md)
+ADD, KEEP = 0.2, 0.2
 POINTER_JUDGE, POINTER_COS = (2, -5.0), (2, 0.40)  # (how many, the floor) by the generic reading, then by cosine
 RECHECK = 4  # how many of the closest facts not shown the generic reading looks at
 TOP_K = 10  # how many of the closest facts /judge returns beside the base's block; its judge reads the first few

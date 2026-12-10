@@ -1,0 +1,231 @@
+{
+  "test": "K-A4",
+  "run": "keep-q3r-0.6b-20261209-2",
+  "source": "K-A4.txt",
+  "sha256": "f70b3d4a63f6c59e24bb5f0ad9b153eab79d671dc7416019c61b953f9ae03272",
+  "references": null,
+  "device": "cuda",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "torch": "2.15.0+cu132",
+  "dtype": "bf16",
+  "cpu_threads": null,
+  "thresholds": [
+    {
+      "threshold": 0.3,
+      "hits": [
+        49,
+        50
+      ],
+      "false_positives": [
+        6,
+        50
+      ],
+      "zh_hits": [
+        27,
+        28
+      ],
+      "zh_false_positives": [
+        5,
+        28
+      ]
+    },
+    {
+      "threshold": 0.4,
+      "hits": [
+        49,
+        50
+      ],
+      "false_positives": [
+        6,
+        50
+      ],
+      "zh_hits": [
+        27,
+        28
+      ],
+      "zh_false_positives": [
+        5,
+        28
+      ]
+    },
+    {
+      "threshold": 0.5,
+      "hits": [
+        47,
+        50
+      ],
+      "false_positives": [
+        6,
+        50
+      ],
+      "zh_hits": [
+        27,
+        28
+      ],
+      "zh_false_positives": [
+        5,
+        28
+      ]
+    },
+    {
+      "threshold": 0.6,
+      "hits": [
+        47,
+        50
+      ],
+      "false_positives": [
+        6,
+        50
+      ],
+      "zh_hits": [
+        27,
+        28
+      ],
+      "zh_false_positives": [
+        5,
+        28
+      ]
+    },
+    {
+      "threshold": 0.7,
+      "hits": [
+        46,
+        50
+      ],
+      "false_positives": [
+        5,
+        50
+      ],
+      "zh_hits": [
+        27,
+        28
+      ],
+      "zh_false_positives": [
+        4,
+        28
+      ]
+    },
+    {
+      "threshold": 0.8,
+      "hits": [
+        46,
+        50
+      ],
+      "false_positives": [
+        4,
+        50
+      ],
+      "zh_hits": [
+        27,
+        28
+      ],
+      "zh_false_positives": [
+        3,
+        28
+      ]
+    },
+    {
+      "threshold": 0.9,
+      "hits": [
+        46,
+        50
+      ],
+      "false_positives": [
+        1,
+        50
+      ],
+      "zh_hits": [
+        27,
+        28
+      ],
+      "zh_false_positives": [
+        1,
+        28
+      ]
+    }
+  ],
+  "errors_at_half": [
+    {
+      "id": "keep/8",
+      "label": "keep",
+      "zh": false,
+      "p": 0.4073334336280823,
+      "ms": 37.77751799998441,
+      "pieces": 2
+    },
+    {
+      "id": "keep/41",
+      "label": "keep",
+      "zh": true,
+      "p": 0.042087726294994354,
+      "ms": 52.951070999938565,
+      "pieces": 1
+    },
+    {
+      "id": "keep/43",
+      "label": "keep",
+      "zh": false,
+      "p": 0.4687906503677368,
+      "ms": 44.48384700003771,
+      "pieces": 1
+    },
+    {
+      "id": "plain/17",
+      "label": "plain",
+      "zh": true,
+      "p": 0.8807970285415649,
+      "ms": 33.70196399998804,
+      "pieces": 1
+    },
+    {
+      "id": "plain/18",
+      "label": "plain",
+      "zh": true,
+      "p": 0.6791787147521973,
+      "ms": 39.106929000013224,
+      "pieces": 1
+    },
+    {
+      "id": "plain/22",
+      "label": "plain",
+      "zh": false,
+      "p": 0.8354835510253906,
+      "ms": 38.36264299991399,
+      "pieces": 1
+    },
+    {
+      "id": "plain/41",
+      "label": "plain",
+      "zh": true,
+      "p": 0.9525741338729858,
+      "ms": 35.29996300005678,
+      "pieces": 1
+    },
+    {
+      "id": "plain/42",
+      "label": "plain",
+      "zh": true,
+      "p": 0.8670357465744019,
+      "ms": 34.5468449999089,
+      "pieces": 1
+    },
+    {
+      "id": "plain/45",
+      "label": "plain",
+      "zh": true,
+      "p": 0.7981867790222168,
+      "ms": 41.96057399997244,
+      "pieces": 2
+    }
+  ],
+  "latency": {
+    "unit": "ms/message",
+    "warmups": 46,
+    "warmup_source": "keeping-holdout.txt",
+    "n": 100,
+    "p50": 39.53032900000153,
+    "p95": 58.563591799997994
+  },
+  "peak_allocated_mib": 1163.41650390625,
+  "peak_reserved_mib": 1196.0
+}

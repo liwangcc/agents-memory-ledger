@@ -1,0 +1,230 @@
+{
+  "test": "K-T3",
+  "run": "keep-q35-0.8b-20261208-3",
+  "source": "keeping-statements.txt",
+  "sha256": "15710226dcea725fb724c37050872d61a0ced5f00bd6fdca84f65afb3e6c705b",
+  "references": {
+    "source_sha256": "15710226dcea725fb724c37050872d61a0ced5f00bd6fdca84f65afb3e6c705b",
+    "bge_m3_library_at_0.02": {
+      "hits": [
+        15,
+        20
+      ],
+      "false_positives": [
+        0,
+        20
+      ]
+    },
+    "bge_m3_library_plus_words": {
+      "hits": [
+        15,
+        20
+      ],
+      "false_positives": [
+        0,
+        20
+      ]
+    },
+    "decision_model_at_0.5": {
+      "hits": [
+        18,
+        20
+      ],
+      "false_positives": [
+        0,
+        20
+      ]
+    },
+    "previous_student_at_0.5": {
+      "hits": [
+        17,
+        20
+      ],
+      "false_positives": [
+        0,
+        20
+      ]
+    }
+  },
+  "device": "cuda",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "torch": "2.15.0+cu132",
+  "dtype": "bf16",
+  "cpu_threads": null,
+  "thresholds": [
+    {
+      "threshold": 0.3,
+      "hits": [
+        17,
+        20
+      ],
+      "false_positives": [
+        0,
+        20
+      ],
+      "zh_hits": [
+        8,
+        10
+      ],
+      "zh_false_positives": [
+        0,
+        10
+      ]
+    },
+    {
+      "threshold": 0.4,
+      "hits": [
+        17,
+        20
+      ],
+      "false_positives": [
+        0,
+        20
+      ],
+      "zh_hits": [
+        8,
+        10
+      ],
+      "zh_false_positives": [
+        0,
+        10
+      ]
+    },
+    {
+      "threshold": 0.5,
+      "hits": [
+        17,
+        20
+      ],
+      "false_positives": [
+        0,
+        20
+      ],
+      "zh_hits": [
+        8,
+        10
+      ],
+      "zh_false_positives": [
+        0,
+        10
+      ]
+    },
+    {
+      "threshold": 0.6,
+      "hits": [
+        17,
+        20
+      ],
+      "false_positives": [
+        0,
+        20
+      ],
+      "zh_hits": [
+        8,
+        10
+      ],
+      "zh_false_positives": [
+        0,
+        10
+      ]
+    },
+    {
+      "threshold": 0.7,
+      "hits": [
+        17,
+        20
+      ],
+      "false_positives": [
+        0,
+        20
+      ],
+      "zh_hits": [
+        8,
+        10
+      ],
+      "zh_false_positives": [
+        0,
+        10
+      ]
+    },
+    {
+      "threshold": 0.8,
+      "hits": [
+        17,
+        20
+      ],
+      "false_positives": [
+        0,
+        20
+      ],
+      "zh_hits": [
+        8,
+        10
+      ],
+      "zh_false_positives": [
+        0,
+        10
+      ]
+    },
+    {
+      "threshold": 0.9,
+      "hits": [
+        17,
+        20
+      ],
+      "false_positives": [
+        0,
+        20
+      ],
+      "zh_hits": [
+        8,
+        10
+      ],
+      "zh_false_positives": [
+        0,
+        10
+      ]
+    }
+  ],
+  "errors_at_half": [
+    {
+      "id": "keep/5",
+      "label": "keep",
+      "zh": true,
+      "p": 0.24508501589298248,
+      "ms": 41.60600899922429,
+      "pieces": 1,
+      "message": "我每天晚上过了十点就不看工作消息了。",
+      "deciding_sentence": "我每天晚上过了十点就不看工作消息了。"
+    },
+    {
+      "id": "keep/7",
+      "label": "keep",
+      "zh": true,
+      "p": 6.605214002775028e-05,
+      "ms": 43.224560000453494,
+      "pieces": 1,
+      "message": "我看英文文档没问题，但写英文邮件很慢。",
+      "deciding_sentence": "我看英文文档没问题，但写英文邮件很慢。"
+    },
+    {
+      "id": "keep/14",
+      "label": "keep",
+      "zh": false,
+      "p": 0.18242551386356354,
+      "ms": 44.38041799949133,
+      "pieces": 1,
+      "message": "My laptop has only 8 GB of memory.",
+      "deciding_sentence": "My laptop has only 8 GB of memory."
+    }
+  ],
+  "latency": {
+    "unit": "ms/message",
+    "warmups": 40,
+    "n": 40,
+    "p50": 43.090707000374096,
+    "p95": 47.86780305148568
+  },
+  "peak_allocated_mib": 1452.09765625,
+  "peak_reserved_mib": 1486.0
+}

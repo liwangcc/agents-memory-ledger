@@ -1,0 +1,200 @@
+{
+  "test": "K-A2",
+  "run": "keep-q35-0.8b-20261208-3",
+  "source": "K-A2（Claude 保管，句子不进仓库）",
+  "sha256": "221e43202b2e3672e1cb7129fce17c6f0125abd969a1bc3514b0b24af88f55b7",
+  "references": null,
+  "device": "cuda",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "torch": "2.15.0+cu132",
+  "dtype": "bf16",
+  "cpu_threads": null,
+  "thresholds": [
+    {
+      "threshold": 0.3,
+      "hits": [
+        48,
+        50
+      ],
+      "false_positives": [
+        2,
+        50
+      ],
+      "zh_hits": [
+        28,
+        28
+      ],
+      "zh_false_positives": [
+        1,
+        28
+      ]
+    },
+    {
+      "threshold": 0.4,
+      "hits": [
+        48,
+        50
+      ],
+      "false_positives": [
+        2,
+        50
+      ],
+      "zh_hits": [
+        28,
+        28
+      ],
+      "zh_false_positives": [
+        1,
+        28
+      ]
+    },
+    {
+      "threshold": 0.5,
+      "hits": [
+        47,
+        50
+      ],
+      "false_positives": [
+        2,
+        50
+      ],
+      "zh_hits": [
+        27,
+        28
+      ],
+      "zh_false_positives": [
+        1,
+        28
+      ]
+    },
+    {
+      "threshold": 0.6,
+      "hits": [
+        46,
+        50
+      ],
+      "false_positives": [
+        2,
+        50
+      ],
+      "zh_hits": [
+        26,
+        28
+      ],
+      "zh_false_positives": [
+        1,
+        28
+      ]
+    },
+    {
+      "threshold": 0.7,
+      "hits": [
+        46,
+        50
+      ],
+      "false_positives": [
+        2,
+        50
+      ],
+      "zh_hits": [
+        26,
+        28
+      ],
+      "zh_false_positives": [
+        1,
+        28
+      ]
+    },
+    {
+      "threshold": 0.8,
+      "hits": [
+        45,
+        50
+      ],
+      "false_positives": [
+        2,
+        50
+      ],
+      "zh_hits": [
+        26,
+        28
+      ],
+      "zh_false_positives": [
+        1,
+        28
+      ]
+    },
+    {
+      "threshold": 0.9,
+      "hits": [
+        45,
+        50
+      ],
+      "false_positives": [
+        2,
+        50
+      ],
+      "zh_hits": [
+        26,
+        28
+      ],
+      "zh_false_positives": [
+        1,
+        28
+      ]
+    }
+  ],
+  "errors_at_half": [
+    {
+      "id": "keep/6",
+      "label": "keep",
+      "zh": false,
+      "p": 0.0004305570910219103,
+      "ms": 44.52490800031228,
+      "pieces": 2
+    },
+    {
+      "id": "keep/41",
+      "label": "keep",
+      "zh": true,
+      "p": 0.4073334336280823,
+      "ms": 40.700297000512364,
+      "pieces": 1
+    },
+    {
+      "id": "keep/44",
+      "label": "keep",
+      "zh": false,
+      "p": 0.06754669547080994,
+      "ms": 45.10045000097307,
+      "pieces": 2
+    },
+    {
+      "id": "plain/22",
+      "label": "plain",
+      "zh": false,
+      "p": 0.977022647857666,
+      "ms": 44.47307099871978,
+      "pieces": 1
+    },
+    {
+      "id": "plain/39",
+      "label": "plain",
+      "zh": true,
+      "p": 0.9399133324623108,
+      "ms": 41.54717199890001,
+      "pieces": 1
+    }
+  ],
+  "latency": {
+    "unit": "ms/message",
+    "warmups": 46,
+    "warmup_source": "keeping-holdout.txt",
+    "n": 100,
+    "p50": 43.07111950038234,
+    "p95": 49.764690500160214
+  },
+  "peak_allocated_mib": 1460.06396484375,
+  "peak_reserved_mib": 1486.0,
+  "note": "Claude 独立验收时补的对照行（上一轮最好的学生），WSL 同一环境，只评分一遍"
+}

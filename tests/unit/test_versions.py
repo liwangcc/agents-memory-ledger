@@ -48,7 +48,7 @@ def test_recall_reads_and_writes_show_each_facts_version(memory):
     assert added["revs"] == {str(added["fact_id"]): current(memory, added["fact_id"])}
     store = next(schema for schema in memory.tool_schemas() if schema["name"] == "fact_store")
     described = store["parameters"]["properties"]["expect"]["description"]
-    assert described.startswith("Required") and "rev line" in described
+    assert described.startswith("Required") and "last-read rev" in described
 
 
 def test_an_old_version_is_refused_unasked_and_the_current_one_goes_through(memory):
@@ -89,7 +89,7 @@ def test_a_write_without_versions_is_refused_and_shown_the_facts_as_they_are_now
     attic = {"action": "change", "fact_id": umbrella, "content": "The red umbrella is in the attic."}
     previewed = memory.preview("fact_store", attic, agent="agent-1", session_id="s")
     assert previewed["action"] == "changed" and "expect must give the rev of fact" in previewed["message"]
-    assert "Read it (the fact's file, or fact_store get)" in previewed["message"] and "garden gate" not in previewed["message"], previewed
+    assert "Read it with fact_store get" in previewed["message"] and "garden gate" not in previewed["message"], previewed
     refused = memory.call("fact_store", attic, agent="agent-1", session_id="s")
     now = current(memory, umbrella)
     assert refused["code"] == "changed" and f"#{umbrella} rev {now} “The red umbrella is beside the garden gate.”" in \

@@ -1,0 +1,68 @@
+# Pairs of facts to set by how close in meaning a stored fact is shown with a new one (alike.py): one pair per
+# line, its two facts apart by " | ", in any language the embedding model reads. Under [same], pairs where the model
+# should be shown the stored fact when it adds the other; under [other], pairs where it should not.
+# A fixed reference for that measurement: it does not grow with use.
+# To see how a model's cosine tells the two apart: python -m agents_memory_ledger.alike
+
+[same]
+# the same in other words
+提交信息用英文写 | commit message 一律使用英语
+用户偏好简短的回答 | 回答要简洁，不要长篇大论
+The staging server is rebuilt every night. | Staging gets rebuilt nightly.
+发布前必须先跑集成测试 | 上线之前要先通过集成测试
+The user works from the Berlin office on Fridays. | On Fridays the user is in the Berlin office.
+团队每周三发版 | 每个星期三是团队的发布日
+Force pushes are forbidden in this repository. | This repo does not allow force-pushing.
+用户对花生过敏 | 用户不能吃花生，会过敏
+前端由老王负责 | 老王是前端的负责人
+The project supports only Python 3.11 and newer. | Python 3.11 is the minimum version the project supports.
+金额一律用整数分存储 | 涉及钱的字段都以分为单位存成整数
+The user is the only maintainer of the project. | Nobody but the user maintains this project.
+# the same in another language
+默认分支是 main | The default branch is main.
+用户的电脑是 Windows，没有装 WSL | The user's machine runs Windows without WSL.
+数据每晚零点同步一次 | The data is synced once a night at midnight.
+缓存方案先搁置，等压测结果出来再定 | The caching design is on hold until the load test results are in.
+用户的时区是东八区 | The user's time zone is UTC+8.
+线上数据库只有运维能改 | Only the ops team may change the production database.
+# one changed into the other: a value, a name, a date
+服务端口是 8080 | 服务端口是 3000
+The release is scheduled for March. | The release is scheduled for May.
+Ana owns billing. | Tom owns billing.
+周报每周一发 | 周报每周五发
+The test command is make check. | The test command is make test.
+预算上限是 500 元 | 预算上限是 600 元
+# one adds to the other
+例会在周五下午三点 | 周五的例会改到下午三点，在二楼会议室
+The config lives in settings.toml. | The config lives in settings.toml at the repository root, not in config.yaml.
+
+[other]
+# the same subject, another thing said of it
+提交信息用英文写 | 提交前要先跑一遍格式检查
+The staging server is rebuilt every night. | The staging server runs Ubuntu 24.04.
+团队每周三发版 | 团队一共有六个人
+前端由老王负责 | 老王下个月休假两周
+The project supports only Python 3.11 and newer. | The project is licensed under MIT.
+用户对花生过敏 | 用户喜欢喝无糖的茶
+The user works from the Berlin office on Fridays. | The Berlin office is closed in the last week of December.
+线上数据库只有运维能改 | 线上数据库每天凌晨两点备份
+The default branch is main. | Feature branches are deleted after merging.
+金额一律用整数分存储 | 汇率每小时从接口更新一次
+The config lives in settings.toml. | Secrets are read from environment variables.
+缓存方案先搁置，等压测结果出来再定 | 压测安排在下周二
+# the same shape, another subject
+前端由老王负责 | 后端由小李负责
+Ana owns billing. | Ana owns onboarding.
+服务端口是 8080 | 数据库端口是 5432
+The test command is make check. | The build command is make dist.
+代码注释用英文 | 文档用中文写
+用户的时区是东八区 | 服务器的时区是 UTC
+Use single quotes in JavaScript files. | Use double quotes in Python files.
+周报每周一发 | 月报每月一号发
+# nothing to do with each other
+用户对花生过敏 | 默认分支是 main
+The staging server is rebuilt every night. | 用户偏好简短的回答
+团队每周三发版 | The user's machine runs Windows without WSL.
+Force pushes are forbidden in this repository. | 例会在周五下午三点
+预算上限是 500 元 | The project is licensed under MIT.
+老王是前端的负责人 | The data is synced once a night at midnight.

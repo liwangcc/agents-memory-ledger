@@ -1,0 +1,122 @@
+~/daily-test/sidecar-venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3204: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+LoRA modules per language layer: [0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2]
+trainable params: 638,976 || all params: 753,032,000 || trainable%: 0.0849
+Data {'train': {'keep': 5055, 'judge': 23304}, 'dev': {'keep': 585, 'judge': 2592}} truncated {'keep': 0, 'judge': 0} kernels {'flash-linear-attention': {'version': '0.6.1', 'implementation': 'fla.ops.gated_delta_rule.chunk.chunk_gated_delta_rule'}, 'causal-conv1d': {'version': '1.7.0', 'implementation': 'causal_conv1d.causal_conv1d_interface.causal_conv1d_fn'}}
+~/daily-test/sidecar-venv/lib/python3.11/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+epoch 1/3 batch 1/1773 elapsed 27.6s
+epoch 1/3 batch 50/1773 elapsed 57.6s
+epoch 1/3 batch 100/1773 elapsed 89.9s
+epoch 1/3 batch 150/1773 elapsed 120.5s
+epoch 1/3 batch 200/1773 elapsed 151.4s
+epoch 1/3 batch 250/1773 elapsed 181.1s
+epoch 1/3 batch 300/1773 elapsed 213.7s
+epoch 1/3 batch 350/1773 elapsed 245.4s
+epoch 1/3 batch 400/1773 elapsed 274.4s
+epoch 1/3 batch 450/1773 elapsed 303.8s
+epoch 1/3 batch 500/1773 elapsed 334.7s
+epoch 1/3 batch 550/1773 elapsed 365.9s
+epoch 1/3 batch 600/1773 elapsed 394.7s
+epoch 1/3 batch 650/1773 elapsed 425.1s
+epoch 1/3 batch 700/1773 elapsed 456.6s
+epoch 1/3 batch 750/1773 elapsed 488.0s
+epoch 1/3 batch 800/1773 elapsed 520.0s
+epoch 1/3 batch 850/1773 elapsed 550.2s
+epoch 1/3 batch 900/1773 elapsed 583.5s
+epoch 1/3 batch 950/1773 elapsed 615.3s
+epoch 1/3 batch 1000/1773 elapsed 646.3s
+epoch 1/3 batch 1050/1773 elapsed 678.4s
+epoch 1/3 batch 1100/1773 elapsed 711.5s
+epoch 1/3 batch 1150/1773 elapsed 741.8s
+epoch 1/3 batch 1200/1773 elapsed 772.6s
+epoch 1/3 batch 1250/1773 elapsed 805.2s
+epoch 1/3 batch 1300/1773 elapsed 837.7s
+epoch 1/3 batch 1350/1773 elapsed 869.5s
+epoch 1/3 batch 1400/1773 elapsed 902.2s
+epoch 1/3 batch 1450/1773 elapsed 933.8s
+epoch 1/3 batch 1500/1773 elapsed 964.8s
+epoch 1/3 batch 1550/1773 elapsed 995.3s
+epoch 1/3 batch 1600/1773 elapsed 1027.9s
+epoch 1/3 batch 1650/1773 elapsed 1057.8s
+epoch 1/3 batch 1700/1773 elapsed 1088.9s
+epoch 1/3 batch 1750/1773 elapsed 1118.9s
+epoch 1/3 batch 1773/1773 elapsed 1132.9s
+epoch 1 dev {'log_loss': 0.03591652494718866, 'correct': 3134, 'n': 3177, 'by_task': {'judge': {'n': 2592, 'log_loss': 0.022818165374272063, 'hits': 78, 'positives': 87, 'false_positives': 14, 'errors_by_kind': {'d': 6, 'm': 5, 'i': 5, 't': 7}}, 'keep': {'n': 585, 'log_loss': 0.0939523335164191, 'hits': 248, 'positives': 258, 'false_positives': 10, 'errors_by_kind': {'narration': 1, 'passing_state': 2, 'pasted_fragment': 2, 'reaction': 1, 'marker_trap': 1, 'pasted_turn_instruction': 1, 'fact_project': 1, 'fact_user': 1, 'result': 7, 'just_happened': 1, 'turn_instruction': 1, 'put_off': 1}}}} best=1
+epoch 2/3 batch 1/1773 elapsed 1179.2s
+epoch 2/3 batch 50/1773 elapsed 1208.3s
+epoch 2/3 batch 100/1773 elapsed 1237.7s
+epoch 2/3 batch 150/1773 elapsed 1267.9s
+epoch 2/3 batch 200/1773 elapsed 1296.7s
+epoch 2/3 batch 250/1773 elapsed 1327.7s
+epoch 2/3 batch 300/1773 elapsed 1358.2s
+epoch 2/3 batch 350/1773 elapsed 1389.1s
+epoch 2/3 batch 400/1773 elapsed 1421.5s
+epoch 2/3 batch 450/1773 elapsed 1453.4s
+epoch 2/3 batch 500/1773 elapsed 1486.1s
+epoch 2/3 batch 550/1773 elapsed 1517.3s
+epoch 2/3 batch 600/1773 elapsed 1548.3s
+epoch 2/3 batch 650/1773 elapsed 1581.6s
+epoch 2/3 batch 700/1773 elapsed 1612.1s
+epoch 2/3 batch 750/1773 elapsed 1643.0s
+epoch 2/3 batch 800/1773 elapsed 1674.5s
+epoch 2/3 batch 850/1773 elapsed 1707.5s
+epoch 2/3 batch 900/1773 elapsed 1741.4s
+epoch 2/3 batch 950/1773 elapsed 1772.2s
+epoch 2/3 batch 1000/1773 elapsed 1804.5s
+epoch 2/3 batch 1050/1773 elapsed 1836.5s
+epoch 2/3 batch 1100/1773 elapsed 1867.8s
+epoch 2/3 batch 1150/1773 elapsed 1898.2s
+epoch 2/3 batch 1200/1773 elapsed 1928.9s
+epoch 2/3 batch 1250/1773 elapsed 1960.1s
+epoch 2/3 batch 1300/1773 elapsed 1991.1s
+epoch 2/3 batch 1350/1773 elapsed 2021.2s
+epoch 2/3 batch 1400/1773 elapsed 2051.4s
+epoch 2/3 batch 1450/1773 elapsed 2081.7s
+epoch 2/3 batch 1500/1773 elapsed 2111.7s
+epoch 2/3 batch 1550/1773 elapsed 2142.2s
+epoch 2/3 batch 1600/1773 elapsed 2174.4s
+epoch 2/3 batch 1650/1773 elapsed 2206.8s
+epoch 2/3 batch 1700/1773 elapsed 2236.7s
+epoch 2/3 batch 1750/1773 elapsed 2270.4s
+epoch 2/3 batch 1773/1773 elapsed 2283.7s
+epoch 2 dev {'log_loss': 0.030770033361383647, 'correct': 3145, 'n': 3177, 'by_task': {'judge': {'n': 2592, 'log_loss': 0.02231207256209958, 'hits': 73, 'positives': 87, 'false_positives': 4, 'errors_by_kind': {'m': 5, 'i': 6, 't': 6, 'd': 1}}, 'keep': {'n': 585, 'log_loss': 0.06824530582590382, 'hits': 244, 'positives': 258, 'false_positives': 0, 'errors_by_kind': {'rule_marked': 1, 'correction': 1, 'fact_user': 3, 'fact_project': 1, 'result': 6, 'put_off': 2}}}} best=2
+epoch 3/3 batch 1/1773 elapsed 2328.7s
+epoch 3/3 batch 50/1773 elapsed 2356.4s
+epoch 3/3 batch 100/1773 elapsed 2386.6s
+epoch 3/3 batch 150/1773 elapsed 2416.7s
+epoch 3/3 batch 200/1773 elapsed 2446.2s
+epoch 3/3 batch 250/1773 elapsed 2475.6s
+epoch 3/3 batch 300/1773 elapsed 2505.1s
+epoch 3/3 batch 350/1773 elapsed 2534.5s
+epoch 3/3 batch 400/1773 elapsed 2564.7s
+epoch 3/3 batch 450/1773 elapsed 2597.2s
+epoch 3/3 batch 500/1773 elapsed 2625.2s
+epoch 3/3 batch 550/1773 elapsed 2655.9s
+epoch 3/3 batch 600/1773 elapsed 2685.7s
+epoch 3/3 batch 650/1773 elapsed 2715.4s
+epoch 3/3 batch 700/1773 elapsed 2746.2s
+epoch 3/3 batch 750/1773 elapsed 2776.6s
+epoch 3/3 batch 800/1773 elapsed 2807.3s
+epoch 3/3 batch 850/1773 elapsed 2837.6s
+epoch 3/3 batch 900/1773 elapsed 2867.9s
+epoch 3/3 batch 950/1773 elapsed 2897.0s
+epoch 3/3 batch 1000/1773 elapsed 2926.0s
+epoch 3/3 batch 1050/1773 elapsed 2956.3s
+epoch 3/3 batch 1100/1773 elapsed 2986.3s
+epoch 3/3 batch 1150/1773 elapsed 3018.7s
+epoch 3/3 batch 1200/1773 elapsed 3046.7s
+epoch 3/3 batch 1250/1773 elapsed 3075.8s
+epoch 3/3 batch 1300/1773 elapsed 3105.0s
+epoch 3/3 batch 1350/1773 elapsed 3133.8s
+epoch 3/3 batch 1400/1773 elapsed 3163.7s
+epoch 3/3 batch 1450/1773 elapsed 3194.8s
+epoch 3/3 batch 1500/1773 elapsed 3223.3s
+epoch 3/3 batch 1550/1773 elapsed 3253.0s
+epoch 3/3 batch 1600/1773 elapsed 3283.3s
+epoch 3/3 batch 1650/1773 elapsed 3314.3s
+epoch 3/3 batch 1700/1773 elapsed 3345.9s
+epoch 3/3 batch 1750/1773 elapsed 3377.6s
+epoch 3/3 batch 1773/1773 elapsed 3391.7s
+epoch 3 dev {'log_loss': 0.04688157145795588, 'correct': 3128, 'n': 3177, 'by_task': {'judge': {'n': 2592, 'log_loss': 0.028043686924547805, 'hits': 76, 'positives': 87, 'false_positives': 15, 'errors_by_kind': {'d': 2, 'm': 6, 'i': 8, 't': 9, 'u': 1}}, 'keep': {'n': 585, 'log_loss': 0.130347890621364, 'hits': 236, 'positives': 258, 'false_positives': 1, 'errors_by_kind': {'put_off': 4, 'result': 8, 'rule_marked': 1, 'fact_project': 6, 'fact_user': 3, 'turn_instruction': 1}}}} best=2
+Completed training/runs/mixed-q35-0.8b-20261209-3 selected epoch 2

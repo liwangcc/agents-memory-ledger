@@ -1,0 +1,199 @@
+{
+  "test": "K-A3",
+  "run": "keep-q3r-0.6b-20261209-2",
+  "source": "K-A3.txt",
+  "sha256": "c064ce564834c6a65e3a4fe788a6906effd600dae66c9629a29e7fc1b8fdbaf7",
+  "references": null,
+  "device": "cuda",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "torch": "2.15.0+cu132",
+  "dtype": "bf16",
+  "cpu_threads": null,
+  "thresholds": [
+    {
+      "threshold": 0.3,
+      "hits": [
+        48,
+        50
+      ],
+      "false_positives": [
+        2,
+        50
+      ],
+      "zh_hits": [
+        28,
+        28
+      ],
+      "zh_false_positives": [
+        1,
+        28
+      ]
+    },
+    {
+      "threshold": 0.4,
+      "hits": [
+        47,
+        50
+      ],
+      "false_positives": [
+        2,
+        50
+      ],
+      "zh_hits": [
+        27,
+        28
+      ],
+      "zh_false_positives": [
+        1,
+        28
+      ]
+    },
+    {
+      "threshold": 0.5,
+      "hits": [
+        47,
+        50
+      ],
+      "false_positives": [
+        2,
+        50
+      ],
+      "zh_hits": [
+        27,
+        28
+      ],
+      "zh_false_positives": [
+        1,
+        28
+      ]
+    },
+    {
+      "threshold": 0.6,
+      "hits": [
+        47,
+        50
+      ],
+      "false_positives": [
+        1,
+        50
+      ],
+      "zh_hits": [
+        27,
+        28
+      ],
+      "zh_false_positives": [
+        0,
+        28
+      ]
+    },
+    {
+      "threshold": 0.7,
+      "hits": [
+        47,
+        50
+      ],
+      "false_positives": [
+        1,
+        50
+      ],
+      "zh_hits": [
+        27,
+        28
+      ],
+      "zh_false_positives": [
+        0,
+        28
+      ]
+    },
+    {
+      "threshold": 0.8,
+      "hits": [
+        47,
+        50
+      ],
+      "false_positives": [
+        1,
+        50
+      ],
+      "zh_hits": [
+        27,
+        28
+      ],
+      "zh_false_positives": [
+        0,
+        28
+      ]
+    },
+    {
+      "threshold": 0.9,
+      "hits": [
+        47,
+        50
+      ],
+      "false_positives": [
+        1,
+        50
+      ],
+      "zh_hits": [
+        27,
+        28
+      ],
+      "zh_false_positives": [
+        0,
+        28
+      ]
+    }
+  ],
+  "errors_at_half": [
+    {
+      "id": "keep/8",
+      "label": "keep",
+      "zh": false,
+      "p": 0.09534946084022522,
+      "ms": 39.492204999987734,
+      "pieces": 2
+    },
+    {
+      "id": "keep/40",
+      "label": "keep",
+      "zh": true,
+      "p": 0.3775406777858734,
+      "ms": 35.824573000013515,
+      "pieces": 1
+    },
+    {
+      "id": "keep/43",
+      "label": "keep",
+      "zh": false,
+      "p": 0.06008664518594742,
+      "ms": 42.02633699992475,
+      "pieces": 2
+    },
+    {
+      "id": "plain/11",
+      "label": "plain",
+      "zh": true,
+      "p": 0.531209409236908,
+      "ms": 34.37600899997051,
+      "pieces": 1
+    },
+    {
+      "id": "plain/22",
+      "label": "plain",
+      "zh": false,
+      "p": 0.9241418242454529,
+      "ms": 34.287203999952,
+      "pieces": 1
+    }
+  ],
+  "latency": {
+    "unit": "ms/message",
+    "warmups": 46,
+    "warmup_source": "keeping-holdout.txt",
+    "n": 100,
+    "p50": 35.12292549999074,
+    "p95": 40.83763844996611
+  },
+  "peak_allocated_mib": 1164.208984375,
+  "peak_reserved_mib": 1196.0
+}

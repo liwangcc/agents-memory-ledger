@@ -1,0 +1,129 @@
+{
+  "run_id": "keep-q35-0.8b-20261208-3",
+  "task": "keep",
+  "recipe": "v1",
+  "base": {
+    "repo": "Qwen/Qwen3.5-0.8B-Base",
+    "revision": "dc7cdfe2ee4154fa7e30f5b51ca41bfa40174e68"
+  },
+  "script": "training/train.py",
+  "script_sha256": "c00d31ec5bb92c2fdf36b08b694f483f7b8431b6e86114de79d67071c0867258",
+  "git_commit": "7a1d9fc000e072f0a5bfd7fe2c3ea9c2a8e16924",
+  "git_dirty": true,
+  "data": {
+    "files": [
+      {
+        "path": "training/keeping/sentences.jsonl",
+        "sha256": "8f17c11ef43030e8bc0770ed00f921560a5f80fed1fa76a12f61007c0c54dc03",
+        "rows": 4000
+      }
+    ],
+    "grouping": {
+      "keep": 2956
+    },
+    "truncated": {
+      "keep": 0
+    },
+    "counts": {
+      "train": {
+        "keep": 3575
+      },
+      "dev": {
+        "keep": 425
+      }
+    },
+    "split_sha256": "f0149cc5aa0f788bbb88f00059271e7c500e1a6257b283de36db64dc77f800b0"
+  },
+  "prompt_sha256": {
+    "keep": "0b822257d97c2790ac70f5ab2f5204b163b13d9fe13f5fc357cdc5b325a47136",
+    "strict": "b9b57ba86281fd6353c428648d4687f373665904e5051aecf876b2dbe31b72b2",
+    "generic": "530d14b8bd99d766dfcb63b6f55032c0207b9f1ee457ec40d4009f55e83c8620"
+  },
+  "seed": 0,
+  "versions": {
+    "torch": "2.15.0",
+    "transformers": "5.24.0",
+    "peft": "0.22.0"
+  },
+  "kernels": {
+    "flash-linear-attention": {
+      "version": "0.6.1",
+      "implementation": "fla.ops.gated_delta_rule.chunk.chunk_gated_delta_rule"
+    },
+    "causal-conv1d": {
+      "version": "1.7.0",
+      "implementation": "causal_conv1d.causal_conv1d_interface.causal_conv1d_fn"
+    }
+  },
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "rental_cost": 0,
+  "hyperparameters": {
+    "rank": 16,
+    "alpha": 16,
+    "dropout": 0,
+    "target_modules": [
+      "q_proj",
+      "v_proj"
+    ],
+    "modules_per_layer": [
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      2
+    ],
+    "trainable_parameters": 638976,
+    "effective_batch": 16,
+    "micro_batch": 16,
+    "grad_accum": 1,
+    "epochs": 3,
+    "optimizer": "AdamW",
+    "lr": 0.0002,
+    "weight_decay": 0,
+    "warmup_steps": 0,
+    "schedule": "constant",
+    "total_steps": 672,
+    "loss": "full_vocabulary_CE",
+    "precision": "bf16",
+    "keep_max_tokens": 256,
+    "judge_max_tokens": 512,
+    "logits_to_keep": 1,
+    "gradient_checkpointing": true,
+    "bucket_window_examples": 512,
+    "shuffle_seed": 0,
+    "judge_training_readings": [
+      "strict"
+    ],
+    "keep_prompt_answers": [
+      2083,
+      9405
+    ],
+    "sampling": "one visit per training example per epoch"
+  },
+  "selected_epoch": 3,
+  "elapsed_seconds": 277.6318569390005,
+  "train_peak_allocated_mib": 1921.77685546875,
+  "train_peak_reserved_mib": 2040.0,
+  "adapter_sha256": "d4b8c6bebe0594bc586742290a37a64a94ffb65010933d6d81d0b39057bd37a7",
+  "status": "complete"
+}

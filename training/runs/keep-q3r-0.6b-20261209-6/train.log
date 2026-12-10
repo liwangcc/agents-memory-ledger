@@ -1,0 +1,25 @@
+LoRA modules per language layer: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+trainable params: 2,293,760 || all params: 598,070,272 || trainable%: 0.3835
+Data {'train': {'keep': 3650}, 'dev': {'keep': 384}} truncated {'keep': 0} kernels {}
+epoch 1/3 batch 1/229 elapsed 4.9s
+epoch 1/3 batch 50/229 elapsed 33.9s
+epoch 1/3 batch 100/229 elapsed 64.2s
+epoch 1/3 batch 150/229 elapsed 94.0s
+epoch 1/3 batch 200/229 elapsed 124.5s
+epoch 1/3 batch 229/229 elapsed 141.9s
+epoch 1 dev {'log_loss': 0.10962574931192143, 'correct': 374, 'n': 384, 'by_task': {'keep': {'n': 384, 'log_loss': 0.10962574931192143, 'hits': 149, 'positives': 156, 'false_positives': 3, 'errors_by_kind': {'rule_marked': 2, 'task_correction': 1, 'fact_project': 1, 'world_fact': 2, 'fact_user': 1, 'result': 3}}}} best=1
+epoch 2/3 batch 1/229 elapsed 147.9s
+epoch 2/3 batch 50/229 elapsed 177.5s
+epoch 2/3 batch 100/229 elapsed 207.8s
+epoch 2/3 batch 150/229 elapsed 237.8s
+epoch 2/3 batch 200/229 elapsed 267.5s
+epoch 2/3 batch 229/229 elapsed 284.7s
+epoch 2 dev {'log_loss': 0.05034943444781776, 'correct': 377, 'n': 384, 'by_task': {'keep': {'n': 384, 'log_loss': 0.05034943444781776, 'hits': 152, 'positives': 156, 'false_positives': 3, 'errors_by_kind': {'rule_marked': 1, 'world_fact': 3, 'fact_user': 1, 'result': 2}}}} best=2
+epoch 3/3 batch 1/229 elapsed 290.8s
+epoch 3/3 batch 50/229 elapsed 319.4s
+epoch 3/3 batch 100/229 elapsed 348.8s
+epoch 3/3 batch 150/229 elapsed 379.3s
+epoch 3/3 batch 200/229 elapsed 410.2s
+epoch 3/3 batch 229/229 elapsed 427.4s
+epoch 3 dev {'log_loss': 0.06550489318672888, 'correct': 376, 'n': 384, 'by_task': {'keep': {'n': 384, 'log_loss': 0.06550489318672888, 'hits': 155, 'positives': 156, 'false_positives': 7, 'errors_by_kind': {'question': 1, 'world_fact': 6, 'fact_user': 1}}}} best=2
+Completed training\runs\keep-q3r-0.6b-20261209-6 selected epoch 2

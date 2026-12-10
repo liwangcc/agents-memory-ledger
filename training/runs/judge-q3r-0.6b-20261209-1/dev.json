@@ -1,0 +1,571 @@
+{
+  "epochs": [
+    {
+      "epoch": 1,
+      "log_loss": 0.020584608716170915,
+      "correct": 2577,
+      "n": 2592,
+      "by_task": {
+        "judge": {
+          "n": 2592,
+          "log_loss": 0.020584608716170915,
+          "hits": 80,
+          "positives": 87,
+          "false_positives": 8,
+          "errors_by_kind": {
+            "m": 4,
+            "i": 5,
+            "t": 4,
+            "d": 2
+          }
+        }
+      }
+    },
+    {
+      "epoch": 2,
+      "log_loss": 0.01917360755759734,
+      "correct": 2572,
+      "n": 2592,
+      "by_task": {
+        "judge": {
+          "n": 2592,
+          "log_loss": 0.01917360755759734,
+          "hits": 77,
+          "positives": 87,
+          "false_positives": 10,
+          "errors_by_kind": {
+            "d": 4,
+            "m": 5,
+            "i": 6,
+            "t": 5
+          }
+        }
+      }
+    },
+    {
+      "epoch": 3,
+      "log_loss": 0.028179634989052994,
+      "correct": 2571,
+      "n": 2592,
+      "by_task": {
+        "judge": {
+          "n": 2592,
+          "log_loss": 0.028179634989052994,
+          "hits": 80,
+          "positives": 87,
+          "false_positives": 14,
+          "errors_by_kind": {
+            "d": 5,
+            "m": 5,
+            "i": 6,
+            "t": 5
+          }
+        }
+      }
+    }
+  ],
+  "selected_epoch": 2,
+  "selection": "minimum unweighted example log loss",
+  "dev_first_100": [
+    {
+      "id": "lib_10/0/a1",
+      "task": "judge",
+      "score": 5.875
+    },
+    {
+      "id": "lib_10/0/a2",
+      "task": "judge",
+      "score": -4.75
+    },
+    {
+      "id": "lib_10/0/a3",
+      "task": "judge",
+      "score": -6.375
+    },
+    {
+      "id": "lib_10/0/a4",
+      "task": "judge",
+      "score": -3.75
+    },
+    {
+      "id": "lib_10/0/a5",
+      "task": "judge",
+      "score": -6.375
+    },
+    {
+      "id": "lib_10/0/a6",
+      "task": "judge",
+      "score": -5.625
+    },
+    {
+      "id": "lib_10/0/a7",
+      "task": "judge",
+      "score": -5.625
+    },
+    {
+      "id": "lib_10/0/a8",
+      "task": "judge",
+      "score": -7.125
+    },
+    {
+      "id": "lib_10/0/a9",
+      "task": "judge",
+      "score": -7.75
+    },
+    {
+      "id": "lib_10/0/a10",
+      "task": "judge",
+      "score": -6.25
+    },
+    {
+      "id": "lib_10/0/a11",
+      "task": "judge",
+      "score": -5.25
+    },
+    {
+      "id": "lib_10/0/a12",
+      "task": "judge",
+      "score": -9.25
+    },
+    {
+      "id": "lib_10/0/a13",
+      "task": "judge",
+      "score": -6.375
+    },
+    {
+      "id": "lib_10/0/a14",
+      "task": "judge",
+      "score": -6.875
+    },
+    {
+      "id": "lib_10/0/a15",
+      "task": "judge",
+      "score": -8.875
+    },
+    {
+      "id": "lib_10/0/a16",
+      "task": "judge",
+      "score": -8.0
+    },
+    {
+      "id": "lib_10/0/a17",
+      "task": "judge",
+      "score": -3.125
+    },
+    {
+      "id": "lib_10/0/a18",
+      "task": "judge",
+      "score": -5.875
+    },
+    {
+      "id": "lib_10/0/a19",
+      "task": "judge",
+      "score": -4.25
+    },
+    {
+      "id": "lib_10/0/a20",
+      "task": "judge",
+      "score": -8.75
+    },
+    {
+      "id": "lib_10/0/a21",
+      "task": "judge",
+      "score": -8.5
+    },
+    {
+      "id": "lib_10/0/a22",
+      "task": "judge",
+      "score": -6.0
+    },
+    {
+      "id": "lib_10/0/a23",
+      "task": "judge",
+      "score": -4.875
+    },
+    {
+      "id": "lib_10/0/a24",
+      "task": "judge",
+      "score": -7.0
+    },
+    {
+      "id": "lib_10/1/a1",
+      "task": "judge",
+      "score": -2.25
+    },
+    {
+      "id": "lib_10/1/a2",
+      "task": "judge",
+      "score": 6.0
+    },
+    {
+      "id": "lib_10/1/a3",
+      "task": "judge",
+      "score": -6.75
+    },
+    {
+      "id": "lib_10/1/a4",
+      "task": "judge",
+      "score": -6.0
+    },
+    {
+      "id": "lib_10/1/a5",
+      "task": "judge",
+      "score": -3.25
+    },
+    {
+      "id": "lib_10/1/a6",
+      "task": "judge",
+      "score": -5.875
+    },
+    {
+      "id": "lib_10/1/a7",
+      "task": "judge",
+      "score": -5.625
+    },
+    {
+      "id": "lib_10/1/a8",
+      "task": "judge",
+      "score": -6.75
+    },
+    {
+      "id": "lib_10/1/a9",
+      "task": "judge",
+      "score": -6.125
+    },
+    {
+      "id": "lib_10/1/a10",
+      "task": "judge",
+      "score": -8.375
+    },
+    {
+      "id": "lib_10/1/a11",
+      "task": "judge",
+      "score": -6.875
+    },
+    {
+      "id": "lib_10/1/a12",
+      "task": "judge",
+      "score": -6.5
+    },
+    {
+      "id": "lib_10/1/a13",
+      "task": "judge",
+      "score": -6.75
+    },
+    {
+      "id": "lib_10/1/a14",
+      "task": "judge",
+      "score": -5.625
+    },
+    {
+      "id": "lib_10/1/a15",
+      "task": "judge",
+      "score": -8.75
+    },
+    {
+      "id": "lib_10/1/a16",
+      "task": "judge",
+      "score": -6.125
+    },
+    {
+      "id": "lib_10/1/a17",
+      "task": "judge",
+      "score": -4.0
+    },
+    {
+      "id": "lib_10/1/a18",
+      "task": "judge",
+      "score": -6.5
+    },
+    {
+      "id": "lib_10/1/a19",
+      "task": "judge",
+      "score": -2.375
+    },
+    {
+      "id": "lib_10/1/a20",
+      "task": "judge",
+      "score": -10.0
+    },
+    {
+      "id": "lib_10/1/a21",
+      "task": "judge",
+      "score": -7.875
+    },
+    {
+      "id": "lib_10/1/a22",
+      "task": "judge",
+      "score": -7.125
+    },
+    {
+      "id": "lib_10/1/a23",
+      "task": "judge",
+      "score": -5.625
+    },
+    {
+      "id": "lib_10/1/a24",
+      "task": "judge",
+      "score": -6.375
+    },
+    {
+      "id": "lib_10/2/a1",
+      "task": "judge",
+      "score": -7.75
+    },
+    {
+      "id": "lib_10/2/a2",
+      "task": "judge",
+      "score": -7.5
+    },
+    {
+      "id": "lib_10/2/a3",
+      "task": "judge",
+      "score": 4.625
+    },
+    {
+      "id": "lib_10/2/a4",
+      "task": "judge",
+      "score": -8.0
+    },
+    {
+      "id": "lib_10/2/a5",
+      "task": "judge",
+      "score": -9.375
+    },
+    {
+      "id": "lib_10/2/a6",
+      "task": "judge",
+      "score": -5.375
+    },
+    {
+      "id": "lib_10/2/a7",
+      "task": "judge",
+      "score": -8.125
+    },
+    {
+      "id": "lib_10/2/a8",
+      "task": "judge",
+      "score": -10.125
+    },
+    {
+      "id": "lib_10/2/a9",
+      "task": "judge",
+      "score": -6.75
+    },
+    {
+      "id": "lib_10/2/a10",
+      "task": "judge",
+      "score": -8.25
+    },
+    {
+      "id": "lib_10/2/a11",
+      "task": "judge",
+      "score": -9.0
+    },
+    {
+      "id": "lib_10/2/a12",
+      "task": "judge",
+      "score": -6.75
+    },
+    {
+      "id": "lib_10/2/a13",
+      "task": "judge",
+      "score": 0.375
+    },
+    {
+      "id": "lib_10/2/a14",
+      "task": "judge",
+      "score": -6.0
+    },
+    {
+      "id": "lib_10/2/a15",
+      "task": "judge",
+      "score": -9.375
+    },
+    {
+      "id": "lib_10/2/a16",
+      "task": "judge",
+      "score": -9.0
+    },
+    {
+      "id": "lib_10/2/a17",
+      "task": "judge",
+      "score": -8.75
+    },
+    {
+      "id": "lib_10/2/a18",
+      "task": "judge",
+      "score": -2.375
+    },
+    {
+      "id": "lib_10/2/a19",
+      "task": "judge",
+      "score": -6.875
+    },
+    {
+      "id": "lib_10/2/a20",
+      "task": "judge",
+      "score": -4.375
+    },
+    {
+      "id": "lib_10/2/a21",
+      "task": "judge",
+      "score": -2.375
+    },
+    {
+      "id": "lib_10/2/a22",
+      "task": "judge",
+      "score": -2.125
+    },
+    {
+      "id": "lib_10/2/a23",
+      "task": "judge",
+      "score": -3.375
+    },
+    {
+      "id": "lib_10/2/a24",
+      "task": "judge",
+      "score": -3.625
+    },
+    {
+      "id": "lib_10/3/a1",
+      "task": "judge",
+      "score": -3.0
+    },
+    {
+      "id": "lib_10/3/a2",
+      "task": "judge",
+      "score": -7.875
+    },
+    {
+      "id": "lib_10/3/a3",
+      "task": "judge",
+      "score": -7.5
+    },
+    {
+      "id": "lib_10/3/a4",
+      "task": "judge",
+      "score": 6.375
+    },
+    {
+      "id": "lib_10/3/a5",
+      "task": "judge",
+      "score": -7.125
+    },
+    {
+      "id": "lib_10/3/a6",
+      "task": "judge",
+      "score": -7.75
+    },
+    {
+      "id": "lib_10/3/a7",
+      "task": "judge",
+      "score": -6.625
+    },
+    {
+      "id": "lib_10/3/a8",
+      "task": "judge",
+      "score": -6.625
+    },
+    {
+      "id": "lib_10/3/a9",
+      "task": "judge",
+      "score": -9.5
+    },
+    {
+      "id": "lib_10/3/a10",
+      "task": "judge",
+      "score": -9.5
+    },
+    {
+      "id": "lib_10/3/a11",
+      "task": "judge",
+      "score": -7.0
+    },
+    {
+      "id": "lib_10/3/a12",
+      "task": "judge",
+      "score": -10.375
+    },
+    {
+      "id": "lib_10/3/a13",
+      "task": "judge",
+      "score": -8.25
+    },
+    {
+      "id": "lib_10/3/a14",
+      "task": "judge",
+      "score": -7.5
+    },
+    {
+      "id": "lib_10/3/a15",
+      "task": "judge",
+      "score": -9.875
+    },
+    {
+      "id": "lib_10/3/a16",
+      "task": "judge",
+      "score": -11.625
+    },
+    {
+      "id": "lib_10/3/a17",
+      "task": "judge",
+      "score": -4.375
+    },
+    {
+      "id": "lib_10/3/a18",
+      "task": "judge",
+      "score": -7.375
+    },
+    {
+      "id": "lib_10/3/a19",
+      "task": "judge",
+      "score": -5.25
+    },
+    {
+      "id": "lib_10/3/a20",
+      "task": "judge",
+      "score": -9.5
+    },
+    {
+      "id": "lib_10/3/a21",
+      "task": "judge",
+      "score": -8.375
+    },
+    {
+      "id": "lib_10/3/a22",
+      "task": "judge",
+      "score": -4.875
+    },
+    {
+      "id": "lib_10/3/a23",
+      "task": "judge",
+      "score": -6.0
+    },
+    {
+      "id": "lib_10/3/a24",
+      "task": "judge",
+      "score": -9.75
+    },
+    {
+      "id": "lib_10/4/a1",
+      "task": "judge",
+      "score": -3.25
+    },
+    {
+      "id": "lib_10/4/a2",
+      "task": "judge",
+      "score": -2.75
+    },
+    {
+      "id": "lib_10/4/a3",
+      "task": "judge",
+      "score": -7.75
+    },
+    {
+      "id": "lib_10/4/a4",
+      "task": "judge",
+      "score": -7.5
+    }
+  ]
+}

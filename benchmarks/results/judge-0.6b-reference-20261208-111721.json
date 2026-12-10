@@ -1,0 +1,87 @@
+{
+  "date": "2026-12-08",
+  "model": "Qwen3-Reranker-0.6B + original recall-lora (merged)",
+  "versions": {
+    "torch": "2.15.0",
+    "transformers": "5.24.0",
+    "peft": "0.22.0"
+  },
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "candidate_protocol": "N=10 historical; governed by judged_recall.py original coefficients",
+  "baseline": {
+    "test": {
+      "rows": 360,
+      "answerable": 165,
+      "targets": 180,
+      "hit5": 148,
+      "wrong_full_answerable": 96,
+      "nontarget_full": 186,
+      "noise_rows": 81,
+      "targets_in_full": 160
+    },
+    "tasks": {
+      "rows": 36,
+      "answerable": 24,
+      "targets": 25,
+      "hit5": 12,
+      "wrong_full_answerable": 4,
+      "nontarget_full": 4,
+      "noise_rows": 0,
+      "targets_in_full": 12,
+      "confused_rows": 4,
+      "unrelated_full": 4
+    },
+    "dev": {
+      "rows": 258,
+      "answerable": 135,
+      "targets": 156,
+      "hit5": 124,
+      "wrong_full_answerable": 43,
+      "nontarget_full": 75,
+      "noise_rows": 32,
+      "targets_in_full": 142
+    },
+    "timing": {
+      "10_strict": {
+        "unit": "ms/round",
+        "n": 30,
+        "warmups": 5,
+        "p50": 99.80368699962128,
+        "p95": 105.77240719994734
+      },
+      "6_strict_4_generic": {
+        "unit": "ms/round",
+        "n": 30,
+        "warmups": 5,
+        "p50": 95.68978900006186,
+        "p95": 100.20863905056103
+      }
+    },
+    "peak_allocated_mib": 1209.41748046875,
+    "peak_reserved_mib": 1288.0
+  },
+  "decision_model_archived": {
+    "test": {
+      "hit5": 158,
+      "wrong_full_answerable": 61,
+      "nontarget_full": 163,
+      "noise_rows": 94,
+      "conventions_full": null
+    },
+    "dev": {
+      "hit5": 131,
+      "wrong_full_answerable": 35,
+      "nontarget_full": 68,
+      "noise_rows": 32,
+      "conventions_full": null
+    },
+    "tasks": {
+      "hit5": 10,
+      "wrong_full_answerable": 9,
+      "nontarget_full": 9,
+      "noise_rows": 0,
+      "conventions_full": 10,
+      "confused_rows": 6
+    }
+  }
+}

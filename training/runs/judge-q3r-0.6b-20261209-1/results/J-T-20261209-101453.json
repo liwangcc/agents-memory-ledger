@@ -1,0 +1,123 @@
+{
+  "student": {
+    "metrics": {
+      "rows": 36,
+      "answerable": 24,
+      "targets": 25,
+      "hit5": 9,
+      "wrong_full_answerable": 7,
+      "nontarget_full": 7,
+      "noise_rows": 0,
+      "targets_in_full": 9,
+      "confused_rows": 6,
+      "unrelated_full": 6
+    },
+    "latency": {
+      "10_strict": {
+        "unit": "ms/round",
+        "n": 30,
+        "warmups": 5,
+        "p50": 149.69970000038302,
+        "p95": 156.41600999961156
+      },
+      "6_strict_4_generic": {
+        "unit": "ms/round",
+        "n": 30,
+        "warmups": 5,
+        "p50": 145.14204999886715,
+        "p95": 171.79044500107915
+      }
+    },
+    "peak_allocated_mib": 1236.34619140625,
+    "peak_reserved_mib": 1324.0,
+    "without_T12": {
+      "rows": 35,
+      "answerable": 23,
+      "targets": 24,
+      "hit5": 8,
+      "wrong_full_answerable": 7,
+      "nontarget_full": 7,
+      "noise_rows": 0,
+      "targets_in_full": 8,
+      "confused_rows": 6,
+      "unrelated_full": 6
+    }
+  },
+  "0.6B-recall-lora": {
+    "metrics": {
+      "rows": 36,
+      "answerable": 24,
+      "targets": 25,
+      "hit5": 12,
+      "wrong_full_answerable": 4,
+      "nontarget_full": 4,
+      "noise_rows": 0,
+      "targets_in_full": 12,
+      "confused_rows": 4,
+      "unrelated_full": 4
+    },
+    "latency": {
+      "10_strict": {
+        "unit": "ms/round",
+        "n": 30,
+        "warmups": 5,
+        "p50": 146.89410000028147,
+        "p95": 153.1514999994215
+      },
+      "6_strict_4_generic": {
+        "unit": "ms/round",
+        "n": 30,
+        "warmups": 5,
+        "p50": 137.5658500001009,
+        "p95": 148.483954999665
+      }
+    },
+    "peak_allocated_mib": 1237.56884765625,
+    "peak_reserved_mib": 1310.0,
+    "without_T12": {
+      "rows": 35,
+      "answerable": 23,
+      "targets": 24,
+      "hit5": 11,
+      "wrong_full_answerable": 4,
+      "nontarget_full": 4,
+      "noise_rows": 0,
+      "targets_in_full": 11,
+      "confused_rows": 4,
+      "unrelated_full": 4
+    }
+  },
+  "test": "J-T",
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "versions": {
+    "torch": "2.11.0+cu128",
+    "transformers": "5.8.1",
+    "peft": "0.22.0"
+  },
+  "run": "judge-q3r-0.6b-20261209-1",
+  "archived_decision_model": {
+    "hit5": 10,
+    "wrong_full_answerable": 9,
+    "nontarget_full": 9,
+    "noise_rows": 0,
+    "conventions_full": 10,
+    "confused_rows": 6
+  },
+  "judge": "N=10; frozen judged_recall.decide; full text",
+  "rule_sha256": "b98ea2c891c6c8a58adb8f069a668e7ad9447e6bb5343f2d86cfaa1d8109da2f",
+  "mixed-q35-0.8b-20261209-2": {
+    "metrics": {
+      "rows": 36,
+      "answerable": 24,
+      "targets": 25,
+      "hit5": 8,
+      "wrong_full_answerable": 2,
+      "nontarget_full": 2,
+      "noise_rows": 0,
+      "targets_in_full": 8,
+      "confused_rows": 2,
+      "unrelated_full": 2
+    },
+    "source_run": "mixed-q35-0.8b-20261209-2"
+  }
+}

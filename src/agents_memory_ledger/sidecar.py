@@ -66,7 +66,7 @@ def state(config: Config, process: subprocess.Popen | None = None) -> dict:
         absent    nothing answers at the address and this service runs no sidecar
         foreign   what answers indexes another store, or does not say which: recall does not use it
     With it comes store_id, the name a sidecar must give for this store; with an answer also the device, the facts
-    indexed and held, and whether a judge model is loaded."""
+    indexed and held, and whether a judge model and a reminder adapter are loaded."""
     if config.values["models"]["embedding"]["mode"] != "local":
         return {"state": "off"}
     ours = {"store_id": store_id(config.file(config.values["storage"]["database"]))}
@@ -78,7 +78,8 @@ def state(config: Config, process: subprocess.Popen | None = None) -> dict:
             return {"state": "starting", **ours}
         return {"state": "failed", "detail": f"the sidecar exited with code {process.returncode}", **ours}
     seen = {**ours, "device": answer.get("device"), "facts_indexed": answer.get("facts_indexed"),
-            "facts": answer.get("facts"), "judge_loaded": bool(answer.get("judge"))}
+            "facts": answer.get("facts"), "judge_loaded": bool(answer.get("judge")),
+            "reminder_loaded": bool(answer.get("keep"))}
     if answer.get("store_id") != ours["store_id"]:
         return {"state": "foreign", **seen}
     if answer.get("ok") is not True:
@@ -219,6 +220,11 @@ def start(config: Config) -> subprocess.Popen | None:
                "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"}
     if reranker["enabled"] and reranker["model"]:
         environ["SEMANTIC_JUDGE_MODEL"] = str(config.file(reranker["model"]))
+        reminder = config.values["models"]["reminder"]["adapter"]
+        if reranker["adapter"]:  # model is then the adapters' base: the reminder's may ride it too
+            environ["SEMANTIC_JUDGE_ADAPTER"] = str(config.file(reranker["adapter"]))
+            if reminder:
+                environ["SEMANTIC_KEEP_ADAPTER"] = str(config.file(reminder))
     command = [str(SERVER) if part == "{server}" else part for part in embedding["command"]]
     output = config.data_dir / OUTPUT
     output.parent.mkdir(parents=True, exist_ok=True)

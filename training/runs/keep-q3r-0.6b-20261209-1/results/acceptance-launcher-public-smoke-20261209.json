@@ -1,0 +1,19 @@
+{
+  "input": "benchmarks/keeping-holdout.txt",
+  "sha256": "02b1913d9d3abe5e0b6f6bbd4863b4f91852147099e0aaf346b3b333a6a11a2d",
+  "private_acceptance_runs": 0,
+  "runs": [
+    {
+      "candidate": "keep-q3r-0.6b-20261209-1",
+      "messages_scored": 46,
+      "exit": 0,
+      "adapter_sha256": "78e935257c975ae6f937a2a367c8661c3b1030161f811404cb58880807d5e70c"
+    },
+    {
+      "candidate": "mixed-q35-0.8b-20261209-2",
+      "messages_scored": 46,
+      "exit": 0,
+      "adapter_sha256": "c8f57e3d679af4d318018dec780351fcfb74f0176434a01d064b0e311a48e73a"
+    }
+  ]
+}

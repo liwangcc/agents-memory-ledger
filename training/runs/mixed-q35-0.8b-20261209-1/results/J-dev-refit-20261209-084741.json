@@ -1,0 +1,47 @@
+{
+  "original": {
+    "rows": 258,
+    "answerable": 135,
+    "targets": 156,
+    "hit5": 127,
+    "wrong_full_answerable": 45,
+    "nontarget_full": 66,
+    "noise_rows": 21,
+    "targets_in_full": 146
+  },
+  "refit": {
+    "rows": 258,
+    "answerable": 135,
+    "targets": 156,
+    "hit5": 127,
+    "wrong_full_answerable": 56,
+    "nontarget_full": 77,
+    "noise_rows": 20,
+    "targets_in_full": 146
+  },
+  "test": "J-dev",
+  "run": "mixed-q35-0.8b-20261209-1",
+  "constants": {
+    "original": [
+      0.5502,
+      0.5578,
+      2.3547,
+      -2.1772
+    ],
+    "refit": [
+      0.7164,
+      0.7445,
+      1.9993,
+      -1.4162
+    ],
+    "add": 0.2,
+    "keep": 0.03
+  },
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "versions": {
+    "torch": "2.15.0",
+    "transformers": "5.24.0",
+    "peft": "0.22.0"
+  },
+  "judge": "N=10; judged_recall.decide with each set of constants; full text"
+}

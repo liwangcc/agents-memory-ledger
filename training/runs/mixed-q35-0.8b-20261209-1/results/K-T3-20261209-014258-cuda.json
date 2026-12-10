@@ -1,0 +1,200 @@
+{
+  "test": "K-T3",
+  "run": "mixed-q35-0.8b-20261209-1",
+  "source": "keeping-statements.txt",
+  "sha256": "15710226dcea725fb724c37050872d61a0ced5f00bd6fdca84f65afb3e6c705b",
+  "references": {
+    "source_sha256": "15710226dcea725fb724c37050872d61a0ced5f00bd6fdca84f65afb3e6c705b",
+    "bge_m3_library_at_0.02": {
+      "hits": [
+        15,
+        20
+      ],
+      "false_positives": [
+        0,
+        20
+      ]
+    },
+    "bge_m3_library_plus_words": {
+      "hits": [
+        15,
+        20
+      ],
+      "false_positives": [
+        0,
+        20
+      ]
+    },
+    "decision_model_at_0.5": {
+      "hits": [
+        18,
+        20
+      ],
+      "false_positives": [
+        0,
+        20
+      ]
+    },
+    "previous_student_at_0.5": {
+      "hits": [
+        17,
+        20
+      ],
+      "false_positives": [
+        0,
+        20
+      ]
+    }
+  },
+  "device": "cuda",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "torch": "2.15.0+cu132",
+  "dtype": "bf16",
+  "cpu_threads": null,
+  "thresholds": [
+    {
+      "threshold": 0.3,
+      "hits": [
+        20,
+        20
+      ],
+      "false_positives": [
+        0,
+        20
+      ],
+      "zh_hits": [
+        10,
+        10
+      ],
+      "zh_false_positives": [
+        0,
+        10
+      ]
+    },
+    {
+      "threshold": 0.4,
+      "hits": [
+        20,
+        20
+      ],
+      "false_positives": [
+        0,
+        20
+      ],
+      "zh_hits": [
+        10,
+        10
+      ],
+      "zh_false_positives": [
+        0,
+        10
+      ]
+    },
+    {
+      "threshold": 0.5,
+      "hits": [
+        20,
+        20
+      ],
+      "false_positives": [
+        0,
+        20
+      ],
+      "zh_hits": [
+        10,
+        10
+      ],
+      "zh_false_positives": [
+        0,
+        10
+      ]
+    },
+    {
+      "threshold": 0.6,
+      "hits": [
+        20,
+        20
+      ],
+      "false_positives": [
+        0,
+        20
+      ],
+      "zh_hits": [
+        10,
+        10
+      ],
+      "zh_false_positives": [
+        0,
+        10
+      ]
+    },
+    {
+      "threshold": 0.7,
+      "hits": [
+        20,
+        20
+      ],
+      "false_positives": [
+        0,
+        20
+      ],
+      "zh_hits": [
+        10,
+        10
+      ],
+      "zh_false_positives": [
+        0,
+        10
+      ]
+    },
+    {
+      "threshold": 0.8,
+      "hits": [
+        20,
+        20
+      ],
+      "false_positives": [
+        0,
+        20
+      ],
+      "zh_hits": [
+        10,
+        10
+      ],
+      "zh_false_positives": [
+        0,
+        10
+      ]
+    },
+    {
+      "threshold": 0.9,
+      "hits": [
+        19,
+        20
+      ],
+      "false_positives": [
+        0,
+        20
+      ],
+      "zh_hits": [
+        9,
+        10
+      ],
+      "zh_false_positives": [
+        0,
+        10
+      ]
+    }
+  ],
+  "errors_at_half": [],
+  "latency": {
+    "unit": "ms/message",
+    "warmups": 40,
+    "warmup_source": "keeping-statements.txt",
+    "n": 40,
+    "p50": 68.74158949904086,
+    "p95": 84.41522660050394
+  },
+  "peak_allocated_mib": 1452.09765625,
+  "peak_reserved_mib": 1486.0
+}

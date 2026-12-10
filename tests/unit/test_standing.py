@@ -39,7 +39,9 @@ def test_a_model_adds_a_line_the_user_stated_and_a_person_is_asked(memory):
     full = refused("Answer in Chinese.")  # full: only the user makes room, and the model is told what is there
     assert "is full" in full and "settings page" in full and "Rule number 03" in full
     store = next(tool for tool in memory.tool_schemas() if tool["name"] == "fact_store")
-    assert "standing" in store["parameters"]["properties"]["action"]["enum"] and "standing {content}" in store["description"]
+    assert "standing" in store["parameters"]["properties"]["action"]["enum"]
+    help_text = memory.call("fact_store", {"action": "help", "query": "standing"})["help"]
+    assert "standing {content}" in help_text and "with the user's approval" in help_text
 
 
 def test_every_session_is_shown_it_once_and_again_when_it_changed(memory, monkeypatch):

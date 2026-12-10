@@ -1,0 +1,74 @@
+[
+  {
+    "id": "invoice-export",
+    "fact": "Acorn 的财务交付件固定用制表符分隔，金额保留两位小数。",
+    "applies": "把 Acorn 这个季度的发票明细整理成一份能给财务入账的文件。",
+    "out_of_scope": "根据 Acorn 这个季度的发票金额，口头估一下每月平均支出。"
+  },
+  {
+    "id": "editorial-names",
+    "fact": "For the Wren newsletter, spell product names exactly as they appear in the print catalog, including capitalization.",
+    "applies": "Draft the first public issue of the Wren newsletter from these product notes.",
+    "out_of_scope": "Count how many product entries appear in the Wren newsletter outline."
+  },
+  {
+    "id": "warehouse-receiving",
+    "fact": "给 Cedar 仓库的入库清单要加一列托盘编号，按卸货顺序排。",
+    "applies": "明早 Cedar 有三车货要收，帮我把到货表做成现场可用的版本。",
+    "out_of_scope": "看一下 Cedar 这三车货加起来要付多少运费。"
+  },
+  {
+    "id": "lab-note-dates",
+    "fact": "Date entries in the Elm instrument log in UTC, regardless of the workstation time zone.",
+    "applies": "Record this afternoon's Elm calibration in the instrument log.",
+    "out_of_scope": "Explain how to read an Elm calibration plot to a new team member."
+  },
+  {
+    "id": "captions-style",
+    "fact": "给 Harbor 展馆制作现场字幕时，地名用展签上的中文译名。",
+    "applies": "这段 Harbor 视频准备放到入口的屏幕上，帮我把对白做成观众能读的字幕。",
+    "out_of_scope": "帮我检查这段 Harbor 视频的画面有没有掉帧。"
+  },
+  {
+    "id": "packing-sheet-labels",
+    "fact": "On Finch packing sheets, use the printed bin code as each item's primary identifier.",
+    "applies": "Turn this Finch order into the document that the pickers take onto the floor.",
+    "out_of_scope": "Find the last Finch packing sheet and tell me which day it was printed."
+  },
+  {
+    "id": "club-ledger-rounding",
+    "fact": "Maple 社团报销登记保留原币金额，只有月末汇总时才换算成人民币。",
+    "applies": "这些 Maple 活动的车票和收据都收齐了，先把每一笔登到账上。",
+    "out_of_scope": "把 Maple 社团的活动报名人数加总一下。"
+  },
+  {
+    "id": "survey-exports",
+    "fact": "Exports sent to Juniper field volunteers include only their assigned plots.",
+    "applies": "Prepare the individual assignment files for the Juniper volunteers before Saturday.",
+    "out_of_scope": "Write a one-sentence welcome note for Juniper volunteers."
+  },
+  {
+    "id": "repair-sheet-units",
+    "fact": "Oak 维修工单上的长度统一用毫米，原来的英寸值保留在备注。",
+    "applies": "把 Oak 师傅发来的门框尺寸补进他明天要带走的表格。",
+    "out_of_scope": "告诉我 Oak 那位师傅留下的维修工单一共有几页。"
+  },
+  {
+    "id": "poster-attribution",
+    "fact": "Every Solstice event poster credits the illustrator in the bottom margin.",
+    "applies": "Set up the Solstice poster layout from this title and illustration.",
+    "out_of_scope": "Measure the dimensions of the existing Solstice event poster."
+  },
+  {
+    "id": "rehearsal-schedule",
+    "fact": "发给 Willow 乐团成员的排练安排要写清每首曲子从哪一小节开始。",
+    "applies": "把下周 Willow 乐团要练的四首曲子整理成能发到群里的安排。",
+    "out_of_scope": "查一下 Willow 乐团下周能不能预约到大排练室。"
+  },
+  {
+    "id": "recording-transcripts",
+    "fact": "Label speakers in Briar interview transcripts by role, such as interviewer and participant.",
+    "applies": "Turn the Briar recording into a readable transcript for review.",
+    "out_of_scope": "Trim the silent opening from the Briar interview recording."
+  }
+]

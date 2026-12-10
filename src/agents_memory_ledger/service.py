@@ -17,7 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from uuid import uuid4
 
-from . import __version__, backup, host, lifecycle, sidecar
+from . import __version__, backup, deciding, host, lifecycle, sidecar
 from .config import Config, engine_settings
 from .core import Memory, nothing
 
@@ -56,6 +56,7 @@ class Service:
         host.journal_mode = config.values["storage"]["journal_mode"]
         host.language = config.values["approvals"]["language"]
         self.memory = Memory(config.data_dir, engine_settings(config))
+        self.memory.decider = deciding.of(config.values)
         self.started = time.time()
         self.clients: dict[str, dict] = {}  # instance id -> who it is and when it was last heard
         self.approvals: dict[str, dict] = {}  # approval token -> the previewed call
@@ -257,8 +258,10 @@ class Service:
         if (found["degraded_reason"] == "unavailable"
                 and self.semantic["state"] in ("starting", "failed", "foreign", "incompatible")):
             found["degraded_reason"] = self.semantic["state"]  # why it is unavailable
-        LOG.info("recall id=%s agent=%s source=%s count=%d degraded=%s ms=%d%s", recall_id, request["agent"],
-                 source, found["count"], found["degraded_reason"] or "no", (time.perf_counter() - started) * 1000,
+        # reminded, and the added lines of _call: the diagnostics' saving counts start over with every run of the service
+        LOG.info("recall id=%s agent=%s source=%s count=%d degraded=%s reminded=%s ms=%d%s", recall_id,
+                 request["agent"], source, found["count"], found["degraded_reason"] or "no",
+                 found["reminded"] or "no", (time.perf_counter() - started) * 1000,
                  " steered" if found.get("steered") else " refused" if found.get("refused") else "")
         return {**found, "recall_id": recall_id}
 
@@ -292,7 +295,10 @@ class Service:
     def _call(self, request: dict) -> dict:
         self._need(request, "agent")
         tool, args, session = self._tool(request)
-        return self._ran(self.memory.call(tool, args, agent=request["agent"], session_id=session))
+        out = self.memory.call(tool, args, agent=request["agent"], session_id=session)
+        if tool == "fact_store" and args.get("action") == "add" and out.get("status") == "added":
+            LOG.info("added agent=%s", request["agent"])  # as Memory.saving counts it
+        return self._ran(out)
 
     def _preview(self, request: dict) -> dict:
         self._need(request, "agent", "instance")

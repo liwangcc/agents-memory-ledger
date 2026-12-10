@@ -1,0 +1,36 @@
+{
+  "run_id": "keep-bgem3-head-20261208-1",
+  "task": "keep",
+  "recipe": "v1",
+  "type": "historical archive",
+  "base": {
+    "repo": "BAAI/bge-m3",
+    "revision": "未知"
+  },
+  "source": "training/keeping/head.npz",
+  "source_weight_sha256": {
+    "head.npz": "29c58ded23ffc686aadbfbd5be4a5f05a0de9fcbcfdbf4866f6bd56394654c41"
+  },
+  "script": "training/keeping/head.py",
+  "script_sha256_at_archive": "2aa4b9a9759dd8c0dbbe6d06a9dff4d4ceedfee5207aa94f6965fcefccef0842",
+  "git_commit": "未知",
+  "git_dirty": "未知",
+  "seed": 0,
+  "data": [
+    {
+      "path": "training/keeping/sentences.jsonl",
+      "sha256": "8f17c11ef43030e8bc0770ed00f921560a5f80fed1fa76a12f61007c0c54dc03",
+      "rows": 4000
+    }
+  ],
+  "hyperparameters": {
+    "model": "logistic regression",
+    "ridge": 0.0001
+  },
+  "elapsed_seconds": null,
+  "gpu": null,
+  "versions": {},
+  "rental_cost": 0,
+  "split": "historical pair/text hash; 3616 train, 384 dev",
+  "status": "archived"
+}

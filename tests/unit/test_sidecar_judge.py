@@ -6,6 +6,7 @@ with Codex's timing on the real store (TEST-HANDOFF section 8)."""
 import importlib.util
 import os
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -71,6 +72,15 @@ def test_the_generic_reading_reads_only_the_facts_it_is_given(server, monkeypatc
     rows, texts = judge(server, monkeypatch, "cuda", ids=(7, 9, 2), k=0, reading="generic")
     assert [r["fact_id"] for r in rows] == [7, 9, 2] and all("generic" in r and "strict" not in r for r in rows), rows
     assert len(texts) == 3 and all("retrieve relevant passages" in text for text in texts)
+
+
+@pytest.mark.parametrize("layers,method", [(["linear_attention", "full_attention"], "_judge_whole"),
+                                            (["full_attention"], "_judge_shared")])
+def test_cpu_batches_use_a_cache_the_model_supports(server, monkeypatch, layers, method):
+    model = SimpleNamespace(config=SimpleNamespace(layer_types=layers))
+    server.STATE["judge"] = (None, model, 0, 1, "cpu")
+    monkeypatch.setattr(server, method, lambda texts: list(range(len(texts))))
+    assert server.judge_scores("query", ["one", "two"]) == {"strict": [0, 1]}
 
 
 def test_the_pointers_are_two_by_the_generic_reading_then_two_by_cosine():

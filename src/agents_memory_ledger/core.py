@@ -12,7 +12,7 @@ import urllib.error
 from pathlib import Path
 from uuid import uuid4
 
-from . import documents, host, keeping, mapped, sidecar, standing, titles, toolface
+from . import documents, host, keeping, mapped, reminding, sidecar, standing, titles, toolface
 
 # A message with nothing to recall for: Hermes' TRIVIAL_PROMPT_RE, with any closing punctuation (full-width too).
 _TRIVIAL = re.compile(
@@ -37,16 +37,15 @@ _LINE = re.compile(r"^(- #(\d+) \[[^\]\n]*)\]", re.M)  # a recalled line, to the
 _KEEP = "keeping what the other change added unless the user wants it gone."
 # Material longer than a fact: a file, and a fact that points to it and says what it is (documents.py). An agent's
 # own memory beside this one leaves the model two places to keep a fact; it is told this one is the user's.
-_LONGER = ("For longer material (notes, a plan, a log), write it to a file with your own tools and save a fact that "
-           "points to it: add {content, title, file}, where content says what it is and what it covers.")
-_ONLY = ("This is the user's long-term memory, shared by their agents. Where a piece of work stands is worth keeping "
-         "too, when the user will come back to it.")
+_LONGER = ("For longer material, use add {content, title, file} to point to an existing document. "
+           "Summarize the document in content.")
+_ONLY = "This is the user's long-term memory, shared by their agents."
 # A message that states something to keep, told by the words such messages use, and what the model is told beside
 # what was recalled for it: the moment it can act. Only words that say so on their own: without a sidecar this list
 # is all there is, and where one embeds, a message's meaning tells the rest (keeping.py). shortcut: a word list in
 # Chinese and English, to be widened with the languages its users write in; a miss costs nothing but the reminder
 _KEEPS = re.compile(
-    r"记住|记一下|记下来|今后|从现在起|一律|我(?:(?:更|比较)?习惯|偏好)(?!的)"  # 我偏好的显示模式在哪改 asks
+    r"记住|记一下|记下来|今后|从现在起|一律|我(?:(?:更|比较)?习惯|偏好)(?![的性])"  # 我偏好的…在哪改 asks; 习惯性 is by reflex
     r"|(?:^|[\s，,。；;：:！!？?、])以后|以后再(?:说|看|议)"  # 以后 at the head of a clause: in 升级以后报错 it is "after"
     r"|先放一放|先搁|改天"  # put off for later: what it is and where it stands is worth keeping
     # not 总是 / 改成 / 决定 / 别忘了 / 每次都 / 不要再 / 我喜欢 / 待定 / always / never / every time / don't forget / i like /
@@ -83,8 +82,9 @@ def _refused(code: str, message: str) -> dict:
 
 def nothing() -> dict:
     """The answer of a recall that looked nothing up."""
-    return {"context": "", "block": "", "fact_ids": [], "facts": [], "count": 0, "indicator": "", "degraded": False,
-            "degraded_reason": "", "stages": {"lexical": "skipped", "semantic": "skipped", "judge": "skipped"}}
+    return {"context": "", "block": "", "fact_ids": [], "facts": [], "count": 0, "indicator": "", "reminded": "",
+            "degraded": False, "degraded_reason": "",
+            "stages": {"lexical": "skipped", "semantic": "skipped", "judge": "skipped"}}
 
 
 class Memory:
@@ -128,9 +128,10 @@ class Memory:
         # an explicit read, or it was refused (no source the host vouches for) or steered (more input into a turn).
         self.recall_counts = {"person": 0, "unverified": 0, "explicit": 0, "refused": 0, "steered": 0}
         # Whether agents save: the messages a reminder to save went with (_CUE), those of them the word list said
-        # nothing about and the library did (by_meaning, keeping.py), and the facts each agent added. For
+        # nothing about and the library did (by_meaning, keeping.py), the sidecar's reminder adapter (by_adapter,
+        # reminding.py) or a decision model (by_decision, deciding.py), and the facts each agent added. For
         # /v1/diagnostics: an agent that is reminded and adds nothing is one whose model holds back.
-        self.saving = {"reminded": 0, "by_meaning": 0, "added": {}}
+        self.saving = {"reminded": 0, "by_meaning": 0, "by_adapter": 0, "by_decision": 0, "added": {}}
         self.provider =self._engine.SemanticHolographicProvider(config=dict(settings or {}))
         self.provider.initialize(f"agents-memory-ledger-{uuid4().hex}", hermes_home=str(self.data_dir),
                                  platform="agents-memory-ledger")
@@ -150,6 +151,10 @@ class Memory:
         # the messages that state something to keep, as the sidecar's embedding model reads them (keeping.py)
         self._keeping = keeping.Library(
             lambda texts, seconds: self._ask("/embed", {"texts": texts}, seconds)["vectors"])
+        # the same, as the reminder adapter reads them where the sidecar holds one: asked before the library
+        self._reminding = reminding.Adapter(
+            lambda sentences, seconds: self._ask("/keep", {"sentences": sentences}, seconds)["scores"])
+        self.decider = None  # the decision model asked before both, where memory.toml names one (deciding.py)
         self._schemas ={schema["name"]: copy.deepcopy(schema) for schema in self.provider.get_tool_schemas()}
         properties = self._schemas["fact_store"]["parameters"]["properties"]
         if "get" not in properties["action"]["enum"]:  # the engine lists it only with the catalog on; it always works
@@ -159,16 +164,14 @@ class Memory:
                                               self.data_dir / documents.FOLDER)
         self._titles = titles.Titles(self.provider._store, self._engine._orig, self._fact_id, self._documents.current)
         titles.describe(self._schemas["fact_store"])
-        documents.describe(self._schemas["fact_store"], self._documents.folder)
+        documents.describe(self._schemas["fact_store"])
         self._standing = standing.Standing(self.data_dir, self.provider._store,
                                            lambda text: self._engine._orig._write_problem(text, True))
         standing.describe(self._schemas["fact_store"])
         # every current fact as a file an agent reads and changes with its own tools (mapped.py)
         self._mapped = mapped.Mapped(self.provider._store, self._engine._orig, self.data_dir / mapped.FOLDER,
                                      self._apply)
-        # what the model is shown is short (toolface.py): the actions and arguments files do not stand in for
-        self._reference = toolface.present(self._schemas["fact_store"], self._mapped.folder,
-                                           self._documents.folder)
+        self._reference = toolface.present(self._schemas["fact_store"], self._documents.folder)
 
     def close(self) -> None:
         self.provider.shutdown()
@@ -237,13 +240,14 @@ class Memory:
                 self._keep(key, ids, opens=False)
                 # a document's file that is gone, a change to a fact's file that was not taken: for the person
                 files = "\n\n".join(filter(None, [self._documents.report(), self._mapped.report()]))
-            cue = _CUE if person and (_KEEPS.search(prompt) or self._meant(prompt)) else ""
+            # which of the two said so, for the service's log: self.saving lasts only as long as the process
+            reminded = ("words" if _KEEPS.search(keeping.written(prompt)) else self._meant(prompt)) if person else ""
+            cue = _CUE if reminded else ""
             self.saving["reminded"] += bool(cue)
             # what the user set for every session: with the session's first message, and when it changed
             always = self._standing.due(key) if person else ""
             indicator = self._indicator(ids) if person and ids else ""
-        # a line says where its fact's document is when it has one: - #12 [0.8 +document C:/notes/plan.md] text. The
-        # fact's own file needs no word here: #12 is <data dir>/facts/12.md, which the tool's description says once
+        # A recalled line gives the path of any attached document.
         block = _LINE.sub(lambda m: m[1] + documents.mark(held.get(int(m[2]))) + "]", block)
         block = "\n\n".join(part for part in (block, notice, files) if part)
         facts = [{"fact_id": i, "content": rows[i]["content"], "trust": rows[i]["trust_score"],
@@ -256,8 +260,8 @@ class Memory:
         # context: ready to put before the model. block: the engine's lines alone, for a host that fences recalled
         # memory itself (Hermes).
         return {"context": context, "block": _FENCE.sub("", block), "fact_ids": ids, "facts": facts,
-                "count": len(ids), "indicator": indicator, "degraded": bool(why), "degraded_reason": why,
-                "stages": stages}
+                "count": len(ids), "indicator": indicator, "reminded": reminded, "degraded": bool(why),
+                "degraded_reason": why, "stages": stages}
 
     def _indicator(self, ids: list[int]) -> str:
         """What a host shows the person of this recall, where it has a place for a word the model does not read (a
@@ -268,17 +272,25 @@ class Memory:
         count = f"记忆：召回 {len(ids)} 条" if host.get_language() == "zh" else f"Memory: {len(ids)} recalled"
         return " · ".join([count, *titles, *more])
 
-    def _meant(self, prompt: str) -> bool:
-        """Does a message the word list says nothing about read, by its meaning, like one that states something to
-        keep (keeping.py)? Asked only of a sidecar that embeds, within the wait recall gives it, and not of one that
-        failed a request of this recall: a recall that waited on it in vain does not wait again. A message that
-        holds a credential is not sent, as the engine sends none."""
-        provider = self.provider
-        found = bool(provider._sem_enabled and not any(failure for _, failure in self._asked)
-                     and not self._engine._orig._secret_in(prompt)
-                     and self._keeping.like(prompt, min(provider._sem_timeout, _MEANT_SECONDS)))
-        self.saving["by_meaning"] += found
-        return found
+    def _meant(self, prompt: str) -> str:
+        """What says that a message the word list says nothing about states something to keep: "decision", a
+        decision model where one is named (deciding.py); "adapter", the sidecar's reminder adapter where it holds
+        one (reminding.py); "meaning", the library (keeping.py), asked where the one before it is not there or gave
+        no answer; "" when none does. The sidecar is asked only where it embeds, within the wait recall gives it,
+        and not after it failed a request of this recall: a recall that waited on it in vain does not wait again.
+        A message that holds a credential is sent to none of them, as the engine sends none."""
+        if self._engine._orig._secret_in(prompt):
+            return ""
+        provider, by = self.provider, "decision"
+        said = self.decider.like(prompt) if self.decider else None
+        there = provider._sem_enabled and not any(failure for _, failure in self._asked)
+        wait = min(provider._sem_timeout, _MEANT_SECONDS)
+        if said is None and there and provider._judge and provider._judge_status().get("keep"):
+            by, said = "adapter", self._reminding.like(prompt, wait)
+        if said is None:
+            by, said = "meaning", bool(there and self._keeping.like(prompt, wait))
+        self.saving[f"by_{by}"] += said
+        return by if said else ""
 
     def updates(self, *, agent: str, session_id: str, turn_id: str = "") -> dict:
         """For a host to put before the model in the middle of a turn (after a tool's result): what changed
@@ -469,8 +481,7 @@ class Memory:
         if length <= most:
             return None
         return _refused("invalid", f"Nothing was written: the fact is {length} characters; at most {most}, so that "
-                                   "recall shows it whole. Keep the conclusion, or split it into separate facts that "
-                                   f"each stand alone. {_LONGER}")
+                                   f"recall shows it whole. Keep the conclusion. {_LONGER}")
 
     def _misfit(self, name: str, args: dict) -> dict | None:
         """The refusal of a call that asks of a document, a title or the standing memory what cannot be done, or
@@ -626,8 +637,7 @@ class Memory:
             then = f"make the change on that, {_KEEP}"
         if shown_to is None:
             again = "" if unread else " again"
-            return _refused("changed", f"{head}. Read {'it' if one else 'them'}{again} (the fact's file, or fact_store "
-                                       f"get) and {then}")
+            return _refused("changed", f"{head}. Read {'it' if one else 'them'}{again} with fact_store get and {then}")
         provider = self.provider
         shown = [i for i in moved if current.get(i)][:max(self._engine._GET_MAX - provider._got, 0)]
         provider._got += len(shown)

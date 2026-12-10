@@ -1,0 +1,199 @@
+{
+  "test": "K-A1",
+  "run": "keep-q35-0.8b-20261208-3",
+  "source": "K-A1（Claude 保管，句子不进仓库）",
+  "sha256": "19c11eb648d07c587c561237798750786e695d887aab59ae6eaa7dd3dd9a10a6",
+  "references": null,
+  "device": "cuda",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "torch": "2.15.0+cu132",
+  "dtype": "bf16",
+  "cpu_threads": null,
+  "thresholds": [
+    {
+      "threshold": 0.3,
+      "hits": [
+        46,
+        50
+      ],
+      "false_positives": [
+        0,
+        50
+      ],
+      "zh_hits": [
+        26,
+        28
+      ],
+      "zh_false_positives": [
+        0,
+        28
+      ]
+    },
+    {
+      "threshold": 0.4,
+      "hits": [
+        45,
+        50
+      ],
+      "false_positives": [
+        0,
+        50
+      ],
+      "zh_hits": [
+        26,
+        28
+      ],
+      "zh_false_positives": [
+        0,
+        28
+      ]
+    },
+    {
+      "threshold": 0.5,
+      "hits": [
+        45,
+        50
+      ],
+      "false_positives": [
+        0,
+        50
+      ],
+      "zh_hits": [
+        26,
+        28
+      ],
+      "zh_false_positives": [
+        0,
+        28
+      ]
+    },
+    {
+      "threshold": 0.6,
+      "hits": [
+        44,
+        50
+      ],
+      "false_positives": [
+        0,
+        50
+      ],
+      "zh_hits": [
+        26,
+        28
+      ],
+      "zh_false_positives": [
+        0,
+        28
+      ]
+    },
+    {
+      "threshold": 0.7,
+      "hits": [
+        44,
+        50
+      ],
+      "false_positives": [
+        0,
+        50
+      ],
+      "zh_hits": [
+        26,
+        28
+      ],
+      "zh_false_positives": [
+        0,
+        28
+      ]
+    },
+    {
+      "threshold": 0.8,
+      "hits": [
+        43,
+        50
+      ],
+      "false_positives": [
+        0,
+        50
+      ],
+      "zh_hits": [
+        26,
+        28
+      ],
+      "zh_false_positives": [
+        0,
+        28
+      ]
+    },
+    {
+      "threshold": 0.9,
+      "hits": [
+        43,
+        50
+      ],
+      "false_positives": [
+        0,
+        50
+      ],
+      "zh_hits": [
+        26,
+        28
+      ],
+      "zh_false_positives": [
+        0,
+        28
+      ]
+    }
+  ],
+  "errors_at_half": [
+    {
+      "id": "keep/19",
+      "label": "keep",
+      "zh": true,
+      "p": 0.007577240467071533,
+      "ms": 45.28707200000781,
+      "pieces": 1
+    },
+    {
+      "id": "keep/21",
+      "label": "keep",
+      "zh": false,
+      "p": 5.144221358932555e-05,
+      "ms": 43.51549799997656,
+      "pieces": 1
+    },
+    {
+      "id": "keep/22",
+      "label": "keep",
+      "zh": false,
+      "p": 0.3486451506614685,
+      "ms": 44.373938000035196,
+      "pieces": 2
+    },
+    {
+      "id": "keep/23",
+      "label": "keep",
+      "zh": true,
+      "p": 0.014063626527786255,
+      "ms": 42.926026999964506,
+      "pieces": 1
+    },
+    {
+      "id": "keep/24",
+      "label": "keep",
+      "zh": false,
+      "p": 1.4738980098627508e-05,
+      "ms": 47.3289370000316,
+      "pieces": 2
+    }
+  ],
+  "latency": {
+    "unit": "ms/message",
+    "warmups": 100,
+    "n": 100,
+    "p50": 44.71657650000793,
+    "p95": 51.99506085000678
+  },
+  "peak_allocated_mib": 1472.54443359375,
+  "peak_reserved_mib": 1486.0,
+  "note": "Claude 独立验收，WSL 同一环境；K-A1 已用过一次，只做相对比较"
+}

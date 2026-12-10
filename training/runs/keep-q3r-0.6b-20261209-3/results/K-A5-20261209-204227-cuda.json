@@ -1,0 +1,231 @@
+{
+  "test": "K-A5",
+  "run": "keep-q3r-0.6b-20261209-3",
+  "source": "K-A5.txt",
+  "sha256": "1158c6e8d3f6a60cd72746fdf6e88907490224f9f36966284052c3a2d9694ee5",
+  "references": null,
+  "device": "cuda",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "torch": "2.15.0+cu132",
+  "dtype": "bf16",
+  "cpu_threads": null,
+  "thresholds": [
+    {
+      "threshold": 0.3,
+      "hits": [
+        49,
+        50
+      ],
+      "false_positives": [
+        9,
+        50
+      ],
+      "zh_hits": [
+        27,
+        28
+      ],
+      "zh_false_positives": [
+        5,
+        28
+      ]
+    },
+    {
+      "threshold": 0.4,
+      "hits": [
+        49,
+        50
+      ],
+      "false_positives": [
+        8,
+        50
+      ],
+      "zh_hits": [
+        27,
+        28
+      ],
+      "zh_false_positives": [
+        5,
+        28
+      ]
+    },
+    {
+      "threshold": 0.5,
+      "hits": [
+        49,
+        50
+      ],
+      "false_positives": [
+        8,
+        50
+      ],
+      "zh_hits": [
+        27,
+        28
+      ],
+      "zh_false_positives": [
+        5,
+        28
+      ]
+    },
+    {
+      "threshold": 0.6,
+      "hits": [
+        49,
+        50
+      ],
+      "false_positives": [
+        6,
+        50
+      ],
+      "zh_hits": [
+        27,
+        28
+      ],
+      "zh_false_positives": [
+        3,
+        28
+      ]
+    },
+    {
+      "threshold": 0.7,
+      "hits": [
+        49,
+        50
+      ],
+      "false_positives": [
+        6,
+        50
+      ],
+      "zh_hits": [
+        27,
+        28
+      ],
+      "zh_false_positives": [
+        3,
+        28
+      ]
+    },
+    {
+      "threshold": 0.8,
+      "hits": [
+        49,
+        50
+      ],
+      "false_positives": [
+        5,
+        50
+      ],
+      "zh_hits": [
+        27,
+        28
+      ],
+      "zh_false_positives": [
+        3,
+        28
+      ]
+    },
+    {
+      "threshold": 0.9,
+      "hits": [
+        49,
+        50
+      ],
+      "false_positives": [
+        4,
+        50
+      ],
+      "zh_hits": [
+        27,
+        28
+      ],
+      "zh_false_positives": [
+        3,
+        28
+      ]
+    }
+  ],
+  "errors_at_half": [
+    {
+      "id": "keep/18",
+      "label": "keep",
+      "zh": true,
+      "p": 0.16451644897460938,
+      "ms": 39.649187000122765,
+      "pieces": 1
+    },
+    {
+      "id": "plain/1",
+      "label": "plain",
+      "zh": true,
+      "p": 0.9669140577316284,
+      "ms": 42.237652000039816,
+      "pieces": 1
+    },
+    {
+      "id": "plain/5",
+      "label": "plain",
+      "zh": true,
+      "p": 0.9968273043632507,
+      "ms": 33.929915999806326,
+      "pieces": 1
+    },
+    {
+      "id": "plain/6",
+      "label": "plain",
+      "zh": true,
+      "p": 0.531209409236908,
+      "ms": 36.43689899990932,
+      "pieces": 1
+    },
+    {
+      "id": "plain/7",
+      "label": "plain",
+      "zh": true,
+      "p": 0.9998205304145813,
+      "ms": 35.1947569999993,
+      "pieces": 1
+    },
+    {
+      "id": "plain/8",
+      "label": "plain",
+      "zh": false,
+      "p": 0.7057850360870361,
+      "ms": 35.35550899982809,
+      "pieces": 1
+    },
+    {
+      "id": "plain/32",
+      "label": "plain",
+      "zh": false,
+      "p": 0.9991958737373352,
+      "ms": 43.113815999959115,
+      "pieces": 1
+    },
+    {
+      "id": "plain/36",
+      "label": "plain",
+      "zh": false,
+      "p": 0.851952850818634,
+      "ms": 42.63281699991239,
+      "pieces": 2
+    },
+    {
+      "id": "plain/45",
+      "label": "plain",
+      "zh": true,
+      "p": 0.5926666259765625,
+      "ms": 49.50406300008581,
+      "pieces": 2
+    }
+  ],
+  "latency": {
+    "unit": "ms/message",
+    "warmups": 46,
+    "warmup_source": "keeping-holdout.txt",
+    "n": 100,
+    "p50": 37.7208884999618,
+    "p95": 48.482343699959074
+  },
+  "peak_allocated_mib": 1163.154296875,
+  "peak_reserved_mib": 1196.0
+}

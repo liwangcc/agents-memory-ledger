@@ -1,0 +1,26 @@
+model: bge-m3   3616 sentences to train on, 384 aside (156 to keep, 228 ordinary)
+ridge 0.0001: right for 99.0% of those aside
+ridge 0.001: right for 98.7% of those aside
+ridge 0.01: right for 98.4% of those aside
+ridge 0.1: right for 97.7% of those aside
+
+with ridge 0.0001, by how many sentences it is trained on:
+    500  right for 93.5%
+   1000  right for 95.8%
+   2000  right for 97.4%
+   3616  right for 99.0%
+
+by the probability from which it reminds:
+  p >= 0.3  reminds for 154 of 156 to keep, and for 1 of 228 ordinary
+  p >= 0.4  reminds for 154 of 156 to keep, and for 1 of 228 ordinary
+  p >= 0.5  reminds for 153 of 156 to keep, and for 1 of 228 ordinary
+  p >= 0.6  reminds for 152 of 156 to keep, and for 1 of 228 ordinary
+  p >= 0.7  reminds for 151 of 156 to keep, and for 1 of 228 ordinary
+  p >= 0.8  reminds for 148 of 156 to keep, and for 0 of 228 ordinary
+  p >= 0.9  reminds for 148 of 156 to keep, and for 0 of 228 ordinary
+
+wrong at 0.5, by kind and by language (of those aside):
+  correction 1/24, decision 0/18, fact_people 0/17, fact_project 0/24, fact_user 2/12, just_happened 0/33, marker_trap 0/20, narration 0/17, passing_state 0/20, pasted_fragment 0/30, put_off 0/17, question 1/19, reaction 0/22, result 0/18, rule_marked 0/13, rule_plain 0/13, small_talk 0/16, task_correction 0/21, turn_instruction 0/17, world_fact 0/13
+  en 3/141, mixed 0/53, zh 1/190
+
+saved ../agents-memory-ledger\training\keeping\head.npz

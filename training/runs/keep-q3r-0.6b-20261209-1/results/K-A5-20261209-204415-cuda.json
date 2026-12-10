@@ -1,0 +1,279 @@
+{
+  "test": "K-A5",
+  "run": "keep-q3r-0.6b-20261209-1",
+  "source": "K-A5.txt",
+  "sha256": "1158c6e8d3f6a60cd72746fdf6e88907490224f9f36966284052c3a2d9694ee5",
+  "references": null,
+  "device": "cuda",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "torch": "2.15.0+cu132",
+  "dtype": "bf16",
+  "cpu_threads": null,
+  "thresholds": [
+    {
+      "threshold": 0.3,
+      "hits": [
+        47,
+        50
+      ],
+      "false_positives": [
+        13,
+        50
+      ],
+      "zh_hits": [
+        27,
+        28
+      ],
+      "zh_false_positives": [
+        8,
+        28
+      ]
+    },
+    {
+      "threshold": 0.4,
+      "hits": [
+        47,
+        50
+      ],
+      "false_positives": [
+        12,
+        50
+      ],
+      "zh_hits": [
+        27,
+        28
+      ],
+      "zh_false_positives": [
+        7,
+        28
+      ]
+    },
+    {
+      "threshold": 0.5,
+      "hits": [
+        46,
+        50
+      ],
+      "false_positives": [
+        11,
+        50
+      ],
+      "zh_hits": [
+        27,
+        28
+      ],
+      "zh_false_positives": [
+        7,
+        28
+      ]
+    },
+    {
+      "threshold": 0.6,
+      "hits": [
+        46,
+        50
+      ],
+      "false_positives": [
+        9,
+        50
+      ],
+      "zh_hits": [
+        27,
+        28
+      ],
+      "zh_false_positives": [
+        6,
+        28
+      ]
+    },
+    {
+      "threshold": 0.7,
+      "hits": [
+        46,
+        50
+      ],
+      "false_positives": [
+        8,
+        50
+      ],
+      "zh_hits": [
+        27,
+        28
+      ],
+      "zh_false_positives": [
+        5,
+        28
+      ]
+    },
+    {
+      "threshold": 0.8,
+      "hits": [
+        46,
+        50
+      ],
+      "false_positives": [
+        7,
+        50
+      ],
+      "zh_hits": [
+        27,
+        28
+      ],
+      "zh_false_positives": [
+        4,
+        28
+      ]
+    },
+    {
+      "threshold": 0.9,
+      "hits": [
+        45,
+        50
+      ],
+      "false_positives": [
+        6,
+        50
+      ],
+      "zh_hits": [
+        27,
+        28
+      ],
+      "zh_false_positives": [
+        3,
+        28
+      ]
+    }
+  ],
+  "errors_at_half": [
+    {
+      "id": "keep/18",
+      "label": "keep",
+      "zh": true,
+      "p": 0.03308597952127457,
+      "ms": 33.69365799994739,
+      "pieces": 1
+    },
+    {
+      "id": "keep/22",
+      "label": "keep",
+      "zh": false,
+      "p": 0.4687906503677368,
+      "ms": 32.600417000139714,
+      "pieces": 1
+    },
+    {
+      "id": "keep/35",
+      "label": "keep",
+      "zh": false,
+      "p": 0.18242551386356354,
+      "ms": 34.68877900013467,
+      "pieces": 1
+    },
+    {
+      "id": "keep/36",
+      "label": "keep",
+      "zh": false,
+      "p": 0.08509904146194458,
+      "ms": 33.554799000057756,
+      "pieces": 1
+    },
+    {
+      "id": "plain/1",
+      "label": "plain",
+      "zh": true,
+      "p": 0.7057850360870361,
+      "ms": 34.61028600008831,
+      "pieces": 1
+    },
+    {
+      "id": "plain/2",
+      "label": "plain",
+      "zh": true,
+      "p": 0.5926666259765625,
+      "ms": 35.24745400000029,
+      "pieces": 1
+    },
+    {
+      "id": "plain/3",
+      "label": "plain",
+      "zh": true,
+      "p": 0.8175744414329529,
+      "ms": 35.99301500003094,
+      "pieces": 1
+    },
+    {
+      "id": "plain/5",
+      "label": "plain",
+      "zh": true,
+      "p": 0.9840936064720154,
+      "ms": 34.27134499997919,
+      "pieces": 1
+    },
+    {
+      "id": "plain/7",
+      "label": "plain",
+      "zh": true,
+      "p": 0.9988304972648621,
+      "ms": 35.53028700002869,
+      "pieces": 1
+    },
+    {
+      "id": "plain/8",
+      "label": "plain",
+      "zh": false,
+      "p": 0.9465966820716858,
+      "ms": 40.564451999898665,
+      "pieces": 1
+    },
+    {
+      "id": "plain/12",
+      "label": "plain",
+      "zh": false,
+      "p": 0.9465966820716858,
+      "ms": 36.18056499999511,
+      "pieces": 1
+    },
+    {
+      "id": "plain/13",
+      "label": "plain",
+      "zh": true,
+      "p": 0.9875683188438416,
+      "ms": 35.79416100001254,
+      "pieces": 1
+    },
+    {
+      "id": "plain/15",
+      "label": "plain",
+      "zh": true,
+      "p": 0.6513549089431763,
+      "ms": 37.3347229999581,
+      "pieces": 1
+    },
+    {
+      "id": "plain/24",
+      "label": "plain",
+      "zh": false,
+      "p": 0.5,
+      "ms": 34.08329300009427,
+      "pieces": 1
+    },
+    {
+      "id": "plain/32",
+      "label": "plain",
+      "zh": false,
+      "p": 0.9953904151916504,
+      "ms": 35.65989699995953,
+      "pieces": 1
+    }
+  ],
+  "latency": {
+    "unit": "ms/message",
+    "warmups": 46,
+    "warmup_source": "keeping-holdout.txt",
+    "n": 100,
+    "p50": 36.37592200004747,
+    "p95": 41.80907995006464
+  },
+  "peak_allocated_mib": 1163.154296875,
+  "peak_reserved_mib": 1196.0
+}

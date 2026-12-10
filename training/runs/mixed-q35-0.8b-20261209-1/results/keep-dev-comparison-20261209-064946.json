@@ -1,0 +1,105 @@
+{
+  "mixed-q35-0.8b-20261208-1": {
+    "original_483": {
+      "n": 483,
+      "log_loss": 0.08376557157424985,
+      "hits": 206,
+      "positives": 207,
+      "false_positives": 16,
+      "errors_by_kind": {
+        "world_fact": 11,
+        "narration": 1,
+        "rule_marked": 1,
+        "passing_state": 1,
+        "pasted_fragment": 2,
+        "marker_trap": 1
+      }
+    },
+    "original_world_fact": {
+      "n": 37,
+      "log_loss": 0.6576011191497212,
+      "hits": 0,
+      "positives": 0,
+      "false_positives": 11,
+      "errors_by_kind": {
+        "world_fact": 11
+      }
+    },
+    "added_world_fact": {
+      "n": 5,
+      "log_loss": 2.080461083635787,
+      "hits": 0,
+      "positives": 0,
+      "false_positives": 4,
+      "errors_by_kind": {
+        "world_fact": 4
+      }
+    },
+    "added_pasted_instruction": {
+      "n": 7,
+      "log_loss": 0.34036573284949573,
+      "hits": 0,
+      "positives": 0,
+      "false_positives": 1,
+      "errors_by_kind": {
+        "pasted_turn_instruction": 1
+      }
+    },
+    "added_positive_counterparts": {
+      "n": 12,
+      "log_loss": 0.000735107138561254,
+      "hits": 12,
+      "positives": 12,
+      "false_positives": 0,
+      "errors_by_kind": {}
+    }
+  },
+  "mixed-q35-0.8b-20261209-1": {
+    "original_483": {
+      "n": 483,
+      "log_loss": 0.012229802256621757,
+      "hits": 207,
+      "positives": 207,
+      "false_positives": 1,
+      "errors_by_kind": {
+        "pasted_fragment": 1
+      }
+    },
+    "original_world_fact": {
+      "n": 37,
+      "log_loss": 0.05183623021623825,
+      "hits": 0,
+      "positives": 0,
+      "false_positives": 0,
+      "errors_by_kind": {}
+    },
+    "added_world_fact": {
+      "n": 5,
+      "log_loss": 0.19585750661470885,
+      "hits": 0,
+      "positives": 0,
+      "false_positives": 1,
+      "errors_by_kind": {
+        "world_fact": 1
+      }
+    },
+    "added_pasted_instruction": {
+      "n": 7,
+      "log_loss": 0.40104847119765674,
+      "hits": 0,
+      "positives": 0,
+      "false_positives": 1,
+      "errors_by_kind": {
+        "pasted_turn_instruction": 1
+      }
+    },
+    "added_positive_counterparts": {
+      "n": 12,
+      "log_loss": 0.0015866240854754002,
+      "hits": 12,
+      "positives": 12,
+      "false_positives": 0,
+      "errors_by_kind": {}
+    }
+  }
+}

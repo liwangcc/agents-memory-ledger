@@ -1,0 +1,32 @@
+~/daily-test/sidecar-venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3204: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+LoRA modules per language layer (0..23): [(0, 0), (1, 0), (2, 0), (3, 2), (4, 0), (5, 0), (6, 0), (7, 2), (8, 0), (9, 0), (10, 0), (11, 2), (12, 0), (13, 0), (14, 0), (15, 2), (16, 0), (17, 0), (18, 0), (19, 2), (20, 0), (21, 0), (22, 0), (23, 2)]
+trainable params: 638,976 || all params: 753,032,000 || trainable%: 0.0849
+Data {'train': {'keep': 4117}, 'dev': {'keep': 483}} truncated {'keep': 0} kernels {'flash-linear-attention': {'version': '0.6.1', 'implementation': 'fla.ops.gated_delta_rule.chunk.chunk_gated_delta_rule'}, 'causal-conv1d': {'version': '1.7.0', 'implementation': 'causal_conv1d.causal_conv1d_interface.causal_conv1d_fn'}}
+~/daily-test/sidecar-venv/lib/python3.11/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+epoch 1/3 batch 1/258 elapsed 16.5s
+epoch 1/3 batch 50/258 elapsed 33.4s
+epoch 1/3 batch 100/258 elapsed 50.1s
+epoch 1/3 batch 150/258 elapsed 66.8s
+epoch 1/3 batch 200/258 elapsed 83.5s
+epoch 1/3 batch 250/258 elapsed 100.2s
+epoch 1/3 batch 258/258 elapsed 102.9s
+epoch 1 dev {'log_loss': 0.09296725159521622, 'correct': 461, 'n': 483, 'by_task': {'keep': {'n': 483, 'log_loss': 0.09296725159521622, 'hits': 203, 'positives': 207, 'false_positives': 18, 'errors_by_kind': {'world_fact': 7, 'just_happened': 2, 'narration': 1, 'passing_state': 3, 'pasted_fragment': 2, 'turn_instruction': 2, 'put_off': 1, 'correction': 3, 'task_correction': 1}}}} best=1
+epoch 2/3 batch 1/258 elapsed 107.3s
+epoch 2/3 batch 50/258 elapsed 124.1s
+epoch 2/3 batch 100/258 elapsed 140.6s
+epoch 2/3 batch 150/258 elapsed 157.1s
+epoch 2/3 batch 200/258 elapsed 173.8s
+epoch 2/3 batch 250/258 elapsed 190.5s
+epoch 2/3 batch 258/258 elapsed 193.3s
+epoch 2 dev {'log_loss': 0.0256091673319107, 'correct': 479, 'n': 483, 'by_task': {'keep': {'n': 483, 'log_loss': 0.0256091673319107, 'hits': 203, 'positives': 207, 'false_positives': 0, 'errors_by_kind': {'put_off': 2, 'rule_marked': 1, 'result': 1}}}} best=2
+epoch 3/3 batch 1/258 elapsed 197.6s
+epoch 3/3 batch 50/258 elapsed 213.7s
+epoch 3/3 batch 100/258 elapsed 230.6s
+epoch 3/3 batch 150/258 elapsed 247.5s
+epoch 3/3 batch 200/258 elapsed 264.2s
+epoch 3/3 batch 250/258 elapsed 281.1s
+epoch 3/3 batch 258/258 elapsed 283.7s
+epoch 3 dev {'log_loss': 0.0054459100209104, 'correct': 482, 'n': 483, 'by_task': {'keep': {'n': 483, 'log_loss': 0.0054459100209104, 'hits': 206, 'positives': 207, 'false_positives': 0, 'errors_by_kind': {'rule_marked': 1}}}} best=3
+Completed training/runs/keep-q35-0.8b-20261208-6 selected epoch 3

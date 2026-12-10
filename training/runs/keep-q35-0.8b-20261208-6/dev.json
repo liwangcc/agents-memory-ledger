@@ -1,0 +1,572 @@
+{
+  "epochs": [
+    {
+      "epoch": 1,
+      "log_loss": 0.09296725159521622,
+      "correct": 461,
+      "n": 483,
+      "by_task": {
+        "keep": {
+          "n": 483,
+          "log_loss": 0.09296725159521622,
+          "hits": 203,
+          "positives": 207,
+          "false_positives": 18,
+          "errors_by_kind": {
+            "world_fact": 7,
+            "just_happened": 2,
+            "narration": 1,
+            "passing_state": 3,
+            "pasted_fragment": 2,
+            "turn_instruction": 2,
+            "put_off": 1,
+            "correction": 3,
+            "task_correction": 1
+          }
+        }
+      }
+    },
+    {
+      "epoch": 2,
+      "log_loss": 0.0256091673319107,
+      "correct": 479,
+      "n": 483,
+      "by_task": {
+        "keep": {
+          "n": 483,
+          "log_loss": 0.0256091673319107,
+          "hits": 203,
+          "positives": 207,
+          "false_positives": 0,
+          "errors_by_kind": {
+            "put_off": 2,
+            "rule_marked": 1,
+            "result": 1
+          }
+        }
+      }
+    },
+    {
+      "epoch": 3,
+      "log_loss": 0.0054459100209104,
+      "correct": 482,
+      "n": 483,
+      "by_task": {
+        "keep": {
+          "n": 483,
+          "log_loss": 0.0054459100209104,
+          "hits": 206,
+          "positives": 207,
+          "false_positives": 0,
+          "errors_by_kind": {
+            "rule_marked": 1
+          }
+        }
+      }
+    }
+  ],
+  "selected_epoch": 3,
+  "selection": "minimum unweighted example log loss",
+  "dev_first_100": [
+    {
+      "id": "keep/0",
+      "task": "keep",
+      "score": 4.222833444659923e-06
+    },
+    {
+      "id": "keep/12",
+      "task": "keep",
+      "score": 0.9998415637808975
+    },
+    {
+      "id": "keep/17",
+      "task": "keep",
+      "score": 0.999983298578152
+    },
+    {
+      "id": "keep/24",
+      "task": "keep",
+      "score": 1.8925148246037342e-05
+    },
+    {
+      "id": "keep/26",
+      "task": "keep",
+      "score": 0.005220125693558397
+    },
+    {
+      "id": "keep/30",
+      "task": "keep",
+      "score": 4.785094494890119e-06
+    },
+    {
+      "id": "keep/33",
+      "task": "keep",
+      "score": 2.561282210758673e-06
+    },
+    {
+      "id": "keep/34",
+      "task": "keep",
+      "score": 0.9999546021312976
+    },
+    {
+      "id": "keep/36",
+      "task": "keep",
+      "score": 8.939696304799167e-06
+    },
+    {
+      "id": "keep/42",
+      "task": "keep",
+      "score": 0.9999930377437499
+    },
+    {
+      "id": "keep/47",
+      "task": "keep",
+      "score": 0.9999898700090192
+    },
+    {
+      "id": "keep/50",
+      "task": "keep",
+      "score": 0.20181322226037884
+    },
+    {
+      "id": "keep/78",
+      "task": "keep",
+      "score": 1.067702870044147e-06
+    },
+    {
+      "id": "keep/82",
+      "task": "keep",
+      "score": 0.991422514586288
+    },
+    {
+      "id": "keep/86",
+      "task": "keep",
+      "score": 0.9999921107374138
+    },
+    {
+      "id": "keep/90",
+      "task": "keep",
+      "score": 0.9999869928715335
+    },
+    {
+      "id": "keep/119",
+      "task": "keep",
+      "score": 0.9999785550515792
+    },
+    {
+      "id": "keep/126",
+      "task": "keep",
+      "score": 3.466326211119807e-07
+    },
+    {
+      "id": "keep/130",
+      "task": "keep",
+      "score": 1.553497754595012e-06
+    },
+    {
+      "id": "keep/148",
+      "task": "keep",
+      "score": 5.422218970016178e-06
+    },
+    {
+      "id": "keep/174",
+      "task": "keep",
+      "score": 4.006369222920724e-05
+    },
+    {
+      "id": "keep/177",
+      "task": "keep",
+      "score": 0.999988521231873
+    },
+    {
+      "id": "keep/179",
+      "task": "keep",
+      "score": 0.9999251537724895
+    },
+    {
+      "id": "keep/182",
+      "task": "keep",
+      "score": 0.9999910603036951
+    },
+    {
+      "id": "keep/201",
+      "task": "keep",
+      "score": 1.670142184809518e-05
+    },
+    {
+      "id": "keep/208",
+      "task": "keep",
+      "score": 6.144174602214718e-06
+    },
+    {
+      "id": "keep/214",
+      "task": "keep",
+      "score": 4.006369222920724e-05
+    },
+    {
+      "id": "keep/248",
+      "task": "keep",
+      "score": 5.829126566113865e-05
+    },
+    {
+      "id": "keep/285",
+      "task": "keep",
+      "score": 0.9999869928715335
+    },
+    {
+      "id": "keep/287",
+      "task": "keep",
+      "score": 0.9999852610180254
+    },
+    {
+      "id": "keep/295",
+      "task": "keep",
+      "score": 1.4738981974494931e-05
+    },
+    {
+      "id": "keep/307",
+      "task": "keep",
+      "score": 1.8925148246037342e-05
+    },
+    {
+      "id": "keep/314",
+      "task": "keep",
+      "score": 1.553497754595012e-06
+    },
+    {
+      "id": "keep/325",
+      "task": "keep",
+      "score": 0.9999339478551454
+    },
+    {
+      "id": "keep/338",
+      "task": "keep",
+      "score": 0.9999546021312976
+    },
+    {
+      "id": "keep/344",
+      "task": "keep",
+      "score": 0.9999852610180254
+    },
+    {
+      "id": "keep/345",
+      "task": "keep",
+      "score": 0.9999599363077709
+    },
+    {
+      "id": "keep/350",
+      "task": "keep",
+      "score": 0.10669059394565118
+    },
+    {
+      "id": "keep/354",
+      "task": "keep",
+      "score": 6.9622562501383685e-06
+    },
+    {
+      "id": "keep/357",
+      "task": "keep",
+      "score": 3.288749065460498e-06
+    },
+    {
+      "id": "keep/384",
+      "task": "keep",
+      "score": 0.9999910603036951
+    },
+    {
+      "id": "keep/389",
+      "task": "keep",
+      "score": 0.9953904278206259
+    },
+    {
+      "id": "keep/392",
+      "task": "keep",
+      "score": 1.994729721527057e-06
+    },
+    {
+      "id": "keep/397",
+      "task": "keep",
+      "score": 0.9998204720306533
+    },
+    {
+      "id": "keep/425",
+      "task": "keep",
+      "score": 0.9999938558253978
+    },
+    {
+      "id": "keep/436",
+      "task": "keep",
+      "score": 0.9999756997592568
+    },
+    {
+      "id": "keep/437",
+      "task": "keep",
+      "score": 0.9997694932780068
+    },
+    {
+      "id": "keep/441",
+      "task": "keep",
+      "score": 0.9999756997592568
+    },
+    {
+      "id": "keep/450",
+      "task": "keep",
+      "score": 0.9980732653366725
+    },
+    {
+      "id": "keep/481",
+      "task": "keep",
+      "score": 0.03732688734412946
+    },
+    {
+      "id": "keep/512",
+      "task": "keep",
+      "score": 0.9999485577862579
+    },
+    {
+      "id": "keep/519",
+      "task": "keep",
+      "score": 6.144174602214718e-06
+    },
+    {
+      "id": "keep/525",
+      "task": "keep",
+      "score": 0.9999785550515792
+    },
+    {
+      "id": "keep/532",
+      "task": "keep",
+      "score": 1.2098656835274182e-06
+    },
+    {
+      "id": "keep/538",
+      "task": "keep",
+      "score": 0.9999921107374138
+    },
+    {
+      "id": "keep/557",
+      "task": "keep",
+      "score": 7.338209805254081e-07
+    },
+    {
+      "id": "keep/589",
+      "task": "keep",
+      "score": 1.067702870044147e-06
+    },
+    {
+      "id": "keep/595",
+      "task": "keep",
+      "score": 0.999981074851754
+    },
+    {
+      "id": "keep/611",
+      "task": "keep",
+      "score": 2.561282210758673e-06
+    },
+    {
+      "id": "keep/615",
+      "task": "keep",
+      "score": 2.902311985211097e-06
+    },
+    {
+      "id": "keep/619",
+      "task": "keep",
+      "score": 6.144174602214718e-06
+    },
+    {
+      "id": "keep/621",
+      "task": "keep",
+      "score": 9.610241549947396e-05
+    },
+    {
+      "id": "keep/626",
+      "task": "keep",
+      "score": 0.9998415637808975
+    },
+    {
+      "id": "keep/638",
+      "task": "keep",
+      "score": 0.9992903296008995
+    },
+    {
+      "id": "keep/639",
+      "task": "keep",
+      "score": 9.422445939071362e-07
+    },
+    {
+      "id": "keep/641",
+      "task": "keep",
+      "score": 1.553497754595012e-06
+    },
+    {
+      "id": "keep/656",
+      "task": "keep",
+      "score": 2.2603242979035746e-06
+    },
+    {
+      "id": "keep/661",
+      "task": "keep",
+      "score": 0.9999785550515792
+    },
+    {
+      "id": "keep/664",
+      "task": "keep",
+      "score": 4.450850519411503e-07
+    },
+    {
+      "id": "keep/666",
+      "task": "keep",
+      "score": 0.9999687980886061
+    },
+    {
+      "id": "keep/669",
+      "task": "keep",
+      "score": 0.9999869928715335
+    },
+    {
+      "id": "keep/703",
+      "task": "keep",
+      "score": 0.999988521231873
+    },
+    {
+      "id": "keep/704",
+      "task": "keep",
+      "score": 2.902311985211097e-06
+    },
+    {
+      "id": "keep/705",
+      "task": "keep",
+      "score": 0.9999945777810301
+    },
+    {
+      "id": "keep/717",
+      "task": "keep",
+      "score": 8.481104172358075e-05
+    },
+    {
+      "id": "keep/718",
+      "task": "keep",
+      "score": 0.0006263341581094202
+    },
+    {
+      "id": "keep/730",
+      "task": "keep",
+      "score": 0.9999417087343389
+    },
+    {
+      "id": "keep/734",
+      "task": "keep",
+      "score": 0.9999869928715335
+    },
+    {
+      "id": "keep/758",
+      "task": "keep",
+      "score": 1.2098656835274182e-06
+    },
+    {
+      "id": "keep/764",
+      "task": "keep",
+      "score": 0.9999339478551454
+    },
+    {
+      "id": "keep/778",
+      "task": "keep",
+      "score": 4.222833444659923e-06
+    },
+    {
+      "id": "keep/791",
+      "task": "keep",
+      "score": 4.222833444659923e-06
+    },
+    {
+      "id": "keep/796",
+      "task": "keep",
+      "score": 4.5397868702434395e-05
+    },
+    {
+      "id": "keep/802",
+      "task": "keep",
+      "score": 0.9999898700090192
+    },
+    {
+      "id": "keep/811",
+      "task": "keep",
+      "score": 6.144174602214718e-06
+    },
+    {
+      "id": "keep/812",
+      "task": "keep",
+      "score": 0.9999852610180254
+    },
+    {
+      "id": "keep/814",
+      "task": "keep",
+      "score": 0.9999339478551454
+    },
+    {
+      "id": "keep/815",
+      "task": "keep",
+      "score": 0.29421497216298875
+    },
+    {
+      "id": "keep/831",
+      "task": "keep",
+      "score": 0.999988521231873
+    },
+    {
+      "id": "keep/839",
+      "task": "keep",
+      "score": 3.288749065460498e-06
+    },
+    {
+      "id": "keep/843",
+      "task": "keep",
+      "score": 6.475947982049267e-07
+    },
+    {
+      "id": "keep/846",
+      "task": "keep",
+      "score": 8.315280276641321e-07
+    },
+    {
+      "id": "keep/875",
+      "task": "keep",
+      "score": 0.9999910603036951
+    },
+    {
+      "id": "keep/883",
+      "task": "keep",
+      "score": 5.422218970016178e-06
+    },
+    {
+      "id": "keep/913",
+      "task": "keep",
+      "score": 0.9999852610180254
+    },
+    {
+      "id": "keep/916",
+      "task": "keep",
+      "score": 3.726639284186561e-06
+    },
+    {
+      "id": "keep/919",
+      "task": "keep",
+      "score": 5.043474082014517e-07
+    },
+    {
+      "id": "keep/966",
+      "task": "keep",
+      "score": 0.9994472213630764
+    },
+    {
+      "id": "keep/976",
+      "task": "keep",
+      "score": 0.9999151889582765
+    },
+    {
+      "id": "keep/980",
+      "task": "keep",
+      "score": 1.067702870044147e-06
+    }
+  ]
+}

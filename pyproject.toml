@@ -40,7 +40,7 @@ where = ["src"]
     "semantic/local-runtime.txt",
 ]
 
-"agents_memory_ledger" = ["ui.html", "keeping.txt"]
+"agents_memory_ledger" = ["ui.html", "keeping.txt", "alike.txt"]
 "agents_memory_ledger.adapters.hermes_plugin" = ["plugin.yaml"]
 "agents_memory_ledger.adapters" = ["opencode_plugin/*", "dsh_plugin/*"]
 

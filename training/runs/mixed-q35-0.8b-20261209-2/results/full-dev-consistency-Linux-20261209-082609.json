@@ -1,0 +1,69 @@
+{
+  "run": "mixed-q35-0.8b-20261209-2",
+  "epoch": 3,
+  "tolerance": 0.001,
+  "by_task": {
+    "keep": {
+      "n": 507,
+      "archived": {
+        "n": 507,
+        "log_loss": 0.011465500305276611,
+        "hits": 219,
+        "positives": 219,
+        "false_positives": 2,
+        "errors_by_kind": {
+          "marker_trap": 1,
+          "pasted_turn_instruction": 1
+        }
+      },
+      "reloaded": {
+        "n": 507,
+        "log_loss": 0.011465500305276611,
+        "hits": 219,
+        "positives": 219,
+        "false_positives": 2,
+        "errors_by_kind": {
+          "marker_trap": 1,
+          "pasted_turn_instruction": 1
+        }
+      },
+      "log_loss_difference": 0.0,
+      "passed": true
+    },
+    "judge": {
+      "n": 2592,
+      "archived": {
+        "n": 2592,
+        "log_loss": 0.023736359240891923,
+        "hits": 79,
+        "positives": 87,
+        "false_positives": 11,
+        "errors_by_kind": {
+          "d": 2,
+          "m": 6,
+          "i": 5,
+          "t": 5,
+          "u": 1
+        }
+      },
+      "reloaded": {
+        "n": 2592,
+        "log_loss": 0.023736359240891923,
+        "hits": 79,
+        "positives": 87,
+        "false_positives": 11,
+        "errors_by_kind": {
+          "d": 2,
+          "m": 6,
+          "i": 5,
+          "t": 5,
+          "u": 1
+        }
+      },
+      "log_loss_difference": 0.0,
+      "passed": true
+    }
+  },
+  "passed": true,
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+}

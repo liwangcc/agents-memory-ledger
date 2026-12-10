@@ -505,6 +505,32 @@ def test_the_hermes_plugin_recalls_nothing_for_a_turn_hermes_or_a_bot_opened(dat
         provider.shutdown()
 
 
+def test_hermes_prefetch_delivers_saving_reminders_with_or_without_recalled_facts(data, tmp_path, monkeypatch):
+    _, provider = _hermes_plugin(tmp_path, monkeypatch, "plugin")
+    provider.initialize("chat", platform="desktop")
+    cue = "[Memory] Saving reminder for the current user message."
+
+    def turn(text, origin):
+        provider.on_turn_start(1, text, turn_origin=origin)
+        return provider.prefetch(text, session_id="chat")
+
+    try:
+        prompt = "From now on, write commit messages in English."
+        assert turn(prompt, "person") == cue
+        assert provider._recalled == 0
+        assert turn(prompt, "background") == ""
+
+        added = json.loads(provider.handle_tool_call("fact_store", {
+            "action": "add", "content": UMBRELLA, "title": "Red umbrella", "origin": "said"}))
+        recalled = turn("Remember that the red umbrella is beside the garden gate.", "person")
+        assert f"#{added['fact_id']} " in recalled
+        assert recalled.endswith(cue) and recalled.count(cue) == 1
+        assert provider._recalled == 1
+        assert cue not in turn("Where is the red umbrella?", "person")
+    finally:
+        provider.shutdown()
+
+
 def test_hermes_schema_discovery_before_initialize_preserves_platform(data, tmp_path, monkeypatch):
     _, provider = _hermes_plugin(tmp_path, monkeypatch, "plugin")
     try:

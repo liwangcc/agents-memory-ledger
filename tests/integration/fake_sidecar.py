@@ -9,7 +9,8 @@ judge keeps every fact it is asked about, unless FAKE_SIDECAR_STRICT gives the l
 FAKE_SIDECAR_CLOSEST: /judge also returns the store's other facts as the closest, unread. Asked for the generic
 reading, it finds only the first fact it is given relevant. FAKE_SIDECAR_DEVICE: the device it says it runs on
 (cpu). /health also counts the requests it got. Like the sidecar the package runs, it keeps a connection open
-between requests, unless FAKE_SIDECAR_HTTP10 is set."""
+between requests, unless FAKE_SIDECAR_HTTP10 is set. Given a reminder adapter it says on CUDA that it holds one, and
+its /keep takes a sentence with "copper" in it for one that states something to keep."""
 import json
 import os
 import sqlite3
@@ -17,7 +18,9 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 SEEN = {name: os.environ.get(name, "") for name in (
-    "SEMANTIC_DB", "SEMANTIC_STORE_ID", "SEMANTIC_PORT", "SEMANTIC_MODEL", "SEMANTIC_CLIENT_PID", "SEMANTIC_JUDGE_MODEL")}
+    "SEMANTIC_DB", "SEMANTIC_STORE_ID", "SEMANTIC_PORT", "SEMANTIC_MODEL", "SEMANTIC_CLIENT_PID", "SEMANTIC_JUDGE_MODEL",
+    "SEMANTIC_JUDGE_ADAPTER", "SEMANTIC_KEEP_ADAPTER")}
+DEVICE = os.environ.get("FAKE_SIDECAR_DEVICE", "cpu")
 STORE = os.environ.get("FAKE_SIDECAR_STORE") or SEEN["SEMANTIC_STORE_ID"]
 LOAD, DELAY = float(os.environ.get("FAKE_SIDECAR_LOAD", "0")), float(os.environ.get("FAKE_SIDECAR_DELAY", "0"))
 JUDGE_DELAY, FACTS = float(os.environ.get("FAKE_SIDECAR_JUDGE_DELAY", "0")), int(os.environ.get("FAKE_SIDECAR_FACTS", "0"))
@@ -42,7 +45,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         store = "another store" if FOREIGN_AFTER and ASKED.get("/candidates", 0) >= FOREIGN_AFTER else STORE
         self._answer({"ok": True, "store_id": store, "judge": bool(SEEN["SEMANTIC_JUDGE_MODEL"]),
-                      "device": os.environ.get("FAKE_SIDECAR_DEVICE", "cpu"),
+                      "device": DEVICE, "keep": bool(SEEN["SEMANTIC_KEEP_ADAPTER"]) and DEVICE == "cuda",
                       "facts_indexed": 0, "facts": FACTS, "asked": ASKED})
 
     def do_POST(self) -> None:
@@ -73,7 +76,8 @@ class Handler(BaseHTTPRequestHandler):
                               if row[0] not in ids]
                 facts += [{"fact_id": fact, "cos": 0.85 - 0.01 * n, "rank": len(ids) + n}
                           for n, fact in enumerate(others)]
-        self._answer({"candidates": [], "embedded": 0, "remaining": FACTS, "facts": facts})
+        self._answer({"candidates": [], "embedded": 0, "remaining": FACTS, "facts": facts,
+                      "scores": [0.93 if "copper" in sentence else 0.04 for sentence in asked.get("sentences") or []]})
 
     def log_message(self, *_args) -> None:
         pass

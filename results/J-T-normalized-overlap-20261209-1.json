@@ -1,0 +1,42 @@
+{
+  "normalization": "casefold, NFC, remove Unicode whitespace and all P* punctuation; full-string equality",
+  "store": "synthetic_zh",
+  "train_libraries": 27,
+  "reference_counts": {
+    "original_queries": 972,
+    "retained_queries": 971,
+    "fact_bodies": 648
+  },
+  "comparisons": {
+    "remaining_queries": {
+      "n": 35,
+      "original_queries": {
+        "matched_items": 0,
+        "matching_combinations": 0
+      },
+      "retained_queries": {
+        "matched_items": 0,
+        "matching_combinations": 0
+      },
+      "fact_bodies": {
+        "matched_items": 0,
+        "matching_combinations": 0
+      }
+    },
+    "all_store_fact_bodies": {
+      "n": 30,
+      "original_queries": {
+        "matched_items": 0,
+        "matching_combinations": 0
+      },
+      "retained_queries": {
+        "matched_items": 0,
+        "matching_combinations": 0
+      },
+      "fact_bodies": {
+        "matched_items": 0,
+        "matching_combinations": 0
+      }
+    }
+  }
+}

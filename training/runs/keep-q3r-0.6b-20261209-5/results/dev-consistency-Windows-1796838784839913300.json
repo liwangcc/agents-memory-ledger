@@ -1,0 +1,515 @@
+{
+  "n": 100,
+  "max_absolute_difference": 0.0,
+  "tolerance": 0.001,
+  "passed": true,
+  "platform": "Windows-10-10.0.26300-SP0",
+  "versions": {
+    "torch": "2.11.0+cu128",
+    "transformers": "5.8.1",
+    "peft": "0.22.0"
+  },
+  "kernels": {},
+  "scores": [
+    {
+      "id": "keep/0",
+      "task": "keep",
+      "score": 9.931193325870136e-08
+    },
+    {
+      "id": "keep/12",
+      "task": "keep",
+      "score": 0.9859363729567544
+    },
+    {
+      "id": "keep/17",
+      "task": "keep",
+      "score": 0.9999599363077709
+    },
+    {
+      "id": "keep/24",
+      "task": "keep",
+      "score": 0.00010889691002655445
+    },
+    {
+      "id": "keep/26",
+      "task": "keep",
+      "score": 7.734421308928789e-08
+    },
+    {
+      "id": "keep/30",
+      "task": "keep",
+      "score": 6.825602910446286e-08
+    },
+    {
+      "id": "keep/33",
+      "task": "keep",
+      "score": 2.6995777745908016e-07
+    },
+    {
+      "id": "keep/34",
+      "task": "keep",
+      "score": 0.9971990730328789
+    },
+    {
+      "id": "keep/36",
+      "task": "keep",
+      "score": 8.152020648014727e-09
+    },
+    {
+      "id": "keep/42",
+      "task": "keep",
+      "score": 0.9999546021312976
+    },
+    {
+      "id": "keep/47",
+      "task": "keep",
+      "score": 0.9988304897349445
+    },
+    {
+      "id": "keep/50",
+      "task": "keep",
+      "score": 4.006369222920724e-05
+    },
+    {
+      "id": "keep/78",
+      "task": "keep",
+      "score": 7.734421308928789e-08
+    },
+    {
+      "id": "keep/82",
+      "task": "keep",
+      "score": 0.9998415637808975
+    },
+    {
+      "id": "keep/86",
+      "task": "keep",
+      "score": 0.9996646498695336
+    },
+    {
+      "id": "keep/90",
+      "task": "keep",
+      "score": 0.9995694429186754
+    },
+    {
+      "id": "keep/119",
+      "task": "keep",
+      "score": 0.9997694932780068
+    },
+    {
+      "id": "keep/126",
+      "task": "keep",
+      "score": 1.3440409770490403e-08
+    },
+    {
+      "id": "keep/130",
+      "task": "keep",
+      "score": 2.43002407432796e-05
+    },
+    {
+      "id": "keep/148",
+      "task": "keep",
+      "score": 0.0024726231566347743
+    },
+    {
+      "id": "keep/174",
+      "task": "keep",
+      "score": 0.0003799845147518645
+    },
+    {
+      "id": "keep/177",
+      "task": "keep",
+      "score": 0.9999646437492582
+    },
+    {
+      "id": "keep/179",
+      "task": "keep",
+      "score": 0.9988304897349445
+    },
+    {
+      "id": "keep/182",
+      "task": "keep",
+      "score": 0.9999151889582765
+    },
+    {
+      "id": "keep/201",
+      "task": "keep",
+      "score": 3.059022269256247e-07
+    },
+    {
+      "id": "keep/208",
+      "task": "keep",
+      "score": 3.059022269256247e-07
+    },
+    {
+      "id": "keep/214",
+      "task": "keep",
+      "score": 4.5397868702434395e-05
+    },
+    {
+      "id": "keep/248",
+      "task": "keep",
+      "score": 2.7535691114583473e-05
+    },
+    {
+      "id": "keep/285",
+      "task": "keep",
+      "score": 0.9999038975845005
+    },
+    {
+      "id": "keep/287",
+      "task": "keep",
+      "score": 0.9998766054240137
+    },
+    {
+      "id": "keep/295",
+      "task": "keep",
+      "score": 1.955568070542584e-08
+    },
+    {
+      "id": "keep/307",
+      "task": "keep",
+      "score": 9.931193325870136e-08
+    },
+    {
+      "id": "keep/314",
+      "task": "keep",
+      "score": 1.275190428876251e-07
+    },
+    {
+      "id": "keep/325",
+      "task": "keep",
+      "score": 0.9978172835546547
+    },
+    {
+      "id": "keep/338",
+      "task": "keep",
+      "score": 0.9998601779243528
+    },
+    {
+      "id": "keep/344",
+      "task": "keep",
+      "score": 0.9999417087343389
+    },
+    {
+      "id": "keep/345",
+      "task": "keep",
+      "score": 0.9399133498259924
+    },
+    {
+      "id": "keep/350",
+      "task": "keep",
+      "score": 1.1861120010657661e-08
+    },
+    {
+      "id": "keep/354",
+      "task": "keep",
+      "score": 3.120191139396651e-05
+    },
+    {
+      "id": "keep/357",
+      "task": "keep",
+      "score": 1.522997951276035e-08
+    },
+    {
+      "id": "keep/384",
+      "task": "keep",
+      "score": 0.9998911030899734
+    },
+    {
+      "id": "keep/389",
+      "task": "keep",
+      "score": 0.9982992775885648
+    },
+    {
+      "id": "keep/392",
+      "task": "keep",
+      "score": 1.8010159633540775e-10
+    },
+    {
+      "id": "keep/397",
+      "task": "keep",
+      "score": 0.9947798743064417
+    },
+    {
+      "id": "keep/425",
+      "task": "keep",
+      "score": 0.9993736658418905
+    },
+    {
+      "id": "keep/436",
+      "task": "keep",
+      "score": 0.9999251537724895
+    },
+    {
+      "id": "keep/437",
+      "task": "keep",
+      "score": 0.8519528019683106
+    },
+    {
+      "id": "keep/441",
+      "task": "keep",
+      "score": 0.9998601779243528
+    },
+    {
+      "id": "keep/450",
+      "task": "keep",
+      "score": 0.9988304897349445
+    },
+    {
+      "id": "keep/481",
+      "task": "keep",
+      "score": 0.00012339457598623172
+    },
+    {
+      "id": "keep/512",
+      "task": "keep",
+      "score": 0.9999417087343389
+    },
+    {
+      "id": "keep/519",
+      "task": "keep",
+      "score": 0.00359360258142009
+    },
+    {
+      "id": "keep/525",
+      "task": "keep",
+      "score": 0.9999417087343389
+    },
+    {
+      "id": "keep/532",
+      "task": "keep",
+      "score": 3.850741907939403e-09
+    },
+    {
+      "id": "keep/538",
+      "task": "keep",
+      "score": 0.9999251537724895
+    },
+    {
+      "id": "keep/557",
+      "task": "keep",
+      "score": 5.211412485172657e-10
+    },
+    {
+      "id": "keep/589",
+      "task": "keep",
+      "score": 0.008577485413711984
+    },
+    {
+      "id": "keep/595",
+      "task": "keep",
+      "score": 0.9999251537724895
+    },
+    {
+      "id": "keep/611",
+      "task": "keep",
+      "score": 1.8553910183683314e-07
+    },
+    {
+      "id": "keep/615",
+      "task": "keep",
+      "score": 3.466326211119807e-07
+    },
+    {
+      "id": "keep/619",
+      "task": "keep",
+      "score": 1.8553910183683314e-07
+    },
+    {
+      "id": "keep/621",
+      "task": "keep",
+      "score": 0.00015843621910252592
+    },
+    {
+      "id": "keep/626",
+      "task": "keep",
+      "score": 0.9990889488055994
+    },
+    {
+      "id": "keep/638",
+      "task": "keep",
+      "score": 0.9997388096809043
+    },
+    {
+      "id": "keep/639",
+      "task": "keep",
+      "score": 2.902311985211097e-06
+    },
+    {
+      "id": "keep/641",
+      "task": "keep",
+      "score": 8.764247451323235e-08
+    },
+    {
+      "id": "keep/656",
+      "task": "keep",
+      "score": 6.144174602214718e-06
+    },
+    {
+      "id": "keep/661",
+      "task": "keep",
+      "score": 0.9992903296008995
+    },
+    {
+      "id": "keep/664",
+      "task": "keep",
+      "score": 1.1861120010657661e-08
+    },
+    {
+      "id": "keep/666",
+      "task": "keep",
+      "score": 0.9999038975845005
+    },
+    {
+      "id": "keep/669",
+      "task": "keep",
+      "score": 0.9999417087343389
+    },
+    {
+      "id": "keep/703",
+      "task": "keep",
+      "score": 0.9902915235185259
+    },
+    {
+      "id": "keep/704",
+      "task": "keep",
+      "score": 0.0019267346633274757
+    },
+    {
+      "id": "keep/705",
+      "task": "keep",
+      "score": 0.9997965730219448
+    },
+    {
+      "id": "keep/717",
+      "task": "keep",
+      "score": 8.481104172358075e-05
+    },
+    {
+      "id": "keep/718",
+      "task": "keep",
+      "score": 7.889262586245034e-06
+    },
+    {
+      "id": "keep/730",
+      "task": "keep",
+      "score": 0.9998766054240137
+    },
+    {
+      "id": "keep/734",
+      "task": "keep",
+      "score": 0.9999485577862579
+    },
+    {
+      "id": "keep/758",
+      "task": "keep",
+      "score": 4.1399375473943306e-08
+    },
+    {
+      "id": "keep/764",
+      "task": "keep",
+      "score": 0.9999151889582765
+    },
+    {
+      "id": "keep/778",
+      "task": "keep",
+      "score": 3.466326211119807e-07
+    },
+    {
+      "id": "keep/791",
+      "task": "keep",
+      "score": 6.605214485464791e-05
+    },
+    {
+      "id": "keep/796",
+      "task": "keep",
+      "score": 8.764247451323235e-08
+    },
+    {
+      "id": "keep/802",
+      "task": "keep",
+      "score": 0.9991959140643708
+    },
+    {
+      "id": "keep/811",
+      "task": "keep",
+      "score": 3.059022269256247e-07
+    },
+    {
+      "id": "keep/812",
+      "task": "keep",
+      "score": 0.9998204720306533
+    },
+    {
+      "id": "keep/814",
+      "task": "keep",
+      "score": 0.9992903296008995
+    },
+    {
+      "id": "keep/815",
+      "task": "keep",
+      "score": 6.9622562501383685e-06
+    },
+    {
+      "id": "keep/831",
+      "task": "keep",
+      "score": 0.9999485577862579
+    },
+    {
+      "id": "keep/839",
+      "task": "keep",
+      "score": 3.466326211119807e-07
+    },
+    {
+      "id": "keep/843",
+      "task": "keep",
+      "score": 1.955568070542584e-08
+    },
+    {
+      "id": "keep/846",
+      "task": "keep",
+      "score": 4.1399375473943306e-08
+    },
+    {
+      "id": "keep/875",
+      "task": "keep",
+      "score": 0.9992903296008995
+    },
+    {
+      "id": "keep/883",
+      "task": "keep",
+      "score": 1.725782769012759e-08
+    },
+    {
+      "id": "keep/913",
+      "task": "keep",
+      "score": 0.9988304897349445
+    },
+    {
+      "id": "keep/916",
+      "task": "keep",
+      "score": 5.144221374220898e-05
+    },
+    {
+      "id": "keep/919",
+      "task": "keep",
+      "score": 7.194132978569834e-09
+    },
+    {
+      "id": "keep/966",
+      "task": "keep",
+      "score": 0.8933094060543487
+    },
+    {
+      "id": "keep/976",
+      "task": "keep",
+      "score": 0.9975273768433653
+    },
+    {
+      "id": "keep/980",
+      "task": "keep",
+      "score": 4.785094494890119e-06
+    }
+  ]
+}

@@ -206,6 +206,11 @@ def _models(config, note) -> None:
     if reranker["enabled"] and reranker["model"] and not config.file(reranker["model"]).exists():
         note("models.reranker", "error", f"The reranker model directory {config.file(reranker['model'])} does not exist.",
              f'edit {config.path}: point [models.reranker] model at the model directory, or set enabled = false')
+    reminder = config.values["models"]["reminder"]["adapter"]
+    for section, adapter in (("reranker", reranker["adapter"]), ("reminder", reminder)):
+        if reranker["enabled"] and adapter and not config.file(adapter).exists():
+            note(f"models.{section}", "error", f"The adapter {config.file(adapter)} does not exist.",
+                 f"edit {config.path}: point [models.{section}] adapter at it, or leave it empty")
     if embedding["mode"] != "local":
         return
     managed = bool(embedding["command"])  # the service runs the sidecar: it comes and goes with the service
@@ -259,6 +264,12 @@ def _models(config, note) -> None:
             note("models.reranker", "warning", "The reranker is on, but the sidecar runs without a judge model: recall "
                                                f"goes without it. What the sidecar printed is in {output}.",
                  restart if managed else by_hand)
+        elif reminder and reranker["enabled"] and reranker["adapter"] and not seen.get("reminder_loaded"):
+            note("models.reminder", "warning" if seen.get("device") == "cuda" else "info",
+                 "The sidecar runs without the reminder adapter, so the library says which messages bring the "
+                 "reminder to save. The adapter is loaded on CUDA only" + (
+                     f": what the sidecar printed is in {output}." if seen.get("device") == "cuda" else
+                     f", and this sidecar runs on {seen.get('device')}."))
         # What is not indexed yet is indexed now: a lookup timed while the sidecar indexes says nothing of a
         # lookup. Only the answer 0 means the index is whole; no answer is not that answer.
         store = seen["store_id"]

@@ -1,0 +1,72 @@
+{
+  "merged": {
+    "test": {
+      "rows": 360,
+      "answerable": 165,
+      "targets": 180,
+      "hit5": 148,
+      "wrong_full_answerable": 96,
+      "nontarget_full": 186,
+      "noise_rows": 81,
+      "targets_in_full": 160
+    },
+    "tasks": {
+      "rows": 36,
+      "answerable": 24,
+      "targets": 25,
+      "hit5": 12,
+      "wrong_full_answerable": 4,
+      "nontarget_full": 4,
+      "noise_rows": 0,
+      "targets_in_full": 12,
+      "confused_rows": 4,
+      "unrelated_full": 4
+    }
+  },
+  "unmerged": {
+    "test": {
+      "rows": 360,
+      "answerable": 165,
+      "targets": 180,
+      "hit5": 148,
+      "wrong_full_answerable": 96,
+      "nontarget_full": 186,
+      "noise_rows": 81,
+      "targets_in_full": 160
+    },
+    "tasks": {
+      "rows": 36,
+      "answerable": 24,
+      "targets": 25,
+      "hit5": 12,
+      "wrong_full_answerable": 4,
+      "nontarget_full": 4,
+      "noise_rows": 0,
+      "targets_in_full": 12,
+      "confused_rows": 4,
+      "unrelated_full": 4
+    }
+  },
+  "logit_difference": {
+    "test": {
+      "pairs": 3470,
+      "max_abs": 0.4375
+    },
+    "tasks": {
+      "pairs": 360,
+      "max_abs": 0.3125
+    }
+  },
+  "max_abs": 0.4375,
+  "reading": "strict",
+  "base_sha256": "27cd75a405b9c1b46b59abfd88aaa209e6fed2a1972cde9b70e7659537c5e65b",
+  "adapter_sha256": "5cbe35ca4e4d38bc4dcbdfc607f1e7b8d12d59f9b73cde74e7eef1569e12bde8",
+  "merged_sha256": "6cac4d1022d65749a500a0dbabf8944581c165b59d17986c7282605c5a80d3e3",
+  "versions": {
+    "torch": "2.15.0",
+    "transformers": "5.24.0",
+    "peft": "0.22.0"
+  },
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "passed": true
+}

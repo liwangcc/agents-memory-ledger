@@ -330,6 +330,16 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
                 return _orig._dumps({"count": 0, "note": _GET_SPENT})
         return super().handle_tool_call(tool_name, args, **kwargs)
 
+    def _add(self, a: dict) -> str:
+        answer = super()._add(a)
+        # where a sidecar embeds, the facts that say the same in other words are listed too (alike.py); a text that
+        # holds a credential is not sent, as nothing else sends one
+        if not self._sem_enabled or _orig._secret_in(str(a.get("content") or "")):
+            return answer
+        from agents_memory_ledger import alike
+
+        return alike.listed(self, answer, str(a["content"]).strip())
+
     def _delete_batch(self, args: dict) -> str:
         ids = fact_removal.batch_ids(_orig, args.get("fact_ids"))
         if not ids:

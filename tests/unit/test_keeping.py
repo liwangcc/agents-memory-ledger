@@ -73,7 +73,8 @@ def test_a_message_the_word_list_misses_is_reminded_for_where_a_sidecar_embeds(m
     monkeypatch.setattr(memory.provider, "prefetch", lambda query, session_id="": "")  # the engine's own lookups aside
     memory._keeping.load()
     asked.clear()
-    assert CUE in said(RULE) and CUE not in said(ASK)
+    found = memory.recall(RULE, agent="codex", session_id="s", source="person")
+    assert CUE in found["context"] and found["reminded"] == "meaning" and CUE not in said(ASK)
     assert CUE in said("From now on, write commit messages in English.")  # the word list's: nothing is embedded for it
     secret = f"{RULE} The key is sk-proj-{'a1B2' * 12}."
     assert memory._engine._orig._secret_in(secret) and CUE not in said(secret)

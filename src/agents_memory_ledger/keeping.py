@@ -30,7 +30,10 @@ FILE = Path(__file__).with_name("keeping.txt")
 # (benchmarks/keeping-holdout.txt; the library was changed by what they showed, so they flatter it): for 22 / 19 / 12
 # of 23 to keep and 2 / 1 / 0 of 23 ordinary. 0.02, not 0: most messages are ordinary, so the reminders for nothing
 # count for more than these shares show, and what 0 adds lies within the noise (in one of those messages a question
-# read more like a line to keep than the fact stated beside it). Not 0.05: it loses 7 of the 19.
+# read more like a line to keep than the fact stated beside it). Not 0.05: it loses 7 of the 19. What it is worth on
+# messages nobody had looked at, that model's second batch (benchmarks/keeping-holdout-2026-12-07.txt), the same day:
+# for 18 / 13 / 6 of 24 to keep and 6 / 3 / 2 of 24 ordinary, 2 of these by words in text pasted with the message,
+# which the word list has not read since (written).
 # shortcut: one margin for every embedding model, measured on bge-m3; run the command on another and set it by that
 MARGIN = 0.02
 # where a sentence ends; its closing mark stays with it: a question mark is much of what makes a question one
@@ -77,12 +80,17 @@ def messages(text: str) -> tuple[list[str], list[str]]:
     return found["[keep]"], found["[plain]"]
 
 
+def written(prompt: str) -> str:
+    """What the person wrote: *prompt* without what was pasted with it (a fenced block, indented or time-stamped
+    lines). The word list (core._KEEPS) reads this too: a pasted note that says "from now on" is not the person
+    saying so. shortcut: pasted lines that look like neither stay."""
+    return _PASTED.sub("", _FENCED.sub("\n", prompt.strip()))
+
+
 def pieces(prompt: str) -> list[str]:
-    """The sentences of a message that are compared: what the person wrote, without what was pasted with it (a
-    fenced block, indented or time-stamped lines) and without pieces of fewer than a few words. shortcut: pasted
-    lines that look like neither are read as sentences, and of more than twelve only those at the two ends."""
-    found = [piece.strip()[:_LONGEST]
-             for piece in _SPLIT.split(_PASTED.sub("", _FENCED.sub("\n", prompt.strip())))]
+    """The sentences of a message that are compared: what the person wrote (written), without pieces of fewer than
+    a few words. shortcut: of more than twelve sentences only those at the two ends."""
+    found = [piece.strip()[:_LONGEST] for piece in _SPLIT.split(written(prompt))]
     found = [piece for piece in found
              if len(_CJK.findall(piece)) + len(_WORD.findall(_CJK.sub(" ", piece))) >= _FEWEST]
     return found if len(found) <= 2 * _EACH_END else found[:_EACH_END] + found[-_EACH_END:]
@@ -175,7 +183,7 @@ def main() -> None:
 
     from .core import _KEEPS  # the word list: a message it knows is reminded for before the library is asked
 
-    worded = [np.array([bool(_KEEPS.search(line)) for line in lines]) for lines in (keep, plain)]
+    worded = [np.array([bool(_KEEPS.search(written(line))) for line in lines]) for lines in (keep, plain)]
     sys.stdout.reconfigure(encoding="utf-8")
     print(f"model: {(sidecar.health(url) or {}).get('model')}")
     for margin in sorted({0.0, 0.02, 0.05, 0.08, 0.12, MARGIN}):

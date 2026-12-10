@@ -1,0 +1,91 @@
+# Statements only, in pairs on one subject: a lasting fact about the user, their people or their projects under
+# [keep], a passing remark about the moment or the task at hand under [plain], in the same order. The two holdout
+# files have neither kind apart: their ordinary messages are questions and instructions for one reply. No word of
+# the word list in any.
+#     python -m agents_memory_ledger.keeping --check benchmarks/keeping-statements.txt
+# Written 2026-12-08, before anything was run on it. Whoever works in this checkout can read it, so it is no
+# acceptance for a model trained afterwards.
+
+[keep]
+
+我们仓库的 CI 跑在办公室那台自建的机器上。
+
+我的手机是双卡的，工作号在副卡上。
+
+这个项目的发布分支叫 stable，不叫 release。
+
+我姐姐在一家会计师事务所上班，店里的账都是她在管。
+
+我每天晚上过了十点就不看工作消息了。
+
+测试库放在办公室的 NAS 上，外网连不上。
+
+我看英文文档没问题，但写英文邮件很慢。
+
+我家里那台打印机只能打黑白的。
+
+我们组做设计的只有小周一个人。
+
+我不吃香菜，家里人做菜都会单独给我盛一份。
+
+Our staging environment only exists on weekdays; it is torn down every Friday night.
+
+I'm left-handed, so I keep the mouse on the left side of the desk.
+
+The shop's card reader belongs to my business partner Dana.
+
+My laptop has only 8 GB of memory.
+
+Our team's design reviews happen on Thursday mornings.
+
+The production logs are kept for thirty days and nowhere else.
+
+I get migraines from flickering screens.
+
+My daughter's school lets out at three in the afternoon.
+
+The mobile app and the website share one backend.
+
+I do my bookkeeping in a paper ledger, not in software.
+
+[plain]
+
+CI 刚才又红了一次，这回是超时。
+
+我手机快没电了，先插上充一会儿。
+
+我刚把分支切回去了，报错还在。
+
+我姐姐刚打来电话，我得先接一下。
+
+现在快十点了，我有点困。
+
+测试库这会儿连不上，可能是我这边网断了。
+
+这封邮件我看了两遍，还是没太明白他的意思。
+
+打印机卡纸了，我正在清理。
+
+小周刚把新图发到群里了。
+
+我刚吃完午饭，现在有点撑。
+
+Staging just went down while I was clicking through it.
+
+My left hand is cramping from all this typing today.
+
+Dana just walked in, so I'll be slow to answer for a bit.
+
+My laptop fan just got really loud after that last run.
+
+The review this morning ran twenty minutes over.
+
+The log I pasted above cuts off halfway through the request.
+
+I have a headache right now, so I'm reading slowly.
+
+I'm about to leave to pick up my daughter.
+
+The app crashed again right after I logged in.
+
+I'm halfway through entering this month's receipts.

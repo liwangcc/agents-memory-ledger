@@ -1,0 +1,25 @@
+{
+  "run": "mixed-q35-0.8b-20261209-1",
+  "refit": [
+    0.7164,
+    0.7445,
+    1.9993,
+    -1.4162
+  ],
+  "original": [
+    0.5502,
+    0.5578,
+    2.3547,
+    -2.1772
+  ],
+  "order": [
+    "strict",
+    "words",
+    "closest",
+    "bias"
+  ],
+  "add": 0.2,
+  "keep": 0.03,
+  "fitted_on": "J-dev, 2713 pairs, 156 targets; LogisticRegression(C=1.0), as round2/finetune_formal.py",
+  "adapter_sha256": "826f6602082cb036fd9bf464a4e343a4145da1f2a867584329447300f33394a3"
+}

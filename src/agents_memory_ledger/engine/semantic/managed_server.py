@@ -15,6 +15,10 @@ Environment overrides:
     SEMANTIC_MODEL_ID, SEMANTIC_MODEL_REV   the model and pinned version /health reports (default: bge-m3)
     SEMANTIC_DIM    the vector size the model must have; another size refuses to serve
     SEMANTIC_JUDGE_MODEL   optional: a local Qwen3-Reranker directory; with it /judge is served
+    SEMANTIC_JUDGE_ADAPTER optional: the recall adapter's file; SEMANTIC_JUDGE_MODEL is then the base it was trained
+                    on, loaded once, and the judge reads through the adapter (shared_base.py)
+    SEMANTIC_KEEP_ADAPTER  optional, with the one above: a reminder adapter's directory on the same base; on CUDA
+                    /keep is then served
     SEMANTIC_DEVICE cuda, mps or cpu (default: CUDA when present, else CPU; Apple's GPU only when asked for)
 
 Endpoints:
@@ -26,12 +30,14 @@ Endpoints:
                                  cos, its rank in the store, and the judge's reading of (query, fact) for the
                                  facts in ids and the JUDGE_NEAREST closest; with reading "generic" (and k 0),
                                  the generic reading of the facts in ids only
+    POST /keep                   {sentences: [...]} -> for each, the probability that it states something to keep
 """
 import hashlib
 import json
 import math
 import os
 import sqlite3
+import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -43,6 +49,9 @@ for k in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy",
     os.environ.pop(k, None)
 
 SVC = Path(__file__).resolve().parent
+# The managed runtime also launches this file directly with python -I.
+sys.path.insert(0, str(SVC))
+from reranker_prompt import keep_prefix, pair_prefix
 # Point SEMANTIC_DB at your holographic fact store. The default is a placeholder next to this file.
 DB = Path(os.environ["SEMANTIC_DB"]).resolve()
 MODEL = Path(os.environ.get("SEMANTIC_MODEL", str(SVC / "models" / "bge-m3")))
@@ -53,6 +62,8 @@ MODEL_ID = os.environ.get("SEMANTIC_MODEL_ID", "bge-m3")
 MODEL_REV = os.environ.get("SEMANTIC_MODEL_REV", "")
 DIM = int(os.environ.get("SEMANTIC_DIM", "0"))
 JUDGE = os.environ.get("SEMANTIC_JUDGE_MODEL", "")
+JUDGE_ADAPTER = os.environ.get("SEMANTIC_JUDGE_ADAPTER", "")
+KEEP_ADAPTER = os.environ.get("SEMANTIC_KEEP_ADAPTER", "")
 # shortcut: mps is asked for, never picked: one Mac (an M5) has run it; pick it by default once more have
 DEVICE = os.environ.get("SEMANTIC_DEVICE", "")
 # The judge reads a message and a fact together (Qwen3-Reranker's own input format) and answers with its
@@ -84,7 +95,7 @@ INDEX_LOCK = threading.Lock()
 _INDEX_BATCH = 4
 _INDEX_INTERVAL = 2.0
 STATE = {"model": None, "device": "cpu", "dim": 0, "vecs": {}, "hashes": {}, "ready": False, "error": "",
-         "judge": None}
+         "judge": None, "keep": False}
 
 _TRIM_ABOVE = 512 << 20  # bytes resident before Windows is told to take pages back: serving needs about 150 MB
 
@@ -211,12 +222,30 @@ def load_judge():
         # within 0.03 of float32 (CUDA's bfloat16, which the wrapper's constants were fitted on, is 0.4 off)
         dtype = (torch.bfloat16 if dev == "cuda" and torch.cuda.is_bf16_supported()
                  else torch.float16 if dev == "mps" else torch.float32)
+        if JUDGE_ADAPTER:
+            import shared_base
+            if not shared_base.is_base(JUDGE):  # on a merged model the judge would read through its adapter twice
+                raise ValueError("SEMANTIC_JUDGE_ADAPTER needs the adapters' own base (shared_base.BASE_SHA256)")
         tok = AutoTokenizer.from_pretrained(JUDGE, local_files_only=True, padding_side="left")
         model = AutoModelForCausalLM.from_pretrained(JUDGE, local_files_only=True, dtype=dtype).to(dev).eval()
         yes, no = tok.convert_tokens_to_ids(["yes", "no"])
+        keep = False
+        if JUDGE_ADAPTER:
+            held = shared_base.Adapters(model)
+            held.attach("judge", JUDGE_ADAPTER)
+            # CUDA only: a message took a CPU 0.9 to 2.4 s (docs/TRAINING-RESULTS.md); the library reminds there
+            keep = bool(KEEP_ADAPTER) and dev == "cuda"
+            if keep:
+                held.attach("keep", KEEP_ADAPTER)
+            held.use("judge")  # the one in use but inside /keep, which holds LOCK from its switch to its switch back
+            model.set_adapter = held.use  # as a PEFT model names it: keep_scores switches by that name
         STATE["judge"] = (tok, model, yes, no, dev)
         judge_scores("warmup", ["warmup"] * 2)  # two: the reading this device will use
-        log(f"judge loaded on {dev} in {time.time()-t0:.1f}s")
+        if keep:  # its first message would else wait on CUDA's setup, past what the reminder is given
+            keep_scores(["warmup"] * 2, "keep")
+            held.use("judge")
+        STATE["keep"] = keep
+        log(f"judge loaded on {dev} in {time.time()-t0:.1f}s" + (", with the reminder adapter" if keep else ""))
     except Exception as e:
         STATE["judge"] = None
         log(f"judge not loaded, /judge is off: {type(e).__name__}: {e}")
@@ -224,14 +253,16 @@ def load_judge():
 def judge_scores(query, docs, reading="strict"):
     """{reading: [yes-minus-no logit per doc]}, in one reading. Reading every pair twice took half the judge's time
     on the real store (1.9 s -> 1.0 s): the generic reading is asked for the pointers' few facts only."""
-    n, cuda = len(docs), STATE["judge"][4] == "cuda"
-    texts = [f"{_JUDGE_HEAD}<Instruct>: {_JUDGE_READINGS[reading]}\n<Query>: {query}\n<Document>: {d}{_JUDGE_TAIL}"
-             for d in docs]
+    _, model, _, _, device = STATE["judge"]
+    prefix = pair_prefix(_JUDGE_HEAD, _JUDGE_READINGS[reading], query)
+    texts = [prefix + d + _JUDGE_TAIL for d in docs]
     # CUDA is quickest with every pair in one call. Elsewhere the tokens are the cost (a CPU: 34 pairs 19 s -> 8.6 s).
-    if cuda or n < 2:
+    # Hybrid linear-attention caches (Qwen3.5) cannot repeat the shared prefix across documents.
+    layers = getattr(getattr(model, "config", None), "layer_types", ()) or ()
+    if device == "cuda" or len(texts) < 2 or "linear_attention" in layers:
         flat = _judge_whole(texts)
     else:
-        flat = [score for i in range(0, len(texts), n) for score in _judge_shared(texts[i:i + n])]
+        flat = _judge_shared(texts)
     return {reading: flat}
 
 def _judge_whole(texts):
@@ -242,6 +273,27 @@ def _judge_whole(texts):
     with torch.inference_mode():  # logits_to_keep: the vocabulary head on the last position only
         logits = model(**enc, use_cache=False, logits_to_keep=1).logits[:, -1].float()
     return (logits[:, yes] - logits[:, no]).tolist()
+
+
+def keep_scores(sentences, adapter):
+    """Score a complete message's sentences on a shared Qwen3 base with a frozen reminder adapter."""
+    import torch
+    if not sentences:
+        return []
+    with LOCK, torch.inference_mode():
+        tok, model, yes, no, dev = STATE["judge"]
+        model.set_adapter(adapter)
+        prefix = keep_prefix(_JUDGE_HEAD)
+        texts = [prefix + text + _JUDGE_TAIL for text in sentences]
+        rows = tok(texts, add_special_tokens=False, verbose=False)["input_ids"]
+        tail = tok.encode(_JUDGE_TAIL, add_special_tokens=False)
+        for i, ids in enumerate(rows):
+            if len(ids) >= 256:
+                head = tok.encode(prefix + sentences[i], add_special_tokens=False)
+                rows[i] = head[:255 - len(tail)] + tail
+        batch = tok.pad({"input_ids": rows}, padding=True, return_tensors="pt").to(dev)
+        logits = model(**batch, use_cache=False, logits_to_keep=1).logits[:, -1].float()
+        return logits[:, [no, yes]].softmax(-1)[:, 1].tolist()
 
 def _judge_shared(texts):
     """The same logits (in float32 equal to 1e-5), with the tokens every text starts with read once: the pairs of
@@ -422,7 +474,8 @@ class Handler(BaseHTTPRequestHandler):
                 facts = None  # the store is missing or unreadable: say so instead of failing the probe
             self._send(200, {"ok": STATE["ready"], "model": MODEL_ID, "revision": MODEL_REV, "dim": STATE["dim"],
                              "device": STATE["device"], "facts_indexed": len(STATE["vecs"]), "facts": facts,
-                             "error": STATE["error"], "store_id": STORE_ID, "judge": STATE["judge"] is not None})
+                             "error": STATE["error"], "store_id": STORE_ID, "judge": STATE["judge"] is not None,
+                             "keep": STATE["keep"]})
         else:
             self._send(404, {"error": "not found"})
 
@@ -457,6 +510,16 @@ class Handler(BaseHTTPRequestHandler):
                                             float(req.get("min_trust", 0.3)), reading)
                 self._send(200, {"facts": out, "embedded": 0, "total": total,
                                  "ms": round((time.time() - t0) * 1000, 1)})
+            elif self.path == "/keep":
+                if not STATE["keep"]:
+                    return self._send(404, {"error": "no reminder adapter"})
+                t0 = time.time()
+                with LOCK:  # the judge reads under this lock too: never through the reminder's adapter
+                    try:
+                        scores = keep_scores([str(s) for s in req.get("sentences") or []], "keep")
+                    finally:
+                        STATE["judge"][1].set_adapter("judge")
+                self._send(200, {"scores": scores, "ms": round((time.time() - t0) * 1000, 1)})
             elif self.path == "/sync":
                 t0 = time.time()
                 limit = req.get("limit")
