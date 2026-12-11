@@ -7,7 +7,6 @@ import hashlib
 import json
 import re
 import threading
-import time
 import urllib.error
 from pathlib import Path
 from uuid import uuid4
@@ -94,6 +93,23 @@ def nothing() -> dict:
             "stages": {"lexical": "skipped", "semantic": "skipped", "judge": "skipped"}}
 
 
+class _Watch:
+    """What one recall did, as the engine tells it (engine/semantic Observer), noted on the Memory for _stages."""
+
+    def __init__(self, memory):
+        self._memory = memory
+
+    def asked(self, route: str, failure: str) -> None:
+        self._memory._asked.append((route, failure))
+
+    def judging(self) -> None:  # only a turn whose judge reads the index pays for bringing it up
+        self._memory._lacks = self._memory._lacking()
+
+    def judged(self, outcome: str) -> None:  # a judge that ran or failed says so over an earlier "paused"
+        if outcome != "paused" or self._memory._judge is None:
+            self._memory._judge = outcome
+
+
 class Memory:
     """The engine opened on *data_dir*/memory_store.db. One per process: the engine's host settings are
     process-wide (host.configure)."""
@@ -142,14 +158,14 @@ class Memory:
         self.provider =self._engine.SemanticHolographicProvider(config=dict(settings or {}))
         self.provider.initialize(f"agents-memory-ledger-{uuid4().hex}", hermes_home=str(self.data_dir),
                                  platform="agents-memory-ledger")
-        if self.provider._store is None:
+        if self.provider.store is None:
             reason = self.provider.unavailable_reason() or "the engine did not open it"
             self.provider.shutdown()
             raise RuntimeError(f"The fact store in {self.data_dir} is unavailable: {reason}")
-        if self.provider._sem_enabled:
+        if self.provider.semantic_on:
             # The engine then asks only a sidecar that says it indexes this store. Inside Hermes that identity comes
             # from the record of a managed deployment, which a data directory does not have.
-            self.provider._managed_store = self._engine.managed_local._store_id(Path(self.provider._store.db_path))
+            self.provider.indexed_store = self._engine.managed_local.store_id(Path(self.provider.store.db_path))
         self._asked: list[tuple[str, str]] = []  # the sidecar requests of the recall in progress: (route, failure)
         self._judge: str | None = None  # what became of the judge in the recall in progress
         self._lacks: int | None = None  # the facts its index lacked when the judge of that recall was about to read
@@ -167,18 +183,18 @@ class Memory:
         if "get" not in properties["action"]["enum"]:  # the engine lists it only with the catalog on; it always works
             properties["action"]["enum"].append("get")
             properties.setdefault("fact_ids", {"type": "array", "items": {"type": "integer"}})
-        self._documents = documents.Documents(self.provider._store, self._engine._orig._split_tags, self._fact_id,
+        self._documents = documents.Documents(self.provider.store, self._engine.split_tags, self._fact_id,
                                               self.data_dir / documents.FOLDER)
-        self._titles = titles.Titles(self.provider._store, self._engine._orig, self._fact_id, self._documents.current)
+        self._titles = titles.Titles(self.provider.store, self._engine, self._fact_id, self._documents.current)
         titles.describe(self._schemas["fact_store"])
         documents.describe(self._schemas["fact_store"])
-        self._standing = standing.Standing(self.data_dir, self.provider._store,
-                                           lambda text: self._engine._orig._write_problem(text, True))
+        self._standing = standing.Standing(self.data_dir, self.provider.store,
+                                           lambda text: self._engine.write_problem(text, True))
         standing.describe(self._schemas["fact_store"])
         # each current fact's revision, which a write is held to (revisions.py), and the fact as a file a person or
         # an agent reads and edits with its own tools (mapped.py)
-        self._revisions = revisions.Revisions(self.provider._store, self._engine._orig)
-        self._mapped = mapped.Mapped(self.provider._store, self._revisions, self._engine._orig,
+        self._revisions = revisions.Revisions(self.provider.store, self._engine)
+        self._mapped = mapped.Mapped(self.provider.store, self._revisions, self._engine,
                                      self.data_dir / mapped.FOLDER, self._apply)
         self._reference = toolface.present(self._schemas["fact_store"], self._documents.folder)
         self._schemas["fact_feedback"]["description"] = toolface.FEEDBACK
@@ -238,11 +254,11 @@ class Memory:
             # a fact listed under the block by its label: by its title when it is too long to be its own label
             block = self._titles.listed(provider.prefetch(prompt, session_id=key) or "")
             stages, why = self._stages(self._asked, self._lacks)
-            ids = [int(i) for i in self._engine._ID_RE.findall(block)]
-            rows = {row["fact_id"]: row for row in provider._store.read(
+            ids = [int(i) for i in self._engine.ID_RE.findall(block)]
+            rows = {row["fact_id"]: row for row in provider.store.read(
                 f"SELECT fact_id, content, trust_score FROM facts WHERE fact_id IN ({','.join('?' * len(ids))})",
                 ids)} if ids else {}
-            origins = provider._store.origins(ids) if ids else {}
+            origins = provider.store.origins(ids) if ids else {}
             revs, held = self._showed(key, ids), self._documents.current(ids)
             notice = files = ""
             if person:  # the news of the last messages' facts goes with this one's lines; these facts join them
@@ -306,13 +322,13 @@ class Memory:
         within the wait recall gives it, and not after it failed a request of this recall: a recall that waited on
         it in vain does not wait again. A message that holds a credential is sent to none of them, as the engine
         sends none."""
-        if self._engine._orig._secret_in(prompt):
+        if self._engine.secret_in(prompt):
             return "words" if worded else ""
         provider, by = self.provider, "decision"
         said = self.decider.like(prompt) if self.decider else None
-        there = provider._sem_enabled and not any(failure for _, failure in self._asked)
-        wait = min(provider._sem_timeout, _MEANT_SECONDS)
-        if said is None and there and provider._judge and provider._judge_status().get("keep"):
+        there = provider.semantic_on and not any(failure for _, failure in self._asked)
+        wait = min(provider.sidecar_timeout, _MEANT_SECONDS)
+        if said is None and there and provider.judge_on and provider.judge_status().get("keep"):
             by, said = "adapter", self._reminding.like(prompt, wait)
         if said is None and worded:
             return "words"
@@ -364,23 +380,21 @@ class Memory:
         gets (length, title, the engine's screen for credentials and injected instructions, the revision), and
         without Ledger asking a person, for the host's permission to write the file stood in for that."""
         who = agent or "file"
-        self.provider._platform = who  # the engine's label for where a write came from
+        self.provider.platform = who  # the engine's label for where a write came from
         refused = self._too_long("fact_store", args) or self._misfit("fact_store", args)
         return refused or self._run("fact_store", args, self._review("fact_store", args, who), f"{who}:", who)
 
     def _watch(self) -> None:
-        """Have the engine tell what one recall did. It reports a sidecar failure to its log only, so three of its
-        methods are wrapped: its requests to the sidecar are noted in _asked, and what became of its judge in _judge:
-        ran, skipped (nothing for it to read), paused (left alone after a failure, with work for it), unavailable
-        (the sidecar is not ready), no_judge (the sidecar has none), or failed (a request or its answer was no use)."""
+        """Have the engine ask its sidecar over one connection that first checks which store it indexes (its
+        transport), and tell what one recall did (its observer, _Watch): the requests to the sidecar in _asked, and
+        what became of its judge in _judge. The engine itself reports a sidecar failure to its log only."""
         provider, engine = self.provider, self._engine
-        layout, judged = provider._off_layout, provider._judged
 
         def ask(route, body, timeout):
-            """In place of the engine's own request to its sidecar, with its answers and its errors. The engine
-            asks the sidecar which store it indexes on one connection and sends the request on the next: here both
-            go over one, so the request reaches the process that answered."""
-            url, store = provider._sem_url, provider._managed_store
+            """The engine's request to its sidecar, with its answers and its errors. The engine asks the sidecar which
+            store it indexes on one connection and sends the request on the next: here both go over one, so the
+            request reaches the process that answered."""
+            url, store = provider.sidecar_url, provider.indexed_store
             if body is None:  # its readiness probe: nothing is asked of the sidecar but who and how it is
                 seen = sidecar.health(url, timeout)
                 return seen if seen and seen.get("store_id") == store else {}
@@ -391,55 +405,20 @@ class Memory:
             return answer if isinstance(answer, dict) else {}
 
         self._ask = ask
-
-        def worth(query: str, facts: list) -> bool:  # the engine's own test for a message its judge reads
-            return bool(facts) or (not engine._orig_text.is_greeting(query)
-                                   and engine._orig.embeddings.worth_asking(query, before_turn=True))
-
-        def recorded(route, body, timeout):
-            try:
-                answer = ask(route, body, timeout)
-            except Exception as exc:
-                self._asked.append((route, type(exc).__name__))
-                raise
-            self._asked.append((route, ""))
-            return answer
-
-        def judge(query, key, turn, candidates, out, state):
-            needed = worth(query, out[0])
-            if needed:  # only a turn whose judge reads the index pays for bringing it up
-                self._lacks = self._lacking()
-            try:
-                result = judged(query, key, turn, candidates, out, state)
-            except Exception:
-                self._judge = "failed"
-                raise
-            self._judge = ("ran" if state.get("judged") else "unavailable" if state.get("failed")
-                           else "no_judge" if needed else "skipped")
-            return result
-
-        def lay_out(query, meaning, key, turn, candidates=None):
-            out = layout(query, meaning, key, turn, candidates)
-            if (self._judge is None and provider._judge and candidates is not None and worth(query, out[0])
-                    and len(query) <= engine.judged_recall.MAX_QUERY_CHARS
-                    and time.monotonic() < provider._judge_paused):
-                self._judge = "paused"
-            return out
-
-        provider._sidecar, provider._judged, provider._off_layout = recorded, judge, lay_out
+        provider.transport, provider.observer = ask, _Watch(self)
 
     def _lacking(self) -> int | None:
         """Before the judge reads: have the sidecar index what is new (a few facts), and count the facts its index
         still lacks. The judge ranks the index as it is, so without this a fact written a moment ago is
         not among what it reads. None: no judge will read the index. -1: the sidecar did not say."""
         provider = self.provider
-        if not (provider._sem_enabled and provider._judge):
+        if not (provider.semantic_on and provider.judge_on):
             return None
-        health = provider._judge_status()
+        health = provider.judge_status()
         if not (health.get("ok") and health.get("judge")):
             return None
         try:
-            return int(self._ask("/sync", {"limit": _INDEX_NOW}, provider._sem_timeout)["remaining"])
+            return int(self._ask("/sync", {"limit": _INDEX_NOW}, provider.sidecar_timeout)["remaining"])
         except (OSError, ValueError, TypeError, KeyError):
             return -1
 
@@ -448,17 +427,17 @@ class Memory:
         why the semantic side gave less than is configured: "", or timeout, unavailable, invalid_answer, no_judge,
         judge_paused, indexing."""
         provider = self.provider
-        if not provider._sem_enabled:
+        if not provider.semantic_on:
             return {"lexical": "ran", "semantic": "off", "judge": "off"}, ""
         answered = {route: not failure for route, failure in asked}
         late = any(failure == "TimeoutError" for route, failure in asked if route != "/health")
-        outcome = self._judge if provider._judge else None
+        outcome = self._judge if provider.judge_on else None
         found = answered.get("/candidates")  # None: this message was not worth the lookup, or the judge decided
         if found or outcome == "ran":
             semantic = "ran"
         else:
             semantic = "failed" if found is False or outcome in ("failed", "unavailable") else "skipped"
-        if not provider._judge:
+        if not provider.judge_on:
             judge = "off"
         else:
             judge = outcome if outcome in ("ran", "skipped") else "failed" if outcome else "skipped"
@@ -501,9 +480,9 @@ class Memory:
         """The store and the semantic side as they are now; no fact text."""
         provider = self.provider
         with self._lock:
-            facts = provider._store.read("SELECT COUNT(*) FROM facts")[0][0]
-        return {"database": {"file": str(provider._store.db_path), "facts": facts},
-                "semantic": {"enabled": bool(provider._sem_enabled), "judge": bool(provider._judge),
+            facts = provider.store.read("SELECT COUNT(*) FROM facts")[0][0]
+        return {"database": {"file": str(provider.store.db_path), "facts": facts},
+                "semantic": {"enabled": bool(provider.semantic_on), "judge": bool(provider.judge_on),
                              "degraded": self._degraded}}
 
     # -- tools and the write gate -------------------------------------------------------------------------------
@@ -544,18 +523,18 @@ class Memory:
         words, who = self._engine.approval_text, _display(agent)
         if name == "fact_store" and args.get("action") == toolface.HELP:
             return None  # a look at the reference: the engine has no such action
-        self.provider._asker = who
+        self.provider.asker = who
         if name == "fact_store" and args.get("action") == standing.ACTION:
             # a line every agent will follow in every session: a person is asked, whatever else runs unasked
-            directive = self._standing.directive(args, who, words, self._engine._orig)
+            directive = self._standing.directive(args, who, words, self._engine.base)
         else:  # as it will run: the fact's title stays first among its keywords (titles.py)
             known = documents.plain(self._titles.known(args)) if name == "fact_store" else args
-            directive = self.provider._gate(name, known, session_id=self.provider._session_id)
+            directive = self.provider.gate(name, known)
         if name == "fact_feedback" and args.get("action") == "unhelpful":
             fact = self._fact_id(args.get("fact_id"))
-            rows = self.provider._store.read("SELECT content FROM facts WHERE fact_id = ?", (fact,)) if fact else []
+            rows = self.provider.store.read("SELECT content FROM facts WHERE fact_id = ?", (fact,)) if fact else []
             directive = {"action": "approve", "message": words.lower_trust(
-                self._engine._orig, who, args.get("fact_id"), rows[0]["content"] if rows else "")}
+                self._engine.base, who, args.get("fact_id"), rows[0]["content"] if rows else "")}
         elif name == "fact_experience" and args.get("supersedes"):
             directive = {"action": "approve", "message": words.revise_experience(who, str(args["supersedes"]))}
         if directive and directive.get("action") == "approve":
@@ -563,7 +542,7 @@ class Memory:
         if directive and directive.get("message"):
             # What a person is shown and what a host may log: a quoted text the engine takes for a credential is
             # left out (approval_text leaves out a fact's own text so). The person can still approve or refuse.
-            secret = self._engine._orig._secret_in
+            secret = self._engine.secret_in
             shown = _QUOTED.sub(lambda m: m.group(0) if not secret(m.group(1)) else _HIDDEN, directive["message"])
             if shown != directive["message"]:
                 directive = {**directive, "message": shown}
@@ -574,7 +553,7 @@ class Memory:
 
     def _fact_id(self, value) -> int | None:
         """A fact id as the engine reads it (it takes "12" for 12), or None."""
-        return self._engine.fact_removal.fact_id(self._engine._orig, value)
+        return self._engine.fact_removal.fact_id(self._engine.base, value)
 
     def _named(self, args: dict) -> list[int]:
         """The facts a fact_store call names."""
@@ -592,7 +571,7 @@ class Memory:
         """{fact id: the engine's version_id of its text now, None for one that is ended or gone}; {} before the store
         has history. It moves with the text alone: a change of keywords or tags is a new revision of the fact and no
         news to a session that recalled what it says."""
-        store, ids = self.provider._store, list(ids)
+        store, ids = self.provider.store, list(ids)
         if not ids or not store.history_ready():
             return {}
         rows = store.read("SELECT fact_id, version_id FROM fact_versions WHERE status = 'current' AND fact_id IN "
@@ -619,11 +598,11 @@ class Memory:
     def _read_in(self, key: str, result) -> None:
         """Note the facts a tool result shows as they are now, and put each one's revision beside it (rev). One it
         shows as it was (a past version, a state at a date) is not one the session knows now."""
-        pairs = {self._fact_id(fact): text for fact, text in self._engine._orig._iter_fact_pairs(result)}
+        pairs = {self._fact_id(fact): text for fact, text in self._engine.iter_fact_pairs(result)}
         pairs.pop(None, None)
         if not pairs:
             return
-        rows = self.provider._store.read(
+        rows = self.provider.store.read(
             f"SELECT fact_id, content FROM facts WHERE fact_id IN ({','.join('?' * len(pairs))})", list(pairs))
         now = {row["fact_id"]: row["content"] for row in rows if row["content"] == pairs[row["fact_id"]]}
         versions = self._showed(key, now, read=True)
@@ -687,8 +666,8 @@ class Memory:
             again = "" if unread else " again"
             return _refused("changed", f"{head}. Read {'it' if one else 'them'}{again} with fact_store get and {then}")
         provider = self.provider
-        shown = [i for i in moved if current.get(i)][:max(self._engine._GET_MAX - provider._got, 0)]
-        provider._got += len(shown)
+        shown = [i for i in moved if current.get(i)][:max(self._engine.GET_MAX - provider.reads, 0)]
+        provider.reads += len(shown)
         self._showed(shown_to, shown, read=True)
         return _refused("changed", f"{head}. Now: {self._as_now(moved, current, shown)} — {then}")
 
@@ -703,7 +682,7 @@ class Memory:
         else:
             history.append(ids)
         self._opened.add(key) if opens else self._opened.discard(key)
-        del history[:-max(1, int(self.provider._repeat_turns))]
+        del history[:-max(1, self.provider.repeat_turns)]
         self._recalled[key] = list(dict.fromkeys(i for turn in history for i in turn))
 
     def _updates(self, key: str) -> tuple[str, list[int]]:
@@ -728,7 +707,7 @@ class Memory:
         """The facts as they are now, for the model: "#12 rev 58 “its text”", or what became of one that is current
         no more. A live one that is not in *shown* (None: every live one is) is named without revision or text."""
         shown = [i for i in ids if current.get(i)] if shown is None else shown
-        texts = {row["fact_id"]: row["content"] for row in self.provider._store.read(
+        texts = {row["fact_id"]: row["content"] for row in self.provider.store.read(
             f"SELECT fact_id, content FROM facts WHERE fact_id IN ({','.join('?' * len(shown))})", shown)} if shown else {}
         return "; ".join(f"#{i} rev {current[i]} “{texts[i]}”" if i in texts else
                          f"#{i} not shown: no reads are left for this message" if current.get(i) else
@@ -736,7 +715,7 @@ class Memory:
 
     def _gone(self, fact_id: int) -> str:
         """What became of a fact that has no current version."""
-        store = self.provider._store
+        store = self.provider.store
         into, head = store.merge_target(fact_id), store._head_version(fact_id)
         return (f"was merged into #{into['into_fact_id']}" if into else
                 "has ended" if head is not None and head["status"] == "ended" else "is not in the store")
@@ -745,7 +724,7 @@ class Memory:
         """A digest of the facts a fact_store call names, as they are now: text, tags and category, and the rev of
         each one's document."""
         ids = self._named(args)
-        rows = self.provider._store.read(
+        rows = self.provider.store.read(
             f"SELECT fact_id, content, tags, category FROM facts WHERE fact_id IN ({','.join('?' * len(ids))}) "
             "ORDER BY fact_id", ids) if ids else []
         held = [[row["fact_id"], row["content"], row["tags"], row["category"]] for row in rows]
@@ -775,9 +754,9 @@ class Memory:
             return toolface.help(self._reference, args.get("query"))
         with self._lock:
             provider = self.provider
-            provider._platform = agent or "agents-memory-ledger"  # the engine's label for the surface a write came from
+            provider.platform = agent or "agents-memory-ledger"  # the engine's label for the surface a write came from
             key = f"{agent}:{session_id}"
-            provider._got = self._read.get(key, 0)
+            provider.reads = self._read.get(key, 0)
             try:
                 self._look()
                 refused = (self._too_long(name, args) or self._misfit(name, args)
@@ -806,7 +785,7 @@ class Memory:
                 return out
             finally:
                 if key in self._read:
-                    self._read[key] = provider._got
+                    self._read[key] = provider.reads
 
     def _run(self, name: str, args: dict, approved: dict | None, key: str, agent: str) -> dict:
         provider = self.provider
@@ -826,16 +805,16 @@ class Memory:
             if not isinstance(ids, list) or not all(
                     isinstance(i, int) and not isinstance(i, bool) and 0 < i < 2 ** 63 for i in ids):
                 return _refused("invalid", "get needs positive integers in fact_ids.")
-            return self._documents.shown(json.loads(provider._get(documents.plain(args))))
+            return self._documents.shown(json.loads(provider.get_facts(documents.plain(args))))
         if (name == "fact_store" and action == "search" and not args.get("as_of")
                 and getattr(provider, "_shared_encoder", False)):
-            provider._catch_up_vectors()
+            provider.catch_up_vectors()
         snapshot = (fresh or {}).get("approved_args")
         if snapshot is not None:
             # a deletion: the engine compares the previewed snapshot again inside its own write transaction
             return json.loads(provider.handle_tool_call(name, snapshot))
         if name == "fact_store" and action not in _READS:
-            with provider._store._tx():  # another process may write the same file between the preview and here
+            with provider.store._tx():  # another process may write the same file between the preview and here
                 self._mapped.refresh()  # then the revisions are that store's, before the call's are compared
                 if _fingerprint(self._review(name, args, agent)) != _fingerprint(fresh):
                     return _refused("changed", "The fact changed before execution, so nothing was written. Read "

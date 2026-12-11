@@ -1,5 +1,5 @@
 """Which store a semantic sidecar indexes and which process asks it: the identity the engine holds a sidecar to
-(_store_id, responds_for_store) and the header it sends with every request (client_header). The sidecar itself is
+(store_id, responds_for_store) and the header it sends with every request (client_header). The sidecar itself is
 started by this package's sidecar.py."""
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ class _NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def _store_id(db: Path) -> str:
+def store_id(db: Path) -> str:
     return hashlib.sha256(os.path.normcase(str(db.resolve())).encode("utf-8")).hexdigest()
 
 

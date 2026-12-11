@@ -77,7 +77,7 @@ def test_a_message_the_word_list_misses_is_reminded_for_where_a_sidecar_embeds(m
     assert CUE in found["context"] and found["reminded"] == "meaning" and CUE not in said(ASK)
     assert CUE in said("From now on, write commit messages in English.")  # the word list's: nothing is embedded for it
     secret = f"{RULE} The key is sk-proj-{'a1B2' * 12}."
-    assert memory._engine._orig._secret_in(secret) and CUE not in said(secret)
+    assert memory._engine.secret_in(secret) and CUE not in said(secret)
     assert asked == [[RULE], [ASK]]
     assert memory.saving["reminded"] == 2 and memory.saving["by_meaning"] == 1
 

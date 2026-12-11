@@ -62,7 +62,7 @@ def settle(memory) -> None:
 
 
 def stored(memory, fact):
-    rows = memory.provider._store.read("SELECT content FROM facts WHERE fact_id = ?", (fact,))
+    rows = memory.provider.store.read("SELECT content FROM facts WHERE fact_id = ?", (fact,))
     return rows[0][0] if rows else None
 
 
@@ -136,12 +136,12 @@ def test_header_lines_change_what_they_name(memory, tmp_path):
          f"title: Garden umbrella\nkeywords: umbrella, parasol, 雨伞\nabout: Garden\ncategory: project\n"
          f"tags: outdoors\nsince: 2026-09-01\nfile: {document}\n")
     assert after_tool(memory) == ""
-    row = memory.provider._store.read("SELECT content, category, tags FROM facts WHERE fact_id = ?", (umbrella,))[0]
+    row = memory.provider.store.read("SELECT content, category, tags FROM facts WHERE fact_id = ?", (umbrella,))[0]
     assert row["content"] == "The red umbrella is beside the garden gate." and row["category"] == "project"
     assert row["tags"].startswith("outdoors")
     assert memory._titles._keywords(umbrella) == ["Garden umbrella", "umbrella-notes", "umbrella", "parasol", "雨伞"]
     assert memory._documents.current([umbrella])[umbrella][1] == str(document.resolve())
-    assert memory.provider._store.read(
+    assert memory.provider.store.read(
         "SELECT valid_from FROM fact_versions WHERE fact_id = ? AND status = 'current'", (umbrella,))[0][0] == "2026-09-01"
     lines = said(memory, umbrella).split("\n")
     assert lines[4:11] == ["title: Garden umbrella", "keywords: umbrella-notes, umbrella, parasol, 雨伞", "origin: said",
@@ -233,7 +233,7 @@ def test_a_file_that_is_no_text_is_refused_and_one_being_written_is_left(memory)
 
 
 def test_a_fact_from_before_titles_is_changed_in_its_file_as_through_the_tool(memory):
-    store = memory.provider._store
+    store = memory.provider.store
     with store._tx():
         old = store.add_fact("The quay bell rings at noon.")  # as a migrated store has them: no keywords, no title
     after_tool(memory)
@@ -293,24 +293,24 @@ def test_a_new_file_is_a_new_fact(memory):
     One the store does not take is moved aside."""
     (folder(memory) / "Tide table.md").write_text("The tide table hangs inside the boathouse door.", encoding="utf-8")
     notice = after_tool(memory)
-    [fact] = [row[0] for row in memory.provider._store.read("SELECT fact_id FROM facts WHERE content LIKE '%tide table%'")]
+    [fact] = [row[0] for row in memory.provider.store.read("SELECT fact_id FROM facts WHERE content LIKE '%tide table%'")]
     assert f"The new file Tide table.md was saved as fact #{fact}: it is {fact}.md now." in notice, notice
     assert not (folder(memory) / "Tide table.md").exists() and "title: Tide table\n" in said(memory, fact)
     assert history(memory, fact)[0]["source"]["platform"] == "codex"
     (folder(memory) / "note.md").write_text(
         "---\ntitle: Pond pump\nkeywords: pump, 水泵\norigin: said\n---\nThe pond pump runs at dawn.\n", encoding="utf-8")
     assert "was saved as fact" in after_tool(memory)
-    [pump] = [row[0] for row in memory.provider._store.read("SELECT fact_id FROM facts WHERE content LIKE '%pond pump%'")]
+    [pump] = [row[0] for row in memory.provider.store.read("SELECT fact_id FROM facts WHERE content LIKE '%pond pump%'")]
     assert memory._titles._keywords(pump) == ["Pond pump", "pump", "水泵"]
-    assert memory.provider._store.origins([pump])[pump]["origin"] == "said"
+    assert memory.provider.store.origins([pump])[pump]["origin"] == "said"
     # not taken: too long, and what another fact already says
-    count = memory.provider._store.count_facts()
+    count = memory.provider.store.count_facts()
     (folder(memory) / "long.md").write_text("The quay " + "is long " * 80, encoding="utf-8")
     refused = after_tool(memory)
     assert "A new file among the fact files (long.md) was not saved as a fact" in refused and "characters" in refused
     (folder(memory) / "again.md").write_text("The pond pump runs at dawn.", encoding="utf-8")
     assert "was not saved as a fact" in after_tool(memory)
-    assert memory.provider._store.count_facts() == count and len(kept(memory)) == 2
+    assert memory.provider.store.count_facts() == count and len(kept(memory)) == 2
     assert not (folder(memory) / "long.md").exists() and not (folder(memory) / "again.md").exists()
 
 
@@ -357,7 +357,7 @@ def test_what_was_done_while_the_service_was_down_is_taken_at_its_next_start(mem
         after_tool(again)
         assert stored(again, umbrella) == "The red umbrella is in the hallway."
         assert stored(again, telescope) is None and stored(again, meeting) == FACTS[2][0]
-        assert again.provider._store.read("SELECT COUNT(*) FROM facts WHERE content LIKE '%tide table%'")[0][0] == 1
+        assert again.provider.store.read("SELECT COUNT(*) FROM facts WHERE content LIKE '%tide table%'")[0][0] == 1
         assert history(again, umbrella)[-1]["source"]["platform"] == "file"
     finally:
         again.close()
@@ -395,7 +395,7 @@ def test_a_write_through_the_tool_is_in_the_file_and_a_fact_deleted_for_good_lea
     forget = {"action": "forget", "fact_id": telescope, "expect": versions(memory, telescope)}
     assert memory.call("fact_store", forget, memory.preview("fact_store", forget))["forgotten"]
     assert not (folder(memory) / f"{telescope}.md").exists()
-    assert not memory.provider._store.read("SELECT 1 FROM fact_revisions WHERE fact_id = ?", (telescope,))
+    assert not memory.provider.store.read("SELECT 1 FROM fact_revisions WHERE fact_id = ?", (telescope,))
     assert after_tool(memory) == "" and stored(memory, umbrella)  # the file the service removed is no deletion
 
 
@@ -411,7 +411,7 @@ def test_services_on_one_store_go_by_one_record_of_the_files(tmp_path):
     memory = Memory(data)
     try:
         assert after_tool(memory) == ""
-        store = memory.provider._store
+        store = memory.provider.store
         assert store.count_facts() == 90 and not kept(memory)
         assert not store.read("SELECT 1 FROM fact_versions WHERE status = 'ended'")
         held = memory._revisions.fields()

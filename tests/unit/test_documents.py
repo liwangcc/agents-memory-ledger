@@ -185,9 +185,9 @@ def test_what_a_pointer_cannot_be_and_what_becomes_of_it(memory, file, tmp_path)
     rows = "SELECT COUNT(*) FROM fact_files WHERE fact_id = ?"
     call(memory, action="update", fact_id=umbrella, file=str(file))
     assert "error" not in call(memory, action="end", fact_id=umbrella)  # ended: its history stays, and its pointer
-    assert memory.provider._store.read(rows, (umbrella,))[0][0] == 1
+    assert memory.provider.store.read(rows, (umbrella,))[0][0] == 1
     assert "error" not in call(memory, action="forget", fact_id=fact)  # deleted for good: the pointer goes
-    assert memory.provider._store.read(rows, (fact,))[0][0] == 0
+    assert memory.provider.store.read(rows, (fact,))[0][0] == 0
     assert file.read_text(encoding="utf-8") == PLAN  # the file is the user's: never written, never deleted
 
 
@@ -198,7 +198,7 @@ def test_documents_the_store_once_kept_itself_are_written_out(tmp_path):
     data = tmp_path / "data"
     memory = Memory(data)
     kept, lost = add(memory, "The harbour log is kept by Old Bram."), add(memory, "The tide table hangs in the shed.")
-    store = memory.provider._store
+    store = memory.provider.store
     with store._tx():
         store._write("CREATE TABLE fact_documents (rev INTEGER PRIMARY KEY AUTOINCREMENT, fact_id INTEGER NOT NULL, "
                      "text TEXT NOT NULL, agent TEXT NOT NULL DEFAULT '', recorded_at TEXT)")
@@ -213,7 +213,7 @@ def test_documents_the_store_once_kept_itself_are_written_out(tmp_path):
     memory.close()
     memory = Memory(data)
     try:
-        tables = {row["name"] for row in memory.provider._store.read("SELECT name FROM sqlite_master")}
+        tables = {row["name"] for row in memory.provider.store.read("SELECT name FROM sqlite_master")}
         assert "fact_files" in tables and not {"fact_documents", "document_files"} & tables
         assert document(memory, kept)["file"] == str(copy) and "as its file says it" in copy.read_text(encoding="utf-8")
         written = Path(document(memory, lost)["file"])
@@ -260,7 +260,7 @@ def test_a_title_stays_the_first_keyword_and_lists_a_longer_fact(tmp_path, file)
         # a new fact must have a title: nothing is written without one, and the refusal says what to send
         untitled = call(memory, action="add", content="The boathouse is painted white.", origin="said")
         assert untitled.get("code") == "invalid" and "needs a title" in untitled["error"], untitled
-        assert not memory.provider._store.read("SELECT 1 FROM facts WHERE content LIKE '%boathouse%'")
+        assert not memory.provider.store.read("SELECT 1 FROM facts WHERE content LIKE '%boathouse%'")
         titled = call(memory, action="add", content="The boathouse is painted white.", origin="said", title="Boathouse")
         assert titled["status"] == "added" and keywords(titled["fact_id"]) == ["Boathouse"]
         # a change of its text keeps that fact's title

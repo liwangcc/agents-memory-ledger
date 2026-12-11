@@ -20,7 +20,7 @@ def test_an_add_lists_the_stored_facts_that_say_the_same_in_other_words(memory, 
 
     def near(route, body, timeout):  # as the sidecar: the new fact is in its index by now, and the closest of all
         asked.append((route, body))
-        newest = max(row["fact_id"] for row in memory.provider._store.read("SELECT fact_id FROM facts"))
+        newest = max(row["fact_id"] for row in memory.provider.store.read("SELECT fact_id FROM facts"))
         return {"candidates": [{"fact_id": newest, "cos": 1.0}, {"fact_id": telescope, "cos": 0.84},
                                {"fact_id": umbrella, "cos": 0.91}, {"fact_id": meeting, "cos": 0.42}]}
 

@@ -26,12 +26,13 @@ def describe(schema: dict) -> None:
 
 
 class Titles:
-    """The titles of the facts in *store*. *orig*: the engine, for its reading of a fact's keywords; *fact_id*: a
+    """The titles of the facts in *store*. *engine*: engine/semantic, for its reading of a fact's keywords;
+    *fact_id*: a
     fact id as the engine reads it, or None; *held*: of some facts, those that point to a document
     (Documents.current)."""
 
-    def __init__(self, store, orig, fact_id, held):
-        self._store, self._split_tags, self._fact_id, self._held = store, orig._split_tags, fact_id, held
+    def __init__(self, store, engine, fact_id, held):
+        self._store, self._split_tags, self._fact_id, self._held = store, engine.split_tags, fact_id, held
 
     def _keywords(self, fact) -> list | None:
         """The keywords of a current fact; None when *fact* is none."""

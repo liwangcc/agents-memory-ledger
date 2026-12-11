@@ -41,14 +41,14 @@ def listed(provider, answer: str, content: str) -> str:
     new = result["fact_id"]
     known = {new, *(entry["fact_id"] for key in ("similar", "possible_conflicts") for entry in result.get(key, ()))}
     try:  # the sidecar brings its index up to the store first: the new fact is among its answers, and left out here
-        found = provider._sidecar("/candidates", {"query": content, "tau": COS, "limit": SHOWN + len(known),
-                                                  "min_trust": 0.0}, provider._sem_timeout).get("candidates", [])
+        found = provider.sidecar("/candidates", {"query": content, "tau": COS, "limit": SHOWN + len(known),
+                                                  "min_trust": 0.0}, provider.sidecar_timeout).get("candidates", [])
         close = {int(one["fact_id"]): float(one["cos"]) for one in found
                  if int(one["fact_id"]) not in known and float(one["cos"]) >= COS}
-        rows = provider._store.read(f"SELECT fact_id, content FROM facts WHERE fact_id IN "
+        rows = provider.store.read(f"SELECT fact_id, content FROM facts WHERE fact_id IN "
                                     f"({','.join('?' * len(close))})", list(close)) if close else []
     except Exception as failed:  # noqa: BLE001 - neither the sidecar nor its answer may fail an add that is done
-        provider._sidecar_failed(failed)
+        provider.sidecar_failed(failed)
         return answer
     alike = sorted(({"fact_id": row["fact_id"], "content": row["content"],
                      "similarity": round(close[row["fact_id"]], 2)} for row in rows),

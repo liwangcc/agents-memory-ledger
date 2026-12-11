@@ -30,10 +30,10 @@ def names(value: str) -> list[str]:
 
 
 class Revisions:
-    """The revisions of the facts in *store*. *orig*: the engine, for its reading of tags."""
+    """The revisions of the facts in *store*. *engine*: engine/semantic, for its reading of tags."""
 
-    def __init__(self, store, orig):
-        self._store, self._split_tags = store, orig._split_tags
+    def __init__(self, store, engine):
+        self._store, self._split_tags = store, engine.split_tags
         with store._tx():
             for statement in _SCHEMA:
                 store._write(statement)

@@ -25,7 +25,7 @@ def test_a_model_adds_a_line_the_user_stated_and_a_person_is_asked(memory):
     assert (memory.data_dir / "standing.md").read_text(encoding="utf-8") == ENGLISH + "\n"
     again = memory.call("fact_store", line, memory.preview("fact_store", line))  # there already: nothing twice
     assert again["status"] == "standing_exists" and memory.standing()["text"] == ENGLISH
-    assert memory.provider._store.read("SELECT COUNT(*) FROM facts")[0][0] == 3  # a line, not a fact
+    assert memory.provider.store.read("SELECT COUNT(*) FROM facts")[0][0] == 3  # a line, not a fact
 
     def refused(content):
         out = memory.call("fact_store", {"action": "standing", "content": content})

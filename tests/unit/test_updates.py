@@ -145,7 +145,7 @@ def test_the_facts_of_the_last_messages_are_watched_for_the_engines_repeat_windo
     """A session's facts are watched for as many of its messages as the engine holds them back (recall.repeat_turns),
     a message counted once: Hermes opens a turn with an empty prompt and then recalls for it. After that they are
     no longer watched: the engine gives them afresh when they fit a message again."""
-    umbrella, window = memory.ids[0], memory.provider._repeat_turns
+    umbrella, window = memory.ids[0], memory.provider.repeat_turns
 
     def hermes_turn(prompt):
         memory.recall("", agent="hermes", session_id="s", source="person")

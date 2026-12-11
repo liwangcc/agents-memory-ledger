@@ -122,7 +122,7 @@ def test_forget_one_and_many(memory):
     assert memory.call("fact_store", batch)["code"] == "approval_required"
     assert sorted(approved(memory, **batch)["forgotten"]) == [telescope, meeting]
     assert memory.call("fact_store", {"action": "search", "query": "copper telescope"})["count"] == 0
-    assert memory.provider._store.read("SELECT COUNT(*) FROM fact_versions")[0][0] == 0
+    assert memory.provider.store.read("SELECT COUNT(*) FROM fact_versions")[0][0] == 0
 
 
 def test_lowering_trust_asks_first(memory):
@@ -357,7 +357,7 @@ def test_threads_share_one_store(memory):
     for thread in threads:
         thread.join()
     assert not errors, errors
-    assert memory.provider._store.read("SELECT COUNT(*) FROM facts")[0][0] == 3 + 32
+    assert memory.provider.store.read("SELECT COUNT(*) FROM facts")[0][0] == 3 + 32
 
 
 _WRITER = """
@@ -381,7 +381,7 @@ def test_two_processes_write_one_store(tmp_path):
     assert [(w.wait(timeout=120), w.stderr.read()) for w in writers] == [(0, ""), (0, "")]
     memory = Memory(data)
     try:
-        assert memory.provider._store.read("SELECT COUNT(*) FROM facts")[0][0] == 24
+        assert memory.provider.store.read("SELECT COUNT(*) FROM facts")[0][0] == 24
     finally:
         memory.close()
 

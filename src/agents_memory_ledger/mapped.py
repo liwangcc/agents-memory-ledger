@@ -88,12 +88,13 @@ def _stat(path: Path):
 
 
 class Mapped:
-    """The files of the facts in *store*, in *folder*, at their *revisions* (revisions.Revisions). *orig*: the
-    engine, for its reading of keywords; *apply*(args, agent): runs a fact_store call with every check a tool call gets and without asking a person (the
-    host's permission for the file stood in for that), and returns its answer."""
+    """The files of the facts in *store*, in *folder*, at their *revisions* (revisions.Revisions). *engine*:
+    engine/semantic, for its reading of keywords. *apply*(args, agent): runs a fact_store call with every check a
+    tool call gets and without asking a person (the host's permission for the file stood in for that), and returns
+    its answer."""
 
-    def __init__(self, store, revisions, orig, folder, apply):
-        self._store, self._revisions, self._keywords = store, revisions, orig._keywords
+    def __init__(self, store, revisions, engine, folder, apply):
+        self._store, self._revisions, self._keywords = store, revisions, engine.keywords
         self.folder, self._apply = Path(folder), apply
         (self.folder / REJECTED).mkdir(parents=True, exist_ok=True)
         for old in rejected(self.folder.parent):
