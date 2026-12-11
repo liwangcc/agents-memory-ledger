@@ -26,3 +26,10 @@ dist/
 /training/runs/**/*.safetensors
 /training/runs/**/*.npz
 !/training/runs/**/train.log
+# what a training or evaluation run leaves besides its record: checkpoints, markers, raw outputs (a record worth
+# keeping is added by hand)
+/training/runs/**/epoch-*/
+/training/runs/*/adapter_config.json
+/training/runs/**/*.started
+/benchmarks/*-results/
+/benchmarks/results/*/
