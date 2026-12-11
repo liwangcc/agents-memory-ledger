@@ -1,0 +1,154 @@
+{
+  "run": "own-q3r-0.6b-20261211-1",
+  "spec_commit": "3b4410631276e2f1fbedb3f94351fbd4feb61c5e",
+  "source_snapshot": {
+    "file": "memory_store.db",
+    "sha256": "83edfd866b3166b46c60687ec55dec717a2c3aa451cdec7b5c108cbbd6e7aa4f",
+    "current_rows": 163
+  },
+  "sampling": {
+    "eligible": 162,
+    "secret_excluded": 1,
+    "ended_excluded": 0,
+    "user_excluded": 0,
+    "near_duplicates": 36,
+    "new": 20,
+    "prepared": 142,
+    "scaled": false,
+    "seed": 20261211
+  },
+  "writer": {
+    "training": "GPT",
+    "acceptance": "GPT",
+    "independent_ephemeral_sessions": true
+  },
+  "training_queries": {
+    "file": "training-questions.jsonl",
+    "rows": 994,
+    "sha256": "9162d704404a8e9be1f7b0ca30afd92940f0178604d6de7adfb81d8bac2453ee"
+  },
+  "keywords": {
+    "mean_added": 3.0211267605633805,
+    "with_added": 99,
+    "total_added": 429,
+    "facts": 142,
+    "sha256": "c04b3b7d16cf62db5c3724088f7bc5b7119ae3bdaec33f98280c1e0ee61339c1"
+  },
+  "pairs": {
+    "C1": {
+      "file": "pairs-C1.json",
+      "sha256": "24e5e0ce33d8d9dad62f7165870b1705deeaab03c103aeea9cee25c0a98401c7",
+      "train": 4352,
+      "dev": 476,
+      "positive": 1280,
+      "train_facts": 128,
+      "dev_facts": 14,
+      "negative": 3072
+    },
+    "C2": {
+      "file": "pairs-C2.json",
+      "sha256": "95fd17283bf14e374ae76139a322b8234257f0ad0e91273a78178bdc44bd875a",
+      "train": 8704,
+      "dev": 476,
+      "positive": 1409,
+      "train_facts": 128,
+      "dev_facts": 14,
+      "negative": 7295
+    },
+    "D": {
+      "file": "pairs-D.json",
+      "sha256": "52959a7a6a0b752ffdb9e90628a9c1ee441e37f5a08f2e1612247a36ca00727a",
+      "train": 6078,
+      "dev": 750,
+      "positive": 2026,
+      "train_facts": 128,
+      "dev_facts": 14,
+      "negative": 4052
+    }
+  },
+  "replay": {
+    "population": 23304,
+    "seed": 0,
+    "pairs": 4352,
+    "readings": [
+      "strict"
+    ]
+  },
+  "private_data": {
+    "nearest_negatives": 2,
+    "dev_facts": 14,
+    "dev_seed": 20261211,
+    "readings": [
+      "strict",
+      "generic"
+    ]
+  },
+  "base": {
+    "revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+    "sha256": "27cd75a405b9c1b46b59abfd88aaa209e6fed2a1972cde9b70e7659537c5e65b"
+  },
+  "shared_adapter": {
+    "file": "adapter.safetensors",
+    "sha256": "5cbe35ca4e4d38bc4dcbdfc607f1e7b8d12d59f9b73cde74e7eef1569e12bde8"
+  },
+  "adapters": {
+    "C1-seed0": {
+      "file": "adapter_model.safetensors",
+      "sha256": "b55ca4d29edb51a5ee85f243e67f713bc8f18af151e5ec731046278a486aee9f",
+      "bytes": 9189904,
+      "config_file": "adapter_config.json",
+      "config_sha256": "6e658d44f351b173816203f9329fd3295b14e1b92a94388cd18d88260089dc7c"
+    },
+    "C1-seed1": {
+      "file": "adapter_model.safetensors",
+      "sha256": "e9c01ef1f495442c9711859566ac3a138435f6da247a3b729f0df73b56180ecb",
+      "bytes": 9189904,
+      "config_file": "adapter_config.json",
+      "config_sha256": "e8d60c8890883457610fc632cb1d1678e5267a0204f48bb3d5700989c21280b0"
+    },
+    "C2": {
+      "file": "adapter_model.safetensors",
+      "sha256": "5a80fcfe807ce3c3ed79a59c44f582b6e732aeabfb8e5c3039897f8002cb56c5",
+      "bytes": 9189904,
+      "config_file": "adapter_config.json",
+      "config_sha256": "6e658d44f351b173816203f9329fd3295b14e1b92a94388cd18d88260089dc7c"
+    },
+    "D": {
+      "file": "adapter_model.safetensors",
+      "sha256": "378c92c293233fc8c3f668472c4b3bf69d7015671c130686fa6245b46555b5b5",
+      "bytes": 9189904,
+      "config_file": "adapter_config.json",
+      "config_sha256": "e8d60c8890883457610fc632cb1d1678e5267a0204f48bb3d5700989c21280b0"
+    }
+  },
+  "verification": {
+    "C1-seed0": {
+      "arm": "C1-seed0",
+      "pairs": 100,
+      "max_delta": 0.0,
+      "limit": 0.001,
+      "passing": true
+    },
+    "C1-seed1": {
+      "arm": "C1-seed1",
+      "pairs": 100,
+      "max_delta": 0.0,
+      "limit": 0.001,
+      "passing": true
+    },
+    "C2": {
+      "arm": "C2",
+      "pairs": 100,
+      "max_delta": 0.0,
+      "limit": 0.001,
+      "passing": true
+    },
+    "D": {
+      "arm": "D",
+      "pairs": 100,
+      "max_delta": 0.0,
+      "limit": 0.001,
+      "passing": true
+    }
+  }
+}
