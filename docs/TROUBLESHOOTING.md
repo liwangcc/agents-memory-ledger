@@ -38,7 +38,7 @@ agents-memory-ledger doctor --fix    # 自动做能安全自动做的：重新�
 | `doctor` 说侧车在实测期间不再以这个库的侧车应答 | 侧车正好重启了，或者那个地址被别的库的侧车占了 | 再跑一次 `doctor`。这种情况不算测到了「太慢」，不会建议关掉语义召回或精排 |
 | `doctor` 说实测时连接中途断了，或侧车答了错误，没有实测 | 侧车在那一刻重启、退出或出错 | 再跑一次 `doctor`，并看 `<数据目录>\logs\sidecar.log`。这不算「太慢」：只有请求发到了这个库的侧车、等满 10 秒没答，才会建议关掉 |
 | `doctor` 说侧车没有及时说明自己索引的是哪个库，没有实测 | 侧车正忙，或者刚好不在了。这和「换成了别的库的侧车」是两回事 | 再跑一次 `doctor`。不改任何设置 |
-| 状态是 `incompatible`，`doctor` 说侧车答完健康检查就断开连接 | 侧车应答未保持连接，例如配置里的命令直接指向引擎的 `managed_server.py` | 如果占用地址的是另一个程序启动的侧车，先停止该侧车或为本服务选择空闲端口。配置里的命令用 `{server}`（代表安装目录里的 `agents_memory_ledger/sidecar_server.py`），再执行 `agents-memory-ledger service stop`；手工启动也用这个脚本。此状态下仍有健康检查，召回只用词法 |
+| 状态是 `incompatible`，`doctor` 说侧车答完健康检查就断开连接 | 地址上的侧车每次响应后都会关闭连接，例如较早版本的独立脚本 | 为本服务选择空闲端口，或停止占用地址的旧侧车。配置里的命令用 `{server}`（安装目录里的 `agents_memory_ledger/sidecar_server.py`），再执行 `agents-memory-ledger service stop`。此状态下召回只用词法 |
 | 命令行或适配器报「服务没有应答」 | 进程在沙箱里，或用另一个账户运行，读不到令牌 | 用你的普通用户身份运行。服务由谁启动，令牌就只归谁读 |
 | 召回结果或 `status` 里语义显示「降级」 | 看 `degraded_reason` 和 `semantic.state`，含义见[使用说明](USER-GUIDE.md#状态) | `doctor` 对每一种都给做法，下面几行是常见的 |
 | `doctor` 警告「侧车正在加载模型」 | 服务刚启动，侧车还没加载完（CPU 上二三十秒，第一次更久） | 等。这是警告不是错误，退出码 0。几分钟还不好看 `<数据目录>\logs\sidecar.log` |

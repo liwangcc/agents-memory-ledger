@@ -2,6 +2,7 @@
 published address (service.json) and token, and the log file."""
 from __future__ import annotations
 
+import copy
 import logging
 import os
 import re
@@ -121,13 +122,31 @@ def failed(exc: BaseException, frames: int = 8) -> str:
     return f"{type(exc).__name__} at {where}" if where else type(exc).__name__
 
 
+class DiagnosticFormatter(logging.Formatter):
+    """Third-party log messages and exception text can contain complete request bodies."""
+    _reviewed = {"agents_memory_ledger.service", "agents_memory_ledger.sidecar", "agents_memory_ledger.mcp",
+                 "agents_memory_ledger.engine.semantic", "agents_memory_ledger.engine.semantic.write_gate"}
+
+    def format(self, record):
+        record = copy.copy(record)
+        if record.name not in self._reviewed:
+            record.name = "dependency"
+            record.msg = f"{Path(record.pathname).name}:{record.lineno} {record.funcName}"
+            record.args = ()
+        if record.exc_info and record.exc_info[1]:
+            record.msg = record.getMessage() + " (" + failed(record.exc_info[1]) + ")"
+            record.args = ()
+        record.exc_info = record.exc_text = record.stack_info = None
+        return super().format(record)
+
+
 def log_to_file(data_dir: Path) -> logging.Handler:
     """The service's log: request lines without bodies, and warnings of the engine. No fact text, no prompt,
     no token is formatted into either. Returns the handler to remove when the service ends."""
     path = data_dir / LOG
     path.parent.mkdir(parents=True, exist_ok=True)
     handler = RotatingFileHandler(path, maxBytes=1 << 20, backupCount=3, encoding="utf-8")
-    handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s %(message)s"))
+    handler.setFormatter(DiagnosticFormatter("%(asctime)s %(levelname)s %(name)s %(message)s"))
     root = logging.getLogger()
     root.addHandler(handler)
     root.setLevel(logging.WARNING)

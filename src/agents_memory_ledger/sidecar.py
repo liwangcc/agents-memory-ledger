@@ -14,11 +14,11 @@ import urllib.parse
 from pathlib import Path
 
 from . import lifecycle
-from .config import RECALL_LIMIT_MS, Config
+from .config import DEFAULT_SIDECAR_URL, RECALL_LIMIT_MS, Config
 
 LOG = logging.getLogger("agents_memory_ledger.sidecar")
 SERVER = Path(__file__).with_name("sidecar_server.py")  # the sidecar this package ships: "{server}" in a command
-DEFAULT_URL = "http://127.0.0.1:8791"  # where the engine looks for a sidecar when no address is set
+DEFAULT_URL = DEFAULT_SIDECAR_URL  # where the engine looks for a sidecar when no address is set
 OUTPUT = lifecycle.LOG.with_name("sidecar.log")
 JUDGE_FLOOR_MS = 1500  # the engine gives its judge at least this long, whatever recall.semantic_timeout_ms says
 PROBE_SECONDS = 10.0  # how long timed() waits: a lookup this slow fits no wait recall is allowed
@@ -77,13 +77,15 @@ def state(config: Config, process: subprocess.Popen | None = None) -> dict:
         if process.poll() is None:
             return {"state": "starting", **ours}
         return {"state": "failed", "detail": f"the sidecar exited with code {process.returncode}", **ours}
-    seen = {**ours, "device": answer.get("device"), "facts_indexed": answer.get("facts_indexed"),
-            "facts": answer.get("facts"), "judge_loaded": bool(answer.get("judge")),
+    device = answer.get("device")
+    seen = {**ours, "device": device if device in ("cpu", "cuda", "mps") else None,
+            "facts_indexed": answer.get("facts_indexed") if type(answer.get("facts_indexed")) is int else None,
+            "facts": answer.get("facts") if type(answer.get("facts")) is int else None, "judge_loaded": bool(answer.get("judge")),
             "reminder_loaded": bool(answer.get("keep"))}
     if answer.get("store_id") != ours["store_id"]:
         return {"state": "foreign", **seen}
     if answer.get("ok") is not True:
-        return {"state": "failed", "detail": str(answer.get("error") or "its model did not load")[:200], **seen}
+        return {"state": "failed", "detail": "the sidecar reported that its model did not load", **seen}
     if not answer.get("keeps_connection"):
         return {"state": "incompatible", "detail": INCOMPATIBLE, **seen}
     counted = isinstance(seen["facts_indexed"], int) and isinstance(seen["facts"], int)
@@ -228,10 +230,12 @@ def start(config: Config) -> subprocess.Popen | None:
     command = [str(SERVER) if part == "{server}" else part for part in embedding["command"]]
     output = config.data_dir / OUTPUT
     output.parent.mkdir(parents=True, exist_ok=True)
+    environ["SEMANTIC_LOG"] = str(output)
     try:
-        with output.open("ab") as log:
-            process = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
-                                       env=environ, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        # Dependencies may print inputs and credentials to either stream. The bundled sidecar writes its
+        # reviewed diagnostics directly to SEMANTIC_LOG, including safe locations for startup failures.
+        process = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                   env=environ, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     except OSError as exc:  # recall stays lexical; the doctor says the sidecar does not answer
         LOG.error("the sidecar could not be started (%s)", lifecycle.failed(exc))
         return None

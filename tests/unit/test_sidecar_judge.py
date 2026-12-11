@@ -74,6 +74,28 @@ def test_the_generic_reading_reads_only_the_facts_it_is_given(server, monkeypatc
     assert len(texts) == 3 and all("retrieve relevant passages" in text for text in texts)
 
 
+def test_a_sidecar_failure_records_its_location_and_omits_private_text(server, tmp_path, monkeypatch):
+    from http.server import BaseHTTPRequestHandler
+    from io import BytesIO
+
+    marker = "synthetic private fixture"
+    def encode(*args, **kwargs):
+        raise ValueError(marker)
+
+    path = tmp_path / "sidecar.log"
+    monkeypatch.setenv("SEMANTIC_LOG", str(path))
+    server.STATE.update(ready=True, model=SimpleNamespace(encode=encode))
+    answers = []
+    request = SimpleNamespace(path="/embed", headers={"Content-Length": "2"}, rfile=BytesIO(b"{}"),
+                              _send=lambda code, body: answers.append((code, body)))
+    server.Handler.do_POST(request)
+    assert answers == [(500, {"error": "sidecar request failed"})]
+    logged = path.read_text(encoding="utf-8")
+    assert "ValueError" in logged and "test_sidecar_judge.py:" in logged and " encode" in logged
+    assert marker not in logged
+    assert server.Handler.protocol_version == "HTTP/1.1" and BaseHTTPRequestHandler.protocol_version == "HTTP/1.0"
+
+
 @pytest.mark.parametrize("layers,method", [(["linear_attention", "full_attention"], "_judge_whole"),
                                             (["full_attention"], "_judge_shared")])
 def test_cpu_batches_use_a_cache_the_model_supports(server, monkeypatch, layers, method):

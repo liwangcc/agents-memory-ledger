@@ -7,8 +7,9 @@ Run:
     python server.py
 
 Environment overrides:
-    SEMANTIC_DB     path to your holographic fact store (SQLite). REQUIRED in practice —
-                    point this at the DB used by the holographic memory provider.
+    SEMANTIC_DB     path to the holographic fact store (SQLite), required
+    SEMANTIC_STORE_ID   identity of that store, required
+    SEMANTIC_LOG    path for the sidecar's diagnostics (default: standard output)
     SEMANTIC_MODEL  path to a local model directory (default: ./models/bge-m3)
     SEMANTIC_PORT   listen port (default: 8791)
     SEMANTIC_CACHE  vector cache directory, one per model and version (default: ./cache)
@@ -40,6 +41,7 @@ import sqlite3
 import sys
 import threading
 import time
+import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -52,7 +54,6 @@ SVC = Path(__file__).resolve().parent
 # The managed runtime also launches this file directly with python -I.
 sys.path.insert(0, str(SVC))
 from reranker_prompt import keep_prefix, pair_prefix
-# Point SEMANTIC_DB at your holographic fact store. The default is a placeholder next to this file.
 DB = Path(os.environ["SEMANTIC_DB"]).resolve()
 MODEL = Path(os.environ.get("SEMANTIC_MODEL", str(SVC / "models" / "bge-m3")))
 CACHE = Path(os.environ.get("SEMANTIC_CACHE", str(SVC / "cache")))
@@ -85,17 +86,28 @@ _JUDGE_READINGS = {
 # seconds on a CPU.
 JUDGE_NEAREST = {"cuda": 5}
 _KW = "keywords: "  # the base's marker line in a fact's tags
-CACHE.mkdir(parents=True, exist_ok=True)
 
 def log(msg):
-    print(f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] {msg}", flush=True)
+    line = f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] {msg}"
+    if path := os.environ.get("SEMANTIC_LOG"):
+        with open(path, "a", encoding="utf-8") as out:
+            out.write(line + "\n")
+    else:
+        print(line, flush=True)
+
+
+def log_failure(operation, exc):
+    # This script also runs in an isolated model runtime without the Ledger package on its import path.
+    frames = traceback.extract_tb(exc.__traceback__)[-8:]
+    where = " < ".join(f"{Path(f.filename).name}:{f.lineno} {f.name}" for f in reversed(frames))
+    log(f"{operation}: {type(exc).__name__} at {where}")
 
 LOCK = threading.RLock()
 INDEX_LOCK = threading.Lock()
 _INDEX_BATCH = 4
 _INDEX_INTERVAL = 2.0
 STATE = {"model": None, "device": "cpu", "dim": 0, "vecs": {}, "hashes": {}, "ready": False, "error": "",
-         "judge": None, "keep": False}
+         "judge": None, "adapters": None, "keep": False}
 
 _TRIM_ABOVE = 512 << 20  # bytes resident before Windows is told to take pages back: serving needs about 150 MB
 
@@ -118,7 +130,7 @@ def release():
             if k.K32GetProcessMemoryInfo(me, info, 72) and info[2] > _TRIM_ABOVE:
                 k.K32EmptyWorkingSet(me)
     except Exception as e:  # housekeeping never fails a request
-        log(f"release failed: {type(e).__name__}: {e}")
+        log_failure("release failed", e)
 
 CLIENTS = {}  # pid -> its process handle on Windows (else None): the Hermes processes that have used this service
 _CLIENTS_LOCK = threading.Lock()
@@ -196,7 +208,7 @@ def load_model():
         log(STATE["error"])
         return
     STATE.update(model=m, device=dev, dim=dim, ready=True)
-    log(f"model {MODEL_ID} loaded on {dev} in {time.time()-t0:.1f}s")
+    log(f"model loaded in {time.time()-t0:.1f}s")
     vf, hf = CACHE / "vectors.npz", CACHE / "hashes.json"
     if vf.exists() and hf.exists():
         try:
@@ -206,7 +218,7 @@ def load_model():
             STATE["hashes"] = {k: v for k, v in hashes.items() if k in STATE["vecs"]}  # another size: made again
             log(f"cache loaded: {len(STATE['vecs'])} vectors")
         except Exception as e:
-            log(f"cache load failed, rebuilding: {e}")
+            log_failure("cache load failed, rebuilding", e)
             STATE["vecs"], STATE["hashes"] = {}, {}
 
 def load_judge():
@@ -238,17 +250,18 @@ def load_judge():
             if keep:
                 held.attach("keep", KEEP_ADAPTER)
             held.use("judge")  # the one in use but inside /keep, which holds LOCK from its switch to its switch back
-            model.set_adapter = held.use  # as a PEFT model names it: keep_scores switches by that name
+            STATE["adapters"] = held
         STATE["judge"] = (tok, model, yes, no, dev)
         judge_scores("warmup", ["warmup"] * 2)  # two: the reading this device will use
         if keep:  # its first message would else wait on CUDA's setup, past what the reminder is given
             keep_scores(["warmup"] * 2, "keep")
             held.use("judge")
         STATE["keep"] = keep
-        log(f"judge loaded on {dev} in {time.time()-t0:.1f}s" + (", with the reminder adapter" if keep else ""))
+        log(f"judge loaded in {time.time()-t0:.1f}s" + (", with the reminder adapter" if keep else ""))
     except Exception as e:
         STATE["judge"] = None
-        log(f"judge not loaded, /judge is off: {type(e).__name__}: {e}")
+        STATE["adapters"] = None
+        log_failure("judge unavailable", e)
 
 def judge_scores(query, docs, reading="strict"):
     """{reading: [yes-minus-no logit per doc]}, in one reading. Reading every pair twice took half the judge's time
@@ -282,7 +295,7 @@ def keep_scores(sentences, adapter):
         return []
     with LOCK, torch.inference_mode():
         tok, model, yes, no, dev = STATE["judge"]
-        model.set_adapter(adapter)
+        STATE["adapters"].use(adapter)
         prefix = keep_prefix(_JUDGE_HEAD)
         texts = [prefix + text + _JUDGE_TAIL for text in sentences]
         rows = tok(texts, add_special_tokens=False, verbose=False)["input_ids"]
@@ -391,7 +404,7 @@ def index_in_background(stop):
         try:
             sync(_INDEX_BATCH, background=True)
         except Exception as e:
-            log(f"background index error: {type(e).__name__}: {e}")
+            log_failure("background index error", e)
 
 
 def current_vector(fact):
@@ -457,6 +470,8 @@ def rank_and_judge(query, ids, k, min_trust, reading="strict"):
         return out, len(facts)
 
 class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"  # verify store identity and send work over the same connection
+
     def _send(self, code, obj):
         body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
         self.send_response(code)
@@ -505,7 +520,7 @@ class Handler(BaseHTTPRequestHandler):
                 ids = [int(i) for i in req.get("ids") or []]
                 reading = str(req.get("reading") or "strict")
                 if reading not in _JUDGE_READINGS:
-                    return self._send(400, {"error": f"no reading {reading!r}"})
+                    return self._send(400, {"error": "unknown judge reading"})
                 out, total = rank_and_judge(str(req.get("query", "")), ids, int(req.get("k", 10)),
                                             float(req.get("min_trust", 0.3)), reading)
                 self._send(200, {"facts": out, "embedded": 0, "total": total,
@@ -518,7 +533,7 @@ class Handler(BaseHTTPRequestHandler):
                     try:
                         scores = keep_scores([str(s) for s in req.get("sentences") or []], "keep")
                     finally:
-                        STATE["judge"][1].set_adapter("judge")
+                        STATE["adapters"].use("judge")
                 self._send(200, {"scores": scores, "ms": round((time.time() - t0) * 1000, 1)})
             elif self.path == "/sync":
                 t0 = time.time()
@@ -535,16 +550,17 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self._send(404, {"error": "not found"})
         except Exception as e:
-            log(f"request error: {type(e).__name__}: {e}")
-            self._send(500, {"error": f"{type(e).__name__}: {e}"})
+            log_failure("request error", e)
+            self._send(500, {"error": "sidecar request failed"})
         finally:
             release()
 
     def log_message(self, fmt, *args):
         pass
 
-if __name__ == "__main__":
-    log(f"starting: db={DB} model={MODEL} port={PORT}")
+def main():
+    CACHE.mkdir(parents=True, exist_ok=True)
+    log(f"starting on port {PORT}")
     with ThreadingHTTPServer(("127.0.0.1", PORT), Handler) as srv:
         load_model()
         load_judge()
@@ -559,3 +575,11 @@ if __name__ == "__main__":
             srv.serve_forever()
         finally:
             stop_index.set()
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as exc:
+        log_failure("sidecar stopped", exc)
+        sys.exit(1)
