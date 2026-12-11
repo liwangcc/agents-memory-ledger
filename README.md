@@ -83,7 +83,7 @@ The LoRA was trained on 27 synthetic stores (23,328 pairs) and evaluated on thre
 
 ## Further reading
 
-[Installation (中文)](docs/INSTALL.md) · [User guide (中文)](docs/USER-GUIDE.md) · [Troubleshooting (中文)](docs/TROUBLESHOOTING.md) · [Migration and rollback (中文)](docs/MIGRATION.md) · [Architecture (中文)](docs/ARCHITECTURE.md) · [Roadmap (中文)](docs/ROADMAP.md)
+[Installation (中文)](docs/INSTALL.md) · [User guide (中文)](docs/USER-GUIDE.md) · [Troubleshooting (中文)](docs/TROUBLESHOOTING.md) · [Weekly memory audit (中文)](docs/MEMORY-AUDIT.md) · [Migration and rollback (中文)](docs/MIGRATION.md) · [Architecture (中文)](docs/ARCHITECTURE.md) · [Roadmap (中文)](docs/ROADMAP.md)
 
 There is no PyPI release. To install from a checkout in an existing virtual environment, use `python -m pip install ".[mcp]"`. For development, use `python -m pip install -e ".[dev]"`, then `python -m pytest -q`. Tests use temporary stores rather than personal memory or account credentials.
 

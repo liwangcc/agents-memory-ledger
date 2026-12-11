@@ -125,6 +125,6 @@ agents-memory-ledger ui
 
 ## 文档与测试
 
-- [日常用法与设置](docs/USER-GUIDE.md) · [Agent 和 MCP 接入](docs/AGENT-ADAPTERS.md) · [排查](docs/TROUBLESHOOTING.md) · [架构与 HTTP 接口](docs/ARCHITECTURE.md)
+- [日常用法与设置](docs/USER-GUIDE.md) · [Agent 和 MCP 接入](docs/AGENT-ADAPTERS.md) · [排查](docs/TROUBLESHOOTING.md) · [每周记忆巡检](docs/MEMORY-AUDIT.md) · [架构与 HTTP 接口](docs/ARCHITECTURE.md)
 - `python -m pip install -e ".[dev]"` 后运行 `python -m pytest -q`。测试使用虚构事实和临时库，不需要日常数据库、模型权重或账号凭据。
 - [合成学习场景](benchmarks/synthetic.json) · [跨引擎回放夹具](tests/parity/hermes_transcript.json) · [第三方归属](NOTICE)
