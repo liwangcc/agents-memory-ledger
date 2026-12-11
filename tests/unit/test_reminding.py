@@ -64,10 +64,16 @@ def test_a_message_is_reminded_for_by_the_adapter_where_the_sidecar_holds_one(me
     assert CUE in found["context"] and found["reminded"] == "adapter" and sent[-1] == "/keep"
     assert recall(ASK)["reminded"] == ""
     asked = sent.count("/keep")
-    assert recall("From now on, log the copper kettles apart.")["reminded"] == "words"  # the word list: not asked
+    # a word of the word list in a sentence the adapter reads: the adapter's answer stands, either way
+    assert recall("From now on, log the copper kettles apart.")["reminded"] == "adapter"
+    assert recall("From now on, log the steel kettles apart.")["reminded"] == ""
+    assert sent.count("/keep") == asked + 2 == 4
+    # said outright, too short for the adapter to read, or holding a credential: the word list, and nothing is sent
+    for prompt in ("记住：钢壶和铜壶分开记。", "改天吧", f"From now on the steel kettle's key is sk-proj-{'a1B2' * 12}."):
+        assert recall(prompt)["reminded"] == "words", prompt
     assert recall(f"The copper kettle's key is sk-proj-{'a1B2' * 12}.")["reminded"] == ""  # a credential: not sent
-    assert sent.count("/keep") == asked == 2
-    assert memory.saving["by_adapter"] == 1 and memory.saving["by_meaning"] == 0 and memory.saving["reminded"] == 2
+    assert sent.count("/keep") == 4
+    assert memory.saving["by_adapter"] == 2 and memory.saving["by_meaning"] == 0 and memory.saving["reminded"] == 5
 
     # the adapter gives no answer: the library is asked in its place
     memory._reminding = reminding.Adapter(lambda sentences, seconds: (_ for _ in ()).throw(TimeoutError()))
@@ -76,6 +82,7 @@ def test_a_message_is_reminded_for_by_the_adapter_where_the_sidecar_holds_one(me
         [1.0, 0.0] if text in keep else [0.0, 1.0] if text in plain else [0.8, 0.6] for text in texts])
     memory._keeping.load()
     assert recall("We keep every copper kettle on the top shelf.")["reminded"] == "meaning"
+    assert recall("From now on, log the steel kettles apart.")["reminded"] == "words"  # no model answered: the word list
 
 
 def test_memory_toml_names_the_adapters_and_says_when_the_reminder_has_no_base(tmp_path):

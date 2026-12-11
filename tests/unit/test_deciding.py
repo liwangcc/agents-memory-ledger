@@ -70,11 +70,14 @@ def test_a_message_is_reminded_for_by_the_model_and_by_the_library_when_it_fails
     found = recall("We log every copper kettle apart from the steel ones.")
     assert CUE in found["context"] and found["reminded"] == "decision" and endpoint.asked[0][1] is None  # no key
     assert recall("Which row of this sheet has a count?")["reminded"] == ""
-    assert recall("From now on, log the copper kettles apart.")["reminded"] == "words"  # the word list: not asked
+    # a word of the word list in a sentence the model reads: the model's answer stands, either way
+    assert recall("From now on, log the copper kettles apart.")["reminded"] == "decision"
+    assert recall("From now on, log the steel kettles apart.")["reminded"] == ""
     asked = len(endpoint.asked)
+    assert recall("记住：钢壶和铜壶分开记。")["reminded"] == "words"  # said outright: not asked
     assert recall(f"The copper kettle's key is sk-proj-{'a1B2' * 12}.")["reminded"] == ""  # a credential: not sent
-    assert len(endpoint.asked) == asked == 2
-    assert memory.saving["reminded"] == 2 and memory.saving["by_decision"] == 1 and memory.saving["by_meaning"] == 0
+    assert len(endpoint.asked) == asked == 4
+    assert memory.saving["reminded"] == 3 and memory.saving["by_decision"] == 2 and memory.saving["by_meaning"] == 0
 
     endpoint.shutdown()  # the endpoint is gone: the library is asked (none embeds here), and the turn goes on
     endpoint.server_close()
