@@ -119,6 +119,10 @@ class Memory:
         self.data_dir.mkdir(parents=True, exist_ok=True)
         host.configure(self.data_dir, settings)
         self._engine = host.import_provider_module("semantic")
+        # Two locks, always taken in this order: _engine_lock for anything that enters the engine (it was written for
+        # one caller at a time), _lock for what this class keeps. A recall holds the engine while it waits on the
+        # sidecar but not _lock, so another session's after-tool check (updates) need not wait for it.
+        self._engine_lock = threading.RLock()
         self._lock = threading.RLock()
         # Fact ids read by `get` since the last message of each session that reports its messages (recall).
         # Like every record of a session here, kept for the most recent sessions only (sessions.py, _touch).
@@ -236,56 +240,75 @@ class Memory:
         unverified turn the service refuses starts the read budget over; a refused source changes nothing else."""
         key = f"{agent}:{session_id}"
         person = source in ("person", "unverified")
-        with self._lock:
-            self._touch(key)
-            if source != "explicit":
-                if turn_id and self._turns.get(key) == turn_id:
-                    self.recall_counts["steered"] += 1
-                    return {**nothing(), "steered": True}
-                if not person and source != "unverified-refused":  # background, or nothing the service knows
-                    if turn_id and source == "background":
-                        self._side_turns[key] = [*self._side_turns.get(key, [])[-15:], turn_id]
-                    self.recall_counts["refused"] += 1
-                    return {**nothing(), "refused": "source"}
-                if turn_id:
-                    self._turns[key] = turn_id
-                if person or turn_id:
-                    self._read[key] = 0  # a new message: this session's read budget starts over
-                if not person:
-                    self.recall_counts["refused"] += 1
-                    return {**nothing(), "refused": "source"}
-            empty = not isinstance(prompt, str) or not prompt.strip()
-            if empty or (skip_trivial and is_trivial(prompt)):
-                if person:  # a message all the same: an empty prompt opens a turn, a short reply is one
-                    self._keep(key, [], opens=empty)
-                return nothing()
+        with self._engine_lock:
+            with self._lock:
+                begun = self._recall_begins(prompt, key, source, person, skip_trivial, turn_id)
+            if begun is not None:
+                return begun
+            # the engine's lookup, the sidecar's answers and the reminder's: _lock is free meanwhile
             provider = self.provider
-            self._asked, self._judge, self._lacks = [], None, None
-            self._look()  # what was done to the files since, before anything is said of the facts
             provider.on_turn_start(0, prompt)
-            self.recall_counts[source] += 1  # the engine searches: counted here, whatever becomes of what it finds
-            # a fact listed under the block by its label: by its title when it is too long to be its own label
-            block = self._titles.listed(provider.prefetch(prompt, session_id=key) or "")
-            stages, why = self._stages(self._asked, self._lacks)
-            ids = [int(i) for i in self._engine.ID_RE.findall(block)]
-            rows = {row["fact_id"]: row for row in provider.store.read(
-                f"SELECT fact_id, content, trust_score FROM facts WHERE fact_id IN ({','.join('?' * len(ids))})",
-                ids)} if ids else {}
-            origins = provider.store.origins(ids) if ids else {}
-            revs, held = self._showed(key, ids), self._documents.current(ids)
-            notice = files = ""
-            if person:  # the news of the last messages' facts goes with this one's lines; these facts join them
-                notice, _ = self._updates(key)
-                self._keep(key, ids, opens=False)
-                # a document's file that is gone, a change to a fact's file that was not taken: for the person
-                files = "\n\n".join(filter(None, [self._documents.report(), self._mapped.report()]))
-            # which of the two said so, for the service's log: self.saving lasts only as long as the process
+            block = provider.prefetch(prompt, session_id=key) or ""
             reminded = self._reminded(prompt) if person else ""
-            cue = _CUE if reminded else ""
-            self.saving["reminded"] += bool(cue)
-            # what the user set for every session: with the session's first message, and when it changed
-            always = self._standing.due(key) if person else ""
-            indicator = self._indicator(ids) if person and ids else ""
+            with self._lock:
+                return self._recalled_for(key, person, block, reminded)
+
+    def _recall_begins(self, prompt, key: str, source: str, person: bool, skip_trivial: bool, turn_id: str):
+        """A recall's first part, under both locks: the answer when there is nothing to look up (a turn steered, a
+        source refused, an empty or trivial message), else None, the session's turn and read budget set and the files
+        looked at."""
+        self._touch(key)
+        if source != "explicit":
+            if turn_id and self._turns.get(key) == turn_id:
+                self.recall_counts["steered"] += 1
+                return {**nothing(), "steered": True}
+            if not person and source != "unverified-refused":  # background, or nothing the service knows
+                if turn_id and source == "background":
+                    self._side_turns[key] = [*self._side_turns.get(key, [])[-15:], turn_id]
+                self.recall_counts["refused"] += 1
+                return {**nothing(), "refused": "source"}
+            if turn_id:
+                self._turns[key] = turn_id
+            if person or turn_id:
+                self._read[key] = 0  # a new message: this session's read budget starts over
+            if not person:
+                self.recall_counts["refused"] += 1
+                return {**nothing(), "refused": "source"}
+        empty = not isinstance(prompt, str) or not prompt.strip()
+        if empty or (skip_trivial and is_trivial(prompt)):
+            if person:  # a message all the same: an empty prompt opens a turn, a short reply is one
+                self._keep(key, [], opens=empty)
+            return nothing()
+        self._asked, self._judge, self._lacks = [], None, None
+        self._look()  # what was done to the files since, before anything is said of the facts
+        self.recall_counts[source] += 1  # the engine searches: counted here, whatever becomes of what it finds
+        return None
+
+    def _recalled_for(self, key: str, person: bool, block: str, reminded: str) -> dict:
+        """A recall's last part, under both locks: the engine's *block* laid out with what the session is told."""
+        provider = self.provider
+        # a fact listed under the block by its label: by its title when it is too long to be its own label
+        block = self._titles.listed(block)
+        stages, why = self._stages(self._asked, self._lacks)
+        ids = [int(i) for i in self._engine.ID_RE.findall(block)]
+        rows = {row["fact_id"]: row for row in provider.store.read(
+            f"SELECT fact_id, content, trust_score FROM facts WHERE fact_id IN ({','.join('?' * len(ids))})",
+            ids)} if ids else {}
+        origins = provider.store.origins(ids) if ids else {}
+        revs, held = self._showed(key, ids), self._documents.current(ids)
+        notice = files = ""
+        if person:  # the news of the last messages' facts goes with this one's lines; these facts join them
+            notice, _ = self._updates(key)
+            self._keep(key, ids, opens=False)
+            # a document's file that is gone, a change to a fact's file that was not taken: for the person
+            files = "\n\n".join(filter(None, [self._documents.report(), self._mapped.report()]))
+        # which of the two said so (reminded), for the service's log: self.saving lasts only as long as the process
+        cue = _CUE if reminded else ""
+        self.saving["reminded"] += bool(cue)
+        # what the user set for every session: with the session's first message, and when it changed
+        always = self._standing.due(key) if person else ""
+        indicator = self._indicator(ids) if person and ids else ""
+
         def marked(m) -> str:
             """A recalled line with its fact's revision, which a write to the fact gives back (expect) without reading
             it again, and the path of any attached document."""
@@ -357,15 +380,26 @@ class Memory:
         leaves the news for the session's own next tool. *wrote*: the files the tool that just ran wrote, where
         the host says (its own file tools): a fact's document among them is the session's own change (_wrote)."""
         key = f"{agent}:{session_id}"
-        with self._lock:
-            self._touch(key)
-            if turn_id and turn_id in self._side_turns.get(key, []):
-                return {"notice": "", "fact_ids": []}
-            before = self._documents.at(wrote)  # the documents among them, as they were at the look before that tool
-            self._look(agent)  # the tool that just ran may have written a fact's file: taken or refused here
-            over, unseen = self._wrote(key, before)
-            notice, ids = self._updates(key)
-            notice = "\n\n".join(filter(None, [over, notice, self._mapped.report()]))
+        # runs after every tool of every agent: it waits for no other session's recall. Taking a fact's file into the
+        # store enters the engine, so the facts' files are looked at only when the engine is free; else at the next
+        # look (this session's next tool, or the recall's own when it ends)
+        engine = self._engine_lock.acquire(blocking=False)
+        try:
+            with self._lock:
+                self._touch(key)
+                if turn_id and turn_id in self._side_turns.get(key, []):
+                    return {"notice": "", "fact_ids": []}
+                before = self._documents.at(wrote)  # the documents among them, as at the look before that tool
+                if engine:
+                    self._look(agent)  # the tool that just ran may have written a fact's file: taken or refused here
+                else:
+                    self._documents.sync()
+                over, unseen = self._wrote(key, before)
+                notice, ids = self._updates(key)
+                notice = "\n\n".join(filter(None, [over, notice, self._mapped.report()]))
+        finally:
+            if engine:
+                self._engine_lock.release()
         return {"notice": notice, "fact_ids": [*unseen, *ids]}
 
     def _wrote(self, key: str, before: dict) -> tuple[str, list[int]]:
@@ -471,7 +505,7 @@ class Memory:
     def system_prompt(self) -> str:
         """What the engine tells the model about its memory (how to use the tools, where a new memory goes, the fact
         catalog when it is on), and that this memory is the one to keep things in."""
-        with self._lock:
+        with self._engine_lock, self._lock:
             block = "\n".join(line for line in (self.provider.system_prompt_block() or "").split("\n")
                               if not line.startswith(_UNSAID))
             catalog = self._titles.listed(block)
@@ -480,7 +514,7 @@ class Memory:
     def standing(self, text: str | None = None) -> dict:
         """The standing memory as the settings page shows it; with *text*, the user's own text in its place first
         (ValueError when it is too long)."""
-        with self._lock:
+        with self._engine_lock, self._lock:
             return self._standing.state() if text is None else self._standing.write(text)
 
     def files(self) -> dict:
@@ -506,7 +540,7 @@ class Memory:
         (action "approve" or "block", the message to show, and for a deletion the snapshot it is bound to).
         Action "changed": nobody is asked, a fact the call names is not at the version the call gives for it, or the
         call gives none for it. Action "invalid": the revisions it gives are not {"<fact_id>": <rev>}."""
-        with self._lock:
+        with self._engine_lock, self._lock:
             self._look()
             refused = (self._too_long(name, args) or self._misfit(name, args)
                        or self._stale(f"{agent}:{session_id}", name, args))
@@ -766,7 +800,7 @@ class Memory:
             return _refused("invalid", f"Nothing was done: there is no such action.{more}")
         if name == "fact_store" and args.get("action") == toolface.HELP:
             return toolface.help(self._reference, args.get("query"))
-        with self._lock:
+        with self._engine_lock, self._lock:
             provider = self.provider
             provider.platform = agent or "agents-memory-ledger"  # the engine's label for the surface a write came from
             key = f"{agent}:{session_id}"
