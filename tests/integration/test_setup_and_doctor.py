@@ -169,7 +169,7 @@ def test_what_the_settings_page_calls(tmp_path, homes):
         assert settings.load(data, {}).values["lifecycle"]["idle_seconds"] == 120
         for refused in ({"partitions.mode": "agent"}, {"lifecycle.idle_secs": 5}, {"recall.repeat_turns": "many"}, {}):
             assert ask("POST", "/v1/config", {"updates": refused})[0] == 400
-        assert settings.load(data, {}).values["partitions"]["mode"] == "shared"
+        assert "partitions" not in settings.load(data, {}).values
         assert FACTS[0][0] not in json.dumps([ask("GET", "/v1/doctor")[1], ask("GET", "/v1/logs")[1]])
     finally:
         service.close()

@@ -21,6 +21,9 @@ def test_no_file_is_the_daily_behaviour(tmp_path):
 def test_the_written_defaults_read_back_the_same(tmp_path):
     config = load(tmp_path, settings.default_text())
     assert config.values == settings.DEFAULTS and not config.warnings
+    # older versions wrote one shared partition into every file: it reads as before, unsaid
+    older = load(tmp_path, settings.default_text() + '\n[partitions]\nmode = "shared"\ndefault = "shared"\n')
+    assert older.values == settings.DEFAULTS and not older.warnings
 
 
 def test_what_has_no_effect_is_said(tmp_path):
@@ -32,7 +35,8 @@ def test_what_has_no_effect_is_said(tmp_path):
 
 
 @pytest.mark.parametrize("text", [
-    '[partitions]\nmode = "agent"\n',  # would silently share one store
+    '[partitions]\nmode = "agent"\n',  # would silently share one store: not a setting, still refused
+    '[partitions]\ndefault = "mine"\n',
     '[service]\nhost = "0.0.0.0"\n',  # loopback only
     '[service]\nport = 70000\n',
     '[recall]\nrepeat_turns = "6"\n',

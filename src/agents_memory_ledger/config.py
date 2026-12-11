@@ -53,7 +53,6 @@ DEFAULTS: dict = {
     # that cannot say it asks no one (Antigravity's hooks do not say its permission mode), on the person's word
     "approvals": {"mode": "inherit-host", "batch_delete": "one-confirmation", "token_seconds": 600, "language": "en",
                   "unasked_agents": []},
-    "partitions": {"mode": "shared", "default": "shared"},
     "adapters": {"codex": {"enabled": True, "automatic_recall": True},
                  "hermes": {"enabled": True, "automatic_recall": True}},
     "engine": {},  # any other setting of the Holographic engine, passed through as written
@@ -66,7 +65,6 @@ CHOICES = {
     "recall.max_facts": {5},  # the engine's own count: 5 facts by words, 7 with the semantic ones
     "models.embedding.mode": {"off", "local"}, "approvals.mode": {"inherit-host"},
     "approvals.batch_delete": {"one-confirmation"}, "approvals.language": {"en", "zh"},
-    "partitions.mode": {"shared"}, "partitions.default": {"shared"},
 }
 # Read and checked, without effect until the stage that uses them: named in a warning when the file sets them.
 NOT_APPLIED = {
@@ -183,6 +181,11 @@ def _checked(name: str, value, default):
 
 def _checked_whole(given: dict, config: Config) -> dict:
     """*given* over the defaults, with the rules that span more than one setting."""
+    # one shared store: a partition asked for must not be taken and shared silently (docs/SPEC.md 9.3); the
+    # all-shared section older versions wrote into every memory.toml is taken without a word
+    asked = given.pop("partitions", None)
+    if asked is not None and (not isinstance(asked, dict) or any(value != "shared" for value in asked.values())):
+        raise ConfigError("there is one shared store: [partitions] would separate nothing, so take it out")
     values = _merge(DEFAULTS, given, "", config)
     if values["version"] != 1:  # where a later layout's migration goes
         raise ConfigError(f"{FILE} is version {values['version']}; this program reads version 1")

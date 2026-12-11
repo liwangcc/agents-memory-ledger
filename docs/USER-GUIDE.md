@@ -188,7 +188,8 @@ Agent 写的。
 读了但暂不生效的（写了会有一条警告）：`models.embedding.idle_unload_seconds`、`models.reranker.cpu_strategy`、
 `adapters.*`、`storage.backup_before_migration`。只接受一个取值、写别的值直接报错的：
 `recall.max_facts = 5`（引擎每轮固定最多 5 条词法事实，加语义最多 7 条；想压缩召回内容用 `recall.max_tokens`）、
-`approvals.mode = "inherit-host"`、`approvals.batch_delete = "one-confirmation"`、`partitions.mode = "shared"`。
+`approvals.mode = "inherit-host"`、`approvals.batch_delete = "one-confirmation"`。只有一个所有 Agent 共用的库，没有分区设置；
+写了 `[partitions]` 而值不是 `shared` 会直接报错，免得以为隔离了、实际却共用一个库。
 
 ## 用决策模型判断要不要提醒（可选）
 

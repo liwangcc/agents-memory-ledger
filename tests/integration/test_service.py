@@ -204,7 +204,7 @@ def test_health_stats_and_diagnostics_carry_no_fact_text(api):
     assert health["ok"] and health["database"]["facts"] == 1 and health["semantic"]["enabled"] is False
     assert api.ask("GET", "/v1/stats")[1]["tables"]["facts"] == 1
     report = api.ask("GET", "/v1/diagnostics")[1]
-    assert report["engine"]["holographic"]["version"] and report["config"]["partitions"]["mode"] == "shared"
+    assert report["engine"]["holographic"]["version"] and "partitions" not in report["config"]
     for body in (health, report):
         assert "umbrella" not in json.dumps(body) and TOKEN not in json.dumps(body)
 
