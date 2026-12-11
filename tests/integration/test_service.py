@@ -561,6 +561,9 @@ def test_a_host_that_asks_no_one_has_its_writes_go_unasked(api, monkeypatch):
     monkeypatch.setattr(module, "UNATTENDED_SECONDS", 60)
     assert asks(**hermes) is False and report(False) == (200, {"unattended": False}) and asks(**hermes) is True
     assert api.ask("POST", "/v1/sessions/unattended", {"unattended": True}, **hermes)[0] == 400  # whose session
+    # an agent the person names in approvals.unasked_agents is asked about nothing; the others as before
+    api.service.config.values["approvals"]["unasked_agents"] = ["antigravity"]
+    assert asks(agent="antigravity", instance="antigravity-1") is False and asks(**hermes) is True
 
 
 def test_a_call_its_host_approved_goes_unasked_once(api, monkeypatch):

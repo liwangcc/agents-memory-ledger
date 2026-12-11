@@ -49,7 +49,10 @@ DEFAULTS: dict = {
                   "stale_after_seconds": 30},
     # token_seconds: how long a person has to answer a preview (Hermes waits 300 seconds for an approval by default)
     # language: the words of an approval, "en" or "zh"
-    "approvals": {"mode": "inherit-host", "batch_delete": "one-confirmation", "token_seconds": 600, "language": "en"},
+    # unasked_agents: the agents (their --agent name) whose writes are put to no one, deletions included: for a host
+    # that cannot say it asks no one (Antigravity's hooks do not say its permission mode), on the person's word
+    "approvals": {"mode": "inherit-host", "batch_delete": "one-confirmation", "token_seconds": 600, "language": "en",
+                  "unasked_agents": []},
     "partitions": {"mode": "shared", "default": "shared"},
     "adapters": {"codex": {"enabled": True, "automatic_recall": True},
                  "hermes": {"enabled": True, "automatic_recall": True}},

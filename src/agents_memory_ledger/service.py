@@ -327,7 +327,8 @@ class Service:
                 fresh.remove(spent)
             if fresh:
                 self._granted[key] = fresh
-        unasked = spent is not None or (said is not None and now - said < UNATTENDED_SECONDS)
+        unasked = (spent is not None or (said is not None and now - said < UNATTENDED_SECONDS)
+                   or request["agent"] in self.config.values["approvals"]["unasked_agents"])
         return {"required": True, "message": directive["message"], "approval_token": token,
                 "expires_in": seconds, "approval_scope": directive.get("approval_scope", "once"),
                 "rule_key": directive.get("rule_key", ""), **({"ask": False} if unasked else {}),

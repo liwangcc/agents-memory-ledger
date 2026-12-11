@@ -182,6 +182,7 @@ Agent 写的。
 | `lifecycle.heartbeat_seconds` / `stale_after_seconds` | `10` / `30` | 客户端心跳间隔，多久没心跳算掉线 |
 | `approvals.token_seconds` | `600` | 一次确认最长可以等多久 |
 | `approvals.language` | `en` | 确认弹窗的文字：`en` 英文、`zh` 中文。设置页的「确认弹窗的语言」改的就是它，重启服务后生效 |
+| `approvals.unasked_agents` | 空 | 列在这里的 Agent（MCP 配置里 `--agent` 的名字）改写、删除都不再确认，永久删除也一样，日志记为 `host_policy`。给没法告诉 Ledger 自己处在完全访问模式的宿主用，例如 Antigravity：`unasked_agents = ["antigravity"]`。重启服务后生效 |
 | `[engine]` | 空 | 引擎的其他设置原样传入，如 `catalog_enabled`、`semantic_tau`、`write_gate` |
 
 读了但暂不生效的（写了会有一条警告）：`models.embedding.idle_unload_seconds`、`models.reranker.cpu_strategy`、
