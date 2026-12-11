@@ -8,10 +8,9 @@ import json
 from . import backup, doctor, lifecycle, migrate
 from . import config as settings
 from .adapters import install
-from .service import Refused
 
 
-def routes(service) -> list:
+def routes(service, refusal) -> list:
     data_dir = service.config.data_dir
 
     def homes() -> tuple:
@@ -26,10 +25,10 @@ def routes(service) -> list:
     def repair(request: dict) -> dict:
         agent = request["data"].get("agent")
         if agent not in ("codex", "hermes"):
-            raise Refused("invalid", 'agent is "codex" or "hermes".')
+            raise refusal("invalid", 'agent is "codex" or "hermes".')
         home = homes()[agent == "hermes"]
         if not home.is_dir():
-            raise Refused("invalid", f"{agent} was not found on this machine.")
+            raise refusal("invalid", f"{agent} was not found on this machine.")
         return getattr(install, f"install_{agent}")(data_dir, home)
 
     def logs(_request: dict) -> dict:
@@ -53,21 +52,21 @@ def routes(service) -> list:
     def change(request: dict) -> dict:
         updates = request["data"].get("updates")
         if not isinstance(updates, dict) or not updates:
-            raise Refused("invalid", 'updates is an object such as {"lifecycle.idle_seconds": 120}.')
+            raise refusal("invalid", 'updates is an object such as {"lifecycle.idle_seconds": 120}.')
         try:
             return {"written": settings.write(data_dir, updates), "restart_required": True}
-        except settings.ConfigError as exc:
-            raise Refused("invalid", str(exc)) from None
+        except settings.ConfigError:
+            raise refusal("invalid", "The setting name or value is invalid. Check the local configuration.") from None
 
     def standing(request: dict) -> dict:
         """The user's own text in place of the standing memory."""
         text = request["data"].get("text")
         if not isinstance(text, str):
-            raise Refused("invalid", "text is the standing memory, one entry a line.")
+            raise refusal("invalid", "text is the standing memory, one entry a line.")
         try:
             return service.memory.standing(text)
         except ValueError as exc:
-            raise Refused("invalid", str(exc)) from None
+            raise refusal("invalid", str(exc)) from None
 
     return [("GET", r"/v1/standing", lambda _request: service.memory.standing()), ("POST", r"/v1/standing", standing),
             ("GET", r"/v1/doctor", lambda _request: doctor.examine(data_dir, *homes())),

@@ -542,7 +542,7 @@ def test_only_a_persons_message_is_recalled_for_over_the_api(api):
 
 
 def test_a_host_that_asks_no_one_has_its_writes_go_unasked(api, monkeypatch):
-    """A host that asks no one in a session says so beside its calls (Hermes on --yolo, /yolo or approvals off): a
+    """A host that asks no one in a session says so beside its calls (ZCode in guarded or yolo mode): a
     write that session previews then says not to ask (ask false), for a while. The host's other sessions, other
     agents, and that session once its host says it asks again, are asked."""
     from agents_memory_ledger import service as module
@@ -550,7 +550,7 @@ def test_a_host_that_asks_no_one_has_its_writes_go_unasked(api, monkeypatch):
     fact = api.add()
     change = {"tool": "fact_store", "session_id": "chat-a", "args": {
         "action": "change", "fact_id": fact, "content": "The red umbrella is in the hallway.", "expect": api.seen(fact)}}
-    hermes = {"agent": "hermes", "instance": "hermes-1"}
+    zcode = {"agent": "zcode", "instance": "zcode-1"}
 
     def asks(body=change, **who):
         status, preview = api.ask("POST", "/v1/approvals/preview", body, **who)
@@ -558,24 +558,25 @@ def test_a_host_that_asks_no_one_has_its_writes_go_unasked(api, monkeypatch):
         return preview.get("ask", True)
 
     def report(unattended):
-        return api.ask("POST", "/v1/sessions/unattended", {"session_id": "chat-a", "unattended": unattended}, **hermes)
+        return api.ask("POST", "/v1/sessions/unattended", {"session_id": "chat-a", "unattended": unattended}, **zcode)
 
-    assert asks(**hermes) is True
-    assert report(True) == (200, {"unattended": True}) and asks(**hermes) is False
-    assert asks() is True and asks({**change, "session_id": "chat-b"}, **hermes) is True  # codex; another session
+    assert asks(**zcode) is True
+    assert report(True) == (200, {"unattended": True}) and asks(**zcode) is False
+    assert asks() is True and asks({**change, "session_id": "chat-b"}, **zcode) is True  # codex; another session
     monkeypatch.setattr(module, "UNATTENDED_SECONDS", 0)  # the word grows old unless said again
-    assert asks(**hermes) is True
+    assert asks(**zcode) is True
     monkeypatch.setattr(module, "UNATTENDED_SECONDS", 60)
-    assert asks(**hermes) is False and report(False) == (200, {"unattended": False}) and asks(**hermes) is True
+    report(True)
+    assert asks(**zcode) is False and report(False) == (200, {"unattended": False}) and asks(**zcode) is True
     report(True)
     monkeypatch.setattr(module, "UNATTENDED_SECONDS", 0)  # chat-a's word is stale: it goes with the next report
-    api.ask("POST", "/v1/sessions/unattended", {"session_id": "chat-z", "unattended": True}, **hermes)
-    assert list(api.service._unattended) == [("hermes", "chat-z")]
+    api.ask("POST", "/v1/sessions/unattended", {"session_id": "chat-z", "unattended": True}, **zcode)
+    assert set(api.service._unattended) == {("zcode", "chat-z")}
     monkeypatch.setattr(module, "UNATTENDED_SECONDS", 60)
-    assert api.ask("POST", "/v1/sessions/unattended", {"unattended": True}, **hermes)[0] == 400  # whose session
+    assert api.ask("POST", "/v1/sessions/unattended", {"unattended": True}, **zcode)[0] == 400  # whose session
     # an agent the person names in approvals.unasked_agents is asked about nothing; the others as before
     api.service.config.values["approvals"]["unasked_agents"] = ["antigravity"]
-    assert asks(agent="antigravity", instance="antigravity-1") is False and asks(**hermes) is True
+    assert asks(agent="antigravity", instance="antigravity-1") is False and asks(**zcode) is True
 
 
 def test_a_call_its_host_approved_goes_unasked_once(api, monkeypatch):
@@ -676,3 +677,66 @@ def test_the_settings_page_edits_the_standing_memory(api):
     assert api.ask("POST", "/v1/standing", {})[0] == 400
     page = Path(agents_memory_ledger.__file__).with_name("ui.html").read_text(encoding="utf-8")
     assert '"常驻记忆"' in page and "/v1/standing" in page
+
+
+def test_host_policy_requires_matching_preview_and_live_host_mode(api):
+    fact = api.add()
+    body = {"tool": "fact_store", "session_id": "audit-session", "args": {
+        "action": "forget", "fact_id": fact, "expect": api.seen(fact)}}
+    for host in ("codex", "claude-code", "opencode", "antigravity", "dsh", "hermes", "zcode"):
+        who = {"agent": host, "instance": host + "-mcp"}
+        preview = api.ask("POST", "/v1/approvals/preview", body, **who)[1]
+        assert preview.get("ask", True), host
+        status, refused = api.ask("POST", "/v1/approvals/execute", {
+            "approval_token": preview["approval_token"], "decided_by": "host_policy"}, **who)
+        assert status == 409 and refused["code"] == "approval_invalid"
+        if host != "zcode":
+            assert api.ask("POST", "/v1/sessions/unattended",
+                           {"session_id": "audit-session", "unattended": True}, **who)[0] == 400
+    who = {"agent": "zcode", "instance": "zcode-mcp"}
+    mode = {"session_id": "audit-session", "unattended": True}
+    api.ask("POST", "/v1/sessions/unattended", mode, **who)
+    token = api.ask("POST", "/v1/approvals/preview", body, **who)[1]["approval_token"]
+    api.ask("POST", "/v1/sessions/unattended", {**mode, "unattended": False}, **who)
+    api.ask("POST", "/v1/sessions/unattended", mode, **who)
+    assert api.ask("POST", "/v1/approvals/execute",
+                   {"approval_token": token, "decided_by": "host_policy"}, **who)[0] == 409
+    assert api.text(fact) == UMBRELLA
+
+
+def test_external_sqlite_writer_gets_a_retryable_response_and_leaves_no_partial_write(api):
+    import sqlite3
+
+    store = api.service.memory.provider.store
+    assert store.read("PRAGMA busy_timeout")[0][0] == 10_000
+    store.read("PRAGMA busy_timeout = 50")
+    other = sqlite3.connect(store.db_path)
+    try:
+        other.execute("BEGIN IMMEDIATE")
+        status, out = api.tool(action="add", title="Quay bell", content="The quay bell rings at noon.")
+        assert status == 503 and out["code"] == "database_busy" and out["retryable"]
+        assert other.execute("SELECT COUNT(*) FROM facts").fetchone() == (0,)
+    finally:
+        other.close()
+    assert api.tool(action="add", title="Quay bell", content="The quay bell rings at noon.")[1]["status"] == "added"
+
+
+def test_service_diagnostics_and_engine_errors_do_not_echo_private_inputs(api, caplog, monkeypatch):
+    secret = "synthetic private body with " + TOKEN
+    values = api.service.config.values
+    values["models"]["embedding"]["command"] = ["python", secret]
+    values["models"]["decision"]["url"] = "https://example.invalid/" + TOKEN
+    values["engine"]["test_value"] = secret
+    api.service.config.warnings.append(secret)
+    api.ask("POST", "/v1/sessions/connect", {"capabilities": [secret]}, agent=TOKEN, instance="test")
+    report = api.ask("GET", "/v1/diagnostics")[1]
+    assert TOKEN not in json.dumps(report)
+
+    def inner(*args):
+        raise ValueError(secret)
+
+    provider = api.service.memory.provider
+    monkeypatch.setitem(provider._TOOL_HANDLERS, "fact_store", inner)
+    status, out = api.tool(action="list")
+    assert status == 200 and "error" in out and TOKEN not in json.dumps(out)
+    assert "test_service.py:" in caplog.text and " inner" in caplog.text and TOKEN not in caplog.text

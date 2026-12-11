@@ -145,7 +145,7 @@ const pages = {
     const [d, doc] = await Promise.all([api("GET", "/v1/diagnostics"), api("GET", "/v1/doctor")]);
     const m = d.config.models, found = doc.findings.filter((f) => f.check.startsWith("models") || f.check === "recall");
     root.innerHTML = "<h2>向量模型</h2>" + rows([["模式", m.embedding.mode === "local" ? "本机侧车" : "关闭"], ["侧车地址", esc(m.embedding.url)], ["状态", semanticNow(d.semantic)], ["召回等它多久", esc(d.config.recall.semantic_timeout_ms) + " 毫秒"]]) +
-      "<h2>复核精排</h2>" + rows([["启用", m.reranker.enabled ? "是" : "否"], ["模型目录", esc(m.reranker.model || "未设置")], ["状态", judgeNow(d.semantic)]]) +
+      "<h2>复核精排</h2>" + rows([["启用", m.reranker.enabled ? "是" : "否"], ["模型目录", m.reranker.configured ? "已设置" : "未设置"], ["状态", judgeNow(d.semantic)]]) +
       (found.length ? "<h2>实测和问题</h2>" + found.map((f) => `<p class="${esc(f.level)}">${esc(f.message)}` + (f.fix ? `<br><span class="muted">${esc(f.fix)}</span>` : "") + "</p>").join("") : "") +
       '<p class="muted">侧车就绪时，打开本页会先让它把还没索引的事实索引上，再实测三次查找、取最慢的一次（开了精排再测一次精排），慢的机器上要等几秒到十几秒；索引没建完或侧车不应答时每个探测最多等 10 秒，会更久。</p>' +
       '<p class="muted">这一版不下载模型。开启语义召回：<code>agents-memory-ledger setup --semantic-python &lt;装有 torch 的 Python&gt; --embedding-model &lt;模型目录&gt;</code>，它会实测查找耗时并写好等待时间。模型测试须发出请求并等满时间才记为超时。侧车由服务启动、随服务停止；加载期间和召回超时时会退回词法。</p>';

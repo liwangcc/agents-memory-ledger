@@ -73,12 +73,8 @@ default_tools_approval_mode = "approve"
 - `UserPromptSubmit`：一条命令，`<agents-memory-ledger 的 python.exe> -m agents_memory_ledger.adapters.codex_hook --agent codex
   --data-dir <数据目录>`。Codex 把整个事件从标准输入交给它，它按事件决定这一轮算什么，去召回，把 Codex 格式的
   `additionalContext` 打印出来。Codex 对运行中插进来的话也跑这个钩子，带的是同一个 `turn_id`；服务据此认出插话，不召回。
-  程序或数据目录的路径里有空格或 shell 字符时（Codex 在 Windows 上用 `cmd.exe /C` 跑命令，命令里不能再带引号），
-  装的是旧的 `mcp_tool` 钩子（调 `prefetch_for_prompt`），那样认不出子代理的任务，其余一样。
-- `PreToolUse`：只匹配本服务的工具（`matcher` 为 `^mcp__agents_memory_ledger__`），每次调用之前调用
-  `permission_mode_before_tool`（`mcp_tool`），传 `tool_use_id` 和 `permission_mode`。前者就是这次调用的编号，Codex 在
-  随后的 MCP 请求里以 `_meta.callId` 带上；后者在审批策略为 `never` 时是 `bypassPermissions`。这个工具不在工具列表里
-  （Codex 的钩子按名字调工具），模型调不到它。用途见下面「完全访问」一条。
+  Windows 上，路径含空格或命令解释器特殊字符时，安装器将路径编码后以独立参数交给同一个命令钩子。
+- `PreToolUse`：只匹配本服务的工具（`matcher` 为 `^mcp__agents_memory_ledger__`），以命令读取宿主从标准输入送来的事件。`bypassPermissions` 下为该会话的调用号、工具和完整参数登记一次性授权。适配器用 `_meta.sessionId`、`_meta.callId` 与实际参数向服务核对。旧的 MCP 钩子入口不能发放授权。
 - `PostToolUse`：每次工具调用之后调用 `updates_after_tool`（`mcp_tool`），传 `session_id` 和 `turn_id`。最近一条消息召回的
   事实被别人改了时，返回的 `additionalContext` 写着它现在的样子，Codex 在下一次模型请求之前加给模型。
 
@@ -166,8 +162,7 @@ hermes config set memory.provider agents-memory-ledger
 改写和删除都不问人就执行，两种工具来源一样。
 - `--tools mcp`：Hermes 的 MCP 客户端对确认请求在任何模式下都会问，所以由插件判断。每次 `fact_store` 调用前，插件用
   Hermes 自己的判断（`tools.approval.is_approval_bypass_active`，它的 shell、文件等关口也用这个）看这个会话是不是
-  全自动，结果直接报给服务（`POST /v1/sessions/unattended`），不放进工具参数，模型伪造不了。服务预览时看到这个会话
-  60 秒内报过全自动，就告诉适配器不用问，适配器直接执行，日志记 `decided_by=host_policy`。Hermes 没有这个判断函数
+  全自动。插件生成随机调用号，把会话、工具和参数通过 `POST /v1/approvals/grant/<调用号>` 登记，成功后附上调用凭据。服务在预览时精确核对并消费一次，日志记 `decided_by=host_policy`。Hermes 没有这个判断函数
   （更旧的版本）时照常问。
 - `--tools plugin`：走 Hermes 原生的批准提示，全自动时它自己放行，日志里记成 `decided_by=user`，分不出是谁批的。
 
@@ -401,7 +396,7 @@ HTTP 方式的 MCP 接入是预留能力，没有做（规格 6.3）。
 5. 把 `GET /v1/tools` 返回的工具交给模型，调用时 `POST /v1/tools/call`。
 6. 收到 `409 approval_required`：`POST /v1/approvals/preview`，把 `message` 显示给人，同意后
    `POST /v1/approvals/execute`。不同意就告诉模型没有获批、不要重试。其他错误把 `message` 原样交给模型：
-   `409 changed`（版本对不上，或按编号改事实却没带 `expect`）里写着事实现在的版本和正文，模型靠它在新内容上重来。
+   `409 changed`（版本对不上，或按编号改事实却没带 `expect`）给出需要重读的编号。模型用 `get` 或已结束事实的 `history` 取得修订号后再决定是否写入。
 7. 退出时 `DELETE /v1/sessions/{instance_id}`。
 
 ## Claude Code

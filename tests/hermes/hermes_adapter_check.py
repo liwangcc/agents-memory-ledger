@@ -5,8 +5,8 @@ Hermes' approval dispatcher, against the service the plugin starts. Synthetic fa
     <write PROFILE/config.yaml with  memory: {provider: agents-memory-ledger}  and  approvals: {mode: manual}>
     <hermes python> hermes_adapter_check.py HERMES_CHECKOUT PROFILE
 
-The provider offers the tools here (--tools plugin): that needs a Hermes with approval previews (approved_args),
-as the daily setup has. Turns are opened as Hermes opens them (agent.turn_context), by a person's message or by Hermes
+The provider offers the tools here (--tools plugin). Approved execution needs a Hermes with approval previews
+(approved_args). On an unpatched host this checks the refusal after approval. Turns are opened by Hermes, by a person or by Hermes
 itself: with patches/hermes-turn-origin.patch Hermes says which; without it a notice opens with Hermes' own text and a
 person's message goes as unverified. Either Hermes will do. hermes_mcp_check.py is the same for the default. Stops the
 service when done."""
@@ -38,6 +38,7 @@ def check(core: Path, home: Path) -> None:
     except ImportError:
         turn_opened_by = None
     from plugins.memory import load_memory_provider
+    from hermes_cli.plugins import _PreToolCallDirective
     from tools import approval, approval_context
 
     provider = load_memory_provider("agents-memory-ledger", register_skills=False)
@@ -104,7 +105,15 @@ def check(core: Path, home: Path) -> None:
             assert "blocked" in execute(**change) and len(asked) == 1 and "hallway" in asked[0]
         assert execute(action="get", fact_ids=[fact])["facts"][0]["content"] == UMBRELLA
         with answer("once"):
-            assert execute(**change).get("status") == "changed" and len(asked) == 2
+            result = execute(**change)
+        assert len(asked) == 2
+        if not hasattr(_PreToolCallDirective, "approved_args"):
+            assert "needs approval" in result.get("error", ""), result
+            row = execute(action="get", fact_ids=[fact])["facts"][0]
+            assert row["content"] == UMBRELLA and row["rev"] == added["revs"][str(fact)]
+            print("PASS the unpatched native plugin refuses execution after consent and preserves the revision")
+            return
+        assert result.get("status") == "changed", result
         versions = execute(action="history", fact_id=fact)["versions"]
         assert [v["source"]["platform"] for v in versions] == ["hermes-cli", "hermes-cli"], versions
         print("PASS a rewrite goes through Hermes' approval prompt, also after Hermes loaded the provider again: "

@@ -12,7 +12,6 @@ nothing, a person's message goes as unverified and is recalled for by default. S
 import importlib
 import json
 import os
-import re
 import sys
 import time
 from pathlib import Path
@@ -32,7 +31,10 @@ def check(core: Path, home: Path) -> None:
     from plugins.memory import load_memory_provider
     from tools.mcp_elicitation_form import bound_form_asker
     from tools.mcp_tool_discovery import discover_mcp_tools
-    from tools.mcp_tool_lifecycle import shutdown_mcp_servers
+    try:
+        from tools.mcp.runtime import shutdown_mcp_servers
+    except ImportError:  # Hermes before tools.mcp.runtime
+        from tools.mcp_tool_lifecycle import shutdown_mcp_servers
     from tools.registry import registry
 
     provider = load_memory_provider("agents-memory-ledger", register_skills=False)
@@ -153,13 +155,13 @@ def check(core: Path, home: Path) -> None:
 
         theirs("The red umbrella is in the car.")
         bare = execute("Yes", action="change", fact_id=fact, content="The red umbrella is in the attic.")
-        now = re.search(rf"#{fact} v(\d+) “The red umbrella is in the car\.”", str(bare))
-        assert now and "expect must give the rev" in str(bare) and len(asked) == 3, bare
+        assert "last-read rev" in str(bare) and "in the car." not in str(bare) and len(asked) == 3, bare
+        now = execute(action="get", fact_ids=[fact])["facts"][0]
+        assert now["content"] == "The red umbrella is in the car."
         merged = execute("Yes", action="change", fact_id=fact, content="The red umbrella is in the car, not the attic.",
-                         expect={str(fact): int(now[1])})
+                         expect={str(fact): now["rev"]})
         assert merged.get("status") == "changed" and len(asked) == 4, merged
-        print("PASS a rewrite that gives no version: refused unasked with the fact as it is now; giving that version, "
-              "asked once and written")
+        print("PASS missing revision refused; explicit reread and approval accepted")
 
         # two sessions of this Hermes at once: the other agent rewrites the fact chat-1 recalled, and then chat-2 has
         # a turn about something else. The service's guess for a call that names no session is now chat-2; the hook
@@ -182,13 +184,13 @@ def check(core: Path, home: Path) -> None:
         theirs("The red umbrella is in the boot.")
         old = execute("Yes", chat="chat-1", action="change", fact_id=fact, content="The red umbrella is in the garage.",
                       expect={str(fact): seen})
-        now = re.search(rf"#{fact} v(\d+) “The red umbrella is in the boot\.”", str(old))
-        assert now and int(now[1]) != seen and len(asked) == 4, (old, asked)
+        assert "last-read rev" in str(old) and "in the boot." not in str(old) and len(asked) == 4
+        now = execute(chat="chat-1", action="get", fact_ids=[fact])["facts"][0]
+        assert now["rev"] != seen and now["content"] == "The red umbrella is in the boot."
         versioned = execute("Yes", chat="chat-1", action="change", fact_id=fact,
-                            content="The red umbrella is in the boot, not the garage.", expect={str(fact): int(now[1])})
+                            content="The red umbrella is in the boot, not the garage.", expect={str(fact): now["rev"]})
         assert versioned.get("status") == "changed" and str(fact) in versioned["revs"] and len(asked) == 5, versioned
-        print("PASS a rewrite that gives the version it read: refused unasked with the fact as it is now; giving that "
-              "version, asked once and written")
+        print("PASS stale revision refused; explicit reread and approval accepted")
 
         # in the middle of a turn: the fact recalled for chat-1's message is rewritten by the other agent, and the
         # next tool result of chat-1 carries word of it, through Hermes' own transform_tool_result path, once

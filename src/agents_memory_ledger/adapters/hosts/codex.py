@@ -2,9 +2,11 @@
 its hooks.json."""
 from __future__ import annotations
 
+import base64
 import json
 import os
 import re
+import shlex
 import sys
 import tomllib
 from pathlib import Path
@@ -48,20 +50,26 @@ def _hooks(path: Path) -> dict:
     return data
 
 
-def _prompt_hook(data_dir: Path) -> dict:
-    """Codex's UserPromptSubmit hook. As a command it gets the whole event, with agent_id for a subagent's task, which
-    a hook of type mcp_tool cannot ask for (a placeholder for an absent field fails it). Codex runs a command through
-    cmd.exe /C on Windows: a path with a space or a shell character gets the mcp_tool hook instead, which recalls for
-    a subagent's task as for any prompt."""
-    if UNQUOTED.search(f"{sys.executable}{data_dir}"):
-        return HOOK
-    return {"type": "command", "command": f"{sys.executable} -m {CODEX_HOOK} --agent codex --data-dir {data_dir}",
-            "timeout": 8, "statusMessage": "Recalling shared memory"}
+def _hook_command(data_dir: Path) -> str:
+    args = [sys.executable, "-m", CODEX_HOOK, "--agent", "codex", "--data-dir", str(data_dir)]
+    if os.name != "nt":
+        return shlex.join(args)
+    if not UNQUOTED.search("".join(args)):
+        return " ".join(args)
+    # cmd.exe expands %variables% even in quotes. Keep paths out of its command language.
+    def path_arg(value):
+        encoded = base64.b64encode(value.encode("utf-8")).decode("ascii")
+        return f"([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('{encoded}')))"
+
+    return (f'powershell.exe -NoProfile -NonInteractive -Command "& {path_arg(sys.executable)} '
+            f'-m {CODEX_HOOK} --agent codex --data-dir {path_arg(str(data_dir))}; exit $LASTEXITCODE"')
 
 
 def codex_hooks(data_dir: Path) -> dict:
-    """Codex's hooks.json event -> our hook in it."""
-    return {"UserPromptSubmit": _prompt_hook(data_dir), "PreToolUse": BEFORE_TOOL, "PostToolUse": AFTER_TOOL}
+    """Codex supplies the trusted prompt and permission events on the command's stdin."""
+    hook = {"type": "command", "command": _hook_command(data_dir), "timeout": 8}
+    return {"UserPromptSubmit": {**hook, "statusMessage": "Recalling shared memory"},
+            "PreToolUse": hook, "PostToolUse": AFTER_TOOL}
 
 
 def _without_hook(groups: list, server: str, tool: str) -> list:

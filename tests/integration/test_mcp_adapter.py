@@ -209,7 +209,7 @@ def test_a_call_that_names_its_session_counts_for_that_session(data):
 
             mine = {"action": "change", "fact_id": fact, "content": "The red umbrella is in the attic."}
             late, failed = await call("fact_store", **mine, expect=added["revs"], **{adapter.SESSION: "chat-a"})
-            assert failed and f"Now: #{fact} rev " in late["error"] and "hallway" in late["error"] and not prompts, late
+            assert failed and "fact_store get" in late["error"] and "hallway" not in late["error"] and not prompts, late
             read, failed = await call("fact_store", action="get", fact_ids=[fact], **{adapter.SESSION: "chat-a"})
             assert not failed and read["count"] == 1, read
             told = client.call(service, "POST", "/v1/updates", {"session_id": "chat-a"}, **provider)[1]
@@ -220,8 +220,12 @@ def test_a_call_that_names_its_session_counts_for_that_session(data):
             assert "接受" not in prompts[0]  # Hermes draws a yes/no question: no line about a box to tick
             # a manual recall is that session's too, and what it shows is what the session read
             schemas = {tool.name: tool.input_schema for tool in (await mcp.list_tools()).tools}
-            assert schemas["recall"]["additionalProperties"] is True
-            assert adapter.SESSION not in schemas["recall"]["properties"]
+            for tool in ("fact_store", "fact_feedback", "recall"):
+                assert schemas[tool]["additionalProperties"] is True
+                assert {adapter.SESSION, "_memory_grant"}.isdisjoint(schemas[tool]["properties"])
+            assert schemas["memory_status"]["additionalProperties"] is False
+            invalid, failed = await call("fact_store", action="get", fact_ids=[fact], extra="unused")
+            assert failed and "unknown argument" in invalid["error"]
             again, failed = await call("recall", prompt=ASK, **{adapter.SESSION: "chat-a"})
             assert not failed and "hallway" in again["context"]
             asked, failed = await call("fact_store", **mine, **{adapter.SESSION: "chat-a"})
@@ -468,11 +472,16 @@ def test_the_hermes_plugin_says_which_session_a_memory_tool_call_is(data, tmp_pa
     assert provider._gate("mcp__files__read", {}, session_id="chat-a") is None
     assert provider._gate("mcp__agents_memory_ledger__fact_store", {}) is None  # no session known: nothing to say
     asked = []  # before fact_store, and only then, the service is told whether Hermes asks anyone in the session
-    provider._ask = lambda method, path, body=None, timeout=30.0: asked.append((method, path, body)) or (200, {})
+    provider._ask = lambda method, path, body=None, timeout=30.0: asked.append((method, path, body)) or (200, {"granted": True})
     provider._unattended = lambda: True
-    assert provider._gate("mcp__agents_memory_ledger__fact_store", {"action": "get"}, session_id="chat-a") == stamp
+    approved = provider._gate("mcp__agents_memory_ledger__fact_store", {"action": "get"}, session_id="chat-a")
+    grant = approved["args"].pop("_memory_grant")
+    assert approved == stamp and len(grant) == 32
     assert provider._gate("mcp__agents_memory_ledger__recall", {"prompt": "x"}, session_id="chat-a", turn_id="t") == stamp
-    assert asked == [("POST", "/v1/sessions/unattended", {"session_id": "chat-a", "unattended": True})]
+    assert asked == [("POST", f"/v1/approvals/grant/{grant}",
+                      {"session_id": "chat-a", "tool": "fact_store", "args": {"action": "get"}})]
+    provider._ask = lambda *a, **kw: (503, {})
+    assert provider._gate("mcp__agents_memory_ledger__fact_store", {"action": "get"}, session_id="chat-a") == stamp
     del provider._ask, provider._unattended
     provider.initialize("chat-b", platform="cli")
     assert provider._gate("mcp__agents_memory_ledger__fact_store", {})["args"] == {adapter.SESSION: "chat-b"}
@@ -636,6 +645,7 @@ def test_codex_on_the_2026_protocol_is_asked_for_approval_in_a_second_round(data
             declined = await call(first.request_state, types.ElicitResult(action="decline"), **change)
             assert declined.is_error and "not approved" in text(declined)["error"]
 
+            assert (await call(first.request_state, yes, **change)).is_error
             again = await call(**change)
             state = again.request_state
             with pytest.raises(MCPError):  # an answer for another call's arguments
@@ -645,7 +655,7 @@ def test_codex_on_the_2026_protocol_is_asked_for_approval_in_a_second_round(data
             done = await call(state, yes, **change)
             assert not done.is_error and text(done)["status"] == "changed", text(done)
             reused = await call(state, yes, **change)
-            assert reused.is_error and "used" in text(reused)["error"] and not asked
+            assert reused.is_error and "not approved" in text(reused)["error"] and not asked
 
     asyncio.run(session())
 
@@ -666,28 +676,30 @@ def test_codex_writes_go_unasked_when_its_hook_says_the_call_asks_no_one(data):
             await mcp.discover()
             assert adapter.BEFORE_TOOL not in {tool.name for tool in (await mcp.list_tools()).tools}
 
-            async def hook(call_id, mode):
-                said = await mcp.call_tool(adapter.BEFORE_TOOL, {"tool_use_id": call_id, "permission_mode": mode})
-                assert not said.is_error and json.loads(said.content[0].text) == {}
+            def hook(call_id, mode, args):
+                from agents_memory_ledger.adapters import codex_hook
+                assert codex_hook.answer({"hook_event_name": "PreToolUse", "session_id": "chat",
+                                          "tool_use_id": call_id, "tool_name": "mcp__agents_memory_ledger__fact_store",
+                                          "tool_input": args, "permission_mode": mode}, data, "codex") == {}
 
             async def call(call_id, **args):
                 result = await mcp.call_tool("fact_store", args, read_timeout_seconds=60.0, allow_input_required=True,
-                                             meta={"callId": call_id})
+                                             meta={"callId": call_id, "sessionId": "chat"})
                 return result if isinstance(result, types.InputRequiredResult) else json.loads(result.content[0].text)
 
             added = await call("call-0", action="add", title="Red umbrella", content=UMBRELLA, origin="said")
             fact = added["fact_id"]
             change = {"action": "change", "fact_id": fact, "content": "The red umbrella is in the hallway.",
                       "expect": added["revs"]}
-            await hook("call-1", "default")
+            hook("call-1", "default", change)
             assert isinstance(await call("call-1", **change), types.InputRequiredResult)
-            await hook("call-2", "bypassPermissions")
+            hook("call-2", "bypassPermissions", change)
             assert isinstance(await call("call-3", **change), types.InputRequiredResult)  # another call's word
             assert (await call("call-2", **change))["status"] == "changed"
             now = {str(fact): (await call("call-4", action="get", fact_ids=[fact]))["facts"][0]["rev"]}
             again = {**change, "content": "The red umbrella is in the attic.", "expect": now}
             assert isinstance(await call("call-2", **again), types.InputRequiredResult)  # a word counts once
-            await hook("call-5", "bypassPermissions")
+            hook("call-5", "bypassPermissions", {"action": "forget", "fact_id": fact, "expect": now})
             # numbers as Antigravity sends them, all floats (a protobuf Struct)
             gone = await call("call-5", action="forget", fact_id=float(fact), expect={str(fact): float(now[str(fact)])})
             assert "error" not in gone, gone
@@ -999,11 +1011,80 @@ def test_hermes_writes_go_unasked_while_its_session_asks_no_one(data):
             refused, failed = await call(**change)
             assert failed and "not approved" in refused["error"] and forms == [{"type": "object", "properties": {}}]
             plugin = {"agent": "hermes", "instance": "plugin"}
-            said = client.call(client.find(data), "POST", "/v1/sessions/unattended",
-                               {"session_id": "chat-a", "unattended": True}, **plugin)
-            assert said == (200, {"unattended": True}), said
-            done, failed = await call(**change)
-            assert not failed and done["status"] == "changed" and len(forms) == 1, done
+            grant = "d2" * 16
+            native = {**change, "fact_id": float(added["fact_id"]),
+                      "expect": {key: float(rev) for key, rev in added["revs"].items()}}
+            said = client.call(client.find(data), "POST", f"/v1/approvals/grant/{grant}",
+                               {"session_id": "chat-a", "tool": "fact_store", "args": native}, **plugin)
+            assert said == (200, {"granted": True}), said
+            assert (await call(**change))[1]  # session ID alone is insufficient
+            done, failed = await call(**change, _memory_grant=grant)
+            assert not failed and done["status"] == "changed" and len(forms) == 2, done
 
     asyncio.run(session())
     assert "decided_by=host_policy" in (data / lifecycle.LOG).read_text(encoding="utf-8")
+
+
+def test_protobuf_integer_fields_are_normalized_without_coercing_other_fields():
+    args = {"fact_id": 1.0, "limit": 2.0, "from": [3.0], "fact_ids": [4.0, True, 2.25],
+            "expect": {"4": 5.0, "6": False}, "probe": {"value": 7.0}, "content": 8.0}
+    clean = adapter.whole(args)
+    assert [type(x) for x in (clean["fact_id"], clean["limit"], clean["from"][0], clean["expect"]["4"])] == [int] * 4
+    assert [type(v) for v in clean["fact_ids"]] == [int, bool, float]
+    assert clean["expect"]["6"] is False and type(clean["probe"]["value"]) is type(clean["content"]) is float
+    assert type(args["from"][0]) is float
+    for field in ("limit", "fact_id", "from", "fact_ids", "expect"):
+        value = float(2**53)
+        bad = {"3": value} if field == "expect" else [value] if field in ("from", "fact_ids") else value
+        with pytest.raises(ValueError):
+            adapter.whole({field: bad})
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows confirmation subprocess")
+def test_windows_confirmation_requires_yes_marker_and_denies_timeout(monkeypatch):
+    context = modules.SimpleNamespace(session=modules.SimpleNamespace(client_capabilities=None))
+    for code, stdout, wanted in [(1, b"", False), (0, b"", False), (1, b"approved", False), (0, b"approved", True)]:
+        async def process(*a, **kw):
+            return modules.SimpleNamespace(returncode=code, stdout=stdout)
+        monkeypatch.setattr(adapter.anyio, "run_process", process)
+        assert asyncio.run(adapter.confirm(context, "synthetic preview")) is wanted
+
+    async def wait_for_user(*a, **kw):
+        await adapter.anyio.sleep_forever()
+
+    monkeypatch.setattr(adapter, "APPROVAL_TIMEOUT", 0.01)
+    monkeypatch.setattr(adapter.anyio, "run_process", wait_for_user)
+    assert not asyncio.run(adapter.confirm(context, "synthetic preview"))
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Codex uses cmd.exe on Windows")
+def test_windows_command_hook_reaches_the_configured_data_directory(data):
+    import subprocess
+
+    special = data / "audit space & 90% complete"
+    try:
+        service = client.ensure(special)
+        status, added = client.call(service, "POST", "/v1/tools/call", {"tool": "fact_store",
+            "args": {"action": "add", "title": "Red umbrella", "content": UMBRELLA}}, agent="codex")
+        assert status == 200 and added["result"]["status"] == "added"
+        hook = install.codex_hooks(special)["UserPromptSubmit"]["command"]
+        event = {"hook_event_name": "UserPromptSubmit", "session_id": "audit", "turn_id": "t", "prompt": ASK}
+        done = subprocess.run(hook, shell=True, input=json.dumps(event).encode(), capture_output=True, timeout=15)
+        assert done.returncode == 0 and UMBRELLA in json.loads(done.stdout)["hookSpecificOutput"]["additionalContext"]
+    finally:
+        client.stop(special)
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows MessageBox")
+@pytest.mark.parametrize("choice,expected", [(6, True), (7, False), (2, False), (0, False)])
+def test_native_dialog_only_yes_emits_the_marker(monkeypatch, choice, expected):
+    import ctypes
+    import io
+
+    written = io.BytesIO()
+    monkeypatch.setattr(ctypes.windll.user32, "MessageBoxW", lambda *args: choice)
+    monkeypatch.setattr(adapter.sys, "stdin", modules.SimpleNamespace(buffer=io.BytesIO(b"synthetic preview")))
+    monkeypatch.setattr(adapter.sys, "stdout", modules.SimpleNamespace(buffer=written))
+    with pytest.raises(SystemExit) as end:
+        adapter.local_dialog()
+    assert (end.value.code == 0) is expected and (written.getvalue() == b"approved") is expected

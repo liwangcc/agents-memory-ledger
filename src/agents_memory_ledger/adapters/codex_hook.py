@@ -43,15 +43,26 @@ def answer(event: dict, data_dir: Path, agent: str) -> dict:
     """Codex's hook output for *event*: {} for nothing to add."""
     if event.get("hook_event_name") == "PreToolUse" and agent == "zcode":
         return zcode.before_tool(event, data_dir)
-    if event.get("hook_event_name") == "PreToolUse" and agent == "claude-code":
+    if event.get("hook_event_name") == "PreToolUse" and agent in ("codex", "claude-code"):
         call_id, args = event.get("tool_use_id"), event.get("tool_input")
-        if (event.get("permission_mode") in ("auto", "bypassPermissions")
-                and event.get("tool_name") == "mcp__agents_memory_ledger__fact_store"
-                and edits_fact("fact_store", args)
+        name = str(event.get("tool_name", "")).removeprefix("mcp__agents_memory_ledger__")
+        session = event.get("session_id")
+        mode = event.get("permission_mode")
+        if not (isinstance(args, dict) and event.get("tool_name") == f"mcp__agents_memory_ledger__{name}"
                 and isinstance(call_id, str) and re.fullmatch(r"[A-Za-z0-9_.:-]{1,128}", call_id)):
-            client.call(client.ensure(data_dir, wait=_WAIT), "POST", f"/v1/approvals/grant/{call_id}",
-                        {"tool": "fact_store", "args": args}, agent=agent, instance="claude-pre-tool", timeout=5)
-        return {}  # Claude still decides whether the tool call will reach MCP.
+            return {}
+        if agent == "codex":
+            if (mode != "bypassPermissions" or name not in ("fact_store", "fact_feedback", "fact_experience")
+                    or not isinstance(session, str) or not 0 < len(session) <= 128):
+                return {}
+            body = {"tool": name, "args": args, "session_id": session}
+        elif mode in ("auto", "bypassPermissions") and edits_fact(name, args):
+            body = {"tool": name, "args": args}
+        else:
+            return {}
+        client.call(client.ensure(data_dir, wait=_WAIT), "POST", f"/v1/approvals/grant/{call_id}",
+                    body, agent=agent, instance=f"{agent}-pre-tool", timeout=5)
+        return {}
     if event.get("hook_event_name") == "PostToolUse":
         return after_tool(event, data_dir, agent)
     prompt, session, turn = event.get("prompt"), event.get("session_id"), event.get("turn_id")

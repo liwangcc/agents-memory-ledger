@@ -9,6 +9,7 @@ import logging
 import os
 import re
 import secrets
+from collections import OrderedDict
 import sqlite3
 import sys
 import threading
@@ -18,6 +19,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from . import __version__, backup, deciding, host, lifecycle, sidecar
+from .adapters import edits_fact, whole
 from .config import Config, engine_settings
 from .core import Memory, nothing
 
@@ -27,7 +29,7 @@ UNATTENDED_SECONDS = 60  # a host's word that it asks no one holds this long: it
 _NAME = re.compile(r"[A-Za-z0-9_.:-]{1,128}")
 _STATUS = {"invalid": 400, "unauthorized": 401, "blocked": 403, "not_found": 404, "unknown_session": 404,
            "approval_required": 409, "changed": 409, "approval_invalid": 409, "too_large": 413,
-           "internal": 500, "database_error": 500, "stopping": 503}
+           "internal": 500, "database_error": 500, "database_busy": 503, "stopping": 503}
 _CORE_REFUSALS = {"invalid", "blocked", "approval_required", "changed"}
 
 
@@ -41,10 +43,20 @@ def _error(code: str, message: str, retryable: bool = False) -> tuple[int, dict]
     return _STATUS[code], {"code": code, "message": message, "retryable": retryable, "degraded": False}
 
 
+def _log_agent(agent: str) -> str:
+    known = {"hermes", "hermes-desktop", "hermes-cli", "hermes-gateway", "codex", "claude-code",
+             "opencode", "dsh", "antigravity", "zcode"}
+    return agent if agent in known else "custom"
+
+
 def _call_key(agent: str, session: str, tool: str, args: dict, call_id: str = "") -> tuple[str, str, str]:
     """One call of an agent's session as every preview of it sees it: its arguments in one canonical form."""
+    try:
+        args = whole(args)  # native grants and protobuf MCP calls can encode the same ID as 1 or 1.0
+    except ValueError as exc:
+        raise Refused("invalid", str(exc)) from None
     exact = json.dumps([tool, args], sort_keys=True, ensure_ascii=False).encode("utf-8")
-    scope = "call:" + call_id if call_id else "session:" + session
+    scope = json.dumps([session if agent != "claude-code" or not call_id else "", call_id])
     return agent, scope, hashlib.sha256(exact).hexdigest()
 
 
@@ -62,11 +74,12 @@ class Service:
         self.approvals: dict[str, dict] = {}  # approval token -> the previewed call
         # agent -> the session of its last message. A tool call that names no session is that session's: an MCP
         # client does not pass one, and what it writes is held to what its agent was last shown.
-        self._sessions: dict[str, str] = {}
+        self._sessions: OrderedDict[str, str] = OrderedDict()
         # (agent, session) -> when its host last said it asks no one there (_unattended_report); the stale ones
         # go at the next report.
         self._unattended: dict[tuple[str, str], float] = {}
         # (agent, session, the call) -> (when, by which client instance) its host approved that very call (_grant)
+        self._grant_ids = {}  # call IDs already granted, retained until expiry even after consumption
         self._granted: dict[tuple[str, str, str], list[tuple[float, str]]] = {}
         self.stopping = threading.Event()
         self.on_stop = lambda: None
@@ -75,6 +88,7 @@ class Service:
         self._indexed = None  # the index counts look() last asked the sidecar to catch up from
         self._guard = threading.Lock()
         self._active = time.monotonic()
+        self._in_flight = 0
         self._routes = [
             ("GET", r"/v1/health", self._health), ("GET", r"/v1/stats", self._stats),
             ("GET", r"/v1/diagnostics", self._diagnostics), ("GET", r"/v1/tools", self._tools),
@@ -88,9 +102,9 @@ class Service:
             ("POST", r"/v1/approvals/grant(?:/(?P<call_id>[A-Za-z0-9_.:-]{1,128}))?", self._grant),
             ("POST", r"/v1/service/stop", self._stop),
         ]
-        from . import manage  # it names Refused from this module
+        from . import manage
 
-        self._routes += manage.routes(self)
+        self._routes += manage.routes(self, Refused)
 
     def close(self) -> None:
         self.memory.close()
@@ -104,6 +118,8 @@ class Service:
             return _error(refusal.code, str(refusal), refusal.retryable)
         except sqlite3.DatabaseError as exc:  # the store itself: nothing here can safely go on
             LOG.error("database error (%s)", lifecycle.failed(exc))
+            if getattr(exc, "sqlite_errorcode", 0) & 255 in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
+                return _error("database_busy", "The fact store is busy. Retry after the other transaction finishes.", True)
             return _error("database_error", "The fact store could not be read or written.")
         except Exception as exc:  # noqa: BLE001 - one request's failure is its own answer, never the service's end
             LOG.error("request failed (%s)", lifecycle.failed(exc))
@@ -132,9 +148,18 @@ class Service:
                 raise Refused("invalid", f"The {part} header is not a valid identifier.")
         with self._guard:
             self._active = time.monotonic()
-            if request["instance"] in self.clients:
-                self.clients[request["instance"]]["seen"] = self._active  # any request is a sign of life
-        return route(request)
+            connected = self.clients.get(request["instance"])
+            if connected:
+                if request["agent"] and connected["agent"] != request["agent"]:
+                    raise Refused("unauthorized", "This client belongs to another agent.")
+                connected["seen"] = self._active
+            self._in_flight += 1
+        try:
+            return route(request)
+        finally:
+            with self._guard:
+                self._in_flight -= 1
+                self._active = time.monotonic()
 
     @staticmethod
     def _need(request: dict, *parts: str) -> None:
@@ -159,11 +184,14 @@ class Service:
             raise Refused("invalid", "capabilities must be a list of short strings.")
         self._partition(request["data"])
         with self._guard:
+            connected = self.clients.get(request["instance"])
+            if connected and connected["agent"] != request["agent"]:
+                raise Refused("unauthorized", "This client belongs to another agent.")
             self.clients[request["instance"]] = {
                 "agent": request["agent"], "version": request["version"][:64], "capabilities": capabilities[:32],
                 "connected": time.time(), "seen": time.monotonic()}
         life = self.config.values["lifecycle"]
-        LOG.info("connect agent=%s instance=%s", request["agent"], request["instance"][:8])
+        LOG.info("connect agent=%s", _log_agent(request["agent"]))
         return {"instance_id": request["instance"], "partition": "shared",
                 "heartbeat_seconds": life["heartbeat_seconds"], "stale_after_seconds": life["stale_after_seconds"]}
 
@@ -178,7 +206,7 @@ class Service:
             gone = self.clients.pop(request["match"]["instance"], None)
             self._active = time.monotonic()  # the idle time counts from the last client's leaving
         if gone:
-            LOG.info("disconnect agent=%s", gone["agent"])
+            LOG.info("disconnect agent=%s", _log_agent(gone["agent"]))
         return {"ok": True}
 
     def tick(self, now: float | None = None) -> bool:
@@ -191,17 +219,24 @@ class Service:
                 if now - client["seen"] > life["stale_after_seconds"]:
                     del self.clients[instance]
                     self._active = max(self._active, client["seen"] + life["stale_after_seconds"])
-                    LOG.info("expired agent=%s", client["agent"])
+                    LOG.info("expired agent=%s", _log_agent(client["agent"]))
             for token, approval in list(self.approvals.items()):
-                if now > approval["until"]:
+                if now >= approval["until"]:
                     del self.approvals[token]
-            return not self.clients and now - self._active >= life["idle_seconds"]
+            self._expire_modes(now)
+            return not self._in_flight and not self.clients and now - self._active >= life["idle_seconds"]
+
+    def _expire_modes(self, now: float) -> None:
+        self._unattended = {k: t for k, t in self._unattended.items() if now - t < UNATTENDED_SECONDS}
+        self._granted = {k: fresh for k, grants in self._granted.items()
+                         if (fresh := [g for g in grants if now < g[0]])}
+        self._grant_ids = {k: expiry for k, expiry in self._grant_ids.items() if now < expiry}
 
     def look(self) -> None:
         """See how the semantic sidecar is doing. Off the request path: one that is loading takes the whole probe."""
         seen = sidecar.state(self.config, self.models)
         if seen["state"] != self.semantic["state"]:
-            LOG.info("semantic state=%s%s", seen["state"], f" ({seen['detail']})" if seen.get("detail") else "")
+            LOG.info("semantic state=%s", seen["state"])
         self.semantic = seen
         counts = (seen.get("facts_indexed") or 0, seen.get("facts") or 0)
         if seen["state"] == "ready" and counts[0] < counts[1] and counts != self._indexed:
@@ -242,7 +277,11 @@ class Service:
             raise Refused("stopping", "The memory service is stopping.", retryable=True)
         recall_id, started = uuid4().hex, time.perf_counter()
         if source in ("person", "unverified"):  # whose message an agent's calls without a session belong to
-            self._sessions[request["agent"]] = session
+            with self._guard:
+                self._sessions[request["agent"]] = session
+                self._sessions.move_to_end(request["agent"])
+                if len(self._sessions) > 256:
+                    self._sessions.popitem(last=False)
         found = nothing()
         # prefiltered: the host already left out greetings and bare confirmations by its own rule (Hermes does)
         skip = self.config.values["recall"]["trivial_prompts"] == "skip" and data.get("prefiltered") is not True
@@ -260,7 +299,8 @@ class Service:
             found["degraded_reason"] = self.semantic["state"]  # why it is unavailable
         # reminded, and the added lines of _call: the diagnostics' saving counts start over with every run of the service
         LOG.info("recall id=%s agent=%s source=%s count=%d degraded=%s reminded=%s ms=%d%s", recall_id,
-                 request["agent"], source, found["count"], found["degraded_reason"] or "no",
+                 _log_agent(request["agent"]), source if source in ("person", "unverified", "explicit", "background",
+                     "unverified-refused") else "unknown", found["count"], found["degraded_reason"] or "no",
                  found["reminded"] or "no", (time.perf_counter() - started) * 1000,
                  " steered" if found.get("steered") else " refused" if found.get("refused") else "")
         return {**found, "recall_id": recall_id}
@@ -277,7 +317,7 @@ class Service:
                                     turn_id=self._text(request["data"], "turn_id", 128, required=False),
                                     wrote=wrote[:16])
         if found["fact_ids"]:
-            LOG.info("updates agent=%s count=%d", request["agent"], len(found["fact_ids"]))
+            LOG.info("updates agent=%s count=%d", _log_agent(request["agent"]), len(found["fact_ids"]))
         return found
 
     def _tools(self, _request: dict) -> dict:
@@ -293,7 +333,10 @@ class Service:
         args = data.get("args", {})
         if not isinstance(args, dict):
             raise Refused("invalid", "args must be an object.")
-        session = self._text(data, "session_id", 128, required=False) or self._sessions.get(request["agent"], "")
+        session = self._text(data, "session_id", 128, required=False)
+        if not session:
+            with self._guard:
+                session = self._sessions.get(request["agent"], "")
         return self._text(data, "tool", 64), args, session
 
     def _call(self, request: dict) -> dict:
@@ -301,7 +344,7 @@ class Service:
         tool, args, session = self._tool(request)
         out = self.memory.call(tool, args, agent=request["agent"], session_id=session)
         if tool == "fact_store" and args.get("action") == "add" and out.get("status") == "added":
-            LOG.info("added agent=%s", request["agent"])  # as Memory.saving counts it
+            LOG.info("added agent=%s", _log_agent(request["agent"]))  # as Memory.saving counts it
         return self._ran(out)
 
     def _preview(self, request: dict) -> dict:
@@ -315,30 +358,42 @@ class Service:
         # hex, like the engine's own snapshot digests: a host that scrubs secrets out of tool arguments lets it through
         token, seconds = secrets.token_hex(32), self.config.values["approvals"]["token_seconds"]
         call_id = self._text(request["data"], "host_tool_use_id", 128, required=False)
-        key, now = _call_key(request["agent"], session, tool, args, call_id), time.monotonic()
+        agent = request["agent"]
+        explicit = request["data"].get("session_id", "")
+        key, now = _call_key(agent, explicit, tool, args, call_id), time.monotonic()
         with self._guard:
-            self.approvals[token] = {"instance": request["instance"], "tool": tool, "args": args, "session": session,
-                                     "directive": directive, "until": now + seconds}
-            said = self._unattended.get((request["agent"], session))
-            # another client's grant only: the host's own preview, made to ask, must not spend its approval
-            fresh = [one for one in self._granted.pop(key, []) if now < one[0]]
-            spent = next((one for one in fresh if one[1] != request["instance"]), None)
+            self._expire_modes(now)
+            unattended = agent == "zcode" and bool(explicit) and (agent, explicit) in self._unattended
+            grants = self._granted.get(key, [])
+            spent = next((one for one in grants if one[1] != request["instance"]), None)
             if spent:
-                fresh.remove(spent)
-            if fresh:
-                self._granted[key] = fresh
-        unasked = (spent is not None or (said is not None and now - said < UNATTENDED_SECONDS)
-                   or request["agent"] in self.config.values["approvals"]["unasked_agents"])
+                grants.remove(spent)
+                if not grants:
+                    del self._granted[key]
+            configured = agent in self.config.values["approvals"]["unasked_agents"]
+            if agent == "claude-code":
+                unasked = bool(spent and call_id and edits_fact(tool, args))
+            elif agent == "zcode":
+                unasked = bool(explicit and (unattended or configured) and edits_fact(tool, args))
+            else:
+                unasked = bool(spent or configured)
+            # The native DSH plugin puts its own preview to DSH before executing it on the same instance.
+            native = (agent == "dsh" and bool(explicit) and
+                      re.fullmatch(r"dsh-plugin-[a-f0-9-]{36}", request["instance"]) is not None)
+            self.approvals[token] = {"agent": agent, "instance": request["instance"], "tool": tool, "args": args,
+                                     "session": session, "directive": directive, "until": now + seconds,
+                                     "policy_until": (spent[0] if spent else now + seconds) if unasked or native else 0,
+                                     "mode": (agent, explicit) if unattended and not configured else None}
         return {"required": True, "message": directive["message"], "approval_token": token,
                 "expires_in": seconds, "approval_scope": directive.get("approval_scope", "once"),
                 "rule_key": directive.get("rule_key", ""), **({"ask": False} if unasked else {}),
                 **({"host_call_granted": True} if call_id and spent else {})}
 
     def _unattended_report(self, request: dict) -> dict:
-        """A host's word that it asks no one in one of its sessions, or does again: Hermes on --yolo, /yolo or
-        approvals off, said by its plugin just before a memory tool call, beside the call where the model cannot
-        write it. A write that session previews within UNATTENDED_SECONDS is then not put to anyone (ask false)."""
+        """ZCode's latest trusted mode report, for eligible edits in the session named by its transport."""
         self._need(request, "agent")
+        if request["agent"] != "zcode":
+            raise Refused("invalid", "This host does not report a session approval mode.")
         key, now = (request["agent"], self._text(request["data"], "session_id", 128)), time.monotonic()
         with self._guard:
             # a word older than UNATTENDED_SECONDS stands for nothing: gone, so sessions that ended leave none behind
@@ -347,6 +402,9 @@ class Service:
                 self._unattended[key] = now
             else:
                 self._unattended.pop(key, None)
+                for approval in self.approvals.values():
+                    if approval["mode"] == key:
+                        approval["policy_until"] = 0
             return {"unattended": key in self._unattended}
 
     def _grant(self, request: dict) -> dict:
@@ -355,15 +413,27 @@ class Service:
         agent's session, previewed by another client within UNATTENDED_SECONDS, is not put to anyone again (ask
         false). One grant lets one such call through."""
         self._need(request, "agent", "instance")
-        tool, args, session = self._tool(request)
+        tool, args, _ = self._tool(request)
         call_id = request["match"].group("call_id") or ""
-        key, now = _call_key(request["agent"], session, tool, args, call_id), time.monotonic()
+        agent = request["agent"]
+        explicit = request["data"].get("session_id", "")
+        if call_id:
+            if agent not in ("claude-code", "codex", "hermes") or (agent != "claude-code" and not explicit):
+                raise Refused("invalid", "This host cannot grant this call.")
+            if agent == "claude-code" and not edits_fact(tool, args):
+                raise Refused("invalid", "This host grants existing fact edits only.")
+        elif agent != "opencode" or not explicit:
+            raise Refused("invalid", "A session grant requires an OpenCode session.")
+        key, now = _call_key(agent, explicit, tool, args, call_id), time.monotonic()
         with self._guard:
-            self._granted = {k: kept for k, v in self._granted.items()
-                             if (kept := [one for one in v if now < one[0]])}
+            self._expire_modes(now)
             if call_id:
-                # Claude may wait for a person at its own prompt. A repeated hook for this ID grants it once.
-                self._granted[key] = [(now + self.config.values["approvals"]["token_seconds"], request["instance"])]
+                identity = (agent, "" if agent == "claude-code" else explicit, call_id)
+                if identity not in self._grant_ids:
+                    lifetime = self.config.values["approvals"]["token_seconds"]
+                    until = now + (lifetime if agent == "claude-code" else min(lifetime, UNATTENDED_SECONDS))
+                    self._grant_ids[identity] = until
+                    self._granted[key] = [(until, request["instance"])]
             else:
                 self._granted.setdefault(key, []).append((now + UNATTENDED_SECONDS, request["instance"]))
         return {"granted": True}
@@ -376,12 +446,18 @@ class Service:
         token = self._text(request["data"], "approval_token", 128)
         with self._guard:
             approval = self.approvals.get(token)
-            if (approval is None or approval["instance"] != request["instance"]
-                    or time.monotonic() > approval["until"]):
+            now = time.monotonic()
+            if (approval is None or approval["agent"] != request["agent"] or approval["instance"] != request["instance"]
+                    or now >= approval["until"]):
                 raise Refused("approval_invalid", "This approval is unknown, used, expired or another client's.")
+            if decided_by == "host_policy":
+                mode = approval["mode"]
+                if now >= approval["policy_until"] or (mode and
+                        now - self._unattended.get(mode, float("-inf")) >= UNATTENDED_SECONDS):
+                    raise Refused("approval_invalid", "The host has no current approval for this operation.")
             del self.approvals[token]  # taken out before it runs: one token, one action
         LOG.info("approved tool=%s action=%s agent=%s decided_by=%s", approval["tool"],
-                 str(approval["args"].get("action"))[:32], request["agent"], decided_by)
+                 approval["args"].get("action"), _log_agent(request["agent"]), decided_by)
         return self._ran(self.memory.call(approval["tool"], approval["args"], approval["directive"],
                                           agent=request["agent"], session_id=approval["session"]))
 
@@ -406,15 +482,32 @@ class Service:
         source = json.loads(Path(__file__).with_name("engine").joinpath("SOURCE.json").read_text(encoding="utf-8"))
         now = time.monotonic()
         with self._guard:
-            clients = [{"agent": c["agent"], "version": c["version"], "capabilities": c["capabilities"],
+            pending = len(self.approvals)
+            clients = [{"agent": _log_agent(c["agent"]),
+                        "version": c["version"] if re.fullmatch(r"[0-9]{1,4}(?:\.[0-9]{1,4}){1,3}", c["version"]) else "",
+                        "capabilities": [v for v in c["capabilities"] if v in
+                                         ("tools", "recall", "recall-hook", "approvals", "settings-page")],
                         "last_seen_seconds": round(now - c["seen"], 1)} for c in self.clients.values()]
+        counters = self.memory.counters()
+        added = {}
+        for agent, count in counters["saving"]["added"].items():
+            label = _log_agent(agent)
+            added[label] = added.get(label, 0) + count
+        counters["saving"]["added"] = added
+        cfg = self.config.values
+        models = cfg["models"]
+        settings = {"storage": {"mapped_facts": cfg["storage"]["mapped_facts"],
+                                "journal_mode": cfg["storage"]["journal_mode"]},
+                    "recall": cfg["recall"], "lifecycle": cfg["lifecycle"],
+                    "approvals": {k: cfg["approvals"][k] for k in ("language", "token_seconds", "mode")},
+                    "models": {"embedding": {k: models["embedding"][k] for k in ("mode", "url")},
+                               "reranker": {"enabled": models["reranker"]["enabled"],
+                                            "configured": bool(models["reranker"]["model"])}}}
         return {"version": __version__, "python": sys.version.split()[0], "sqlite": sqlite3.sqlite_version,
                 "engine": {name: {"version": s["version"], "commit": s.get("commit", "")} for name, s in source.items()},
                 "data_dir": str(self.config.data_dir), "config_file": self.config.path.is_file(),
-                "config": self.config.values, "config_warnings": self.config.warnings, "clients": clients,
-                "pending_approvals": len(self.approvals), "optimistic_lock": dict(self.memory.lock_counts),
-                "recall_sources": dict(self.memory.recall_counts),
-                "saving": {**self.memory.saving, "added": dict(self.memory.saving["added"])},
+                "config": settings, "config_warnings": (["See local config for warnings."] if self.config.warnings else []),
+                "clients": clients, "pending_approvals": pending, **counters,
                 "fact_files": self.memory.files(),
                 **self._status(), "stats": self._stats(_request)}
 
@@ -455,8 +548,10 @@ class _Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
-        LOG.info("%s %s %d %s agent=%s ms=%d", self.command, self.path.split("?", 1)[0][:80], status,
-                 payload.get("code", "-"), (self.headers.get("X-Agent-Id") or "-")[:64],
+        endpoint = self.path.split("?", 1)[0]
+        route = next((pattern for verb, pattern, _ in self.server.service._routes
+                      if verb == self.command and re.fullmatch(pattern, endpoint)), "unknown")
+        LOG.info("%s %s %d %s ms=%d", self.command, route, status, payload.get("code", "-"),
                  (time.perf_counter() - started) * 1000)
 
     do_GET = do_POST = do_DELETE = _serve
@@ -498,8 +593,8 @@ def serve(config: Config) -> int:
         service.token = lifecycle.publish(data_dir, token_file, *server.server_address[:2])
         service.models = sidecar.start(config)  # recall is lexical until it has loaded its models
         service.look()
-        for warning in config.warnings:
-            LOG.warning("config: %s", warning)
+        if config.warnings:
+            LOG.warning("settings have %d warnings; see the local configuration", len(config.warnings))
         LOG.info("started version=%s port=%d pid=%d", __version__, server.server_address[1], os.getpid())
 
         def watch() -> None:

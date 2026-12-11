@@ -29,6 +29,7 @@ import time
 import weakref
 from pathlib import Path
 from types import ModuleType
+from uuid import uuid4
 
 from agent.memory_provider import MemoryProvider
 
@@ -40,6 +41,7 @@ _START_WAIT = 10.0  # the longest a turn waits for the service to start
 _REMINDER = "[Memory] Saving reminder for the current user message."
 # Hermes names an MCP server's tools mcp__<server>__<tool>; the service's instructions name them bare
 _MCP_PREFIX = "mcp__agents_memory_ledger__"
+_GRANT = "_memory_grant"
 _SESSION = "_memory_session"  # adapters/mcp.py SESSION: the argument that tells the MCP server whose call it is
 _MCP_NAMES = ("\n\nIn this agent the memory tools come from the MCP server agents_memory_ledger and carry its prefix: "
               "fact_store is mcp__agents_memory_ledger__fact_store, and likewise fact_feedback, recall and memory_status. "
@@ -238,10 +240,18 @@ class AgentsMemoryLedgerProvider(MemoryProvider):
         if self._tools_by_mcp():
             if (session and isinstance(args, dict) and str(tool_name).startswith(_MCP_PREFIX)
                     and tool_name != _MCP_PREFIX + "memory_status"):
-                if tool_name == _MCP_PREFIX + "fact_store":  # its writes ask; Hermes' MCP client asks every time
-                    self._ask("POST", "/v1/sessions/unattended", {"session_id": session,
-                                                                   "unattended": self._unattended()})
-                return {"action": "modify", "args": {_SESSION: session}}
+                stamp = {_SESSION: session}
+                if tool_name == _MCP_PREFIX + "fact_store" and self._unattended():
+                    # An opaque grant for this call, supplied by the plugin. A session ID alone conveys no authority.
+                    call_id = uuid4().hex
+                    plain = {k: v for k, v in args.items() if k not in (_GRANT, _SESSION)}
+                    status, answer = self._ask("POST", f"/v1/approvals/grant/{call_id}",
+                                               {"session_id": session, "tool": "fact_store", "args": plain})
+                    if status == 200 and answer.get("granted") is True:
+                        stamp[_GRANT] = call_id
+                if _GRANT in args and _GRANT not in stamp:
+                    stamp[_GRANT] = ""
+                return {"action": "modify", "args": stamp}
             return None
         if (not isinstance(args, dict) or _TOKEN in args
                 or tool_name not in {tool["name"] for tool in self.get_tool_schemas()}):

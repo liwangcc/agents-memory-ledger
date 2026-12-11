@@ -50,8 +50,9 @@ def test_codex_install_repair_and_remove(tmp_path):
     assert hooks["hooks"]["PostToolUse"] == [{"hooks": [install.AFTER_TOOL]}]
     assert install.AFTER_TOOL["input"] == {"session_id": "${session_id}", "turn_id": "${turn_id}"}
     # before a memory tool only (Codex's name for it: mcp__<server>__<tool>), with fields every PreToolUse event has
-    assert hooks["hooks"]["PreToolUse"] == [{"matcher": "^mcp__agents_memory_ledger__", "hooks": [install.BEFORE_TOOL]}]
-    assert install.BEFORE_TOOL["input"] == {"tool_use_id": "${tool_use_id}", "permission_mode": "${permission_mode}"}
+    before = install.codex_hooks(data)["PreToolUse"]
+    assert hooks["hooks"]["PreToolUse"] == [{"matcher": "^mcp__agents_memory_ledger__", "hooks": [before]}]
+    assert before["type"] == "command" and "--agent codex" in before["command"]
     assert hooks["hooks"]["Stop"] == [{"hooks": [OTHER_HOOK]}]
     assert (home / "config.toml.agents-memory-ledger.bak").read_text(encoding="utf-8") == CODEX_BEFORE
 
@@ -75,11 +76,11 @@ def test_codex_install_repair_and_remove(tmp_path):
     (home / "hooks.json").write_text(json.dumps(hooks), encoding="utf-8")
     assert not install.codex_status(data, home)["hook"]
     assert install.install_codex(data, home)["hook"] and len(codex(home)[1]["hooks"]["PreToolUse"]) == 1
-    # a data directory with a space in its path: cmd.exe /C takes no quotes inside a command, so the mcp_tool hook
+    # Both trusted command hooks also install for paths containing spaces.
     spaced = tmp_path / "my data"
-    assert install.codex_hooks(spaced)["UserPromptSubmit"] == install.HOOK
+    assert install.codex_hooks(spaced)["UserPromptSubmit"]["type"] == "command"
     assert install.install_codex(spaced, home)["hook"]
-    assert codex(home)[1]["hooks"]["UserPromptSubmit"] == [{"hooks": [install.HOOK]}]
+    assert codex(home)[1]["hooks"]["UserPromptSubmit"] == [{"hooks": [install.codex_hooks(spaced)["UserPromptSubmit"]]}]
     install.install_codex(data, home)
 
     # another tool rewrote the settings without our entries: the same command puts them back
