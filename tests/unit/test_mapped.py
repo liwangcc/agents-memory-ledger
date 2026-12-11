@@ -387,11 +387,11 @@ def test_a_file_changed_since_it_was_read_is_not_written_over(memory):
 
 def test_a_write_through_the_tool_is_in_the_file_and_a_fact_deleted_for_good_leaves_none(memory):
     umbrella, telescope, _ = memory.ids
-    before = memory._mapped.passes
+    before = memory._revisions.passes
     for _ in range(5):  # nothing changed: the facts are not read again
         after_tool(memory)
         memory.recall(UMBRELLA, agent="codex", session_id="s", source="explicit")
-    assert memory._mapped.passes == before
+    assert memory._revisions.passes == before
     forget = {"action": "forget", "fact_id": telescope, "expect": versions(memory, telescope)}
     assert memory.call("fact_store", forget, memory.preview("fact_store", forget))["forgotten"]
     assert not (folder(memory) / f"{telescope}.md").exists()
@@ -414,7 +414,7 @@ def test_services_on_one_store_go_by_one_record_of_the_files(tmp_path):
         store = memory.provider._store
         assert store.count_facts() == 90 and not kept(memory)
         assert not store.read("SELECT 1 FROM fact_versions WHERE status = 'ended'")
-        held = memory._mapped._facts()
+        held = memory._revisions.fields()
         assert sorted(path.name for path in folder(memory).glob("*.md")) == sorted(f"{fact}.md" for fact in held)
         assert all(said(memory, fact) == mapped.render(fact, rev(memory, fact), fields) for fact, fields in held.items())
     finally:

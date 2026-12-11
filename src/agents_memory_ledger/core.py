@@ -12,7 +12,7 @@ import urllib.error
 from pathlib import Path
 from uuid import uuid4
 
-from . import documents, host, keeping, mapped, reminding, sidecar, standing, titles, toolface
+from . import documents, host, keeping, mapped, reminding, revisions, sidecar, standing, titles, toolface
 
 # A message with nothing to recall for: Hermes' TRIVIAL_PROMPT_RE, with any closing punctuation (full-width too).
 _TRIVIAL = re.compile(
@@ -175,9 +175,11 @@ class Memory:
         self._standing = standing.Standing(self.data_dir, self.provider._store,
                                            lambda text: self._engine._orig._write_problem(text, True))
         standing.describe(self._schemas["fact_store"])
-        # every current fact as a file an agent reads and changes with its own tools (mapped.py)
-        self._mapped = mapped.Mapped(self.provider._store, self._engine._orig, self.data_dir / mapped.FOLDER,
-                                     self._apply)
+        # each current fact's revision, which a write is held to (revisions.py), and the fact as a file a person or
+        # an agent reads and edits with its own tools (mapped.py)
+        self._revisions = revisions.Revisions(self.provider._store, self._engine._orig)
+        self._mapped = mapped.Mapped(self.provider._store, self._revisions, self._engine._orig,
+                                     self.data_dir / mapped.FOLDER, self._apply)
         self._reference = toolface.present(self._schemas["fact_store"], self._documents.folder)
         self._schemas["fact_feedback"]["description"] = toolface.FEEDBACK
 
@@ -492,8 +494,8 @@ class Memory:
         """The facts' files, for /v1/diagnostics: where they are, how many facts have one, how often every fact was
         read to bring the revisions up to the store, and how many refused changes are kept."""
         with self._lock:
-            return {"folder": str(self._mapped.folder), "facts": len(self._mapped._now),
-                    "passes": self._mapped.passes, "rejected": len(mapped.rejected(self.data_dir))}
+            return {"folder": str(self._mapped.folder), "facts": len(self._revisions.now),
+                    "passes": self._revisions.passes, "rejected": len(mapped.rejected(self.data_dir))}
 
     def status(self) -> dict:
         """The store and the semantic side as they are now; no fact text."""
@@ -583,8 +585,8 @@ class Memory:
     def _versions(self, ids) -> dict:
         """{fact id: its revision, None for one that is ended or gone}: the number its file shows as rev, which a
         write is held to. It moves with anything the file shows, where the engine's version_id moves with the text
-        alone (mapped.py)."""
-        return self._mapped.revs(list(ids))
+        alone (revisions.py)."""
+        return self._revisions.revs(list(ids))
 
     def _texts(self, ids) -> dict:
         """{fact id: the engine's version_id of its text now, None for one that is ended or gone}; {} before the store

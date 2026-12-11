@@ -11,22 +11,16 @@ to a file is a request, checked as the same change through the tool is, then tak
 A refused file is kept in rejected/ beside the facts, the fact's file is written again as the store has it, and the
 first session that passes is told, once (report()).
 
-The revision (rev) is this service's own number for a fact as its file shows it: one counter for the whole store,
-never reused, and a fact takes the next one whenever anything its file shows has changed. The engine's versions
-count changes of the text only (it edits keywords, tags and category in place), so two agents could overwrite each
-other's keywords unseen. A write to a file is held to the rev in it, a write through the tool to the rev in expect."""
+A file's rev line is the fact's revision (revisions.py): a write to a file is held to it."""
 from __future__ import annotations
 
 import contextlib
-import hashlib
-import json
 import os
 import re
 import time
-from datetime import datetime, timezone
 from pathlib import Path
 
-from . import titles
+from . import revisions, titles
 
 FOLDER, REJECTED = "facts", "rejected"  # in the data directory; rejected/ is inside facts/ and never read as facts
 _MARK = ".rev"  # in the folder: the last revision the store had given out when the folder was last written from it
@@ -37,14 +31,6 @@ _MANY = 5  # more notices than this are told as one, more files gone at once (an
 # seconds: a file found gone is taken for deleted when a look at least this much later finds it still gone. A writer
 # that saves by deleting and renaming leaves the name out for a moment, and that must not end a fact.
 _SETTLE = 1.0
-# fact_revisions: one row each time a fact's file came to say something else. digest: of what the file says ('': the
-# fact has no file from then on, it ended or is gone). size, mtime_ns: its file as this service last wrote or read it
-# (NULL: still to be written). No text is kept here.
-_SCHEMA = (
-    "CREATE TABLE IF NOT EXISTS fact_revisions (rev INTEGER PRIMARY KEY AUTOINCREMENT, fact_id INTEGER NOT NULL, "
-    "digest TEXT NOT NULL, at TEXT NOT NULL, agent TEXT NOT NULL DEFAULT '', via TEXT NOT NULL DEFAULT '', "
-    "size INTEGER, mtime_ns INTEGER)",
-    "CREATE INDEX IF NOT EXISTS idx_fact_revisions_fact ON fact_revisions(fact_id)")
 _LINES = ("fact", "rev", "title", "keywords", "origin", "about", "category", "tags", "since", "file")
 _ORIGINS, _CATEGORIES = ("said", "confirmed", "inferred"), ("user_pref", "project", "tool", "general")
 _DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
@@ -87,10 +73,6 @@ def parse(text: str):
     return found, "\n".join(lines[end + 1:]).strip()
 
 
-def digest(fields: dict) -> str:
-    return hashlib.sha256(json.dumps(fields, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
-
-
 def rejected(data_dir) -> list[Path]:
     """The refused files that are kept in *data_dir*, oldest first (for the doctor)."""
     folder = Path(data_dir) / FOLDER / REJECTED
@@ -105,29 +87,19 @@ def _stat(path: Path):
     return stat.st_size, stat.st_mtime_ns
 
 
-def _names(value: str) -> list[str]:
-    """The names of an about line, each once, in one order."""
-    found = {name.casefold(): name for name in (" ".join(part.split()) for part in value.split(",")) if name}
-    return [found[key] for key in sorted(found)]
-
-
 class Mapped:
-    """The files of the facts in *store*, in *folder*. *orig*: the engine, for its reading of tags and keywords;
-    *apply*(args, agent): runs a fact_store call with every check a tool call gets and without asking a person (the
+    """The files of the facts in *store*, in *folder*, at their *revisions* (revisions.Revisions). *orig*: the
+    engine, for its reading of keywords; *apply*(args, agent): runs a fact_store call with every check a tool call gets and without asking a person (the
     host's permission for the file stood in for that), and returns its answer."""
 
-    def __init__(self, store, orig, folder, apply):
-        self._store, self._split_tags, self._keywords = store, orig._split_tags, orig._keywords
+    def __init__(self, store, revisions, orig, folder, apply):
+        self._store, self._revisions, self._keywords = store, revisions, orig._keywords
         self.folder, self._apply = Path(folder), apply
         (self.folder / REJECTED).mkdir(parents=True, exist_ok=True)
         for old in rejected(self.folder.parent):
             if time.time() - old.stat().st_mtime > KEEP_DAYS * 86400:
                 old.unlink(missing_ok=True)
-        with store._tx():
-            for statement in _SCHEMA:
-                store._write(statement)
-        # the facts that have a file: {fact id: (its revision, the digest of what its file says)}
-        self._now: dict[int, tuple[int, str]] = {}
+        self._now = revisions.now  # the facts that have a file: {fact id: (its revision, the digest of it)}
         # the files in the folder as a service last wrote them or this one last read them: {name: (size, mtime_ns)}
         self._seen: dict[str, tuple] = {}
         self._owed: set[int] = set()  # the facts whose files are to be written
@@ -137,48 +109,29 @@ class Mapped:
             self._marked = int((self.folder / _MARK).read_text(encoding="ascii"))
         except (OSError, ValueError):
             self._marked = None
-        if self._marked != self._top():
+        if self._marked != revisions.top():
             # Not the store these files were last written from: put back from a backup, or another one. What it
             # recorded of the files is not about them: none is taken for deleted, and each is written from the store
             # (one that says something the store never said is kept in rejected/ first, as any refused change is).
             self._seen, self._owed = {}, set(self._now)
-        self._stamp = None  # the store's facts_version() when the revisions were last brought up to it
         # shortcut: what is still to be told is kept until the process exits and is gone with it; the refused files
         # stay, and the doctor lists them
         self._tell: list[str] = []
         self._news: list[str] = []  # likewise the new files that became facts, and are under another name now
-        self.passes = 0  # how often every fact was read to bring the revisions up, for /v1/diagnostics
         self.refresh()
 
-    def _load(self) -> None:
-        """Take what the store records of each fact's file: its revision, and the file as the service that wrote it
-        left it. Another service may run on the same store (an agent's own, while a user moves over to this one) and
-        gives revisions too. Both go by the one record: each on its own count would write the other's files again
-        at every look, and refuse a file the other wrote for a fact it had not heard of."""
-        for row in self._store.read("SELECT rev, fact_id, digest, size, mtime_ns FROM fact_revisions WHERE rev IN "
-                                    "(SELECT MAX(rev) FROM fact_revisions GROUP BY fact_id)"):
-            fact, name = row["fact_id"], f"{row['fact_id']}.md"
-            if not row["digest"]:  # it has no file any more
-                if self._now.pop(fact, None):
-                    self._owed.discard(fact)
-                    self._seen.pop(name, None)
-            elif self._now.get(fact, (0, ""))[0] != row["rev"]:
-                self._now[fact] = (row["rev"], row["digest"])
-                if row["size"] is None:
-                    self._owed.add(fact)
-                else:
-                    self._seen[name] = (row["size"], row["mtime_ns"])
-                    self._owed.discard(fact)
-
-    def _top(self) -> int:
-        """The last revision this store gave out. Not the highest one it still has rows of: a fact deleted for good
-        takes its rows with it, and a backup from before would look like the store the folder was written from."""
-        rows = self._store.read("SELECT seq FROM sqlite_sequence WHERE name = 'fact_revisions'")
-        return rows[0][0] if rows else 0
-
-    def revs(self, ids) -> dict:
-        """{fact id: its revision, None for a fact that has no file (ended, or gone)}."""
-        return {fact: self._now[fact][0] if fact in self._now else None for fact in ids}
+    def _load(self, moved=None) -> None:
+        """Take what the store records of each fact's file, as the service that wrote it left it (revisions.load)."""
+        for fact, ended, size, mtime_ns in self._revisions.load() if moved is None else moved:
+            name = f"{fact}.md"
+            if ended:  # it has no file any more
+                self._owed.discard(fact)
+                self._seen.pop(name, None)
+            elif size is None:
+                self._owed.add(fact)
+            else:
+                self._seen[name] = (size, mtime_ns)
+                self._owed.discard(fact)
 
     def report(self) -> str:
         """What is still to be told of files that were not taken, and of new files that became facts, each once;
@@ -191,71 +144,22 @@ class Mapped:
 
     # -- the store, written out ---------------------------------------------------------------------------------
 
-    def _facts(self, only=None) -> dict:
-        """{fact id: what its file says} of the current facts, of those in *only* when given: title, keywords
-        (without the title), origin, about, category, tags, since, file, body."""
-        ids = list(only) if only is not None and len(only) <= 500 else []
-        if only is not None and not only:
-            return {}
-        marks = f"({','.join('?' * len(ids))})"
-        read, store = self._store.read, self._store
-        rows = read("SELECT fact_id, content, category, tags FROM facts" + (f" WHERE fact_id IN {marks}" if ids else ""),
-                    ids)
-        about: dict[int, list] = {}
-        for row in read("SELECT fe.fact_id, e.name FROM fact_entities fe JOIN entities e ON e.entity_id = fe.entity_id"
-                        + (f" WHERE fe.fact_id IN {marks}" if ids else ""), ids):
-            about.setdefault(row[0], []).append(row[1] or "")
-        origins = store.origins([row["fact_id"] for row in rows])
-        since = {row[0]: row[1] for row in read(
-            "SELECT fact_id, valid_from FROM fact_versions WHERE status = 'current'"
-            + (f" AND fact_id IN {marks}" if ids else ""), ids)} if store.history_ready() else {}
-        files = {row[0]: row[1] for row in read(
-            "SELECT fact_id, path FROM fact_files" + (f" WHERE fact_id IN {marks}" if ids else ""), ids)}
-        out = {}
-        for row in rows:
-            fact = row["fact_id"]
-            tags, words = self._split_tags(row["tags"])
-            out[fact] = {"title": (words or [""])[0], "keywords": words[1:],
-                         "origin": (origins.get(fact) or {}).get("origin") or "",
-                         "about": _names(",".join(about.get(fact, []))), "category": row["category"] or "general",
-                         "tags": " ".join((tags or "").split()), "since": since.get(fact) or "",
-                         "file": files.get(fact) or "", "body": (row["content"] or "").strip()}
-        return out if only is None or ids else {fact: out[fact] for fact in only if fact in out}
-
     def refresh(self, agent: str = "", via: str = "tool") -> None:
-        """Bring the revisions up to the store: a fact whose file would say something else than at its revision
-        takes the next one (by *agent*, through the tool or a file), and its file is written; a fact that is
-        current no more loses its file. Nothing is read while the store is as it was at the last call."""
-        store = self._store
-        if store.facts_version() != self._stamp:
-            self.passes += 1
-            at = datetime.now(timezone.utc).isoformat(timespec="seconds")
-            with store._tx():
-                self._load()  # what another service on this store did since
-                held = self._facts()
-                for fact, fields in held.items():
-                    mark = digest(fields)
-                    if self._now.get(fact, (0, ""))[1] != mark:
-                        rev = store._write("INSERT INTO fact_revisions (fact_id, digest, at, agent, via) "
-                                           "VALUES (?, ?, ?, ?, ?)", (fact, mark, at, agent, via)).lastrowid
-                        self._now[fact] = (rev, mark)
-                        self._owed.add(fact)
-                for fact in [fact for fact in self._now if fact not in held]:
-                    store._write("INSERT INTO fact_revisions (fact_id, digest, at, agent, via) VALUES (?, '', ?, ?, ?)",
-                                 (fact, at, agent, via))
-                    del self._now[fact]
-                    self._owed.discard(fact)
-                    name = f"{fact}.md"
-                    if name in self._seen and _stat(self.folder / name) == self._seen.pop(name):
-                        with contextlib.suppress(OSError):
-                            os.remove(self.folder / name)
-                # a fact deleted for good leaves no rows here either
-                gone = "fact_id NOT IN (SELECT fact_id FROM facts)"
-                if store.history_ready():
-                    gone += " AND fact_id NOT IN (SELECT fact_id FROM fact_versions)"
-                store._write(f"DELETE FROM fact_revisions WHERE {gone}")
-                self._stamp = store.facts_version()  # inside the transaction: no other writer came between
-            top = self._top()
+        """Bring the revisions up to the store (revisions.bring_up, by *agent*, through the tool or a file), and the
+        files with them: a fact with a new revision has its file written, a fact that is current no more loses its
+        file. Nothing is read while the store is as it was at the last call."""
+        brought = self._revisions.bring_up(agent, via)
+        if brought is not None:
+            moved, renewed, ended = brought
+            self._load(moved)  # what another service on this store did since
+            self._owed |= renewed
+            for fact in ended:
+                self._owed.discard(fact)
+                name = f"{fact}.md"
+                if name in self._seen and _stat(self.folder / name) == self._seen.pop(name):
+                    with contextlib.suppress(OSError):
+                        os.remove(self.folder / name)
+            top = self._revisions.top()
             if top != self._marked:
                 with contextlib.suppress(OSError):  # unwritten: the next start writes every file from the store
                     (self.folder / _MARK).write_text(str(top), encoding="ascii")
@@ -271,15 +175,15 @@ class Mapped:
             # Inside the transaction no other writer comes between: the store as it was last read here, with what is
             # noted below, is the store as it was last read here. Outside, a commit of another service could be
             # taken for this one's own, and its new facts would stay unknown here.
-            same = store.facts_version() == self._stamp
-            held = self._facts(self._owed)
+            same = self._revisions.up_to_date()
+            held = self._revisions.fields(self._owed)
             for fact in sorted(self._owed):
                 if fact in held and fact in self._now:
                     self._put(fact, held[fact])
                 else:
                     self._owed.discard(fact)
             if same:
-                self._stamp = store.facts_version()
+                self._revisions.seen()
 
     def _put(self, fact: int, fields: dict) -> None:
         """Write the file of *fact*, unless another wrote it since it was last read here: that is read first, at the
@@ -295,7 +199,7 @@ class Mapped:
         except OSError:
             return  # open elsewhere, or the disk is full: again at the next look
         self._seen[name] = _stat(path)
-        self._store._write("UPDATE fact_revisions SET size = ?, mtime_ns = ? WHERE rev = ?", (*self._seen[name], rev))
+        self._revisions.note_file(rev, self._seen[name])
         self._owed.discard(fact)
 
     # -- the files, read ----------------------------------------------------------------------------------------
@@ -425,7 +329,7 @@ class Mapped:
         return target
 
     def _fields(self, found: dict, body: str, name: str):
-        """What a file says, as _facts gives it for a fact; a str: why its header cannot be taken."""
+        """What a file says, as revisions.fields gives it for a fact; a str: why its header cannot be taken."""
         origin, category, since = found.get("origin", ""), found.get("category") or "general", found.get("since", "")
         if origin not in ("", *_ORIGINS):
             return f"origin is one of {', '.join(_ORIGINS)}"
@@ -438,7 +342,7 @@ class Mapped:
             title = " ".join(name[:-3].split())[:titles.CHARS]
         words = self._keywords(found.get("keywords", "").replace("，", ","))
         return {"title": title, "keywords": [word for word in words if word.casefold() != title.casefold()],
-                "origin": origin, "about": _names(found.get("about", "").replace("，", ",")), "category": category,
+                "origin": origin, "about": revisions.names(found.get("about", "").replace("，", ",")), "category": category,
                 "tags": " ".join(found.get("tags", "").split()), "since": since, "file": found.get("file", ""),
                 "body": body}
 
@@ -457,7 +361,7 @@ class Mapped:
             return f"fact #{fact} is not a current fact: it has ended or is gone (fact_store revert brings one back)"
         if own != fact:  # a copy of the fact's file (one that was renamed is back under its own name by now)
             return f"it names fact #{fact}, which has its own file; for a new fact, leave out the fact and rev lines"
-        at, mark = self._now[fact][0], digest(fields)
+        at, mark = self._now[fact][0], revisions.digest(fields)
         if rev == at and text == render(fact, at, fields):
             self._owed.discard(fact)  # to the letter what would be written: touched, or written by another service
             return None
@@ -465,14 +369,14 @@ class Mapped:
         if mark == self._now[fact][1]:
             return None  # it says what the fact says: saved again, or laid out another way
         if rev != at:
-            if self._store.read("SELECT 1 FROM fact_revisions WHERE fact_id = ? AND digest = ?", (fact, mark)):
+            if self._revisions.had(fact, mark):
                 return None  # what the fact said at an earlier revision, saved again: nobody meant a change
             return f"it was made on revision {rev} of the fact, which is at revision {at} now"
         return self._edited(fact, fields, agent)
 
     def _edited(self, fact: int, fields: dict, agent: str):
         """A fact's file changed at the fact's revision, as the calls that say the same: None, or why one was refused."""
-        old = self._facts([fact])[fact]
+        old = self._revisions.fields([fact])[fact]
         differs = {key for key in fields if fields[key] != old[key]}
         names = {"entities": fields["about"]} if "about" in differs and fields["about"] else {}
         more = {key: fields[key] for key in ("tags", "category") if key in differs}
