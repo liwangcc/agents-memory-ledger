@@ -81,7 +81,7 @@ def check(core: Path, home: Path) -> None:
           "Hermes without patches/hermes-turn-origin.patch: notices by their own text, other turns unverified")
     try:
         assert {"fact_store", "fact_feedback"} <= {tool["name"] for tool in provider.get_tool_schemas()}
-        assert "Where a new memory goes" in provider.system_prompt_block()
+        assert "MEMORY.md" not in provider.system_prompt_block()  # turning it off is set at install (README)
         with answer("deny"):
             added = execute(action="add", title="Red umbrella", content=UMBRELLA, origin="said")
             assert added.get("status") == "added" and not asked, added

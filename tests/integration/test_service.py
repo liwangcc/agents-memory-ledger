@@ -308,7 +308,8 @@ def test_a_stop_waits_for_the_request_being_answered(served, monkeypatch):
 def test_what_a_host_that_fences_memory_itself_gets(api):
     fact = api.add()
     block = api.ask("GET", "/v1/system-prompt")[1]["block"]
-    assert "Where a new memory goes" in block and "shared by their agents" in block
+    # which memory a fact goes in is set at install (README), not taught here
+    assert "USER.md" not in block and "MEMORY.md" not in block and "shared by their agents" in block
     found = api.ask("POST", "/v1/recall", {"source": "person", "prompt": ASK, "session_id": "s", "prefiltered": True})[1]
     assert found["block"].startswith("## Holographic Memory") and f"#{fact} " in found["block"]
     assert "memory-context" not in found["block"] and found["context"].startswith("<memory-context>")

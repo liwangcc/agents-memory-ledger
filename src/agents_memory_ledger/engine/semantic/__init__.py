@@ -111,21 +111,6 @@ _BATCH_NOTE = ("\n• To permanently delete several facts together, call forget_
                "denied, stop. Do not retry the deletion as individual calls.")
 _CATALOG_SQL = "SELECT fact_id, content, tags FROM facts WHERE trust_score >= ? ORDER BY trust_score DESC, fact_id DESC"
 _PROTECTED_TAG = "protected"  # in a fact's own tags: a memory checkup never proposes removing or changing it
-# Two homes, written for MEMORY.md off (a short fact shows in every session through the catalog instead). "Needed in
-# every session" is in the USER.md test because the base block already says to store lasting preferences as facts.
-# "revise", not "update": the base's update edits keywords only. It must not contradict Hermes core's own memory
-# guidance, so with MEMORY.md on it forbids nothing: core's rules stand, and turning it off is the user's setting.
-_ROUTING = ("## Where a new memory goes\n"
-            "This is for facts. How to do a kind of work belongs in a skill.\n"
-            "- About the user, and needed in every session → USER.md: who they are, and preferences that apply "
-            "to every reply.\n"
-            "- Everything else, or not sure → fact_store (the default).\n"
-            "If USER.md is turned off, use fact_store instead. If MEMORY.md is on, the memory tool's own rules "
-            "decide what it takes.\n"
-            "One place per item:\n"
-            "- Do not copy a stored fact into USER.md or MEMORY.md, and do not write fact ids there: they go stale.\n"
-            "- If fact_store fails, say so. Do not save the fact to USER.md or MEMORY.md instead.\n"
-            "- Do not move or delete existing MEMORY.md entries to follow this rule.")
 
 
 @contextlib.contextmanager
@@ -189,12 +174,11 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
     def name(self) -> str:
         return "holographic-semantic"
 
-    # -- system prompt: write routing (always), then the fact catalog (opt-in) and its get by id -------------
+    # -- system prompt: the base's block, then the fact catalog (opt-in) and its get by id -------------------
 
     def system_prompt_block(self) -> str:
-        base = super().system_prompt_block()
-        # also when the base is silent or unavailable: that is when a fact would otherwise drift into MEMORY.md
-        block = base + "\n\n" + _ROUTING if base else _ROUTING
+        # which memory a fact goes in is the person's setting, made at install (README), not taught at runtime
+        block = super().system_prompt_block()
         if not self._cat_enabled or not self._store:
             return block
         try:
@@ -203,7 +187,7 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
         except Exception as e:  # noqa: BLE001 - the catalog is an extra: the block before it still goes out
             logger.warning("holographic-semantic: fact catalog left out (%s)", type(e).__name__)
             return block
-        return block + "\n\n" + catalog if catalog else block
+        return "\n\n".join(filter(None, [block, catalog]))
 
     def _catalog(self) -> str:
         """`#id=label` per recallable fact: the highest trust first into the budget, then listed by id, so a new

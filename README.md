@@ -32,6 +32,8 @@ agents-memory-ledger agents install codex
 
 Restart Codex, open `/hooks` and trust the Ledger hooks. For another client, replace `codex` with its install name below. Omit the name to install for all detected hosts. Follow any remaining steps printed under `next`. If you already run a different memory bridge, back up its settings and disable duplicate hooks before testing.
 
+**Turn off each client's own memory.** With a client's built-in memory on beside Ledger, the model splits facts between the two. Hermes: save what `MEMORY.md` and `USER.md` hold into Ledger, then run `hermes config set memory.memory_enabled false` and `hermes config set memory.user_profile_enabled false` for the same profile. Codex: `memories = false` under `[features]` in `config.toml`. Claude Code: turn off auto memory in `/memory`, or set `"autoMemoryEnabled": false` in `settings.json`. Any other client with a built-in memory: turn it off too. While Codex's or Hermes' is on, `agents install` says so under `own_memory`, and so does `doctor`. [Details (中文)](docs/USER-GUIDE.md#只留一套记忆)
+
 ## Client support
 
 These are the tested **Windows** integrations. Automatic recall triggers a lookup, not a guaranteed match. An in-turn correction concerns a fact the session already read; it does not interrupt an in-flight model request. Registering an MCP server alone enables on-demand tools, not automatic recall or corrections.

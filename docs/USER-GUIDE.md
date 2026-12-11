@@ -413,9 +413,9 @@ CUDA 时只读最近的 1 条，指针按余弦排。关精排约 0.2 秒。依�
 
 ## 只留一套记忆
 
-一个 Agent 里同时开着它自带的记忆和这个账本，模型就有两个地方可以存事实，存一半、漏一半。建议把自带的记忆关掉，事实只进
-账本。服务也会告诉模型这一点：MCP 服务器的说明和给 Hermes 的系统提示里都写着「要记的放在这里，不放进别的记忆功能」。
-`doctor` 发现 Codex 或 Hermes 自带的记忆开着时会给出警告和关法。
+一个 Agent 里同时开着它自带的记忆和这个账本，模型就有两个地方可以存事实，存一半、漏一半。建议装好就把自带的记忆关掉，事实只进
+账本。服务不在运行时教模型分辨该存哪边：关不关是你的设置，在安装时定。`agents install codex`、`agents install hermes`
+发现它们自带的记忆开着时，会在输出的 `own_memory` 里写出关法；`doctor` 也会给出警告和关法。
 
 | Agent | 自带的记忆 | 怎么关 |
 |---|---|---|
@@ -423,7 +423,8 @@ CUDA 时只读最近的 1 条，指针按余弦排。关精排约 0.2 秒。依�
 | Hermes | `MEMORY.md`、`USER.md`，**设了记忆提供者也一直开着** | 先把两个文件里的内容存进账本，再对同一档案执行 `hermes config set memory.memory_enabled false` 和 `hermes config set memory.user_profile_enabled false`，然后重启；两项都关掉，Hermes 才不再给模型它自带的 `memory` 工具 |
 | OpenCode | `home_memory` 特性（默认关） | 保持关闭 |
 | DeepSeek Harness | 没有自带的长期记忆 | 不用管 |
-| Claude Code | 自动记忆 | 双钩子安装不会更改 Claude Code 自带记忆的设置 |
+| Claude Code | 自动记忆（auto memory，默认开） | 在 Claude Code 里打开 `/memory` 关掉 auto memory，或在 `~/.claude/settings.json` 写 `"autoMemoryEnabled": false`，或设环境变量 `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`。安装器不替你改。已有的笔记留在 `~/.claude/projects/<项目>/memory/`，有要留的先存进账本 |
+| ZCode、Antigravity、WorkBuddy 等 | 各家不同 | 有自带的记忆或「记住」功能，就在它的设置里关掉，只留账本这一处 |
 
 `AGENTS.md`、`CLAUDE.md` 这类文件是给模型的工作规则，不算记忆，不用关；只是别把事实写进去。
 

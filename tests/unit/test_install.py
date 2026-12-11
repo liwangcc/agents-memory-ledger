@@ -139,8 +139,10 @@ def test_agents_command(tmp_path, capsys):
              "--zcode-config", str(zcode), "--claude-home", str(tmp_path / "claude"), "--data-dir", str(tmp_path / "data"),
              "--antigravity-home", str(tmp_path / "antigravity")]
     assert main(["agents", "install", "codex", *homes]) == 0
+    assert "own_memory" not in json.loads(capsys.readouterr().out)  # Codex's memories are off unless turned on
     assert main(["agents", "install", "hermes", *homes]) == 0
-    capsys.readouterr()
+    # Hermes' own MEMORY.md and USER.md stay on beside a provider: said where it is installed
+    assert "memory.memory_enabled false" in json.loads(capsys.readouterr().out)["own_memory"]
     assert main(["agents", "list", *homes]) == 0
     listed = json.loads(capsys.readouterr().out)
     assert listed["codex"]["mcp_server"] == "installed" and listed["hermes"]["plugin"] == "installed"

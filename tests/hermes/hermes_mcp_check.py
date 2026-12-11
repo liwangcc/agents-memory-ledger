@@ -69,7 +69,7 @@ def check(core: Path, home: Path) -> None:
     try:
         assert provider.get_tool_schemas() == [], "with the tools by MCP the provider offers none"
         block = provider.system_prompt_block()
-        assert "Where a new memory goes" in block and "mcp__agents_memory_ledger__fact_store" in block, block[-300:]
+        assert "MEMORY.md" not in block and "mcp__agents_memory_ledger__fact_store" in block, block[-300:]
         names = discover_mcp_tools()
         store = "mcp__agents_memory_ledger__fact_store"
         assert store in names and "mcp__agents_memory_ledger__recall" in names, names

@@ -97,6 +97,7 @@ agents-memory-ledger ui
 5. **ZCode：**按[其他 MCP Agent](docs/AGENT-ADAPTERS.md#其他-mcp-agent)登记 MCP 工具（`--agent zcode`），再 `agents-memory-ledger agents install zcode` 安装提交前召回、Ledger 调用前权限上报和工具后更正钩子。详见 [ZCode 接入](docs/AGENT-ADAPTERS.md#zcode)。
 
 6. **Claude Code：**`agents-memory-ledger agents install claude-code`，重启后即可使用回答前召回和工具后更正。需要主动存取事实时，按安装输出 `next` 登记 MCP。[Claude Code 接入](docs/AGENT-ADAPTERS.md#claude-code)
+7. **关掉各 Agent 自带的记忆：**同时开着自带记忆和 Ledger，模型会把事实分开存在两处、各存一半。Hermes 先把 `MEMORY.md`、`USER.md` 的内容存进 Ledger，再对同一档案执行 `hermes config set memory.memory_enabled false` 和 `hermes config set memory.user_profile_enabled false`；Codex 在 `config.toml` 的 `[features]` 下写 `memories = false`；Claude Code 在 `/memory` 里关掉 auto memory，或在 `settings.json` 写 `"autoMemoryEnabled": false`；其他 Agent 有自带的记忆也照样关掉。Codex、Hermes 的还开着时，`agents install` 输出的 `own_memory` 和 `doctor` 会提示。[各家关法](docs/USER-GUIDE.md#只留一套记忆)
 
 **试一下，不需要第二个 Agent。** 在已接好记忆工具的客户端里说：「请把这条存进 Ledger：灰桦学习小组用蓝色便签记单词。」确认保存后，开一个空白对话，只问「灰桦学习小组用什么颜色的便签？」不要在问题里带答案。想试跨 Agent，就把同一个问题发给接入同一库的另一个客户端。纯 MCP 接入需主动调用 `recall`；若没召回，可以用 `agents-memory-ledger agents list` 和 `agents-memory-ledger doctor` 检查接入状态。
 

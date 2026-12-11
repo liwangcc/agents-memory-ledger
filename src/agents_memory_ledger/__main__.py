@@ -130,7 +130,10 @@ def _agents(options) -> dict:
             return install.install_found(data_dir, homes)
         raise ValueError("name the agent to remove: " + ", ".join(install.FOUND))
     more = {"tools": options.tools} if options.tools else {}
-    return getattr(install, f"{options.action}_{options.agent.replace('-', '_')}")(data_dir, homes[options.agent], **more)
+    done = getattr(install, f"{options.action}_{options.agent.replace('-', '_')}")(data_dir, homes[options.agent], **more)
+    # the agent's own memory beside this one: said where it is installed, not taught to the model at runtime
+    own = install.own_memory(options.agent, homes[options.agent]) if options.action == "install" else None
+    return {**done, "own_memory": f"turn off its own memory: {own}"} if own else done
 
 
 def _homes(options) -> tuple[Path, Path]:
