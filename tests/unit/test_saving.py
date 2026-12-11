@@ -57,6 +57,7 @@ def test_the_model_is_shown_a_short_tool_and_given_the_rest_when_it_asks_or_errs
     assert "shows their text and rev" in store["description"]  # a search is a read: no get after it
     assert parameters["additionalProperties"] is False
     assert "full fact" in arguments["content"]["description"]
+    assert "tasks where it applies" in arguments["keywords"]["description"]  # what a task's message is found by
     assert "Required for get" in arguments["fact_ids"]["description"]
     assert '{"42": 7}' in arguments["expect"]["description"]
     assert all(len(argument.get("description", "")) <= 160 for argument in arguments.values())

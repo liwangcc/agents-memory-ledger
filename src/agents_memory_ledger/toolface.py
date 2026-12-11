@@ -21,7 +21,9 @@ _REFERENCE = (
     "• add {content, title, origin?, keywords?, entities?, file?} saves a fact. The optional file points to an "
     "existing document.\n"
     "For deferred work, save what is pending and where it stands. End the fact when the work is resolved.\n"
-    "Keywords help find the fact and are stored separately from its text.\n"
+    "Keywords help find the fact and are stored separately from its text. Among them, name 2-3 tasks where the "
+    "fact applies, as the user would ask for them: for 'Commit messages are written in English', 'commit this "
+    "change' and 'open a pull request'. A message about such a task rarely holds the fact's own words.\n"
     "• forget {fact_id, expect} — deleted for good, history included · forget_many {fact_ids, expect}.\n"
     "• history {fact_id} — the fact's past versions · revert {fact_id, expect} — undo its last change, correction "
     "or end.\n"
@@ -45,10 +47,13 @@ _REFERENCE = (
 _BRIEF = {
     "content": "Required for add, change and correct. Give the full fact, at most 500 characters. For standing, "
                "give one line. For alias or rename, give the other name.",
-    "query": "Required for search. Use search terms, synonyms or translations. For help, an optional topic.",
+    "query": "Required for search: terms, synonyms or translations. For help, an optional topic.",
     "title": "Required for add. Up to 40 characters.",
     "origin": "Use said if the user said it, confirmed if they agreed, inferred for your own conclusion.",
-    "keywords": "3-8 search terms absent from the fact, including synonyms or translations.",
+    # the tasks: on a real store a message about a task found its fact 8 times in 45, with such phrases 14
+    # (docs/TRAINING-RESULTS.md, 2026-12-11); the engine drops a keyword over 40 characters
+    "keywords": "3-8 terms absent from the fact, each up to 40 characters: synonyms, translations, and 2-3 tasks "
+                "where it applies.",
     "entities": "Who or what the fact is about. Needed for one-word names.",
     "entity": "Name or alias.",
     "fact_id": "One fact ID for change, correct, update, end, forget, history or revert. For merge, the ID to keep.",
