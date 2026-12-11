@@ -14,6 +14,7 @@ from mcp.shared.exceptions import MCPError
 
 from agents_memory_ledger import client, lifecycle
 from agents_memory_ledger.adapters import install
+from agents_memory_ledger.adapters import approvals
 from agents_memory_ledger.adapters import mcp as adapter
 
 SRC = Path(__file__).resolve().parents[2] / "src"
@@ -834,7 +835,7 @@ def test_zcode_declined_or_expired_approval_cannot_write_or_prompt_again_in_the_
             read_back = {"action": "get", "fact_ids": [fact]}
             denied, failed = await call("one", delete)
             assert failed and "not approved" in denied["error"]
-            assert asked == [adapter.ASK_FORM]
+            assert asked == [approvals.ASK_FORM]
             duplicate, failed = await call("one", delete)
             assert failed and "already requested" in duplicate["error"] and len(asked) == 1
 
@@ -899,7 +900,7 @@ def test_zcode_modern_form_refusal_is_final_for_the_approval_and_turn(data):
                 first = await call(turn, delete)
                 assert isinstance(first, types.InputRequiredResult)
                 form = first.input_requests["approve"].params
-                assert form.requested_schema == adapter.ASK_FORM
+                assert form.requested_schema == approvals.ASK_FORM
                 assert form.message.endswith("\n\n" + ZCODE_APPROVAL_NOTE["zh"])
                 refused = await call(turn, delete, first.request_state, no)
                 assert refused.is_error and "not approved" in text(refused)["error"]
@@ -942,7 +943,7 @@ def test_opencode_writes_go_unasked_once_its_permission_prompt_allowed_them(data
 
             async def call(chat, **args):
                 result = await mcp.call_tool("fact_store", args, read_timeout_seconds=60.0,
-                                             meta={adapter.OPENCODE_SESSION: chat})
+                                             meta={approvals.OPENCODE_SESSION: chat})
                 return json.loads(result.content[0].text), result.is_error
 
             added, _ = await call("ses-1", action="add", title="Red umbrella", content=UMBRELLA, origin="said")
@@ -950,7 +951,7 @@ def test_opencode_writes_go_unasked_once_its_permission_prompt_allowed_them(data
                       "expect": added["revs"]}
             answers.append(types.ElicitResult(action="accept", content={}))  # what OpenCode sends for a form unshown
             refused, failed = await call("ses-1", **change)
-            assert failed and "not approved" in refused["error"] and forms == [adapter.ASK_FORM], refused
+            assert failed and "not approved" in refused["error"] and forms == [approvals.ASK_FORM], refused
             plugin = {"agent": "opencode", "instance": "opencode-plugin"}  # as server.js says it after the prompt
             granted = client.call(client.find(data), "POST", "/v1/approvals/grant",
                                   {"tool": "fact_store", "args": change, "session_id": "ses-1"}, **plugin)

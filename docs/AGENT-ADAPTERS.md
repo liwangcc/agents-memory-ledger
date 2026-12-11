@@ -420,7 +420,7 @@ Windows Claude Code 2.1.322 的 Auto 模式已通过读取、改写、回读和�
 | MCP 注册 | 服务器名 `agents_memory_ledger`，通过 stdio 启动 `python -m agents_memory_ledger.adapters.mcp --agent claude-code --data-dir "<数据目录>"`。 |
 | Ledger 权限钩子 | `settings.json` 的 `hooks.PreToolUse`，matcher 为 `^mcp__agents_memory_ledger__fact_store$`。安装器使用安装环境的 Python 执行 `-m agents_memory_ledger.adapters.codex_hook --agent claude-code --data-dir "<数据目录>"`，超时 15 秒。两处使用同一数据目录。 |
 
-安装器负责登记钩子，Auto 分类方式由启动 Claude Code 的配置决定。实现和回归测试见[钩子注册](../src/agents_memory_ledger/adapters/install.py)、[权限上报](../src/agents_memory_ledger/adapters/codex_hook.py)、[MCP 调用核对](../src/agents_memory_ledger/adapters/mcp.py)及 [MCP 集成测试](../tests/integration/test_mcp_adapter.py)。
+安装器负责登记钩子，Auto 分类方式由启动 Claude Code 的配置决定。实现和回归测试见[钩子注册](../src/agents_memory_ledger/adapters/hosts/claude_code.py)、[权限上报](../src/agents_memory_ledger/adapters/codex_hook.py)、[MCP 调用核对](../src/agents_memory_ledger/adapters/approvals.py)及 [MCP 集成测试](../tests/integration/test_mcp_adapter.py)。
 
 在 Auto 或 bypassPermissions 模式下，`PreToolUse` 将一次事实改写或删除的调用号和参数登记到本地 Ledger。Claude 自己决定是否放行。工具到达 MCP 后，适配器用 `_meta["claudecode/toolUseId"]` 和实际参数核对，匹配的调用只消费一次授权，日志记为 `host_policy`。普通模式、调用号缺失、参数被改动或授权过期时仍显示 Ledger 写入确认。
 
