@@ -1,8 +1,8 @@
 """Registering the adapters with their agents and taking them out again: Codex's MCP server and its before-turn
 and after-tool hooks (config.toml, hooks.json), the Hermes provider plugin (a directory in the profile) with,
 when Hermes gets the memory tools from the MCP server, the lines for its config.yaml, the OpenCode plugin (which
-registers its own MCP server), ZCode's recall, permission and fact-update process hooks, and DeepSeek Harness' plugin with
-the lines for its cordis.patch.yml. Installing twice changes nothing the second time, so it also repairs a registration another tool
+registers its own MCP server), ZCode's recall, permission and fact-update process hooks, DeepSeek Harness' plugin with
+the lines for its cordis.patch.yml, and Antigravity's MCP server and before-call hook (mcp_config.json, hooks.json). Installing twice changes nothing the second time, so it also repairs a registration another tool
 overwrote. Everything else in an agent's settings is left as it is; Hermes' config.yaml, OpenCode's opencode.json and
 dsh's cordis.patch.yml are never written."""
 from __future__ import annotations
@@ -632,6 +632,66 @@ def remove_dsh(data_dir: Path, home: Path) -> dict:
     if status["patch_file"]:
         status["next"] = f"take the {PLUGIN} entries out of {status['patch_file']}, then restart dsh"
     return status
+
+
+# -- Antigravity ------------------------------------------------------------------------------------------------
+
+ANTIGRAVITY_HOOK = f"{PLUGIN}-recall"  # our entry in Antigravity's hooks.json
+
+
+def antigravity_home(given: Path | None = None) -> Path:
+    """Antigravity's global configuration directory, where its mcp_config.json and hooks.json are."""
+    return Path(given or Path.home() / ".gemini" / "config").expanduser()
+
+
+def antigravity_entries(data_dir: Path) -> tuple[dict, dict]:
+    """Our server in mcp_config.json and our entry in hooks.json. Antigravity runs the hook's command line as written:
+    a path with a space or a shell character is refused rather than quoted for a shell not known here."""
+    if _UNQUOTED.search(f"{sys.executable}{data_dir}"):
+        raise ValueError(f"{sys.executable} or {data_dir} holds a space or a shell character, which Antigravity's "
+                         "command hook cannot be given as written: install to paths without them")
+    server = {"command": sys.executable,
+              "args": ["-m", "agents_memory_ledger.adapters.mcp", "--agent", "antigravity", "--data-dir", str(data_dir)]}
+    command = f"{sys.executable} -m agents_memory_ledger.adapters.antigravity --agent antigravity --data-dir {data_dir}"
+    return server, {"PreInvocation": [{"type": "command", "command": command, "timeout": 10}]}
+
+
+def _antigravity_files(home: Path) -> tuple[dict, dict]:
+    return json.loads(_read(home / "mcp_config.json") or "{}"), json.loads(_read(home / "hooks.json") or "{}")
+
+
+def antigravity_status(data_dir: Path, home: Path) -> dict:
+    """Our server and hook in Antigravity's files: installed, differs or missing (read only)."""
+    (server, hook), (config, hooks) = antigravity_entries(data_dir), _antigravity_files(home)
+
+    def state(held, ours) -> str:
+        return "missing" if held is None else "installed" if held == ours else "differs"
+    return {"home": str(home), "mcp_server": state(config.get("mcpServers", {}).get(SERVER), server),
+            "hook": state(hooks.get(ANTIGRAVITY_HOOK), hook)}
+
+
+def install_antigravity(data_dir: Path, home: Path) -> dict:
+    (server, hook), (config, hooks) = antigravity_entries(data_dir), _antigravity_files(home)
+    config.setdefault("mcpServers", {})[SERVER] = server
+    hooks[ANTIGRAVITY_HOOK] = hook
+    _write(home / "mcp_config.json", json.dumps(config, indent=2) + "\n")
+    _write(home / "hooks.json", json.dumps(hooks, indent=2) + "\n")
+    _remember(data_dir, "antigravity", home)
+    return {**antigravity_status(data_dir, home),
+            "next": "Restart Antigravity once; a later version of this program needs no restart.",
+            "approvals": "Antigravity asks by no form and does not say its permission mode: a rewrite or deletion is "
+                         "asked about in this program's own dialog, unless approvals.unasked_agents in memory.toml "
+                         "lists antigravity."}
+
+
+def remove_antigravity(data_dir: Path, home: Path) -> dict:
+    config, hooks = _antigravity_files(home)
+    if config.get("mcpServers", {}).pop(SERVER, None) is not None:
+        _write(home / "mcp_config.json", json.dumps(config, indent=2) + "\n")
+    if hooks.pop(ANTIGRAVITY_HOOK, None) is not None:
+        _write(home / "hooks.json", json.dumps(hooks, indent=2) + "\n")
+    _remember(data_dir, "antigravity", None)
+    return {"home": str(home), "mcp_server": "missing", "hook": "missing", "next": "Restart Antigravity."}
 
 
 # -- every agent found ------------------------------------------------------------------------------------------

@@ -195,6 +195,20 @@ def _agents(config, codex_home: Path, hermes_home: Path, note) -> None:
             if problems:
                 note("zcode", "error", f"ZCode [{config}]: {'; '.join(problems)}.",
                      "agents-memory-ledger agents install zcode", lambda: install.install_zcode(data_dir, config))
+    if "antigravity" in wanted:  # its MCP server and before-call hook, in the directory they were installed into
+        home = Path(wanted["antigravity"])
+        try:
+            status = install.antigravity_status(data_dir, home)
+        except ValueError as exc:  # not JSON, or paths its hook cannot take: installing would fail on it too
+            note("antigravity", "error", f"Antigravity [{home}]: {exc}.", f"correct {home}")
+        else:
+            lost = [f"{part} {status[part]}" for part in ("mcp_server", "hook") if status[part] != "installed"]
+            if lost:
+                note("antigravity", "error", f"Antigravity [{home}]: {'; '.join(lost)}. After the repair, restart "
+                                             "Antigravity.",
+                     f'agents-memory-ledger agents install antigravity --antigravity-home "{home}"',
+                     lambda: install.install_antigravity(data_dir, home))
+        by_mcp.append("Antigravity")
     if by_mcp and importlib.util.find_spec("mcp") is None:
         note("adapter.mcp", "error", "The memory tools' MCP server cannot start: the mcp package is not installed in "
                                      f"{sys.executable}. Until it is, {' and '.join(by_mcp)} have no memory tools.",

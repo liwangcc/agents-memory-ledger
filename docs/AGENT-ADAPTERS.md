@@ -37,6 +37,7 @@
 | [Hermes](#hermes) | `on_turn_start` 判断消息来源；`prefetch` 取回记忆 | `pre_tool_call` 在 MCP 模式下关联当前会话并传递审批模式；使用插件工具时发起写入审批 | `transform_tool_result` 把事实更正附在工具结果后 |
 | [OpenCode 2](#opencode) | `prompt` 把召回结果放进当前会话 | `execute.before` 检查本次写入是否需要确认；`evaluate` 处理 Ledger 的权限询问，不覆盖显式拒绝规则 | `execute.after` 在工具成功返回后附上事实更正 |
 | [DeepSeek Harness](#deepseek-harnessdsh) | `subagent/start` 标记子代理；`agent/pre-step` 为符合条件的新消息召回 | `tools/pre-execute` 处理写入确认；`tools/execute` 把需要区分会话的记忆读写算到发起调用的会话 | `tools/post-execute` 把事实更正交给当前会话 |
+| [Antigravity](#antigravity) | `PreInvocation`（`invocationNum` 为 0）召回 | 没有；写入确认见下面 Antigravity 一节 | 下一次 `PreInvocation`（`invocationNum` 大于 0）把事实更正交给模型 |
 
 自动召回命中时，`/v1/recall` 的 `indicator` 包含条数和前三条事实的标题。适配器通过宿主的钩子输出或召回指示器传递这行提示，
 显示位置由宿主决定。提示与模型收到的记忆正文分开传递。
@@ -322,6 +323,28 @@ agents-memory-ledger agents install dsh    # --dsh-home 指定 dsh 的主目录�
   Agent 的调用（没有会话号）也交给适配器。
 - dsh 的 MCP 客户端会清掉名字含 `KEY`、`TOKEN`、`SECRET`、`PASSWORD` 和 `DSH_` 的环境变量，适配器靠 `--data-dir` 找数据目录，
   不受影响。
+
+## Antigravity
+
+安装：`agents-memory-ledger agents install antigravity`，然后重启一次 Antigravity。不写名字的 `agents install` 和 `setup` 不装它：`~/.gemini` 还有别的 Google 工具在用，只在点名时才写。配置目录默认是 `~/.gemini/config`，别的位置用 `--antigravity-home` 指定。
+
+安装器往两个文件里各写一项，文件里别的内容保留，第一次改动前留 `.agents-memory-ledger.bak`：
+
+| 文件 | 写入的项 | 作用 |
+|---|---|---|
+| `mcp_config.json` | `mcpServers.agents_memory_ledger`，用 stdio 启动 `python -m agents_memory_ledger.adapters.mcp --agent antigravity --data-dir <数据目录>` | 记忆工具 |
+| `hooks.json` | `agents-memory-ledger-recall` 的 `PreInvocation` 命令钩子，运行 `python -m agents_memory_ledger.adapters.antigravity`，超时 10 秒 | 自动召回和事实更正 |
+
+钩子在程序包里。以后重装或升级程序，钩子跟着更新，不用再改 `hooks.json`，也不用重启。以前手写的 `scripts/antigravity_memory_hook.py` 装好之后就不再被调用，可以删掉。Python 或数据目录的路径里有空格、引号这类 shell 字符时，安装器会拒绝：Antigravity 照原样运行这行命令，没法替一个不知道是哪种的 shell 加引号。
+
+Antigravity 的实测限制，钩子都已处理：
+
+- **钩子输出不能带 `metadata`。** Antigravity 遇到不认识的字段会丢掉整次注入，所以输出里只有那条系统消息。召回提示条（`indicator`）不显示，模型照常收到完整的 `<memory-context>`。
+- **后台任务结束时不重复召回。** 这时 Antigravity 也会以 `invocationNum` 0 调用钩子，`lastUserInput` 还是上一条用户消息。钩子用这条消息的哈希作为 `turn_id`，同一个轮次服务只召回一次。代价是同一句话连续发两次时，第二次不召回。
+- **工具参数里的整数会变成浮点数**（经过 protobuf Struct）。MCP 适配器会把整值的浮点数转回整数，`expect`、`fact_id` 这些参数照常可用。
+- **没有表单确认，也不报告权限模式。** 改写和删除由 Ledger 弹 Windows 本地对话框确认。要在 Antigravity 里不问就改、删，在 `memory.toml` 的 `[approvals]` 下写 `unasked_agents = ["antigravity"]`，重启服务后生效。这一项连永久删除也一并放行。
+
+检查和卸载：`agents-memory-ledger agents list` 显示两项各自的状态；`doctor` 发现缺失或被改动会报错，`doctor --fix` 可以补回。`agents-memory-ledger agents remove antigravity` 只拿掉这两项，然后重启 Antigravity。
 
 ## WorkBuddy
 

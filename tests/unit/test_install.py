@@ -136,7 +136,8 @@ def test_agents_command(tmp_path, capsys):
     zcode = tmp_path / "home" / ".zcode" / "cli" / "config.json"  # where ZCode keeps a user's own config
     homes = ["--codex-home", str(tmp_path / "codex"), "--hermes-home", str(tmp_path / "hermes"),
              "--opencode-home", str(tmp_path / "opencode"), "--dsh-home", str(tmp_path / "dsh"),
-             "--zcode-config", str(zcode), "--claude-home", str(tmp_path / "claude"), "--data-dir", str(tmp_path / "data")]
+             "--zcode-config", str(zcode), "--claude-home", str(tmp_path / "claude"), "--data-dir", str(tmp_path / "data"),
+             "--antigravity-home", str(tmp_path / "antigravity")]
     assert main(["agents", "install", "codex", *homes]) == 0
     assert main(["agents", "install", "hermes", *homes]) == 0
     capsys.readouterr()

@@ -102,7 +102,8 @@ def _agents(options) -> dict:
     homes = {"codex": install.codex_home(options.codex_home), "hermes": install.hermes_home(options.hermes_home),
              "opencode": install.opencode_home(options.opencode_home),
              "claude-code": install.claude_home(data_dir, options.claude_home),
-             "zcode": install.zcode_config(data_dir, options.zcode_config), "dsh": install.dsh_home(options.dsh_home)}
+             "zcode": install.zcode_config(data_dir, options.zcode_config), "dsh": install.dsh_home(options.dsh_home),
+             "antigravity": install.antigravity_home(options.antigravity_home)}
     if options.action == "list":
         service = client.find(data_dir)
         hermes = install.hermes_status(data_dir, homes["hermes"])
@@ -116,6 +117,7 @@ def _agents(options) -> dict:
                 "zcode": install.guarded(install.zcode_status, data_dir, homes["zcode"]),
                 "dsh": install.guarded(install.dsh_status, data_dir, homes["dsh"]),
                 "claude-code": install.guarded(install.claude_code_status, data_dir, homes["claude-code"]),
+                "antigravity": install.guarded(install.antigravity_status, data_dir, homes["antigravity"]),
                 "connected": client.call(service, "GET", "/v1/diagnostics")[1]["clients"] if service else []}
     if options.agent == "bridge":
         if options.action != "remove":
@@ -218,11 +220,14 @@ def main(argv: list[str] | None = None) -> int:
                                   help="list, install or remove agent adapters, including Claude Code's memory hooks")
     command.add_argument("action", choices=["list", "install", "remove"],
                          help="list: what is registered and who is connected; install also repairs")
-    command.add_argument("agent", nargs="?", choices=["codex", "hermes", "opencode", "zcode", "dsh", "claude-code", "bridge"],
+    command.add_argument("agent", nargs="?", choices=["codex", "hermes", "opencode", "zcode", "dsh", "claude-code",
+                                                         "antigravity", "bridge"],
                          help="left out with install: every agent whose settings are on this machine (codex, hermes, "
-                              "opencode, dsh, zcode, claude-code). bridge (remove only): the older hermes_shared_memory entries in "
+                              "opencode, dsh, zcode, claude-code); antigravity is installed only when named. bridge (remove only): the older hermes_shared_memory entries in "
                               "Codex")
     command.add_argument("--dsh-home", type=Path, help="DeepSeek Harness' home (default: DSH_HOME, ~/.dsh)")
+    command.add_argument("--antigravity-home", type=Path, help="Antigravity's configuration directory, where its "
+                                                               "mcp_config.json and hooks.json are (default: ~/.gemini/config)")
     command.add_argument("--claude-home", type=Path, help="Claude Code configuration directory (CLAUDE_CONFIG_DIR or ~/.claude)")
     command.add_argument("--zcode-config", type=Path, help="ZCode's config file (default: the recorded path or "
                                                            "~/.zcode/cli/config.json)")
