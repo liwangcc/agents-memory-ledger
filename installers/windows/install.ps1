@@ -69,9 +69,33 @@ if (-not (Test-Path -LiteralPath (Join-Path $venv "Scripts\python.exe"))) {
     & $python[0] @rest -m venv $venv
     if ($LASTEXITCODE -ne 0) { throw "The Python environment could not be created in $venv." }
 }
-$target = if (Test-Path -LiteralPath $Source) { "$Source[mcp]" } else { $Source }
-& (Join-Path $venv "Scripts\python.exe") -m pip install --upgrade --disable-pip-version-check $target
-if ($LASTEXITCODE -ne 0) { throw "pip could not install $Source. Nothing was added to PATH." }
+$staging = $null
+try {
+    $local = Test-Path -LiteralPath $Source
+    if ($local -and (Test-Path -LiteralPath (Join-Path $Source "src\agents_memory_ledger\__init__.py"))) {
+        # setuptools reuses build/lib from earlier builds, including modules this checkout has deleted.
+        $tempRoot = [IO.Path]::GetFullPath([IO.Path]::GetTempPath())
+        $staging = Join-Path $tempRoot ("ledger-install-" + [guid]::NewGuid().ToString("N"))
+        New-Item -ItemType Directory -Path (Join-Path $staging "src") -Force | Out-Null
+        foreach ($name in @("pyproject.toml", "LICENSE", "NOTICE", "README.md")) {
+            Copy-Item -LiteralPath (Join-Path $Source $name) -Destination $staging
+        }
+        Copy-Item -LiteralPath (Join-Path $Source "src\agents_memory_ledger") -Destination (Join-Path $staging "src") -Recurse
+        $target = "$staging[mcp]"
+    } else {
+        $target = if ($local) { "$Source[mcp]" } else { $Source }
+    }
+    & (Join-Path $venv "Scripts\python.exe") -m pip install --upgrade --disable-pip-version-check $target
+    if ($LASTEXITCODE -ne 0) { throw "pip could not install $Source. Nothing was added to PATH." }
+} finally {
+    if ($staging -and (Test-Path -LiteralPath $staging)) {
+        $resolved = (Resolve-Path -LiteralPath $staging).Path
+        if ((Split-Path -Parent $resolved) -eq $tempRoot.TrimEnd('\') -and
+                (Split-Path -Leaf $resolved) -match '^ledger-install-[0-9a-f]{32}$') {
+            Remove-Item -LiteralPath $resolved -Recurse -Force
+        }
+    }
+}
 
 # An upgrade: a running service still holds the old program. Stopped, the next agent that needs it starts the new one.
 # shortcut: the default data directory's service; one run with --data-dir is stopped with `service stop --data-dir`
