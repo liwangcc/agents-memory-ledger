@@ -563,6 +563,11 @@ def test_a_host_that_asks_no_one_has_its_writes_go_unasked(api, monkeypatch):
     assert asks(**hermes) is True
     monkeypatch.setattr(module, "UNATTENDED_SECONDS", 60)
     assert asks(**hermes) is False and report(False) == (200, {"unattended": False}) and asks(**hermes) is True
+    report(True)
+    monkeypatch.setattr(module, "UNATTENDED_SECONDS", 0)  # chat-a's word is stale: it goes with the next report
+    api.ask("POST", "/v1/sessions/unattended", {"session_id": "chat-z", "unattended": True}, **hermes)
+    assert list(api.service._unattended) == [("hermes", "chat-z")]
+    monkeypatch.setattr(module, "UNATTENDED_SECONDS", 60)
     assert api.ask("POST", "/v1/sessions/unattended", {"unattended": True}, **hermes)[0] == 400  # whose session
     # an agent the person names in approvals.unasked_agents is asked about nothing; the others as before
     api.service.config.values["approvals"]["unasked_agents"] = ["antigravity"]

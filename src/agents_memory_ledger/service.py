@@ -63,8 +63,8 @@ class Service:
         # agent -> the session of its last message. A tool call that names no session is that session's: an MCP
         # client does not pass one, and what it writes is held to what its agent was last shown.
         self._sessions: dict[str, str] = {}
-        # (agent, session) -> when its host last said it asks no one there (_unattended_report).
-        # shortcut: an entry per such session until the process exits; drop it with the session if that grows.
+        # (agent, session) -> when its host last said it asks no one there (_unattended_report); the stale ones
+        # go at the next report.
         self._unattended: dict[tuple[str, str], float] = {}
         # (agent, session, the call) -> (when, by which client instance) its host approved that very call (_grant)
         self._granted: dict[tuple[str, str, str], list[tuple[float, str]]] = {}
@@ -339,10 +339,12 @@ class Service:
         approvals off, said by its plugin just before a memory tool call, beside the call where the model cannot
         write it. A write that session previews within UNATTENDED_SECONDS is then not put to anyone (ask false)."""
         self._need(request, "agent")
-        key = (request["agent"], self._text(request["data"], "session_id", 128))
+        key, now = (request["agent"], self._text(request["data"], "session_id", 128)), time.monotonic()
         with self._guard:
+            # a word older than UNATTENDED_SECONDS stands for nothing: gone, so sessions that ended leave none behind
+            self._unattended = {held: said for held, said in self._unattended.items() if now - said < UNATTENDED_SECONDS}
             if request["data"].get("unattended") is True:
-                self._unattended[key] = time.monotonic()
+                self._unattended[key] = now
             else:
                 self._unattended.pop(key, None)
             return {"unattended": key in self._unattended}

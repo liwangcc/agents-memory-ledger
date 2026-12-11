@@ -11,7 +11,7 @@ import urllib.error
 from pathlib import Path
 from uuid import uuid4
 
-from . import documents, host, keeping, mapped, reminding, revisions, sidecar, standing, titles, toolface
+from . import documents, host, keeping, mapped, reminding, revisions, sessions, sidecar, standing, titles, toolface
 
 # A message with nothing to recall for: Hermes' TRIVIAL_PROMPT_RE, with any closing punctuation (full-width too).
 _TRIVIAL = re.compile(
@@ -121,13 +121,13 @@ class Memory:
         self._engine = host.import_provider_module("semantic")
         self._lock = threading.RLock()
         # Fact ids read by `get` since the last message of each session that reports its messages (recall).
-        # shortcut: one number per such session until the process exits; drop them with the session if that grows.
+        # Like every record of a session here, kept for the most recent sessions only (sessions.py, _touch).
         self._read: dict[str, int] = {}
         # The text of each fact as a session was last shown it ({session: {fact id: the engine's version_id of that
         # text, None for a fact that is ended or gone}}): what it is told changes of (updates()). A write is not held
         # to this but to the revision the call gives (expect, mapped.py), which no guess at a session can get wrong.
-        # shortcut: kept until the process exits, as _read is, and gone with it: a write after a restart is held
-        # to the fact as it was when the write was previewed. Drop them with the session if that grows.
+        # Kept as _read is, and gone with the process: a write after a restart is held to the fact as it was when
+        # the write was previewed.
         self._shown: dict[str, dict[int, int | None]] = {}
         # Likewise how the file of each fact's document was (its size and the time of its last change; None: no
         # file, or one that is gone) when a session last saw the fact: what it is told changes of (updates()).
@@ -139,14 +139,15 @@ class Memory:
         # as the engine holds a fact back for as still in the model's context (its repeat window); the facts of each
         # of those messages; the sessions whose turn an empty prompt opened (Hermes' turn start) and whose recall for
         # that turn is still to come. And the turn of the latest message where its host says (Codex): more input
-        # into the same turn is not a new ask. shortcut: kept until the process exits, as _read is.
+        # into the same turn is not a new ask. Kept as _read is.
         self._recalled: dict[str, list[int]] = {}
         self._history: dict[str, list[list[int]]] = {}
         self._opened: set[str] = set()
         self._turns: dict[str, str] = {}
         # Turns run under a session's id that are not its own: a subagent's, which Codex names. Their tools are not
-        # told the session's changes. shortcut: the last few per session, kept until the process exits.
+        # told the session's changes. The last few per session, kept as _read is.
         self._side_turns: dict[str, list[str]] = {}
+        self._recent = sessions.Recent()  # the sessions heard from most recently: the others are forgotten
         # What became of each recall request, for /v1/diagnostics: the engine searched for a person's new message or for
         # an explicit read, or it was refused (no source the host vouches for) or steered (more input into a turn).
         self.recall_counts = {"person": 0, "unverified": 0, "explicit": 0, "refused": 0, "steered": 0}
@@ -199,6 +200,17 @@ class Memory:
         self._reference = toolface.present(self._schemas["fact_store"], self._documents.folder)
         self._schemas["fact_feedback"]["description"] = toolface.FEEDBACK
 
+    def _touch(self, key: str) -> None:
+        """Session *key* heard from (under the lock): the session heard from least recently is forgotten when there
+        are more than sessions.LIMIT, with all that is kept of it."""
+        gone = self._recent.touch(key)
+        if gone is None:
+            return
+        for held in (self._read, self._shown, self._shown_documents, self._recalled, self._history, self._turns,
+                     self._side_turns):
+            held.pop(gone, None)
+        self._opened.discard(gone)
+
     def close(self) -> None:
         self.provider.shutdown()
 
@@ -225,6 +237,7 @@ class Memory:
         key = f"{agent}:{session_id}"
         person = source in ("person", "unverified")
         with self._lock:
+            self._touch(key)
             if source != "explicit":
                 if turn_id and self._turns.get(key) == turn_id:
                     self.recall_counts["steered"] += 1
@@ -345,6 +358,7 @@ class Memory:
         the host says (its own file tools): a fact's document among them is the session's own change (_wrote)."""
         key = f"{agent}:{session_id}"
         with self._lock:
+            self._touch(key)
             if turn_id and turn_id in self._side_turns.get(key, []):
                 return {"notice": "", "fact_ids": []}
             before = self._documents.at(wrote)  # the documents among them, as they were at the look before that tool
@@ -756,6 +770,7 @@ class Memory:
             provider = self.provider
             provider.platform = agent or "agents-memory-ledger"  # the engine's label for the surface a write came from
             key = f"{agent}:{session_id}"
+            self._touch(key)
             provider.reads = self._read.get(key, 0)
             try:
                 self._look()
