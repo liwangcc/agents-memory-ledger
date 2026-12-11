@@ -11,6 +11,19 @@ def test_an_agent_is_told_about_recall_and_reminded_in_the_turn(memory):
     assert "automatically recalls" in introduction and "conversation context" in introduction
     assert "[Memory] reminder" in introduction and "decide in that turn whether to save" in introduction
     assert "Ask before saving sensitive personal information" in introduction
+    # what not to keep, and a fact revised rather than added again: said here once, for every agent
+    assert all(word in introduction for word in ("deploy versions", "interim experiment", "task progress",
+                                                 "git history", "this turn only"))
+    assert "instead of adding another; search first" in store["description"]
+    whole = memory.call("fact_store", {"action": "help"})["help"]
+    assert ".md document" in whole and "put off for later" in whole and "where it stands" not in whole
+    # nothing else says to save or rate unasked, or says what to save another way: not fact_feedback, nor the
+    # engine's lines in Hermes' system prompt
+    feedback = next(tool for tool in memory.tool_schemas() if tool["name"] == "fact_feedback")
+    assert feedback["description"].startswith("Rate a recalled fact by what the user says of it")
+    prompt = memory.system_prompt()
+    assert "fact_store search" in prompt and not any(line in prompt for line in (
+        "even in passing", "Rate recalled", "Store durable facts", "no longer true", "instead of adding another"))
 
     def said(prompt, source="person"):
         return memory.recall(prompt, agent="codex", session_id="s", source=source)["context"]

@@ -2,6 +2,8 @@
 
 记于 2026-12-09，Claude 写。前 6 节是当时的现状记录。**同一天晚上用户说「先改，然后我让另一个窗口审一下」**：第 7 节末尾的说明草稿和 9.1 的 `KEEP` 已经改进代码，用户没有逐句审过。
 
+**现行口径看第 10 节（2026-12-11）。** 第 3 节引的 `WHEN`、`_ONLY` 后半句都已不在代码里，第 1 到 9 节只作当时的记录。
+
 ## 1. 起因
 
 用户问了两个问题：
@@ -235,5 +237,29 @@ Codex 这三条是不是被 `_CUE` 提醒之后才存的，没查。服务日志
 - 怎么算：同一份存档打分（`round2/scores_ft.json`），J-H 的 360 行，`KEEP` 0.03 和 0.20 两臂，别的都不变。指针按余弦取（存档里没有 generic 打分，和没有 CUDA 时一样）。这不是 Codex 走侧车的那条路，两臂的比较是同一条路上的。
 - 过关要四条都满足：命中@5 比 0.03 那臂最多少 5 条；彻底丢掉的目标（0.03 时在全文里，0.20 时全文和指针里都没有）不超过 1 条；可答题错误全文和噪声行各自不超过 0.03 那臂的七成。
 - 过关就留 0.20；有一条不过就退回 0.03，不在 J-H 上试别的值。
-- **还没算。** Claude 读 recall-race 被这台机器的权限规则拦了：全局规则不许读项目以外的目录。算法在 `benchmarks/keep_threshold.py`，有权限的人在仓库根目录跑 `python benchmarks/keep_threshold.py --held-out`（recall-race 不在 `../hermes-optimization/memory/recall-race` 就加 `--recall-race`），结果写进 `benchmarks/results/keep-threshold-J-H.json`，只能跑一次。不带 `--held-out` 只读 J-dev，可以先跑这个，核对它和上表一致（上表是同一套算法的草稿版算的，仓库脚本还没对真实数据跑过，只用造的数据验过判定和计数）。只要 numpy，不用显卡。
+- **已算，四项都过，`KEEP` 留 0.20**（`benchmarks/results/keep-threshold-J-H.json`，随 9f460fc 提交）。以下是当时的记录：还没算。Claude 读 recall-race 被这台机器的权限规则拦了：全局规则不许读项目以外的目录。算法在 `benchmarks/keep_threshold.py`，有权限的人在仓库根目录跑 `python benchmarks/keep_threshold.py --held-out`（recall-race 不在 `../hermes-optimization/memory/recall-race` 就加 `--recall-race`），结果写进 `benchmarks/results/keep-threshold-J-H.json`，只能跑一次。不带 `--held-out` 只读 J-dev，可以先跑这个，核对它和上表一致（上表是同一套算法的草稿版算的，仓库脚本还没对真实数据跑过，只用造的数据验过判定和计数）。只要 numpy，不用显卡。
 - J-T 的存档只有汇总数，要用显卡重新打分，留给 Codex 跑。只报告，不作为这次的门槛：任务里没明说的约定打分本来就低，预计会有几条从全文变成指针行。
+
+## 10. 现行口径（2026-12-11）
+
+用户要求从工具本身管住三种过度记忆：一次性的部署版本号、中间实验和评测数字、同一件事重复建条却不更新旧条。原则不变：同一件事只说一遍；提示词不膨胀（`fact_store` 定义仍在 3000 字符以内，测试守着）；服务只提醒，不替模型提取。
+
+| 说什么 | 写在哪 | 谁看得到 |
+|---|---|---|
+| 收到 `[Memory]` 提醒时再决定存不存；不存一次性部署版本、中间实验或评测数字、任务进度、仓库文档或 git 历史已记载的内容、只对这一轮有效的指令 | `toolface._INTRO`，工具说明第一段 | 所有 agent |
+| 存过的事实变了，就 `change`、`correct` 或 `end` 它，不另加一条；没被召回就先 `search` | `toolface._EVERYDAY` | 所有 agent |
+| 超过 500 字符的参考资料写成 `.md` 文档挂在 `file` 上，`content` 只留结论和检索词 | `toolface.LONGER`，同一句话用在 `help` 和超长被拒的报错里 | 调 `help` 或写超长时 |
+| 搁置到以后的事：存它是什么、还剩什么，做完就结束这条 | `toolface._REFERENCE`（`help`） | 调 `help` 时 |
+| 当轮提醒 | `core._CUE`；Hermes 由插件换成中性的 `_REMINDER`，因为它包在召回围栏里 | 带召回钩子的 agent |
+
+和以前说法的差别：
+
+- 「任务进度」统一成不存。第 3 节的矛盾（引擎「Not task progress」对 `help` 的「where it stands」）消掉了：`help` 改成「是什么、还剩什么」，说的是搁置的事，不是进行中任务的进度。
+- 「更新优先于新增」是用户这次明确要的，取代 2026-12-09「不另做『去更新』提醒」的决定。写入查重（`alike.py`）照旧在新增后列出相似的旧条目。
+- Hermes 的系统提示原来另有一套说法，`core._UNSAID` 去掉了引擎里讲何时存、存什么、怎么改、何时打分的四行；`engine/semantic` 的「已有就改那条」半句也删了，避免说两遍。
+- `fact_feedback` 改成按用户的话打分（`toolface.FEEDBACK`），不再是「用过就打分」。
+- 动作列表去掉 `remove`，它是 `forget` 的旧别名，说明里从来没写过。
+
+没改的：`deciding.QUESTION`（提醒阈值是按这句话量出来的，改了要重量）；`engine/holographic/screen.py` 里第 3.7 节那条注释（上游生成的代码，不许直接改）。
+
+测试：`tests/unit/test_saving.py` 断言三条约束在说明和 `help` 里、Hermes 系统提示里没有第二套说法；`tests/unit/test_fact_length.py` 断言超长报错和 `help` 用同一句话。

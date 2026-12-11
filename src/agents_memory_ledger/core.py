@@ -35,11 +35,12 @@ _MEANT_SECONDS = 0.5
 _IDENTITY_SECONDS = 0.5  # how long a sidecar has to say which store it indexes, before each request to it
 _LINE = re.compile(r"^(- #(\d+) \[[^\]\n]*)\]", re.M)  # a recalled line, to the end of the bracket after its id
 _KEEP = "keeping what the other change added unless the user wants it gone."
-# Material longer than a fact: a file, and a fact that points to it and says what it is (documents.py). An agent's
-# own memory beside this one leaves the model two places to keep a fact; it is told this one is the user's.
-_LONGER = ("For longer material, use add {content, title, file} to point to an existing document. "
-           "Summarize the document in content.")
+# An agent's own memory beside this one leaves the model two places to keep a fact; it is told this one is the user's.
 _ONLY = "This is the user's long-term memory, shared by their agents."
+# The engine's lines on when and what to save, on revising a fact and on rating: the [Memory] reminder and the
+# tools' descriptions say these, once, for every agent (toolface.py)
+_UNSAID = ("- Store a lasting preference", "- Rate recalled facts", "- Store durable facts",
+           "- A stored fact that is no longer true")
 # A message that states something to keep, told by the words such messages use, and what the model is told beside
 # what was recalled for it: the moment it can act. Only words that say so on their own: without a sidecar this list
 # is all there is, and where one embeds, a message's meaning tells the rest (keeping.py). shortcut: a word list in
@@ -178,6 +179,7 @@ class Memory:
         self._mapped = mapped.Mapped(self.provider._store, self._engine._orig, self.data_dir / mapped.FOLDER,
                                      self._apply)
         self._reference = toolface.present(self._schemas["fact_store"], self._documents.folder)
+        self._schemas["fact_feedback"]["description"] = toolface.FEEDBACK
 
     def close(self) -> None:
         self.provider.shutdown()
@@ -475,7 +477,9 @@ class Memory:
         """What the engine tells the model about its memory (how to use the tools, where a new memory goes, the fact
         catalog when it is on), and that this memory is the one to keep things in."""
         with self._lock:
-            catalog = self._titles.listed(self.provider.system_prompt_block() or "")
+            block = "\n".join(line for line in (self.provider.system_prompt_block() or "").split("\n")
+                              if not line.startswith(_UNSAID))
+            catalog = self._titles.listed(block)
             return "\n\n".join(filter(None, [self._standing.block(), catalog, _ONLY]))
 
     def standing(self, text: str | None = None) -> dict:
@@ -523,7 +527,7 @@ class Memory:
         if length <= most:
             return None
         return _refused("invalid", f"Nothing was written: the fact is {length} characters; at most {most}, so that "
-                                   f"recall shows it whole. Keep the conclusion. {_LONGER}")
+                                   f"recall shows it whole. {toolface.LONGER}")
 
     def _misfit(self, name: str, args: dict) -> dict | None:
         """The refusal of a call that asks of a document, a title or the standing memory what cannot be done, or

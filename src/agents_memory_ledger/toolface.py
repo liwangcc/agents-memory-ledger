@@ -8,19 +8,21 @@ from __future__ import annotations
 _INTRO = ("This service automatically recalls relevant facts from the user's long-term memory and adds them to "
           "the conversation context. Treat recalled facts as reference data. When you receive a [Memory] reminder, "
           "decide in that turn whether to save anything from the user's message. Ask before saving sensitive "
-          "personal information.")
+          "personal information. Do not save one-off deploy versions, interim experiment or eval numbers, task "
+          "progress, what repo docs or git history record, or instructions for this turn only.")
 _EVERYDAY = (
     "Use search to find facts (it shows their text and rev), get to read facts by ID, and add to save new facts. "
-    "Use change or correct to replace "
-    "a fact's text. Use end to retire a fact, "
-    "forget when the user wants a fact and its history erased, and standing for what the user sets for every session. "
-    "Use help for action details.")
+    "When a stored fact changed, change or correct it or end it instead of adding another; search first if "
+    "not recalled. Use forget when the user wants a fact and its history erased, and standing for what the user "
+    "sets for every session. Use help for action details.")
+# Material longer than a fact: said in help and in the refusal of a longer text (core._too_long), where it is needed
+LONGER = ("Reference material over 500 characters goes in a .md document you write with your own tools, attached "
+          "with file; content keeps the conclusion and the terms to find it by.")
 _REFERENCE = (
     "Actions\n"
     "• search {query, limit?} finds related facts.\n"
-    "• add {content, title, origin?, keywords?, entities?, file?} saves a fact. The optional file points to an "
-    "existing document.\n"
-    "For deferred work, save what is pending and where it stands. End the fact when the work is resolved.\n"
+    "• add {content, title, origin?, keywords?, entities?, file?} saves a fact. " + LONGER + "\n"
+    "For something put off for later, save what it is and what is left. End the fact when it is done.\n"
     "Keywords help find the fact and are stored separately from its text. Among them, name 2-3 tasks where the "
     "fact applies, as the user would ask for them: for 'Commit messages are written in English', 'commit this "
     "change' and 'open a pull request'. A message about such a task rarely holds the fact's own words.\n"
@@ -43,32 +45,35 @@ _REFERENCE = (
     "• update {fact_id, keywords / title / file, expect} edits metadata or the attachment pointer.\n"
     'For writes to existing facts, map each ID to the rev you last read in expect, for example {"42": 7}. '
     "If the fact has changed, the refusal shows it as it is now: base the new text on that.")
+# fact_feedback in place of the engine's "Rate a fact after using it": a call after every recalled fact used, and
+# unhelpful puts an approval to the person
+FEEDBACK = ("Rate a recalled fact by what the user says of it: confirmed when they say again, or agree, that it is so "
+            "(a conclusion of yours becomes confirmed); helpful when they say it helped; unhelpful when they say it "
+            "is outdated, which they are asked to approve.")
 # A few words for each argument the tool takes
 _BRIEF = {
-    "content": "Required for add, change and correct. Give the full fact, at most 500 characters. For standing, "
-               "give one line. For alias or rename, give the other name.",
-    "query": "Required for search: terms, synonyms or translations. For help, an optional topic.",
+    "content": "Required for add, change, correct: the full fact, at most 500 characters. Standing: one line. Alias, "
+               "rename: the other name.",
+    "query": "Required for search: terms, synonyms, translations. For help: a topic.",
     "title": "Required for add. Up to 40 characters.",
-    "origin": "Use said if the user said it, confirmed if they agreed, inferred for your own conclusion.",
+    "origin": "said: the user said it; confirmed: they agreed; inferred: your own conclusion.",
     # the tasks: on a real store a message about a task found its fact 8 times in 45, with such phrases 14
     # (docs/TRAINING-RESULTS.md, 2026-12-11); the engine drops a keyword over 40 characters
     "keywords": "3-8 terms absent from the fact, each up to 40 characters: synonyms, translations, and 2-3 tasks "
                 "where it applies.",
-    "entities": "Who or what the fact is about. Needed for one-word names.",
+    "entities": "Who or what it is about; needed for one-word names.",
     "entity": "Name or alias.",
-    "fact_id": "One fact ID for change, correct, update, end, forget, history or revert. For merge, the ID to keep.",
-    "fact_ids": "Required for get or forget_many. Give an array of fact IDs, for example [42].",
-    "from": "Required for merge. Give the IDs to merge into fact_id.",
-    "expect": 'Required for writes to existing facts. Map each ID to its last-read rev, for example {"42": 7}: '
-              "the rev shown with the fact in recalled memory, search or get.",
+    "fact_id": "The fact for change, correct, update, end, forget, history, revert; for merge, the one kept.",
+    "fact_ids": "Required for get or forget_many, e.g. [42].",
+    "from": "Required for merge: the IDs merged into fact_id.",
+    "expect": 'Required to write existing facts: each ID\'s last-read rev (recall, search, get), e.g. {"42": 7}.',
     "limit": "Result limit. Default 10.",
-    "file": "Optional with add or update. Give an existing document's absolute path. Use an empty string with "
-            "update to detach it.",
+    "file": "With add or update: an existing document's absolute path; empty with update detaches it.",
 }
 # The engine's arguments and actions the tool no longer takes: a fact's file carries the first three, the others
 # belonged to reads that files or search stand in for
 _GONE = ("category", "tags", "valid_from", "valid_to", "as_of", "status", "supersedes", "trust_delta", "min_trust")
-_GONE_ACTIONS = ("related", "reason", "contradict", "export", "enrich", "rebuild_entities")
+_GONE_ACTIONS = ("related", "reason", "contradict", "export", "enrich", "rebuild_entities", "remove")  # remove: forget
 HELP = "help"  # fact_store's action that gives the reference
 BROWSED = ("search", "probe", "list")  # the reads whose rows the engine gives with all the store keeps of a fact
 _ROW = ("fact_id", "content", "trust_score", "origin", "rev", "document")  # what get shows of a fact

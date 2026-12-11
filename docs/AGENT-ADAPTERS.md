@@ -346,13 +346,14 @@ agents-memory-ledger agents install dsh    # --dsh-home 指定 dsh 的主目录�
 
 | 工具 | 用途 |
 |---|---|
-| `fact_store`、`fact_feedback`（以及开启时的 `fact_experience`） | 引擎原有的工具，定义和 Hermes 里相同，只有 `fact_store` 的 `expect` 说明由服务改写：按编号改事实的动作都必须带上读到的版本（见 [ARCHITECTURE.md](ARCHITECTURE.md#一次需要确认的写入) 第 0 步）。检索、读取、新增、改写、历史、合并、删除都是 `fact_store` 的动作 |
-| `recall` | 没有提交前钩子的 Agent 让模型在任务开始时调用 |
-| `prefetch_for_prompt` | 旧的 Codex 提交前钩子（`mcp_tool`），以 `unverified` 召回，返回格式是 Codex 的；现在的安装用 `agents_memory_ledger.adapters.codex_hook` 命令，只在路径不适合命令时才用它 |
-| `updates_after_tool` | 给 Codex 的工具调用后钩子用，传 `session_id` 和 `turn_id`（子代理的轮次拿不到更正），返回格式是 Codex 的。Hermes 那几行配置把它和上一个都排除了 |
+| `fact_store`、`fact_feedback`（以及开启时的 `fact_experience`） | 引擎原有的工具，定义和 Hermes 里相同。说明由服务改写（`src/agents_memory_ledger/toolface.py`）：`fact_feedback` 只按用户对一条事实的说法打分，不让模型用过就打；`fact_store` 的 `expect` 要求按编号改事实的动作都带上读到的版本（见 [ARCHITECTURE.md](ARCHITECTURE.md#一次需要确认的写入) 第 0 步）。检索、读取、新增、改写、历史、合并、删除都是 `fact_store` 的动作 |
+| `recall` | 没有提交前钩子的 Agent 让模型在任务开始时调用。`--agent` 是 `codex`、`claude-code`、`zcode`、`hermes`、`dsh`、`opencode` 时，宿主每轮已经自动召回，说明改成「用户要求查找时才调用」，免得没召回到东西的那一轮模型再查一遍 |
 | `memory_status` | 服务是否健康、事实数量、在线客户端 |
 
-另有一个不列出的 `permission_mode_before_tool`，只给 Codex 的工具调用前钩子用（见上面 Codex 一节），模型看不到也调不到。
+另有三个不列出的工具，只给 Codex 的钩子按名字调用，模型看不到也调不到：
+- `prefetch_for_prompt`：旧的提交前钩子（`mcp_tool`），以 `unverified` 召回，返回格式是 Codex 的；现在的安装用 `agents_memory_ledger.adapters.codex_hook` 命令，只在路径不适合命令时才用它。
+- `updates_after_tool`：工具调用后钩子，传 `session_id` 和 `turn_id`（子代理的轮次拿不到更正），返回格式是 Codex 的。
+- `permission_mode_before_tool`：工具调用前钩子，见上面 Codex 一节。
 
 改写和删除的确认：`--agent` 是 `codex`、`hermes` 时发不带字段的表单；别的名字收到带一个必填「是／否」字段的表单，回答
 「是」才执行，只点接受、取消、拒绝都不执行。这是因为有的客户端会把不带字段的表单不显示就当成「接受」（OpenCode 2 就是），

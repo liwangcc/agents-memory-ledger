@@ -62,26 +62,39 @@ CONFIRM_FORM = {"type": "object", "properties": {}}
 ASK_FORM = {"type": "object", "properties": {APPROVE: {"type": "boolean", "title": "Approve"}}, "required": [APPROVE]}
 _SHOW_EMPTY_FORM = ("codex", "hermes")  # the agents whose clients are known to show a form without a field
 _NOT_APPROVED = "The shared memory operation was not approved. Do not retry."
+# HOOK and AFTER_TOOL are unlisted as BEFORE_TOOL is: Codex's hooks call them by name, and no model sees or calls them
 _OWN_TOOLS = [
-    (RECALL, "Recall stored facts that fit a message. Call it with the user's message at the start of a task when "
-             "no memory context was provided for this turn.",
+    (RECALL, "Recall stored facts that fit a message.",
      # Hermes validates the arguments after adding its session. Leave it accepted without advertising it.
      {"type": "object", "additionalProperties": True, "required": ["prompt"],
       "properties": {"prompt": {"type": "string"}}}),
-    (HOOK, "Before-turn hook (Codex UserPromptSubmit): recalls for the user's prompt before the model answers.",
-     {"type": "object", "additionalProperties": False, "required": ["prompt", "session_id"],
-      "properties": {"prompt": {"type": "string"}, "session_id": {"type": "string"}, "turn_id": {"type": "string"}}}),
-    (AFTER_TOOL, "After-tool hook (Codex PostToolUse): facts recalled for this task that changed since.",
-     {"type": "object", "additionalProperties": False, "required": ["session_id"],
-      "properties": {"session_id": {"type": "string"}, "turn_id": {"type": "string"}}}),
     (STATUS, "Whether the memory service is healthy, how many facts it holds, and which agents are connected.",
      {"type": "object", "additionalProperties": False, "properties": {}}),
 ]
+# The agents whose host recalls before each turn itself (a hook or a plugin): an empty turn there means nothing fit,
+# and a model told to recall then would recall again for nothing
+_RECALLS_ITSELF = ("codex", "claude-code", "zcode", "hermes", "dsh", "opencode", "antigravity")
+_RECALL_WHEN = {True: "Facts that fit each message are recalled before your turn already, none when none fits: call "
+                      "it only when the user asks to look something up.",
+                False: "Call it with the user's message at the start of a task when no memory context was provided "
+                       "for this turn."}
 
 
 def output(value: dict, *, error: bool = False) -> types.CallToolResult:
     return types.CallToolResult(
         content=[types.TextContent(type="text", text=json.dumps(value, ensure_ascii=False))], isError=error)
+
+
+def whole(value):
+    """*value* with each whole float an int. Antigravity passes a call's arguments through a protobuf Struct, whose
+    numbers are all floats ({"425": 164} arrives as {"425": 164.0}); no argument of these tools is a fraction."""
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
+    if isinstance(value, dict):
+        return {key: whole(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [whole(item) for item in value]
+    return value
 
 
 def answered(status: int, answer: dict) -> types.CallToolResult:
@@ -173,7 +186,9 @@ class Bridge:
         status, answer = await self.ask("GET", "/v1/tools")
         if status != 200:
             raise RuntimeError("The memory service did not list its tools.")
-        tools = [(tool["name"], tool["description"], tool["parameters"]) for tool in answer["tools"]] + _OWN_TOOLS
+        when = _RECALL_WHEN[self.session.agent in _RECALLS_ITSELF]
+        tools = [(tool["name"], tool["description"], tool["parameters"]) for tool in answer["tools"]] + [
+            (name, f"{text} {when}" if name == RECALL else text, schema) for name, text, schema in _OWN_TOOLS]
         return types.ListToolsResult(tools=[
             types.Tool(name=name, description=description, inputSchema=schema,
                        annotations=types.ToolAnnotations(openWorldHint=False))
@@ -206,7 +221,7 @@ class Bridge:
 
     async def call_tool(self, context,
                         params: types.CallToolRequestParams) -> types.CallToolResult | types.InputRequiredResult:
-        name, args = params.name, dict(params.arguments or {})
+        name, args = params.name, whole(dict(params.arguments or {}))
         meta = params.meta or {}
         said = args.pop(SESSION, None)
         named = self.host_session(meta)  # the host's word comes before an argument, which a model could write

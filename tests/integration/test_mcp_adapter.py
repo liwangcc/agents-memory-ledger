@@ -58,8 +58,10 @@ def test_codex_through_mcp(data):
                 assert not failed
                 return out.get("hookSpecificOutput", {}).get("additionalContext", "")
 
-            tools = {tool.name for tool in (await mcp.list_tools()).tools}
-            assert {"fact_store", "fact_feedback", "recall", "prefetch_for_prompt", "memory_status"} <= tools
+            tools = {tool.name: tool.description for tool in (await mcp.list_tools()).tools}
+            assert {"fact_store", "fact_feedback", "recall", "memory_status"} <= tools.keys()
+            # the hooks' tools are not the model's; Codex recalls before each turn, so recall is for when it is asked
+            assert not {"prefetch_for_prompt", adapter.AFTER_TOOL} & tools.keys() and "only when" in tools["recall"]
 
             added, failed = await call("fact_store", action="add", title="Red umbrella",
                 content=UMBRELLA, origin="said")
@@ -248,7 +250,7 @@ def test_codex_hooks_leave_steered_input_and_tell_changes_after_a_tool(data):
                 assert not result.is_error, result
                 return json.loads(result.content[0].text)
 
-            assert adapter.AFTER_TOOL in {tool.name for tool in (await mcp.list_tools()).tools}
+            assert adapter.AFTER_TOOL not in {tool.name for tool in (await mcp.list_tools()).tools}
             added = await call("fact_store", action="add", title="Red umbrella", content=UMBRELLA, origin="said")
             fact = added["fact_id"]
             await call("fact_store", action="add", title="Copper telescope",
@@ -685,7 +687,8 @@ def test_codex_writes_go_unasked_when_its_hook_says_the_call_asks_no_one(data):
             again = {**change, "content": "The red umbrella is in the attic.", "expect": now}
             assert isinstance(await call("call-2", **again), types.InputRequiredResult)  # a word counts once
             await hook("call-5", "bypassPermissions")
-            gone = await call("call-5", action="forget", fact_id=fact, expect=now)
+            # numbers as Antigravity sends them, all floats (a protobuf Struct)
+            gone = await call("call-5", action="forget", fact_id=float(fact), expect={str(fact): float(now[str(fact)])})
             assert "error" not in gone, gone
             assert (await call("call-6", action="get", fact_ids=[fact]))["count"] == 0
 
