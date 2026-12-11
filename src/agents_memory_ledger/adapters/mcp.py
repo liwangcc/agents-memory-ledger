@@ -23,7 +23,7 @@ from mcp.server.request_state import RequestStateBoundary, RequestStateSecurity
 from mcp.server.stdio import stdio_server
 from mcp_types.version import MODERN_PROTOCOL_VERSIONS
 
-from .. import __version__, client
+from .. import __version__, client, lifecycle
 from .. import config as settings
 from . import edits_fact
 
@@ -239,7 +239,7 @@ class Bridge:
                 found = await self.recall(args.get("prompt"), args.get("session_id"), before_turn=True,
                                           turn_id=args.get("turn_id"))
             except Exception as exc:  # noqa: BLE001
-                LOG.warning("automatic recall failed (%s)", type(exc).__name__)
+                LOG.warning("automatic recall failed (%s)", lifecycle.failed(exc))
                 found = {}
             return output({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit",
                                                   "additionalContext": found["context"]},
@@ -250,7 +250,7 @@ class Bridge:
             try:  # as the before-turn hook: a failure here leaves the tool's result as it is
                 notice = await self.updates(args.get("session_id"), args.get("turn_id"))
             except Exception as exc:  # noqa: BLE001
-                LOG.warning("memory updates failed (%s)", type(exc).__name__)
+                LOG.warning("memory updates failed (%s)", lifecycle.failed(exc))
                 notice = ""
             return output({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": notice}}
                           if notice else {})
@@ -273,7 +273,7 @@ class Bridge:
             unasked = said_at is not None and time.monotonic() - said_at < _UNASKED_SECONDS
             return await self.engine_tool(context, name, args, session or self.turn, unasked, meta)
         except Exception as exc:  # noqa: BLE001 - the model gets an answer it can act on, never a traceback
-            LOG.warning("memory call failed (%s)", type(exc).__name__)
+            LOG.warning("memory call failed (%s)", lifecycle.failed(exc))
             return output({"error": "Shared memory could not complete the operation."}, error=True)
 
     async def engine_tool(self, context, name: str, args: dict, session: str,

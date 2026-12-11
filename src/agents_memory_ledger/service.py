@@ -103,10 +103,10 @@ class Service:
         except Refused as refusal:
             return _error(refusal.code, str(refusal), refusal.retryable)
         except sqlite3.DatabaseError as exc:  # the store itself: nothing here can safely go on
-            LOG.error("database error (%s)", type(exc).__name__)
+            LOG.error("database error (%s)", lifecycle.failed(exc))
             return _error("database_error", "The fact store could not be read or written.")
         except Exception as exc:  # noqa: BLE001 - one request's failure is its own answer, never the service's end
-            LOG.error("request failed (%s)", type(exc).__name__)
+            LOG.error("request failed (%s)", lifecycle.failed(exc))
             return _error("internal", "The memory service could not complete the request.", retryable=True)
 
     def _dispatch(self, method: str, path: str, headers: dict, body: bytes) -> dict:
@@ -253,7 +253,7 @@ class Service:
             except sqlite3.DatabaseError:
                 raise
             except Exception as exc:  # noqa: BLE001 - a failed recall must not fail the user's turn
-                LOG.warning("recall failed (%s)", type(exc).__name__)
+                LOG.warning("recall failed (%s)", lifecycle.failed(exc))
                 found.update(degraded=True, degraded_reason="error")
         if (found["degraded_reason"] == "unavailable"
                 and self.semantic["state"] in ("starting", "failed", "foreign", "incompatible")):
@@ -505,7 +505,7 @@ def serve(config: Config) -> int:
                 try:
                     service.look()
                 except Exception as exc:  # noqa: BLE001 - the sidecar's state is an extra: the idle stop is not
-                    LOG.error("the look at the sidecar failed (%s)", type(exc).__name__)
+                    LOG.error("the look at the sidecar failed (%s)", lifecycle.failed(exc))
                 if service.tick():
                     LOG.info("idle: stopping")
                     service.stopping.set()

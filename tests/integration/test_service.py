@@ -420,7 +420,9 @@ def test_the_watch_goes_on_when_the_look_at_the_sidecar_fails(tmp_path, monkeypa
     started = time.monotonic()
     assert serve(settings.load(data, {})) == 0  # it still stops when idle, though every later look failed
     assert 2 <= time.monotonic() - started < 15 and len(looks) >= 2
-    assert "the look at the sidecar failed (RuntimeError)" in (data / lifecycle.LOG).read_text(encoding="utf-8")
+    # the type and where it happened, for whoever reads the log; not the message
+    assert "the look at the sidecar failed (RuntimeError at test_service.py:" in (data / lifecycle.LOG).read_text(
+        encoding="utf-8")
 
 
 def test_a_tool_call_without_a_session_is_its_agents_last_message(api):

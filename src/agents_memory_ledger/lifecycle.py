@@ -8,6 +8,7 @@ import re
 import secrets
 import subprocess
 import time
+import traceback
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
@@ -110,6 +111,14 @@ def publish(data_dir: Path, token_file: Path, host: str, port: int) -> str:
 def unpublish(data_dir: Path, token_file: Path) -> None:
     for path in (data_dir / ADDRESS, token_file):
         path.unlink(missing_ok=True)
+
+
+def failed(exc: BaseException, frames: int = 8) -> str:
+    """A failure as the log may say it: its type and where it happened, innermost call first (file:line function),
+    never its message, which may quote a fact or a prompt."""
+    stack = traceback.extract_tb(exc.__traceback__)[-frames:]
+    where = " < ".join(f"{Path(frame.filename).name}:{frame.lineno} {frame.name}" for frame in reversed(stack))
+    return f"{type(exc).__name__} at {where}" if where else type(exc).__name__
 
 
 def log_to_file(data_dir: Path) -> logging.Handler:

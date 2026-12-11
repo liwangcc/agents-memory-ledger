@@ -233,7 +233,7 @@ def start(config: Config) -> subprocess.Popen | None:
             process = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
                                        env=environ, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     except OSError as exc:  # recall stays lexical; the doctor says the sidecar does not answer
-        LOG.error("the sidecar could not be started (%s)", type(exc).__name__)
+        LOG.error("the sidecar could not be started (%s)", lifecycle.failed(exc))
         return None
     LOG.info("sidecar started pid=%d address=%s", process.pid, url)
     return process
