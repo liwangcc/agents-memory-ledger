@@ -1,0 +1,915 @@
+{
+  "run": "own-q3r-0.6b-20261211-1",
+  "spec_commit": "3b4410631276e2f1fbedb3f94351fbd4feb61c5e",
+  "freeze_commit": "81b400deced751de2062ea11bf0dec8240b0da95",
+  "private_data": {
+    "eligible": 162,
+    "secret_excluded": 1,
+    "ended_excluded": 0,
+    "user_excluded": 0,
+    "near_duplicates": 36,
+    "new": 20,
+    "prepared": 142,
+    "scaled": false,
+    "seed": 20261211
+  },
+  "writer_statistics": {
+    "writer-training": {
+      "facts": 142,
+      "skipped": 0,
+      "messages": 994,
+      "input_tokens": 2562612,
+      "output_tokens": 38514,
+      "elapsed_seconds": 402.606,
+      "sha256": "9162d704404a8e9be1f7b0ca30afd92940f0178604d6de7adfb81d8bac2453ee"
+    },
+    "acceptance": {
+      "messages": 150,
+      "skipped": 0,
+      "sha256": "09fbff4ef4f4d8de0eae8af3a795a0a8d25babbad134ea274c7f68f1b4e324a3",
+      "duplicate_queries_rewritten": 1,
+      "seconds": 182.9114345034759,
+      "input_tokens": 2103280,
+      "output_tokens": 3812
+    },
+    "adjudication": {
+      "messages": 98,
+      "deduped_pairs": 163,
+      "local_secret_fallbacks": 1,
+      "input_tokens": 1702532,
+      "output_tokens": 1503,
+      "seconds": 137.92030369999702
+    },
+    "training-orchestration": {
+      "release_seconds": 2.6770661999908043,
+      "training_process_seconds": 5917.154885599986,
+      "parity_seconds": 468.94646659999853,
+      "passed": true,
+      "daily_sidecar_restored": true,
+      "restore_seconds": 0.40443489998870064,
+      "total_seconds": 6389.193197899993,
+      "was_running": true,
+      "daily_config_unchanged": true
+    },
+    "training_tokens_per_fact": {
+      "input": 18046.563,
+      "output": 271.225,
+      "total": 18317.789
+    }
+  },
+  "training": {
+    "C1-seed0": {
+      "arm": "C1-seed0",
+      "recipe": "v4",
+      "seed": 0,
+      "rank": 16,
+      "alpha": 16,
+      "learning_rate": 0.0002,
+      "effective_batch": 16,
+      "microbatch": 16,
+      "max_tokens": 512,
+      "dtype": "bf16",
+      "epochs": 3,
+      "checkpoint": 1,
+      "checkpoint_dev_logloss": [
+        0.2771381728288506,
+        0.3320457433827785,
+        0.5442285229600653
+      ],
+      "seconds": 1146.8000043000065,
+      "torch_peak_bytes": 2318320640,
+      "torch_reserved_bytes": 3519021056,
+      "nvidia_smi_mib": null,
+      "wddm_dedicated_bytes": null,
+      "wddm_committed_bytes": null,
+      "adapter_size": 9189904,
+      "adapter_sha256": "b55ca4d29edb51a5ee85f243e67f713bc8f18af151e5ec731046278a486aee9f",
+      "adapter_config_sha256": "6e658d44f351b173816203f9329fd3295b14e1b92a94388cd18d88260089dc7c",
+      "training_pairs": 4352,
+      "training_positive": 1280,
+      "training_negative": 3072,
+      "dev_pairs": 476,
+      "train_truncated": 0,
+      "dev_truncated": 0
+    },
+    "C1-seed1": {
+      "arm": "C1-seed1",
+      "recipe": "v4",
+      "seed": 1,
+      "rank": 16,
+      "alpha": 16,
+      "learning_rate": 0.0002,
+      "effective_batch": 16,
+      "microbatch": 16,
+      "max_tokens": 512,
+      "dtype": "bf16",
+      "epochs": 3,
+      "checkpoint": 1,
+      "checkpoint_dev_logloss": [
+        0.2907824123106083,
+        0.3786711816777702,
+        0.5866493626620949
+      ],
+      "seconds": 1144.4465452000004,
+      "torch_peak_bytes": 2318444032,
+      "torch_reserved_bytes": 3053453312,
+      "nvidia_smi_mib": null,
+      "wddm_dedicated_bytes": 3188531200,
+      "wddm_committed_bytes": 3270320128,
+      "adapter_size": 9189904,
+      "adapter_sha256": "e9c01ef1f495442c9711859566ac3a138435f6da247a3b729f0df73b56180ecb",
+      "adapter_config_sha256": "e8d60c8890883457610fc632cb1d1678e5267a0204f48bb3d5700989c21280b0",
+      "training_pairs": 4352,
+      "training_positive": 1280,
+      "training_negative": 3072,
+      "dev_pairs": 476,
+      "train_truncated": 0,
+      "dev_truncated": 0
+    },
+    "C2": {
+      "arm": "C2",
+      "recipe": "v4",
+      "seed": 0,
+      "rank": 16,
+      "alpha": 16,
+      "learning_rate": 0.0002,
+      "effective_batch": 16,
+      "microbatch": 16,
+      "max_tokens": 512,
+      "dtype": "bf16",
+      "epochs": 3,
+      "checkpoint": 1,
+      "checkpoint_dev_logloss": [
+        0.32801628613672335,
+        0.43818708002066414,
+        0.591102507168881
+      ],
+      "seconds": 1883.8817890999926,
+      "torch_peak_bytes": 2319753216,
+      "torch_reserved_bytes": 3061841920,
+      "nvidia_smi_mib": null,
+      "wddm_dedicated_bytes": 3196919808,
+      "wddm_committed_bytes": 3278708736,
+      "adapter_size": 9189904,
+      "adapter_sha256": "5a80fcfe807ce3c3ed79a59c44f582b6e732aeabfb8e5c3039897f8002cb56c5",
+      "adapter_config_sha256": "6e658d44f351b173816203f9329fd3295b14e1b92a94388cd18d88260089dc7c",
+      "training_pairs": 8704,
+      "training_positive": 1409,
+      "training_negative": 7295,
+      "dev_pairs": 476,
+      "train_truncated": 0,
+      "dev_truncated": 0
+    },
+    "D": {
+      "arm": "D",
+      "recipe": "v4",
+      "seed": 0,
+      "rank": 16,
+      "alpha": 16,
+      "learning_rate": 0.0002,
+      "effective_batch": 16,
+      "microbatch": 16,
+      "max_tokens": 512,
+      "dtype": "bf16",
+      "epochs": 3,
+      "checkpoint": 2,
+      "checkpoint_dev_logloss": [
+        0.08317451119052324,
+        0.05727414602576755,
+        0.08695081621106025
+      ],
+      "seconds": 1657.7216933000018,
+      "torch_peak_bytes": 2293645312,
+      "torch_reserved_bytes": 3581935616,
+      "nvidia_smi_mib": null,
+      "wddm_dedicated_bytes": 3717017600,
+      "wddm_committed_bytes": 3798806528,
+      "adapter_size": 9189904,
+      "adapter_sha256": "378c92c293233fc8c3f668472c4b3bf69d7015671c130686fa6245b46555b5b5",
+      "adapter_config_sha256": "e8d60c8890883457610fc632cb1d1678e5267a0204f48bb3d5700989c21280b0",
+      "training_pairs": 6078,
+      "training_positive": 2026,
+      "training_negative": 4052,
+      "dev_pairs": 750,
+      "train_truncated": 0,
+      "dev_truncated": 0
+    }
+  },
+  "recall": {
+    "candidates": {
+      "A": {
+        "groups": {
+          "task_prepared": {
+            "messages": 45,
+            "hits": 8,
+            "pointer_only": 8
+          },
+          "direct_prepared": {
+            "messages": 25,
+            "hits": 24,
+            "pointer_only": 1
+          },
+          "task_new": {
+            "messages": 15,
+            "hits": 1,
+            "pointer_only": 3
+          },
+          "direct_new": {
+            "messages": 5,
+            "hits": 5,
+            "pointer_only": 0
+          },
+          "unneeded": {
+            "messages": 30,
+            "hits": 0,
+            "pointer_only": 0
+          },
+          "ordinary": {
+            "messages": 30,
+            "hits": 0,
+            "pointer_only": 0
+          }
+        },
+        "prepared_hits": 32,
+        "new_hits": 6,
+        "wrong_full": 17,
+        "noise_lines": 20,
+        "correct_extras": 20,
+        "p50_ms": 486.2415500028874,
+        "p95_ms": 798.5279549931873,
+        "miss_reasons": {
+          "not_candidate": 35,
+          "judge_rejected": 5,
+          "pointer_only": 12,
+          "duplicate_replacement": 0
+        },
+        "wrong_kinds": {
+          "same_person_or_project": 26,
+          "similar_topic": 11,
+          "unrelated": 0
+        }
+      },
+      "B": {
+        "groups": {
+          "task_prepared": {
+            "messages": 45,
+            "hits": 14,
+            "pointer_only": 7
+          },
+          "direct_prepared": {
+            "messages": 25,
+            "hits": 25,
+            "pointer_only": 0
+          },
+          "task_new": {
+            "messages": 15,
+            "hits": 1,
+            "pointer_only": 3
+          },
+          "direct_new": {
+            "messages": 5,
+            "hits": 5,
+            "pointer_only": 0
+          },
+          "unneeded": {
+            "messages": 30,
+            "hits": 0,
+            "pointer_only": 0
+          },
+          "ordinary": {
+            "messages": 30,
+            "hits": 0,
+            "pointer_only": 0
+          }
+        },
+        "prepared_hits": 39,
+        "new_hits": 6,
+        "wrong_full": 20,
+        "noise_lines": 22,
+        "correct_extras": 23,
+        "p50_ms": 499.798249999003,
+        "p95_ms": 724.1217849936219,
+        "miss_reasons": {
+          "not_candidate": 27,
+          "judge_rejected": 8,
+          "pointer_only": 10,
+          "duplicate_replacement": 0
+        },
+        "wrong_kinds": {
+          "same_person_or_project": 29,
+          "similar_topic": 12,
+          "unrelated": 1
+        }
+      },
+      "C1-seed0": {
+        "groups": {
+          "task_prepared": {
+            "messages": 45,
+            "hits": 17,
+            "pointer_only": 3
+          },
+          "direct_prepared": {
+            "messages": 25,
+            "hits": 24,
+            "pointer_only": 1
+          },
+          "task_new": {
+            "messages": 15,
+            "hits": 3,
+            "pointer_only": 1
+          },
+          "direct_new": {
+            "messages": 5,
+            "hits": 5,
+            "pointer_only": 0
+          },
+          "unneeded": {
+            "messages": 30,
+            "hits": 0,
+            "pointer_only": 0
+          },
+          "ordinary": {
+            "messages": 30,
+            "hits": 0,
+            "pointer_only": 0
+          }
+        },
+        "prepared_hits": 41,
+        "new_hits": 8,
+        "wrong_full": 35,
+        "noise_lines": 19,
+        "correct_extras": 28,
+        "p50_ms": 458.3474999963073,
+        "p95_ms": 717.3617649961665,
+        "miss_reasons": {
+          "not_candidate": 35,
+          "judge_rejected": 1,
+          "pointer_only": 5,
+          "duplicate_replacement": 0
+        },
+        "wrong_kinds": {
+          "same_person_or_project": 25,
+          "similar_topic": 21,
+          "unrelated": 8
+        }
+      },
+      "C1-seed1": {
+        "groups": {
+          "task_prepared": {
+            "messages": 45,
+            "hits": 14,
+            "pointer_only": 6
+          },
+          "direct_prepared": {
+            "messages": 25,
+            "hits": 24,
+            "pointer_only": 1
+          },
+          "task_new": {
+            "messages": 15,
+            "hits": 4,
+            "pointer_only": 1
+          },
+          "direct_new": {
+            "messages": 5,
+            "hits": 5,
+            "pointer_only": 0
+          },
+          "unneeded": {
+            "messages": 30,
+            "hits": 0,
+            "pointer_only": 0
+          },
+          "ordinary": {
+            "messages": 30,
+            "hits": 0,
+            "pointer_only": 0
+          }
+        },
+        "prepared_hits": 38,
+        "new_hits": 9,
+        "wrong_full": 39,
+        "noise_lines": 23,
+        "correct_extras": 26,
+        "p50_ms": 460.1805000056629,
+        "p95_ms": 698.5470749968953,
+        "miss_reasons": {
+          "not_candidate": 35,
+          "judge_rejected": 0,
+          "pointer_only": 8,
+          "duplicate_replacement": 0
+        },
+        "wrong_kinds": {
+          "same_person_or_project": 25,
+          "similar_topic": 22,
+          "unrelated": 15
+        }
+      },
+      "C2": {
+        "groups": {
+          "task_prepared": {
+            "messages": 45,
+            "hits": 16,
+            "pointer_only": 4
+          },
+          "direct_prepared": {
+            "messages": 25,
+            "hits": 24,
+            "pointer_only": 1
+          },
+          "task_new": {
+            "messages": 15,
+            "hits": 4,
+            "pointer_only": 1
+          },
+          "direct_new": {
+            "messages": 5,
+            "hits": 5,
+            "pointer_only": 0
+          },
+          "unneeded": {
+            "messages": 30,
+            "hits": 0,
+            "pointer_only": 0
+          },
+          "ordinary": {
+            "messages": 30,
+            "hits": 0,
+            "pointer_only": 0
+          }
+        },
+        "prepared_hits": 40,
+        "new_hits": 9,
+        "wrong_full": 49,
+        "noise_lines": 32,
+        "correct_extras": 32,
+        "p50_ms": 442.72410000121454,
+        "p95_ms": 682.9986300028394,
+        "miss_reasons": {
+          "not_candidate": 34,
+          "judge_rejected": 0,
+          "pointer_only": 6,
+          "duplicate_replacement": 1
+        },
+        "wrong_kinds": {
+          "same_person_or_project": 34,
+          "similar_topic": 26,
+          "unrelated": 21
+        }
+      },
+      "D": {
+        "groups": {
+          "task_prepared": {
+            "messages": 45,
+            "hits": 2,
+            "pointer_only": 12
+          },
+          "direct_prepared": {
+            "messages": 25,
+            "hits": 18,
+            "pointer_only": 6
+          },
+          "task_new": {
+            "messages": 15,
+            "hits": 0,
+            "pointer_only": 3
+          },
+          "direct_new": {
+            "messages": 5,
+            "hits": 5,
+            "pointer_only": 0
+          },
+          "unneeded": {
+            "messages": 30,
+            "hits": 0,
+            "pointer_only": 0
+          },
+          "ordinary": {
+            "messages": 30,
+            "hits": 0,
+            "pointer_only": 0
+          }
+        },
+        "prepared_hits": 20,
+        "new_hits": 5,
+        "wrong_full": 2,
+        "noise_lines": 6,
+        "correct_extras": 1,
+        "p50_ms": 439.89424999745097,
+        "p95_ms": 672.3193849975355,
+        "miss_reasons": {
+          "not_candidate": 35,
+          "judge_rejected": 9,
+          "pointer_only": 21,
+          "duplicate_replacement": 0
+        },
+        "wrong_kinds": {
+          "same_person_or_project": 3,
+          "similar_topic": 5,
+          "unrelated": 0
+        }
+      },
+      "B+C1": {
+        "groups": {
+          "task_prepared": {
+            "messages": 45,
+            "hits": 22,
+            "pointer_only": 6
+          },
+          "direct_prepared": {
+            "messages": 25,
+            "hits": 25,
+            "pointer_only": 0
+          },
+          "task_new": {
+            "messages": 15,
+            "hits": 4,
+            "pointer_only": 2
+          },
+          "direct_new": {
+            "messages": 5,
+            "hits": 5,
+            "pointer_only": 0
+          },
+          "unneeded": {
+            "messages": 30,
+            "hits": 0,
+            "pointer_only": 0
+          },
+          "ordinary": {
+            "messages": 30,
+            "hits": 0,
+            "pointer_only": 0
+          }
+        },
+        "prepared_hits": 47,
+        "new_hits": 9,
+        "wrong_full": 41,
+        "noise_lines": 28,
+        "correct_extras": 30,
+        "p50_ms": 485.29010000493145,
+        "p95_ms": 715.1048899962916,
+        "miss_reasons": {
+          "not_candidate": 26,
+          "judge_rejected": 0,
+          "pointer_only": 8,
+          "duplicate_replacement": 0
+        },
+        "wrong_kinds": {
+          "same_person_or_project": 29,
+          "similar_topic": 22,
+          "unrelated": 18
+        }
+      }
+    },
+    "C1_reporting_seed": 1,
+    "C1_main_hits_tie_break_seed": 0
+  },
+  "public_regression": {
+    "A": {
+      "J-H": {
+        "hits": 147,
+        "wrong_full": 28,
+        "noise_rows": 30,
+        "answerable": 165,
+        "rows": 360
+      },
+      "J-T": {
+        "all_hits": 11,
+        "without_T12_hits": 10,
+        "all_answerable": 24,
+        "without_T12_answerable": 23,
+        "all_targets": 25,
+        "all_targets_in_full": 11,
+        "without_T12_targets": 24,
+        "without_T12_targets_in_full": 10
+      }
+    },
+    "C1-seed0": {
+      "J-H": {
+        "hits": 147,
+        "wrong_full": 27,
+        "noise_rows": 33,
+        "answerable": 165,
+        "rows": 360
+      },
+      "J-T": {
+        "all_hits": 11,
+        "without_T12_hits": 10,
+        "all_answerable": 24,
+        "without_T12_answerable": 23,
+        "all_targets": 25,
+        "all_targets_in_full": 11,
+        "without_T12_targets": 24,
+        "without_T12_targets_in_full": 10
+      }
+    },
+    "C1-seed1": {
+      "J-H": {
+        "hits": 147,
+        "wrong_full": 29,
+        "noise_rows": 34,
+        "answerable": 165,
+        "rows": 360
+      },
+      "J-T": {
+        "all_hits": 11,
+        "without_T12_hits": 10,
+        "all_answerable": 24,
+        "without_T12_answerable": 23,
+        "all_targets": 25,
+        "all_targets_in_full": 11,
+        "without_T12_targets": 24,
+        "without_T12_targets_in_full": 10
+      }
+    },
+    "C2": {
+      "J-H": {
+        "hits": 146,
+        "wrong_full": 29,
+        "noise_rows": 28,
+        "answerable": 165,
+        "rows": 360
+      },
+      "J-T": {
+        "all_hits": 9,
+        "without_T12_hits": 8,
+        "all_answerable": 24,
+        "without_T12_answerable": 23,
+        "all_targets": 25,
+        "all_targets_in_full": 9,
+        "without_T12_targets": 24,
+        "without_T12_targets_in_full": 8
+      }
+    },
+    "D": {
+      "J-H": {
+        "hits": 128,
+        "wrong_full": 5,
+        "noise_rows": 9,
+        "answerable": 165,
+        "rows": 360
+      },
+      "J-T": {
+        "all_hits": 1,
+        "without_T12_hits": 1,
+        "all_answerable": 24,
+        "without_T12_answerable": 23,
+        "all_targets": 25,
+        "all_targets_in_full": 1,
+        "without_T12_targets": 24,
+        "without_T12_targets_in_full": 1
+      }
+    }
+  },
+  "decision": {
+    "verdict": "index_keywords_suffice",
+    "thresholds": {
+      "improvement": 4,
+      "wrong_full_increase": 5,
+      "noise_line_increase": 5,
+      "new_hits_drop": 2,
+      "JH_hits_drop": 3,
+      "JH_wrong_full_increase": 10,
+      "JH_noise_increase": 10,
+      "JT_without_T12_hits_drop": 2,
+      "memory_bytes": 5500000000,
+      "training_seconds": 900
+    },
+    "checks": {
+      "A": {
+        "wrong_full": true,
+        "noise": true,
+        "new_hits": true,
+        "improvement": false,
+        "all_guardrails": true
+      },
+      "B": {
+        "wrong_full": true,
+        "noise": true,
+        "new_hits": true,
+        "improvement": true,
+        "all_guardrails": true
+      },
+      "C1-seed0": {
+        "wrong_full": false,
+        "noise": true,
+        "new_hits": true,
+        "improvement": true,
+        "public_JH_hits": true,
+        "public_JH_wrong_full": true,
+        "public_JH_noise": true,
+        "public_JT_without_T12": true,
+        "all_guardrails": false,
+        "cost_memory_6gb": null,
+        "cost_memory_8gb": null,
+        "cost_time": false,
+        "cost": false
+      },
+      "C1-seed1": {
+        "wrong_full": false,
+        "noise": true,
+        "new_hits": true,
+        "improvement": true,
+        "public_JH_hits": true,
+        "public_JH_wrong_full": true,
+        "public_JH_noise": true,
+        "public_JT_without_T12": true,
+        "all_guardrails": false,
+        "cost_memory_6gb": true,
+        "cost_memory_8gb": true,
+        "cost_time": false,
+        "cost": false
+      },
+      "C2": {
+        "wrong_full": false,
+        "noise": false,
+        "new_hits": true,
+        "improvement": true,
+        "public_JH_hits": true,
+        "public_JH_wrong_full": true,
+        "public_JH_noise": true,
+        "public_JT_without_T12": true,
+        "all_guardrails": false,
+        "cost_memory_6gb": true,
+        "cost_memory_8gb": true,
+        "cost_time": false,
+        "cost": false
+      },
+      "D": {
+        "wrong_full": true,
+        "noise": true,
+        "new_hits": true,
+        "improvement": false,
+        "public_JH_hits": false,
+        "public_JH_wrong_full": true,
+        "public_JH_noise": true,
+        "public_JT_without_T12": false,
+        "all_guardrails": false,
+        "cost_memory_6gb": true,
+        "cost_memory_8gb": true,
+        "cost_time": false,
+        "cost": false
+      }
+    },
+    "C1_seed_used": 1,
+    "C1_minus_A": 6,
+    "B_minus_A": 7,
+    "C1_minus_B": -1,
+    "D_minus_C1": -18,
+    "D_within_tie_band": false,
+    "C1_direct_only_delta": false,
+    "both_B_and_C1_failure_rules_apply": true,
+    "C2_rescued_C1_guardrails": false,
+    "timing_guardrail_passes": 0
+  },
+  "interpretation": {
+    "same_model_training_and_acceptance": true,
+    "B_and_C_deltas_to_A_are_upper_bounds": true
+  },
+  "verification": {
+    "candidate_pairs": 400,
+    "candidate_max_score_delta": 0,
+    "degraded_attempts": 0,
+    "daily_sidecar_restored": true,
+    "daily_config_sha256_verified": true,
+    "experimental_recalls_sent_to_daily_service": 0
+  },
+  "method_notes": {
+    "gpu_process_memory_source": "Windows WDDM total committed when nvidia-smi returned N/A",
+    "missing_process_peak_arms": [
+      "C1-seed0"
+    ],
+    "c1_seed0_dedicated_spot_sample_mib": 3484.8,
+    "c1_seed0_total_committed_spot_sample_mib": 3562.8,
+    "public_jt_target_counts": [
+      25,
+      24
+    ],
+    "combined_arm_seed": 1,
+    "one_secret_pair_scored_locally_as_unrelated": true,
+    "writer_chat_mode": "ephemeral",
+    "initial_local_history_match_predated_the_experiment": true,
+    "time_for_training_and_model_parity_measured_together_with_service_release_and_restore": true
+  },
+  "privacy_check": {
+    "ephemeral_writer_sessions": {
+      "acceptance": 122,
+      "adjudication": 98,
+      "training": 151
+    },
+    "ephemeral_writer_sessions_total": 371,
+    "writer_history_rows": 0,
+    "writer_session_transcript_files": 0,
+    "exact_generated_message_matches_in_local_history_since_pilot": 0,
+    "generated_message_strings_checked": 1114,
+    "private_fact_text_in_main_chat": false,
+    "claude_requests": 0
+  },
+  "cleanup": {
+    "top_level_count": 95,
+    "top_level_names": [
+      "acceptance_recover.py",
+      "acceptance-recovery.stderr.log",
+      "acceptance-summary.json",
+      "acceptance.json",
+      "acceptance.py",
+      "adjudication-summary.json",
+      "adjudication.json",
+      "backup.stderr.log",
+      "backup.stdout.log",
+      "baseline",
+      "build_data.py",
+      "build-data.stderr.log",
+      "C1-seed0",
+      "C1-seed1",
+      "C2",
+      "cache",
+      "D",
+      "daily-control.log",
+      "dependencies.stderr.log",
+      "dependencies.stdout.log",
+      "deps",
+      "eligible-cosines.npz",
+      "eligible.stderr.log",
+      "evaluate_own.py",
+      "evaluation-synthetic.stderr.log",
+      "evaluation-update.stderr.log",
+      "final-summary.stderr.log",
+      "final-validation.stderr.log",
+      "finish.py",
+      "first-writer.stderr.log",
+      "freeze-receipt.json",
+      "freeze.log",
+      "history-attribution.stderr.log",
+      "history-schema.stderr.log",
+      "isolated-scoring.stderr.log",
+      "keywords",
+      "memory_store.pre-standalone-20261211-003210.db",
+      "memory_store.pre-standalone-20261211-003210.db-shm",
+      "memory_store.pre-standalone-20261211-003210.db-wal",
+      "memory_store.pre-standalone-20261211-003210.report.json",
+      "pairs-C1.json",
+      "pairs-C2.json",
+      "pairs-D.json",
+      "post_train.py",
+      "post-train.stderr.log",
+      "post-training.error.log",
+      "prepare.py",
+      "prepare.stderr.log",
+      "prepared-data-summary.json",
+      "privacy-check.stderr.log",
+      "privacy-match.stderr.log",
+      "public-A.log",
+      "public-C1-seed0.log",
+      "public-C1-seed1.log",
+      "public-C2.log",
+      "public-D.log",
+      "public-summary.json",
+      "recalls-A-0.json",
+      "recalls-B-0.json",
+      "recalls-B+C1-0.json",
+      "recalls-C1-seed0-0.json",
+      "recalls-C1-seed1-0.json",
+      "recalls-C2-0.json",
+      "recalls-D-0.json",
+      "run-acceptance.stdout.log",
+      "run-public.stdout.log",
+      "safe-result.json",
+      "score-summary.json",
+      "service.stdout.log",
+      "services",
+      "shared-public",
+      "split.json",
+      "trace_service.py",
+      "train_all.py",
+      "train_own.py",
+      "train-all.stderr.log",
+      "train-deps.stderr.log",
+      "training-C1-seed0.log",
+      "training-C1-seed1.log",
+      "training-C2.log",
+      "training-D.log",
+      "training-orchestration-summary.json",
+      "training-questions.jsonl",
+      "training-writer.stderr.log",
+      "verified-result.json",
+      "wddm-monitor.json",
+      "writer-close-audit.stderr.log",
+      "writer-configured-probe-wrapper.stderr.log",
+      "writer-configured-probe.jsonl",
+      "writer-configured-probe.stderr.log",
+      "writer-probe.jsonl",
+      "writer-probe.stderr.log",
+      "writer-training-summary.json",
+      "writer.py",
+      "writers"
+    ],
+    "recursive_file_count": 3691,
+    "total_bytes": 225443762,
+    "absolute_target_verified_as_temporary_directory": true,
+    "recycle_bin_used": false,
+    "absent_after_delete": true,
+    "verification": "Enumerated files and directories, deleted by literal path outside Recycle Bin, checked empty, then verified the root path was absent"
+  }
+}
