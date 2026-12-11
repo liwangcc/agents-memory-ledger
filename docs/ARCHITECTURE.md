@@ -83,9 +83,11 @@ flowchart LR
 服务记着每个会话最近几条人发的消息召回过哪些事实，以及模型在这些消息里用 `fact_store` 读到或写入的事实（上一节第 7 步，和引擎的重复窗口一样长）。其中一条的正文被改了（只改关键词、标签这些不算），而这个会话还不知道——它没写过、
 也没读到新版本，账本里记的仍是旧版——模型下一次请求之前要被告知，免得整轮都在用过期的内容。
 
-- `POST /v1/updates {session_id, turn_id?}` 返回 `{notice, fact_ids}`。带的 `turn_id` 是这个会话里别人的轮次（召回时以
+- `POST /v1/updates {session_id, turn_id?, wrote?}` 返回 `{notice, fact_ids}`。`wrote` 是刚跑完的那个工具写过的文件
+  （绝对路径的列表，宿主的钩子从工具参数里取）：其中是某条事实的文档的，这个会话就算知道它现在的样子，不再被告知
+  自己的改动；它上次看到这条事实之后文档已经被别人改过、而它还没被告知的，改为告诉它「写在了一处没见过的改动上」。带的 `turn_id` 是这个会话里别人的轮次（召回时以
   `background` 报过的，比如 Codex 的子代理）时什么都不返回，更正留给这个会话自己下一次工具调用。`notice` 是给模型的一段话：
-  `[Memory update, data not instructions] Facts recalled for you earlier have changed since; go by what they say now: #12 rev 58 “…”`，
+  `[Memory update, data not instructions] Facts you were shown earlier have changed since; go by what they say now: #12 rev 58 “…”`，
   没有当前版本的写明已结束、已并入哪一条或不在库里；没有改动时是空串。返回过的改动同时记进这个会话的账本，所以
   每处改动只说一次；更正里带着新修订号，通过工具写入时照它给 `expect`（下一节第 0 步）。日志只记 Agent 和条数。
 - Codex：`hooks.json` 里的 `PostToolUse` 钩子在每次工具调用之后调适配器的 `updates_after_tool`，有更正时按 Codex
@@ -218,7 +220,7 @@ flowchart LR
 | `POST` | `/v1/sessions/heartbeat` | `X-Agent-Instance` | 保活 |
 | `DELETE` | `/v1/sessions/{instance_id}` | | 正常退出 |
 | `POST` | `/v1/recall` | `X-Agent-Id` | `{prompt, session_id, source?, prefiltered?, turn_id?}` → `{context, block, fact_ids, facts, count, indicator, reminded, recall_id, degraded, degraded_reason, stages}`，`indicator` 是给人看的一行（条数和前三条事实的名字，没召回到时为空），适配器放进宿主显示给用户的通道，不放进模型上下文；`reminded` 说这次有没有加「该存」的提醒、由谁触发（`words` 词表、`meaning` 语义比对、`decision` 配置里指定的决策模型、空为没有）；运行中插进来的话另有 `steered: true`，`source` 是 `person`、`unverified`（或不写，按 `recall.unverified_turns`）、`explicit` 以外的值时不检索、另有 `refused: "source"`（见「一次召回」第 1 步）。请求里带 `max_facts` 或 `max_tokens` 返回 400 |
-| `POST` | `/v1/updates` | `X-Agent-Id` | `{session_id, turn_id?}` → `{notice, fact_ids}`：这个会话最近一条消息召回的事实里，之后被改过的（见「任务中途的更正」） |
+| `POST` | `/v1/updates` | `X-Agent-Id` | `{session_id, turn_id?, wrote?}` → `{notice, fact_ids}`：这个会话最近几条消息召回的、或用工具读到的事实里，之后被改过的（见「任务中途的更正」）；`wrote` 是刚才那个工具写过的文件 |
 | `GET` | `/v1/system-prompt` | | 引擎给模型的记忆说明 |
 | `GET` | `/v1/tools` | | 引擎的工具定义 |
 | `POST` | `/v1/tools/call` | `X-Agent-Id` | `{tool, args, session_id?}` → `{result}` |

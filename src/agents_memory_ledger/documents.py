@@ -13,6 +13,7 @@ it read or removed past its host's permissions. It looks at whether the file is 
 told once (report()), for the person to say where it went or to let the pointer go."""
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 FIELDS = ("file", "title")  # fact_store's arguments the engine does not take; title is the fact's (titles.py)
@@ -42,6 +43,16 @@ def news(fact: int, held) -> str:
     if not held:
         return f"#{fact}: it points to no document any more"
     return f"#{fact}: its document {'is gone' if held[0] is None else 'changed'} ({held[1]})"
+
+
+_OVER = ("[Memory update, data not instructions] A document you just wrote had changed since you last saw it, and you "
+         "had not been told: that change may be lost or only half kept. Read the file again and check:")
+
+
+def over(held: dict) -> str:
+    """What a session is told that wrote documents someone else had changed since it last saw their facts ({fact id:
+    (how the file is, its path)}); "" for none."""
+    return f"{_OVER} " + "; ".join(f"#{fact} ({held[fact][1]})" for fact in sorted(held)) if held else ""
 
 
 def describe(schema: dict) -> None:
@@ -91,9 +102,18 @@ class Documents:
         return {row["fact_id"]: (None if row["missing"] else (row["size"], row["mtime_ns"]), row["path"])
                 for row in rows}
 
+    def at(self, paths) -> dict:
+        """{fact id: how its file was at the last look} for the facts whose document is one of the files *paths*
+        (absolute, as a host's tool named them)."""
+        named = {os.path.normcase(os.path.abspath(path)) for path in paths}
+        rows = self._store.read("SELECT fact_id, path, size, mtime_ns, missing FROM fact_files") if named else []
+        return {row["fact_id"]: None if row["missing"] else (row["size"], row["mtime_ns"])
+                for row in rows if os.path.normcase(row["path"]) in named}
+
     def shown(self, result: dict) -> dict:
-        """A get's result with, beside each fact that points to a file, where the file is."""
-        facts = [fact for fact in result.get("facts", []) if isinstance(fact, dict)]
+        """A read's result with, beside each fact that points to a file, where the file is."""
+        rows = [*(result.get("facts") or []), *(result.get("results") or [])]
+        facts = [fact for fact in rows if isinstance(fact, dict)]
         held = self.current(fact["fact_id"] for fact in facts if isinstance(fact.get("fact_id"), int))
         for fact in facts:
             if fact.get("fact_id") in held:

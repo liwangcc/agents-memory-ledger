@@ -30,16 +30,18 @@ def read(memory, agent, fact):
 
 
 def test_recall_reads_and_writes_show_each_facts_version(memory):
-    """A recalled line carries no revision (the fact's file does); reads put rev beside each fact shown as it is
-    now; a write says the revisions it made (revs). The tool description says how."""
+    """A recalled line carries the fact's revision, and reads put rev beside each fact shown as it is now: a write
+    to a fact gives back the one it saw, without reading again; a write says the revisions it made (revs). A
+    search shows of each fact what get does and none of the store's bookkeeping. The tool description says how."""
     umbrella = memory.ids[0]
     first = current(memory, umbrella)
     found = memory.recall(UMBRELLA, agent="codex", session_id="a", source="person")
-    assert re.search(rf"^- #{umbrella} \[\d\.\d\] The red umbrella", found["block"], re.M), found["block"]
+    assert re.search(rf"^- #{umbrella} \[\d\.\d rev {first}\] The red umbrella", found["block"], re.M), found["block"]
     assert found["facts"][0]["rev"] == first
     assert read(memory, "codex", umbrella)["rev"] == first
     searched = memory.call("fact_store", {"action": "search", "query": "red umbrella"}, agent="codex", session_id="a")
     assert searched["results"][0]["rev"] == first
+    assert set(searched["results"][0]) == {"fact_id", "content", "trust_score", "origin", "rev"}, searched
     changed = write(memory, "codex", action="change", fact_id=umbrella, content="The red umbrella is in the hallway.")
     assert changed["status"] == "changed" and changed["revs"] == {str(umbrella): current(memory, umbrella)}
     assert current(memory, umbrella) != first

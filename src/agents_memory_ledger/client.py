@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -36,6 +37,24 @@ def call(service: dict, method: str, path: str, body: dict | None = None, *, age
             return response.status, json.loads(response.read())
     except urllib.error.HTTPError as error:
         return error.code, json.loads(error.read())
+
+
+_WRITES = re.compile(r"edit|write|patch|create", re.I)  # in the name of a host's tool that changes files
+_FILE_KEYS = {"path", "file", "filepath", "filename", "notebookpath", "targetfile"}  # its argument that names the file
+_PATCHED = re.compile(r"^\*\*\* (?:Update|Add|Delete) File: (.+)$", re.M)  # the files a patch text names
+
+
+def wrote(tool, args, cwd: str = "") -> list[str]:
+    """The files a host's own tool call wrote, absolute, for /v1/updates to find a fact's document among: what a
+    tool whose name says it changes files (Edit, Write, write_file, patch, apply_patch) names as its file, and the
+    files a patch text names. [] for any other tool. Nothing of what was written is taken.
+    shortcut: a file a shell command changed is not seen; read the command if that is how documents get changed."""
+    if not isinstance(tool, str) or not isinstance(args, dict) or not _WRITES.search(tool):
+        return []
+    named = [value for key, value in args.items() if isinstance(value, str) and "\n" not in value
+             and str(key).replace("_", "").lower() in _FILE_KEYS]
+    named += [path for value in args.values() if isinstance(value, str) for path in _PATCHED.findall(value)]
+    return [os.path.abspath(os.path.join(cwd, path.strip())) for path in named if 0 < len(path.strip()) <= 1024][:16]
 
 
 def find(data_dir: Path) -> dict | None:

@@ -53,7 +53,8 @@ def test_the_model_is_shown_a_short_tool_and_given_the_rest_when_it_asks_or_errs
     parameters = store["parameters"]
     arguments = parameters["properties"]
     assert len(store["description"]) < 1000 and len(json.dumps(store, ensure_ascii=False)) < 3000
-    assert "get to read them" in store["description"] and "change or correct" in store["description"]
+    assert "get to read facts by ID" in store["description"] and "change or correct" in store["description"]
+    assert "shows their text and rev" in store["description"]  # a search is a read: no get after it
     assert parameters["additionalProperties"] is False
     assert "full fact" in arguments["content"]["description"]
     assert "Required for get" in arguments["fact_ids"]["description"]

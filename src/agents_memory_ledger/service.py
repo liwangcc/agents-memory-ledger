@@ -270,8 +270,12 @@ class Service:
         turn_id of the tool's turn (Codex): nothing for a turn that is not the session's own, a subagent's."""
         self._need(request, "agent")
         self._partition(request["data"])
+        wrote = request["data"].get("wrote", [])  # the files that tool wrote, where the host's hook says (client.wrote)
+        if not isinstance(wrote, list) or not all(isinstance(path, str) and len(path) <= 1024 for path in wrote):
+            raise Refused("invalid", "wrote must be a list of file paths.")
         found = self.memory.updates(agent=request["agent"], session_id=self._text(request["data"], "session_id", 128),
-                                    turn_id=self._text(request["data"], "turn_id", 128, required=False))
+                                    turn_id=self._text(request["data"], "turn_id", 128, required=False),
+                                    wrote=wrote[:16])
         if found["fact_ids"]:
             LOG.info("updates agent=%s count=%d", request["agent"], len(found["fact_ids"]))
         return found

@@ -269,16 +269,23 @@ class AgentsMemoryLedgerProvider(MemoryProvider):
         return json.dumps({"error": answer.get("message") or "The memory service is unavailable. Do not retry now."},
                           ensure_ascii=False)
 
-    def _updates(self, result=None, session_id: str = "", **_) -> str | None:
+    def _updates(self, result=None, session_id: str = "", tool_name: str = "", args=None, **_) -> str | None:
         """Hermes' transform_tool_result hook, before any tool's result enters the context: when a fact recalled for
         this session's latest message changed since, the result carries word of it after its own text (a new
-        message is not slipped into the turn, and nothing said before is rewritten). None: the result as it is."""
+        message is not slipped into the turn, and nothing said before is rewritten). None: the result as it is.
+        The service is told which files the tool wrote, for a fact's document among them."""
         if not isinstance(result, str):
             return None
         if (runner := self._for(session_id)) is not self:
-            return runner._updates(result, session_id=session_id)
-        status, found = self._ask("POST", "/v1/updates", {"session_id": session_id or self._session_id or "hermes"},
-                                  timeout=2.0)
+            return runner._updates(result, session_id=session_id, tool_name=tool_name, args=args)
+        try:
+            from .am import client
+
+            wrote = client.wrote(tool_name, args)
+        except Exception:  # noqa: BLE001 - word of changed facts goes on without it
+            wrote = []
+        status, found = self._ask("POST", "/v1/updates", {"session_id": session_id or self._session_id or "hermes",
+                                                          **({"wrote": wrote} if wrote else {})}, timeout=2.0)
         notice = found.get("notice", "") if status == 200 else ""
         return f"{result}\n\n{notice}" if notice else None
 

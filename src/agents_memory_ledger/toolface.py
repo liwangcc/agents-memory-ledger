@@ -10,7 +10,8 @@ _INTRO = ("This service automatically recalls relevant facts from the user's lon
           "decide in that turn whether to save anything from the user's message. Ask before saving sensitive "
           "personal information.")
 _EVERYDAY = (
-    "Use search to find facts, get to read them, and add to save new facts. Use change or correct to replace "
+    "Use search to find facts (it shows their text and rev), get to read facts by ID, and add to save new facts. "
+    "Use change or correct to replace "
     "a fact's text. Use end to retire a fact, "
     "forget when the user wants a fact and its history erased, and standing for what the user sets for every session. "
     "Use help for action details.")
@@ -39,7 +40,7 @@ _REFERENCE = (
     "• end {fact_id, expect} marks the fact as no longer true.\n"
     "• update {fact_id, keywords / title / file, expect} edits metadata or the attachment pointer.\n"
     'For writes to existing facts, map each ID to the rev you last read in expect, for example {"42": 7}. '
-    "If the fact has changed, read it again with get before retrying.")
+    "If the fact has changed, the refusal shows it as it is now: base the new text on that.")
 # A few words for each argument the tool takes
 _BRIEF = {
     "content": "Required for add, change and correct. Give the full fact, at most 500 characters. For standing, "
@@ -53,8 +54,8 @@ _BRIEF = {
     "fact_id": "One fact ID for change, correct, update, end, forget, history or revert. For merge, the ID to keep.",
     "fact_ids": "Required for get or forget_many. Give an array of fact IDs, for example [42].",
     "from": "Required for merge. Give the IDs to merge into fact_id.",
-    "expect": 'Required for writes to existing facts. Map each ID to its last-read rev, for example {"42": 7}. '
-              "Use get to read the current rev.",
+    "expect": 'Required for writes to existing facts. Map each ID to its last-read rev, for example {"42": 7}: '
+              "the rev shown with the fact in recalled memory, search or get.",
     "limit": "Result limit. Default 10.",
     "file": "Optional with add or update. Give an existing document's absolute path. Use an empty string with "
             "update to detach it.",
@@ -64,6 +65,19 @@ _BRIEF = {
 _GONE = ("category", "tags", "valid_from", "valid_to", "as_of", "status", "supersedes", "trust_delta", "min_trust")
 _GONE_ACTIONS = ("related", "reason", "contradict", "export", "enrich", "rebuild_entities")
 HELP = "help"  # fact_store's action that gives the reference
+BROWSED = ("search", "probe", "list")  # the reads whose rows the engine gives with all the store keeps of a fact
+_ROW = ("fact_id", "content", "trust_score", "origin", "rev", "document")  # what get shows of a fact
+
+
+def lean(result: dict) -> dict:
+    """The result of a search, a probe or a list with each fact as get shows it: none of the store's bookkeeping
+    (category, tags, counts, dates) or the ranking's numbers, which were three quarters of a row and nothing a
+    model acts on."""
+    for rows in (result.get("results"), result.get("facts")):
+        for at, row in enumerate(rows if isinstance(rows, list) else ()):
+            if isinstance(row, dict):
+                rows[at] = {name: row[name] for name in _ROW if name in row}
+    return result
 
 
 def present(schema: dict, documents) -> str:

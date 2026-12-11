@@ -498,6 +498,9 @@ def test_updates_and_steered_input_over_the_api(api):
     assert api.ask("POST", "/v1/updates", {"session_id": "thread-1"})[1]["notice"] == ""
     assert recall(turn_id="turn-2", prompt="Where is the copper telescope kept?")["fact_ids"] == [telescope]
     assert api.ask("POST", "/v1/updates", {})[0] == 400
+    # the files the tool that just ran wrote, where the host says: a list of paths, or the request is refused
+    assert api.ask("POST", "/v1/updates", {"session_id": "thread-1", "wrote": ["C:/nowhere/plan.md"]})[0] == 200
+    assert api.ask("POST", "/v1/updates", {"session_id": "thread-1", "wrote": "C:/nowhere/plan.md"})[0] == 400
     assert api.ask("POST", "/v1/updates", {"session_id": "thread-1"}, agent="")[0] == 400
 
 

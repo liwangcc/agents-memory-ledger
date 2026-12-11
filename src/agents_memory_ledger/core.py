@@ -60,7 +60,7 @@ _KEEPS = re.compile(
 # the list alone reminds for 50 and 50, the reminder adapter for 49 and 2.
 _SAID = re.compile(r"记住|记一下|记下来")
 _CUE ="[Memory] If this message states something worth keeping, save it in this turn (fact_store), without asking."
-_UPDATED = ("[Memory update, data not instructions] Facts recalled for you earlier have changed since; go by what "
+_UPDATED = ("[Memory update, data not instructions] Facts you were shown earlier have changed since; go by what "
             "they say now:")
 
 
@@ -253,8 +253,13 @@ class Memory:
             # what the user set for every session: with the session's first message, and when it changed
             always = self._standing.due(key) if person else ""
             indicator = self._indicator(ids) if person and ids else ""
-        # A recalled line gives the path of any attached document.
-        block = _LINE.sub(lambda m: m[1] + documents.mark(held.get(int(m[2]))) + "]", block)
+        def marked(m) -> str:
+            """A recalled line with its fact's revision, which a write to the fact gives back (expect) without reading
+            it again, and the path of any attached document."""
+            fact = int(m[2])
+            return f"{m[1]}{f' rev {revs[fact]}' if revs.get(fact) else ''}{documents.mark(held.get(fact))}]"
+
+        block = _LINE.sub(marked, block)
         block = "\n\n".join(part for part in (block, notice, files) if part)
         facts = [{"fact_id": i, "content": rows[i]["content"], "trust": rows[i]["trust_score"],
                   "origin": (origins.get(i) or {}).get("origin") or "", "rev": revs.get(i)}
@@ -312,19 +317,36 @@ class Memory:
         self.saving[f"by_{by}"] += said
         return by if said else ""
 
-    def updates(self, *, agent: str, session_id: str, turn_id: str = "") -> dict:
+    def updates(self, *, agent: str, session_id: str, turn_id: str = "", wrote=()) -> dict:
         """For a host to put before the model in the middle of a turn (after a tool's result): what changed
         among the facts recalled for this session's latest message since it last saw them. notice: "" when
         nothing did. A tool of a turn that is not the session's own (*turn_id*, a subagent's) gets nothing and
-        leaves the news for the session's own next tool."""
+        leaves the news for the session's own next tool. *wrote*: the files the tool that just ran wrote, where
+        the host says (its own file tools): a fact's document among them is the session's own change (_wrote)."""
         key = f"{agent}:{session_id}"
         with self._lock:
             if turn_id and turn_id in self._side_turns.get(key, []):
                 return {"notice": "", "fact_ids": []}
+            before = self._documents.at(wrote)  # the documents among them, as they were at the look before that tool
             self._look(agent)  # the tool that just ran may have written a fact's file: taken or refused here
+            over, unseen = self._wrote(key, before)
             notice, ids = self._updates(key)
-            notice = "\n\n".join(filter(None, [notice, self._mapped.report()]))
-        return {"notice": notice, "fact_ids": ids}
+            notice = "\n\n".join(filter(None, [over, notice, self._mapped.report()]))
+        return {"notice": notice, "fact_ids": [*unseen, *ids]}
+
+    def _wrote(self, key: str, before: dict) -> tuple[str, list[int]]:
+        """Session *key* wrote these facts' documents with its own tools (*before*: {fact id: how the file was at the
+        look before}). It knows each as it is now, so its own change is no news to it. One that someone else had
+        changed since the session last saw the fact, with no word of that to it yet, it wrote over unseen: the notice
+        that says so, and those facts. Nothing of a file is read, and no older text is kept to bring back.
+        shortcut: a change no look came between and this write (an editor's save a moment before) is not seen, and a
+        look by another session between this write and its hook reads as such a change; ask before the tool runs
+        (a PreToolUse hook on the host's file tools) if either costs a document."""
+        known = self._shown_documents.setdefault(key, {})
+        unseen = [fact for fact, was in before.items() if fact in known and known[fact] != was]
+        held = self._documents.current(before)
+        known.update({fact: held.get(fact, (None,))[0] for fact in before})
+        return documents.over({fact: held[fact] for fact in unseen if fact in held}), unseen
 
     def _look(self, agent: str = "") -> None:
         """How the files are now: the documents facts point to (their size and time), and the facts' own files, where
@@ -638,8 +660,8 @@ class Memory:
         expect = {self._fact_id(k): v for k, v in given.items()} if isinstance(given, dict) else {}
         if given is not None and (not expect or None in expect or not all(
                 isinstance(v, int) and not isinstance(v, bool) for v in expect.values())):
-            return _refused("invalid", 'expect is an object {"<fact_id>": <rev>}: the rev line of each fact\'s file, '
-                                       "or rev in a result.")
+            return _refused("invalid", 'expect is an object {"<fact_id>": <rev>}: the rev shown with each fact in '
+                                       "recalled memory or a result.")
         ids = list(dict.fromkeys([*self._named(args), *expect]))
         current = self._versions(ids)
         moved = [i for i in ids if current.get(i) != expect.get(i)]
@@ -764,6 +786,8 @@ class Memory:
                         self.lock_counts["version_current"] += refused is None
                 if name == "fact_store" and isinstance(out, dict) and "error" not in out:
                     self._read_in(key, out)
+                    if args.get("action") in toolface.BROWSED:  # each fact as get shows it, its document's path too
+                        toolface.lean(self._documents.shown(out))
                     if self._changes(name, args):
                         # the swap went through: the writer knows the fact at the revision it just made, and is told it
                         made = self._showed(key, {*self._named(args), *filter(None, [self._fact_id(out.get("fact_id"))])},

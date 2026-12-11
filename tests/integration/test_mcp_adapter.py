@@ -437,6 +437,12 @@ def test_the_hermes_plugin_tells_of_changes_after_a_tool(tmp_path, monkeypatch):
     out = provider._updates(tool_name="terminal", args={}, result='{"output": "ok"}', session_id="chat-a", turn_id="t")
     assert out == '{"output": "ok"}\n\n' + answer["notice"] and asked == [("POST", "/v1/updates", {"session_id": "chat-a"})]
     assert provider._updates(result={"not": "text"}, session_id="chat-a") is None and len(asked) == 1
+    # a file tool of Hermes' own that wrote a file: the service is told which, for a document a fact points to
+    plan = str(tmp_path / "plan.md")
+    provider._updates(tool_name="write_file", args={"path": plan, "content": "Step 1."}, result="ok", session_id="chat-a")
+    assert asked.pop() == ("POST", "/v1/updates", {"session_id": "chat-a", "wrote": [plan]})
+    provider._updates(tool_name="read_file", args={"path": plan}, result="Step 1.", session_id="chat-a")
+    assert asked.pop() == ("POST", "/v1/updates", {"session_id": "chat-a"}) and len(asked) == 1
     answer["notice"] = ""
     assert provider._updates(result="plain", session_id="chat-a") is None
 
