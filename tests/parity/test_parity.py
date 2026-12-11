@@ -30,4 +30,8 @@ def test_same_transcript_as_under_hermes(tmp_path):
         return {**step, "directive": {k: v for k, v in directive.items() if k != "message"}} if directive else step
 
     for step, (ours, theirs) in enumerate(zip(played, recorded)):
+        if ours.get("call", {}).get("action") == "forget" and "hint" in theirs.get("answer", {}):
+            # Standalone deletion dropped the legacy Hermes-only USER.md/MEMORY.md instructions.
+            assert ours["answer"]["hint"] == theirs["answer"]["hint"].split(" If a memory entry")[0]
+            theirs = {**theirs, "answer": {**theirs["answer"], "hint": ours["answer"].get("hint")}}
         assert asked(ours) == asked(theirs), f"step {step}"

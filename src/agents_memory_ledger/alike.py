@@ -10,7 +10,6 @@ a change to a fact that is there is not looked at. Where no sidecar embeds, the 
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 from pathlib import Path
 
@@ -31,13 +30,12 @@ _SAME = (" If one says the same as the new fact, merge {{fact_id: <old id>, from
          "kept.")
 
 
-def listed(provider, answer: str, content: str) -> str:
-    """The engine's *answer* to an add of *content*, with the current facts that read like it under "similar"
+def listed(provider, result: dict, content: str) -> dict:
+    """The engine's *result* to an add of *content*, with the current facts that read like it under "similar"
     (fact_id, content, similarity), after those its words found, and the engine's own word on what to do with them.
     The answer as it was when nothing was added or the sidecar gave no use: the fact is stored either way."""
-    result = json.loads(answer)
     if result.get("status") != "added":
-        return answer
+        return result
     new = result["fact_id"]
     known = {new, *(entry["fact_id"] for key in ("similar", "possible_conflicts") for entry in result.get(key, ()))}
     try:  # the sidecar brings its index up to the store first: the new fact is among its answers, and left out here
@@ -49,17 +47,17 @@ def listed(provider, answer: str, content: str) -> str:
                                     f"({','.join('?' * len(close))})", list(close)) if close else []
     except Exception as failed:  # noqa: BLE001 - neither the sidecar nor its answer may fail an add that is done
         provider.sidecar_failed(failed)
-        return answer
+        return result
     alike = sorted(({"fact_id": row["fact_id"], "content": row["content"],
                      "similarity": round(close[row["fact_id"]], 2)} for row in rows),
                    key=lambda entry: -entry["similarity"])[:SHOWN]
     if not alike:
-        return answer
+        return result
     result["similar"] = [*result.get("similar", []), *alike]
     if "forgotten_before" not in result:  # there the hint is about what the user had asked to forget
         hint = result.get("hint") or _CHANGED.format(new=new)
         result["hint"] = hint if "merge {" in hint else hint + _SAME.format(new=new)
-    return json.dumps(result, ensure_ascii=False)
+    return result
 
 
 def pairs(text: str | None = None) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:

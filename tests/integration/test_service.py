@@ -223,6 +223,10 @@ def test_a_session_that_reports_messages_reads_ten_facts_a_message(tmp_path):
         assert read("a", ids[:10])["count"] == 10
         spent = read("a", ids[10:])
         assert spent["count"] == 0 and spent["not_read"] == ids[10:]
+        for lookup in ({"action": "search", "query": "crate"}, {"action": "probe", "entity": "crate"},
+                       {"action": "list"}):
+            closed = memory.call("fact_store", lookup, agent="codex", session_id="a")
+            assert closed["count"] == 0 and closed.get("note")
         assert read("b", ids[:10])["count"] == 10 and read("b", ids[10:])["count"] == 2  # never reported: per call
         memory.recall("ok", agent="codex", session_id="a", source="person")  # the next message
         assert read("a", ids[10:])["count"] == 2
@@ -385,10 +389,10 @@ def test_a_write_without_versions_is_told_before_anyone_is_asked(api):
 
     mine = {"action": "change", "fact_id": fact, "content": "The red umbrella is in the car."}
     status, refused = ask("/v1/approvals/preview", args=mine)
-    assert status == 409 and refused["code"] == "changed" and "expect must give the rev" in refused["message"], refused
+    assert status == 409 and refused["code"] == "changed" and "last-read rev" in refused["message"], refused
     status, refused = ask("/v1/tools/call", args=mine)
     version = api.seen(fact)[str(fact)]
-    assert status == 409 and f"#{fact} rev {version} “{UMBRELLA}”" in refused["message"], refused
+    assert status == 409 and UMBRELLA not in refused["message"] and "fact_store get" in refused["message"], refused
     status, preview = ask("/v1/approvals/preview", args={**mine, "expect": {str(fact): version}})
     assert status == 200 and preview["required"] and "in the car" in preview["message"], preview
 
@@ -466,7 +470,7 @@ def test_versions_over_the_api(api):
     status, refused = ask("codex", "/v1/approvals/preview", args=mine)
     assert status == 409 and refused["code"] == "changed" and f"rev {second}" not in refused["message"], refused
     status, refused = ask("codex", "/v1/tools/call", args=mine)
-    assert status == 409 and f"#{fact} rev {second} “The red umbrella is in the hallway.”" in refused["message"], refused
+    assert status == 409 and "The red umbrella is in the hallway." not in refused["message"] and "fact_store get" in refused["message"], refused
     for path in ("/v1/approvals/preview", "/v1/tools/call"):
         status, refused = ask("codex", path, args={**mine, "expect": {"umbrella": 1}})
         assert status == 400 and refused["code"] == "invalid", (path, refused)

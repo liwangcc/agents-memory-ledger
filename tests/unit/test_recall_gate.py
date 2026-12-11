@@ -111,6 +111,16 @@ def test_input_steered_into_a_persons_turn_keeps_its_set_and_budget(memory, sear
     assert memory.recall_counts["steered"] == 1
 
 
+def test_notifications_stay_with_an_unnamed_parent_while_many_named_background_turns_run(memory):
+    umbrella = memory.ids[0]
+    recall(memory, UMBRELLA, "person")
+    for n in range(20):
+        assert recall(memory, TELESCOPE, "background", turn_id=f"side-{n}")["refused"] == "source"
+    assert "error" not in write(memory, "codex", action="change", fact_id=umbrella, content="The umbrella is in the car.")
+    assert memory.updates(agent="hermes", session_id="s", turn_id="side-0")["fact_ids"] == []
+    assert memory.updates(agent="hermes", session_id="s")["fact_ids"] == [umbrella]
+
+
 def test_an_explicit_read_reads_and_leaves_the_turn_alone(memory, searches):
     """Contract 6: a recall the model or the user asks for (the recall tool, the command line) searches as before;
     the session's set of facts, its turn and its read budget stay as the person's message left them."""

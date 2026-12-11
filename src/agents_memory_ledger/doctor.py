@@ -64,7 +64,7 @@ def _store(config, note) -> None:
                 if not Path(path).is_file():
                     note("document.file", "warning", f"Fact #{fact} points to a document that is gone: {path}.",
                          "ask an agent to point the fact at where the file is now, or to take the pointer off")
-    kept = mapped.rejected(config.data_dir)  # changes to facts' files that were not taken (mapped.py)
+    kept = mapped.rejected(config.data_dir) if config.values["storage"]["mapped_facts"] else []
     if kept:
         note("facts.rejected", "warning",
              f"{len(kept)} change{'' if len(kept) == 1 else 's'} to fact files {'was' if len(kept) == 1 else 'were'} "

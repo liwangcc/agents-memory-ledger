@@ -55,7 +55,7 @@ class Service:
         self.config, self.token = config, token
         host.journal_mode = config.values["storage"]["journal_mode"]
         host.language = config.values["approvals"]["language"]
-        self.memory = Memory(config.data_dir, engine_settings(config))
+        self.memory = Memory(config.data_dir, engine_settings(config), mapped_facts=config.values["storage"]["mapped_facts"])
         self.memory.decider = deciding.of(config.values)
         self.started = time.time()
         self.clients: dict[str, dict] = {}  # instance id -> who it is and when it was last heard

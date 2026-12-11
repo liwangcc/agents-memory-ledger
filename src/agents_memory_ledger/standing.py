@@ -108,7 +108,7 @@ class Standing:
         if line.strip() not in entries and len("\n".join([*entries, line.strip()])) > LIMIT:
             return (f"Nothing was written: the standing memory is full ({len(chr(10).join(entries))} of {LIMIT} "
                     "characters) and only the user changes it, on the settings page. Tell them; meanwhile keep this "
-                    "as a fact (add). It holds: " + "; ".join(entries))
+                    "as a fact (add).")
         return None
 
     def directive(self, args: dict, who: str, words, orig) -> dict:

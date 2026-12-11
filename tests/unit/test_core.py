@@ -90,7 +90,7 @@ def test_a_rewrite_needs_its_preview(memory):
     change = {"action": "change", "fact_id": umbrella, "content": "The red umbrella is in the hallway.",
               "expect": versions(memory, umbrella)}
     refused = memory.call("fact_store", change)
-    assert refused["code"] == "approval_required" and "umbrella" in refused["error"], refused
+    assert refused["code"] == "approval_required" and "umbrella" not in refused["error"], refused
     assert text_of(memory, umbrella) == "The red umbrella is beside the garden gate."
     stale = memory.preview("fact_store", {**change, "content": "The red umbrella is in the car."})
     assert approved(memory, **change).get("error") is None
@@ -467,7 +467,7 @@ def test_a_write_is_held_to_the_version_its_writer_read(memory):
     assert write("agent-2", "001", seen_2) == "changed"  # it read 000, and the fact is at 100: not even previewed
     direct = memory.call("fact_store", {**change, "content": "The pantry code is 001.", "expect": seen_2},
                          agent="agent-2", session_id="s")
-    assert direct["code"] == "changed" and "The pantry code is 100." in direct["error"], direct
+    assert direct["code"] == "changed" and "The pantry code is 100." not in direct["error"], direct
     text_2, seen_2 = read("agent-2")
     assert text_2 == "The pantry code is 100." and write("agent-2", "101", seen_2) == "written"
 

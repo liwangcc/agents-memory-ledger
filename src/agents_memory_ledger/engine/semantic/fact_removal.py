@@ -12,7 +12,9 @@ APPROVED_SNAPSHOT = "_approved_snapshot"
 
 
 def fact_id(orig, value) -> int | None:
-    if isinstance(value, bool) or not orig._is_fact_id(value):
+    if not orig._is_fact_id(value) or isinstance(value, bool):
+        return None
+    if isinstance(value, float) and abs(value) >= 2**53:
         return None
     try:
         number = int(value)

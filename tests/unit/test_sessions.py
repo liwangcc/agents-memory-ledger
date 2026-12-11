@@ -1,5 +1,4 @@
-"""A long-running service keeps word of its most recent sessions only: the oldest is forgotten, with all that was kept
-of it, when another comes. Synthetic facts in a temporary store."""
+"""A long-running service bounds the hot cache and restores a displaced session's current turn."""
 from agents_memory_ledger import sessions
 
 
@@ -10,7 +9,7 @@ def test_the_session_heard_from_least_recently_goes_first():
     assert recent.touch("c") == "b" and recent.touch("d") == "a"
 
 
-def test_a_memory_forgets_all_it_kept_of_a_session_it_has_not_heard_from_for_longest(memory):
+def test_a_displaced_session_recovers_its_current_turn_and_read_budget(memory):
     memory._recent.limit = 2
     umbrella = memory.ids[0]
 
@@ -25,6 +24,8 @@ def test_a_memory_forgets_all_it_kept_of_a_session_it_has_not_heard_from_for_lon
     assert all("codex:a" in held and "codex:b" in held for held in kept), kept
     message("c")
     assert not any("codex:a" in held for held in kept) and all("codex:c" in held for held in kept)
-    # heard from again, it starts over as a new session would: its turn is a new one, recalled for
-    assert not memory.recall("Where is the red umbrella?", agent="codex", session_id="a", source="person",
-                             turn_id="a-1").get("steered")
+    # The latest turn and its read budget survive displacement while a host still uses that turn.
+    assert memory.recall("Where is the red umbrella?", agent="codex", session_id="a", source="person",
+                         turn_id="a-1")["steered"]
+    assert memory._read["codex:a"] == 1
+    assert umbrella in memory._shown["codex:a"]

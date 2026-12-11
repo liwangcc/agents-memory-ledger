@@ -82,7 +82,7 @@ def test_a_message_the_word_list_misses_is_reminded_for_where_a_sidecar_embeds(m
     assert memory.saving["reminded"] == 2 and memory.saving["by_meaning"] == 1
 
     def late(query, session_id=""):  # the sidecar let this recall's own lookup run out of time
-        memory._asked.append(("/candidates", "TimeoutError"))
+        memory.provider.observer.asked("/candidates", "TimeoutError")
         return ""
 
     monkeypatch.setattr(memory.provider, "prefetch", late)

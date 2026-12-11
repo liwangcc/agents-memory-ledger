@@ -19,6 +19,7 @@ import os
 import re
 import time
 from pathlib import Path
+from uuid import uuid4
 
 from . import revisions, titles
 
@@ -65,10 +66,9 @@ def parse(text: str):
         if not line.strip() or line.lstrip().startswith("#"):
             continue
         if not colon or name.strip().lower() not in _LINES:
-            return (f"its header has a line memory does not know ({line.strip()[:40]}); the lines are "
-                    f"{', '.join(_LINES[2:])}")
+            return f"its header has a line memory does not know; the lines are {', '.join(_LINES[2:])}"
         found[name.strip().lower()] = value.strip()
-    if any(name in found and not found[name].isdigit() for name in ("fact", "rev")):
+    if any(name in found and (not re.fullmatch(r"[0-9]{1,19}", found[name]) or int(found[name]) >= 2**63) for name in ("fact", "rev")):
         return "its fact and rev lines are not numbers"
     return found, "\n".join(lines[end + 1:]).strip()
 
@@ -103,6 +103,7 @@ class Mapped:
         self._now = revisions.now  # the facts that have a file: {fact id: (its revision, the digest of it)}
         # the files in the folder as a service last wrote them or this one last read them: {name: (size, mtime_ns)}
         self._seen: dict[str, tuple] = {}
+        self._file_revs: dict[int, int] = {}  # revision of the actual file, including while a newer one is owed
         self._owed: set[int] = set()  # the facts whose files are to be written
         self._missing: dict[str, float] = {}  # the files found gone and when (time.monotonic()): see _SETTLE
         self._load()
@@ -126,11 +127,16 @@ class Mapped:
         for fact, ended, size, mtime_ns in self._revisions.load() if moved is None else moved:
             name = f"{fact}.md"
             if ended:  # it has no file any more
+                self._file_revs.pop(fact, None)
                 self._owed.discard(fact)
-                self._seen.pop(name, None)
+                previous = self._seen.pop(name, None)
+                if previous is not None and _stat(self.folder / name) == previous:
+                    with contextlib.suppress(OSError):
+                        (self.folder / name).unlink()
             elif size is None:
                 self._owed.add(fact)
             else:
+                self._file_revs[fact] = self._now[fact][0]
                 self._seen[name] = (size, mtime_ns)
                 self._owed.discard(fact)
 
@@ -151,15 +157,7 @@ class Mapped:
         file. Nothing is read while the store is as it was at the last call."""
         brought = self._revisions.bring_up(agent, via)
         if brought is not None:
-            moved, renewed, ended = brought
-            self._load(moved)  # what another service on this store did since
-            self._owed |= renewed
-            for fact in ended:
-                self._owed.discard(fact)
-                name = f"{fact}.md"
-                if name in self._seen and _stat(self.folder / name) == self._seen.pop(name):
-                    with contextlib.suppress(OSError):
-                        os.remove(self.folder / name)
+            self._load(brought)
             top = self._revisions.top()
             if top != self._marked:
                 with contextlib.suppress(OSError):  # unwritten: the next start writes every file from the store
@@ -176,15 +174,15 @@ class Mapped:
             # Inside the transaction no other writer comes between: the store as it was last read here, with what is
             # noted below, is the store as it was last read here. Outside, a commit of another service could be
             # taken for this one's own, and its new facts would stay unknown here.
-            same = self._revisions.up_to_date()
+            if not self._revisions.up_to_date():
+                return  # an external commit won the race: load its revisions on the next look
             held = self._revisions.fields(self._owed)
             for fact in sorted(self._owed):
                 if fact in held and fact in self._now:
                     self._put(fact, held[fact])
                 else:
                     self._owed.discard(fact)
-            if same:
-                self._revisions.seen()
+            self._revisions.seen()
 
     def _put(self, fact: int, fields: dict) -> None:
         """Write the file of *fact*, unless another wrote it since it was last read here: that is read first, at the
@@ -199,8 +197,12 @@ class Mapped:
             os.replace(temp, path)  # whole or not at all: a reader never finds half a file
         except OSError:
             return  # open elsewhere, or the disk is full: again at the next look
-        self._seen[name] = _stat(path)
-        self._revisions.note_file(rev, self._seen[name])
+        stat = _stat(path)
+        if stat is None:
+            return
+        self._seen[name] = stat
+        self._file_revs[fact] = rev
+        self._revisions.note_file(rev, stat)
         self._owed.discard(fact)
 
     # -- the files, read ----------------------------------------------------------------------------------------
@@ -253,13 +255,17 @@ class Mapped:
             for name, fact in own.items():
                 if fact not in self._now:
                     continue  # ended by what an earlier one of these did (two facts that said the same)
-                out = self._apply({"action": "end", "fact_id": fact, "expect": {str(fact): self._now[fact][0]}}, agent)
+                rev = self._file_revs.get(fact)
+                if rev is None:
+                    self._owed.add(fact)
+                    continue
+                out = self._apply({"action": "end", "fact_id": fact, "expect": {str(fact): rev}}, agent)
                 if "error" in out:
                     self._owed.add(fact)
                     self._tell.append(f"{_HEAD} The file of fact #{fact} was deleted, and the fact was not ended: "
                                       f"{out['error'].rstrip('.')}. The file was written again.")
                 self.refresh(agent, "file")
-        self._flush()
+        self.refresh()  # a refused composite edit rolled back and changed the store generation
 
     def _changed(self, name: str, agent: str) -> None:
         """One file that is new or not as it was last seen: taken into the store, or refused."""
@@ -285,7 +291,7 @@ class Mapped:
         self.refresh()
         if self._seen.get(name) == stat:
             return  # that service wrote it, and recorded so
-        own = int(stem) if stem.isdigit() and int(stem) in self._now else None  # the fact whose file this is
+        own = int(stem) if re.fullmatch(r"[0-9]{1,19}", stem) and int(stem) in self._now else None  # the fact whose file this is
         named = int(read[0]["fact"]) if not isinstance(read, str) and "fact" in read[0] else None
         if named != own and named in self._now and not (self.folder / f"{named}.md").exists():
             # a fact's own file under another name: put back under its own, and read as that
@@ -303,7 +309,12 @@ class Mapped:
         if why is None:
             return
         why, kept = why.rstrip("."), self._aside(path, move=own is None)
-        where = f"what was not saved is kept in {kept}" if kept else "what was not saved could not be kept"
+        if kept is None:
+            self._seen.pop(name, None)
+            self._tell.append(f"{_HEAD} The change to {name} was refused and could not be copied to rejected/. "
+                              "It is still in the original file.")
+            return
+        where = f"what was not saved is kept in {kept}"
         if own is None:
             self._seen.pop(name, None)
             self._tell.append(f"{_HEAD} A new file among the fact files ({name}) was not saved as a fact: {why}. "
@@ -318,11 +329,7 @@ class Mapped:
     def _aside(self, path: Path, move: bool) -> Path | None:
         """Keep a refused file in rejected/, moved there or copied; the place, or None when it could not be kept."""
         stamp = time.strftime("%Y%m%d-%H%M%S")
-        target = self.folder / REJECTED / f"{path.stem}-{stamp}.md"
-        for n in range(2, 100):
-            if not target.exists():
-                break
-            target = target.with_name(f"{path.stem}-{stamp}-{n}.md")
+        target = self.folder / REJECTED / f"{path.stem[:120]}-{stamp}-{uuid4().hex[:12]}.md"
         try:
             os.replace(path, target) if move else target.write_bytes(path.read_bytes())
         except OSError:
@@ -363,7 +370,8 @@ class Mapped:
         if own != fact:  # a copy of the fact's file (one that was renamed is back under its own name by now)
             return f"it names fact #{fact}, which has its own file; for a new fact, leave out the fact and rev lines"
         at, mark = self._now[fact][0], revisions.digest(fields)
-        if rev == at and text == render(fact, at, fields):
+        if rev == at and mark == self._now[fact][1] and text == render(fact, at, fields):
+            self._file_revs[fact] = rev
             self._owed.discard(fact)  # to the letter what would be written: touched, or written by another service
             return None
         self._owed.add(fact)  # written again in the one way, whatever comes of it
@@ -373,11 +381,13 @@ class Mapped:
             if self._revisions.had(fact, mark):
                 return None  # what the fact said at an earlier revision, saved again: nobody meant a change
             return f"it was made on revision {rev} of the fact, which is at revision {at} now"
-        return self._edited(fact, fields, agent)
+        return self._edited(fact, rev, fields, agent)
 
-    def _edited(self, fact: int, fields: dict, agent: str):
+    def _edited(self, fact: int, rev: int, fields: dict, agent: str):
         """A fact's file changed at the fact's revision, as the calls that say the same: None, or why one was refused."""
-        old = self._revisions.fields([fact])[fact]
+        old = self._revisions.fields([fact]).get(fact)
+        if old is None:
+            return "the fact has ended or was deleted"
         differs = {key for key in fields if fields[key] != old[key]}
         names = {"entities": fields["about"]} if "about" in differs and fields["about"] else {}
         more = {key: fields[key] for key in ("tags", "category") if key in differs}
@@ -403,19 +413,28 @@ class Mapped:
                 calls.append({"action": "update", **update})
         if "file" in differs:
             calls.append({"action": "update", "file": fields["file"]})
-        for call in calls:
-            out = self._apply({**call, "fact_id": fact, "expect": {str(fact): self._now[fact][0]}}, agent)
-            if "error" in out:
-                return out["error"]
-            self.refresh(agent, "file")
-            if call["action"] == "change" and out.get("status") != "changed":
-                # the engine did something else with it: fact #N already says this
-                if fact in self._now:  # and left this fact as it was
-                    return out.get("hint") or f"fact #{out.get('fact_id')} already says this"
-                # as through the tool: a fact changed into what another says ends, and the other stays
-                self._news.append(f"{_HEAD} The file of fact #{fact} was changed to what fact #{out.get('fact_id')} "
-                                  f"already says: fact #{fact} was ended, #{out.get('fact_id')} stays.")
-                break
+
+        class RefusedEdit(Exception):
+            pass
+
+        # A body and attachment edited in a single save are one request. Roll back every part on refusal,
+        # retaining the submitted bytes on disk until the rejection has been preserved.
+        try:
+            with self._store._tx():
+                for call in calls:
+                    out = self._apply({**call, "fact_id": fact, "expect": {str(fact): rev}}, agent)
+                    if "error" in out:
+                        raise RefusedEdit(out["error"])
+                    if call["action"] == "change" and out.get("status") != "changed":
+                        if fact in self._revisions.fields([fact]):
+                            raise RefusedEdit(f"fact #{out.get('fact_id')} already says this")
+                        self._news.append(f"{_HEAD} The file of fact #{fact} was changed to what fact "
+                                          f"#{out.get('fact_id')} already says: fact #{fact} was ended, #{out['fact_id']} stays.")
+                        break
+                    rev = self._revisions.latest([fact])[fact]
+        except RefusedEdit as exc:
+            return str(exc)
+        self.refresh(agent, "file")
         return None
 
     def _added(self, name: str, fields: dict, agent: str):

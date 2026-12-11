@@ -87,9 +87,9 @@ def test_the_model_is_shown_a_short_tool_and_given_the_rest_when_it_asks_or_errs
     assert "merge {fact_id" in about and len(about) < len(whole) / 2
     gone = memory.call("fact_store", {"action": "add", "content": "The pond pump runs at dawn.", "title": "Pond pump",
                                       "category": "tool"})
-    assert gone["code"] == "invalid" and "no argument category" in gone["error"]
+    assert gone["code"] == "invalid" and "unknown argument" in gone["error"]
     assert memory.call("fact_store", {"action": "reason", "entities": ["Pond"]})["code"] == "invalid"
     assert memory.preview("fact_store", {"action": "help"}) is None
     wrong = memory.call("fact_store", {"action": "add", "content": "The pond pump runs at dawn.", "colour": "red"})
-    assert wrong["code"] == "invalid" and "no argument colour" in wrong["error"] and "fact_store help" in wrong["error"]
+    assert wrong["code"] == "invalid" and "unknown argument" in wrong["error"] and "colour" not in wrong["error"] and "fact_store help" in wrong["error"]
     assert "fact_store help" in memory.call("fact_store", {"action": "polish"})["error"]

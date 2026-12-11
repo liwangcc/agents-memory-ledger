@@ -37,7 +37,7 @@ def test_a_model_adds_a_line_the_user_stated_and_a_person_is_asked(memory):
     assert "credential" in refused("Deploy with DEPLOY_TOKEN=9f8e7d6c5b4a3f2e1d0c every time.")
     memory.standing("\n".join(f"Rule number {n:02d}: " + "w" * 88 for n in range(13)))  # 1364 of 1375 characters
     full = refused("Answer in Chinese.")  # full: only the user makes room, and the model is told what is there
-    assert "is full" in full and "settings page" in full and "Rule number 03" in full
+    assert "is full" in full and "settings page" in full and "Rule number 03" not in full
     store = next(tool for tool in memory.tool_schemas() if tool["name"] == "fact_store")
     assert "standing" in store["parameters"]["properties"]["action"]["enum"]
     help_text = memory.call("fact_store", {"action": "help", "query": "standing"})["help"]

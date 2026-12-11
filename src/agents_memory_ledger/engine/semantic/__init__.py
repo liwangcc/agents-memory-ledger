@@ -1,39 +1,4 @@
-"""holographic-semantic — semantic recall wrapper around the holographic memory provider.
-
-Design (update-proof):
-- The original holographic plugin is NOT modified. This provider subclasses it at load time via the
-  core loader (plugins.memory.import_provider_module), so upstream plugin updates flow through.
-- prefetch adds at most the closest fact above the trust floor from a local embedding sidecar.
-  The fact must reach tau, be absent from the base recall, and pass the base's repeat, recallability,
-  and name checks. Greetings and short messages skip the sidecar. Sidecar failures fall back to base recall.
-- Judged recall (opt-in, semantic_judge): a cross-encoder in the sidecar reads the message with each fact of the
-  base's block and with the closest facts. A fact it finds off the message is not shown, one it confirms is
-  added, and up to four close facts that were not shown are listed as `#id=label` under the block for
-  fact_store get (judged_recall.py). Without a judge in the sidecar, or with rerank on, recall is as above.
-- Fact catalog (opt-in): the system prompt block lists every recallable fact as `#id=label` (a long fact's
-  keywords, or its opening words when it has none) within a hard token budget, generated from the store (nothing
-  kept by hand, no dangling ids), and fact_store gains `get {fact_ids}` so the agent reads the listed facts it
-  still needs in one call. Tokens are the base's approx_tokens: Chinese and English cost a label alike. With the
-  catalog on, add / change of a fact too long to be its own label must carry keywords (they are what the model sees
-  of it).
-- Write gate (on by default, write_gate.py): a fact_store call that rewrites, removes or renames goes through Hermes'
-  own approval prompt before it runs (pre_tool_call "approve"); what only adds runs unasked. With approvals off or
-  yolo on, Hermes approves without asking: that switch is the user's.
-- Rollback: hermes config set memory.provider holographic
-
-Config (plugins.hermes-memory-store, same section as the base provider):
-  catalog_enabled: false         # fact catalog in the system prompt + fact_store get
-  catalog_max_tokens: 3000       # hard budget of the catalog lines; over it the lowest trust is left out
-  catalog_label_tokens: 30       # a fact longer than this is listed by its keywords (or opening words)
-  semantic_enabled: false        # master switch
-  semantic_url: http://127.0.0.1:8791
-  semantic_tau: 0.55             # cosine threshold
-  semantic_total_cap: 7          # maximum total after appending a semantic fact
-  semantic_timeout_ms: 400       # sidecar HTTP budget; exceed -> lexical only
-  semantic_judge: false          # judged recall; needs semantic_enabled and a sidecar started with a judge model
-  semantic_judge_model: ""       # a local Qwen3-Reranker directory, handed to the managed sidecar when it starts
-  write_gate: true               # ask the user before fact_store rewrites, removes or renames
-"""
+"""Semantic candidates, judged recall, fact catalog and write approvals for the standalone engine."""
 from __future__ import annotations
 
 import contextlib
@@ -49,6 +14,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from agents_memory_ledger import lifecycle
+from agents_memory_ledger.config import DEFAULT_SIDECAR_URL
 from agents_memory_ledger.host import import_provider_module
 
 logger = logging.getLogger(__name__)
@@ -56,12 +23,7 @@ logger = logging.getLogger(__name__)
 _orig = import_provider_module("holographic")
 _orig_text = importlib.import_module(f"{_orig.__name__}.text")
 
-# A fact's text is at most FACT_CHARS long (the core refuses a longer one) and recall shows it whole. The Holographic
-# engine cuts each recalled line at 300 characters by default, half of a real store's facts (2026-12-01: 65 of 130
-# were longer); it looks its cutter up by name when it lays a line out, so the cutter it finds cuts at FACT_CHARS.
-FACT_CHARS = 500
-_cut_line = _orig._one_line
-_orig._one_line = lambda text, limit=FACT_CHARS: _cut_line(text, limit)
+FACT_CHARS = _orig.PREFETCH_LINE_CHARS
 
 from . import managed_local  # noqa: E402
 from . import approval_text, fact_removal, judged_recall, sidecar_embeddings, write_gate  # noqa: E402
@@ -120,18 +82,6 @@ _BATCH_NOTE = ("\n• To permanently delete several facts together, call forget_
 _CATALOG_SQL = "SELECT fact_id, content, tags FROM facts WHERE trust_score >= ? ORDER BY trust_score DESC, fact_id DESC"
 
 
-@contextlib.contextmanager
-def _read_only(path: Path):
-    """read(sql, params) on a connection SQLite itself refuses writes on. The review runs outside a session, on
-    a store the gateway may have open."""
-    conn = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True, timeout=5.0)
-    conn.row_factory = sqlite3.Row
-    try:
-        yield lambda sql, params=(): conn.execute(sql, params).fetchall()
-    finally:
-        conn.close()
-
-
 def _cut(text: str, tokens: int) -> str:
     """The longest opening of *text* that with its closing … costs at most *tokens* (the base's approx_tokens)."""
     n = min(len(text), tokens * 4)  # ASCII is the cheapest: 4 characters a token
@@ -141,7 +91,6 @@ def _cut(text: str, tokens: int) -> str:
 
 
 class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
-    asker = ""  # the agent an approval names as asking (Codex, Hermes): set by its host before the gate is asked
     transport = None  # (route, body, timeout) -> dict: a host's request to the sidecar, in place of the provider's
     observer = Observer()  # what one recall does, told to a host (core.Memory); this one tells nobody
 
@@ -149,7 +98,7 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
         super().__init__(config=config)
         c = config or {}
         self._sem_enabled = _orig.is_truthy_value(c.get("semantic_enabled", False))  # bool("false") is on
-        self._sem_url = str(c.get("semantic_url", "http://127.0.0.1:8791")).rstrip("/")
+        self._sem_url = str(c.get("semantic_url", DEFAULT_SIDECAR_URL)).rstrip("/")
         self._sem_tau = float(c.get("semantic_tau", 0.55))
         self._sem_total_cap = int(c.get("semantic_total_cap", 7))
         self._sem_timeout = float(c.get("semantic_timeout_ms", 400)) / 1000.0
@@ -174,6 +123,23 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
         return "holographic-semantic"
 
     # -- what a host uses of the provider, by name (core.py, alike.py): the base's attributes stay private ---------
+
+    @contextlib.contextmanager
+    def calling(self, platform, reads):
+        previous = self.platform, self.reads
+        self.platform, self.reads = platform, reads
+        try:
+            yield
+        finally:
+            self.platform, self.reads = previous
+
+    @contextlib.contextmanager
+    def observing(self, observer):
+        previous, self.observer = self.observer, observer
+        try:
+            yield
+        finally:
+            self.observer = previous
 
     @property
     def store(self):
@@ -228,9 +194,9 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
     def indexed_store(self, value: str | None) -> None:
         self._managed_store = value
 
-    def gate(self, tool_name: str, args: dict) -> dict | None:
+    def gate(self, tool_name: str, args: dict, who: str = "") -> dict | None:
         """The write gate's directive for a call in this session (pre_tool_call): None when it runs unasked."""
-        return self._gate(tool_name, args, session_id=self._session_id)
+        return self._gate(tool_name, args, session_id=self._session_id, who=who)
 
     def judge_status(self) -> dict:
         """The sidecar's readiness and whether it holds a judge, as last probed (probed again when stale)."""
@@ -248,9 +214,12 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
         """fact_store get, on get's budget (reads)."""
         return self._get(args)
 
-    def catch_up_vectors(self) -> None:
-        """Embed the facts that have no vector yet (the base's own catch-up)."""
-        self._catch_up_vectors()
+    @staticmethod
+    def _failed(tool_name, args, exc):
+        if isinstance(exc, sqlite3.DatabaseError):
+            raise exc
+        logger.error("memory engine call failed (%s)", lifecycle.failed(exc))
+        return _orig.tool_error("The memory engine could not complete the operation.")
 
     # -- system prompt: the base's block, then the fact catalog (opt-in) and its get by id -------------------
 
@@ -263,7 +232,7 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
             with self._op_lock:
                 catalog = self._catalog()
         except Exception as e:  # noqa: BLE001 - the catalog is an extra: the block before it still goes out
-            logger.warning("holographic-semantic: fact catalog left out (%s)", type(e).__name__)
+            logger.warning("holographic-semantic: fact catalog left out (%s)", lifecycle.failed(e))
             return block
         return "\n\n".join(filter(None, [block, catalog]))
 
@@ -355,27 +324,20 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
         return (self._lists_ids and args.get("action") in ("add", "change")
                 and not self._fits(str(args.get("content") or "")) and not _orig_text._keywords(args.get("keywords")))
 
-    def _gate(self, tool_name: str, args: dict, session_id: str = "", **_) -> dict | None:
-        """Hermes' pre_tool_call hook: write_gate's answer for a fact_store call. Each load of the provider registers
-        the hook anew, so it may run on an instance that was never initialized: the store is read from its file,
-        for the profile of the call, as the memory checkup reads it."""
+    def _gate(self, tool_name: str, args: dict, session_id: str = "", who: str = "", **_) -> dict | None:
+        """Review the call against the standalone provider's open store."""
         if (tool_name != "fact_store" or not self._gate_on or not isinstance(args, dict)
                 or not write_gate.needs_review(_orig, args) or self._needs_keywords(args)):
             return None  # another tool, the gate off, or a call handle_tool_call refuses
-        from agents_memory_ledger.host import get_hermes_home
-
-        path = self._review_path(str(get_hermes_home()))
-        if path is None:
-            return write_gate.review(_orig, None, args, session_id, who=self.asker)
-        if not path.is_file():
-            return write_gate.review(_orig, None, args, session_id, who=self.asker)
-        with _read_only(path) as read:
-            read("BEGIN")
-            return write_gate.review(_orig, read, args, session_id, str(path.resolve()), who=self.asker)
+        read = self.store.read if self.store else None
+        database = str(self.store.db_path.resolve()) if self.store else ""
+        return write_gate.review(_orig, read, args, session_id, database, who=who)
 
     def handle_tool_call(self, tool_name: str, args: dict, **kwargs) -> str:
         if tool_name == "fact_store":
             action = args.get("action")
+            if self._got >= GET_MAX and action in _LOOKUPS:
+                return _orig._dumps({"count": 0, "note": _GET_SPENT})
             if action == fact_removal.BATCH_ACTION:
                 return self._delete_batch(args)
             if (isinstance(action, str) and action in fact_removal.SINGLE_ACTIONS
@@ -387,19 +349,7 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
             if self._store is not None and args.get("action") == "get":
                 with self._op_lock:
                     return self._get(args)
-            if self._got >= GET_MAX and args.get("action") in _LOOKUPS:
-                return _orig._dumps({"count": 0, "note": _GET_SPENT})
         return super().handle_tool_call(tool_name, args, **kwargs)
-
-    def _add(self, a: dict) -> str:
-        answer = super()._add(a)
-        # where a sidecar embeds, the facts that say the same in other words are listed too (alike.py); a text that
-        # holds a credential is not sent, as nothing else sends one
-        if not self._sem_enabled or _orig._secret_in(str(a.get("content") or "")):
-            return answer
-        from agents_memory_ledger import alike
-
-        return alike.listed(self, answer, str(a["content"]).strip())
 
     def _delete_batch(self, args: dict) -> str:
         ids = fact_removal.batch_ids(_orig, args.get("fact_ids"))
@@ -482,17 +432,6 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
         missing = [i for i in ids if i not in found]
         return _orig._dumps({"facts": facts, "count": len(facts), **({"missing": missing} if missing else {}), **spent})
 
-    # -- the store's file, read-only for a write's preview -----------------------------------------------------
-
-    def _review_path(self, hermes_home: str):
-        """The profile's store file, or None when there is not one file to read: an in-memory store, or a store
-        per user or chat."""
-        # shortcut: scope user/chat/thread reads as unsupported; sum the scoped stores when someone needs it.
-        db_path = self._db_path(hermes_home)
-        if getattr(self, "_scope", "profile") != "profile" or not isinstance(db_path, str) or db_path == ":memory:":
-            return None
-        return Path(db_path).expanduser()
-
     # -- semantic recall ------------------------------------------------------------------------------------------
 
     def initialize(self, session_id: str, **kwargs) -> None:
@@ -538,7 +477,7 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
 
     def _sidecar_failed(self, e: Exception) -> None:
         if not self._sem_warned:
-            logger.warning("holographic-semantic: sidecar unavailable, lexical-only recall (%s)", e)
+            logger.warning("holographic-semantic: sidecar unavailable, lexical-only recall (%s)", lifecycle.failed(e))
             self._sem_warned = True
 
     def _sidecar(self, route: str, body: dict | None, timeout: float) -> dict:

@@ -14,7 +14,7 @@ index 3a44dbf..0d948b6 100644
  |---|---|---|---|
  | OpenAI | `https://api.openai.com/v1` | `text-embedding-3-small` | `OPENAI_API_KEY` |
 diff --git a/__init__.py b/__init__.py
-index d6d4949..081520e 100644
+index d6d4949..5b76daa 100644
 --- a/__init__.py
 +++ b/__init__.py
 @@ -30,6 +30,7 @@ from typing import Any, Dict, List
@@ -25,6 +25,24 @@ index d6d4949..081520e 100644
  from . import embeddings
  from . import holographic as hrr
  from . import rerank
+@@ -439,7 +440,7 @@ _PREFETCH_CANDIDATES, _PREFETCH_FACTS, _ENTITY_FACTS = 15, 5, 2
+ # receives a pool several times deeper than the final need (rerank_top_k), and the FTS query is cheap while the
+ # rerank call is what costs, so widening the candidates is nearly free.
+ _RERANK_WIDEN = 4
+-_PREFETCH_LINE_CHARS = 300
++PREFETCH_LINE_CHARS = 500
+ _COUNT_FLUSH_AT = 25  # buffered recall counts are written in one go at this many, and at session boundaries
+ _MAX_TRACKED_SESSIONS, _MAX_TRACKED_FACTS = 16, 512
+ _MAX_EMITTED_PER_REV = 8
+@@ -608,7 +609,7 @@ def _own_words(message: str, author: str = "") -> str:
+ _RE_DISPLAY_NAME = re.compile(r"[^\W\d_][\w .'’-]{0,39}")
+ 
+ 
+-def _one_line(text: str, limit: int = _PREFETCH_LINE_CHARS) -> str:
++def _one_line(text: str, limit: int = PREFETCH_LINE_CHARS) -> str:
+     flat = " ".join((text or "").split())
+     return flat if len(flat) <= limit else flat[:limit - 1] + "…"
+ 
 @@ -910,6 +911,14 @@ class HolographicMemoryProvider(MemoryProvider):
          finally:
              reset_hermes_home_override(token)
@@ -40,6 +58,54 @@ index d6d4949..081520e 100644
      def get_config_schema(self):
          """Setup fields. ``default`` is the value saved now (falling back to the factory default), so re-running
          ``hermes memory setup`` keeps the current database and switches instead of resetting them."""
+@@ -1847,8 +1856,8 @@ class HolographicMemoryProvider(MemoryProvider):
+     def _run_tool(self, tool_name: str, args: dict) -> str:
+         try:
+             return self._TOOL_HANDLERS[tool_name](self, args)
+-        except NotFound as exc:  # a fact or a name that does not exist: an answer, not a missing argument
+-            return tool_error(f"{exc.args[0] if exc.args else exc}; nothing was changed.")
++        except NotFound:
++            return tool_error("The fact or entity was not found.")
+         except KeyError as exc:
+             # args[...] of an argument the schema has and the call left out (a str: a key of any type may come from a
+             # fault; a given one too, review of PR #12)
+@@ -1865,8 +1874,6 @@ class HolographicMemoryProvider(MemoryProvider):
+                               changed_since={str(f): v for f, v in exc.current.items()})
+         except UnicodeError as exc:  # a ValueError, but its text may hold a piece of a fact
+             return self._failed(tool_name, args, exc)
+-        except (ValueError, RuntimeError) as exc:  # the plugin's own refusals, HistoryUnavailable, HistoryTooNew
+-            return tool_error(str(exc))
+         except Exception as exc:  # noqa: BLE001 - any other failure answers the agent by its kind (_failed), never a traceback
+             return self._failed(tool_name, args, exc)
+         finally:
+@@ -2347,13 +2354,10 @@ class HolographicMemoryProvider(MemoryProvider):
+             a[arg]  # a missing argument is reported as one (handle_tool_call)
+         try:
+             return _dumps(call())
+-        except NotFound as exc:
+-            return tool_error(f"{exc.args[0] if exc.args else exc}; fact_store entities lists the names. Nothing was "
+-                              "changed.")
+-        except ValueError as exc:  # an unusable or taken name: the reason, and that nothing happened (review 0.16.0)
+-            if isinstance(exc, UnicodeError):  # a fault whose text may hold a piece of a fact: _run_tool names its kind
+-                raise
+-            return tool_error(f"{exc}. Nothing was changed.")
++        except NotFound:
++            return tool_error("The entity was not found. Use fact_store entities to list known names.")
++        except ValueError:
++            return tool_error("The entity change was refused. Check the names and aliases with fact_store entities.")
+ 
+     def _delete_entity(self, a: dict) -> str:
+         """delete_entity {entity}, or {entities: [...]} for several in one call (0.16.2; the store checks the list
+@@ -2483,8 +2487,7 @@ class HolographicMemoryProvider(MemoryProvider):
+             result = self._store.forget_fact(fact_id)
+             for gone in (fact_id, *result.get("merged_copies", ())):
+                 self._drop_cached(gone)
+-            result["hint"] = ("Deleted from the fact store with its history. If a memory entry (MEMORY.md / USER.md) "
+-                              "says the same, remove it too.")
++            result["hint"] = "Deleted from the fact store with its history."
+             if result.get("merged_copies"):
+                 result["hint"] += (f" The facts merged into it ({', '.join(f'#{c}' for c in result['merged_copies'])}) "
+                                    "were the same fact: deleted with it, a tombstone each.")
 diff --git a/config_fields.py b/config_fields.py
 new file mode 100644
 index 0000000..d78d07b

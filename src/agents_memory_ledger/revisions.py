@@ -40,58 +40,64 @@ class Revisions:
         # the current facts: {fact id: (its revision, the digest of what it shows)}. mapped.py holds this very dict.
         self.now: dict[int, tuple[int, str]] = {}
         self._stamp = None  # the store's facts_version() when the revisions were last brought up to it
+        self._recorded = None  # transaction stamp for which record() already reconciled every fact
         self.passes = 0  # how often every fact was read to bring the revisions up, for /v1/diagnostics
 
-    def load(self) -> list[tuple]:
-        """Take the latest revision of each fact as the store records it, and give the facts that moved, as
-        (fact id, ended, size, mtime_ns). Another service may run on the same store (an agent's own, while a user moves
-        over to this one) and gives revisions too: both go by the one record, or each on its own count would write the
-        other's files again at every look and refuse a file the other wrote for a fact it had not heard of."""
+    def _heads(self, ids=None):
+        where, params = "", ()
+        if ids is not None:
+            params = tuple(ids)
+            if not params:
+                return []
+            where = f"WHERE fact_id IN ({','.join('?' * len(params))})"
+        return self._store.read("SELECT rev, fact_id, digest, size, mtime_ns FROM fact_revisions WHERE rev IN "
+                                f"(SELECT MAX(rev) FROM fact_revisions {where} GROUP BY fact_id)", params)
+
+    def latest(self, ids) -> dict:
+        """Persisted revisions, including the revision at which an existing history ended or was merged."""
+        return {row["fact_id"]: row["rev"] for row in self._heads(ids)}
+
+    def load(self, rows=None) -> list[tuple]:
+        """Publish a committed snapshot into the dictionary shared with the file mapper."""
+        current = {r["fact_id"]: r for r in (self._heads() if rows is None else rows) if r["digest"]}
         moved = []
-        for row in self._store.read("SELECT rev, fact_id, digest, size, mtime_ns FROM fact_revisions WHERE rev IN "
-                                    "(SELECT MAX(rev) FROM fact_revisions GROUP BY fact_id)"):
-            fact = row["fact_id"]
-            if not row["digest"]:
-                if self.now.pop(fact, None):
-                    moved.append((fact, True, None, None))
-            elif self.now.get(fact, (0, ""))[0] != row["rev"]:
+        for fact in self.now.keys() - current.keys():
+            del self.now[fact]
+            moved.append((fact, True, None, None))
+        for fact, row in current.items():
+            if self.now.get(fact, (0, ""))[0] != row["rev"]:
                 self.now[fact] = (row["rev"], row["digest"])
                 moved.append((fact, False, row["size"], row["mtime_ns"]))
         return moved
 
-    def bring_up(self, agent: str = "", via: str = "tool"):
-        """Bring the revisions up to the store: a fact that shows something else than at its revision takes the next
-        one (by *agent*, through the tool or a file); a fact that is current no more ends. None when the store is as
-        it was at the last call (nothing is read), else (what load() gave, the facts with a new revision, the facts
-        that ended)."""
+    def record(self, agent: str = "", via: str = "tool", force=()) -> None:
+        """Record revisions on the writer's connection, inside its transaction. Publish nothing before commit."""
         store = self._store
+        self.passes += 1
+        heads = {r["fact_id"]: r["digest"] for r in self._heads()}
+        current = self.fields()
+        history = {r[0] for r in store.read("SELECT DISTINCT fact_id FROM fact_versions")} if store.history_ready() else set()
+        at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        for fact in sorted(current.keys() | history | heads.keys()):
+            mark = digest(current[fact]) if fact in current else ""
+            if heads.get(fact) != mark or fact in force:
+                store._write("INSERT INTO fact_revisions (fact_id, digest, at, agent, via) VALUES (?, ?, ?, ?, ?)",
+                             (fact, mark, at, agent, via))
+            if fact not in current and fact not in history:
+                store._write("DELETE FROM fact_revisions WHERE fact_id = ?", (fact,))
+        self._recorded = store.facts_version()
+
+    def bring_up(self, agent: str = "", via: str = "tool"):
+        """Reconcile legacy writers and read one committed snapshot. An unchanged store needs no scan."""
         if self.up_to_date():
             return None
-        self.passes += 1
-        at = datetime.now(timezone.utc).isoformat(timespec="seconds")
-        renewed, ended = set(), set()
-        with store._tx():
-            moved = self.load()  # what another service on this store did since
-            held = self.fields()
-            for fact, fields in held.items():
-                mark = digest(fields)
-                if self.now.get(fact, (0, ""))[1] != mark:
-                    rev = store._write("INSERT INTO fact_revisions (fact_id, digest, at, agent, via) "
-                                       "VALUES (?, ?, ?, ?, ?)", (fact, mark, at, agent, via)).lastrowid
-                    self.now[fact] = (rev, mark)
-                    renewed.add(fact)
-            for fact in [fact for fact in self.now if fact not in held]:
-                store._write("INSERT INTO fact_revisions (fact_id, digest, at, agent, via) VALUES (?, '', ?, ?, ?)",
-                             (fact, at, agent, via))
-                del self.now[fact]
-                ended.add(fact)
-            # a fact deleted for good leaves no rows here either
-            gone = "fact_id NOT IN (SELECT fact_id FROM facts)"
-            if store.history_ready():
-                gone += " AND fact_id NOT IN (SELECT fact_id FROM fact_versions)"
-            store._write(f"DELETE FROM fact_revisions WHERE {gone}")
-            self._stamp = store.facts_version()  # inside the transaction: no other writer came between
-        return moved, renewed, ended
+        with self._store._tx():
+            if self._store.facts_version() != self._recorded:
+                self.record(agent, via)
+            rows = self._heads()
+            stamp = self._store.facts_version()
+        self._stamp = stamp
+        return self.load(rows)
 
     def up_to_date(self) -> bool:
         """Whether the store is as it was when the revisions were last brought up to it."""

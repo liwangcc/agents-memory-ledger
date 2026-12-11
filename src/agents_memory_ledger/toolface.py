@@ -44,7 +44,7 @@ _REFERENCE = (
     "• end {fact_id, expect} marks the fact as no longer true.\n"
     "• update {fact_id, keywords / title / file, expect} edits metadata or the attachment pointer.\n"
     'For writes to existing facts, map each ID to the rev you last read in expect, for example {"42": 7}. '
-    "If the fact has changed, the refusal shows it as it is now: base the new text on that.")
+    "After a conflict, read it again. History gives the rev to revert or forget an ended fact.")
 # fact_feedback in place of the engine's "Rate a fact after using it": a call after every recalled fact used, and
 # unhelpful puts an approval to the person
 FEEDBACK = ("Rate a recalled fact by what the user says of it: confirmed when they say again, or agree, that it is so "

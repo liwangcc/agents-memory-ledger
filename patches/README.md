@@ -2,7 +2,7 @@
 
 | 补丁 | 打在哪 | 做什么 |
 |---|---|---|
-| `holographic-76689f9-agents-memory-ledger.patch` | 上游 Holographic 插件（https://github.com/itpartypattaya/hermes-plugin-holographic）提交 `76689f954f500d49a7ef2eb73d0e868a5b43b53e`（0.30.1） | `engine/holographic/` 就是从「这个提交 + 这份补丁」生成的：原位调整空格时保留事实版本和反馈（`store.py`）、请求和向量解析可以被覆盖以便复用本机侧车（`embeddings.py`）、设置项的字段说明（`config_fields.py`、`config_schema.py`、`__init__.py`）。2026-12-01 从当时的检出导出，验证过：打在干净的提交上再跑 `tools/sync_engine.py`，生成的引擎除换行符外逐字节相同 |
+| `holographic-76689f9-agents-memory-ledger.patch` | 上游 Holographic 插件（https://github.com/itpartypattaya/hermes-plugin-holographic）提交 `76689f954f500d49a7ef2eb73d0e868a5b43b53e`（0.30.1） | `engine/holographic/` 就是从「这个提交 + 这份补丁」生成的：原位调整空格时保留事实版本和反馈（`store.py`）、请求和向量解析可以被覆盖以便复用本机侧车（`embeddings.py`）、设置项的字段说明（`config_fields.py`、`config_schema.py`、`__init__.py`）。独立服务在这份补丁中将召回正文上限设为 500 字符、移除删除结果里的旧宿主提示，并对工具异常去除可能含私有数据的文字。2026-12-01 从当时的检出导出，验证过：打在干净的提交上再跑 `tools/sync_engine.py`，生成的引擎除换行符外逐字节相同 |
 | `hermes-python-311-312-mcp.patch` | Hermes Agent 提交 [`152fe189`](https://github.com/NousResearch/hermes-agent/commit/152fe18976002e9a987422b7c6102c805d61264b)；仅适用于还没有延迟求值修复的构建 | 修复 Python 3.11/3.12 在导入 `tools/mcp_oauth.py` 时求值 `threading.Lock \| None` 失败的问题。它不补齐旧版 Hermes 的其他 MCP 功能。推荐直接使用 Python 3.14 的 MCP 构建 |
 | `hermes-agent-memory-approval.patch` | Hermes Agent（日常版基线 `eccd37ae`） | `--tools plugin` 那条路要用：Hermes 批准后把确认过的参数交回工具（`approved_args`）、单次和会话批准、复查批量请求。默认的 `--tools mcp` 不需要它 |
 | `hermes-turn-origin.patch` | Hermes Agent（日常版 Hermes 源码） | 可选：让 Hermes 告诉插件这一轮是不是人发的（`turn_origin`），只为人发的消息召回。默认不打，见 `docs/AGENT-ADAPTERS.md` |

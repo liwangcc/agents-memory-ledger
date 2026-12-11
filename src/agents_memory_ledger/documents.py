@@ -141,7 +141,7 @@ class Documents:
             return None  # update: the pointer taken off
         path = Path(file.strip()).expanduser()
         if not path.is_absolute() or not path.is_file():
-            return f"Nothing was written. Give the absolute path of an existing document in file. Received {file.strip()}."
+            return "Nothing was written. Give the absolute path of an existing document in file."
         return None
 
     def run(self, args: dict, agent: str, engine) -> dict:
@@ -184,17 +184,23 @@ class Documents:
         be told once, by report()). Nothing of the file is read."""
         # shortcut: one stat per document at every look (about 4 ms for 200 on Windows), list the folders instead
         # when a store points to thousands of files
-        with self._store._tx():
-            for row in self._store.read("SELECT fact_id, path, size, mtime_ns, missing FROM fact_files"):
-                try:
-                    stat = Path(row["path"]).stat()
-                    seen = (stat.st_size, stat.st_mtime_ns, 0)
-                except OSError:
-                    seen = (row["size"], row["mtime_ns"], 1)
-                if seen != (row["size"], row["mtime_ns"], row["missing"]):
-                    # found again or newly gone: what a person was told of it starts over
+        rows = self._store.read("SELECT fact_id, path, size, mtime_ns, missing FROM fact_files")
+        changes = []
+        for row in rows:
+            previous = row["size"], row["mtime_ns"], row["missing"]
+            try:
+                stat = Path(row["path"]).stat()
+                seen = (stat.st_size, stat.st_mtime_ns, 0)
+            except OSError:
+                seen = (*previous[:2], 1)
+            if seen != previous:
+                changes.append((*seen, row["fact_id"], row["path"], *previous))
+        if changes:
+            with self._store._tx():
+                for change in changes:
                     self._store._write("UPDATE fact_files SET size = ?, mtime_ns = ?, missing = ?, told = 0 "
-                                       "WHERE fact_id = ?", (*seen, row["fact_id"]))
+                                       "WHERE fact_id = ? AND path = ? AND size IS ? AND mtime_ns IS ? AND missing = ?",
+                                       change)
 
     def report(self) -> str:
         """What the model is to tell the user of the files that are gone, each once, with what the user can decide.

@@ -18,6 +18,7 @@ ENV_DIR = "AGENTS_MEMORY_LEDGER_DIR"
 ENV_PREFIX = "AGENTS_MEMORY_LEDGER__"  # AGENTS_MEMORY_LEDGER__LIFECYCLE__IDLE_SECONDS=5 overrides lifecycle.idle_seconds
 LOOPBACK = {"127.0.0.1", "::1", "localhost"}
 # The longest recall may wait for the semantic sidecar: Codex's hook and the Hermes provider give recall 8 seconds.
+DEFAULT_SIDECAR_URL = "http://127.0.0.1:8791"
 RECALL_LIMIT_MS = 7000
 _SIDECAR_URL = re.compile(r"http://(127\.0\.0\.1|localhost):\d{1,5}/?")
 _DECISION_URL = re.compile(r"https://[^\s/@]+(/\S*)?|http://(127\.0\.0\.1|localhost|\[::1\])(:\d{1,5})?(/\S*)?")
@@ -25,7 +26,7 @@ _DECISION_URL = re.compile(r"https://[^\s/@]+(/\S*)?|http://(127\.0\.0\.1|localh
 DEFAULTS: dict = {
     "version": 1,
     "service": {"host": "127.0.0.1", "port": "auto", "token_file": "service.token"},
-    "storage": {"database": "memory_store.db", "journal_mode": "wal", "backup_before_migration": True},
+    "storage": {"database": "memory_store.db", "mapped_facts": True, "journal_mode": "wal", "backup_before_migration": True},
     # semantic_timeout_ms: how long recall waits for the sidecar before it goes on with the lexical facts alone.
     # unverified_turns: a new turn whose host does not say a person opened it (Codex, Hermes without
     # patches/hermes-turn-origin.patch): "recall" it as a person's, or "refuse" it (only a vouched person's turn recalls)
@@ -238,8 +239,7 @@ def engine_settings(config: Config) -> dict:
                 "prefetch_max_tokens": recall["max_tokens"], "semantic_timeout_ms": recall["semantic_timeout_ms"]}
     if embedding["mode"] == "local":
         settings["semantic_enabled"] = True
-        if embedding["url"] != "auto":  # auto: the engine's own address for a local sidecar
-            settings["semantic_url"] = embedding["url"]
+        settings["semantic_url"] = DEFAULT_SIDECAR_URL if embedding["url"] == "auto" else embedding["url"]
     if reranker["enabled"]:
         settings["semantic_judge"] = True
         if reranker["model"]:

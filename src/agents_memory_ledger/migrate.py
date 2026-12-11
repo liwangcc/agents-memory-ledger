@@ -124,7 +124,7 @@ def migrate(source: Path, data_dir: Path, *, updates: dict | None = None, skippe
             config = settings.load(data_dir)
         from .core import Memory
 
-        Memory(data_dir, settings.engine_settings(config)).close()  # the engine brings the layout up to its version
+        Memory(data_dir, settings.engine_settings(config), mapped_facts=config.values["storage"]["mapped_facts"]).close()  # the engine brings the layout up to its version
         after = backup.stats(target)
         lost = {name: [before.get(name), after["tables"].get(name)] for name in _MUST_MATCH
                 if before.get(name) != after["tables"].get(name)}

@@ -29,7 +29,8 @@ def _recall(options) -> dict:
     if options.direct:  # open the store in this process: for a copy nobody serves, such as a migration drill
         from .core import Memory
 
-        memory = Memory(data_dir, settings.engine_settings(settings.load(data_dir)))
+        config = settings.load(data_dir)
+        memory = Memory(data_dir, settings.engine_settings(config), mapped_facts=config.values["storage"]["mapped_facts"])
         try:
             found = memory.recall(options.prompt, agent="cli", session_id=options.session, source="explicit")
         finally:
