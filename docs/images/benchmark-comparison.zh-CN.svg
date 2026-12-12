@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-label="Agents' Memory Ledger 与上游 Holographic v0.30.1、Obsidian MOC 实测对比">
+  <defs>
+    <style>
+      .bg { fill: #0d1117; }
+      .card { fill: #161b22; stroke: #30363d; stroke-width: 1; rx: 12; }
+      .title { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 19px; font-weight: 700; fill: #f0f6fc; }
+      .subtitle { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 12px; fill: #8b949e; }
+      .panel-title { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 14px; font-weight: 700; fill: #e6edf3; }
+      .panel-sub { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 11px; fill: #8b949e; }
+      .label { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 12px; fill: #c9d1d9; }
+      .label-bold { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 12px; font-weight: 700; fill: #f0f6fc; }
+      .val { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Microsoft YaHei", monospace; font-size: 12px; font-weight: 700; fill: #f0f6fc; }
+      .val-muted { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Microsoft YaHei", monospace; font-size: 11.5px; fill: #8b949e; }
+      .track { fill: #21262d; rx: 4; }
+      .bar-ledger { fill: #2ea043; rx: 4; }
+      .bar-holo { fill: #d29922; rx: 4; }
+      .bar-lex { fill: #6e7681; rx: 4; }
+      .bar-obs { fill: #f85149; rx: 4; }
+      .badge-bg { fill: #1b4721; stroke: #2ea043; stroke-width: 1; rx: 10; }
+      .badge-txt { font-family: "PingFang SC", "Microsoft YaHei", ui-monospace, monospace; font-size: 11px; font-weight: 700; fill: #7ee787; }
+      .footer { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; font-size: 11px; fill: #8b949e; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="960" height="560" rx="14"/>
+
+  <!-- 标题栏 -->
+  <text x="28" y="38" class="title">Agents' Memory Ledger vs 上游 Holographic v0.30.1 vs Obsidian MOC</text>
+  <text x="28" y="58" class="subtitle">100% 虚构可复现实测（100 题外部检索对比 + 10 道 Hermes CLI 端到端真实任务）· 约 264 MiB 内存 · 约 2.37 GiB 显存</text>
+
+  <!-- 图例 -->
+  <rect x="652" y="22" width="12" height="12" class="bar-ledger"/>
+  <text x="670" y="32" class="label-bold">Ledger 完整版</text>
+  <rect x="762" y="22" width="12" height="12" class="bar-holo"/>
+  <text x="780" y="32" class="label">Holographic 离群门</text>
+  <rect x="892" y="22" width="12" height="12" class="bar-obs"/>
+  <text x="909" y="32" class="label">Obsidian</text>
+
+  <!-- 面板 1：左上 — 100 题召回率 -->
+  <rect x="24" y="76" width="448" height="214" class="card"/>
+  <text x="42" y="102" class="panel-title">1. 召回率 Hit@5（100 题双语与干扰集）</text>
+  <text x="42" y="118" class="panel-sub">60 道正例（具名 + 跨语零词面重合改写）+ 40 道通用技术干扰负例</text>
+
+  <text x="42" y="146" class="label-bold">Ledger 完整双 LoRA 栈</text>
+  <rect x="42" y="153" width="280" height="14" class="track"/>
+  <rect x="42" y="153" width="280" height="14" class="bar-ledger"/>
+  <text x="330" y="164" class="val">100.0% (60/60)</text>
+
+  <text x="42" y="186" class="label">Obsidian 目录 + 常驻 MOC（拉取式）</text>
+  <rect x="42" y="193" width="280" height="14" class="track"/>
+  <rect x="42" y="193" width="275" height="14" class="bar-obs"/>
+  <text x="330" y="204" class="val">98.3% (59/60)</text>
+
+  <text x="42" y="226" class="label">上游 Holographic + BGE-M3 向量离群门</text>
+  <rect x="42" y="233" width="280" height="14" class="track"/>
+  <rect x="42" y="233" width="229" height="14" class="bar-holo"/>
+  <text x="330" y="244" class="val">81.7% (49/60)</text>
+
+  <text x="42" y="266" class="label">上游 Holographic 纯词法</text>
+  <rect x="42" y="273" width="280" height="14" class="track"/>
+  <rect x="42" y="273" width="196" height="14" class="bar-lex"/>
+  <text x="330" y="284" class="val-muted">70.0% (42/60)</text>
+
+  <!-- 面板 2：右上 — Token 有效信号密度 -->
+  <rect x="488" y="76" width="448" height="214" class="card"/>
+  <text x="506" y="102" class="panel-title">2. Token 有效信号密度（越高越干净）</text>
+  <text x="506" y="118" class="panel-sub">目标事实正文 tokens / 100 轮记忆相关总输入 tokens</text>
+  <rect x="812" y="86" width="110" height="20" class="badge-bg"/>
+  <text x="822" y="100" class="badge-txt">信号密度高 147 倍</text>
+
+  <text x="506" y="150" class="label-bold">Ledger 完整双 LoRA（SNR 7.5 : 1）</text>
+  <rect x="506" y="158" width="270" height="16" class="track"/>
+  <rect x="506" y="158" width="270" height="16" class="bar-ledger"/>
+  <text x="786" y="170" class="val">50.0%</text>
+
+  <text x="506" y="196" class="label">Holographic + BGE-M3 离群门（SNR 2.3 : 1）</text>
+  <rect x="506" y="204" width="270" height="16" class="track"/>
+  <rect x="506" y="204" width="217" height="16" class="bar-holo"/>
+  <text x="786" y="216" class="val">40.1%</text>
+
+  <text x="506" y="242" class="label">Obsidian + 常驻 MOC（每轮固定 826 tok）</text>
+  <rect x="506" y="250" width="270" height="16" class="track"/>
+  <rect x="506" y="250" width="4" height="16" class="bar-obs"/>
+  <text x="786" y="262" class="val" fill="#ff7b72">0.34%</text>
+  <text x="506" y="280" class="panel-sub">常驻目录累计塞入 2,940 条无关项（仅计 MOC 不算工具往返也仅 1.7%）</text>
+
+  <!-- 面板 3：左下 — 记忆检索延迟 P50 -->
+  <rect x="24" y="306" width="448" height="214" class="card"/>
+  <text x="42" y="332" class="panel-title">3. 记忆检索延迟 P50（越低越快）</text>
+  <text x="42" y="348" class="panel-sub">模型开始作答前获取记忆的等待耗时（100 题对比集）</text>
+  <rect x="372" y="316" width="86" height="20" class="badge-bg"/>
+  <text x="382" y="330" class="badge-txt">快 48 倍</text>
+
+  <text x="42" y="380" class="label-bold">Ledger 完整双 LoRA（本地 CUDA）</text>
+  <rect x="42" y="388" width="270" height="16" class="track"/>
+  <rect x="42" y="388" width="8" height="16" class="bar-ledger"/>
+  <text x="322" y="400" class="val">141 ms (0.14 秒)</text>
+
+  <text x="42" y="426" class="label">Holographic + BGE-M3 离群门</text>
+  <rect x="42" y="434" width="270" height="16" class="track"/>
+  <rect x="42" y="434" width="4" height="16" class="bar-holo"/>
+  <text x="322" y="446" class="val">30 ms (无精排)</text>
+
+  <text x="42" y="472" class="label">Obsidian + MOC（调 read_file 往返）</text>
+  <rect x="42" y="480" width="270" height="16" class="track"/>
+  <rect x="42" y="480" width="270" height="16" class="bar-obs"/>
+  <text x="322" y="492" class="val" fill="#ff7b72">6,726 ms (6.73 秒)</text>
+  <text x="42" y="510" class="panel-sub">Obsidian 额外触发 63 次工具调用，每题净增 +4,192 输入 tokens</text>
+
+  <!-- 面板 4：右下 — 10 道真实工程任务端到端对比 -->
+  <rect x="488" y="306" width="448" height="214" class="card"/>
+  <text x="506" y="332" class="panel-title">4. 10 道真实工程任务端到端（60 条记忆）</text>
+  <text x="506" y="348" class="panel-sub">同一 Hermes CLI 模型 · 10 道拿不到必做错的任务总 Token 与通过率</text>
+  <rect x="802" y="316" width="120" height="20" class="badge-bg"/>
+  <text x="812" y="330" class="badge-txt">省 2.6 倍 Token</text>
+
+  <text x="506" y="380" class="label-bold">Ledger 推送式 · 10/10 通过 · P50 5.6 秒</text>
+  <rect x="506" y="388" width="270" height="16" class="track"/>
+  <rect x="506" y="388" width="105" height="16" class="bar-ledger"/>
+  <text x="786" y="400" class="val">48.6k tok</text>
+
+  <text x="506" y="426" class="label">Obsidian 60 篇 MOC 拉取 · 10/10 通过 · P50 8.6 秒</text>
+  <rect x="506" y="434" width="270" height="16" class="track"/>
+  <rect x="506" y="434" width="270" height="16" class="bar-obs"/>
+  <text x="786" y="446" class="val" fill="#ff7b72">124.8k tok</text>
+
+  <text x="506" y="472" class="label">无记忆基线 · 1/10 通过 · P50 5.5 秒</text>
+  <rect x="506" y="480" width="270" height="16" class="track"/>
+  <rect x="506" y="480" width="97" height="16" class="bar-lex"/>
+  <text x="786" y="492" class="val-muted">44.7k tok</text>
+  <text x="506" y="510" class="panel-sub">检索耗时 P50：Ledger 0.20 秒 vs Obsidian 6.28 秒（快 31.5 倍，10 题省 76.2k tok）</text>
+
+  <!-- 页脚 -->
+  <text x="28" y="544" class="footer">原始回执与复现脚本：benchmarks/synthetic-semantic.json · benchmarks/real-tasks.json · benchmarks/results/（100% 虚构数据，Windows + RTX 4060 Laptop）</text>
+</svg>

@@ -8,7 +8,7 @@
 
 [一键完整安装（`-Full`）](#安装推荐完整语义＋双-lora-版) · [实测对比与真实任务](#实测对比与资源占用) · [客户端兼容表（7 家 Agent）](#客户端兼容表) · [下载源码 ZIP](https://github.com/liwangcc/agents-memory-ledger/archive/refs/heads/main.zip)
 
-![Agents' Memory Ledger vs 上游 Holographic v0.30.1 vs Obsidian MOC 实测对比](docs/images/benchmark-comparison.svg)
+![Agents' Memory Ledger vs 上游 Holographic v0.30.1 vs Obsidian MOC 实测对比](docs/images/benchmark-comparison.zh-CN.svg)
 
 ---
 

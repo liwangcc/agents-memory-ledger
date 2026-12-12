@@ -1,5 +1,7 @@
 # 召回、资源与微调证据
 
+[English](README.en.md) | **简体中文**
+
 先区分两组结果：**首发 Ledger 的实时服务测量**，以及**前身日常插件与 Holographic 原版的历史对照**。两组不能混成一张榜，也不能用检索结果推断最终模型回答正确率。
 
 ## Ledger 0.1.0：100 题外部三方对照（Ledger vs 上游 Holographic vs Obsidian）

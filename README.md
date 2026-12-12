@@ -91,7 +91,7 @@ Full training & acceptance logs: [`docs/TRAINING-RESULTS.md`](docs/TRAINING-RESU
 | Predecessor with stock Qwen3-Reranker-0.6B | 273 / 300 (91.0%) | 822 | 524 | 129 | 31 |
 | Fine-tuned `recall-lora` + refitted coefficients | **276 / 300 (92.0%)** | **673** | **365 (-63.6%)** | **122** | **31** |
 
-The LoRA was trained on 27 synthetic stores (23,328 pairs) and held-out evaluated on 3 stores (2,592 pairs; AUC **0.9919 → 0.9976**). Changing only weights without refitting coefficients gave **272/300** and **263** non-target facts. These are historical retrieval benchmarks, not end-to-end chat answer accuracy. [Full measurements and reproduction notes (中文)](benchmarks/README.md) · [Original receipts](https://github.com/liwangcc/hermes-optimization/blob/9305d5112f2b461d1a4704db269a670638a56924/memory/recall-race/finetune/receipts/subset-618.txt).
+The LoRA was trained on 27 synthetic stores (23,328 pairs) and held-out evaluated on 3 stores (2,592 pairs; AUC **0.9919 → 0.9976**). Changing only weights without refitting coefficients gave **272/300** and **263** non-target facts. These are historical retrieval benchmarks, not end-to-end chat answer accuracy. [Full measurements and reproduction notes](benchmarks/README.en.md) · [Original receipts](https://github.com/liwangcc/hermes-optimization/blob/9305d5112f2b461d1a4704db269a670638a56924/memory/recall-race/finetune/receipts/subset-618.txt).
 
 ---
 
@@ -248,7 +248,7 @@ Open the local dashboard anytime with `agents-memory-ledger ui`.
 
 ## Further reading & development
 
-- [Recall LoRA (`models/recall-lora`)](models/recall-lora/) · [Reminder LoRA (`models/keep-lora`)](models/keep-lora/) · [Full Benchmarks (中文)](benchmarks/README.md) · [Training Results (中文)](docs/TRAINING-RESULTS.md)
+- [Recall LoRA (`models/recall-lora`)](models/recall-lora/) · [Reminder LoRA (`models/keep-lora`)](models/keep-lora/) · [Full Benchmarks](benchmarks/README.en.md) · [Training Results (中文)](docs/TRAINING-RESULTS.md)
 - [Installation (中文)](docs/INSTALL.md) · [User Guide (中文)](docs/USER-GUIDE.md) · [Agent Adapters (中文)](docs/AGENT-ADAPTERS.md) · [Troubleshooting (中文)](docs/TROUBLESHOOTING.md) · [Backend Audit (中文)](docs/BACKEND-AUDIT-2026-12-11.md) · [Architecture (中文)](docs/ARCHITECTURE.md) · [Roadmap (中文)](docs/ROADMAP.md)
 
 There is no PyPI release yet. To install into an existing virtual environment: `python -m pip install ".[mcp]"`. For development and tests (isolated temporary stores, no personal memory or credentials):
