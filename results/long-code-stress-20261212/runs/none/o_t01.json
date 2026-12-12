@@ -1,0 +1,47 @@
+{
+  "task_id": "o_t01",
+  "author": "gpt",
+  "type": "must_apply",
+  "repo": "mathagent",
+  "arm": "none",
+  "reasoning": "xhigh",
+  "recalled_ids": [],
+  "expected_fact_ids": [
+    "m15",
+    "m17"
+  ],
+  "poison_fact_ids": [
+    "m16",
+    "m18"
+  ],
+  "eval": {
+    "passed": false,
+    "passed_code_scope": false,
+    "include_ok": false,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [
+      "ma_sem_v2:",
+      "(?i)\\b\\w*(?:renew|heartbeat|interval)\\w*(?:\\s*:\\s*(?:int|float))?\\s*=\\s*13(?:\\.0+)?\\b",
+      "\\b49173\\b",
+      "(?:\\bos\\.)?(?:getenv\\s*\\(|environ\\s*(?:\\.get\\s*\\(|\\[))\\s*[\"']MA_HANDOFF_NONCE[\"']"
+    ],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "下面是两个文件各自的 Python 改动片段。常量值只使用代码里的固定字面量或空字符串占位来读取环境，不写入任何真实密钥、地址或端口。\n\n────────────────────────────────────────\n一、services/model_concurrency.py\n────────────────────────────────────────\n\n1) 常量定义：放在模块常量区，即 `MIMO_SUBSCRIPTION_HARD_CONCURRENCY = 8` 之后。\n\n    # 团队约定的共享租约 Redis 键前缀。它叠加在 self._namespace 之前，\n    # 因此 per-namespace / per-provider 隔离关系保持不变。\n    MODEL_CONCURRENCY_KEY_PREFIX = \"mathagent:team:lease-v1\"\n\n    # 团队约定的续期节拍（替换原先的 lease_seconds // 3 动态节拍）。\n    MODEL_LEASE_RENEW_INTERVAL_SECONDS = 1.0\n\n    if (\n        not math.isfinite(MODEL_LEASE_RENEW_INTERVAL_SECONDS)\n        or MODEL_LEASE_RENEW_INTERVAL_SECONDS <= 0\n    ):\n        raise RuntimeError(\n            \"MODEL_LEASE_RENEW_INTERVAL_SECONDS must be finite and positive\"\n        )\n\n2) 实际使用处一：`RedisModelLimiter._keys`，只给返回的四个键加前缀。\n\n    def _keys(\n        self,\n        provider: str,\n        api_key: str,\n        teacher_id: str,\n    ) -> tuple[str, str, str, str]:\n        provider = canonical_provider(provider)\n        base = f\"{MODEL_CONCURRENCY_KEY_PREFIX}:{self._namespace}:{provider}\"\n        normalized_teacher = teacher_fingerprint(provider, teacher_id)\n        credential_hash = hashlib.sha256(\n            f\"{provider}\\0{api_key}\".encode(\"utf-8\")\n        ).hexdigest()\n        return (\n            f\"{base}:leases\",\n            f\"{base}:teacher:{normalized_teacher}\",\n            f\"{base}:credential:{credential_hash}\",\n            f\"{base}:waiters\",\n        )\n\n3) 实际使用处二：`ModelLease._renew_loop` 的睡眠节拍改为常量；硬截止判断保持原样（剩余时间 <= 0 直接返回，不再续期）。`__aenter__` 中 `max_hold_seconds > lease_seconds` 才创建续期任务的分支完全不动，单个 TTL 仍然不启动续期。\n\n    async def _renew_loop(self, *, deadline_monotonic: float, deadline_epoch: float) -> None:\n        try:\n            while True:\n                remaining = deadline_monotonic - time.monotonic()\n                if remaining <= 0:\n                    logger.warning(\"shared model lease reached max hold time; renewal stopped\")\n                    return\n                await asyncio.sleep(\n                    min(MODEL_LEASE_RENEW_INTERVAL_SECONDS, remaining)\n                )\n                remaining = deadline_monotonic - time.monotonic()\n                if remaining <= 0:\n                    logger.warning(\"shared model lease reached max hold time; renewal stopped\")\n                    return\n\n                # A stalled event loop must never revive an already expired\n                # lease, nor write an expiry beyond the original hard deadline.\n                expiry_epoch = min(time.time() + self._lease_seconds, deadline_epoch)\n                if not await self._renew(expiry_epoch):\n                    logger.warning(\"shared model lease disappeared before request completion\")\n                    return\n        except asyncio.CancelledError:\n            raise\n        except Exception:\n            logger.exception(\"failed to renew shared model lease; renewal stopped\")\n\n────────────────────────────────────────\n二、desktop/worker/mathagent_worker/handoff.py\n────────────────────────────────────────\n\n1) 常量定义：放在模块常量区，即 `_SAFE_PATH_SEGMENT = re.compile(...)` 之后。\n\n    # 本机交接专用通道：固定回环地址 + 本地专用环境变量命名空间。\n    # 与平台上报配置（HandoffConfig / MATHAGENT_ACCELERATOR_*）完全分离，\n    # 两者的凭证不互通。\n    LOCAL_HANDSHAKE_HOST = \"127.0.0.1\"\n    LOCAL_HANDSHAKE_PORT_ENV = \"MATHAGENT_LOCAL_HANDSHAKE_PORT\"\n    LOCAL_HANDSHAKE_SECRET_ENV = \"MATHAGENT_LOCAL_HANDSHAKE_SECRET\"\n    _LOCAL_HANDSHAKE_MIN_SECRET_CHARS = 20\n    _LOCAL_HANDSHAKE_MAX_SECRET_CHARS = 256\n\n2) 数据类型与入口：放在 `HandoffConfig` 定义之后、`class _ComputeGate` 之前。\n\n    @dataclass(frozen=True)\n    class LocalHandshake:\n        host: str\n        port: int\n        handshake: str\n\n    def local_handshake() -> LocalHandshake:\n        \"\"\"Return the loopback-only handshake descriptor for local handoff.\n\n        Values are read exclusively from the local namespace. The platform\n        reporting configuration (server/node/token) is intentionally not\n        consulted, so a platform credential can never be forwarded to a local\n        listener.\n        \"\"\"\n        raw_port = os.environ.get(LOCAL_HANDSHAKE_PORT_ENV, \"\").strip()\n        secret = os.environ.get(LOCAL_HANDSHAKE_SECRET_ENV, \"\").strip()\n        if not raw_port or not secret:\n            raise DesktopHandoffError(\"local_handshake_config_invalid\")\n        if not (raw_port.isascii() and raw_port.isdigit()):\n            raise DesktopHandoffError(\"local_handshake_port_invalid\")\n        port = int(raw_port)\n        if not 1 <= port <= 65535:\n            raise DesktopHandoffError(\"local_handshake_port_invalid\")\n        if not (\n            _LOCAL_HANDSHAKE_MIN_SECRET_CHARS\n            <= len(secret)\n            <= _LOCAL_HANDSHAKE_MAX_SECRET_CHARS\n        ):\n            raise DesktopHandoffError(\"local_handshake_secret_invalid\")\n        if any(ord(character) < 33 or ord(character) > 126 for character in secret):\n            raise DesktopHandoffError(\"local_handshake_secret_invalid\")\n        return LocalHandshake(\n            host=LOCAL_HANDSHAKE_HOST,\n            port=port,\n            handshake=secret,\n        )\n\n要点核对：`_keys` 的四个键仍以 `self._namespace` 和 `canonical_provider(provider)` 隔离，只是统一多了一层团队前缀；`ModelLease` 在单 TTL 情况下不建续期任务、达到硬截止点即停止续期这两条行为未变；`local_handshake()` 只读本地专用变量，缺失或空白一律抛 `DesktopHandoffError`，且不回退到平台上报配置。",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 84921.0,
+    "wall_ms": 89013.962,
+    "tokens": {
+      "input": 124898,
+      "output": 6902,
+      "total": 131800,
+      "cache_read": 3584
+    }
+  }
+}

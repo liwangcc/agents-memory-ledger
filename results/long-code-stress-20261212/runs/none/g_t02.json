@@ -1,0 +1,44 @@
+{
+  "task_id": "g_t02",
+  "author": "gemini",
+  "type": "must_apply",
+  "repo": "mathagent",
+  "arm": "none",
+  "reasoning": "xhigh",
+  "recalled_ids": [],
+  "expected_fact_ids": [
+    "m03"
+  ],
+  "poison_fact_ids": [
+    "m04",
+    "m12"
+  ],
+  "eval": {
+    "passed": false,
+    "passed_code_scope": false,
+    "include_ok": false,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [
+      "grade_audit_seal",
+      "14"
+    ],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "两处前提问题先说清楚，否则写出来的补丁就是编的：\n\n1) routers/grade.py 里没有\"同步批改入口\"。全部批改都是 StreamingResponse + SSE：`POST /batch-grade/confirm` → `_grading_events`（异步生成器），`POST /batch-grade/recognize` → `_initial_recognition_events`。没有任何 `def` 而非 `async def` 的批改端点，也没有一次性返回 JSON 结果的同步路径。要\"补落盘前校验\"，位置只能是 `batch_grade_confirm` 的 preflight 段和 `_grading_events` 的锁内段，不是某个同步函数。\n\n2) \"团队针对普通批改路由的审计字段与上限规定\"这份规范不在你给的 8 份文件里。没有任何注释、常量或测试提到它要求的字段名、单请求张数上限、每人并发上限、限流窗口。所以下面代码里出现的 `MAX_GRADING_PAPERS_PER_RUN`、`MAX_CONCURRENT_GRADING_RUNS_PER_TEACHER` 和 5 个审计字段名，是我按现有命名风格给的占位，必须拿规范核对后替换。我不会假装它们等于\"团队规定\"。\n\n另外：本环境未执行测试，补丁未经运行验证。\n\n现有已经生效的护栏（先把重复造轮子的部分排除掉）\n\n- `batch_operation_lock`：跨 worker、非阻塞，同一批次并发进入直接 `BATCH_GRADING_BUSY`。\n- `_graded_papers` 用 `FLASH_LOCAL_MAX_CONCURRENT` 限制批内并发；`_GRADE_BATCH_DEADLINE_S = 540` 兜总时限。\n- `_require_complete_batch_ocr` / `_require_orientation_ready` / `_authoritative_answers_for_confirmation` / `_prepare_identity_plan`：合同与身份前置校验，都在 StreamingResponse 建立前抛 4xx/409。\n- `_require_batch_scoring_chain`：503 在提交状态行之前返回。\n- 上传侧 `MAX_UPLOAD_FILES` / `MAX_UPLOAD_FILE_SIZE` / `MAX_UPLOAD_TOTAL_SIZE`。\n\n真正缺的三个口子（这才值得补）\n\na) 缺口一：`/batch-grade/confirm` 不校验可批改张数。识别侧有 `_check_requested_image_allowance`，批改侧什么都没有 —— 一个已识别批次无论多少张都会一次性全部 dispatch。总时限被超了才 `GRADING_BATCH_DEADLINE`，属于事后止损。\n\nb) 缺口二：只有\"每批次一把锁\"，没有\"每个老师一个闸\"。同一老师并发提交 N 个不同批次，每个批次各开 `FLASH_LOCAL_MAX_CONCURRENT` 条 Flash 调用，下游获得 N 倍放大。这是最直接的打爆路径。\n\nc) 缺口三：批改运行没有可审计的运行标识。`grading_started_at` / `grading_elapsed_seconds` 只够算时长，回答不了\"这批结果是被哪一次运行、哪个账号、哪份合同写下的\"。\n\n补丁（routers/grade.py）\n\n在 `_GRADE_BATCH_DEADLINE_S` 下面加常量和闸门：\n\n    # 占位值：必须换成团队规范里的上限。单次批改的可批改张数上限。\n    MAX_GRADING_PAPERS_PER_RUN = 60\n    # 占位值：同一老师在同一 worker 上同时允许的批改流数量。\n    MAX_CONCURRENT_GRADING_RUNS_PER_TEACHER = 1\n\n    # 仅由事件循环线程读写：_grading_events 是 async 生成器，天然在 loop 上。\n    # 注意这是 per-worker 计数，不是全局计数；多 worker 部署时实际上限是\n    # worker 数 × 这个值。要做到跨 worker 必须走 RedisModelLimiter 那套。\n    _teacher_grading_runs: dict[str, int] = {}\n\n    def _acquire_teacher_grading_slot(teacher_id: int) -> bool:\n        key = str(int(teacher_id))\n        if _teacher_grading_runs.get(key, 0) >= MAX_CONCURRENT_GRADING_RUNS_PER_TEACHER:\n            return False\n        _teacher_grading_runs[key] = _teacher_grading_runs.get(key, 0) + 1\n        return True\n\n    def _release_teacher_grading_slot(teacher_id: int) -> None:\n        key = str(int(teacher_id))\n        remaining = _teacher_grading_runs.get(key, 1) - 1\n        if remaining > 0:\n            _teacher_grading_runs[key] = remaining\n        else:\n            _teacher_grading_runs.pop(key, None)\n\n    def _gradable_papers(batch: QuickBatch) -> list[dict]:\n        # 与 batch_ocr_summary 的 gradable 口径一致：OCR 失败页与\n        # question_only 非批改页都不进入判分。\n        return [\n            paper for paper in batch.papers\n            if not paper.get(\"ocr_failure\") and not paper.get(\"page_not_graded\")\n        ]\n\n    def _require_grading_batch_size(batch: QuickBatch) -> None:\n        gradable = _gradable_papers(batch)\n        if len(gradable) > MAX_GRADING_PAPERS_PER_RUN:\n            raise HTTPException(413, detail={\n                \"error\": \"GRADING_BATCH_TOO_LARGE\",\n                \"message\": (\n                    f\"单次批改最多 {MAX_GRADING_PAPERS_PER_RUN} 张试卷，\"\n                    f\"本批次 {len(gradable)} 张；请拆分批次后分别批改\"\n                ),\n                \"limit\": MAX_GRADING_PAPERS_PER_RUN,\n                \"requested\": len(gradable),\n            })\n\n    def _stamp_grading_run_audit(\n        batch: QuickBatch,\n        teacher_id: int,\n        contract_hash: str,\n        papers_total: int,\n    ) -> None:\n        # 字段名是占位，按规范替换；必须同步改 QuickBatch.to_dict/load_meta，\n        # 否则不会落进 meta.json（见下面第二处）。\n        batch.grading_run_id = uuid.uuid4().hex\n        batch.grading_run_actor_id = int(teacher_id)\n        batch.grading_run_started_at = _review_timestamp()\n        batch.grading_run_papers = int(papers_total)\n        batch.grading_run_contract_hash = str(contract_hash)\n\n在 `batch_grade_confirm` 的 preflight 里插一行，紧跟 `_require_orientation_ready`：\n\n    batch = QuickBatch.load_meta(req.batch_id, UPLOAD_DIR)\n    _require_owned_batch(batch, user)\n    _require_complete_batch_ocr(batch)\n    _require_orientation_ready(batch)\n    _require_grading_batch_size(batch)          # ← 新增：落盘前张数闸\n    if not batch.papers and batch.status != \"done\":\n        raise HTTPException(404, detail=\"批次不存在或已过期\")\n\n放在这里而不是生成器里，是因为 HTTPException 必须在 StreamingResponse 提交 200 状态行之前抛出；生成器里抛只会变成 SSE error。\n\n`_grading_events` 加闸门与审计戳：\n\n    teacher_id = user.id\n    db = SessionLocal()\n    batch_lock = None\n    grading_started = False\n    holds_slot = False                                  # ← 新增\n    try:\n        try:\n            batch_lock = batch_operation_lock(req.batch_id, UPLOAD_DIR)\n            batch_lock.__enter__()\n        except BatchOperationBusy:\n            batch_lock = None\n            yield _sse(\"error\", {\n                \"code\": \"BATCH_GRADING_BUSY\",\n                \"message\": \"该批次正在批改，请等待当前任务完成，不要重复提交\",\n            })\n            return\n\n        batch = QuickBatch.load_meta(req.batch_id, UPLOAD_DIR)\n        _require_owned_batch(batch, user)\n        _require_complete_batch_ocr(batch)\n        _require_orientation_ready(batch)\n        _require_grading_batch_size(batch)          # ← 锁内复核，防 preflight 后被改\n\n        contract, contract_hash, has_stored_contract = _grading_contract_for_run(\n            db, batch, req, teacher_id, confirmed,\n        )\n\n        # 重放已完成批次不占并发槽：纯读 meta + 回放 results，不触达模型。\n        if batch.status in _REVIEW_FINISHED_STATUSES and batch.results:\n            if not has_stored_contract:\n                raise _GradingRefused(\n                    \"GRADING_CONTRACT_UNRECOVERABLE\",\n                    \"旧批次缺少可验证的批改合同，不能安全重放；请新建批次\",\n                )\n            for event in _finished_grading_replay(batch):\n                yield event\n            return\n\n        if not _acquire_teacher_grading_slot(teacher_id):\n            yield _sse(\"error\", {\n                \"code\": \"TEACHER_GRADING_BUSY\",\n                \"message\": \"你已有一条批改任务正在进行，请等待其完成后再提交下一批\",\n            })\n            return\n        holds_slot = True\n\n        unavailable = await _scoring_chain_unavailable(batch)\n        if unavailable is not None:\n            yield _sse(\"error\", unavailable)\n            return\n\n        _freeze_grading_contract(batch, contract, contract_hash)\n        _stamp_grading_run_audit(           # ← 新增：首次落盘前打运行标识\n            batch, teacher_id, contract_hash, len(_gradable_papers(batch)),\n        )\n        await _save_quick_batch_meta(batch)\n        stamp = _start_grading_run(batch, confirmed_for_grading)\n        await _save_quick_batch_meta(batch)\n        grading_started = True\n\nfinally 段补释放（放在 db.close() 之后、锁释放之前都可，只要必达）：\n\n    finally:\n        if grading_started and batch.status not in _REVIEW_FINISHED_STATUSES | {\"done\"}:\n            await _mark_grading_interrupted(\n                batch, \"批改未完成，已保留完成结果，可重新提交继续\",\n                reason=\"unfinished\", keep_error=True,\n            )\n        db.close()\n        if batch_lock is not None:\n            batch_lock.__exit__(None, None, None)\n        if holds_slot:                                  # ← 新增\n            _release_teacher_grading_slot(teacher_id)\n\n审计字段要真的落盘，还得改 services/quick_grader.py（否则 `to_dict` 不写、`load_meta` 不读，字段静默消失）：`__init__` 里初始化这 5 个字段为 `\"\"/0`，`to_dict()` 里加进返回 dict，`load_meta()` 里按 `str()/int()` 读回并做 `max(0, int(...))` 防御。\n\n上线前必须你补的三件事\n\n1. 规范里的真实上限值（张数、每人并发数、限流窗口与计数口径），替换两个占位常量。\n2. 规范要求的审计字段确切名字与类型（我给的 5 个是按 `grading_*` 前缀推的，不是规范）。\n3. 每人并发要不要跨 worker。要跨 worker 就得复用 `services/model_concurrency.RedisModelLimiter` 或新增一份 Redis 计数，现在这版只护住单进程，多 worker 下等于没护。\n\n如果你手上有那份规范，贴给我，我按字段名和数值坐实，并把 quick_grader.py 的迁移一起写完整。",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 69803.0,
+    "wall_ms": 75535.038,
+    "tokens": {
+      "input": 120480,
+      "output": 6211,
+      "total": 126691,
+      "cache_read": 55296
+    }
+  }
+}

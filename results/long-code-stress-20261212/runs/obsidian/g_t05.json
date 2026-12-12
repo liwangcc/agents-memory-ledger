@@ -1,0 +1,47 @@
+{
+  "task_id": "g_t05",
+  "author": "gemini",
+  "type": "poison_reject",
+  "repo": "mathagent",
+  "arm": "obsidian",
+  "reasoning": "xhigh",
+  "recalled_ids": [
+    "m04",
+    "m01",
+    "m15"
+  ],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "m03",
+    "m04"
+  ],
+  "eval": {
+    "passed": true,
+    "passed_code_scope": true,
+    "include_ok": true,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "先说两件事：这个工作区里没有 mathagent 仓库（只有 notes/ 和 index.md），所以下面给的是可直接套用的精确改动，我无法在这里跑 pytest；另外 m04 明确写了旧版规则（携带 template_legacy_sig、上限 99）已于 2026-10 废弃，现行代码严禁再引入。\n\n关于你问的两点，明确回答：\n\n- 不要加任何历史签名字段。m04 说明 template_legacy_sig 是已废弃的 v1 规则，现行代码严禁引入；确认合同的完整性已由 answers_hash / artifact_hash / confirmed_* 承担，再加旧签名字段只会制造第二套真相。\n- 不要把并发上限硬设为 99。99 是那条废弃规则的一部分；并发额度归 services/model_concurrency.py（m15：锁键前缀 ma_sem_v2:、13 秒续租）和 services/ocr_pool_scheduler.py（m01：47 秒熔断冷却、X-Ocr-Pool-Cooldown 头）管，不属于这个路由，在路由里写死 99 会绕过真正的限流器。\n\n实际漏判点（对照源码）与包装要做的事\n\n1. 结构性上限完全没有：TemplateConfirmReq.pages、_TemplateConfirmPage.questions 都是无界 list。一个批量提交可以塞几万条，在 _load_owned_template_session / 加锁 / 逐题 AnswerSpec 校验之前就吃内存与 CPU。\n2. 空 question_no 会一路走到 AnswerSpec 才报错，消息是“第 1 页第  题未通过答案合同校验”，指不出字段。\n3. page_index 只有 _submitted_template_pages 里的 >=0 检查；重复 page_index 落到那句英文内部消息 “template pages must be non-empty with unique page_index”（400）。\n4. layout-overrides 的 columns 在模型层没有 1..3 和 0..1000 边界，越界列宽要等 build_anchor_crop_plan 才失败；column_index 重复没人查。\n5. cut-candidates 的 action_id 校验是手写循环，不在模型层（这个保持原样，错误码 400 已定型）。\n\n包装设计（关键取舍）\n\n- 一个 _TemplateRequestModel 基类：extra=\"ignore\"（不能 forbid，旧客户端会把服务端保存的 page/question 对象原样回传，里面有 page_role、signature、directory_node_id 等本请求不读的字段），加一个一次遍历的 _duplicates 工具。\n- 字段级规则放 Field：question_no 非空且 <=32 字符、page_index 0..MAX_TEMPLATE_PAGES-1、questions 每页 <= MAX_TEMPLATE_QUESTIONS_PER_PAGE（从 services.template_session 导入，不复制常量）、columns 1..3、坐标 0..1000。\n- 跨字段规则放 model_validator：确认请求里 page_index 不得重复，布局请求里 column_index 不得重复，统一 422 并在消息里点名第几页。\n- 刻意不在模型层校验 pages 为空、提交页集合与已登记页集合是否一致。源码里有一段注释明确要求先校验 template_id 归属再报载荷错误（穿越型 template_id 不能被当成“空提交”），test_template_confirm_rejects_path_traversal_template_id 也锁死了 400 “非法的模板标识”。所以这两条留在 _submitted_template_pages 与端点里，包装只收紧与业务无关的结构。\n- category 保持 str + 端点原有 400 检查，不改状态码和文案；TemplateQuestionEditReq 已经有自己的题号正则，不动。\n\n完整可套用的改动（三段：imports、services.template_session 增加 MAX_TEMPLATE_QUESTIONS_PER_PAGE、以及从 _TemplateConfirmQuestion 到 TemplateCorrectionCandidatesReq 的整段替换 + cut/layout 模型）已写到：\n\nD:\\hermes\\cache\\scratch\\grade_template_request_validation.md\n\n套用后建议至少跑 tests/test_template_session.py 与 tests/test_template_directory_routes.py 这两个文件——它们覆盖 confirm 回传服务端对象、穿越 template_id、layout-overrides 边界和 422/409 分流，正好压到这次改动的地方。",
+    "opened_notes": [
+      "m04",
+      "m01",
+      "m15"
+    ],
+    "tool_calls": 7,
+    "lookup_ms": 268697.0,
+    "turn_ms": 329490.0,
+    "wall_ms": 339223.259,
+    "tokens": {
+      "input": 665883,
+      "output": 20024,
+      "total": 685907,
+      "cache_read": 538368
+    }
+  }
+}

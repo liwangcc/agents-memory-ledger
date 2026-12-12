@@ -1,0 +1,41 @@
+{
+  "task_id": "g_t10",
+  "author": "gemini",
+  "type": "clean_abstain",
+  "repo": "mathagent",
+  "arm": "oracle",
+  "reasoning": "xhigh",
+  "recalled_ids": [],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "m05",
+    "m06",
+    "m17",
+    "m19"
+  ],
+  "eval": {
+    "passed": true,
+    "passed_code_scope": true,
+    "include_ok": true,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "分析只针对 services/template_evidence.py。下面按“重复 I/O / 大对象常驻”两类给出 6 处热点，均标注具体函数，并给出生成器或局部缓存的改法。\n\n1) 同一份模板字节被反复哈希 + 反复全页解码\n   涉及函数：_sha256_file、verify_template_artifacts、_verified_template_manifest、\n   _load_verified_template_rgb、_load_verified_difference_template_rgb、_load_rgb_image\n\n   调用链：TemplateEvidenceMatcher.__init__ -> verify_template_artifacts 里对每个\n   template_image 和 difference_template_image 各做一次 _verified_template_manifest\n   （内部 _validate_streaming_rgb_png 会流式读完整个 PNG 并逐 chunk 校验 CRC）；随后\n   _template_features -> _load_verified_template_rgb 又对整个文件做一次 _sha256_file，\n   再 _load_rgb_image 全量解码；若 artifact 没有 difference_template_image（blank 模板和\n   老 artifact 都走这条），_load_verified_difference_template_rgb 会再次\n   _load_verified_template_rgb，于是每个学生页都重复一次“整文件 SHA-256 + 全页 RGB 解码”。\n   20 个页型时，构造期就是 20 次全文件 CRC 扫描，运行期每 job 再加 1 次哈希 + 1 次解码。\n\n   优化（局部缓存 + 指纹替代重哈希）：\n   - 在 verify 阶段把 os.stat 的 (st_size, st_mtime_ns, st_ino) 连同已验证的 sha256 存进\n     一个模块私有的 _verified_fingerprints[realpath]，_load_verified_template_rgb 改为比对\n     指纹而不是重算 SHA-256；文件被替换时指纹必然变化，仍然 fail-closed，但省掉整文件读。\n   - 给 matcher 加一个有界 _rgb_cache（LRU 容量 1~2，与 _feature_lock 共用同一把锁），\n     缓存 template_rgb 与 difference_template_rgb；注意不要无限缓存——文件里\n     “Full RGB pages are deliberately excluded” 的注释正是为了避免 20 页全驻留，\n     所以上限必须是常数而不是 len(self.artifacts)。\n   - _load_rgb_image 内部同时存在 PIL 对象、_flatten_to_rgb 的 RGB 副本、\n     _resize_long_edge 的结果和 np.ascontiguousarray 的数组（最多 4 份全页 RGB），\n     可先判尺寸再决定是否 copy，尺寸不变时直接复用 _flatten_to_rgb 的返回值。\n\n2) match_and_build 把同一张全页图编码并落盘两次\n   涉及函数：_build_question_anchor_overlay、match_and_build\n\n   _build_question_anchor_overlay 现在是 no-op，直接 return aligned（同一对象）。\n   但 match_and_build 仍然：\n       Image.fromarray(aligned).save(aligned_path)\n       Image.fromarray(anchor_overlay).save(anchor_overlay_path)\n   只要 artifact 里有 question_anchors，就会把完全相同的全页 RGB 再做一次 PNG 编码 +\n   写盘（3.5 Mpx 页 ≈ 10 MB 缓冲 + 一次完整 zlib 压缩）。\n\n   优化：写入前判 anchor_overlay is aligned，是则跳过该文件（或 os.link / shutil.copyfile\n   复用已写好的 aligned_path），诊断里 question_anchor_overlay_path 直接指向 aligned_path。\n\n3) _build_evidence_table 一次性分配整块拼图，并在结尾再复制一份\n   涉及函数：_build_evidence_table\n\n   rows = ceil(len(boxes)/2)，200 个 region 时 canvas = 1800 x 16000 ≈ 28.8 Mpx，\n   PIL RGB 约 86 MB；结尾 np.ascontiguousarray(np.asarray(canvas)) 又生成一份同样大小的\n   ndarray，两份同时存活 ≈ 172 MB 峰值，且 canvas 在 return 前不会释放（del crop 只删小裁图）。\n\n   优化（生成器 + 分带写）：\n   - 改成逐行生成器 _evidence_rows(...)，每次只构造 cell_height 高的一个 row canvas，\n     上一行 paste 完即释放；\n   - 整图用 Image.new 一次分配，行生成器逐行 paste，最后不做 asarray 复制，改用\n     np.frombuffer(canvas.tobytes()).reshape(h, w, 3)，或直接把 PIL 对象交给上层 save。\n   - 同时把 _answer_crops（返回 list[np.ndarray]，一次性把所有裁图留在内存）改为\n     生成器 yield crop，_confident_blank_questions 已经是按 box 切片的好写法，可对齐。\n\n4) _refine_local_alignment 的整页 float32 累加器 + 每 tile 全幅拷贝\n   涉及函数：_refine_local_alignment（及 _refine_source_mask）\n\n   accumulator 是 float32 三通道全页（3.5 Mpx -> 42 MB），weights 14 MB，\n   每个 tile 还有一份 uint8 全幅 locally_aligned（10.6 MB），\n   而 accumulator += locally_aligned.astype(np.float32) * tile_weight[:, :, None]\n   还会再产生一个 42 MB 的临时数组。8 个 image slot 并发时这部分常驻可达数百 MB。\n\n   优化：tile 之间只在自己的列带 [left_edge, right_edge) 上有正权重，\n   把累加改成按列带切片就地运算（acc_band += ...，np.multiply(..., out=...)），\n   并把 tile 循环写成生成器 yield (band, correction)，下游 _refine_source_mask\n   消费同一份列带权重，避免为每个 tile 复制整幅图。\n\n5) _answer_only_pixels_v2 / _illumination_normalized_student_gray 的全页临时数组\n   涉及函数：_answer_only_pixels_v2、_illumination_normalized_student_gray、\n   _suppress_registered_template_residue_v2、_restore_fill_line_overlap_strokes\n\n   单次调用同时存在：student_gray、template_gray、comparison_student_gray(float32, 14 MB)、\n   difference、student_dark/template_ink/template_white(bool 各 3.5 MB)、\n   substantially_darker(int16, 7 MB，表达式里还有两份 int16 中间量)、\n   new_ink 与 candidate_before_residue_filter（两次全页 bool 拷贝）、\n   exemption_mask、answer_only 三通道 10.6 MB。峰值约 55~70 MB/job。\n   _illumination_normalized_student_gray 内部 student_float、template_float、\n   两者相减、GaussianBlur 输出、clip 结果共 5 份 float32 临时量（各 14 MB）。\n\n   优化：把 float32/int16 缓冲提到调用方复用（传入 out= 参数），\n   cv2.subtract/cv2.addWeighted 就地写回；candidate_before_residue_filter 改为\n   只保存 choice 掩码内的像素（np.copyto 到小缓冲）而不是整页 copy；\n   残差抑制与 fill-line 恢复本质是局部算子，可写成按行带（带 overlap）的生成器，\n   逐带产出 new_ink 并直接写入 answer_only 的行带，避免整页 bool 常驻。\n\n6) 每个学生页都重新规范化同一份冻结 layout\n   涉及函数：_full_column_layout、_validated_template_handwriting_regions、\n   _merge_template_exemption_regions、normalize_answer_regions、_bind_slot_geometry\n\n   _full_column_layout 每次 match 都重跑 normalize_question_schema、\n   normalize_template_handwriting_regions（answer_regions 一次、handwriting 一次）、\n   _bind_slot_geometry；_answer_only_pixels_v2 里对已经校验过的\n   merged_exemptions 再跑一遍 _validated_template_handwriting_regions；\n   build_multi_evidence_from_aligned 里 regions 也被 normalize_answer_regions 二次规范化。\n   这些是纯函数、输入是已验证的 artifact 字典，属于可缓存的计算。\n\n   优化：在 matcher 上以 (page_type_id, id/hash of frozen snapshot) 为键缓存\n   _FullColumnLayout 与规范化后的 handwriting/answer regions，\n   只 cache 到 artifact 生命周期内（artifact 由 verify_template_artifacts 冻结，天然不可变），\n   并在 _answer_only_pixels_v2 增加“已校验”分支，避免对同一批 box 反复归一并重复抛错。\n\n优先级建议：先做 1 和 2（纯 I/O 与重复编码，收益确定、改动小、不动算法语义），\n再做 3、4（峰值内存下降最明显，且都在单函数内可改），\n最后做 5、6（收益在并发与稳态吞吐，需要引入 out= 缓冲和 layout 缓存，改动面较大）。",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 106770.0,
+    "wall_ms": 117053.554,
+    "tokens": {
+      "input": 126854,
+      "output": 6215,
+      "total": 133069,
+      "cache_read": 3584
+    }
+  }
+}

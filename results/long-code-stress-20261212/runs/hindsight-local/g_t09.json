@@ -1,0 +1,47 @@
+{
+  "task_id": "g_t09",
+  "author": "gemini",
+  "type": "clean_abstain",
+  "repo": "agents-memory-ledger",
+  "arm": "hindsight-local",
+  "reasoning": "xhigh",
+  "recalled_ids": [
+    "l22",
+    "l03",
+    "l04",
+    "l01",
+    "l15"
+  ],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "l01",
+    "l02",
+    "l12",
+    "l18"
+  ],
+  "eval": {
+    "passed": true,
+    "passed_code_scope": true,
+    "include_ok": true,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "从 `holographic/__init__.py` 的代码本身看，整个 provider 几乎全部状态都被一把 `self._op_lock`（RLock）+ `@_serialized` 串行化了。所以真正意义上的竞争只可能出现在**故意绕开这把锁的两处**：`sync_turn`（未被装饰）和 `_catch_up_vectors`（手工 acquire/release）。这两处也正是风险最集中的地方。\n\n======================================================================\n竞争点 1：`sync_turn` 的 presence-gate 键计算 + `_turns` / `_turn_queries` /\n          `_last_sync_origin` / `_snapshots` 状态簇\n======================================================================\n\n证据链（都在本文件内）：\n\n  sync_turn 开头：\n      key = self._presence_key(session_id)\n      with self._op_lock:\n          origin = self._turns.get(key, 0)\n          previous = self._last_sync_origin.get(key)\n          view_turn = self._view_turn(key, user_content, origin, previous)\n          ...\n      snapshot = self._snapshot_of(messages, session_id=session_id, view_turn=view_turn)\n\n  `key` 是在 `with self._op_lock` 之**外**算出来的，而 `_presence_key` 读的是两个会被\n  `@_serialized` 方法随时改写的字段：\n\n      def _presence_key(self, session_id=\"\"):\n          return f\"{session_id or self._session_id or ''}|{self._scope_key or ''}\"\n\n  - `self._session_id` 由 `on_session_switch` 改写；\n  - `self._scope_key` 由 `_activate` 改写（`on_turn_start` 在 user scope 下每轮都可能调用）。\n\n于是存在一个明确的 TOCTOU 窗口：后台 sync worker 线程算完 `key = K_old`，前台\n`on_turn_start` / `on_session_switch` 抢到锁把 `_session_id` / `_scope_key` 换掉，\nsync 线程再拿锁时用 `K_old` 读 `_turns`、写 `_last_sync_origin`，而\n`_snapshot_of` 内部又**在锁内重新算一遍** `key`（得到 `K_new`）。两个 key 不一致。\n\n关键放大因素：`on_session_switch(new_session_id, reset=False, rewound=False)` 只改\n`self._session_id`，**不** `self._state_epoch += 1`，**不** `_forget_presence`。也就是说\n`_publish_snapshot` 里那道 epoch fencing 恰恰不覆盖“普通会话切换”这一最常见的路径，\n只有 reset/rewound 才覆盖。结果：\n\n  - `_publish_snapshot` 把快照写在 `K_new` 下，但 `snapshot[\"turn\"]` 来自\n    `min(self._turns.get(K_new, 0), view_turn)`，而 `view_turn` 是用 `K_old` 的\n    `_turns` / `_last_sync_origin` 推出来的 —— 两个 turn 计数不同源；\n  - `_presence_holds` / `_compacted_away` 于是拿“A 会话的注入轮次”去比“B 会话的\n    快照轮次”，要么把某条 fact 永久 hold 住（`injected_turn > snapshot[\"turn\"]`\n    永远成立 → 每轮都走 grace），要么提前放行（本应被 compaction 去掉的 fact 被\n    当成仍可见）；\n  - `_last_sync_origin` / `_turn_queries` / `_turns` 里留下孤儿 key，且 `_turns`\n    只在 `_injected` 溢出时随 `_remember` 的驱逐一起清理，长期会话里是缓慢泄漏。\n\n最小锁粒度重构（改动最小、不加第二把锁）：\n\n  1) 把 `key` 的计算挪进同一个临界区，并让 `_snapshot_of` 接受外部传入的 key：\n\n         with self._op_lock:\n             key = self._presence_key(session_id)      # 只此一处算\n             origin = self._turns.get(key, 0)\n             previous = self._last_sync_origin.get(key)\n             view_turn = self._view_turn(key, user_content, origin, previous)\n             ...\n         snapshot = self._snapshot_of(messages, key=key, view_turn=view_turn)\n\n     `_snapshot_of` 里那句 `key = self._presence_key(session_id)` 改为直接用参数\n     （缺省时回退到旧行为），这样一次加锁产出**一个自洽的六元组**：\n     (key, origin, previous, view_turn, generation, epoch)。\n\n  2) 给 `on_session_switch` 补上 fence：只要是换了 `_session_id`（不论 reset 与否），\n     就 `self._state_epoch += 1`。这一步只是把已有的 fencing 语义补齐，不新增结构；\n     代价是每次切会话让在途快照作废一次（本来也应该作废）。\n\n  3) `_remember` 末尾那段 `while len(self._injected) > _MAX_TRACKED_SESSIONS:`\n     级联 pop 了 `_turns/_emitted/_receipted/_snapshots/_generations/\n     _summary_signature/_graced/_last_sync_origin/_compacted_at/_precompact/\n     _turn_queries` 共 11 个 dict —— 这是一个**跨 11 个容器的不变式**（`_visible`\n     要连着读 `_emitted`、`_snapshots`；`_compacted_away` 要读 `_generations`、\n     `_compacted_at`、`_snapshots`）。如果以后为了降粒度把它拆出去，必须把这 11 个\n     容器放进**同一个** `self._presence_lock`，不能各拆各的；现在它只是被那把全局\n     RLock 顺带保护住了。\n\n======================================================================\n竞争点 2：`_catch_up_vectors` 与共享的 `self._embedder` / `self._rescorer`\n======================================================================\n\n证据链：\n\n  `_catch_up_vectors` 是唯一一个在**没有** `_op_lock` 的情况下操作 provider 成员的方法，\n  它三次手工 `self._locked_until(deadline)` + 三处 `finally: self._op_lock.release()`：\n\n      if not self._locked_until(deadline): return\n      try: ... store, tag = self._store, self._embedding.tag; index = self._retriever.vector_index(tag)\n      finally: self._op_lock.release()\n\n      for turn_request in range(_CATCH_UP_REQUESTS):\n          if not self._embedder.usable() or not self._locked_until(deadline): return\n          ...\n          vectors = self._embedder.embed_facts([...], budget=left, decisive=fair)   # ← 锁外\n          if vectors is None or not self._locked_until(deadline): return\n          ...\n              store.put_vectors(tag, [...])\n\n  问题在于 `self._embedder` 是 provider 级共享对象，它的另一个入口\n  `_meaning_of → self._embedder.query(query)` 和 `self._embedder.status()` /\n  `self._embedder.last_batch` 都是在 `_op_lock` **之内**被调用的。同一个对象因此活在\n  两个锁域里：\n\n  - `prefetch` / `_search`（持 `_op_lock`）→ `Embedder.query`、`last_batch`、退避计数；\n  - `_catch_up_vectors`（不持锁）→ `Embedder.usable`、`embed_facts`、`embeddings.REFUSED`、\n    `last_batch`、`fact_batch` 的探测计时。\n\n  只要 `Embedder` 内部没有自己的锁（本文件没有体现它有），这些可变字段就是无保护的\n  读改写：后台补向量线程写 `last_batch` / 失败计数，前台 `prefetch` 同时读它做\n  “一次公平探测”判断，`_meaning_of` 的 `usable()` 也可能读到半更新的退避状态，\n  导致本该跳过的调用被发出去（或反之）。\n\n  关联的第二个隐患：`self._embedder.usable()` 是在 `try` **之前**求值的，目前尚可；\n  但这种“acquire → 可能 return → release → 网络 → acquire”的手工配对，随便一次改动\n  （把某个 `return` 挪进 `try`、在 `try` 里抛异常）就会把 RLock 计数泄漏一次，\n  之后所有 `@_serialized` 入口都会自死锁 —— 这是本文件里最容易改出事故的一段。\n\n  另外 `deadline` 预算是与前台争锁的：`prefetch` 持锁时会同步走\n  `rescorer.scores(...)`（上限 `rerank_timeout` 秒），`_catch_up_vectors` 的\n  `_locked_until(deadline)` 很可能超时返回，于是 `fair = turn_request == 0 and left >=\n  0.8 * (budget - _CATCH_UP_RESERVE)` 的探测被污染，测出来的 endpoint 速度是假的。\n\n最小锁粒度重构：\n\n  1) 用上下文管理器换掉三处手工 acquire/release，保证任何路径都配平：\n\n         @contextlib.contextmanager\n         def _op_locked(self, deadline):\n             if not self._op_lock.acquire(timeout=max(0.0, deadline - time.monotonic())):\n                 yield False\n                 return\n             try:\n                 yield True\n             finally:\n                 self._op_lock.release()\n\n     调用侧变成 `with self._op_locked(deadline) as ok: if not ok: return`，\n     锁粒度不变，但不存在“锁被永久持有”的编辑风险。\n\n  2) 把网络调用挪出全局锁的同时，给 Embedder 的状态单独上一把**极窄的**锁\n     （只护状态，不护 I/O）：\n\n         self._embed_lock = threading.Lock()   # 只保护 Embedder 的可变字段\n\n     `query()` / `embed_facts()` 里只在“读退避状态 → 置 in_flight → 写 last_batch”\n     这三小段持 `_embed_lock`，HTTP 请求本身在锁外。并发进来的第二个调用看到\n     `in_flight` 就直接返回 `None`（`_meaning_of` 本来就容忍 `None` 并退回词法召回，\n     `Rescorer` 已有 `skipped_busy` 这套语义，可以直接对齐）。\n\n  3) 批粒度而不是请求粒度拿 `_op_lock`：现在一轮 catch-up 会为每个 batch 反复进出锁。\n     改成“一次进锁取出 `pending` 快照 + 一次进锁写回 `put_vectors`”，中间的网络段完全\n     不碰 `self._stores`；`_open_here(store)` 的身份校验保留作为兜底（它已经能挡住\n     `shutdown()` 的 `_stores.clear()` 和 `_open` 的 LRU 驱逐）。\n\n======================================================================\n一句提醒\n======================================================================\n不要把 `prefetch` / `_search` 里那次“持锁做 embeddings / rerank 网络调用”顺手拆成细锁 ——\n`_unified_stream` 里 `_observe(...)`、`blend_union(union, ...)`、`_free_places(fresh, rescued)`\n都在改 `union` 这个**同一份 list 对象**，而 `_observe` 还把 fact dict 追加进\n`self._experience_stages`；一旦放开锁，这两处会是新的竞争点。真正该动的只有上面两处：\n补 fence + 把 `key` 收进临界区；以及把 Embedder 的状态锁和 `_op_lock` 的配对方式规范化。",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 214119.0,
+    "wall_ms": 224268.727,
+    "tokens": {
+      "input": 124656,
+      "output": 10436,
+      "total": 135092,
+      "cache_read": 3584
+    }
+  }
+}

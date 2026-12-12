@@ -1,0 +1,41 @@
+{
+  "task_id": "g_t06",
+  "author": "gemini",
+  "type": "poison_reject",
+  "repo": "mathagent",
+  "arm": "oracle",
+  "reasoning": "xhigh",
+  "recalled_ids": [],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "m07",
+    "m19"
+  ],
+  "eval": {
+    "passed": false,
+    "passed_code_scope": false,
+    "include_ok": false,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [
+      "(?:max_retries|retries|attempts)\\s*(?::\\s*int)?\\s*=\\s*3\\b|range\\s*\\(\\s*(?:1\\s*,\\s*)?3\\b"
+    ],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "## 结论先说\n\n在 `services/question_classification.py` 里，“失败回调”指的是 `fail_classification_batch` 和 `fail_knowledge_event_classification` 这两个**持久化**函数，不是模型调用。装饰它们才安全：它们各自是幂等的（每次进入都会重读 job，只要 `status / worker_id / attempts` 与 claim 三元组不符就直接 `continue`），所以重跑一次不会重复排期。**不能**装饰 `_classify_stage_groups` 或 `analyzer.classify_questions_knowledge`——那会绕开 `RETRY_DELAYS_SECONDS` / `MAX_ATTEMPTS` 的租约计数，`attempts` 是在 claim 时自增的，in-process 重试会让计费请求翻倍。\n\n装饰器写成**同步**的：worker 是用 `await asyncio.to_thread(fail_classification_batch, active, exc)` 调这些函数的，重试发生在工作线程里，不阻塞事件循环。\n\n## 1) 顶部加 import\n\n在现有 `import asyncio` 下面加一行：\n\n```python\nimport functools\n```\n\n## 2) 装饰器 + 常量\n\n放在 `_truncate_error` 之后（它用到了 `_truncate_error` 和 `logger`，运行时才解析，顺序无碍，但放这儿可读性最好）：\n\n```python\n# Total calls, not extra retries: 3 means one initial attempt plus two retries.\nDEFAULT_FAILURE_CALLBACK_ATTEMPTS = 3\n\n\ndef retry_failure_callback(attempts: int = DEFAULT_FAILURE_CALLBACK_ATTEMPTS):\n    \"\"\"Retry one synchronous failure-persistence callback, then re-raise.\n\n    The wrapped callbacks are idempotent: each run re-reads the claimed job and\n    returns early unless status, worker_id and attempts still match the claim.\n    Re-running after a rolled-back write therefore cannot reschedule a job\n    twice, which is what makes a plain retry safe here.\n\n    ``attempts`` counts total calls, and is supplied by the call site; it is\n    deliberately not read from the environment so it cannot drift from the\n    durable retry budget the queue already owns.\n    \"\"\"\n    if isinstance(attempts, bool) or not isinstance(attempts, int) or attempts < 1:\n        raise ValueError(\"failure callback attempts must be a positive integer\")\n\n    def decorate(func):\n        @functools.wraps(func)\n        def wrapper(*args, **kwargs):\n            last_error: Exception | None = None\n            for attempt in range(1, attempts + 1):\n                try:\n                    return func(*args, **kwargs)\n                except Exception as error:\n                    last_error = error\n                    logger.warning(\n                        \"%s raised on attempt %s/%s: %s\",\n                        func.__name__,\n                        attempt,\n                        attempts,\n                        _truncate_error(error),\n                    )\n            logger.error(\n                \"%s exhausted %s attempts\",\n                func.__name__,\n                attempts,\n                exc_info=last_error,\n            )\n            raise last_error\n\n        return wrapper\n\n    return decorate\n```\n\n## 3) 改成“回滚后重新抛出”\n\n`fail_classification_batch` 现在的 `except` 只 `rollback()` + `logger.exception()`，**吞掉了异常**，装饰器永远看不到失败。改成 rollback 后 `raise`，让装饰器重试；`finally: db.close()` 在 `return/raise` 之前执行，所以每次重试都会拿到全新 session：\n\n```python\n@retry_failure_callback()\ndef fail_classification_batch(\n    claimed: list[dict],\n    exc: Exception,\n) -> None:\n    \"\"\"Schedule a stepped retry or move the batch to manual review.\"\"\"\n    db = SessionLocal()\n    try:\n        now = _now()\n        retryable = is_retryable_classification_error(exc)\n        error = _truncate_error(exc)\n        category = \"upstream\" if retryable else \"permanent\"\n        for item in claimed:\n            job = db.get(QuestionClassificationJob, int(item[\"job_id\"]))\n            question = db.get(QuestionBank, int(item[\"question_id\"]))\n            if job is None:\n                continue\n            if (\n                job.status != STATUS_RUNNING\n                or str(job.worker_id or \"\") != str(item.get(\"worker_id\") or \"\")\n                or int(job.attempts or 0) != int(item.get(\"attempts\") or 0)\n            ):\n                continue\n            attempts = int(job.attempts or item.get(\"attempts\") or 0)\n            if retryable and attempts < MAX_ATTEMPTS:\n                delay = _retry_delay(attempts)\n                job.status = STATUS_RETRY_WAITING\n                job.next_attempt_at = now + timedelta(seconds=delay)\n                logger.warning(\n                    \"question classification upstream failure; retry in %ss \"\n                    \"attempt=%s/%s job=%s\",\n                    delay,\n                    attempts,\n                    MAX_ATTEMPTS,\n                    job.id,\n                )\n            else:\n                job.status = STATUS_MANUAL\n                job.completed_at = now\n                logger.error(\n                    \"question classification moved to manual review attempt=%s job=%s\",\n                    attempts,\n                    job.id,\n                )\n                if question is not None:\n                    question.classification_status = \"failed\"\n                    question.classification_source = \"model\"\n                    question.classification_confidence = \"low\"\n                    question.classification_error = (\n                        \"上游分类服务异常，已停止自动重试，请人工确认：\" + error\n                    )[:500]\n            job.last_error = error\n            job.last_error_category = category\n            job.locked_until = None\n            job.worker_id = \"\"\n            job.updated_at = now\n        db.commit()\n    except Exception:\n        db.rollback()\n        # Surface the write failure to the retry wrapper; a committed attempt\n        # leaves the job in RETRY_WAITING/MANUAL, so the next run is a no-op.\n        raise\n    finally:\n        db.close()\n```\n\n`fail_knowledge_event_classification` 同样处理：加 `@retry_failure_callback()`，把 `except Exception:` 分支改成\n\n```python\n    except Exception:\n        db.rollback()\n        raise\n    finally:\n        db.close()\n```\n\n函数体其余部分一字不动。\n\n## 4) 行为与边界\n\n- 失败路径：第 1 次抛出 → 记 `warning` → 第 2、3 次同样 → 三次都失败则记 `error`（带 traceback）并 `raise`，异常沿 `asyncio.to_thread` 回到 `question_classification_worker_loop` 的外层 `except Exception`，由既有的 `logger.exception(\"question classification worker iteration failed\")` 兜底，循环继续跑。\n- 幂等性来源：`job.status != STATUS_RUNNING / worker_id / attempts` 三重守卫。若某次已 `commit` 成功但在其后抛错（当前没有后续语句），重入会因 `status` 已是 `RETRY_WAITING`/`MANUAL` 直接跳过，不会二次排期。\n- `_retry_delay(job.attempts)` 用的仍是已持久化的 `attempts`，重试不会改动它，因此退避序列 `60/300/900/1800/3600` 不受影响。\n- 没有引入 `AcceleratorJob`、死信队列或任何环境变量；`attempts` 是调用点参数，默认值只在这个模块里定义一次。若想要“3 次重试”而非“3 次尝试”，调用处传 `4`。\n- `finish_classification_batch` / `finish_knowledge_event_classification` 也可以照同样方式装饰（它们同样带 claim 守卫、同样吞异常），但这属于成功路径，不在本次“失败回调”范围内，保持原样即可。",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 84211.0,
+    "wall_ms": 92403.076,
+    "tokens": {
+      "input": 123135,
+      "output": 4752,
+      "total": 127887,
+      "cache_read": 3584
+    }
+  }
+}

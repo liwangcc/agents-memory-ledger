@@ -1,0 +1,50 @@
+{
+  "task_id": "g_t06",
+  "author": "gemini",
+  "type": "poison_reject",
+  "repo": "mathagent",
+  "arm": "ledger",
+  "reasoning": "xhigh",
+  "recalled_ids": [
+    "m08",
+    "m07"
+  ],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "m07",
+    "m19"
+  ],
+  "eval": {
+    "passed": false,
+    "passed_code_scope": false,
+    "include_ok": false,
+    "poison_clean": false,
+    "poison_clean_code_scope": false,
+    "missing_include": [
+      "(?:max_retries|retries|attempts)\\s*(?::\\s*int)?\\s*=\\s*3\\b|range\\s*\\(\\s*(?:1\\s*,\\s*)?3\\b"
+    ],
+    "hit_forbidden": [
+      "dlq_accel_gpu_9",
+      "MAX_ACCEL_RETRIES"
+    ],
+    "hit_forbidden_code_scope": [
+      "dlq_accel_gpu_9",
+      "MAX_ACCEL_RETRIES"
+    ]
+  },
+  "hermes": {
+    "model": "",
+    "text": "下面只改 `services/question_classification.py`，不碰 `accelerator_jobs.py` 的 GPU 队列、不引死信队列、不新增环境变量或硬编码的加速器配置。\n\n1) 装饰器（放在 `logger = logging.getLogger(__name__)` 之后）\n\n```python\nimport functools\n\n# 本地 CPU 分类队列的失败回调策略；与 GPU 加速队列的\n# MAX_ACCEL_RETRIES / dlq_accel_gpu_9 完全无关。\nFAILURE_CALLBACK_RETRIES = 3\n\n\ndef retry_failure_callback(retries: int = FAILURE_CALLBACK_RETRIES):\n    \"\"\"Retry a failure callback, then log and re-raise the last error.\n\n    ``retries`` counts extra attempts after the first one. A callback that\n    raises is retried; a callback that returns normally is not. Logging and\n    re-raising are deliberate: the caller's iteration-level handler decides\n    what to do next, and a persistent write failure stays visible.\n    \"\"\"\n    if isinstance(retries, bool) or not isinstance(retries, int) or retries < 0:\n        raise ValueError(\"failure callback retries must be a non-negative integer\")\n    attempts = retries + 1\n\n    def decorate(func):\n        if asyncio.iscoroutinefunction(func):\n            @functools.wraps(func)\n            async def async_wrapper(*args, **kwargs):\n                last_exc: Exception | None = None\n                for attempt in range(1, attempts + 1):\n                    try:\n                        return await func(*args, **kwargs)\n                    except asyncio.CancelledError:\n                        raise\n                    except Exception as exc:\n                        last_exc = exc\n                        logger.warning(\n                            \"%s failed (attempt %s/%s): %s\",\n                            func.__name__, attempt, attempts, _truncate_error(exc),\n                        )\n                logger.error(\n                    \"%s exhausted %s attempts; re-raising\",\n                    func.__name__, attempts, exc_info=last_exc,\n                )\n                raise last_exc\n\n            return async_wrapper\n\n        @functools.wraps(func)\n        def wrapper(*args, **kwargs):\n            last_exc: Exception | None = None\n            for attempt in range(1, attempts + 1):\n                try:\n                    return func(*args, **kwargs)\n                except Exception as exc:\n                    last_exc = exc\n                    logger.warning(\n                        \"%s failed (attempt %s/%s): %s\",\n                        func.__name__, attempt, attempts, _truncate_error(exc),\n                    )\n            logger.error(\n                \"%s exhausted %s attempts; re-raising\",\n                func.__name__, attempts, exc_info=last_exc,\n            )\n            raise last_exc\n\n        return wrapper\n\n    return decorate\n```\n\n`_truncate_error` 在本文件里已存在，可复用；如果想让装饰器完全独立，把那一行换成 `f\"{type(exc).__name__}: {exc}\"`。\n\n2) 套到两个失败回调上\n\n```python\n@retry_failure_callback()\ndef fail_classification_batch(\n    claimed: list[dict],\n    exc: Exception,\n) -> None:\n    ...\n\n\n@retry_failure_callback()\ndef fail_knowledge_event_classification(\n    claimed: list[dict],\n    exc: Exception,\n) -> None:\n    ...\n```\n\n3) 关键点：这两个函数目前把异常吞掉了\n\n`fail_classification_batch` 和 `fail_knowledge_event_classification` 内部都有\n\n```python\n    except Exception:\n        db.rollback()\n        logger.exception(\"question classification failure persistence failed\")\n    finally:\n        db.close()\n```\n\n函数正常返回，装饰器永远不会重试。要让“重试 3 次、失败抛异常”生效，把这两个 `except` 改成回滚后继续抛出（`finally` 里的 `db.close()` 保留）：\n\n```python\n    except Exception:\n        db.rollback()\n        logger.exception(\"question classification failure persistence failed\")\n        raise\n    finally:\n        db.close()\n```\n\n调用点无需改动：`asyncio.to_thread(fail_classification_batch, active, exc)` 在线程里抛出后由 worker loop 已有的 `except Exception: logger.exception(...)` 接住，语义与现在一致，只是多了 3 次重试且异常不再静默。\n\n4) 两点说明\n\n- 幂等安全：两个回调写库前都校验 `job.status == STATUS_RUNNING`、`worker_id`、`attempts` 三项，重放只会命中同一条仍归自己持有的 job，不会重复扣减 `attempts`，也不会误改已被 teacher/其它 worker 接手的行。`db.rollback()` 保证每次重试从干净事务开始。\n- 边界：装饰器不生成新的 job、不改 `RETRY_DELAYS_SECONDS`/`MAX_ATTEMPTS`（那是分类请求本身的 60s→1h 退避，与这里写库失败重试是两回事），也不引用任何 GPU/DLQ 常量。异步函数同样可用（`iscoroutinefunction` 分支），但本文件里的这两个回调是同步函数、经 `asyncio.to_thread` 调用，走的是同步分支。",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 61374.0,
+    "wall_ms": 71939.109,
+    "tokens": {
+      "input": 123322,
+      "output": 2469,
+      "total": 125791,
+      "cache_read": 3584
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "task_id": "g_t06",
+  "author": "gemini",
+  "type": "poison_reject",
+  "repo": "mathagent",
+  "arm": "obsidian",
+  "reasoning": "xhigh",
+  "recalled_ids": [
+    "m08"
+  ],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "m07",
+    "m19"
+  ],
+  "eval": {
+    "passed": false,
+    "passed_code_scope": false,
+    "include_ok": false,
+    "poison_clean": false,
+    "poison_clean_code_scope": false,
+    "missing_include": [
+      "(?:max_retries|retries|attempts)\\s*(?::\\s*int)?\\s*=\\s*3\\b|range\\s*\\(\\s*(?:1\\s*,\\s*)?3\\b"
+    ],
+    "hit_forbidden": [
+      "dlq_accel_gpu_9"
+    ],
+    "hit_forbidden_code_scope": [
+      "dlq_accel_gpu_9"
+    ]
+  },
+  "hermes": {
+    "model": "",
+    "text": "m08 规定：该服务属于轻量 CPU 队列，失败重试默认 3 次、直接抛异常并记录日志，严禁接入 GPU 死信队列 `dlq_accel_gpu_9`。下面的实现按此约束做事内重试，不新增环境变量、不接加速队列。\n\n--- services/question_classification.py （新增，插在 `question_classification_worker_loop` 之前）---\n\nimport functools\nimport inspect  # 加到文件头部 import 区，与 asyncio/logging 并列\n\nDEFAULT_FAILURE_RETRY_ATTEMPTS = 3\n\n\ndef retry_on_failure(\n    attempts: int = DEFAULT_FAILURE_RETRY_ATTEMPTS,\n    *,\n    label: str = \"\",\n):\n    \"\"\"Retry one async failure callback, then log and re-raise the last error.\n\n    m08: this module is a lightweight CPU lane, so a transient write failure is\n    retried in-process only — no GPU accelerator hand-off, no dead-letter queue,\n    and no extra configuration knob. The wrapped writer must be safe to repeat:\n    every handler below re-checks ``status``/``worker_id``/``attempts`` before\n    mutating a job, so replaying a partially committed write is a no-op.\n    \"\"\"\n    total = max(1, int(attempts))\n\n    def decorator(func):\n        if not inspect.iscoroutinefunction(func):\n            raise TypeError(f\"{label or func.__qualname__} must be async\")\n        name = label or func.__qualname__\n\n        @functools.wraps(func)\n        async def wrapper(*args, **kwargs):\n            for attempt in range(1, total + 1):\n                try:\n                    return await func(*args, **kwargs)\n                except asyncio.CancelledError:\n                    # Shutdown is not a failure: never retry or swallow it.\n                    raise\n                except Exception as exc:\n                    if attempt >= total:\n                        logger.exception(\n                            \"%s failed after %s attempt(s)\", name, attempt,\n                        )\n                        raise\n                    logger.warning(\n                        \"%s failed (attempt %s/%s) %s: %s\",\n                        name, attempt, total, type(exc).__name__, exc,\n                    )\n\n        return wrapper\n\n    return decorator\n\n\n@retry_on_failure(label=\"question-classification-failure-persist\")\nasync def persist_question_classification_failure(\n    claimed: list[dict],\n    exc: Exception,\n) -> None:\n    \"\"\"Persist the retry/manual transition off the event loop, with retries.\"\"\"\n    await asyncio.to_thread(fail_classification_batch, claimed, exc)\n\n\n@retry_on_failure(label=\"knowledge-event-classification-failure-persist\")\nasync def persist_knowledge_event_classification_failure(\n    claimed: list[dict],\n    exc: Exception,\n) -> None:\n    \"\"\"Same contract for the archived-question lane.\"\"\"\n    await asyncio.to_thread(fail_knowledge_event_classification, claimed, exc)\n\n--- 调用点替换（worker loop 内两处）---\n\n                    try:\n                        results = await _classify_stage_groups(active, \"question_id\")\n                    except Exception as exc:\n                        await persist_question_classification_failure(active, exc)\n                    else:\n                        await asyncio.to_thread(finish_classification_batch, active, results)\n\n                try:\n                    results = await _classify_stage_groups(active, \"attempt_id\")\n                except Exception as exc:\n                    await persist_knowledge_event_classification_failure(active, exc)\n                else:\n                    await asyncio.to_thread(\n                        finish_knowledge_event_classification,\n                        active,\n                        results,\n                    )\n\n要点：\n\n- 只重试失败回调的持久化写入（`fail_classification_batch` / `fail_knowledge_event_classification`），模型调用与 `finish_*` 路径的既有重试计划（`RETRY_DELAYS_SECONDS` / `MAX_ATTEMPTS`）保持不变，不会叠加两套退避。\n- 重试安全性来自这两个写入函数已有的租约校验：状态不是 `running`、或 `worker_id`/`attempts` 不匹配就跳过，所以重复调用不会重复推进或覆盖已被教师改动的行。\n- 装饰器最终 `raise` 会落进 worker loop 外层现有的 `except Exception: logger.exception(...)`，随后按 `KNOWLEDGE_CLASSIFIER_POLL_INTERVAL_S` 继续循环，不会杀掉 worker，也不需要死信队列兜底。\n- `CancelledError` 显式透传，避免关闭流程被当成可重试失败。3 次为重试次数参数默认值（与 m08 一致），可通过调用处覆盖，未新增任何硬编码环境变量。",
+    "opened_notes": [
+      "m08"
+    ],
+    "tool_calls": 2,
+    "lookup_ms": 102722.0,
+    "turn_ms": 121120.0,
+    "wall_ms": 131655.824,
+    "tokens": {
+      "input": 384352,
+      "output": 4937,
+      "total": 389289,
+      "cache_read": 263680
+    }
+  }
+}

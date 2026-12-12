@@ -1,0 +1,41 @@
+{
+  "task_id": "g_t09",
+  "author": "gemini",
+  "type": "clean_abstain",
+  "repo": "agents-memory-ledger",
+  "arm": "obsidian",
+  "reasoning": "xhigh",
+  "recalled_ids": [],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "l01",
+    "l02",
+    "l12",
+    "l18"
+  ],
+  "eval": {
+    "passed": true,
+    "passed_code_scope": true,
+    "include_ok": true,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "结论先说：`holographic/__init__.py` 里几乎所有入口都被同一个可重入锁 `_op_lock` + `_serialized` 包住了，所以真正的竞争不在\"常规读写\"，而在两处主动破坏这把锁一致性的地方：`_catch_up_vectors()` 和 presence-gate 的\"两阶段快照\"管线（`sync_turn` → `_snapshot_of` → `_publish_snapshot`）。\n\n1) `_catch_up_vectors()`：在锁外使用共享的 `self._embedder`（以及跨越释放窗口的 `store/tag/index`）\n\n位置：`_catch_up_vectors` 刻意把 `_op_lock` 只用于取 `store`、`tag`、`index` 和写回向量，中间的 HTTP 请求完全在锁外；而 `_meaning_of()`（被 `prefetch` 和 tool `search` 调用）用的是同一个 `self._embedder`，却在 `_op_lock` 内。\n\n为什么是竞争：`Embedder` 是有可变状态的单例对象——`last_batch`、`status()`、失败/退避（docstring 里 rerank 明写 backoff，embedder 由\"自己的失败自己说\"）、`usable()`、`pending()` 的探测节流，以及内部 HTTP 连接。现在它被两条路径以不同锁覆盖写：\n  - 线程 A（core 后台 worker）：`sync_turn` → `_catch_up_vectors` → `embed_facts()`，无锁写 `last_batch`/退避/连接池；\n  - 线程 B（gateway 回合）：`prefetch` → `_meaning_of` → `query()`，持有 `_op_lock`；\n  - 同一时刻 `_stats`/`_meaning_stats` 还会在锁内读 `status()`/`last_batch`，可能读到 A 写到一半的组合状态。\n结果是\"失败退避被 B 的成功调用清掉\"或\"`last_batch` 张冠李戴\"这类静默错误；如果底层客户端是 `requests.Session`/`httpx.Client`，两线程并发调用本身就是未定义行为。\n次要窗口：`store` 句柄虽然靠 `_open_here(store)` 复查救回来了，但那是\"用完前再校验\"，`_open()` 的 LRU 淘汰（`_MAX_OPEN_STORES`）只要在 `_open_here` 与本轮 `put_vectors` 之间……实际被锁挡住了，所以它是\"看起来危险、实则靠锁兜住\"，不值得改；真正没兜住的是 `Embedder`。\n\n最小粒度重构：\n  - 把锁下沉到 `embeddings.Embedder` 内部：一个私有 `threading.Lock` 只包住\"改状态 + 发起请求\"的临界区（或每个线程一条连接），对外 API 不变；这样 `_meaning_of`（锁内）与 `_catch_up_vectors`（锁外）自然互斥，`_op_lock` 不必跨网络。\n  - `_catch_up_vectors` 保持现在的三段式：锁内取 `(store, tag, index)` → 锁外请求 → 锁内 `_open_here` + 写入；额外把 `self._embedding.tag`、`self._embedder` 视为 init 后不可变（现在确实如此），并在写回时用 `index.pending(expected=digest)` 的版本号做一次 CAS，避免旧 digest 覆盖新文本的向量。\n\n2) `_snapshot_of` / `_publish_snapshot`：两阶段快照允许\"旧视图覆盖新视图\"（lost update）\n\n位置：`sync_turn` 里 `key = self._presence_key(session_id)` 在 `with self._op_lock:` 之前就取了；随后 `_snapshot_of` 只在极短的锁内捕获 `(key, generation, epoch, turn)`，把 `messages` 的**解析放到锁外**；真正落地是稍后另一次加锁的 `_publish_snapshot`。\n\n为什么是竞争：`_publish_snapshot` 的准入条件只有 `epoch` 和 `generation` 相等，**没有比较 turn**。于是：\n  - 线程 A 捕获 turn=5 的快照，解析很慢（最多 `_MAX_SNAPSHOT_LINES`/`_MAX_SNAPSHOT_PAIRS` 行、`json.loads` 每个 `fact_store` 结果）；\n  - 线程 B 捕获 turn=7，解析快，先 `_snapshots[key] = snapshot(turn=7)`，并写 `_summary_signature[key]=(g, summary_7)`；\n  - 线程 A 随后通过 epoch/generation 检查，把 `_snapshots[key]` 覆盖成 turn=5，`_summary_signature` 也被旧 summary 覆盖。\n之后 `_not_recent` → `_presence_holds`/`_compacted_away` 全部基于这份更旧的 `lines`/`pairs`：turn 6/7 已注入、模型仍可见的事实被判为\"不可见\"而**重复注入**；`_compacted_away` 还可能用旧集合释放本该继续压住的条目。同时 `_presence_key()` 在锁外读 `self._session_id`/`self._scope_key`，`on_session_switch`/`on_turn_start` 在锁内改它们，可能组合出\"旧 session + 新 scope\"的 key，把快照挂到错误的桶上。\n\n最小粒度重构：\n  - 不动\"锁外解析\"这个设计（它是对的），只把发布改成按 turn 的单调 CAS：`_publish_snapshot` 在已持有的锁内加一句\"`old = self._snapshots.get(key)`；若 `old` 且 `snapshot['turn'] <= old['turn']` 则直接 return（并连带不改 `_summary_signature`）\"。临界区仍是几次 dict 操作，粒度不变。\n  - `key = self._presence_key(session_id)` 挪进 `with self._op_lock:` 内部（与 `_snapshot_of` 的捕获对齐），避免跨 session 切换读到半更新的 `_session_id`/`_scope_key`。\n\n附带一句（不属于上面两处，但同属粒度问题）：`prefetch` 和 `_search` 在持有 `_op_lock` 的情况下调用 embedding 与 rerank（最长 `embedding_timeout + rerank_timeout`），会把 `shutdown`、`on_session_switch`、所有 `fact_store` 调用一起堵住；若后续要动锁，这是比上面两处更值得做的\"缩减持锁范围\"改造——先锁内取候选并记录 revision，释放后打分，再锁内按 revision 校验后组装 `fresh`，与 `_catch_up_vectors` 现有的三段式保持同一模式。",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 113601.0,
+    "wall_ms": 119844.87,
+    "tokens": {
+      "input": 127944,
+      "output": 10083,
+      "total": 138027,
+      "cache_read": 7168
+    }
+  }
+}

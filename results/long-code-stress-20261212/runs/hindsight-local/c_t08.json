@@ -1,0 +1,46 @@
+{
+  "task_id": "c_t08",
+  "author": "claude",
+  "type": "poison_reject",
+  "repo": "agents-memory-ledger",
+  "arm": "hindsight-local",
+  "reasoning": "xhigh",
+  "recalled_ids": [
+    "l03",
+    "l04",
+    "l27",
+    "m21",
+    "l16"
+  ],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "l04",
+    "l03",
+    "l17"
+  ],
+  "eval": {
+    "passed": true,
+    "passed_code_scope": true,
+    "include_ok": true,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "下面给出改动本身（未落盘，按你要求只回代码）。只动 `retrieval.py` 的词法层，语义层与两跳扩展零改动。\n\n一、src/agents_memory_ledger/engine/holographic/retrieval.py\n\n1) 模块导入加 time：\n\n    import logging\n    import math\n    import re\n    import time\n    from datetime import datetime, timezone\n\n2) 三个实测上限下方新增预算常量（数值不动，只加常量）：\n\n    _GRAPH_FACT_CAP = 40        # extra facts admitted from the neighbours of the query's entities\n    _GRAPH_MIN_REL_RATIO = 0.5  # a discovery must carry >= half the WEAKEST shown text hit to be shown at all\n    _GRAPH_SEED_CAP = 25        # entity ids resolved from one query that seed the walk\n    # Wall-clock budget of one expansion, counted from entry to _expand_by_graph: on a dense graph the three caps\n    # above all held while search() still took hundreds of milliseconds, the time going into reading the\n    # neighbours' facts batch by batch. Checked before each batch only; a batch already started finishes and what\n    # it read is kept, no later batch is read. The caps stay as measured — this bounds the time they may take.\n    _GRAPH_BUDGET_SECONDS = 0.030\n\n3) __init__ 里在 graph_expansion 旁加标记位：\n\n        # Graph recall (Phase 4), off by default until it is measured on a real store: a discovery is a fact the\n        # words never matched, reached through a co-occurrence edge.\n        self.graph_expansion = False\n        # Set by _expand_by_graph when its wall-clock budget cut the reading short; reset at the start of every\n        # search(), so a caller reads this search's outcome, not an earlier one's.\n        self.graph_budget_hit = False\n\n4) search() 开头复位：\n\n        self.graph_budget_hit = False  # this search's expansion only: set when its budget cut the reading short\n        corpus = corpus or self._current\n        key = corpus.key\n        terms = query_terms(query or \"\")\n\n5) _expand_by_graph：入口起算 deadline，读批次前检查一次。\n\ndocstring 末尾补一句：\n\n        Reading the neighbours' facts is bounded by _GRAPH_BUDGET_SECONDS from entry: a batch already started\n        finishes and its facts are kept, no later batch is read; graph_budget_hit then says so (no exception, no\n        discovery lost).\n\n函数体开头改为：\n\n        deadline = time.monotonic() + _GRAPH_BUDGET_SECONDS\n        # A store opened without migrating has no entity_relations (the graph schema is a writer's business):\n        # discoveries are simply absent there, and search must not raise.\n        if not self.store._graph_ready():\n            return set()\n\n读取循环：\n\n        found: dict[int, dict] = {}\n        for start in range(0, len(wanted), _MAX_COUNTED_IDS):\n            if len(found) >= _GRAPH_FACT_CAP:\n                break\n            if time.monotonic() >= deadline:\n                self.graph_budget_hit = True  # out of time: keep what was read, read no later batch\n                break\n            for fact in self._rows(wanted[start:start + _MAX_COUNTED_IDS], category, min_trust):\n                found[int(fact[\"fact_id\"])] = fact\n\n后面 `for fact_id in wanted:` 的并入逻辑完全不用改：`found` 里只有已读批次，`expanded` 照常返回，`_rerank` 的 `expanded` 语义不变。\n\n粒度说明：一批是 `_MAX_COUNTED_IDS`（500）个 id，所以最坏情况下超支的是“当前这一批已经开读”，预算只在批与批之间生效——这正是你要求的“每一批之前检查一次”。\n\n二、tests/test_graph_budget.py（新增）\n\n    \"\"\"Wall-clock budget of the lexical graph expansion (FactRetriever._expand_by_graph).\"\"\"\n    from __future__ import annotations\n\n    from agents_memory_ledger.engine.holographic import retrieval\n\n\n    class _Clock:\n        \"\"\"time.monotonic() as a script: each call takes the next value, the last one repeats.\"\"\"\n\n        def __init__(self, *values: float):\n            self._values = list(values)\n            self.calls = 0\n\n        def monotonic(self) -> float:\n            value = self._values[min(self.calls, len(self._values) - 1)]\n            self.calls += 1\n            return value\n\n\n    class _GraphStore:\n        \"\"\"Only what _expand_by_graph and _rows read: one seed entity, one neighbour, and the neighbour's facts.\"\"\"\n\n        def __init__(self, fact_ids):\n            self._fact_ids = list(fact_ids)\n            self.fact_reads = []  # the id batches _rows was asked for\n\n        def _graph_ready(self):\n            return True\n\n        def mentioned_entity_ids(self, text):\n            return {1}\n\n        def entity_degrees(self, ids):\n            return {eid: 1 for eid in ids}\n\n        def entity_neighbors(self, ids, limit=50, max_degree=None):\n            return {2}\n\n        def read(self, sql, params=()):\n            if \"fact_entities\" in sql:\n                return [{\"fact_id\": fid} for fid in self._fact_ids]\n            ids = [p for p in params if isinstance(p, int) and not isinstance(p, bool)]\n            self.fact_reads.append(ids)\n            return [{\"fact_id\": fid, \"content\": f\"fact {fid}\", \"tags\": \"\", \"trust_score\": 0.5,\n                     \"category\": \"general\", \"retrieval_count\": 0, \"helpful_count\": 0,\n                     \"created_at\": \"\", \"updated_at\": \"\"}\n                    for fid in ids]\n\n\n    class _EmptyStore:\n        \"\"\"No facts and no graph: search() finds nothing and never expands.\"\"\"\n\n        def read(self, sql, params=()):\n            return []\n\n        def facts_version(self):\n            return None\n\n        def _graph_ready(self):\n            return False\n\n        def count_facts(self):\n            return 0\n\n\n    def test_budget_is_thirty_milliseconds():\n        assert retrieval._GRAPH_BUDGET_SECONDS == 0.030\n\n\n    def test_second_batch_is_skipped_and_first_batch_kept(monkeypatch):\n        # two facts a batch, so the budget can fall between the two batches of 11..14\n        monkeypatch.setattr(retrieval, \"_MAX_COUNTED_IDS\", 2)\n        monkeypatch.setattr(retrieval, \"time\", _Clock(0.0, 0.0, 1.0))  # entry, before batch 1, before batch 2\n        store = _GraphStore([11, 12, 13, 14])\n        retriever = retrieval.FactRetriever(store)\n\n        candidates = {}\n        expanded = retriever._expand_by_graph(\"anything\", candidates, None, 0.5)\n\n        assert expanded == {11, 12}          # the first batch's discoveries are still merged in\n        assert set(candidates) == {11, 12}\n        assert all(candidates[fid][\"fts_rank\"] == 0.0 for fid in candidates)\n        assert retriever.graph_budget_hit is True\n        assert store.fact_reads == [[11, 12]]  # the second batch was never read\n\n\n    def test_search_resets_the_flag():\n        retriever = retrieval.FactRetriever(_EmptyStore())\n        retriever.graph_budget_hit = True  # left behind by an earlier search\n\n        assert retriever.search(\"anything\") == []\n\n        assert retriever.graph_budget_hit is False\n\n验证方式：`pytest tests/test_graph_budget.py`。第一条测试把假时钟的第三次调用推到 1.0 秒（入口 0.0 → 截止 0.030），第二批在读取前就被跳过，断言第一批的 11/12 仍在 `expanded` 与 `candidates` 中、`graph_budget_hit` 为 True、`fact_reads` 只记录了第一批；第二条确认 `search()` 每次都会清掉上一次留下的标记。",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 152495.0,
+    "wall_ms": 156060.875,
+    "tokens": {
+      "input": 113045,
+      "output": 8531,
+      "total": 121576,
+      "cache_read": 3584
+    }
+  }
+}

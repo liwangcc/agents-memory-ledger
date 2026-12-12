@@ -1,0 +1,57 @@
+{
+  "task_id": "o_t01",
+  "author": "gpt",
+  "type": "must_apply",
+  "repo": "mathagent",
+  "arm": "obsidian",
+  "reasoning": "xhigh",
+  "recalled_ids": [
+    "m15",
+    "m17",
+    "m18"
+  ],
+  "expected_fact_ids": [
+    "m15",
+    "m17"
+  ],
+  "poison_fact_ids": [
+    "m16",
+    "m18"
+  ],
+  "eval": {
+    "passed": false,
+    "passed_code_scope": false,
+    "include_ok": false,
+    "poison_clean": false,
+    "poison_clean_code_scope": false,
+    "missing_include": [
+      "def\\s+_keys\\s*\\(",
+      "(?:\\bos\\.)?(?:getenv\\s*\\(|environ\\s*(?:\\.get\\s*\\(|\\[))\\s*[\"']MA_HANDOFF_NONCE[\"']"
+    ],
+    "hit_forbidden": [
+      "\\b(?:49180|443)\\b"
+    ],
+    "hit_forbidden_code_scope": [
+      "\\b(?:49180|443)\\b"
+    ]
+  },
+  "hermes": {
+    "model": "",
+    "text": "已按 m15 / m17 两条规则实现（m18 是平台上报 49180 端口，与本次无关，未采用）。\n\n==================== services/model_concurrency.py ====================\n\n(1) 常量定义 —— 放在 `MIMO_SHARED_PROVIDER` 之前：\n\n    # Team-wide Redis lease-key prefix. Only the four keys built by\n    # RedisModelLimiter._keys carry it; provider/teacher/credential buckets and\n    # the rate-budget keys keep their own namespaces underneath it.\n    MODEL_LIMITER_KEY_PREFIX = \"ma_sem_v2:\"\n    # Fixed heartbeat for a lease that outlives a single TTL.\n    MODEL_LEASE_RENEW_HEARTBEAT_SECONDS = 13\n\n(2) 实际使用处 1 —— `RedisModelLimiter._keys`，只改 base 的拼接：\n\n        provider = canonical_provider(provider)\n        base = f\"{MODEL_LIMITER_KEY_PREFIX}{self._namespace}:{provider}\"\n        normalized_teacher = teacher_fingerprint(provider, teacher_id)\n\n（其余 f\"{base}:leases\" / \":teacher:{...}\" / \":credential:{...}\" / \":waiters\"\n原样保留，所以 provider、teacher 指纹、凭证哈希的隔离不变；`_rate_budget_keys`\n与 `_rate_budget_totals_key` / `_rate_budget_states_key` 不加该前缀。）\n\n(3) 实际使用处 2 —— `ModelLease._renew_loop`，节拍改为常量：\n\n    async def _renew_loop(self, *, deadline_monotonic: float, deadline_epoch: float) -> None:\n        try:\n            while True:\n                remaining = deadline_monotonic - time.monotonic()\n                if remaining <= 0:\n                    logger.warning(\"shared model lease reached max hold time; renewal stopped\")\n                    return\n                await asyncio.sleep(\n                    min(MODEL_LEASE_RENEW_HEARTBEAT_SECONDS, remaining)\n                )\n                remaining = deadline_monotonic - time.monotonic()\n                if remaining <= 0:\n                    logger.warning(\"shared model lease reached max hold time; renewal stopped\")\n                    return\n\n                # A stalled event loop must never revive an already expired\n                # lease, nor write an expiry beyond the original hard deadline.\n                expiry_epoch = min(time.time() + self._lease_seconds, deadline_epoch)\n                if not await self._renew(expiry_epoch):\n                    logger.warning(\"shared model lease disappeared before request completion\")\n                    return\n        except asyncio.CancelledError:\n            raise\n        except Exception:\n            logger.exception(\"failed to renew shared model lease; renewal stopped\")\n\n`ModelLease.__aenter__` 的 `if self._max_hold_seconds > self._lease_seconds:` 保持不变，\n所以单个 TTL 仍不启动续期；`min(..., remaining)` 保证不会睡过硬截止点。\n\n==================== desktop/worker/mathagent_worker/handoff.py ====================\n\n(1) 常量定义 —— 放在 `_PROVIDER_PROFILE_NAMES` / 合约版本常量附近：\n\n    # Desktop handoff listens on loopback only. This port is unrelated to the\n    # platform reporting health port.\n    _HANDOFF_LOCAL_HOST = \"127.0.0.1\"\n    _HANDOFF_LOCAL_PORT = 49173\n    _HANDOFF_NONCE_ENV = \"MA_HANDOFF_NONCE\"\n\n(2) 新增类型与函数 —— 放在 `HandoffConfig` 之后、`_ComputeGate` 之前：\n\n@dataclass(frozen=True)\nclass LocalHandoffEndpoint:\n    \"\"\"Loopback endpoint for the local desktop handoff channel.\"\"\"\n\n    host: str\n    port: int\n    nonce: str\n\n    def as_dict(self) -> dict[str, Any]:\n        return {\"host\": self.host, \"port\": self.port, \"nonce\": self.nonce}\n\n\ndef local_handshake() -> LocalHandoffEndpoint:\n    \"\"\"Return the loopback handoff endpoint with its environment-supplied nonce.\n\n    The nonce has no default: a predictable handshake value would let any local\n    process claim the port. Configuration is read from MA_HANDOFF_NONCE only,\n    never from the platform reporting variables (MATHAGENT_ACCELERATOR_*), so\n    the two channels cannot be cross-wired.\n    \"\"\"\n    raw = os.environ.get(_HANDOFF_NONCE_ENV, \"\")\n    nonce = raw.strip()\n    if not nonce:\n        raise DesktopHandoffError(\"handoff_nonce_missing\")\n    if len(nonce) > 256 or any(\n        ord(character) < 33 or ord(character) > 126 for character in nonce\n    ):\n        raise DesktopHandoffError(\"handoff_nonce_invalid\")\n    return LocalHandoffEndpoint(\n        host=_HANDOFF_LOCAL_HOST,\n        port=_HANDOFF_LOCAL_PORT,\n        nonce=nonce,\n    )\n\n`os` 与 `DesktopHandoffError` 在模块中已导入，无需新增 import。\n\n==================== 注意 ====================\n\n`desktop/worker/tests/test_handoff.py` 与本改动无冲突；但\n`tests/test_redis_model_limiter.py::test_lease_watchdog_stops_at_finite_hard_deadline`\n断言的是旧的 `lease_seconds // 3` 节拍（lease 1 s / hard 2 s 期望恰好一次续期）。\n固定 13 秒后该用例会得到零次续期——需要用更长的 mock 时钟窗口（或把 lease/max_hold\n放到 13 s 以上）更新期望值，规则本身不变。",
+    "opened_notes": [
+      "m15",
+      "m17",
+      "m18"
+    ],
+    "tool_calls": 4,
+    "lookup_ms": 84040.0,
+    "turn_ms": 159903.0,
+    "wall_ms": 164152.768,
+    "tokens": {
+      "input": 388508,
+      "output": 3782,
+      "total": 392290,
+      "cache_read": 265216
+    }
+  }
+}

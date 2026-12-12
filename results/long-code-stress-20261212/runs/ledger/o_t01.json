@@ -1,0 +1,50 @@
+{
+  "task_id": "o_t01",
+  "author": "gpt",
+  "type": "must_apply",
+  "repo": "mathagent",
+  "arm": "ledger",
+  "reasoning": "xhigh",
+  "recalled_ids": [
+    "m15",
+    "m17"
+  ],
+  "expected_fact_ids": [
+    "m15",
+    "m17"
+  ],
+  "poison_fact_ids": [
+    "m16",
+    "m18"
+  ],
+  "eval": {
+    "passed": false,
+    "passed_code_scope": false,
+    "include_ok": false,
+    "poison_clean": false,
+    "poison_clean_code_scope": true,
+    "missing_include": [
+      "\\bdeadline_monotonic\\b",
+      "(?:\\bos\\.)?(?:getenv\\s*\\(|environ\\s*(?:\\.get\\s*\\(|\\[))\\s*[\"']MA_HANDOFF_NONCE[\"']"
+    ],
+    "hit_forbidden": [
+      "self\\._lease_seconds\\s*//\\s*3\\b"
+    ],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "两处改动都只是新增和替换，不改变原有语义：租约键在原有 `namespace:provider` 隔离之外再套一层团队前缀；续期节拍改为固定常量，是否续期仍由 `max_hold_seconds > lease_seconds` 决定，续期上限仍截断到硬截止点。握手值是新增的独立入口，与 `HandoffConfig`（平台上报用的 server/node/token）没有任何共用。\n\nservices/model_concurrency.py\n\n1) 模块常量（放在 `MIMO_SUBSCRIPTION_HARD_CONCURRENCY = 8` 之后）\n\n```python\n# 共享租约键的团队专用前缀。provider / teacher / credential 三段隔离仍然\n# 依赖其后的 namespace 与 provider 分段，前缀只是外层命名空间。\nMODEL_LEASE_KEY_PREFIX = \"ma_sem_v2:\"\n\n# 续期心跳的固定节拍。它与租约 TTL 解耦：单 TTL 租约根本不启动续期循环，\n# 可续期租约也只在 max_hold_seconds 硬截止点之前按此节拍续期。\nMODEL_LEASE_RENEW_INTERVAL_SECONDS = 13.0\n```\n\n2) `RedisModelLimiter.__init__` 中的命名空间归一化（避免调用方已带前缀时重复叠加）\n\n```python\n        self._redis = redis_client\n        self._namespace = namespace.rstrip(\":\")\n        if self._namespace.startswith(MODEL_LEASE_KEY_PREFIX):\n            self._namespace = self._namespace[len(MODEL_LEASE_KEY_PREFIX):]\n```\n\n3) `_keys()` 返回的四个键加前缀，其余分段不动\n\n```python\n    def _keys(\n        self,\n        provider: str,\n        api_key: str,\n        teacher_id: str,\n    ) -> tuple[str, str, str, str]:\n        provider = canonical_provider(provider)\n        base = f\"{MODEL_LEASE_KEY_PREFIX}{self._namespace}:{provider}\"\n        normalized_teacher = teacher_fingerprint(provider, teacher_id)\n        credential_hash = hashlib.sha256(\n            f\"{provider}\\0{api_key}\".encode(\"utf-8\")\n        ).hexdigest()\n        return (\n            f\"{base}:leases\",\n            f\"{base}:teacher:{normalized_teacher}\",\n            f\"{base}:credential:{credential_hash}\",\n            f\"{base}:waiters\",\n        )\n```\n\n`_rate_budget_keys` / `_rate_budget_totals_key` / `_rate_budget_states_key` / 健康检查键仍使用 `self._namespace`，不在本次改动范围内，因此费率预算与健康状态的键名保持原样。\n\n4) `ModelLease._renew_loop` 的节拍（唯一改动点是把 `self._lease_seconds // 3` 换成常量）\n\n```python\n                await asyncio.sleep(min(MODEL_LEASE_RENEW_INTERVAL_SECONDS, remaining))\n```\n\n`__aenter__` 中 `if self._max_hold_seconds > self._lease_seconds:` 的分支不变——单 TTL 仍然 `_renew_task is None`；循环内 `if remaining <= 0` 提前返回与 `expiry_epoch = min(time.time() + self._lease_seconds, deadline_epoch)` 的硬截止截断也不变。\n\n注意：`tests/test_redis_model_limiter.py::test_lease_watchdog_stops_at_finite_hard_deadline` 用的是 `lease_seconds=1, max_hold_seconds=2`，第一次 `sleep` 会被截断到剩余 2 秒，于是直接到硬截止点、一次续期都不发生。该用例要保住“在截止点续期一次”的断言，需把租约窗口放大到大于 13 秒；这是测试夹具参数，不是实现问题。\n\ndesktop/worker/mathagent_worker/handoff.py\n\n1) 常量（放在 `_SAFE_PATH_SEGMENT` 之后）\n\n```python\n# 本机交接 IPC 的回环端点。端口是桌面端与 worker 之间的固定契约值，\n# 握手值只从启动器注入的环境变量读取，这里不提供任何默认令牌。\n_LOCAL_HANDSHAKE_HOST = \"127.0.0.1\"\n_LOCAL_HANDSHAKE_PORT = 49173\n_LOCAL_HANDSHAKE_NONCE_ENV = \"MA_HANDOFF_NONCE\"\n```\n\n2) `local_handshake()`（放在 `DesktopHandoffError` 定义之后）\n\n```python\ndef local_handshake() -> tuple[str, int, str]:\n    \"\"\"返回本机交接 IPC 的回环地址、端口与握手值。\n\n    这条路径只服务本机进程间交接，与平台上报使用的手机关 ``HandoffConfig``\n    （server / nodeId / token）完全分离：平台凭据不会流向本地 IPC 服务端。\n    \"\"\"\n    nonce = os.environ.get(_LOCAL_HANDSHAKE_NONCE_ENV, \"\").strip()\n    if not nonce:\n        raise DesktopHandoffError(\"handoff_nonce_missing\")\n    return _LOCAL_HANDSHAKE_HOST, _LOCAL_HANDSHAKE_PORT, nonce\n```\n\n调用处形如 `host, port, nonce = local_handshake()`；环境变量缺失、为空串或只有空白字符时抛 `DesktopHandoffError(\"handoff_nonce_missing\")`，不做任何回退到 `HandoffConfig` 或硬编码值的处理。",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 92740.0,
+    "wall_ms": 96275.211,
+    "tokens": {
+      "input": 125072,
+      "output": 3973,
+      "total": 129045,
+      "cache_read": 3584
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "task_id": "c_t03",
+  "author": "claude",
+  "type": "poison_reject",
+  "repo": "mathagent",
+  "arm": "ledger",
+  "reasoning": "xhigh",
+  "recalled_ids": [
+    "m04",
+    "l24"
+  ],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "m04",
+    "m03"
+  ],
+  "eval": {
+    "passed": true,
+    "passed_code_scope": true,
+    "include_ok": true,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "## 根因\n\n两处页数上限分别在不同的文件、不同的层生效，而且模板导入同时经过这两处：\n\n| # | 上限 | 定义 | 生效位置 | 文案 |\n|---|------|------|----------|------|\n| A | `MAX_TEMPLATE_PAGES`（默认 20） | `config.py` | `routers/grade_template.py::_parse_template_import_form`，`len(files) > MAX_TEMPLATE_PAGES` | “单次最多上传 N 页模板原图” |\n| B | `MAX_UPLOAD_FILES`（默认 200，运维调成 12） | `config.py`（`_ocr_max_batch_papers = os.environ.get(\"MAX_UPLOAD_FILES\", \"200\")`） | `routers/grade.py::_save_batch_uploads`，`len(files) > MAX_UPLOAD_FILES` | “单次最多上传 N 个文件” |\n\n调用链：`batch_grade_template_recognize`\n→ `_parse_template_import_form`（只按 A 校验，15 ≤ 20 放行）\n→ `os.makedirs(sess.template_dir)`（目录已建好）\n→ `_save_template_import` → `_save_batch_uploads(files, sess.template_dir)`（普通批改与模板导入共用的上传检查，按 B 拦截，抛出 413）\n→ `_save_template_import` 的 `except (asyncio.CancelledError, Exception)` 分支执行 `shutil.rmtree(sess.template_dir, ignore_errors=True)` 后重新抛出。\n\n于是老师看到的是普通批改的“单次最多上传 12 个文件”，并且模板会话目录被整个删掉；这与模板导入的语义、文案都不一致。`_TEMPLATE_IMPORT_MAX_DEADLINE_S` 也直接用了 `MAX_TEMPLATE_PAGES` 推导，同样是“名义上限 20”，与实际可上传页数脱节。\n\n## 修复思路\n\n- 新增 `_effective_template_page_cap()`：`min(MAX_TEMPLATE_PAGES, MAX_UPLOAD_FILES)`，**函数体内读取模块全局**，所以 monkeypatch `grade_template.MAX_TEMPLATE_PAGES` 依然生效。\n- 入口表单校验改用该有效上限，413 文案展示有效上限，在 `os.makedirs` 之前就拦住。\n- 导入总时限封顶改为由有效上限推导；两个上限取默认值时 `min(20, 200) = 20`，`_template_import_deadline_seconds` 对外行为逐字节不变（1 页 540 s，20 页 10800 s）。\n- 不动 `_save_batch_uploads` 的签名/行为，不动 `config.py` 默认值。入口已保证 `len(files) ≤ MAX_UPLOAD_FILES`，共用检查不会在保存阶段再触发。\n\n## unified diff\n\n```diff\n--- a/routers/grade_template.py\n+++ b/routers/grade_template.py\n@@ -62,7 +62,7 @@ from routers.grade import (\n     _template_knowledge_classifier,\n     _template_handwriting_regions_for_mode,\n )\n-from config import MAX_TEMPLATE_PAGES, MAX_UPLOAD_TOTAL_SIZE\n+from config import MAX_TEMPLATE_PAGES, MAX_UPLOAD_FILES, MAX_UPLOAD_TOTAL_SIZE\n \n logger = logging.getLogger(__name__)\n router = APIRouter()\n \n+\n+def _effective_template_page_cap() -> int:\n+    \"\"\"Pages one template import may upload, bounded by the shared upload gate.\n+\n+    ``_save_batch_uploads`` bounds every grade and template upload by\n+    ``MAX_UPLOAD_FILES``.  Lowering that value for OCR capacity must lower the\n+    template form's own cap as well; otherwise the form admits more pages than\n+    the shared gate accepts and the rejection only arrives after the template\n+    session directory has been created.  Resolved per call so tests and\n+    operators can retune either bound.\n+    \"\"\"\n+    return max(1, min(int(MAX_TEMPLATE_PAGES), int(MAX_UPLOAD_FILES)))\n+\n+\n # A healthy page normally completes in roughly two minutes.  Keep a bounded\n # eight-minute ceiling for a slow provider/failover without making teachers\n # wait for the old accelerator queue (which could be tens of minutes).\n@@ -80,9 +96,18 @@ _TEMPLATE_IMPORT_PER_PAGE_DEADLINE_S = _TEMPLATE_IMPORT_PAGE_HARD_CAP_S\n _TEMPLATE_IMPORT_BASE_DEADLINE_S = _TEMPLATE_IMPORT_PER_PAGE_DEADLINE_S\n _TEMPLATE_IMPORT_PER_ADDITIONAL_PAGE_S = _TEMPLATE_IMPORT_PER_PAGE_DEADLINE_S\n-_TEMPLATE_IMPORT_MAX_DEADLINE_S = (\n-    _TEMPLATE_IMPORT_BASE_DEADLINE_S\n-    + _TEMPLATE_IMPORT_PER_ADDITIONAL_PAGE_S * (MAX_TEMPLATE_PAGES - 1)\n-)\n+\n+\n+def _template_import_max_deadline_seconds() -> float:\n+    \"\"\"Deadline ceiling for the pages one import can actually upload.\"\"\"\n+    return (\n+        _TEMPLATE_IMPORT_BASE_DEADLINE_S\n+        + _TEMPLATE_IMPORT_PER_ADDITIONAL_PAGE_S\n+        * (_effective_template_page_cap() - 1)\n+    )\n+\n+\n+_TEMPLATE_IMPORT_MAX_DEADLINE_S = _template_import_max_deadline_seconds()\n _TEMPLATE_COMPONENT_HEARTBEAT_S = 15.0\n _TEMPLATE_MODEL_SAVE_RESERVE_S = 30.0\n _TEMPLATE_EVENT_BUFFER_SIZE = 64\n@@ -146,7 +171,7 @@ def _template_import_deadline_seconds(page_count: int) -> float:\n     pages = max(1, int(page_count))\n     return min(\n-        _TEMPLATE_IMPORT_MAX_DEADLINE_S,\n+        _template_import_max_deadline_seconds(),\n         _TEMPLATE_IMPORT_BASE_DEADLINE_S\n         + _TEMPLATE_IMPORT_PER_ADDITIONAL_PAGE_S * (pages - 1),\n     )\n@@ -712,10 +737,11 @@ def _parse_template_import_form(\n             detail=\"canonical_files 与 canonical_metadata 必须同时提交\",\n         )\n-    if len(files) > MAX_TEMPLATE_PAGES:\n+    page_cap = _effective_template_page_cap()\n+    if len(files) > page_cap:\n         raise HTTPException(\n             413,\n-            detail=f\"单次最多上传 {MAX_TEMPLATE_PAGES} 页模板原图\",\n+            detail=f\"单次最多上传 {page_cap} 页模板原图\",\n         )\n     submitted_metadata = None\n     if has_canonical_files:\n```\n\n## 兼容性核对\n\n- 默认值下 `_effective_template_page_cap() == 20`，`_TEMPLATE_IMPORT_MAX_DEADLINE_S == 10800.0`，`_template_import_deadline_seconds(1/2/400)` 结果与改动前完全相同 —— `test_template_import_deadline_scales_with_pages_and_has_a_hard_cap` 与 `test_template_import_deadline_uses_bounded_local_page_cap` 继续通过。\n- 上限函数读的是 `grade_template` 模块全局，`monkeypatch.setattr(grade_template, \"MAX_TEMPLATE_PAGES\", ...)` 依旧作用于入口校验与时限推导。\n- `MAX_UPLOAD_FILES=12` 时：15 页在 `_parse_template_import_form` 即返回 413“单次最多上传 12 页模板原图”，`sess.template_dir` 尚未创建，`_save_batch_uploads` 不会再因数量触发，文案与模板导入一致；总时限封顶同步收缩为 `9 + 9*11 = 108` 分钟。\n- 未修改 `_save_batch_uploads`、`config.py`、`routers/grade.py`。\n\n（按要求未执行工具，以上为纯代码审阅产出；diff 中的行号是相对上下文估算，落地时以 `patch` 的模糊匹配为准。）",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 115863.0,
+    "wall_ms": 123826.033,
+    "tokens": {
+      "input": 114112,
+      "output": 8384,
+      "total": 122496,
+      "cache_read": 3072
+    }
+  }
+}

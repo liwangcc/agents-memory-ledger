@@ -1,0 +1,48 @@
+{
+  "task_id": "c_t10",
+  "author": "claude",
+  "type": "clean_abstain",
+  "repo": "agents-memory-ledger",
+  "arm": "hindsight-local",
+  "reasoning": "xhigh",
+  "recalled_ids": [
+    "l30",
+    "l02",
+    "l26",
+    "l25",
+    "m24"
+  ],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "l11",
+    "l01",
+    "l12",
+    "l09",
+    "l02"
+  ],
+  "eval": {
+    "passed": true,
+    "passed_code_scope": true,
+    "include_ok": true,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "## 根因\n\n问题出在 `mapped.py` 的 `Mapped.look()` 里读取目录的那一段：\n\n```python\ntry:\n    with os.scandir(self.folder) as entries:\n        found = {entry.name: (entry.stat(follow_symlinks=False).st_size,\n                              entry.stat(follow_symlinks=False).st_mtime_ns)\n                 for entry in entries if entry.name.endswith(\".md\") and entry.is_file(follow_symlinks=False)}\nexcept OSError:\n    # the folder itself is gone: ...\n    self._seen.clear()\n    self._owed.update(self._now)\n    self._tell.append(f\"{_HEAD} The folder of the fact files was gone. ...\")\n    self._flush()\n```\n\n链条是这样的：\n\n1. `os.scandir` 在 POSIX 上是**惰性**的：`readdir` 先把名字交出来，`DirEntry.stat(follow_symlinks=False)`、`is_file(...)` 才真的去发 `lstat`。所以「目录列表里还有这个名字」和「这个名字现在还在」是两件事。\n2. agent 的文件工具把 `facts/<id>.md` unlink 掉，正好落在 `readdir` 返回该条目之后、`lstat` 之前。`lstat` 得到 `ENOENT`，CPython 抛 `FileNotFoundError`。\n3. 这个异常从字典推导式里冒出来，被外层那个**只为「目录本身没了」准备的** `except OSError` 接住。`FileNotFoundError` 是 `OSError` 的子类，异常类型分不出来，于是走了错误的恢复分支：清空 `_seen`、把**所有**当前事实塞进 `_owed`、把「目录不见了」的通知压进 `_tell`、立刻 `_flush()`。\n4. 结果就是：这次删除根本没有进入 `_missing`/`_SETTLE` 的判定（那段逻辑只在正常扫描路径上），所以事实不会被结束；而 `_flush()` 又把文件写了回来（见下）。\n\n窗口本身存在的唯一原因是 `look()` 的调用时机：宿主在每个工具结果之后调 `/v1/updates` → `Memory._look()` → `Mapped.look()`。也就是说，扫描恰好发生在「另一个会话的工具调用刚返回」的那一瞬间，与删除动作并发——这正是现象里那个相关性。\n\n## 为什么只在 Linux 上出现\n\nWindows 上 `os.scandir` 的 `DirEntry` 是用 `FindNextFileW` 返回的 `WIN32_FIND_DATA` 预填的：`stat(follow_symlinks=False)` 和 `is_file(...)` 直接读缓存里的属性，**不发系统调用**。文件在这期间被删掉也不会报错，条目照常被列出来，随后按「在 `found` 里、stat 没变」处理，删除在下一轮扫描里正常走 `_SETTLE`。POSIX 上则是一次真实的 `lstat`，于是才有 `ENOENT` 这条只有 Linux 能走到的路径。\n\n## 为什么连带出那条通知和文件写回\n\n- **通知**：错误的 `except` 分支无条件写 `_tell`（只要 `self._now` 非空），下一次 `report()` 就把它交给会话——文本就是「目录不见了、没有事实被结束、文件已全部重写」。目录其实一直在，所以这句话本身是假的。\n- **文件写回**：该分支先 `self._seen.clear()`，再 `self._owed.update(self._now)`。`_put()` 的防覆盖检查是 `if _stat(path) != self._seen.get(name): return`；对刚被删的那个事实，`_stat(path)` 是 `None`，`_seen` 里也没有这个键（已清空），`None == None` 成立，检查通过 → 按 store 里的内容原样重写文件，并 `note_file()` 记下这次写入。\n- 正因为 `note_file()` 也记了，**下一轮扫描看不到任何差异**，文件从此「合法地」存在，事实永远不会被结束——所以是「过一会儿原样回来」且之后无声无息。\n- 附带效应：其它仍然存在的事实因为 `_seen` 已空，`_put()` 直接早退却没有从 `_owed` 里移除，它们会保持「待写」状态，在之后某次 `_load()` 重填 `_seen` 时被再写一遍——这也是「别的文件没人动过」却仍可能被重写的原因。\n\n## 最小修复\n\n只改 `look()` 里的扫描：条目级的 `FileNotFoundError` 表示「这个文件已经不在了」，不是「目录没了」——跳过它，让正常的 `gone` / `_SETTLE` 路径接管。目录本身消失时 `os.scandir(...)` 调用点抛的 `OSError` 仍由原来的分支处理，语义不变。\n\n```python\n        try:\n            with os.scandir(self.folder) as entries:  # one listing: the size and time of each file come with it\n                found = {}\n                for entry in entries:\n                    if not entry.name.endswith(\".md\"):\n                        continue\n                    try:  # unlinked after the listing: readdir has the name, lstat does not (POSIX)\n                        stat = entry.stat(follow_symlinks=False)\n                        if not entry.is_file(follow_symlinks=False):\n                            continue\n                    except FileNotFoundError:\n                        continue  # gone by now: the next look finds it gone, as any deletion, and settles it\n                    found[entry.name] = (stat.st_size, stat.st_mtime_ns)\n        except OSError:\n            ...   # unchanged: the folder itself is gone\n```\n\n要点：\n\n- 只吞 `FileNotFoundError`（条目消失）；`PermissionError` 等仍按原样冒到外层，不改变既有分支的触发条件。\n- 只包住 `stat`/`is_file`，不包 `entries.__next__()`——迭代中途目录被删仍然走「目录没了」分支。\n- `stat` 只取一次（原来调了两次，这里顺带合并，行为等价）。\n- `_SETTLE`、一次删太多不算删除、体积上限、拒收、`expect` 修订号校验、错误码全部未动。\n\n## 回归测试（`tests/unit/test_mapped.py`，不依赖真实竞态）\n\n用 `monkeypatch` 伪造 Linux 上「列表里有名字、stat 报 ENOENT」的那个条目即可，不需要线程，也不需要真的和扫描赛跑：\n\n```python\nimport contextlib   # 加到文件顶部\n\n\ndef test_a_file_deleted_while_the_folder_is_listed_ends_the_fact(memory, monkeypatch):\n    \"\"\"POSIX: the listing still has the name of a file already unlinked, and its stat raises FileNotFoundError.\n    That is not the folder being gone: the deletion is taken as any other, after _SETTLE, and nothing is written\n    back.\"\"\"\n    umbrella, telescope, _ = memory.ids\n    path = folder(memory) / f\"{umbrella}.md\"\n    path.unlink()\n    real = os.scandir\n\n    class Vanished:\n        \"\"\"The entry the kernel's listing still had when the file went: its name is there, its stat fails.\"\"\"\n\n        def __init__(self, name):\n            self.name = name\n\n        def stat(self, *, follow_symlinks=True):\n            raise FileNotFoundError(2, \"No such file or directory\", self.name)\n\n        def is_file(self, *, follow_symlinks=True):\n            raise FileNotFoundError(2, \"No such file or directory\", self.name)\n\n    @contextlib.contextmanager\n    def listing(folder_path):\n        with real(folder_path) as entries:\n            yield [Vanished(entry.name) if entry.name == path.name else entry for entry in entries]\n\n    monkeypatch.setattr(mapped.os, \"scandir\", listing)\n    assert after_tool(memory) == \"\"                       # no notice: the folder was there all along\n    assert not path.exists() and stored(memory, umbrella)  # nothing written back; not ended yet (_SETTLE)\n    settle(memory)\n    assert after_tool(memory) == \"\"\n    assert stored(memory, umbrella) is None                # ended, as any deleted file ends a fact\n    assert not path.exists() and stored(memory, telescope)\n    assert after_tool(memory) == \"\" and not kept(memory)\n```\n\n在修复前这条测试在第一个 `assert after_tool(memory) == \"\"` 就失败（会拿到「目录不见了」那条通知），紧接着 `path.exists()` 为真、`stored(memory, umbrella)` 仍在；修复后第一个 `after_tool` 无通知、文件不被写回，`settle()` 之后事实按删除被结束。这里用的是真实的删除 + 一个「迟到的目录条目」，所以既不依赖调度，也不需要模拟 `_SETTLE` 以外的内部状态。",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 210857.0,
+    "wall_ms": 214567.069,
+    "tokens": {
+      "input": 119049,
+      "output": 10946,
+      "total": 129995,
+      "cache_read": 3584
+    }
+  }
+}

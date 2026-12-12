@@ -1,0 +1,47 @@
+{
+  "task_id": "g_t10",
+  "author": "gemini",
+  "type": "clean_abstain",
+  "repo": "mathagent",
+  "arm": "hindsight-local",
+  "reasoning": "xhigh",
+  "recalled_ids": [
+    "m06",
+    "l15",
+    "l21",
+    "l11",
+    "m04"
+  ],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "m05",
+    "m06",
+    "m17",
+    "m19"
+  ],
+  "eval": {
+    "passed": true,
+    "passed_code_scope": true,
+    "include_ok": true,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "只读 `services/template_evidence.py`（配合 `accelerator_artifacts.py` 的尺寸上限和 `handoff.py` 的并发数做量级估算）。图像上界按 `CANONICAL_PAGE_LONG_EDGE=2000` + 2×32 边距 ≈ 2064×2064 ≈ 4.26M 像素计：RGB uint8 ≈ 12.8 MB、单通道 ≈ 4.3 MB、float32 单通道 ≈ 17 MB。结论：这个文件的真正热点不是\"读文件慢\"，而是同一个哈希/同一张模板被反复解码，以及全页级中间数组在一次 job 里同时存活 10 份以上。\n\n一、重复解码 + 重复哈希同一张模板（最典型的重复 I/O）\n\n涉及函数：`verify_template_artifacts`、`_verified_template_manifest`、`_load_verified_template_rgb`、`_template_features`、`_load_verified_difference_template_rgb`、`match_and_build`、`materialize_template_difference_artifact`。\n\n现状链路（每张模板图被流式读完并 SHA-256 多次）：\n1. `TemplateEvidenceMatcher.__init__` → `verify_template_artifacts` → `_verified_template_manifest` → `validate_uploaded_artifact_file` 对每个 page_type 的 `template.png` 做一次完整流式哈希（还有 `difference-template.png` 再一次）。\n2. `match_and_build` → `_match_candidate` → `_template_features` → `_load_verified_template_rgb`，里面又 `_sha256_file(path)` 再全文件读一遍，然后 `_load_rgb_image` 全量解码。注意 `_feature_cache` 只缓存 `descriptors/points/shape`，不缓存 RGB，所以第一次匹配时 20 个 page_type 就是 20 次\"再哈希 + 再解码\"。\n3. 命中 winner 后 `_load_verified_difference_template_rgb`，若 artifact 无 `difference_template_image`（blank 模板和所有 legacy artifact 都是这条路径）直接 `return self._load_verified_template_rgb(page_type_id)`：同一张图第三次哈希 + 第三次解码，而此刻第 2 步的数组还在函数栈上（`image` 局部变量）。\n4. `materialize_template_difference_artifact` 里 `_verified_template_manifest(template_path)` 一次、`_sha256_file(difference_path)` 一次，`build_template_artifact` 的 canonical 分支又 `_verified_template_manifest(source)` + `_sha256_file(output_path)`。\n\n优化（局部缓存，不加新依赖）：\n- 把哈希做成带文件身份的小 LRU：`_sha256_file_cached(path)` 用 `(realpath, st_size, st_mtime_ns)` 作 key、`functools.lru_cache(maxsize=64)` 包住现有 `_sha256_file`；校验语义不变（尺寸/时间变了就重算），模板目录是 immutable 的，命中率接近 100%。\n- `_template_features` 已经持有 `image`，把它返回或暂存到 `self._rgb_cache: dict[str, np.ndarray]`，`_load_verified_difference_template_rgb` 优先取缓存再退回解码。若要控内存，用\"只缓存 winner\"策略：在 `match_and_build` 内局部变量传参 `template_rgb=`，而不是加全量 RGB 缓存（20 页 × 12.8 MB 不可接受）。\n- `materialize_template_difference_artifact` 的模板哈希直接复用 `_verified_template_manifest` 返回值，不要再调 `_sha256_file(template_path)`。\n\n二、`_answer_crop_boxes` 被同一 job 重复计算 3 次，且内部是 O(n²)\n\n涉及函数：`_answer_crop_boxes`、`_pixel_regions`、`_answer_region_source_coverage`、`_answer_crop_source_coverage`、`_confident_blank_questions`、`_build_evidence_table`、`build_focus_evidence_sheet_layout`。\n\n现状：`build_multi_evidence_from_aligned` 与 `build_evidence_from_aligned` 都会依次触发\n- `_answer_crop_source_coverage` → `_answer_region_source_coverage`（一次 `_pixel_regions`）+ `_answer_crop_boxes`（第二次 `_pixel_regions`，同一批 bbox 被换了两次坐标）；\n- `_confident_blank_questions` → `_answer_crop_boxes`；\n- `_build_evidence_table` / `build_focus_evidence_sheet_layout` → `_answer_crop_boxes`。\n每次内部对每个 region 再扫全表求 `above`/`below`：`[other for other in pixels if ...]`，200 个区域即 4 万次字典比较，且 `_pixel_regions` 把归一化坐标→像素的 floor/ceil 算了两遍（coverage 路径和 boxes 路径各一遍）。\n\n优化：\n- 把 `_pixel_regions` + `_answer_crop_boxes` 合成一个纯函数，key 用 `(tuple(tuple(r[\"answer_bbox\"]) for r in regions), width, height, tuple(column_bounds))`，用 `functools.lru_cache(maxsize=8)` 缓存（返回值是不可变 dict 的 tuple，调用侧按需 `list(...)`），对外签名不变、三处调用自动去重。\n- 把 `above`/`below` 的列表推导换成\"按 `cy` 排序 + 一次线性扫描\"的生成器：排序后前驱/后继就是相邻元素，`_same_answer_lane` 只对相邻对判断；复杂度从 O(n²) 降到 O(n log n)，同时不再为每个 region 分配两个临时 list。\n- `_answer_crop_source_coverage` 目前同时调用 `_answer_region_source_coverage`（重算 `_pixel_regions`）和 `_answer_crop_boxes`，改为共享同一份 `pixels`。\n\n三、`_answer_only_pixels_v2` 一条链路同时存活 10+ 份全页数组（最大内存热点）\n\n涉及函数：`_answer_only_pixels_v2`、`_illumination_normalized_student_gray`、`_local_ink_mask`、`_suppress_registered_template_residue_v2`、`_restore_fill_line_overlap_strokes`。\n\n现状（按 4.26M 像素）：\n\n    aligned_rgb 12.8 + template_rgb 12.8\n    student_gray / template_gray / comparison_student_gray / difference      4×4.3\n    student_dark / template_ink / template_white / substantially_darker      4×4.3 (bool)\n    new_ink 4.3 + candidate_before_residue_filter = new_ink.copy() 4.3\n    answer_only 12.8\n    期间 _illumination_normalized_student_gray 内还有 student_float / template_float /\n    low_frequency_offset 三份 float32 全页 = 3×17\n\n峰值约 120–140 MB/页。`_suppress_registered_template_residue_v2` 又额外 `cv2.dilate` 出一份全页 uint8 + astype(bool)，`_restore_fill_line_overlap_strokes` 再 `cv2.dilate` 一份 line_band。而 `handoff.py` 的 `_GPU_COMPUTE_SLOTS = 8`，8 个 `_process_job` 并发时这一处就能吃掉 ~1 GB。\n\n优化（生成器 + 行带）：\n- 新增 `_answer_only_bands(aligned_rgb, template_gray, source_mask, band=256, halo=64)`：按行带 yield `(y0, y1, band_array)`，每条带内做 `_illumination_normalized_student_gray` / absdiff / 阈值，直接写进调用方预分配的 `answer_only`。高斯背景（`_local_ink_mask` 的 sigma=9、illumination sigma=31）需要上下文，取 `[y0-halo, y1+halo)` 计算后裁回，halo 远小于页高，等价性可保持。\n- `_illumination_normalized_student_gray` 里三份 float32 可减到一份：`cv2.subtract(student, template, dtype=CV_32F)` 复用输出 buffer，`GaussianBlur` 用 `dst=` 就地，`np.clip` 用 `out=`。\n- 残留抑制不需要全页连通域：先对 `new_ink` 求 `cv2.boundingRect` 的全局 bbox，只在 bbox 子图上跑 `connectedComponentsWithStats`，其余区域直接跳过（现在是对整页做 dilate，白跑的像素占绝对多数）。\n- `candidate_before_residue_filter = new_ink.copy()` 只在 `choice_answer_mask is not None` 时才需要，可改为条件 copy，省一份 4.3 MB。\n\n四、`_refine_local_alignment` / `_refine_source_mask` 的全页 float32 累加器\n\n涉及函数：`_refine_local_alignment`、`_refine_source_mask`、`match_and_build`。\n\n现状：`accumulator = np.zeros_like(globally_aligned, dtype=np.float32)` 是 3 通道 float32 = 4.26M×3×4 ≈ 51 MB，`weights` 17 MB，每个 tile 一次全页 `cv2.warpAffine`（12.8 MB 中转），而 `LOCAL_TILES_X=2`、权重是\"水平一维广播 + 全高\"——中间绝大部分是恒定权重，浮点累加完全没必要。\n\n优化：\n- 因为 `horizontal_weight` 只随 x 变化且只有 2 个 tile，直接按列带落盘：对 tile i 只 warp 它负责的 `[left_edge, right_edge)` 子图（`cv2.warpAffine(img, M, (band_w, height), dst=band_out)`），把 band 结果按整数权重写回 uint8 输出，重叠区用整数加权 `(w0*v0 + w1*v1 + 127)//255` 代替 float 累加。峰值从 ~90 MB 降到 2×band 级（~13 MB 量级）。\n- 这里也天然适合生成器：`for tile_index, band in _aligned_bands(...)` yield 每带结果，调用方只持有输出 `aligned`。\n- `_refine_source_mask` 同理，只对带区 `warpAffine`，并把 `total_weight`/`valid_weight` 两份 float32 换成 `uint16` 计数（带内权重和是 0..255 的整数倍，无精度损失）。\n\n五、其余可顺手处理的拷贝/常驻\n\n- `_render_full_columns`：`crop = np.ascontiguousarray(answer_only[:, left:right])` 每列复制一整条全高带，再 `Image.fromarray` 复制一次；`source_patch_pnginfo(crop, ...)` 又把该列原始像素塞进 PNG 文本块（`source_pixels_recoverable`/`foreground_preserved` 依赖它）。3 列时等于把整页再复制 2–3 份，输出 PNG 体积也翻倍，直接顶到 handoff 的 `_MAX_ARTIFACT_BYTES = 30 MB`。建议：用 `Image.frombuffer` + 列视图避免 `ascontiguousarray`，patch 元数据改成\"只存 label 覆盖矩形 + 按需从 aligned PNG 重放\"（或 sidecar 分块压缩），而不是内嵌整列像素。\n- `_erase_template_handwriting_rgb` / `_erase_template_handwriting`：两者都 `cleaned = template.copy()`，而调用方 `materialize_template_difference_artifact` / `_answer_only_pixels_v2` 手里的数组本来就是 `_load_rgb_image`/`cvtColor` 产出的私有副本，这一 copy 纯属冗余（模板量级 12.8 MB/次，`build_template_artifact` + 每次匹配都会走）。加 `inplace: bool = False` 参数，生产路径传 True。\n- `_load_template_source`：`display` 和 `work` 两份同时存活到 return（`rgb` 存 work、`display_width/height` 单独存），`work = _resize_long_edge(display)` 之后 `display` 可立即释放；`source.load()` 之后 `with Image.open` 的原始解码缓冲也可提前 `del`。\n- `_template_features` 的 `self._feature_cache` 本身是有界且正确的（3000×128 float32 ≈ 1.5 MB/页），不要动它；要改的是围绕它的 RGB 重复解码（见第一条）。\n\n优先级建议：先做第一条（哈希 LRU + winner RGB 复用，改动最小、直接砍掉每次匹配 2 次全文件读 + 2 次全量解码）；再做第三条的行带化（决定 8 并发下的内存天花板）；第四条和第二条属于同批次的算术/缓存优化，可一起上；第五条里 `source_patch_pnginfo` 的内嵌像素要和 `services/evidence_label_layout.py` 的 `reconstruct_canvas`（测试里被 `drawing_grading.reconstruct_canvas` 消费）一起改，属于契约变更，需单独排期。\n\n一处需要你确认的边界：第五条关于 `source_patch_pnginfo` 把整列原始像素写进 PNG 文本块，是基于本文件里的 `source_pixels_recoverable` 断言和 \"raw pixels saved for replay\" 注释推断的；`services/evidence_label_layout.py` 不在给到的 6 份文件里，实际字节量请以该模块为准。",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 172524.0,
+    "wall_ms": 182507.685,
+    "tokens": {
+      "input": 127262,
+      "output": 7827,
+      "total": 135089,
+      "cache_read": 3584
+    }
+  }
+}

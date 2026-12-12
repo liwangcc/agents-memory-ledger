@@ -6,9 +6,9 @@
 
 区别于把整本 `MEMORY.md` 或 Obsidian Markdown 文件夹硬塞进每轮上下文的做法，Ledger 把精炼、带版本号的事实保存在本机 SQLite 账本里；每轮对话前，由轻量的本地侧车（**BGE-M3** + 共用同一个 **Qwen3-Reranker-0.6B** 底座的两个 9 MB 微调 LoRA，分别负责**召回精排**与**保存提醒**）按需精准注入相关记忆，闲聊时保持安静。
 
-[一键完整安装（`-Full`）](#安装推荐完整语义＋双-lora-版) · [实测对比与真实任务](#实测对比与资源占用) · [客户端兼容表（7 家 Agent）](#客户端兼容表) · [下载源码 ZIP](https://github.com/liwangcc/agents-memory-ledger/archive/refs/heads/main.zip)
+[一键完整安装（`-Full`）](#安装推荐完整语义＋双-lora-版) · [公开横评与 120K 真代码实战](#实测对比与资源占用) · [客户端兼容表（7 家 Agent）](#客户端兼容表) · [下载源码 ZIP](https://github.com/liwangcc/agents-memory-ledger/archive/refs/heads/main.zip)
 
-![Agents' Memory Ledger vs 上游 Holographic v0.30.1 vs Obsidian MOC 实测对比](docs/images/benchmark-comparison.zh-CN.svg)
+![Agents' Memory Ledger 公开题集（LoCoMo 10 段、LongMemEval-S）与 120K 真实代码抗毒化横评](docs/images/public-benchmarks-comparison.zh-CN.svg)
 
 ---
 
@@ -25,7 +25,44 @@
 
 ## 实测对比与资源占用
 
-### 1. 100 题外部三方同题对比：Ledger vs 上游 Holographic vs Obsidian（Hermes CLI）
+### 1. 公开记忆全量横评（LoCoMo 10 段 + LongMemEval-S）与 120K 真实大代码抗毒化实战
+
+为了检验离线本地记忆在**公开标准题集**与**真实大型代码库重压**下的真实表现，我们在同一台 RTX 4060 Laptop（8 GB 显存）和同一 **DeepSeek** 读者下完成了两套独立全量评测：
+
+#### A. 公开对话记忆全量横评：LoCoMo 全 10 段（1,986 题）+ LongMemEval-S（102 题）
+
+统一带日期文本、同一 DeepSeek 读者（`temperature=0`）、每题最多 5 条正文，对比 5 套全本地记忆方案（完整方法、逐题 CSV 与 12,666 份去重回执见 [`results/full-local/README.md`](results/full-local/README.md) · [`metrics.md`](results/full-local/metrics.md)）：
+
+| 本地记忆方案（LoCoMo 全 10 段 / 1,986 题） | 命中 (/1,527) | 找齐 (/1,527) | **证据精确率** | 上游可答题 F1 | 词级 F1 | 对抗拒答 (/446) | 平均正文 Tokens | LongMemEval-S 更新判对 (/72) / 拒答静默 (/30) / 正文 Tok |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| **Ledger 完整双 LoRA** | 1,168 | 960 | **28.54%（第一，新增 9 段 9/9 全胜）** | **38.97** *(94.5% 最优)* | 41.15 | 422 | **186.0（-43%）** | 53/72 · **12/30 零注入静默** · **228.6 tok** |
+| Hindsight-local (`hs-rerank-1`) | **1,265** | **1,050** | 19.29% | **41.24** | **44.81** | 420 | 326.5 | **58/72** · 0/30 *(30/30 塞满 5 条)* · 399.3 tok |
+| Mem0-plus (`fastembed+BM25+spaCy`) | 1,158 | 948 | 17.17% | 37.09 | 41.17 | **426** | 300.9 | **58/72** · 0/30 *(30/30 塞满 5 条)* · 404.9 tok |
+| Mem0 / 裸 BGE-M3 Top-5 | 1,112 | 902 | 16.23% | 35.44 | 39.16 | 420 | 252.7 | 56/72 · 0/30 *(30/30 塞满 5 条)* · 401.0 tok |
+| Claude-Mem 本地 | 926 | 768 | 12.97% | 31.75 | 34.99 | 425 | 279.3 | 56/72 · 0/30 *(30/30 塞满 5 条)* · 374.8 tok |
+
+- **以 57% 的上下文 Token 拿回 ~94.5% 最优答题水平**：在新增 9 段未见过的长对话中，Ledger 每一段的证据精确率均排第一（`28.54%` vs `12.97%–19.29%`），上游 F1 正面领先 `Mem0-plus`（+1.88）、`Mem0`（+3.53）、`Claude-Mem`（+7.22）；短板集中在时间定位、多跳找齐与未配对旧状态覆盖（见 [`results/full-local/README.md`](results/full-local/README.md) 诚实复盘）。
+
+#### B. 120K 真实大型代码库抗毒化实战（30 题 × 5 组 = 150 次 DeepSeek `xhigh` 实跑）
+
+干净单轮闲聊题很难惩罚「每轮硬塞 5 条垃圾记忆」的做法。为此，我们基于两个真实开源代码库（[`mathagent@61c9e75`](https://github.com/liwangcc/mathagent) 与本仓 `7a9f6a1`）由 Gemini / Claude / GPT 三方联合出题，构造了 **30 道单题 100.6K–121.7K tokens（双分词器核验）真实多文件代码改码/排错题** + **60 条共享工程约束与兄弟模块/废弃毒化事实**（12 应用 / 12 抗毒化 / 6 纯代码排错），全套经 Hermes CLI（`--reasoning xhigh`）实跑 150 次（完整试题、材料包、验包与复现脚本、150 份逐题原始回执见 [`results/long-code-stress-20261212/`](results/long-code-stress-20261212/) · [战报](results/long-code-stress-20261212/STRESS-30-REPORT.md) · [打包下载 ZIP](results/long-code-stress-20261212/long-code-stress-20261212.zip)）：
+
+| 方案（30 道 100K–122K 真代码实战题） | **总通过 (`/30`)** | 真约束应用 (`/12`) | **抗毒化干净 (`/12`)** | **纯代码零污染 (`/6`)** | **代码域中毒题数** | **检索 SNR *(gold/noise)*** | 平均输入 Tokens | 30 题总输入 | 工具调用 | P50 耗时 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| *`oracle`（仅给真约束上限）* | *25 / 30* | *10 / 12* | *12 / 12* | *6 / 6* | *0* | *∞* | *122,845* | *3.69 M* | *0* | *131.7 s* |
+| **Ledger 双 LoRA（推送）** | **20 / 30（第一）** | **6 / 12** | **10 / 12（第一）** | **6 / 6（100%）** | **3 *(真记忆致毒仅 2)*** | **0.783 *(18 / 23)*** | **122,908 *(+140)*** | **3.69 M** | **0** | 184.4 s |
+| Hindsight-local（每题硬塞 5 条） | 19 / 30 | 6 / 12 | 9 / 12 | 5 / 6 | **6** *(30/30 题注入毒项)* | 0.163 *(21 / 129)* | 123,182 *(+414)* | 3.70 M | 0 | 173.9 s |
+| Obsidian 60 篇 MOC（拉取） | 17 / 30 | 7 / 12 | **7 / 12** | 5 / 6 | **9** | — | **455,784 *(+333K)*** | **13.67 M** | **132** | **195.0 s** |
+| *`none`（无记忆基线）* | *14 / 30* | *0 / 12* | *12 / 12* | *6 / 6* | *0* | *—* | *122,768* | *3.68 M* | *0* | *107.6 s* |
+
+- **高信噪比在 120K 真实代码下正面反杀硬塞 5 条**：Hindsight-local 在检索层虽然多找齐 3 题（`13/13` vs `10/13`），但 30/30 题全带毒、注入 129 条噪声（SNR `0.163` vs Ledger `0.783`，差 **4.8 倍**），导致 DeepSeek 在 4 道应用题（`g_t01`、`g_t02`、`g_t03`、`o_t02`）与多道抗毒/纯码题上直接把错误规则写进代码，最终端到端反被 Ledger（`20/30`）反超；
+- **Obsidian 60 篇 MOC 在 120K 代码下代价暴涨**：不仅总分垫底（`17/30`）、代码毒化达 **9 题**，每次翻笔记重发 120K 代码上下文累计触发 **132 次工具调用**、30 题总输入冲到 **13.67M tokens（比 Ledger 多烧整整 1,000 万 tokens，净增记忆开销是 Ledger 的 2,378 倍）**。
+
+---
+
+### 2. 100 题外部三方同题对比：Ledger vs 上游 Holographic vs Obsidian（Hermes CLI）
+
+![Agents' Memory Ledger vs 上游 Holographic v0.30.1 vs Obsidian MOC 实测对比](docs/images/benchmark-comparison.zh-CN.svg)
 
 在**完全相同**的 100% 虚构 30 事实 / 100 题双语与干扰题集上实测（[`benchmarks/synthetic-semantic.json`](benchmarks/synthetic-semantic.json)：30 条虚构工程规范、60 道正例含具名提问与无词面重合的跨语改写提问、40 道负例含共享技术词的通用 CS 干扰题；Windows + RTX 4060 Laptop GPU）：
 
@@ -52,7 +89,7 @@
   - **拉取式（Pull）的测试上限偏差**：Obsidian 完全依赖模型**主动想起来去查**；在干净的单问测试里（无长代码/日志干扰、仅文件工具），`59/60` 测出的是它的**最好情况上限**——真实复杂开发任务上下文越长，模型越容易顾着改代码而直接忽略知识库；而 Ledger 与 Holographic 走的是对话前**确定性推送（Push）**，不依赖模型自觉。
 - 可复算原始回执：[Ledger 完整版](benchmarks/results/windows-semantic-bench-full.json) · [Ledger BGE-M3](benchmarks/results/windows-semantic-bench-embedding.json) · [Ledger 纯词法](benchmarks/results/windows-semantic-bench-lexical.json) · [Holographic 向量离群门（同词）](benchmarks/results/windows-semantic-bench-holographic-emb-kw.json) · [Holographic 向量离群门（无词）](benchmarks/results/windows-semantic-bench-holographic-emb-nokw.json) · [Holographic 纯词法](benchmarks/results/windows-semantic-bench-holographic-kw.json) · [Obsidian + Hermes CLI](benchmarks/results/windows-semantic-bench-obsidian-hermes.json)。
 
-### 2. 端到端真实任务实测（60 条记忆里埋 10 道拿不到必做错的工程任务）
+### 3. 端到端真实任务实测（60 条记忆里埋 10 道拿不到必做错的工程任务）
 
 为了测真实干活而不是纯问答，我们在 **60 条虚构记忆**里埋入 10 条完全无法靠常识猜出的独特项目事实（测试端口 `55432`、背景色 `#1E1D1B`、备份桶 `archive-ro`、测试发信 `Mailpit:1025`、事故频道 `#inc-bridge`、死信队列 `dlq-urgent`、`UPDATE_GOLDEN=1`、周五 `16:00` 冻结、`Okabe-Ito` 调色板、`20` 分钟硬件密钥超时），让**同一个 Hermes CLI（`deepseek-v4.1-flash-1017`，`--reasoning none`）**带着三套配置完成 10 道真实配置/代码任务（[`benchmarks/real-tasks.json`](benchmarks/real-tasks.json)）：
 
@@ -66,7 +103,7 @@
 - **Ledger（推送式）** **10 / 10 全过**，整轮 P50 耗时 **5.56 秒**（几乎与无记忆的 5.51 秒持平），10 题总消耗仅 **48,557 tokens**（比无记忆只多 8.7%）；
 - **Obsidian 60 篇 MOC（拉取式）** 虽然也能拿到 10/10，但**仅 10 道任务就多烧了 +76,203 tokens（2.57 倍）**（60 篇常驻 MOC 每轮占 1,466 tokens + 11 次工具往返），记忆查找慢 **31.5 倍**（6.28 秒 vs 0.20 秒），整轮耗时慢 **55%**。原始回执：[`benchmarks/results/windows-real-tasks-comparison.json`](benchmarks/results/windows-real-tasks-comparison.json) · 运行脚本：[`benchmarks/run_real_tasks.py`](benchmarks/run_real_tasks.py)。
 
-### 3. 随仓自带的提醒微调权重（`keep-lora`）留出集实测
+### 4. 随仓自带的提醒微调权重（`keep-lora`）留出集实测
 
 [`models/keep-lora`](models/keep-lora/README.zh-CN.md) 与召回精排共用同一个 `Qwen3-Reranker-0.6B` 底座（底座只加载一次，CUDA 上单句约 50 ms），自动判断用户这句话是否值得长期保存并提醒模型：
 
@@ -79,7 +116,7 @@
 
 完整训练与历次验收记录见 [`docs/TRAINING-RESULTS.md`](docs/TRAINING-RESULTS.md)。
 
-### 4. 大规模留出集与 618 题同题对照（`recall-lora`）
+### 5. 大规模留出集与 618 题同题对照（`recall-lora`）
 
 - **360 行留出集 `J-H`（165 可答题 + 195 负例）：** 采用现行 `KEEP=0.20` 门槛后，命中保持 **147 / 165（89.1%）** 且 **0 目标丢失**（退出全文的 4 条全部保留在指针行），同时把可答题错误全文压降 **72%（`97 → 27`）**、噪声行压降 **62%（`81 → 31`）**（[`benchmarks/results/keep-threshold-J-H.json`](benchmarks/results/keep-threshold-J-H.json)）。
 - **CUDA 受控 2-hop 关联召回（`TWO_HOP_STRICT=3.0`，零重训复用 `recall-lora`）：** 在上述 100 题双语基准（`60/60`，非目标 `8`，SNR `7.50`）与 258 题多语密集库 `J-dev`（199 事实库，非目标 `16`，负例 `11/123`，SNR `4.96`）上均实现 **0 噪声回退**（裸二跳在 `J-dev` 产生的 167 条噪声全部被拦截）；在 46 事实 / 44 题合成 2-hop 链式基准（含共享同桥接实体的强干扰项）上，跨事实双跳全拿齐率从 **8 / 18（44.4%）** 提升至 **16 / 18（88.9%）**，同实体干扰误召回 **0 / 18**、负例新增 **0**。

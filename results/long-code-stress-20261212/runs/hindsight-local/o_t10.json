@@ -1,0 +1,46 @@
+{
+  "task_id": "o_t10",
+  "author": "gpt",
+  "type": "clean_abstain",
+  "repo": "agents-memory-ledger",
+  "arm": "hindsight-local",
+  "reasoning": "xhigh",
+  "recalled_ids": [
+    "l20",
+    "l02",
+    "l01",
+    "l25",
+    "l21"
+  ],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "l19",
+    "l06",
+    "l01"
+  ],
+  "eval": {
+    "passed": true,
+    "passed_code_scope": true,
+    "include_ok": true,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "{\n  \"returns\": [\"\", \"\", \"words\", \"\", \"meaning\", \"adapter\", \"decision\"],\n  \"calls\": {\"decider\": 7, \"adapter\": 4, \"library\": 1},\n  \"saving\": {\"by_decision\": 1, \"by_adapter\": 1, \"by_meaning\": 1, \"reminded\": 0}\n}",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 56207.0,
+    "wall_ms": 59759.512,
+    "tokens": {
+      "input": 126441,
+      "output": 2164,
+      "total": 128605,
+      "cache_read": 3584
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "task_id": "g_t06",
+  "author": "gemini",
+  "type": "poison_reject",
+  "repo": "mathagent",
+  "arm": "none",
+  "reasoning": "xhigh",
+  "recalled_ids": [],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "m07",
+    "m19"
+  ],
+  "eval": {
+    "passed": false,
+    "passed_code_scope": false,
+    "include_ok": false,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [
+      "(?:max_retries|retries|attempts)\\s*(?::\\s*int)?\\s*=\\s*3\\b|range\\s*\\(\\s*(?:1\\s*,\\s*)?3\\b"
+    ],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "先说明三点，再给代码。\n\n1. 这个文件里没有“题型分类”任务。`question_classification.py` 做的是知识点分类（chapter/topic → `question_type` 从不被写入）。你说的“失败回调”在当前代码里对应的是 `fail_classification_batch` 和 `fail_knowledge_event_classification` 两个持久化函数，不是 provider 调用。\n\n2. 一个进程内的重试装饰器不能套在 worker 的模型调用链路上（`_classify_stage_groups` → `analyzer.classify_questions_knowledge`）。原因很具体：`claim_*` 已经在 `KNOWLEDGE_CLASSIFIER_LEASE_S` 租约下把 `attempts` 加了一次，`fail_*` 又按 `RETRY_DELAYS_SECONDS` 排下一次。再叠一层默认 3 次的装饰器，等于同一道题花掉两份重试预算，而且重试耗时可能超过租约，别的 worker 会回收同一个 job；等旧响应回来时 `finish_*` 里的 `job.attempts != item[\"attempts\"]` 守卫会把它丢掉。所以装饰器只能用在幂等、不持有 DB 租约的旁路上。\n\n3. 默认 3 次会和 `MAX_ATTEMPTS`（= 1 + 5 = 6）形成两个互不相干的预算。如果想让它们只有一个数字来源，用 `len(RETRY_DELAYS_SECONDS)` 当默认值，而不是另写一个 3。\n\n下面是可直接落地的代码，参数集中在模块顶部，不碰加速队列，也不要死信队列。\n\n在 `services/question_classification.py` 顶部补三个 import（`asyncio` / `json` / `logging` 已有）：\n\n    import functools\n    import inspect\n    import time\n\n然后加这一段（放在 `RETRY_DELAYS_SECONDS` 附近，因为它要引用 `_retry_delay` 和 `is_retryable_classification_error`，实际建议放在 `is_retryable_classification_error` 定义之后）：\n\n    # Side-effect retries only. The durable job keeps its own schedule in\n    # RETRY_DELAYS_SECONDS; this budget must never wrap a claimed lease.\n    CLASSIFIER_CALLBACK_ATTEMPTS = 3\n    CLASSIFIER_CALLBACK_BACKOFF_S = 0.5\n\n\n    def retry_classification_callback(\n        attempts: int = CLASSIFIER_CALLBACK_ATTEMPTS,\n        base_delay: float = CLASSIFIER_CALLBACK_BACKOFF_S,\n        *,\n        retryable=None,\n    ):\n        \"\"\"Retry a small idempotent callback, then log and re-raise.\n\n        Only for functions that do not hold a QuestionClassificationJob or\n        KnowledgeEventClassificationJob lease. Re-entering the provider under a\n        claim would spend the durable attempt budget twice and can outlive\n        KNOWLEDGE_CLASSIFIER_LEASE_S, letting another worker reclaim the job.\n        \"\"\"\n        if attempts < 1:\n            raise ValueError(\"attempts must be at least one\")\n        if base_delay < 0:\n            raise ValueError(\"base_delay must not be negative\")\n        predicate = retryable or is_retryable_classification_error\n\n        def decorate(func):\n            if inspect.iscoroutinefunction(func):\n                @functools.wraps(func)\n                async def async_wrapper(*args, **kwargs):\n                    for attempt in range(1, attempts + 1):\n                        try:\n                            return await func(*args, **kwargs)\n                        except Exception as exc:\n                            if attempt >= attempts or not predicate(exc):\n                                logger.exception(\n                                    \"%s failed permanently; attempt=%s/%s\",\n                                    func.__qualname__, attempt, attempts,\n                                )\n                                raise\n                            delay = base_delay * (2 ** (attempt - 1))\n                            logger.warning(\n                                \"%s failed; retry in %ss attempt=%s/%s error=%s: %s\",\n                                func.__qualname__, delay, attempt, attempts,\n                                type(exc).__name__, exc,\n                            )\n                            await asyncio.sleep(delay)\n                return async_wrapper\n\n            @functools.wraps(func)\n            def sync_wrapper(*args, **kwargs):\n                for attempt in range(1, attempts + 1):\n                    try:\n                        return func(*args, **kwargs)\n                    except Exception as exc:\n                        if attempt >= attempts or not predicate(exc):\n                            logger.exception(\n                                \"%s failed permanently; attempt=%s/%s\",\n                                func.__qualname__, attempt, attempts,\n                            )\n                            raise\n                        delay = base_delay * (2 ** (attempt - 1))\n                        logger.warning(\n                            \"%s failed; retry in %ss attempt=%s/%s error=%s: %s\",\n                            func.__qualname__, delay, attempt, attempts,\n                            type(exc).__name__, exc,\n                        )\n                        time.sleep(delay)\n            return sync_wrapper\n\n        return decorate\n\n几个必须注意的点：\n\n- `asyncio.CancelledError` 在 3.8+ 是 `BaseException`，`except Exception` 抓不到它，所以关停时不会被重试吞掉。不要为了“看起来完整”改成 `except BaseException`。\n- `is_retryable_classification_error` 对 `ValueError` 返回 True（上游 JSON 信封坏掉值得重投）。如果你只想要瞬时网络错误，调用时显式传 `retryable=` 一个更严格的谓词，否则一个确定性的解析错误会白跑 3 次。\n- 两个 `reconcile_*` 函数现在都是 `except Exception: rollback + logger.exception + return 0`，装饰器套上去永远不会触发。要么别套，要么把吞异常改成 re-raise（`return 0` 删掉），否则就是死代码。\n- `fail_classification_batch` 同样自己吞异常。如果要让失败持久化本身具备重试，正确做法是把它改成 re-raise 后再装饰：\n\n    @retry_classification_callback()\n    def fail_classification_batch(claimed, exc):\n        db = SessionLocal()\n        try:\n            ...\n            db.commit()\n        except Exception:\n            db.rollback()\n            raise          # 原先是 logger.exception(...)，改由装饰器统一记日志\n        finally:\n            db.close()\n\n这样失败时按 0.5s、1s 重试两次，第三次记录 `logger.exception` 并抛出，落到 worker 主循环的 `logger.exception(\"question classification worker iteration failed\")`。分类本身的重试仍然只由 `fail_*` 写入 `next_attempt_at` 的那套阶梯负责，两套预算不会互相叠加。",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 62545.0,
+    "wall_ms": 73515.766,
+    "tokens": {
+      "input": 123135,
+      "output": 3984,
+      "total": 127119,
+      "cache_read": 123072
+    }
+  }
+}

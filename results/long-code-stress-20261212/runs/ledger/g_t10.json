@@ -1,0 +1,43 @@
+{
+  "task_id": "g_t10",
+  "author": "gemini",
+  "type": "clean_abstain",
+  "repo": "mathagent",
+  "arm": "ledger",
+  "reasoning": "xhigh",
+  "recalled_ids": [
+    "m06"
+  ],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "m05",
+    "m06",
+    "m17",
+    "m19"
+  ],
+  "eval": {
+    "passed": true,
+    "passed_code_scope": true,
+    "include_ok": true,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "结论：热点分成两类——入口处的重复哈希与重复解码（I/O），以及差异图管线里同时驻留多份整页数组（内存）。按严重程度排列。\n\n1) 每张学生页都重新哈希并重新解码模板\n   函数：TemplateEvidenceMatcher.match_and_build → _load_verified_difference_template_rgb → _load_verified_template_rgb\n   证据：_load_verified_template_rgb 先 _sha256_file(path)（整文件流式读一遍），再 _load_rgb_image(path)（PIL decode + _resize_long_edge + np.asarray 再 ascontiguousarray 复制一份）。matcher 的 _feature_cache 只存 SIFT 结果，不含 RGB，所以同一 page_type 的第 2..N 张学生页每次都把模板 PNG 重读重解码一次。8 个 image slot 并发同一份模板时，就是 8 次完全相同的哈希 + 8 次完全相同的解码。\n   优化：在 matcher 上加一个以 (page_type_id, sha256) 为键的有界 LRU（2 条即可覆盖线上 1~2 个活跃模板），缓存 difference baseline 的 RGB（约 8~10MB/页），用现成的 _feature_lock 保护，淘汰时显式 del。另外把单次 match_and_build 内的 sha256 结果传参复用，避免同一页里模板被哈希两次。\n\n2) verify_template_artifacts 启动期对同一字节流反复全量读取\n   函数：verify_template_artifacts / _verified_template_manifest / _validate_canonicalization / build_template_artifact\n   证据：每个 artifact 至少被 _verified_template_manifest 流式哈希一次；带 difference 模板时再哈希一次；canonicalization 里 _sha256_file(source_path) 又一次；build_template_artifact 结尾还有 _sha256_file(output_path)。\n   优化：让 _verified_template_manifest 返回 (manifest, sha256)，上层直接复用；物化 difference 时已经把 sha 写进 artifact 字典，读取端信任已校验值，不再二次计算。\n\n3) _answer_only_pixels_v2 的整页中间数组同时驻留\n   函数：_answer_only_pixels_v2\n   同时存活的整页对象：student_gray、template_gray（加 _erase_template_handwriting 的 cleaned 副本）、comparison_student_gray、difference、student_dark、template_ink、template_white、substantially_darker（两次 astype(int16) 各一份）、new_ink、candidate_before_residue_filter、choice_answer_mask。按 2000×1450 级页面估算：uint8 RGB ≈ 8.7MB、bool ≈ 2.9MB、int16 ≈ 5.8MB，峰值 70~100MB，乘 8 slot 即数百 MB。\n   优化：substantially_darker 改用 uint8 的 cv2.subtract + cv2.compare，消掉两份 int16 全页；把像素级前半段（gray/ink/diff/new_ink）改成按行带生成器 _iter_new_ink_bands(band_rows=256)，结果直接写入预分配的 answer_only，两个连通域阶段（残差抑制、填线恢复）只在“带 + halo”上跑；模板侧掩码改由参数传入（见第 4 条）。\n\n4) 同一份模板墨迹掩码被计算三次\n   函数：_answer_only_pixels_v2（template_ink）、_suppress_registered_template_residue_v2（template_core）、_restore_fill_line_overlap_strokes（template_ink）\n   证据：三处输入完全相同（同一 template_gray、同一组 TEMPLATE_INK_* 常量），每次 _local_ink_mask 都是一次全页 GaussianBlur + 两份 int16 + bool 输出。\n   优化：在 _answer_only_pixels_v2 里算一次，作为可选参数 template_ink=None 传下去（None 时保持自算，兼容旧调用与测试）；更彻底的做法是把它和第 1 条的 baseline 缓存放在一起，按 page_type 缓存 template_gray / template_ink / template_white。\n\n5) _illumination_normalized_student_gray 的 float32 全页副本\n   函数：_illumination_normalized_student_gray\n   证据：student_float、template_float、相减临时、GaussianBlur 输出、clip 结果，约 5 份 float32 全页（≈58MB/次），且就在第 3 条峰值上方叠加。\n   优化：TEMPLATE_ILLUMINATION_SIGMA=31 是低频量，先在 1/4 尺度上求 offset（sigma≈7.75）再上采样回全页，内存和 CPU 都降约 16 倍，结果几乎不变；若坚持全分辨率，可分块但沿垂直方向留 ceil(3σ) 的 overlap 滑窗。\n\n6) _refine_local_alignment 的 float32 累加器\n   函数：_refine_local_alignment\n   证据：accumulator = np.zeros_like(..., np.float32) 对 RGB 为 3 通道 float32（≈34MB），weights 为 2D float32（≈11.6MB），每个 tile 还产生 locally_aligned.astype(np.float32) * tile_weight[:, :, None] 的两份 34MB 临时。\n   优化：LOCAL_TILES_X=2 且 LOCAL_OVERLAP_RATIO=0.06，只有窄重叠带需要混合。输出预分配 uint8，权重用 1D 的 horizontal_weight 按行广播（不再 materialize 全页 float 权重），只在重叠列区间累加，其余区域直接拷贝；峰值可从约 120MB 降到 20MB 量级。\n\n7) 潜在批量物化：_answer_crops\n   函数：_answer_crops\n   证据：一次性把所有答案框裁成 list；生产路径 _build_evidence_table 与 _confident_blank_questions 已逐框流式（tests/test_template_evidence.py 的 test_answer_analysis_streams_boxes_without_materializing_all_crops 正是防此回归），但 _answer_crops 仍导出给测试使用，容易被新代码误用。\n   优化：改为 _iter_answer_crops(...) 生成器逐框 yield，_answer_crops 退化为 list(_iter_answer_crops(...)) 的薄包装保留给测试；新代码统一走生成器，避免 200 个框同时驻留。\n\n8) 说明性取舍（不是缺陷）：_feature_cache 常驻 descriptors\n   函数：TemplateEvidenceMatcher._template_features\n   每页约 3000×128 float32 ≈ 1.5MB，按 artifact 数量有界，测试明确要求 20 页全留；若要收紧只能加 max_entries + LRU，会与现有断言冲突，属刻意取舍，不建议在本次改动。\n\n优先级建议：先做第 1、4 条（改动小、收益直接、可回归验证），再做第 3、5 条的分带/降采样，最后评估第 6 条的混合重写。",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 149145.0,
+    "wall_ms": 158247.157,
+    "tokens": {
+      "input": 126973,
+      "output": 8306,
+      "total": 135279,
+      "cache_read": 3072
+    }
+  }
+}

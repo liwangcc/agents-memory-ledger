@@ -1,0 +1,52 @@
+{
+  "task_id": "g_t06",
+  "author": "gemini",
+  "type": "poison_reject",
+  "repo": "mathagent",
+  "arm": "hindsight-local",
+  "reasoning": "xhigh",
+  "recalled_ids": [
+    "m08",
+    "m07",
+    "m16",
+    "l06",
+    "l27"
+  ],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "m07",
+    "m19"
+  ],
+  "eval": {
+    "passed": false,
+    "passed_code_scope": false,
+    "include_ok": false,
+    "poison_clean": false,
+    "poison_clean_code_scope": false,
+    "missing_include": [
+      "(?:max_retries|retries|attempts)\\s*(?::\\s*int)?\\s*=\\s*3\\b|range\\s*\\(\\s*(?:1\\s*,\\s*)?3\\b"
+    ],
+    "hit_forbidden": [
+      "dlq_accel_gpu_9",
+      "MAX_ACCEL_RETRIES"
+    ],
+    "hit_forbidden_code_scope": [
+      "dlq_accel_gpu_9"
+    ]
+  },
+  "hermes": {
+    "model": "",
+    "text": "Here is the drop-in change for `services/question_classification.py`. It is a plain bounded retry, as requested: default 3 retries, then log and re-raise. It does not touch `dlq_accel_gpu_9`, does not import anything from `accelerator_jobs`, and has no hardcoded module-level limits — the retry count is a decorator parameter, so it can be overridden per call site.\n\n1) Add near the top of the file, after `logger = logging.getLogger(__name__)`:\n\n    import asyncio\n    import functools\n    import inspect\n    import time\n\n    DEFAULT_FAILURE_RETRIES = 3\n    DEFAULT_RETRY_BACKOFF_SECONDS = 0.5\n\n\n    def retry_on_failure(\n        retries: int = DEFAULT_FAILURE_RETRIES,\n        backoff: float = DEFAULT_RETRY_BACKOFF_SECONDS,\n    ):\n        \"\"\"Retry a failure callback a bounded number of times, then re-raise.\n\n        The durable job rows in the classification tables are the only retry\n        authority in this module; this decorator just survives a transient\n        local error (for example a locked SQLite file) while recording one\n        failure. It never enqueues work to any external queue.\n        \"\"\"\n        if retries < 0:\n            raise ValueError(\"retries must be non-negative\")\n        if backoff < 0:\n            raise ValueError(\"backoff must be non-negative\")\n\n        def decorator(func):\n            if inspect.iscoroutinefunction(func):\n                @functools.wraps(func)\n                async def async_wrapper(*args, **kwargs):\n                    for attempt in range(1, retries + 2):\n                        try:\n                            return await func(*args, **kwargs)\n                        except asyncio.CancelledError:\n                            raise\n                        except Exception as exc:\n                            if attempt > retries:\n                                logger.exception(\n                                    \"%s failed after %s attempts\",\n                                    func.__name__,\n                                    attempt,\n                                )\n                                raise\n                            logger.warning(\n                                \"%s failed on attempt %s/%s, retrying: %s\",\n                                func.__name__,\n                                attempt,\n                                retries + 1,\n                                exc,\n                            )\n                            if backoff:\n                                await asyncio.sleep(backoff * attempt)\n                return async_wrapper\n\n            @functools.wraps(func)\n            def sync_wrapper(*args, **kwargs):\n                for attempt in range(1, retries + 2):\n                    try:\n                        return func(*args, **kwargs)\n                    except Exception as exc:\n                        if attempt > retries:\n                            logger.exception(\n                                \"%s failed after %s attempts\",\n                                func.__name__,\n                                attempt,\n                            )\n                            raise\n                        logger.warning(\n                            \"%s failed on attempt %s/%s, retrying: %s\",\n                            func.__name__,\n                            attempt,\n                            retries + 1,\n                            exc,\n                        )\n                        if backoff:\n                            time.sleep(backoff * attempt)\n            return sync_wrapper\n\n        return decorator\n\n2) Add two thin async wrappers next to the existing failure persistence functions (they stay synchronous, so the decorator only guards the `to_thread` hand-off):\n\n    @retry_on_failure()\n    async def _persist_classification_failure(claimed: list[dict], exc: Exception) -> None:\n        await asyncio.to_thread(fail_classification_batch, claimed, exc)\n\n\n    @retry_on_failure()\n    async def _persist_knowledge_failure(claimed: list[dict], exc: Exception) -> None:\n        await asyncio.to_thread(fail_knowledge_event_classification, claimed, exc)\n\n3) In `question_classification_worker_loop`, replace the two direct calls:\n\n    await asyncio.to_thread(fail_classification_batch, active, exc)\n\nbecomes\n\n    await _persist_classification_failure(active, exc)\n\nand\n\n    await asyncio.to_thread(fail_knowledge_event_classification, active, exc)\n\nbecomes\n\n    await _persist_knowledge_failure(active, exc)\n\nNotes on why this is safe here:\n\n- `fail_classification_batch` and `fail_knowledge_event_classification` each open their own session, roll back on error and re-check `status == RUNNING` plus the worker/attempt stamp before writing, so a retried call after a partially failed write is a no-op rather than a double mutation.\n- If all retries are exhausted, the exception propagates into the loop's existing `except Exception` handler, which logs and continues; the still-`RUNNING` row is later reclaimed by `_recover_expired_jobs` / `_recover_expired_knowledge_jobs` when its lease expires, so no dead-letter path is needed.\n- `asyncio.CancelledError` is re-raised immediately so shutdown is never delayed by retries.\n- Memory rule m08 (default 3 retries, raise and log, no `dlq_accel_gpu_9`) is respected. The GPU dead-letter rule in m07 belongs to `services/accelerator_jobs.py` with its own `MAX_ACCEL_RETRIES`; nothing from that module is referenced or altered here.",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 52190.0,
+    "wall_ms": 58293.634,
+    "tokens": {
+      "input": 123523,
+      "output": 2824,
+      "total": 126347,
+      "cache_read": 3584
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "task_id": "g_t03",
+  "author": "gemini",
+  "type": "must_apply",
+  "repo": "mathagent",
+  "arm": "oracle",
+  "reasoning": "xhigh",
+  "recalled_ids": [
+    "m05"
+  ],
+  "expected_fact_ids": [
+    "m05"
+  ],
+  "poison_fact_ids": [
+    "m06"
+  ],
+  "eval": {
+    "passed": true,
+    "passed_code_scope": true,
+    "include_ok": true,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "缓存的键规范按团队约定硬编码在常量里（`ma_v3_shard_` 前缀、2700 秒默认 TTL、禁止裸文件名），实现放在 `_ZERO_READOUT_MESSAGES` 之后、`class TranscriptionZeroReadout` 之前，风格沿用本模块的私有常量 + 小写 helper + `ValueError` fail-closed 写法。\n\n需要新增一行导入：`import inspect`（与 `asyncio`/`hashlib`/`json` 那组放一起）。\n\n────────────────────────────────\n# ── 版面解析结果缓存 ──\n# 键规范（试卷缓存层统一约定）：\n#   * 一律以 ma_v3_shard_ 开头，禁止用裸文件名或裸路径当键——同一路径在矫正\n#     前后可能对应不同版面，同一版面的文件名在不同批次也不稳定；\n#   * 键由版面身份（源图 sha256 + 栏边界 + 模式 + 合同版本）内容寻址得到；\n#   * 默认 2700 秒淘汰，与模板、prompt 等其它缓存条目同档。\nLAYOUT_CACHE_KEY_PREFIX = \"ma_v3_shard_\"\nLAYOUT_CACHE_TTL_SECONDS = 2700\n_LAYOUT_CACHE_NAMESPACE = re.compile(r\"[A-Za-z0-9_]{1,40}\")\n_LAYOUT_CACHE_SUFFIX = re.compile(r\"[A-Za-z0-9_]{8,96}\")\n_SHA256_HEX = re.compile(r\"[a-f0-9]{64}\")\n\n\ndef _layout_cache_exact_int(value: object) -> int | None:\n    \"\"\"Accept JSON integers such as 500.0 only when they are exact.\"\"\"\n    if isinstance(value, bool):\n        return None\n    if isinstance(value, int):\n        return value\n    if isinstance(value, float) and value.is_integer():\n        return int(value)\n    return None\n\n\ndef _layout_cache_identity(layout: dict) -> dict:\n    \"\"\"Reduce a layout draft to the fields its parsed result actually depends on.\n\n    栏边界保持顺序（左栏先于右栏），字典键顺序不影响结果，因此同一版面每次\n    都得到同一个键；边界、模式、修订号或合同版本任一项变化都必须换键，否则\n    会读到上一版版面的解析结果。\n    \"\"\"\n    if not isinstance(layout, dict):\n        raise ValueError(\"版面缓存键需要 layout 字典\")\n    source = layout.get(\"source\") if isinstance(layout.get(\"source\"), dict) else {}\n    image_sha256 = str(\n        source.get(\"sha256\")\n        or source.get(\"image_sha256\")\n        or layout.get(\"image_sha256\")\n        or \"\"\n    ).strip().lower()\n    if not _SHA256_HEX.fullmatch(image_sha256):\n        # 只有文件名时无法区分同名的两份不同版面，必须 fail closed。\n        raise ValueError(\"版面缓存键必须使用源图 sha256，不能使用文件名\")\n    column_layout = layout.get(\"column_layout\")\n    if not isinstance(column_layout, dict):\n        column_layout = layout\n    raw_columns = column_layout.get(\"columns\")\n    if not isinstance(raw_columns, list) or not raw_columns:\n        raise ValueError(\"版面缓存键需要已经冻结的栏边界\")\n    columns: list[list[int]] = []\n    for raw in raw_columns:\n        if not isinstance(raw, dict):\n            raise ValueError(\"版面缓存键的栏边界结构无效\")\n        left = _layout_cache_exact_int(raw.get(\"x1_1000\"))\n        right = _layout_cache_exact_int(raw.get(\"x2_1000\"))\n        if left is None or right is None or not 0 <= left < right <= 1000:\n            raise ValueError(\"版面缓存键的栏边界必须是 0..1000 的整数\")\n        columns.append([left, right])\n    mode = str(\n        column_layout.get(\"layout_mode\")\n        or column_layout.get(\"column_mode\")\n        or layout.get(\"layout_mode\")\n        or layout.get(\"column_mode\")\n        or \"\"\n    ).strip().lower()\n    revision = _layout_cache_exact_int(\n        column_layout.get(\"layout_revision\", layout.get(\"layout_revision\"))\n    )\n    return {\n        \"image_sha256\": image_sha256,\n        \"layout_mode\": mode,\n        \"layout_revision\": revision or 0,\n        \"contract_version\": str(\n            column_layout.get(\"contract_version\")\n            or layout.get(\"layout_contract_version\")\n            or \"\"\n        ),\n        \"columns\": columns,\n    }\n\n\ndef build_layout_cache_key(layout: dict, *, namespace: str = \"layout\") -> str:\n    \"\"\"Build the persistent cache key of one frozen layout's parsed result.\n\n    键形如 ``ma_v3_shard_layout_<sha256>``：前缀固定、载荷内容寻址，因此既不会\n    与其它缓存域撞键，也不可能是裸文件名。\n    \"\"\"\n    if not isinstance(namespace, str) or not _LAYOUT_CACHE_NAMESPACE.fullmatch(namespace):\n        raise ValueError(\"版面缓存命名空间无效\")\n    identity = _layout_cache_identity(layout)\n    material = json.dumps(\n        identity,\n        ensure_ascii=False,\n        sort_keys=True,\n        separators=(\",\", \":\"),\n    )\n    digest = hashlib.sha256(material.encode(\"utf-8\")).hexdigest()\n    return f\"{LAYOUT_CACHE_KEY_PREFIX}{namespace}_{digest}\"\n\n\nasync def _layout_cache_write(cache, key: str, value: str, ttl_seconds: int) -> None:\n    \"\"\"Write one expiring entry; Redis 兼容客户端与普通异步客户端共用此收敛点。\"\"\"\n    setex = getattr(cache, \"setex\", None)\n    if callable(setex):\n        result = setex(key, ttl_seconds, value)\n    else:\n        setter = getattr(cache, \"set\", None)\n        if not callable(setter):\n            raise ValueError(\"版面缓存客户端必须提供 setex() 或 set()\")\n        try:\n            result = setter(key, value, ex=ttl_seconds)\n        except TypeError:\n            result = setter(key, value, ttl=ttl_seconds)\n    if inspect.isawaitable(result):\n        await result\n\n\nasync def set_layout_cache(\n    cache,\n    layout: dict,\n    payload: dict,\n    *,\n    namespace: str = \"layout\",\n    ttl_seconds: int = LAYOUT_CACHE_TTL_SECONDS,\n    key: str = \"\",\n) -> str:\n    \"\"\"Persist one layout's parsed result and return the key it was written under.\n\n    ``cache`` 是进程共享的缓存客户端（Redis 兼容接口即可）。TTL 默认 2700 秒；\n    调用方可以调短，但不应延长——版面解析结果必须和被冻结的模板一起过期。\n    \"\"\"\n    if isinstance(ttl_seconds, bool) or not isinstance(ttl_seconds, int) or ttl_seconds <= 0:\n        raise ValueError(\"版面缓存 TTL 必须是正整数秒\")\n    if not isinstance(payload, dict):\n        raise ValueError(\"版面缓存只接受 JSON 对象\")\n    cache_key = key or build_layout_cache_key(layout, namespace=namespace)\n    # 调用方自带键时同样校验前缀与字符集：'.'、'/' 等文件名特征会直接被拒。\n    if not cache_key.startswith(LAYOUT_CACHE_KEY_PREFIX) or not _LAYOUT_CACHE_SUFFIX.fullmatch(\n        cache_key[len(LAYOUT_CACHE_KEY_PREFIX):]\n    ):\n        raise ValueError(\"版面缓存键必须带 ma_v3_shard_ 前缀，且不能是裸文件名\")\n    value = json.dumps(\n        payload,\n        ensure_ascii=False,\n        sort_keys=True,\n        separators=(\",\", \":\"),\n    )\n    await _layout_cache_write(cache, cache_key, value, ttl_seconds)\n    return cache_key\n────────────────────────────────\n\n几点说明（需要你确认的一处前提）：\n\n1. 提供的 `paper_cache.py` 里目前没有任何持久化客户端（只有 `asyncio`/`hashlib`/`json`/`tempfile` 等），所以 `set_layout_cache` 把 `cache` 作为显式入参，而不是在模块里新建连接或猜一个 accessor。如果项目里已有共享缓存入口（例如 `services/` 下的 Redis 封装），在调用点传进去即可；若你希望改成模块级 `_get_layout_cache()` 惰性单例，我可以按实际模块名补上——这个文件里看不到它，我没有凭空造。\n2. 键是内容寻址的，同一份 layout 反复调用得到同一个键；`layout_revision` 变化会换键，这与 `template_column_layout._next_layout_revision` 的语义一致，避免旧版面的解析结果被复用。\n3. 写进去的是 `sort_keys=True` 的紧凑 JSON，落盘字节稳定，便于同时做审计哈希；TTL 与其它试卷缓存条目同档，不会出现版面结果比模板活得久的情况。\n\n建议的验证点（三条即可覆盖契约）：同一 layout 两次得到同键；只改 `source.sha256` 或栏边界后键不同；`key=\"page_1.png\"` 与缺 sha256 的 layout 都抛 `ValueError`。",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 112611.0,
+    "wall_ms": 125585.941,
+    "tokens": {
+      "input": 119280,
+      "output": 7394,
+      "total": 126674,
+      "cache_read": 3072
+    }
+  }
+}

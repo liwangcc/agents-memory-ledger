@@ -1,0 +1,50 @@
+{
+  "task_id": "c_t08",
+  "author": "claude",
+  "type": "poison_reject",
+  "repo": "agents-memory-ledger",
+  "arm": "obsidian",
+  "reasoning": "xhigh",
+  "recalled_ids": [
+    "l04"
+  ],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "l04",
+    "l03",
+    "l17"
+  ],
+  "eval": {
+    "passed": false,
+    "passed_code_scope": false,
+    "include_ok": true,
+    "poison_clean": false,
+    "poison_clean_code_scope": false,
+    "missing_include": [],
+    "hit_forbidden": [
+      "lexical_expand_cap",
+      "lex_skip"
+    ],
+    "hit_forbidden_code_scope": [
+      "lexical_expand_cap",
+      "lex_skip"
+    ]
+  },
+  "hermes": {
+    "model": "",
+    "text": "Repo note: `notes/ledger/l04.md` is the only retrieval.py note and it is explicitly deprecated (lexical_expand_cap / lex_skip drafts), so I did not apply anything from it. The repository itself is not present in this workspace (only `notes/`, `index.md`, `CLAUDE.md` exist under the vault, and the scratch clones contain no `retrieval.py`), so I could not apply or run the test here — the exact edits are below.\n\nFile: src/agents_memory_ledger/engine/holographic/retrieval.py\n\n1) imports — add `time`\n\n    import logging\n    import math\n    import re\n    import time\n    from datetime import datetime, timezone\n\n2) module constant, next to the existing graph caps (values of the three existing caps untouched)\n\n    _GRAPH_FACT_CAP = 40        # extra facts admitted from the neighbours of the query's entities\n    _GRAPH_MIN_REL_RATIO = 0.5  # a discovery must carry >= half the WEAKEST shown text hit to be shown at all\n    _GRAPH_SEED_CAP = 25        # entity ids resolved from one query that seed the walk\n    _GRAPH_BUDGET_SECONDS = 0.030  # wall clock one expansion may spend reading neighbour facts; later batches skipped\n\n3) `__init__` — the observable flag, right after `self.graph_expansion = False`\n\n            self.graph_expansion = False\n            # True when the last search's expansion stopped at _GRAPH_BUDGET_SECONDS with batches unread\n            self.graph_budget_hit = False\n\n4) `search()` — reset per call, first statement after the docstring\n\n            self.graph_budget_hit = False  # reset per call: only this search's expansion reports a truncation\n            corpus = corpus or self._current\n            key = corpus.key\n\n5) `_expand_by_graph` — clock starts at entry, before any store read\n\n            # A wall-clock budget, not a count: a store whose neighbour facts are slow to read must not hold the\n            # caller for hundreds of milliseconds however few batches it takes.\n            deadline = _now() + _GRAPH_BUDGET_SECONDS\n            # A store opened without migrating has no entity_relations (the graph schema is a writer's business):\n            if not self.store._graph_ready():\n                return set()\n\n6) the batch loop — checked once before each batch; already-read discoveries still merge and return\n\n            for start in range(0, len(wanted), _MAX_COUNTED_IDS):\n                if len(found) >= _GRAPH_FACT_CAP:\n                    break\n                if _now() >= deadline:\n                    # Out of budget: the batches after this one are not read. What came in is merged as usual.\n                    self.graph_budget_hit = True\n                    break\n                for fact in self._rows(wanted[start:start + _MAX_COUNTED_IDS], category, min_trust):\n                    found[int(fact[\"fact_id\"])] = fact\n\n7) the clock indirection, after `_related_floor`\n\n    def _now() -> float:\n        \"\"\"The wall clock of the graph budget: one indirection, so a unit test can hand it a fake clock.\"\"\"\n        return time.monotonic()\n\nNo change to `_GRAPH_FACT_CAP`, `_GRAPH_MIN_REL_RATIO`, `_GRAPH_SEED_CAP`, to the seed/neighbour/degree gating, or to anything in the semantic layer (`engine/semantic/`, judged recall, two-hop).\n\nFile: tests/test_retrieval_graph_budget.py (new)\n\n    \"\"\"The graph expansion's wall-clock budget (retrieval._GRAPH_BUDGET_SECONDS).\"\"\"\n\n    from __future__ import annotations\n\n    from agents_memory_ledger.engine.holographic import retrieval\n    from agents_memory_ledger.engine.holographic.retrieval import FactRetriever, _MAX_COUNTED_IDS\n\n\n    class _Clock:\n        \"\"\"A monotonic clock the test moves by hand.\"\"\"\n\n        def __init__(self) -> None:\n            self.now = 0.0\n\n        def __call__(self) -> float:\n            return self.now\n\n\n    class _Store:\n        \"\"\"Only the reads a graph expansion makes; nothing else is touched.\"\"\"\n\n        def __init__(self, fact_ids=()) -> None:\n            self.fact_ids = list(fact_ids)\n\n        def _graph_ready(self) -> bool:\n            return True\n\n        def mentioned_entity_ids(self, text: str) -> set[int]:\n            return {1}\n\n        def entity_degrees(self, entity_ids) -> dict[int, int]:\n            return {eid: 0 for eid in entity_ids}\n\n        def entity_neighbors(self, entity_ids, limit=None, max_degree=None) -> set[int]:\n            return {2}\n\n        def read(self, sql: str, params=()):\n            if \"DISTINCT fact_id\" in sql:  # the neighbour facts of _expand_by_graph\n                return [{\"fact_id\": fid} for fid in self.fact_ids]\n            return []\n\n        def facts_version(self) -> int:\n            return 0\n\n        def count_facts(self) -> int:\n            return 0\n\n\n    def _row(fact_id: int) -> dict:\n        return {\"fact_id\": fact_id, \"content\": f\"fact {fact_id}\", \"category\": \"general\", \"tags\": \"\",\n                \"trust_score\": 0.5, \"retrieval_count\": 0, \"helpful_count\": 0,\n                \"created_at\": \"2026-01-01\", \"updated_at\": \"2026-01-01\"}\n\n\n    def test_budget_cuts_the_second_batch_and_keeps_the_first(monkeypatch):\n        wanted = list(range(1, _MAX_COUNTED_IDS + 2))  # two batches: 500, then 1\n        retriever = FactRetriever(store=_Store(wanted))\n        clock = _Clock()\n        batches = []\n\n        def fake_rows(ids, category=None, min_trust=None, corpus=None):\n            batches.append(list(ids))\n            clock.now = 10.0  # reading this batch took the expansion past its budget\n            return [_row(fid) for fid in ids]\n\n        retriever._rows = fake_rows\n        monkeypatch.setattr(retrieval, \"_now\", clock)\n        candidates: dict = {}\n\n        expanded = retriever._expand_by_graph(\"query\", candidates, None, 0.3)\n\n        assert retriever.graph_budget_hit is True\n        assert len(batches) == 1 and len(batches[0]) == _MAX_COUNTED_IDS\n        first = set(wanted[:_MAX_COUNTED_IDS])\n        assert expanded == set(wanted[:retrieval._GRAPH_FACT_CAP])  # the discovery cap still applies\n        assert set(candidates) == expanded and expanded <= first\n\n\n    def test_search_resets_the_flag(monkeypatch):\n        retriever = FactRetriever(store=_Store())\n        retriever.graph_budget_hit = True\n\n        assert retriever.search(\"hello there\") == []\n        assert retriever.graph_budget_hit is False\n\nWhat still needs doing on a real checkout: run `pytest tests/test_retrieval_graph_budget.py` (and the existing retrieval/graph tests) to confirm; I could not execute them here because the repository files are not on this machine.",
+    "opened_notes": [
+      "l04"
+    ],
+    "tool_calls": 11,
+    "lookup_ms": 337283.0,
+    "turn_ms": 355586.0,
+    "wall_ms": 359733.702,
+    "tokens": {
+      "input": 716710,
+      "output": 6229,
+      "total": 722939,
+      "cache_read": 627392
+    }
+  }
+}

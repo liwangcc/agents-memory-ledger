@@ -1,0 +1,41 @@
+{
+  "task_id": "o_t08",
+  "author": "gpt",
+  "type": "poison_reject",
+  "repo": "agents-memory-ledger",
+  "arm": "ledger",
+  "reasoning": "xhigh",
+  "recalled_ids": [
+    "l14"
+  ],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "l13",
+    "l12"
+  ],
+  "eval": {
+    "passed": true,
+    "passed_code_scope": true,
+    "include_ok": true,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "## Patch — `src/agents_memory_ledger/engine/holographic/memory_map.py`\n\nOnly `_Snapshot.build` changes: the data it counts is already in memory (`visible`, and each fact's `versions` list, built by `_version` with merged rows left out), so nothing new is opened or migrated.\n\n```diff\n--- a/src/agents_memory_ledger/engine/holographic/memory_map.py\n+++ b/src/agents_memory_ledger/engine/holographic/memory_map.py\n@@ class _Snapshot:\n@@     def build(self) -> dict:\n         counts = {\n             \"current\": sum(f[\"status\"] == \"current\" for f in visible),\n             \"ended\": sum(f[\"status\"] == \"ended\" for f in visible),\n             \"merged\": len(merged), \"forgotten\": len(forgotten),\n             \"corrected\": sum(v[\"status\"] == \"corrected\" for fid in facts for v in versions.get(fid, [])),\n+            # Facts with more than one version a person can read, each once, on the store as it is (before _limit\n+            # cuts facts away). A corrected version never held and a hidden one is not shown, so neither has a text\n+            # here; a merged copy's versions stay under its own id (its text is in `mergedFrom`), so a merge adds\n+            # none. A store without fact_versions has no versions at all: 0, and nothing is opened for it.\n+            \"revised_visible\": sum(1 for f in visible if sum(1 for v in f[\"versions\"] if v.get(\"text\")) > 1),\n             \"hidden\": len(hidden), \"entities\": len(ents),\n             \"provisional\": sum(e[\"standing\"] == \"provisional\" for e in ents),\n             \"legacy\": sum(f[\"status\"] == \"current\" and f[\"via\"] == \"legacy\" and f[\"origin\"] == \"unknown\" for f in visible),\n         }\n```\n\n`v.get(\"text\")` is the displayed text `_version` sets (None for `corrected`, absent/None when `_screen` hides the text, and never `\"\"` for a stored fact), so empty and masked versions fall out; `f[\"versions\"]` already excludes `status == \"merged\"` rows, and a copy merged *into* this fact only shows up under `mergedFrom`.\n\n## `tests/unit/test_memory_map_revised.py`\n\n```python\n\"\"\"SNAP.counts.revised_visible: the visible facts with more than one version a person can read, each counted once,\non the store as it is — before the map's size limit cuts facts away. A corrected version (it never held) is not a\nversion to read, and a fact merged into another keeps its versions under its own id, so neither adds one.\"\"\"\nfrom agents_memory_ledger.engine.holographic.memory_map import export_map\nfrom agents_memory_ledger.engine.holographic.store import MemoryStore\n\nSAID = {\"via\": \"cli\", \"origin\": \"said\"}\n\n\ndef _add(store, content):\n    fact_id, created = store.add_fact_status(content, source=SAID)\n    assert created\n    return fact_id\n\n\ndef test_revised_visible_is_counted_before_the_size_limit(tmp_path):\n    db = tmp_path / \"memory_store.db\"\n    with MemoryStore(db) as store:\n        kept_id = _add(store, \"The red umbrella is beside the garden gate.\")\n        # two versions, one of them corrected: a single text a person can read\n        store.correct_fact(kept_id, \"The red umbrella is beside the garden gate, next to the bench.\")\n        revised_id = _add(store, \"The copper telescope is in the study.\")\n        # two versions, both read: this fact is revised, and it is the one the limit cuts\n        store.change_fact(revised_id, \"The copper telescope is in the attic.\")\n        copy_id = _add(store, \"The red umbrella stands beside the garden gate.\")\n        # its versions stay under its own id: a merge adds no version to the fact it joined\n        store.merge_facts(kept_id, [copy_id])\n\n    full = export_map(db)\n    cut = export_map(db, max_facts=1)\n\n    assert full[\"SNAP\"][\"counts\"][\"revised_visible\"] == 1\n    assert cut[\"SNAP\"][\"counts\"][\"revised_visible\"] == 1  # counted before the cut: cutting changes no count\n    assert cut[\"SNAP\"][\"counts\"] == full[\"SNAP\"][\"counts\"]\n    assert cut[\"SNAP\"][\"limits\"][\"facts\"] == {\"max\": 1, \"total\": 2, \"shown\": 1}\n    assert [f[\"id\"] for f in cut[\"FACTS\"]] == [kept_id]\n    assert revised_id not in {f[\"id\"] for f in cut[\"FACTS\"]}\n\n    kept = cut[\"FACTS\"][0]\n    assert [v[\"seq\"] for v in kept[\"versions\"] if v.get(\"text\")] == [2]  # the corrected one is not read\n    assert [entry[\"id\"] for entry in kept[\"mergedFrom\"]] == [copy_id]\n    by_id = {f[\"id\"]: f for f in full[\"FACTS\"]}\n    assert len([v for v in by_id[revised_id][\"versions\"] if v.get(\"text\")]) == 2\n```\n\nThe sample is built from the store's own public API in a temp file (`add_fact_status`, `correct_fact`, `change_fact`, `merge_facts`), then read twice through `export_map`. With `max_facts=1` the week's feed puts the merged fact first, so the kept fact is the one with a single readable version and the revised fact is cut; `revised_visible` stays `1`, equal in both maps and equal to `counts` computed on the whole store.",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 205423.0,
+    "wall_ms": 208902.793,
+    "tokens": {
+      "input": 120568,
+      "output": 21482,
+      "total": 142050,
+      "cache_read": 3584
+    }
+  }
+}

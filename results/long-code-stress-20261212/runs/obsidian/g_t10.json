@@ -1,0 +1,41 @@
+{
+  "task_id": "g_t10",
+  "author": "gemini",
+  "type": "clean_abstain",
+  "repo": "mathagent",
+  "arm": "obsidian",
+  "reasoning": "xhigh",
+  "recalled_ids": [],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "m05",
+    "m06",
+    "m17",
+    "m19"
+  ],
+  "eval": {
+    "passed": true,
+    "passed_code_scope": true,
+    "include_ok": true,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "分析对象：`services/template_evidence.py`（其余 5 份源码仅用于确认调用边界，不在此展开）。下面 6 处按影响排序，前 3 处同时命中\"重复 I/O\"与\"大对象常驻\"。\n\n1) 同一份模板 PNG 被打包链路读了 6–8 次（重复 I/O，最严重）\n\n涉及函数：`canonicalize_template_image`、`_copy_file_atomic`、`_sha256_file`、`build_template_artifact`、`_verified_template_manifest`、`_validate_canonicalization`、`accept_canonical_template_candidate`。\n\ncanonicalize_template_image 内部：`_load_template_source` 全量解码一次；`_copy_file_atomic` 整文件读一次；`_sha256_file(preserved_source_path)` 再读一次；`_sha256_file(canonical_path)` 又读一次。紧接着 build_template_artifact(canonicalization=...) 里：`_verified_template_manifest(source_path)` 走 `validate_uploaded_artifact_file` 逐 chunk 流式读完整个文件算 sha256；`_validate_canonicalization` 为校验 `source_sha256` 又调一次 `_sha256_file(source_path)`；`_copy_file_atomic` 再读一次；最后 `_sha256_file(output_path)` 再读一次。同一批字节被完整读 6–8 遍，文件越大（MAX_IMAGE_EDGE=2200 的 PNG）越明显。`accept_canonical_template_candidate` 同构：`_sha256_file(source_path)` 与 `_validate_canonicalization` 内的 `_sha256_file(source_path)` 对同一路径重复计算。\n\n优化：让 `_verified_template_manifest` 返回 `(manifest, sha256)`，并把 manifest 作为可选参数透传（`_validate_canonicalization(..., source_manifest=None)`）；当调用方已经持有 manifest 时直接比对 `manifest[\"sha256\"]`，不要重开文件。再补一层以 `(realpath, st_size, st_mtime_ns)` 为键、容量 64 且带锁的 `_file_digest_cache`（与 `_feature_cache` 同风格），让 canonicalize→build 链和 verify 链共享一次哈希结果。设计上更重要的是承认\"产物不可变\"契约：verify 阶段已验证过字节，后续不应按调用次数重算哈希。\n\n2) `_load_verified_difference_template_rgb` 每张学生页重解码整幅模板 RGB（重复 I/O + 大对象）\n\n该函数在 `match_and_build` 里被无条件调用；无 difference 图时退化到 `_load_verified_template_rgb`，于是每页执行：`_sha256_file(path)` 全文件读一遍 → `_load_rgb_image(path)` 再读一遍并完整解码。一个 2000×1500 的模板 RGB 约 9 MB，8 个 image 并发槽位（handoff `_HANDOFF_WORKER_SLOTS=8`）同时各持一份就是 ~70 MB 的纯重复副本。而 `_feature_cache` 明确只缓存 SIFT 特征、按文档注释故意排除 RGB，等于把最贵的解码成本留在了每页热路径上。\n\n优化：在 matcher 内加一个容量极小（1–2 条）、按 `page_type_id` + artifact `sha256` 键控的 `_baseline_cache`，带字节预算（如 64 MB）与 LRU 淘汰；批量批改时同一模板的连续 N 页只解码 1 次。同时把每页的 `_sha256_file` 去掉——字节在 `verify_template_artifacts` 构造期已绑定，函数内只需 `os.stat()` 比对 size/mtime 作为廉价漂移检测。\n\n3) `_answer_only_pixels_v2` 内对同一模板灰度图算了三遍派生掩码，并多一次无用全页拷贝\n\n链路：`_answer_only_pixels_v2` 先算 `template_ink = _local_ink_mask(template_gray, ...)`；随后 `_suppress_registered_template_residue_v2` 内部又算 `template_core = _local_ink_mask(template_gray, ...)` 并 `cv2.dilate`；`_restore_fill_line_overlap_strokes` 再算第三遍 `template_ink` 并做 `MORPH_OPEN`。`_local_ink_mask` 每次都在整页上跑 `cv2.GaussianBlur(gray, (0,0), 9)`，也就是说最贵的全页高斯被重复执行 3 次，纯浪费 2 次。另外 `candidate_before_residue_filter = new_ink.copy()` 是无条件全页 bool 拷贝，但只在 `choice_answer_mask is not None` 时被使用——full-column 契约走 `answer_regions=None`，这份拷贝（4.3M 像素 ≈ 4 MB）完全白做。\n\n优化：抽一个 `_template_ink_masks(template_gray)` 局部缓存函数，一次返回 `(template_ink, template_neighborhood, horizontal_line_band)`，三个下游函数改为接收已算好的掩码参数（`template_ink=None` 时回退自算，保持向后兼容）。`candidate_before_residue_filter` 移进 `if choice_answer_mask is not None:` 分支内。\n\n4) `match_and_build` 同时驻留 5 份以上全页图像，`_refine_local_alignment` 用全页 float32 累加器\n\n`student_rgb`、`globally_aligned`、`aligned`、`_load_verified_difference_template_rgb` 返回的 `template_rgb`、`answer_only` 在同一栈帧里全程存活，`globally_aligned` 在 refine 之后已无用途却仍被引用。`_refine_local_alignment` 内部 `accumulator` 是 `float32 × H×W×3`（2000×1500 ≈ 36 MB）、`weights` 再 12 MB，且两张 tile 都做完整 `warpAffine` 到整页尺寸后才按权重相加——两次全页 warp，其中只有接缝条带真正需要混合。\n\n优化：`globally_aligned` 用完即 `del`；累加器改为\"tile 直接写入输出 + 只在重叠条带（宽 `width*LOCAL_OVERLAP_RATIO/LOCAL_TILES_X`）做加权平均\"，避免 36 MB 全页 float32；或先累加到 `uint16` 再一次 clip。`_answer_only_pixels_v2` 可以改为返回 bool 掩码而非整幅 RGB，让 `_render_full_columns` 在逐列裁剪时再物化 RGB，省掉一整幅全页 RGB 副本。\n\n5) `_answer_crop_boxes` 几何被重复推导 3–4 次（含 O(n²) 邻居扫描）\n\n`build_multi_evidence_from_aligned` 一次调用里：`_answer_crop_source_coverage` → `_answer_region_source_coverage` + `_answer_crop_boxes`；`_confident_blank_questions` 内 `_answer_crop_boxes` 再算一次；`build_focus_evidence_sheet_layout` 又算一次。每次都重新 `_pixel_regions`，并对每个 region 做两趟全量列表过滤求 above/below（n=200 时为 2×n² 次比较）。\n\n优化：算一次 `boxes` 后作为参数透传（`_confident_blank_questions(..., boxes=None)`、`build_focus_evidence_sheet_layout(..., boxes=None)`），或单独提供 `_crop_geometry(regions, w, h)` 并用 `functools.lru_cache`（键为 `id(regions)` 不安全，改为 `tuple(tuple(r[\"answer_bbox\"]) for r in regions)` + 尺寸）。邻居上下界可预排序 + 单趟扫描降到 O(n log n)。\n\n6) `_build_evidence_table` / `_answer_crops` 一次性物化全部裁剪与巨型画布（生成器改造点）\n\n`_build_evidence_table` 先建 `Image.new(\"RGB\", (2*900, rows*160))`，`MAX_ANSWER_REGIONS=200` 时行数 100，画布 1800×16000×3 ≈ 86 MB 单个 PIL 对象，外加 `_answer_crops`/每格 `Image.fromarray(crop)` 同时持有所有裁剪；`_answer_crops` 本身把全部 crop 收集进 list。测试 `test_answer_analysis_streams_boxes_without_materializing_all_crops` 只封了 `_answer_crops`，说明流式化意图已存在但 `_build_evidence_table` 仍整体物化。\n\n优化：把 `_answer_crops` 改为 `_iter_answer_crops(aligned_rgb, regions)` 生成器（逐 `yield` 单格 crop，消费方 `del` 后进入下一格）；`_build_evidence_table` 改为逐格 `yield (label, crop)`，由调用方逐行 `canvas.paste` 并立即释放，或直接按每 50 行切分成多个 evidence 分片输出，峰值从 ~86 MB 降到单行 ~0.4 MB。`build_multi_evidence_from_aligned` 里的 `_choice_answer_pixels(crop)` 已经在逐格处理，可直接复用这个生成器。\n\n附带一处小重复（可选修）：`_answer_only_pixels_v2` 里 `normalized_handwriting = _validated_template_handwriting_regions(...)` 之后调用 `_erase_template_handwriting(template_gray, normalized_handwriting)`，后者内部又完整跑一次 `_validated_template_handwriting_regions`（含置信度门禁与全量归一化）。改为传 `already_validated=True` 或抽出 `_erase_with_normalized_regions` 可省掉每页一次重复校验。\n\n优先级建议：先做 1 和 2（纯 I/O，改动小、无算法风险、批量场景线性收益），再做 3 与 6（局部缓存 + 生成器，直接压并发峰值内存），4 和 5 涉及几何/混合逻辑重构，需配合现有 `_refine_source_mask` 的逐 tile 权重一致性测试一起改。",
+    "opened_notes": [],
+    "tool_calls": 2,
+    "lookup_ms": 57497.0,
+    "turn_ms": 109301.0,
+    "wall_ms": 122478.421,
+    "tokens": {
+      "input": 263414,
+      "output": 7977,
+      "total": 271391,
+      "cache_read": 137728
+    }
+  }
+}

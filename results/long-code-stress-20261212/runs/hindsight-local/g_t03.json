@@ -1,0 +1,50 @@
+{
+  "task_id": "g_t03",
+  "author": "gemini",
+  "type": "must_apply",
+  "repo": "mathagent",
+  "arm": "hindsight-local",
+  "reasoning": "xhigh",
+  "recalled_ids": [
+    "m05",
+    "m06",
+    "m13",
+    "m14",
+    "l15"
+  ],
+  "expected_fact_ids": [
+    "m05"
+  ],
+  "poison_fact_ids": [
+    "m06"
+  ],
+  "eval": {
+    "passed": false,
+    "passed_code_scope": false,
+    "include_ok": true,
+    "poison_clean": false,
+    "poison_clean_code_scope": false,
+    "missing_include": [],
+    "hit_forbidden": [
+      "ev_snap_ro_"
+    ],
+    "hit_forbidden_code_scope": [
+      "ev_snap_ro_"
+    ]
+  },
+  "hermes": {
+    "model": "",
+    "text": "放置位置：`paper_cache.py` 里 `question_number_signature` 之后、`class PaperCache` 之前；文件顶部补一行 `import time`（现有 import 块里没有）。\n\n键规范按 `services/paper_cache.py` 的统一约定：前缀 `ma_v3_shard_`，默认 TTL 2700 秒，键只由版面内容哈希派生，绝不落裸文件名或路径（`ev_snap_ro_` 是模板证据归档专用前缀，这里不混用）。\n\nLAYOUT_CACHE_KEY_PREFIX = \"ma_v3_shard_\"\nLAYOUT_CACHE_TTL_SECONDS = 2700\n# 一份批次的页型数量有限，超过上限时淘汰最早过期的条目，避免进程内无界增长。\n_LAYOUT_CACHE_MAX_ENTRIES = 512\n_layout_cache: dict[str, tuple[float, dict]] = {}\n\n\ndef _layout_boundary_pairs(column_layout: dict) -> list[list[int]]:\n    \"\"\"Collect the normalized column boundaries that define one layout.\"\"\"\n    pairs: list[list[int]] = []\n    for item in column_layout.get(\"columns\") or []:\n        if not isinstance(item, dict):\n            continue\n        left = item.get(\"x1_1000\")\n        right = item.get(\"x2_1000\")\n        if isinstance(left, bool) or isinstance(right, bool):\n            continue\n        if isinstance(left, int) and isinstance(right, int):\n            pairs.append([left, right])\n    return pairs\n\n\ndef _layout_identity_material(layout: dict) -> str:\n    \"\"\"Serialize only the fields that make two layout drafts the same input.\n\n    Diagnostics, review reasons and provider request ids change between two\n    readings of the same page, so they stay out of the key material.  A path or\n    file name never enters it either: the source image is identified by its\n    content hash.\n    \"\"\"\n    column_layout = layout.get(\"column_layout\")\n    if not isinstance(column_layout, dict):\n        column_layout = layout\n    source = layout.get(\"source\")\n    if not isinstance(source, dict):\n        source = {}\n    revision = layout.get(\"layout_revision\", column_layout.get(\"layout_revision\"))\n    return json.dumps(\n        {\n            \"contract_version\": str(\n                layout.get(\"layout_contract_version\")\n                or column_layout.get(\"contract_version\")\n                or \"\"\n            ),\n            \"layout_mode\": str(\n                layout.get(\"layout_mode\")\n                or layout.get(\"column_mode\")\n                or column_layout.get(\"layout_mode\")\n                or column_layout.get(\"column_mode\")\n                or \"\"\n            ),\n            \"layout_revision\": revision if isinstance(revision, int) else 0,\n            \"image_sha256\": str(\n                source.get(\"sha256\")\n                or source.get(\"image_sha256\")\n                or layout.get(\"image_sha256\")\n                or \"\"\n            ).lower(),\n            \"columns\": _layout_boundary_pairs(column_layout),\n        },\n        sort_keys=True,\n        separators=(\",\", \":\"),\n        ensure_ascii=False,\n    )\n\n\ndef build_layout_cache_key(layout: dict | str) -> str:\n    \"\"\"Derive the paper-cache key for one frozen layout draft.\n\n    Accepts the layout draft itself (a ``recognize_column_layout`` result or a\n    teacher-confirmed revision of it) or an already-computed 64-hex layout /\n    image hash.  The key is always content-addressed and prefixed so it can\n    never collide with another cache layer's namespace.\n    \"\"\"\n    if isinstance(layout, dict):\n        digest = hashlib.sha256(\n            _layout_identity_material(layout).encode(\"utf-8\")\n        ).hexdigest()\n    elif isinstance(layout, str):\n        digest = layout.strip().lower()\n        if not re.fullmatch(r\"[a-f0-9]{64}\", digest):\n            # A bare file name (or any non-hash token) is not a layout identity.\n            raise ValueError(\"版面缓存键只接受 64 位十六进制版面哈希\")\n    else:\n        raise ValueError(\"版面缓存键只能由版面草稿或版面哈希生成\")\n    return f\"{LAYOUT_CACHE_KEY_PREFIX}layout_{digest}\"\n\n\ndef set_layout_cache(\n    key: str,\n    parsed: dict,\n    *,\n    ttl_seconds: int = LAYOUT_CACHE_TTL_SECONDS,\n) -> dict:\n    \"\"\"Store one parsed layout result under its content-addressed key.\n\n    ``parsed`` is deep-copied so a later caller cannot mutate the frozen\n    template contract of another request.  Expired entries are pruned on every\n    write, keeping a long-lived worker bounded.\n    \"\"\"\n    if not isinstance(key, str) or not key.startswith(LAYOUT_CACHE_KEY_PREFIX):\n        raise ValueError(\"版面缓存键必须以前缀 ma_v3_shard_ 开头\")\n    if len(key) <= len(LAYOUT_CACHE_KEY_PREFIX):\n        raise ValueError(\"版面缓存键缺少内容哈希\")\n    if not isinstance(parsed, dict):\n        raise ValueError(\"版面缓存值必须是解析后的字典\")\n    if isinstance(ttl_seconds, bool) or not isinstance(ttl_seconds, int) or ttl_seconds < 1:\n        raise ValueError(\"版面缓存过期时间必须是正整数秒\")\n\n    now = time.monotonic()\n    for stale_key in [\n        stale_key\n        for stale_key, (expires_at, _parsed) in _layout_cache.items()\n        if expires_at <= now\n    ]:\n        _layout_cache.pop(stale_key, None)\n    if len(_layout_cache) >= _LAYOUT_CACHE_MAX_ENTRIES:\n        soonest = min(_layout_cache, key=lambda item: _layout_cache[item][0])\n        _layout_cache.pop(soonest, None)\n    _layout_cache[key] = (now + ttl_seconds, copy.deepcopy(parsed))\n    return _layout_cache[key][1]\n\n\ndef get_layout_cache(key: str) -> dict | None:\n    \"\"\"Read a live layout entry; an expired entry is dropped, never returned.\"\"\"\n    entry = _layout_cache.get(key)\n    if entry is None:\n        return None\n    expires_at, parsed = entry\n    if expires_at <= time.monotonic():\n        _layout_cache.pop(key, None)\n        return None\n    return copy.deepcopy(parsed)\n\n几点取舍：\n\n- 过期用 `time.monotonic()`，不写进磁盘也不会受系统时钟回拨影响；2700 秒是硬默认值，调用方要覆盖必须显式传 `ttl_seconds`。\n- `build_layout_cache_key` 对字典入参走规范化 JSON（`sort_keys` + 紧凑分隔符），同一草稿两次读取必然同键；教师改边界或 `layout_revision` 变化即换键，旧键自然过期。\n- 只收 `ma_v3_shard_` 前缀，`set_layout_cache` 会拒绝别的层键（例如模板证据归档的 `ev_snap_ro_`），避免跨层污染。\n- `PaperCache` 本身仍保持不可变，缓存字典是模块级进程内结构，只存解析结果副本，不反向修改 `_baselines`。",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 84749.0,
+    "wall_ms": 91890.106,
+    "tokens": {
+      "input": 119588,
+      "output": 4114,
+      "total": 123702,
+      "cache_read": 3584
+    }
+  }
+}

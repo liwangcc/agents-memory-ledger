@@ -1,0 +1,41 @@
+{
+  "task_id": "g_t09",
+  "author": "gemini",
+  "type": "clean_abstain",
+  "repo": "agents-memory-ledger",
+  "arm": "oracle",
+  "reasoning": "xhigh",
+  "recalled_ids": [],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "l01",
+    "l02",
+    "l12",
+    "l18"
+  ],
+  "eval": {
+    "passed": true,
+    "passed_code_scope": true,
+    "include_ok": true,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "从 `holographic/__init__.py` 自身看，绝大多数 provider 状态（`_stores`、`_injected`、`_pending`、`_budget_*`、`_experience_stages`）都落在 `_op_lock`（RLock）和 `_serialized` 装饰器之内，所以真正的竞争不在这些字段上，而在两处“锁边界画错了地方”的结构上。\n\n════════════════════════════════════════\n第 1 处：`_catch_up_vectors()` 与 `prefetch()/_meaning_of()/_search()` 共享的 `self._embedder` / `self._rescorer`\n════════════════════════════════════════\n\n竞争点不是字典，而是两个**跨线程共享、内部可变、却受两种不同锁规则保护**的客户端对象。\n\n证据（同一份代码里两种相反的约定）：\n  • `prefetch` 被 `_serialized` 包住 → `_meaning_of()` 里 `self._embedder.query(query)`、`_unified_stream()` 里\n    `rescorer.scores(query, docs)` 都在 `_op_lock` 内执行，即**持锁做网络调用**（`_serialized` docstring 自己承认\n    “but for one call to the embeddings endpoint … bounded by embedding_timeout”）。\n  • `_catch_up_vectors()` 是刻意反过来的：\n        if not self._locked_until(deadline): return\n        try: store, tag = self._store, self._embedding.tag ; index = ...\n        finally: self._op_lock.release()\n    …之后在**完全不持锁**的情况下循环调用\n        self._embedder.usable() / .fact_batch(...) / .embed_facts(...) / .last_batch\n  • 调用者是 core 的 background worker（`sync_turn` 末尾 `self._catch_up_vectors()`），因此它与 gateway 线程上的\n    `prefetch` 是真正并发的。\n\n冲突的交错：\n  A 线程：`prefetch` → `_op_lock` 内 → `embedder.query()`\n  B 线程：`sync_turn` → `_catch_up_vectors` → 锁外 → `embedder.embed_facts()`\n  → 两者同时读写同一个 Embedder 的 `last_batch`、暂停/退避计数、`unavailable()` 判定、HTTP 会话复用状态。\n  `_meaning_stats()`（`stats` action，锁内）再读一次 `self._embedder.status()`，凑成三方。\n\n后果：\n  • `last_batch` 串味：一个 store 的批量失败被写进另一个 store 的统计（`_meaning_stats` 报错归属错误）。\n  • 退避/暂停阈值被两个线程的 `+=` / 覆盖丢更新，`unavailable()` 可能在一个线程刚判定可用时被另一线程置为暂停，\n    或反过来在暂停期内继续往 endpoint 发请求。\n  • `embed_facts` 的“被拒就减半重试”（`halves` 队列）与 `query` 的探测共用同一份预算判断，互相把对方的\n    `decisive/fair` 探测结果踩掉。\n  • 附带（非竞争但同源）：`_op_lock` 被网络 I/O 按住最长 `embedding_timeout + rerank_timeout`，`handle_tool_call`、\n    `shutdown`、`sync_turn` 全部被队头阻塞；`shutdown` 里的 `self._closed = True` 迟迟落不了地。\n\n最小锁粒度重构：\n  1. 新增 `self._net_lock = threading.Lock()`，只保护“一次对 Embedder/Rescorer 的调用”，与 `_op_lock` 不嵌套。\n  2. 把网络调用整体搬出 `_op_lock`：\n       - `_meaning_of`：锁内只取 `store/tag/index.ready()` 快照 → 释放 → `with self._net_lock: vector = embedder.query(q)`\n         → 重新取锁做 `retriever.meaning(...)` 合并。\n       - `_unified_stream`：`union` 与 `send_idx/docs` 都是纯本地数据，锁内算完后释放，`rescorer.scores()` 在\n         `_net_lock` 内调用，再取锁做 `blend_union/_bottom_cut/_free_places`。\n       - `_catch_up_vectors`：准入判断（`_open_here`、`index.pending`）用一个极短的 `_stores_lock` 临界区，\n         请求本身只走 `_net_lock`，删掉现在“借 `_op_lock` 做准入、`finally` 立刻释放”的绕行写法。\n  3. 于是 `_op_lock` 只管进程内内存状态（毫秒级），`_net_lock` 只管客户端状态（秒级），两者互不阻塞；\n     队列阻塞和 `last_batch` 串味同时消失。\n\n════════════════════════════════════════\n第 2 处：`sync_turn()` 的两段式临界区 + 以 `f\"{session_id}|{scope_key}\"` 为键的那一组平行字典\n（`_turns` / `_last_sync_origin` / `_turn_queries` / `_injected` / `_emitted` / `_receipted` / `_graced` /\n `_snapshots` / `_generations` / `_compacted_at` / `_precompact` / `_summary_signature`）\n════════════════════════════════════════\n\n这是典型的 TOCTOU：turn 号在第一次持锁时读出，快照在锁外解析，发布时只靠 `epoch + generation` 二元组校验，\n而淘汰路径根本不推进 `epoch`。\n\n证据：\n  • `sync_turn` 没有 `_serialized`：\n        with self._op_lock:\n            origin  = self._turns.get(key, 0)\n            previous = self._last_sync_origin.get(key)\n            view_turn = self._view_turn(key, user_content, origin, previous)\n            self._last_sync_origin[key] = view_turn\n            self._trim_presence()\n        # ←—— 锁在这里释放\n        snapshot = self._snapshot_of(messages, session_id=…, view_turn=view_turn)   # 锁外解析整份 transcript\n        self._sync_turn(..., snapshot=snapshot)                                     # 再次进锁，_publish_snapshot\n  • 两段之间，另一线程的 `prefetch` 会执行 `self._turns[key] = self._turns.get(key, 0) + 1`；\n    `_remember()` 的 LRU 淘汰会 `popitem` 并从 `_turns/_injected/_snapshots/_generations/_compacted_at/\n    _precompact/_turn_queries/_last_sync_origin` 里逐个 pop 同一个 key；\n    `on_session_switch(reset=True)` 会走 `_forget_presence()` + `_state_epoch += 1`。\n  • `_publish_snapshot` 的校验只有两条：\n        snapshot[\"epoch\"]      != self._state_epoch\n        snapshot[\"generation\"] != self._generations.get(key, 0)\n    但 `_remember` 的 `while len(self._injected) > _MAX_TRACKED_SESSIONS:` 淘汰分支**没有** `_state_epoch += 1`，\n    而 key 被重建时 `_generations` 又从 `0` 起算 —— 于是“淘汰前捕获的旧快照”和“淘汰后重生的 key”满足\n    `epoch == epoch && generation == 0 == 0`，旧 transcript 的行集合被当作新会话的 presence 证据发布。\n  • 键的分片淘汰点各不相同：`_turns` 只随 `_injected` 淘汰；`_last_sync_origin` 在自己的 `while len(...) >\n    _MAX_TRACKED_SESSIONS` 里 trim；`_turn_queries` 又在 `prefetch` 里 trim。因此“`_turns[key]` 在、`_injected[key]`\n    已没”的半条命状态是常态，`_view_turn` 匹配不到 digest 就退回 `previous + 1` 或 `origin`。\n\n后果：\n  • presence gate 的 `injected_turn > compacted_at` 比较跨了计数器纪元：把仍在 context 里的事实判成“已被压缩掉”\n    而重复注入，或把已消失的事实判成“仍可见”而永久压住。\n  • `_graced` 的“一次宽限”（`decided_at == turn` 才复用答案）用过期 turn 号判定，宽限要么被提前用光，要么永不失效。\n  • `_snapshot_of` 里 `turn = min(self._turns.get(key, 0), view_turn)` 可能拿到淘汰后归零的 turn，快照的 `turn`\n    小于实际注入 turn，`_presence_holds` 的 `injected_turn > snapshot[\"turn\"]` 分支被误触发。\n\n最小锁粒度重构（不新增锁，只收拢结构）：\n  1. 把 11 个平行 dict 合并成一个 per-key 记录：\n        self._keys: OrderedDict[str, _KeyState]\n        _KeyState(turn, turn_queries: deque, injected, emitted, receipted, graced,\n                  snapshot, generation, compacted_at, precompact, summary_signature,\n                  last_sync_origin, version)\n     一个 LRU、一个淘汰入口 `_evict(key)`，`_remember` / `_trim_presence` / `_forget_presence` 全部改走它，\n     保证“turn 号 / 注入表 / 快照 / generation”要么全在、要么全不在。\n  2. `_evict()`、`_forget_presence()`、`on_session_switch(reset)` 统一 `self._state_epoch += 1`（现在淘汰漏了）。\n  3. `sync_turn` 不再依赖 `epoch + generation`：锁内 capture 时把 `_KeyState.version` 一起记进 snapshot，\n     发布时做一次 compare-and-swap（`snapshot[\"version\"] != state.version` 就丢弃），锁外解析保持不动。\n     这比现在的二元组更严格，也不必把 transcript 解析搬回锁内。\n  4. `_snapshot_of` 不再单独读 `self._turns`/`self._precompact`，改为锁内一次性取 `_KeyState` 的\n     `(version, generation, epoch, turn, precompact)` 五元组，锁外只解析文本。\n\n════════════════════════════════════════\n为什么不是别的几处（避免误判）\n════════════════════════════════════════\n  • `_pending` / `_budget_last` / `_budget_dropped` / `_last_recall` / `_recall_error` / `_withheld`：全部只在\n    `_serialized` 入口内读写，RLock 已覆盖，不构成竞争；`_open` 淘汰 store 时 `_flush_counts` + `pop` 也在锁内。\n  • `_experience_stages`：`prefetch`/`_search`/`_run_tool` 的 `finally` 都在同一把 RLock 内，只是“实例级而非\n    per-session”的语义问题，不是并发问题。\n  • `_drop_cached` 的 `_state_epoch += 1` 是正确写法，问题恰恰在于 `_remember` 的淘汰路径没有照抄它。",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 143740.0,
+    "wall_ms": 150462.37,
+    "tokens": {
+      "input": 124185,
+      "output": 10879,
+      "total": 135064,
+      "cache_read": 3584
+    }
+  }
+}

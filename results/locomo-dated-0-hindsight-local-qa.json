@@ -1,0 +1,3688 @@
+[
+ {
+  "qid": "0",
+  "gold": [
+   "D1:3"
+  ],
+  "category": 2,
+  "shown": [
+   "D1:3",
+   "D7:1",
+   "D2:12",
+   "D5:1",
+   "D11:4"
+  ],
+  "ms": 459.51309999873047,
+  "tokens": 386,
+  "answer": "2023-05-07",
+  "abstain": false,
+  "f1": 0.3333333333333333
+ },
+ {
+  "qid": "1",
+  "gold": [
+   "D1:12"
+  ],
+  "category": 2,
+  "shown": [
+   "D1:14",
+   "D14:7",
+   "D16:8",
+   "D14:6",
+   "D17:13"
+  ],
+  "ms": 345.3871999990952,
+  "tokens": 322,
+  "answer": "2023-05-08",
+  "abstain": false,
+  "f1": 0.0
+ },
+ {
+  "qid": "2",
+  "gold": [
+   "D1:11",
+   "D1:9"
+  ],
+  "category": 3,
+  "shown": [
+   "D1:9",
+   "D4:11",
+   "D13:7",
+   "D4:15",
+   "D5:3"
+  ],
+  "ms": 360.1387999988219,
+  "tokens": 389,
+  "answer": "Counseling or mental health",
+  "abstain": false,
+  "f1": 0.2857142857142857
+ },
+ {
+  "qid": "3",
+  "gold": [
+   "D2:8"
+  ],
+  "category": 1,
+  "shown": [
+   "D2:8",
+   "D17:8",
+   "D17:7",
+   "D14:19",
+   "D7:13"
+  ],
+  "ms": 321.45669999954407,
+  "tokens": 403,
+  "answer": "Caroline researched adoption agencies and lawyers to start the adoption process.",
+  "abstain": false,
+  "f1": 0.3076923076923077
+ },
+ {
+  "qid": "4",
+  "gold": [
+   "D1:5"
+  ],
+  "category": 1,
+  "shown": [
+   "D11:12",
+   "D17:19",
+   "D13:13",
+   "D17:23",
+   "D16:9"
+  ],
+  "ms": 326.69779999923776,
+  "tokens": 363,
+  "answer": "Caroline's identity is female.",
+  "abstain": false,
+  "f1": 0.0
+ },
+ {
+  "qid": "5",
+  "gold": [
+   "D2:1"
+  ],
+  "category": 2,
+  "shown": [
+   "D2:1",
+   "D2:2",
+   "D7:22",
+   "D7:20",
+   "D8:30"
+  ],
+  "ms": 334.7326000002795,
+  "tokens": 233,
+  "answer": "2023-05-25",
+  "abstain": false,
+  "f1": 0.4444444444444444
+ },
+ {
+  "qid": "6",
+  "gold": [
+   "D2:7"
+  ],
+  "category": 2,
+  "shown": [
+   "D2:7",
+   "D9:1",
+   "D4:8",
+   "D16:2",
+   "D10:12"
+  ],
+  "ms": 322.8953999969235,
+  "tokens": 424,
+  "answer": "2023-07-17",
+  "abstain": false,
+  "f1": 0.4
+ },
+ {
+  "qid": "7",
+  "gold": [
+   "D2:14",
+   "D3:13"
+  ],
+  "category": 1,
+  "shown": [
+   "D16:15",
+   "D15:5",
+   "D3:13",
+   "D8:31",
+   "D3:23"
+  ],
+  "ms": 326.09750000119675,
+  "tokens": 343,
+  "answer": "Caroline is in a relationship.",
+  "abstain": false,
+  "f1": 0.0
+ },
+ {
+  "qid": "8",
+  "gold": [
+   "D3:1"
+  ],
+  "category": 2,
+  "shown": [
+   "D3:1",
+   "D5:1",
+   "D18:10",
+   "D6:1",
+   "D14:19"
+  ],
+  "ms": 365.5199000022549,
+  "tokens": 320,
+  "answer": "2023-07-03",
+  "abstain": false,
+  "f1": 0.2222222222222222
+ },
+ {
+  "qid": "9",
+  "gold": [
+   "D3:11"
+  ],
+  "category": 2,
+  "shown": [
+   "D3:11",
+   "D3:13",
+   "D16:5",
+   "D9:6",
+   "D19:9"
+  ],
+  "ms": 356.0139999972307,
+  "tokens": 450,
+  "answer": "2023-06-09",
+  "abstain": false,
+  "f1": 0.2222222222222222
+ },
+ {
+  "qid": "10",
+  "gold": [
+   "D3:13"
+  ],
+  "category": 2,
+  "shown": [
+   "D3:13",
+   "D12:15",
+   "D1:3",
+   "D4:5",
+   "D6:13"
+  ],
+  "ms": 365.96859999917797,
+  "tokens": 386,
+  "answer": "4 years",
+  "abstain": false,
+  "f1": 1.0
+ },
+ {
+  "qid": "11",
+  "gold": [
+   "D3:13",
+   "D4:3"
+  ],
+  "category": 1,
+  "shown": [
+   "D3:13",
+   "D3:1",
+   "D15:21",
+   "D19:1",
+   "D4:5"
+  ],
+  "ms": 333.20289999755914,
+  "tokens": 422,
+  "answer": "Caroline moved from her home country.",
+  "abstain": false,
+  "f1": 0.0
+ },
+ {
+  "qid": "12",
+  "gold": [
+   "D4:5"
+  ],
+  "category": 2,
+  "shown": [
+   "D4:5",
+   "D16:7",
+   "D15:21",
+   "D3:1",
+   "D8:17"
+  ],
+  "ms": 353.8595999998506,
+  "tokens": 362,
+  "answer": "Ten years ago.",
+  "abstain": false,
+  "f1": 0.6666666666666666
+ },
+ {
+  "qid": "13",
+  "gold": [
+   "D1:11",
+   "D4:13"
+  ],
+  "category": 1,
+  "shown": [
+   "D4:11",
+   "D1:9",
+   "D5:3",
+   "D7:7",
+   "D1:11"
+  ],
+  "ms": 344.97750000082306,
+  "tokens": 301,
+  "answer": "Counseling and mental health",
+  "abstain": false,
+  "f1": 0.5454545454545454
+ },
+ {
+  "qid": "14",
+  "gold": [
+   "D3:5",
+   "D4:15"
+  ],
+  "category": 3,
+  "shown": [
+   "D4:15",
+   "D5:3",
+   "D4:11",
+   "D7:5",
+   "D1:9"
+  ],
+  "ms": 434.52220000108355,
+  "tokens": 383,
+  "answer": "Yes, Caroline would likely still want to pursue counseling as a career if she hadn't received support growing up. Her motivation to pursue counseling came from her own journey",
+  "abstain": false,
+  "f1": 0.0625
+ },
+ {
+  "qid": "15",
+  "gold": [
+   "D1:12",
+   "D1:18",
+   "D5:4",
+   "D9:1"
+  ],
+  "category": 1,
+  "shown": [
+   "D8:34",
+   "D2:5",
+   "D16:2",
+   "D4:8",
+   "D5:4"
+  ],
+  "ms": 339.96129999650293,
+  "tokens": 389,
+  "answer": "Melanie participates in various outdoor activities such as hiking, camping, and pottery classes.",
+  "abstain": false,
+  "f1": 0.23529411764705882
+ },
+ {
+  "qid": "16",
+  "gold": [
+   "D5:4"
+  ],
+  "category": 2,
+  "shown": [
+   "D5:4",
+   "D14:4",
+   "D8:2",
+   "D16:8",
+   "D5:8"
+  ],
+  "ms": 339.0971000007994,
+  "tokens": 353,
+  "answer": "2023-07-02",
+  "abstain": false,
+  "f1": 0.3333333333333333
+ },
+ {
+  "qid": "17",
+  "gold": [
+   "D5:13"
+  ],
+  "category": 2,
+  "shown": [
+   "D5:13",
+   "D1:3",
+   "D7:1",
+   "D17:19",
+   "D9:6"
+  ],
+  "ms": 364.2815999992308,
+  "tokens": 391,
+  "answer": "2023-07-03",
+  "abstain": false,
+  "f1": 0.4
+ },
+ {
+  "qid": "18",
+  "gold": [
+   "D4:6",
+   "D6:16",
+   "D8:32"
+  ],
+  "category": 1,
+  "shown": [
+   "D6:16",
+   "D4:8",
+   "D16:2",
+   "D10:12",
+   "D4:6"
+  ],
+  "ms": 349.1633000012371,
+  "tokens": 388,
+  "answer": "The most recent camping location mentioned by Melanie is in the mountains.",
+  "abstain": false,
+  "f1": 0.13333333333333333
+ },
+ {
+  "qid": "19",
+  "gold": [
+   "D4:8",
+   "D6:6"
+  ],
+  "category": 1,
+  "shown": [
+   "D8:4",
+   "D10:8",
+   "D8:6",
+   "D9:1",
+   "D16:2"
+  ],
+  "ms": 348.1356999982381,
+  "tokens": 328,
+  "answer": "The kids like making things with clay, going on family beach trips, and biking.",
+  "abstain": false,
+  "f1": 0.0
+ },
+ {
+  "qid": "20",
+  "gold": [
+   "D6:4"
+  ],
+  "category": 2,
+  "shown": [
+   "D6:4",
+   "D16:8",
+   "D4:8",
+   "D6:6",
+   "D18:1"
+  ],
+  "ms": 334.07789999910165,
+  "tokens": 416,
+  "answer": "2023-07-05",
+  "abstain": false,
+  "f1": 0.3333333333333333
+ },
+ {
+  "qid": "21",
+  "gold": [
+   "D6:11"
+  ],
+  "category": 2,
+  "shown": [
+   "D6:11",
+   "D6:5",
+   "D8:17",
+   "D18:16",
+   "D14:23"
+  ],
+  "ms": 318.81139999677544,
+  "tokens": 267,
+  "answer": "2023-07-06",
+  "abstain": false,
+  "f1": 0.2222222222222222
+ },
+ {
+  "qid": "22",
+  "gold": [
+   "D6:9"
+  ],
+  "category": 3,
+  "shown": [
+   "D6:9",
+   "D8:19",
+   "D12:10",
+   "D6:7",
+   "D14:24"
+  ],
+  "ms": 354.58830000061425,
+  "tokens": 276,
+  "answer": "Yes, Caroline would likely have Dr. Seuss books on her bookshelf.",
+  "abstain": false,
+  "f1": 0.21052631578947367
+ },
+ {
+  "qid": "23",
+  "gold": [
+   "D6:10",
+   "D7:8"
+  ],
+  "category": 1,
+  "shown": [
+   "D6:10",
+   "D7:8",
+   "D7:10",
+   "D17:10",
+   "D15:28"
+  ],
+  "ms": 365.443899998354,
+  "tokens": 267,
+  "answer": "Melanie has read \"Charlotte's Web\", \"Bach\", and \"Mozart\".",
+  "abstain": false,
+  "f1": 0.4
+ },
+ {
+  "qid": "24",
+  "gold": [
+   "D5:4",
+   "D7:22"
+  ],
+  "category": 1,
+  "shown": [
+   "D7:20",
+   "D14:16",
+   "D13:14",
+   "D7:22",
+   "D17:16"
+  ],
+  "ms": 351.97169999810285,
+  "tokens": 265,
+  "answer": "Running is what Melanie does to destress.",
+  "abstain": false,
+  "f1": 0.2222222222222222
+ },
+ {
+  "qid": "25",
+  "gold": [
+   "D7:1"
+  ],
+  "category": 2,
+  "shown": [
+   "D1:3",
+   "D7:1",
+   "D5:1",
+   "D11:4",
+   "D7:2"
+  ],
+  "ms": 322.42480000059004,
+  "tokens": 392,
+  "answer": "2023-07-12",
+  "abstain": false,
+  "f1": 0.3333333333333333
+ },
+ {
+  "qid": "26",
+  "gold": [
+   "D7:8"
+  ],
+  "category": 2,
+  "shown": [
+   "D7:8",
+   "D17:10",
+   "D6:10",
+   "D17:18",
+   "D17:25"
+  ],
+  "ms": 350.04789999948116,
+  "tokens": 241,
+  "answer": "2023-10-13",
+  "abstain": false,
+  "f1": 0.0
+ },
+ {
+  "qid": "27",
+  "gold": [
+   "D7:5",
+   "D7:9"
+  ],
+  "category": 3,
+  "shown": [
+   "D1:9",
+   "D5:3",
+   "D4:11",
+   "D7:8",
+   "D7:7"
+  ],
+  "ms": 348.6953999999969,
+  "tokens": 350,
+  "answer": "UNKNOWN",
+  "abstain": true,
+  "f1": 0.0
+ },
+ {
+  "qid": "28",
+  "gold": [
+   "D8:9"
+  ],
+  "category": 2,
+  "shown": [
+   "D8:9",
+   "D19:1",
+   "D2:12",
+   "D13:1",
+   "D19:2"
+  ],
+  "ms": 333.17950000127894,
+  "tokens": 391,
+  "answer": "Last Friday",
+  "abstain": false,
+  "f1": 0.25
+ },
+ {
+  "qid": "29",
+  "gold": [
+   "D8:2"
+  ],
+  "category": 2,
+  "shown": [
+   "D8:2",
+   "D14:4",
+   "D16:8",
+   "D5:4",
+   "D5:8"
+  ],
+  "ms": 363.69330000161426,
+  "tokens": 353,
+  "answer": "Last Fri",
+  "abstain": false,
+  "f1": 0.0
+ },
+ {
+  "qid": "30",
+  "gold": [],
+  "category": 3,
+  "shown": [
+   "D3:2",
+   "D7:2",
+   "D9:2",
+   "D5:2",
+   "D14:34"
+  ],
+  "ms": 504.06759999896167,
+  "tokens": 289,
+  "answer": "Yes, Melanie would likely be considered a member of the LGBTQ community based on the information provided. She has been actively involved in LGBTQ-related activities such as attending LGBTQ",
+  "abstain": false,
+  "f1": 0.19047619047619047
+ },
+ {
+  "qid": "31",
+  "gold": [
+   "D4:8"
+  ],
+  "category": 2,
+  "shown": [
+   "D4:8",
+   "D9:1",
+   "D16:2",
+   "D2:7",
+   "D10:12"
+  ],
+  "ms": 314.45890000031795,
+  "tokens": 424,
+  "answer": "2023-06-27",
+  "abstain": false,
+  "f1": 0.4444444444444444
+ },
+ {
+  "qid": "32",
+  "gold": [
+   "D1:3",
+   "D3:1",
+   "D5:1",
+   "D8:17"
+  ],
+  "category": 1,
+  "shown": [
+   "D5:1",
+   "D1:3",
+   "D7:2",
+   "D14:33",
+   "D9:6"
+  ],
+  "ms": 333.393500000966,
+  "tokens": 338,
+  "answer": "Caroline has participated in several LGBTQ+ events:\n\n1. Pride Parade - Attended an LGBTQ+ pride parade last week.\n2. LGBTQ Support Group - Att",
+  "abstain": false,
+  "f1": 0.2857142857142857
+ },
+ {
+  "qid": "33",
+  "gold": [
+   "D5:1"
+  ],
+  "category": 2,
+  "shown": [
+   "D11:4",
+   "D5:1",
+   "D8:19",
+   "D14:23",
+   "D8:17"
+  ],
+  "ms": 336.4676999990479,
+  "tokens": 355,
+  "answer": "July 15, 2023",
+  "abstain": false,
+  "f1": 0.4444444444444444
+ },
+ {
+  "qid": "34",
+  "gold": [
+   "D3:3",
+   "D9:2"
+  ],
+  "category": 1,
+  "shown": [
+   "D15:11",
+   "D11:2",
+   "D13:1",
+   "D8:9",
+   "D15:3"
+  ],
+  "ms": 344.6923000010429,
+  "tokens": 417,
+  "answer": "Caroline has participated in several events to help children:\n\n1. Advocacy event: She organized a talent show for the kids at the youth center.\n2.",
+  "abstain": false,
+  "f1": 0.0
+ },
+ {
+  "qid": "35",
+  "gold": [
+   "D9:1"
+  ],
+  "category": 2,
+  "shown": [
+   "D9:1",
+   "D4:8",
+   "D16:2",
+   "D2:7",
+   "D10:12"
+  ],
+  "ms": 344.3418999995629,
+  "tokens": 424,
+  "answer": "2023-07-17",
+  "abstain": false,
+  "f1": 0.4444444444444444
+ },
+ {
+  "qid": "36",
+  "gold": [
+   "D9:2"
+  ],
+  "category": 2,
+  "shown": [
+   "D9:2",
+   "D9:6",
+   "D9:4",
+   "D3:11",
+   "D14:13"
+  ],
+  "ms": 364.80789999768604,
+  "tokens": 328,
+  "answer": "2023-07-17",
+  "abstain": false,
+  "f1": 0.4444444444444444
+ },
+ {
+  "qid": "37",
+  "gold": [],
+  "category": 1,
+  "shown": [
+   "D14:30",
+   "D13:8",
+   "D1:14",
+   "D17:13",
+   "D16:8"
+  ],
+  "ms": 335.6351000002178,
+  "tokens": 299,
+  "answer": "A painting",
+  "abstain": false,
+  "f1": 0.0
+ },
+ {
+  "qid": "38",
+  "gold": [
+   "D1:18",
+   "D3:14",
+   "D6:4",
+   "D8:4",
+   "D8:6",
+   "D9:1"
+  ],
+  "category": 1,
+  "shown": [
+   "D4:8",
+   "D18:19",
+   "D3:20",
+   "D6:16",
+   "D10:8"
+  ],
+  "ms": 357.9529000016919,
+  "tokens": 332,
+  "answer": "Melanie has done several activities with her family:\n\n1. Exploring nature (roasted marshmallows around the campfire)\n2. Roasting marshmall",
+  "abstain": false,
+  "f1": 0.0
+ },
+ {
+  "qid": "39",
+  "gold": [
+   "D10:3",
+   "D5:1",
+   "D9:12",
+   "D9:2"
+  ],
+  "category": 1,
+  "shown": [
+   "D3:2",
+   "D9:2",
+   "D11:8",
+   "D1:3",
+   "D15:3"
+  ],
+  "ms": 347.5017000018852,
+  "tokens": 376,
+  "answer": "Caroline is actively participating in the LGBTQ community by:\n\n1. Attending a mentorship program for LGBTQ youth\n2. Joining a mentorship program for",
+  "abstain": false,
+  "f1": 0.21621621621621623
+ },
+ {
+  "qid": "40",
+  "gold": [
+   "D10:8",
+   "D6:16"
+  ],
+  "category": 1,
+  "shown": [
+   "D10:10",
+   "D10:8",
+   "D14:8",
+   "D17:18",
+   "D3:16"
+  ],
+  "ms": 341.2327000005462,
+  "tokens": 244,
+  "answer": "Twice",
+  "abstain": false,
+  "f1": 0.0
+ },
+ {
+  "qid": "41",
+  "gold": [
+   "D10:3"
+  ],
+  "category": 2,
+  "shown": [
+   "D10:3",
+   "D1:3",
+   "D9:2",
+   "D10:7",
+   "D10:5"
+  ],
+  "ms": 367.07770000066375,
+  "tokens": 380,
+  "answer": "Last Tuesday",
+  "abstain": false,
+  "f1": 0.25
+ },
+ {
+  "qid": "42",
+  "gold": [
+   "D10:12",
+   "D10:14"
+  ],
+  "category": 3,
+  "shown": [
+   "D15:2",
+   "D18:19",
+   "D18:5",
+   "D16:2",
+   "D19:12"
+  ],
+  "ms": 354.1304999998829,
+  "tokens": 346,
+  "answer": "National park",
+  "abstain": false,
+  "f1": 0.5
+ },
+ {
+  "qid": "43",
+  "gold": [
+   "D11:12",
+   "D11:8",
+   "D9:14"
+  ],
+  "category": 1,
+  "shown": [
+   "D14:19",
+   "D11:10",
+   "D13:13",
+   "D4:5",
+   "D14:33"
+  ],
+  "ms": 315.69110000054934,
+  "tokens": 330,
+  "answer": "Caroline makes art that explores her trans experience and educates others about the trans community. Her work often features patterns and colors inspired by art and self-expression,",
+  "abstain": false,
+  "f1": 0.06666666666666667
+ },
+ {
+  "qid": "44",
+  "gold": [
+   "D11:1"
+  ],
+  "category": 2,
+  "shown": [
+   "D11:1",
+   "D4:5",
+   "D18:17",
+   "D13:18",
+   "D18:4"
+  ],
+  "ms": 319.78589999926044,
+  "tokens": 297,
+  "answer": "2023-08-14",
+  "abstain": false,
+  "f1": 0.0
+ },
+ {
+  "qid": "45",
+  "gold": [
+   "D11:4"
+  ],
+  "category": 2,
+  "shown": [
+   "D11:4",
+   "D5:1",
+   "D10:7",
+   "D8:19",
+   "D8:17"
+  ],
+  "ms": 326.2146000015491,
+  "tokens": 360,
+  "answer": "August 14, 2023",
+  "abstain": false,
+  "f1": 0.6666666666666666
+ },
+ {
+  "qid": "46",
+  "gold": [],
+  "category": 3,
+  "shown": [
+   "D3:3",
+   "D3:2",
+   "D14:16",
+   "D14:12",
+   "D3:4"
+  ],
+  "ms": 350.46630000215373,
+  "tokens": 361,
+  "answer": "Yes, Melanie would be considered an ally to the transgender community. She expresses admiration for Caroline's bravery and encourages others to speak up for the trans community.",
+  "abstain": false,
+  "f1": 0.125
+ },
+ {
+  "qid": "47",
+  "gold": [
+   "D12:1",
+   "D3:11"
+  ],
+  "category": 1,
+  "shown": [
+   "D12:1",
+   "D1:7",
+   "D3:13",
+   "D8:32",
+   "D15:5"
+  ],
+  "ms": 354.6454999996058,
+  "tokens": 417,
+  "answer": "The note states \"It's been so helpful to have people around me who accept and support me, so I know I'll be ok!\"",
+  "abstain": false,
+  "f1": 0.06666666666666667
+ },
+ {
+  "qid": "48",
+  "gold": [
+   "D12:14",
+   "D5:6",
+   "D8:4"
+  ],
+  "category": 1,
+  "shown": [
+   "D5:8",
+   "D8:2",
+   "D14:4",
+   "D8:4",
+   "D16:8"
+  ],
+  "ms": 360.66249999930733,
+  "tokens": 316,
+  "answer": "Pottery",
+  "abstain": false,
+  "f1": 0.0
+ },
+ {
+  "qid": "49",
+  "gold": [
+   "D12:15"
+  ],
+  "category": 2,
+  "shown": [
+   "D11:4",
+   "D8:19",
+   "D5:1",
+   "D12:15",
+   "D12:2"
+  ],
+  "ms": 354.0591000019049,
+  "tokens": 359,
+  "answer": "Last year",
+  "abstain": false,
+  "f1": 0.0
+ },
+ {
+  "qid": "50",
+  "gold": [
+   "D12:1"
+  ],
+  "category": 3,
+  "shown": [
+   "D12:1",
+   "D17:23",
+   "D13:15",
+   "D5:13",
+   "D18:11"
+  ],
+  "ms": 363.702499998908,
+  "tokens": 349,
+  "answer": "Caroline's political leaning is primarily influenced by her activism and advocacy for LGBTQ rights. She values supportive people, promotes LGBTQ rights, and aims to live authent",
+  "abstain": false,
+  "f1": 0.0
+ },
+ {
+  "qid": "51",
+  "gold": [
+   "D13:8",
+   "D1:12",
+   "D8:6"
+  ],
+  "category": 1,
+  "shown": [
+   "D1:14",
+   "D16:8",
+   "D9:16",
+   "D17:14",
+   "D14:30"
+  ],
+  "ms": 332.7179999978398,
+  "tokens": 262,
+  "answer": "Melanie has painted landscapes and still life.",
+  "abstain": false,
+  "f1": 0.0
+ },
+ {
+  "qid": "52",
+  "gold": [
+   "D13:4",
+   "D7:18"
+  ],
+  "category": 1,
+  "shown": [
+   "D13:4",
+   "D7:18",
+   "D7:16",
+   "D7:14",
+   "D13:3"
+  ],
+  "ms": 361.1827999993693,
+  "tokens": 281,
+  "answer": "Melanie has pets including:\n\n1. Oliver (cat)\n2. Luna (dog)\n3. Oliver (cat)",
+  "abstain": false,
+  "f1": 0.25
+ },
+ {
+  "qid": "53",
+  "gold": [
+   "D13:1"
+  ],
+  "category": 2,
+  "shown": [
+   "D13:1",
+   "D2:12",
+   "D2:8",
+   "D19:1",
+   "D8:9"
+  ],
+  "ms": 350.8545000004233,
+  "tokens": 376,
+  "answer": "2023-05-25",
+  "abstain": false,
+  "f1": 0.2222222222222222
+ },
+ {
+  "qid": "54",
+  "gold": [
+   "D13:11"
+  ],
+  "category": 2,
+  "shown": [
+   "D17:23",
+   "D4:5",
+   "D13:11",
+   "D16:7",
+   "D11:12"
+  ],
+  "ms": 344.54639999967185,
+  "tokens": 343,
+  "answer": "2023-09-13",
+  "abstain": false,
+  "f1": 0.2222222222222222
+ },
+ {
+  "qid": "55",
+  "gold": [
+   "D14:5",
+   "D8:6"
+  ],
+  "category": 1,
+  "shown": [
+   "D9:16",
+   "D16:13",
+   "D13:10",
+   "D17:14",
+   "D14:7"
+  ],
+  "ms": 354.1445999981079,
+  "tokens": 323,
+  "answer": "Caroline has painted a piece inspired by a visit to an LGBTQ center, while Melanie has painted an abstract painting.",
+  "abstain": false,
+  "f1": 0.0
+ },
+ {
+  "qid": "56",
+  "gold": [
+   "D14:15",
+   "D4:1"
+  ],
+  "category": 1,
+  "shown": [
+   "D14:15",
+   "D14:21",
+   "D10:21",
+   "D11:12",
+   "D8:25"
+  ],
+  "ms": 357.51620000155526,
+  "tokens": 317,
+  "answer": "The symbols that are important to Caroline include:\n\n1. The rainbow flag mural, which represents courage and strength for the trans community.\n2. The eagle symbolizing",
+  "abstain": false,
+  "f1": 0.13333333333333333
+ },
+ {
+  "qid": "57",
+  "gold": [
+   "D14:1"
+  ],
+  "category": 2,
+  "shown": [
+   "D12:1",
+   "D14:1",
+   "D12:2",
+   "D4:8",
+   "D16:2"
+  ],
+  "ms": 355.78130000067176,
+  "tokens": 456,
+  "answer": "2023-08-17",
+  "abstain": false,
+  "f1": 0.2222222222222222
+ },
+ {
+  "qid": "58",
+  "gold": [
+   "D14:4"
+  ],
+  "category": 2,
+  "shown": [
+   "D14:4",
+   "D5:8",
+   "D5:4",
+   "D8:2",
+   "D16:8"
+  ],
+  "ms": 339.1918999986956,
+  "tokens": 353,
+  "answer": "2023-08-24",
+  "abstain": false,
+  "f1": 0.6666666666666666
+ },
+ {
+  "qid": "59",
+  "gold": [
+   "D12:1",
+   "D14:19"
+  ],
+  "category": 3,
+  "shown": [
+   "D12:1",
+   "D8:19",
+   "D14:19",
+   "D8:25",
+   "D19:15"
+  ],
+  "ms": 333.9709000028961,
+  "tokens": 380,
+  "answer": "Yes, Caroline is described as \"a transgender woman\" and \"a proud person.\" These terms suggest she identifies as religious or has some religious beliefs.",
+  "abstain": false,
+  "f1": 0.06896551724137931
+ },
+ {
+  "qid": "60",
+  "gold": [
+   "D15:26",
+   "D2:5"
+  ],
+  "category": 1,
+  "shown": [
+   "D15:26",
+   "D2:5",
+   "D15:25",
+   "D5:5",
+   "D15:28"
+  ],
+  "ms": 339.8653000003833,
+  "tokens": 253,
+  "answer": "Melanie plays the clarinet.",
+  "abstain": false,
+  "f1": 0.2857142857142857
+ },
+ {
+  "qid": "61",
+  "gold": [
+   "D11:3",
+   "D15:16"
+  ],
+  "category": 1,
+  "shown": [
+   "D15:28",
+   "D16:6",
+   "D11:1",
+   "D11:13",
+   "D13:14"
+  ],
+  "ms": 349.87460000047577,
+  "tokens": 320,
+  "answer": "Melanie has seen classical music artists like Bach and Mozart, as well as modern music bands like Ed Sheeran's \"Perfect.\"",
+  "abstain": false,
+  "f1": 0.0
+ },
+ {
+  "qid": "62",
+  "gold": [
+   "D15:2"
+  ],
+  "category": 2,
+  "shown": [
+   "D15:2",
+   "D4:8",
+   "D9:1",
+   "D18:1",
+   "D16:2"
+  ],
+  "ms": 320.5186999985017,
+  "tokens": 463,
+  "answer": "2023-08-28",
+  "abstain": false,
+  "f1": 0.3333333333333333
+ },
+ {
+  "qid": "63",
+  "gold": [
+   "D15:11"
+  ],
+  "category": 2,
+  "shown": [
+   "D15:11",
+   "D14:33",
+   "D5:9",
+   "D15:3",
+   "D15:5"
+  ],
+  "ms": 367.0797999984643,
+  "tokens": 349,
+  "answer": "2023-08-28",
+  "abstain": false,
+  "f1": 0.4
+ },
+ {
+  "qid": "64",
+  "gold": [
+   "D15:28"
+  ],
+  "category": 3,
+  "shown": [
+   "D15:28",
+   "D9:1",
+   "D13:17",
+   "D18:5",
+   "D17:24"
+  ],
+  "ms": 340.9040000005916,
+  "tokens": 279,
+  "answer": "UNKNOWN",
+  "abstain": true,
+  "f1": 0.0
+ },
+ {
+  "qid": "65",
+  "gold": [
+   "D11:14",
+   "D16:15"
+  ],
+  "category": 1,
+  "shown": [
+   "D14:19",
+   "D16:15",
+   "D11:14",
+   "D6:13",
+   "D14:13"
+  ],
+  "ms": 340.13970000160043,
+  "tokens": 379,
+  "answer": "Caroline has faced several challenges during her transition journey:\n\n1. **Acceptance of Her Body**: She has had to learn to embrace her physical appearance, which",
+  "abstain": false,
+  "f1": 0.1875
+ },
+ {
+  "qid": "66",
+  "gold": [
+   "D10:12",
+   "D16:4"
+  ],
+  "category": 1,
+  "shown": [
+   "D4:8",
+   "D18:19",
+   "D8:34",
+   "D16:2",
+   "D8:32"
+  ],
+  "ms": 345.67519999836804,
+  "tokens": 353,
+  "answer": "Melanie goes on hikes with her family.",
+  "abstain": false,
+  "f1": 0.0
+ },
+ {
+  "qid": "67",
+  "gold": [
+   "D16:1"
+  ],
+  "category": 2,
+  "shown": [
+   "D16:1",
+   "D13:7",
+   "D3:13",
+   "D16:2",
+   "D12:15"
+  ],
+  "ms": 352.658200001315,
+  "tokens": 412,
+  "answer": "2023-08-23",
+  "abstain": false,
+  "f1": 0.2222222222222222
+ },
+ {
+  "qid": "68",
+  "gold": [
+   "D16:8"
+  ],
+  "category": 2,
+  "shown": [
+   "D16:8",
+   "D4:5",
+   "D3:16",
+   "D16:6",
+   "D12:8"
+  ],
+  "ms": 329.8638000014762,
+  "tokens": 370,
+  "answer": "7 years",
+  "abstain": false,
+  "f1": 0.0
+ },
+ {
+  "qid": "69",
+  "gold": [
+   "D13:16",
+   "D16:18",
+   "D7:4"
+  ],
+  "category": 3,
+  "shown": [
+   "D17:25",
+   "D19:8",
+   "D14:16",
+   "D8:23",
+   "D19:10"
+  ],
+  "ms": 355.5153000015707,
+  "tokens": 232,
+  "answer": "Caroline might admire Melanie's bravery, resilience, and ability to support others.",
+  "abstain": false,
+  "f1": 0.0
+ },
+ {
+  "qid": "70",
+  "gold": [
+   "D15:13",
+   "D17:19"
+  ],
+  "category": 1,
+  "shown": [
+   "D1:3",
+   "D17:19",
+   "D9:6",
+   "D5:1",
+   "D7:2"
+  ],
+  "ms": 365.02219999965746,
+  "tokens": 352,
+  "answer": "Caroline has attended several transgender-specific events:\n\n1. Transgender poetry reading at a LGBTQ support group on May 7, 2023.\n2",
+  "abstain": false,
+  "f1": 0.16666666666666666
+ },
+ {
+  "qid": "71",
+  "gold": [
+   "D17:10",
+   "D7:11"
+  ],
+  "category": 1,
+  "shown": [
+   "D7:8",
+   "D6:10",
+   "D17:10",
+   "D12:16",
+   "D7:10"
+  ],
+  "ms": 367.5689000010607,
+  "tokens": 259,
+  "answer": "The book Melanie read from Caroline's suggestion was \"Charlotte's Web.\"",
+  "abstain": false,
+  "f1": 0.0
+ },
+ {
+  "qid": "72",
+  "gold": [
+   "D17:3"
+  ],
+  "category": 2,
+  "shown": [
+   "D17:4",
+   "D19:1",
+   "D13:1",
+   "D17:3",
+   "D19:2"
+  ],
+  "ms": 346.91600000223843,
+  "tokens": 390,
+  "answer": "2023-10-13",
+  "abstain": false,
+  "f1": 0.0
+ },
+ {
+  "qid": "73",
+  "gold": [
+   "D17:8"
+  ],
+  "category": 2,
+  "shown": [
+   "D17:8",
+   "D18:1",
+   "D18:3",
+   "D18:2",
+   "D17:10"
+  ],
+  "ms": 338.1712999980664,
+  "tokens": 363,
+  "answer": "October 13, 2023",
+  "abstain": false,
+  "f1": 0.4
+ },
+ {
+  "qid": "74",
+  "gold": [
+   "D18:1"
+  ],
+  "category": 2,
+  "shown": [
+   "D18:1",
+   "D18:17",
+   "D18:2",
+   "D8:32",
+   "D4:8"
+  ],
+  "ms": 371.0413000007975,
+  "tokens": 377,
+  "answer": "2023-10-20",
+  "abstain": false,
+  "f1": 0.4444444444444444
+ },
+ {
+  "qid": "75",
+  "gold": [
+   "D18:1",
+   "D18:7"
+  ],
+  "category": 1,
+  "shown": [
+   "D4:8",
+   "D3:14",
+   "D9:1",
+   "D10:8",
+   "D1:2"
+  ],
+  "ms": 348.7420999990718,
+  "tokens": 331,
+  "answer": "Melanie has one child.",
+  "abstain": false,
+  "f1": 0.0
+ },
+ {
+  "qid": "76",
+  "gold": [
+   "D18:17"
+  ],
+  "category": 1,
+  "shown": [
+   "D4:8",
+   "D18:1",
+   "D18:17",
+   "D16:2",
+   "D14:1"
+  ],
+  "ms": 356.6432999978133,
+  "tokens": 425,
+  "answer": "2023-08-25",
+  "abstain": false,
+  "f1": 0.3333333333333333
+ },
+ {
+  "qid": "77",
+  "gold": [
+   "D18:1",
+   "D18:3"
+  ],
+  "category": 3,
+  "shown": [
+   "D18:1",
+   "D8:32",
+   "D18:17",
+   "D18:3",
+   "D10:8"
+  ],
+  "ms": 351.232599998184,
+  "tokens": 328,
+  "answer": "Yes, Melanie plans to go on another roadtrip soon.",
+  "abstain": false,
+  "f1": 0.0
+ },
+ {
+  "qid": "78",
+  "gold": [
+   "D19:2",
+   "D7:18"
+  ],
+  "category": 1,
+  "shown": [
+   "D19:2",
+   "D16:8",
+   "D4:4",
+   "D14:4",
+   "D4:5"
+  ],
+  "ms": 347.5324000028195,
+  "tokens": 351,
+  "answer": "Melanie has bought figurines that remind her of family love, pottery, and a hand-painted bowl.",
+  "abstain": false,
+  "f1": 0.1111111111111111
+ },
+ {
+  "qid": "79",
+  "gold": [
+   "D19:1"
+  ],
+  "category": 2,
+  "shown": [
+   "D19:1",
+   "D8:9",
+   "D2:12",
+   "D13:1",
+   "D2:8"
+  ],
+  "ms": 329.9105000005511,
+  "tokens": 376,
+  "answer": "Friday",
+  "abstain": false,
+  "f1": 0.2857142857142857
+ },
+ {
+  "qid": "80",
+  "gold": [
+   "D19:2"
+  ],
+  "category": 2,
+  "shown": [
+   "D19:2",
+   "D16:8",
+   "D14:4",
+   "D8:2",
+   "D5:4"
+  ],
+  "ms": 322.56710000001476,
+  "tokens": 371,
+  "answer": "2023-10-21",
+  "abstain": false,
+  "f1": 0.6666666666666666
+ },
+ {
+  "qid": "81",
+  "gold": [
+   "D19:1",
+   "D19:3"
+  ],
+  "category": 3,
+  "shown": [
+   "D3:13",
+   "D19:3",
+   "D4:3",
+   "D6:11",
+   "D2:8"
+  ],
+  "ms": 373.7624000023061,
+  "tokens": 446,
+  "answer": "Yes, Caroline would likely want to move back to her home country soon.",
+  "abstain": false,
+  "f1": 0.0
+ },
+ {
+  "qid": "82",
+  "gold": [
+   "D2:2"
+  ],
+  "category": 4,
+  "shown": [
+   "D2:2",
+   "D2:1",
+   "D7:1",
+   "D9:8",
+   "D1:5"
+  ],
+  "ms": 354.2024999987916,
+  "tokens": 284,
+  "answer": "Mental health",
+  "abstain": false,
+  "f1": 1.0
+ },
+ {
+  "qid": "83",
+  "gold": [
+   "D2:3"
+  ],
+  "category": 4,
+  "shown": [
+   "D2:1",
+   "D2:2",
+   "D2:3",
+   "D7:20",
+   "D6:6"
+  ],
+  "ms": 353.7231000009342,
+  "tokens": 292,
+  "answer": "Self-care is really important.",
+  "abstain": false,
+  "f1": 0.8888888888888888
+ },
+ {
+  "qid": "84",
+  "gold": [
+   "D2:5"
+  ],
+  "category": 4,
+  "shown": [
+   "D2:4",
+   "D7:25",
+   "D2:3",
+   "D1:18",
+   "D7:14"
+  ],
+  "ms": 330.5960999969102,
+  "tokens": 242,
+  "answer": "Melanie prioritizes self-care by taking care of herself through activities like swimming with the kids.",
+  "abstain": false,
+  "f1": 0.24242424242424243
+ },
+ {
+  "qid": "85",
+  "gold": [
+   "D2:8"
+  ],
+  "category": 4,
+  "shown": [
+   "D2:7",
+   "D12:17",
+   "D12:16",
+   "D1:9",
+   "D10:11"
+  ],
+  "ms": 344.4478999990679,
+  "tokens": 271,
+  "answer": "Caroline plans to continue her education and explore career options in counseling or mental health to support those with similar issues.",
+  "abstain": false,
+  "f1": 0.0
+ },
+ {
+  "qid": "86",
+  "gold": [
+   "D2:12"
+  ],
+  "category": 4,
+  "shown": [
+   "D2:12",
+   "D2:8",
+   "D4:11",
+   "D14:13",
+   "D2:10"
+  ],
+  "ms": 352.97669999999925,
+  "tokens": 339,
+  "answer": "transgender",
+  "abstain": false,
+  "f1": 0.0
+ },
+ {
+  "qid": "87",
+  "gold": [
+   "D2:12"
+  ],
+  "category": 4,
+  "shown": [
+   "D2:12",
+   "D2:8",
+   "D13:1",
+   "D19:3",
+   "D19:1"
+  ],
+  "ms": 352.7905999981158,
+  "tokens": 393,
+  "answer": "Caroline chose the adoption agency because they helped LGBTQ+ folks with adoption, which she found inclusive and supportive.",
+  "abstain": false,
+  "f1": 0.2222222222222222
+ },
+ {
+  "qid": "88",
+  "gold": [
+   "D2:14"
+  ],
+  "category": 4,
+  "shown": [
+   "D19:1",
+   "D2:13",
+   "D17:3",
+   "D2:8",
+   "D2:12"
+  ],
+  "ms": 364.06890000216663,
+  "tokens": 300,
+  "answer": "Caroline is excited about starting this new chapter in her life after passing the adoption agency interview. She also loves the inclusivity and support provided by these agencies.",
+  "abstain": false,
+  "f1": 0.0
+ },
+ {
+  "qid": "89",
+  "gold": [
+   "D2:15"
+  ],
+  "category": 4,
+  "shown": [
+   "D13:1",
+   "D19:3",
+   "D17:3",
+   "D2:4",
+   "D14:12"
+  ],
+  "ms": 352.1053000004031,
+  "tokens": 379,
+  "answer": "Melanie thinks Caroline's decision to adopt is a positive one because she believes it will bring love and acceptance to children who may not have had it before.",
+  "abstain": false,
+  "f1": 0.2857142857142857
+ },
+ {
+  "qid": "90",
+  "gold": [
+   "D3:16"
+  ],
+  "category": 4,
+  "shown": [
+   "D3:16",
+   "D8:16",
+   "D3:13",
+   "D3:14",
+   "D6:1"
+  ],
+  "ms": 351.8508000015572,
+  "tokens": 268,
+  "answer": "5 years",
+  "abstain": false,
+  "f1": 0.3333333333333333
+ },
+ {
+  "qid": "91",
+  "gold": [
+   "D4:3"
+  ],
+  "category": 4,
+  "shown": [
+   "D4:3",
+   "D14:21",
+   "D17:23",
+   "D11:12",
+   "D14:15"
+  ],
+  "ms": 358.0512999978964,
+  "tokens": 361,
+  "answer": "Caroline's necklace symbolizes love, faith, and strength.",
+  "abstain": false,
+  "f1": 0.6666666666666666
+ },
+ {
+  "qid": "92",
+  "gold": [
+   "D4:3"
+  ],
+  "category": 4,
+  "shown": [
+   "D4:3",
+   "D3:13",
+   "D15:1",
+   "D18:5",
+   "D7:27"
+  ],
+  "ms": 342.7412999990338,
+  "tokens": 329,
+  "answer": "Sweden",
+  "abstain": false,
+  "f1": 1.0
+ },
+ {
+  "qid": "93",
+  "gold": [
+   "D4:3"
+  ],
+  "category": 4,
+  "shown": [
+   "D4:3",
+   "D19:11",
+   "D4:5",
+   "D13:3",
+   "D10:21"
+  ],
+  "ms": 353.61590000320575,
+  "tokens": 337,
+  "answer": "The necklace was given by her grandma in Sweden.",
+  "abstain": false,
+  "f1": 0.2
+ },
+ {
+  "qid": "94",
+  "gold": [
+   "D4:5"
+  ],
+  "category": 4,
+  "shown": [
+   "D4:5",
+   "D16:13",
+   "D4:3",
+   "D10:18",
+   "D1:14"
+  ],
+  "ms": 350.4417000003741,
+  "tokens": 368,
+  "answer": "Art and self-expression",
+  "abstain": false,
+  "f1": 1.0
+ },
+ {
+  "qid": "95",
+  "gold": [
+   "D4:8"
+  ],
+  "category": 4,
+  "shown": [
+   "D10:14",
+   "D4:8",
+   "D18:19",
+   "D9:1",
+   "D8:32"
+  ],
+  "ms": 372.94780000229366,
+  "tokens": 399,
+  "answer": "They explored nature, roasted marshmallows around the campfire, and even went on a hike.",
+  "abstain": false,
+  "f1": 0.782608695652174
+ },
+ {
+  "qid": "96",
+  "gold": [
+   "D4:13"
+  ],
+  "category": 4,
+  "shown": [
+   "D4:11",
+   "D7:5",
+   "D6:3",
+   "D1:11",
+   "D5:3"
+  ],
+  "ms": 347.39360000094166,
+  "tokens": 336,
+  "answer": "Counseling and mental health services are the focus of Caroline's interest.",
+  "abstain": false,
+  "f1": 0.24
+ },
+ {
+  "qid": "97",
+  "gold": [
+   "D4:13"
+  ],
+  "category": 4,
+  "shown": [
+   "D4:13",
+   "D1:3",
+   "D8:2",
+   "D8:9",
+   "D11:4"
+  ],
+  "ms": 349.07010000097216,
+  "tokens": 396,
+  "answer": "LGBTQ counseling workshop",
+  "abstain": false,
+  "f1": 1.0
+ },
+ {
+  "qid": "98",
+  "gold": [
+   "D4:13"
+  ],
+  "category": 4,
+  "shown": [
+   "D4:13",
+   "D7:1",
+   "D15:3",
+   "D4:11",
+   "D10:5"
+  ],
+  "ms": 351.71720000289497,
+  "tokens": 481,
+  "answer": "The LGBTQ+ counseling workshop discussed various therapeutic methods and supported trans individuals by promoting acceptance and mental health support.",
+  "abstain": false,
+  "f1": 0.27586206896551724
+ },
+ {
+  "qid": "99",
+  "gold": [
+   "D4:15"
+  ],
+  "category": 4,
+  "shown": [
+   "D4:15",
+   "D5:3",
+   "D7:5",
+   "D4:14",
+   "D4:11"
+  ],
+  "ms": 376.9436000002315,
+  "tokens": 377,
+  "answer": "The motivation for Caroline to pursue counseling came from her own journey of going through similar experiences and seeking support to improve her life.",
+  "abstain": false,
+  "f1": 0.47368421052631576
+ },
+ {
+  "qid": "100",
+  "gold": [
+   "D4:15"
+  ],
+  "category": 4,
+  "shown": [
+   "D4:15",
+   "D8:9",
+   "D19:5",
+   "D9:16",
+   "D19:3"
+  ],
+  "ms": 595.5376999991131,
+  "tokens": 391,
+  "answer": "safe and loving home",
+  "abstain": false,
+  "f1": 0.3076923076923077
+ },
+ {
+  "qid": "101",
+  "gold": [
+   "D5:8"
+  ],
+  "category": 4,
+  "shown": [
+   "D5:8",
+   "D4:5",
+   "D13:8",
+   "D5:7",
+   "D16:3"
+  ],
+  "ms": 366.6750999982469,
+  "tokens": 282,
+  "answer": "Yes, Melanie made the black and white bowl in the photo.",
+  "abstain": false,
+  "f1": 0.16666666666666666
+ },
+ {
+  "qid": "102",
+  "gold": [
+   "D6:9"
+  ],
+  "category": 4,
+  "shown": [
+   "D6:9",
+   "D6:7",
+   "D7:10",
+   "D7:8",
+   "D7:11"
+  ],
+  "ms": 390.3084999983548,
+  "tokens": 350,
+  "answer": "Caroline has a collection of kids' books, including classics, stories from different cultures, and educational books.",
+  "abstain": false,
+  "f1": 0.72
+ },
+ {
+  "qid": "103",
+  "gold": [
+   "D6:10"
+  ],
+  "category": 4,
+  "shown": [
+   "D6:10",
+   "D7:10",
+   "D14:30",
+   "D7:8",
+   "D17:10"
+  ],
+  "ms": 392.2266999979911,
+  "tokens": 247,
+  "answer": "Charlotte's Web",
+  "abstain": false,
+  "f1": 1.0
+ },
+ {
+  "qid": "104",
+  "gold": [
+   "D7:11"
+  ],
+  "category": 4,
+  "shown": [
+   "D17:10",
+   "D7:8",
+   "D7:10",
+   "D7:11",
+   "D3:17"
+  ],
+  "ms": 346.4143999990483,
+  "tokens": 302,
+  "answer": "\"Becoming Nicole\" by Amy Ellis Nutt",
+  "abstain": false,
+  "f1": 0.5
+ },
+ {
+  "qid": "105",
+  "gold": [
+   "D7:13"
+  ],
+  "category": 4,
+  "shown": [
+   "D7:13",
+   "D7:11",
+   "D2:12",
+   "D14:19",
+   "D13:1"
+  ],
+  "ms": 363.4956999994756,
+  "tokens": 430,
+  "answer": "The book \"Becoming Nicole\" taught Caroline self-acceptance, finding support, and the existence of hope and love.",
+  "abstain": false,
+  "f1": 0.4166666666666667
+ },
+ {
+  "qid": "106",
+  "gold": [
+   "D7:19"
+  ],
+  "category": 4,
+  "shown": [
+   "D7:20",
+   "D7:18",
+   "D13:6",
+   "D17:8",
+   "D1:8"
+  ],
+  "ms": 391.2077999993926,
+  "tokens": 282,
+  "answer": "New shoes that Melanie got used for were running shoes.",
+  "abstain": false,
+  "f1": 0.18181818181818182
+ },
+ {
+  "qid": "107",
+  "gold": [
+   "D7:21"
+  ],
+  "category": 4,
+  "shown": [
+   "D7:20",
+   "D7:22",
+   "D7:24",
+   "D2:1",
+   "D2:5"
+  ],
+  "ms": 350.79620000033174,
+  "tokens": 276,
+  "answer": "Melanie got new running shoes for running, which she finds great for destressing and clearing her mind.",
+  "abstain": false,
+  "f1": 0.25
+ },
+ {
+  "qid": "108",
+  "gold": [
+   "D7:24"
+  ],
+  "category": 4,
+  "shown": [
+   "D7:22",
+   "D7:24",
+   "D7:20",
+   "D2:1",
+   "D7:23"
+  ],
+  "ms": 339.524099999835,
+  "tokens": 232,
+  "answer": "Running has been great for Melanie's mental health and mood.",
+  "abstain": false,
+  "f1": 0.2857142857142857
+ },
+ {
+  "qid": "109",
+  "gold": [
+   "D8:2"
+  ],
+  "category": 4,
+  "shown": [
+   "D8:2",
+   "D14:4",
+   "D8:4",
+   "D5:8",
+   "D17:10"
+  ],
+  "ms": 341.5090999988024,
+  "tokens": 295,
+  "answer": "Pottery.",
+  "abstain": false,
+  "f1": 0.0
+ },
+ {
+  "qid": "110",
+  "gold": [
+   "D8:4"
+  ],
+  "category": 4,
+  "shown": [
+   "D5:10",
+   "D8:4",
+   "D8:2",
+   "D5:8",
+   "D14:4"
+  ],
+  "ms": 353.73339999932796,
+  "tokens": 318,
+  "answer": "Pottery",
+  "abstain": false,
+  "f1": 0.0
+ },
+ {
+  "qid": "111",
+  "gold": [
+   "D8:5"
+  ],
+  "category": 4,
+  "shown": [
+   "D8:6",
+   "D8:2",
+   "D14:4",
+   "D16:8",
+   "D12:2"
+  ],
+  "ms": 353.5427000024356,
+  "tokens": 314,
+  "answer": "Nature-inspired painting",
+  "abstain": false,
+  "f1": 0.5
+ },
+ {
+  "qid": "112",
+  "gold": [
+   "D8:6"
+  ],
+  "category": 4,
+  "shown": [
+   "D8:6",
+   "D9:17",
+   "D17:13",
+   "D1:14",
+   "D13:13"
+  ],
+  "ms": 413.82489999887184,
+  "tokens": 283,
+  "answer": "Nature-inspired paintings.",
+  "abstain": false,
+  "f1": 0.0
+ },
+ {
+  "qid": "113",
+  "gold": [
+   "D8:9"
+  ],
+  "category": 4,
+  "shown": [
+   "D8:9",
+   "D17:3",
+   "D19:3",
+   "D17:1",
+   "D2:12"
+  ],
+  "ms": 351.1875999975018,
+  "tokens": 397,
+  "answer": "It was inspiring and emotional.",
+  "abstain": false,
+  "f1": 0.0
+ },
+ {
+  "qid": "114",
+  "gold": [
+   "D8:11"
+  ],
+  "category": 4,
+  "shown": [
+   "D8:11",
+   "D14:21",
+   "D14:15",
+   "D17:23",
+   "D11:8"
+  ],
+  "ms": 364.8069000009855,
+  "tokens": 311,
+  "answer": "Sunflowers represent warmth and happiness according to Caroline.",
+  "abstain": false,
+  "f1": 0.5454545454545454
+ },
+ {
+  "qid": "115",
+  "gold": [
+   "D8:12"
+  ],
+  "category": 4,
+  "shown": [
+   "D8:12",
+   "D8:8",
+   "D14:27",
+   "D8:11",
+   "D14:26"
+  ],
+  "ms": 387.2486000000208,
+  "tokens": 258,
+  "answer": "Flowers are important to Melanie because they symbolize growth, beauty, and reminding her of the joy of her wedding.",
+  "abstain": false,
+  "f1": 0.45714285714285713
+ },
+ {
+  "qid": "116",
+  "gold": [
+   "D9:16"
+  ],
+  "category": 4,
+  "shown": [
+   "D9:16",
+   "D17:13",
+   "D14:7",
+   "D17:21",
+   "D17:14"
+  ],
+  "ms": 358.8013000007777,
+  "tokens": 305,
+  "answer": "The inspiration for Caroline's painting for the art show came from visiting a LGBTQ center, which she aimed to capture as unity and strength.",
+  "abstain": false,
+  "f1": 0.4444444444444444
+ },
+ {
+  "qid": "117",
+  "gold": [
+   "D10:10"
+  ],
+  "category": 4,
+  "shown": [
+   "D10:8",
+   "D10:10",
+   "D9:1",
+   "D1:18",
+   "D16:2"
+  ],
+  "ms": 325.12429999769665,
+  "tokens": 339,
+  "answer": "Twice a year",
+  "abstain": false,
+  "f1": 0.75
+ },
+ {
+  "qid": "118",
+  "gold": [
+   "D10:14"
+  ],
+  "category": 4,
+  "shown": [
+   "D10:14",
+   "D4:8",
+   "D18:19",
+   "D10:12",
+   "D9:1"
+  ],
+  "ms": 342.4281000006886,
+  "tokens": 407,
+  "answer": "The Perseid meteor shower.",
+  "abstain": false,
+  "f1": 0.8571428571428571
+ },
+ {
+  "qid": "119",
+  "gold": [
+   "D10:18"
+  ],
+  "category": 4,
+  "shown": [
+   "D10:16",
+   "D10:14",
+   "D10:18",
+   "D17:25",
+   "D11:5"
+  ],
+  "ms": 352.19169999982114,
+  "tokens": 244,
+  "answer": "It was one of those moments where she felt tiny and in awe of the universe.",
+  "abstain": false,
+  "f1": 0.47619047619047616
+ },
+ {
+  "qid": "120",
+  "gold": [
+   "D11:1"
+  ],
+  "category": 4,
+  "shown": [
+   "D11:1",
+   "D4:5",
+   "D8:14",
+   "D13:8",
+   "D14:30"
+  ],
+  "ms": 338.1865999981528,
+  "tokens": 310,
+  "answer": "Melanie celebrated her daughter's birthday recently.",
+  "abstain": false,
+  "f1": 0.6
+ },
+ {
+  "qid": "121",
+  "gold": [
+   "D11:3"
+  ],
+  "category": 4,
+  "shown": [
+   "D11:1",
+   "D11:4",
+   "D4:5",
+   "D11:3",
+   "D15:2"
+  ],
+  "ms": 327.6096999979927,
+  "tokens": 399,
+  "answer": "Matt Patterson",
+  "abstain": false,
+  "f1": 1.0
+ },
+ {
+  "qid": "122",
+  "gold": [
+   "D12:6"
+  ],
+  "category": 4,
+  "shown": [
+   "D4:5",
+   "D16:8",
+   "D5:6",
+   "D12:8",
+   "D16:9"
+  ],
+  "ms": 324.6082000005117,
+  "tokens": 411,
+  "answer": "Melanie used colors and patterns in her pottery project because she found them \"awesome\" and \"amazing.\"",
+  "abstain": false,
+  "f1": 0.15384615384615385
+ },
+ {
+  "qid": "123",
+  "gold": [
+   "D13:3"
+  ],
+  "category": 4,
+  "shown": [
+   "D13:3",
+   "D7:13",
+   "D7:15",
+   "D17:25",
+   "D13:2"
+  ],
+  "ms": 312.16870000207564,
+  "tokens": 252,
+  "answer": "Melanie",
+  "abstain": false,
+  "f1": 0.0
+ },
+ {
+  "qid": "124",
+  "gold": [
+   "D13:4"
+  ],
+  "category": 4,
+  "shown": [
+   "D13:4",
+   "D7:18",
+   "D7:16",
+   "D13:3",
+   "D13:10"
+  ],
+  "ms": 308.412500002305,
+  "tokens": 295,
+  "answer": "Melanie has dogs (Luna and Oliver) and a cat (Oscar).",
+  "abstain": false,
+  "f1": 0.26666666666666666
+ },
+ {
+  "qid": "125",
+  "gold": [
+   "D13:6"
+  ],
+  "category": 4,
+  "shown": [
+   "D13:6",
+   "D7:18",
+   "D13:5",
+   "D13:4",
+   "D1:1"
+  ],
+  "ms": 173.4824999984994,
+  "tokens": 244,
+  "answer": "In Melanie's slipper.",
+  "abstain": false,
+  "f1": 1.0
+ },
+ {
+  "qid": "126",
+  "gold": [
+   "D13:7"
+  ],
+  "category": 4,
+  "shown": [
+   "D13:7",
+   "D13:1",
+   "D2:12",
+   "D15:11",
+   "D17:3"
+  ],
+  "ms": 323.3967999985907,
+  "tokens": 402,
+  "answer": "Caroline used to go horseback riding with her dad when she was a kid.",
+  "abstain": false,
+  "f1": 0.25
+ },
+ {
+  "qid": "127",
+  "gold": [
+   "D14:17"
+  ],
+  "category": 4,
+  "shown": [
+   "D14:19",
+   "D17:21",
+   "D14:17",
+   "D4:5",
+   "D1:7"
+  ],
+  "ms": 318.2302000022901,
+  "tokens": 291,
+  "answer": "Caroline made a stained glass window for a local church.",
+  "abstain": false,
+  "f1": 0.5714285714285714
+ },
+ {
+  "qid": "128",
+  "gold": [
+   "D14:23"
+  ],
+  "category": 4,
+  "shown": [
+   "D14:23",
+   "D18:18",
+   "D11:14",
+   "D19:7",
+   "D8:25"
+  ],
+  "ms": 322.62940000146045,
+  "tokens": 374,
+  "answer": "During her walk in her neighborhood, Caroline encountered a vibrant rainbow sidewalk on August 25th.",
+  "abstain": false,
+  "f1": 0.3333333333333333
+ },
+ {
+  "qid": "129",
+  "gold": [
+   "D15:23"
+  ],
+  "category": 4,
+  "shown": [
+   "D15:23",
+   "D8:25",
+   "D3:10",
+   "D1:7",
+   "D17:23"
+  ],
+  "ms": 313.30399999933434,
+  "tokens": 328,
+  "answer": "The song that motivates Caroline to be courageous is \"Brave\" by Sara Bareilles.",
+  "abstain": false,
+  "f1": 0.47058823529411764
+ },
+ {
+  "qid": "130",
+  "gold": [
+   "D15:28"
+  ],
+  "category": 4,
+  "shown": [
+   "D15:28",
+   "D15:26",
+   "D2:5",
+   "D16:8",
+   "D18:13"
+  ],
+  "ms": 309.99700000029407,
+  "tokens": 289,
+  "answer": "Melanie enjoys listening to classical music such as Bach and Mozart.",
+  "abstain": false,
+  "f1": 0.42857142857142855
+ },
+ {
+  "qid": "131",
+  "gold": [
+   "D15:28"
+  ],
+  "category": 4,
+  "shown": [
+   "D15:28",
+   "D5:6",
+   "D8:36",
+   "D19:8",
+   "D19:6"
+  ],
+  "ms": 318.62899999759975,
+  "tokens": 269,
+  "answer": "Melanie is a fan of modern music like Ed Sheeran's \"Perfect\".",
+  "abstain": false,
+  "f1": 0.2857142857142857
+ },
+ {
+  "qid": "132",
+  "gold": [
+   "D16:7"
+  ],
+  "category": 4,
+  "shown": [
+   "D16:8",
+   "D4:5",
+   "D3:16",
+   "D14:32",
+   "D16:6"
+  ],
+  "ms": 318.78169999981765,
+  "tokens": 310,
+  "answer": "7 years",
+  "abstain": false,
+  "f1": 1.0
+ },
+ {
+  "qid": "133",
+  "gold": [
+   "D16:16"
+  ],
+  "category": 4,
+  "shown": [
+   "D16:18",
+   "D16:16",
+   "D16:3",
+   "D10:14",
+   "D17:18"
+  ],
+  "ms": 328.84070000000065,
+  "tokens": 280,
+  "answer": "The sign Melanie saw at the caf\u00e9 was a yellow leaf.",
+  "abstain": false,
+  "f1": 0.18181818181818182
+ },
+ {
+  "qid": "134",
+  "gold": [
+   "D17:7"
+  ],
+  "category": 4,
+  "shown": [
+   "D17:7",
+   "D17:1",
+   "D13:1",
+   "D19:3",
+   "D17:3"
+  ],
+  "ms": 317.7767999986827,
+  "tokens": 465,
+  "answer": "Caroline gives several pieces of advice for getting started with adoption:\n\n1. **Research and Find an Adoption Agency or Lawyer**: She advises to do thorough research and",
+  "abstain": false,
+  "f1": 0.43902439024390244
+ },
+ {
+  "qid": "135",
+  "gold": [
+   "D17:8"
+  ],
+  "category": 4,
+  "shown": [
+   "D17:8",
+   "D18:1",
+   "D17:10",
+   "D18:3",
+   "D10:20"
+  ],
+  "ms": 320.8195000006526,
+  "tokens": 370,
+  "answer": "The setback Melanie faced in October 2023 was getting injured and having to take a break from pottery, which she used for self-expression and peace.",
+  "abstain": false,
+  "f1": 0.43243243243243246
+ },
+ {
+  "qid": "136",
+  "gold": [
+   "D17:10"
+  ],
+  "category": 4,
+  "shown": [
+   "D17:10",
+   "D17:8",
+   "D8:2",
+   "D12:2",
+   "D17:9"
+  ],
+  "ms": 322.83209999877727,
+  "tokens": 330,
+  "answer": "Melanie reads and paints to keep herself busy during her pottery break.",
+  "abstain": false,
+  "f1": 0.11764705882352941
+ },
+ {
+  "qid": "137",
+  "gold": [
+   "D17:12"
+  ],
+  "category": 4,
+  "shown": [
+   "D16:12",
+   "D11:12",
+   "D16:13",
+   "D17:14",
+   "D4:5"
+  ],
+  "ms": 338.75179999813554,
+  "tokens": 351,
+  "answer": "The painting Melanie showed to Caroline on October 13, 2023 was \"Embracing Identity.\"",
+  "abstain": false,
+  "f1": 0.09090909090909091
+ },
+ {
+  "qid": "138",
+  "gold": [
+   "D17:14"
+  ],
+  "category": 4,
+  "shown": [
+   "D16:12",
+   "D16:13",
+   "D11:12",
+   "D13:8",
+   "D4:5"
+  ],
+  "ms": 349.48619999704533,
+  "tokens": 354,
+  "answer": "\"Embracing Identity\"",
+  "abstain": false,
+  "f1": 0.0
+ },
+ {
+  "qid": "139",
+  "gold": [
+   "D17:18"
+  ],
+  "category": 4,
+  "shown": [
+   "D17:19",
+   "D17:17",
+   "D12:9",
+   "D5:1",
+   "D7:13"
+  ],
+  "ms": 319.54620000033174,
+  "tokens": 354,
+  "answer": "It was a transgender poetry reading.",
+  "abstain": false,
+  "f1": 0.6666666666666666
+ },
+ {
+  "qid": "140",
+  "gold": [
+   "D17:19"
+  ],
+  "category": 4,
+  "shown": [
+   "D17:17",
+   "D17:21",
+   "D17:19",
+   "D15:7",
+   "D14:21"
+  ],
+  "ms": 322.0235999979195,
+  "tokens": 270,
+  "answer": "The posters at the poetry reading were amazing, so much pride and strength!",
+  "abstain": false,
+  "f1": 0.0
+ },
+ {
+  "qid": "141",
+  "gold": [
+   "D17:23"
+  ],
+  "category": 4,
+  "shown": [
+   "D17:23",
+   "D14:15",
+   "D11:12",
+   "D14:21",
+   "D11:8"
+  ],
+  "ms": 344.0011999991839,
+  "tokens": 336,
+  "answer": "Freedom and being real",
+  "abstain": false,
+  "f1": 0.6
+ },
+ {
+  "qid": "142",
+  "gold": [
+   "D17:25"
+  ],
+  "category": 4,
+  "shown": [
+   "D19:8",
+   "D3:8",
+   "D11:13",
+   "D17:26",
+   "D4:15"
+  ],
+  "ms": 364.11149999912595,
+  "tokens": 324,
+  "answer": "Together, they aim to create a supportive environment where individuals can learn and grow.",
+  "abstain": false,
+  "f1": 0.09523809523809523
+ },
+ {
+  "qid": "143",
+  "gold": [
+   "D18:1"
+  ],
+  "category": 4,
+  "shown": [
+   "D18:1",
+   "D18:2",
+   "D18:3",
+   "D18:17",
+   "D10:8"
+  ],
+  "ms": 323.5201999996207,
+  "tokens": 326,
+  "answer": "On their road trip, Melanie's son got into an accident.",
+  "abstain": false,
+  "f1": 0.5
+ },
+ {
+  "qid": "144",
+  "gold": [
+   "D18:6",
+   "D18:7"
+  ],
+  "category": 4,
+  "shown": [
+   "D18:1",
+   "D18:2",
+   "D18:3",
+   "D18:6",
+   "D17:8"
+  ],
+  "ms": 314.82320000213804,
+  "tokens": 343,
+  "answer": "The son handled the accident well, as evidenced by his appearance and demeanor.",
+  "abstain": false,
+  "f1": 0.19047619047619047
+ },
+ {
+  "qid": "145",
+  "gold": [
+   "D18:5"
+  ],
+  "category": 4,
+  "shown": [
+   "D18:1",
+   "D18:5",
+   "D18:3",
+   "D18:2",
+   "D3:22"
+  ],
+  "ms": 460.523199999443,
+  "tokens": 343,
+  "answer": "Melanie felt grateful and appreciated her family's presence during the accident.",
+  "abstain": false,
+  "f1": 0.2857142857142857
+ },
+ {
+  "qid": "146",
+  "gold": [
+   "D18:7"
+  ],
+  "category": 4,
+  "shown": [
+   "D18:1",
+   "D18:6",
+   "D18:2",
+   "D18:3",
+   "D17:8"
+  ],
+  "ms": 308.8678999993135,
+  "tokens": 343,
+  "answer": "The children handled the accident well.",
+  "abstain": false,
+  "f1": 0.0
+ },
+ {
+  "qid": "147",
+  "gold": [
+   "D18:5"
+  ],
+  "category": 4,
+  "shown": [
+   "D18:1",
+   "D18:3",
+   "D17:8",
+   "D18:5",
+   "D18:2"
+  ],
+  "ms": 320.51189999765484,
+  "tokens": 388,
+  "answer": "Scared",
+  "abstain": false,
+  "f1": 0.0
+ },
+ {
+  "qid": "148",
+  "gold": [
+   "D18:5"
+  ],
+  "category": 4,
+  "shown": [
+   "D18:5",
+   "D8:4",
+   "D6:4",
+   "D15:2",
+   "D6:6"
+  ],
+  "ms": 321.9537000004493,
+  "tokens": 356,
+  "answer": "Thankful",
+  "abstain": false,
+  "f1": 0.3333333333333333
+ },
+ {
+  "qid": "149",
+  "gold": [
+   "D18:9"
+  ],
+  "category": 4,
+  "shown": [
+   "D8:28",
+   "D4:3",
+   "D3:20",
+   "D6:13",
+   "D10:12"
+  ],
+  "ms": 304.2045000001963,
+  "tokens": 341,
+  "answer": "Family moments make life awesome.",
+  "abstain": false,
+  "f1": 0.0
+ },
+ {
+  "qid": "150",
+  "gold": [
+   "D18:13"
+  ],
+  "category": 4,
+  "shown": [
+   "D8:32",
+   "D3:20",
+   "D3:22",
+   "D14:10",
+   "D19:14"
+  ],
+  "ms": 326.48429999971995,
+  "tokens": 289,
+  "answer": "She felt supported and loved by her family.",
+  "abstain": false,
+  "f1": 0.15384615384615385
+ },
+ {
+  "qid": "151",
+  "gold": [
+   "D18:17"
+  ],
+  "category": 4,
+  "shown": [
+   "D18:17",
+   "D18:1",
+   "D15:26",
+   "D1:16",
+   "D18:2"
+  ],
+  "ms": 310.0525999980164,
+  "tokens": 329,
+  "answer": "Melanie played the clarinet as a way to express herself and relax.",
+  "abstain": false,
+  "f1": 0.10526315789473684
+ },
+ {
+  "qid": "152",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D2:2",
+   "D2:1",
+   "D8:25",
+   "D14:23",
+   "D10:7"
+  ],
+  "ms": 306.0795000019425,
+  "tokens": 358,
+  "answer": "Realizing she can be herself without fear and having the courage to transition was the best part.",
+  "abstain": false
+ },
+ {
+  "qid": "153",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D2:7",
+   "D12:16",
+   "D19:3",
+   "D10:12",
+   "D17:3"
+  ],
+  "ms": 316.5483000011591,
+  "tokens": 383,
+  "answer": "Melanie has adopted and is starting a new chapter with an adoption journey.",
+  "abstain": false
+ },
+ {
+  "qid": "154",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D2:10",
+   "D19:14",
+   "D19:9",
+   "D18:13",
+   "D10:5"
+  ],
+  "ms": 333.16070000000764,
+  "tokens": 332,
+  "answer": "LGBTQ+",
+  "abstain": false
+ },
+ {
+  "qid": "155",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D19:3",
+   "D19:1",
+   "D13:1",
+   "D2:10",
+   "D17:3"
+  ],
+  "ms": 298.96890000236453,
+  "tokens": 449,
+  "answer": "Melanie chose the adoption agency because she saw adoption as a way to share her love and provide a safe, loving home for kids in need.",
+  "abstain": false
+ },
+ {
+  "qid": "156",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D19:1",
+   "D2:13",
+   "D17:4",
+   "D17:3",
+   "D8:4"
+  ],
+  "ms": 303.91660000168486,
+  "tokens": 285,
+  "answer": "A buddy of hers adopted last year. It was a long process, but now they're super happy with their new kid.",
+  "abstain": false
+ },
+ {
+  "qid": "157",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D4:3",
+   "D14:21",
+   "D8:12",
+   "D17:23",
+   "D11:12"
+  ],
+  "ms": 310.0808000017423,
+  "tokens": 360,
+  "answer": "Togetherness",
+  "abstain": false
+ },
+ {
+  "qid": "158",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D4:3",
+   "D18:5",
+   "D8:32",
+   "D13:18",
+   "D3:22"
+  ],
+  "ms": 321.3586999991094,
+  "tokens": 317,
+  "answer": "Sweden",
+  "abstain": false
+ },
+ {
+  "qid": "159",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D4:3",
+   "D10:12",
+   "D4:8",
+   "D19:11",
+   "D8:4"
+  ],
+  "ms": 308.18189999990864,
+  "tokens": 370,
+  "answer": "The necklace was given by grandma in Sweden.",
+  "abstain": false
+ },
+ {
+  "qid": "160",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D4:3",
+   "D19:11",
+   "D13:3",
+   "D10:21",
+   "D4:5"
+  ],
+  "ms": 337.8396000007342,
+  "tokens": 337,
+  "answer": "Grandma's gift to Caroline was a necklace featuring symbols of love, faith, and strength.",
+  "abstain": false
+ },
+ {
+  "qid": "161",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D4:5",
+   "D16:13",
+   "D10:21",
+   "D4:3",
+   "D12:5"
+  ],
+  "ms": 374.0335000002233,
+  "tokens": 345,
+  "answer": "Art and self-expression",
+  "abstain": false
+ },
+ {
+  "qid": "162",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D4:8",
+   "D8:32",
+   "D16:2",
+   "D9:1",
+   "D6:16"
+  ],
+  "ms": 342.91099999973085,
+  "tokens": 406,
+  "answer": "They enjoyed camping with their family at the beach.",
+  "abstain": false
+ },
+ {
+  "qid": "163",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D4:12",
+   "D1:12",
+   "D4:15",
+   "D7:5",
+   "D5:3"
+  ],
+  "ms": 346.9875000009779,
+  "tokens": 334,
+  "answer": "Melanie is interested in pursuing counseling and mental health services.",
+  "abstain": false
+ },
+ {
+  "qid": "164",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D8:2",
+   "D5:4",
+   "D1:12",
+   "D4:12",
+   "D4:15"
+  ],
+  "ms": 329.996200001915,
+  "tokens": 334,
+  "answer": "Pottery workshop",
+  "abstain": false
+ },
+ {
+  "qid": "165",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D4:15",
+   "D4:14",
+   "D5:3",
+   "D1:12",
+   "D7:5"
+  ],
+  "ms": 356.3912999998138,
+  "tokens": 349,
+  "answer": "Melanie's motivation to pursue counseling came from her own journey, the support she received, and the positive impact counseling had on her life.",
+  "abstain": false
+ },
+ {
+  "qid": "166",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D4:15",
+   "D19:5",
+   "D9:16",
+   "D19:3",
+   "D14:24"
+  ],
+  "ms": 433.6269000013999,
+  "tokens": 346,
+  "answer": "Melanie wants to create a safe and loving home for needy kids to experience love and acceptance.",
+  "abstain": false
+ },
+ {
+  "qid": "167",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D5:8",
+   "D5:7",
+   "D4:5",
+   "D8:9",
+   "D14:19"
+  ],
+  "ms": 407.988099999784,
+  "tokens": 331,
+  "answer": "Yes, Caroline made the black and white bowl in the photo.",
+  "abstain": false
+ },
+ {
+  "qid": "168",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D7:20",
+   "D18:14",
+   "D13:7",
+   "D14:19",
+   "D7:23"
+  ],
+  "ms": 367.5562999997055,
+  "tokens": 270,
+  "answer": "The new running shoes that Caroline got were for running.",
+  "abstain": false
+ },
+ {
+  "qid": "169",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D7:20",
+   "D12:1",
+   "D14:1",
+   "D7:24",
+   "D9:8"
+  ],
+  "ms": 374.6934000009787,
+  "tokens": 334,
+  "answer": "Caroline got into running because she found it great for destressing and clearing her mind.",
+  "abstain": false
+ },
+ {
+  "qid": "170",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D7:24",
+   "D7:20",
+   "D7:23",
+   "D7:22",
+   "D2:2"
+  ],
+  "ms": 353.62199999872246,
+  "tokens": 205,
+  "answer": "Running has been great for Melanie's mental health and mood.",
+  "abstain": false
+ },
+ {
+  "qid": "171",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D17:3",
+   "D19:3",
+   "D19:2",
+   "D10:20",
+   "D4:14"
+  ],
+  "ms": 361.51669999890146,
+  "tokens": 373,
+  "answer": "The note does not mention anything about Melanie seeing a council meeting for adoption.",
+  "abstain": false
+ },
+ {
+  "qid": "172",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D14:32",
+   "D17:13",
+   "D9:16",
+   "D8:6",
+   "D14:8"
+  ],
+  "ms": 331.220600000961,
+  "tokens": 275,
+  "answer": "The inspiration for Melanie's painting was the beach, which she found particularly calming and peaceful.",
+  "abstain": false
+ },
+ {
+  "qid": "173",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D9:16",
+   "D17:23",
+   "D17:21",
+   "D14:19",
+   "D8:23"
+  ],
+  "ms": 358.85980000239215,
+  "tokens": 261,
+  "answer": "Freedom and being true to oneself.",
+  "abstain": false
+ },
+ {
+  "qid": "174",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D10:8",
+   "D10:10",
+   "D1:18",
+   "D9:1",
+   "D14:7"
+  ],
+  "ms": 382.66980000116746,
+  "tokens": 315,
+  "answer": "Twice a year",
+  "abstain": false
+ },
+ {
+  "qid": "175",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D4:8",
+   "D8:32",
+   "D10:14",
+   "D16:2",
+   "D9:1"
+  ],
+  "ms": 431.9073999977263,
+  "tokens": 438,
+  "answer": "The Perseid meteor shower.",
+  "abstain": false
+ },
+ {
+  "qid": "176",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D8:21",
+   "D8:19",
+   "D15:7",
+   "D15:5",
+   "D1:7"
+  ],
+  "ms": 364.53809999875375,
+  "tokens": 324,
+  "answer": "UNKNOWN",
+  "abstain": true
+ },
+ {
+  "qid": "177",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D4:5",
+   "D16:9",
+   "D12:5",
+   "D12:8",
+   "D12:2"
+  ],
+  "ms": 347.11410000090837,
+  "tokens": 374,
+  "answer": "Caroline chose to use colors and patterns in her pottery project because she feels strongly connected to art and its ability to bring joy and fulfillment.",
+  "abstain": false
+ },
+ {
+  "qid": "178",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D13:4",
+   "D7:16",
+   "D13:3",
+   "D7:18",
+   "D7:14"
+  ],
+  "ms": 326.87409999925876,
+  "tokens": 281,
+  "answer": "Yes, Oscar is Melanie's pet.",
+  "abstain": false
+ },
+ {
+  "qid": "179",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D13:6",
+   "D13:3",
+   "D13:4",
+   "D15:13",
+   "D10:15"
+  ],
+  "ms": 231.77389999909792,
+  "tokens": 218,
+  "answer": "Caroline hid her bone in Melanie's slipper.",
+  "abstain": false
+ },
+ {
+  "qid": "180",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D2:5",
+   "D14:10",
+   "D15:2",
+   "D4:8",
+   "D18:1"
+  ],
+  "ms": 346.6867999995884,
+  "tokens": 459,
+  "answer": "Melanie used to carve out me-time each day for activities like running, reading, or playing the violin.",
+  "abstain": false
+ },
+ {
+  "qid": "181",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D14:4",
+   "D14:19",
+   "D5:8",
+   "D8:4",
+   "D14:28"
+  ],
+  "ms": 414.4562000001315,
+  "tokens": 264,
+  "answer": "The bowl Melanie made for a local church was inspired by her own journey as a transgender woman and the acceptance of growth and change.",
+  "abstain": false
+ },
+ {
+  "qid": "182",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D18:19",
+   "D17:16",
+   "D14:23",
+   "D7:20",
+   "D4:8"
+  ],
+  "ms": 382.0771999999124,
+  "tokens": 361,
+  "answer": "Melanie found a cool rainbow sidewalk during her neighborhood walk.",
+  "abstain": false
+ },
+ {
+  "qid": "183",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D8:26",
+   "D3:10",
+   "D15:24",
+   "D14:16",
+   "D15:23"
+  ],
+  "ms": 412.48990000167396,
+  "tokens": 270,
+  "answer": "\"Brave\" by Sara Bareilles encourages Melanie to be courageous.",
+  "abstain": false
+ },
+ {
+  "qid": "184",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D15:19",
+   "D15:21",
+   "D5:5",
+   "D15:25",
+   "D6:15"
+  ],
+  "ms": 408.35010000228067,
+  "tokens": 215,
+  "answer": "Acoustic guitar",
+  "abstain": false
+ },
+ {
+  "qid": "185",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D3:21",
+   "D15:25",
+   "D15:1",
+   "D18:12",
+   "D5:5"
+  ],
+  "ms": 395.82850000078906,
+  "tokens": 181,
+  "answer": "Caroline enjoys listening to classical musicians such as Beethoven, Mozart, and Bach.",
+  "abstain": false
+ },
+ {
+  "qid": "186",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D15:28",
+   "D8:36",
+   "D15:12",
+   "D19:6",
+   "D8:23"
+  ],
+  "ms": 394.7764999975334,
+  "tokens": 240,
+  "answer": "Caroline is a fan of Ed Sheeran's \"Perfect\" in terms of modern music.",
+  "abstain": false
+ },
+ {
+  "qid": "187",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D16:16",
+   "D9:10",
+   "D16:17",
+   "D16:18",
+   "D14:15"
+  ],
+  "ms": 399.97109999967506,
+  "tokens": 225,
+  "answer": "The precautionary sign that Caroline saw at the caf\u00e9 was a \"thoughtful\" one.",
+  "abstain": false
+ },
+ {
+  "qid": "188",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D17:8",
+   "D11:4",
+   "D5:1",
+   "D17:19",
+   "D1:3"
+  ],
+  "ms": 376.48170000102255,
+  "tokens": 387,
+  "answer": "Caroline recently faced a setback due to an injury that led her to take a break from pottery, which she uses for self-expression and peace.",
+  "abstain": false
+ },
+ {
+  "qid": "189",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D17:10",
+   "D17:8",
+   "D8:2",
+   "D17:9",
+   "D12:2"
+  ],
+  "ms": 370.48809999760124,
+  "tokens": 330,
+  "answer": "Caroline reads and paints to keep herself busy during her pottery break.",
+  "abstain": false
+ },
+ {
+  "qid": "190",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D6:10",
+   "D17:10",
+   "D7:8",
+   "D19:8",
+   "D10:20"
+  ],
+  "ms": 343.08769999915967,
+  "tokens": 306,
+  "answer": "Poetry reading about \"Charlotte's Web\" by E.B. White.",
+  "abstain": false
+ },
+ {
+  "qid": "191",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D18:1",
+   "D18:2",
+   "D18:17",
+   "D17:26",
+   "D18:4"
+  ],
+  "ms": 391.9248000020161,
+  "tokens": 285,
+  "answer": "Caroline's son got into an accident during the road trip.",
+  "abstain": false
+ },
+ {
+  "qid": "192",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D18:1",
+   "D18:2",
+   "D18:6",
+   "D18:5",
+   "D16:15"
+  ],
+  "ms": 330.0811999979487,
+  "tokens": 360,
+  "answer": "Caroline's son handled the accident by getting into an accident during the road trip.",
+  "abstain": false
+ },
+ {
+  "qid": "193",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D18:5",
+   "D18:2",
+   "D18:1",
+   "D7:11",
+   "D3:22"
+  ],
+  "ms": 356.2305000014021,
+  "tokens": 387,
+  "answer": "Caroline felt grateful and thankful for her family after the accident.",
+  "abstain": false
+ },
+ {
+  "qid": "194",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D18:6",
+   "D18:2",
+   "D18:1",
+   "D18:5",
+   "D18:8"
+  ],
+  "ms": 341.25420000054874,
+  "tokens": 304,
+  "answer": "Caroline's children handled the accident well.",
+  "abstain": false
+ },
+ {
+  "qid": "195",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D18:2",
+   "D18:5",
+   "D8:21",
+   "D18:1",
+   "D8:19"
+  ],
+  "ms": 340.28160000161733,
+  "tokens": 376,
+  "answer": "Caroline felt very brave and strong after the accident.",
+  "abstain": false
+ },
+ {
+  "qid": "196",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D18:5",
+   "D15:3",
+   "D6:4",
+   "D18:17",
+   "D18:6"
+  ],
+  "ms": 372.0400000020163,
+  "tokens": 376,
+  "answer": "Caroline was thankful for her children's enjoyment of the Grand Canyon.",
+  "abstain": false
+ },
+ {
+  "qid": "197",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D18:17",
+   "D18:18",
+   "D18:2",
+   "D18:1",
+   "D14:7"
+  ],
+  "ms": 379.3301000005158,
+  "tokens": 327,
+  "answer": "After the road trip, Caroline painted a sunset inspired by a beach visit.",
+  "abstain": false
+ },
+ {
+  "qid": "198",
+  "gold": [],
+  "category": 5,
+  "shown": [
+   "D6:16",
+   "D4:8",
+   "D8:32",
+   "D16:2",
+   "D9:1"
+  ],
+  "ms": 354.5830999973987,
+  "tokens": 406,
+  "answer": "Nature",
+  "abstain": false
+ }
+]

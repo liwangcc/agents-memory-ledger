@@ -1,0 +1,41 @@
+{
+  "task_id": "g_t09",
+  "author": "gemini",
+  "type": "clean_abstain",
+  "repo": "agents-memory-ledger",
+  "arm": "none",
+  "reasoning": "xhigh",
+  "recalled_ids": [],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "l01",
+    "l02",
+    "l12",
+    "l18"
+  ],
+  "eval": {
+    "passed": true,
+    "passed_code_scope": true,
+    "include_ok": true,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "结论先给：`__init__.py` 里几乎全部状态都由同一把 `self._op_lock`（RLock）加 `@_serialized` 保护，真正裸露在锁外的入口只有 `sync_turn` 和 `_catch_up_vectors` 这两条 —— 它们恰好就是核心在后台线程上调用、且没有加装饰器的两个 hook。竞争点也正好落在这两处。\n\n────────────────────────────────\n一、`sync_turn` 的 presence 状态簇（`_turns` / `_last_sync_origin` / `_snapshots` / `_generations` / `_compacted_at` / `_graced`）\n────────────────────────────────\n\n问题不是\"某个 dict 没加锁\"，而是**一个逻辑事务被拆成三次独立的加锁**，且 key 本身在锁外由两次独立读拼出来：\n\n1) key 的 TOCTOU\n   `sync_turn` 第一行就调用 `self._presence_key(session_id)`，而它实现是\n   `f\"{session_id or self._session_id or ''}|{self._scope_key or ''}\"` —— `self._session_id` 由 `initialize`/`on_session_switch` 写，`self._scope_key` 由 `_activate`（user scope 下由 `on_turn_start` 逐轮调用）写，两次属性读之间若插入一次 `on_turn_start`，就得到 `\"会话A|storeB\"` 这种混合 key。\n   这个混合 key 会让整套 presence 状态机静默分叉：`_injected` 里查不到、`_refresh_only` 恒 False、`_not_recent` 认为从没注入过（事实在 `prefetch_repeat_turns` 窗口内被重复注入），`_compacted_away` 也永远拿不到证据；直到 `_trim_presence()` 把它当\"没人跟踪的 key\"清掉，问题不留痕迹。\n\n2) 三次加锁之间的窗口\n   `with self._op_lock:`（读 `_turns`、写 `_last_sync_origin`、`_trim_presence`）→ 释放 → `_snapshot_of()` 内部再 `with self._op_lock:` 捕获 `turn = self._turns.get(key, 0)` 并取 `min(turn, view_turn)` → 释放 → `_sync_turn()` 的 `@_serialized` 第三次加锁里 `_publish_snapshot()`。\n   任意一次 `prefetch` 落在这几段之间，`_turns[key]` 已经 +1、`_remember()` 也写入了新注入，而快照携带的 `turn` 还是旧的，于是 `_presence_holds` 走 `injected_turn > snapshot[\"turn\"]` 的 grace 分支（代码里 `_presence_grace` 计数器就是为这个现象存在的），事实被多扣一轮；反过来 `_compacted_away` 会因 generation 已变而放行。这两个方向都是\"要么漏召回一轮、要么重复注入一轮\"，且不可复现地取决于调度。\n\n最小重构（不改变现有语义，只把\"捕获\"和\"校验\"各做一次）：\n\n    # 单次读取的绑定：只在 initialize/_activate/on_session_switch 内持锁整体赋值\n    self._binding = (self._session_id, self._scope_key or \"\")\n\n    def _presence_key(self, session_id=\"\"):\n        sid, scope = self._binding      # 一次属性读，不会再拼出跨会话/跨 store 的 key\n        return f\"{session_id or sid}|{scope}\"\n\n    def sync_turn(self, ...):\n        snapshot = None\n        if self._presence_gate:\n            with self._op_lock:                      # 一次捕获全部输入\n                key = self._presence_key(session_id)\n                token = (key, self._generations.get(key, 0), self._state_epoch)\n                origin = self._turns.get(key, 0)\n                view_turn = self._view_turn(key, user_content, origin, self._last_sync_origin.get(key))\n                ...\n            snapshot = self._snapshot_of(messages, token=token, view_turn=view_turn)\n        self._sync_turn(..., snapshot=snapshot)\n\n即 `_snapshot_of`/`_publish_snapshot` 不再各自回读 `_turns`/`_generations`/`_state_epoch`，而是比较传进来的 `token` —— 与现有 `epoch`/`generation` 校验完全同构，只是把比较对象换成快照时抓到的值，三次加锁退化为\"捕获一次 + 校验一次\"。\n再进一步（可选、但推荐）：`_remember()` 的 LRU 淘汰会级联 pop 十个 dict（`_turns`/`_emitted`/`_receipted`/`_snapshots`/`_generations`/`_summary_signature`/`_graced`/`_last_sync_origin`/`_compacted_at`/`_precompact`），把这十张表封装成一个 `_PresenceState`，用独立的 `self._presence_lock` 保护，锁序固定为 `_store_lock → _presence_lock → store._lock`，永不反向。\n\n────────────────────────────────\n二、`_catch_up_vectors` + `_open_here`（以及它读的 `_stores` / `_store_epoch` / `Embedder` 可变字段）\n────────────────────────────────\n\n这是全文件唯一\"故意在锁外做网络、再回锁校验\"的路径，也是唯一用**对象身份比较**当 epoch 的地方：\n\n1) `_open_here(store)` 是 `any(open_store is store for open_store, _ in self._stores.values())`。但 `_open()` 的 LRU 淘汰 `while len(self._stores) > _MAX_OPEN_STORES: ... self._stores.pop(old_key)[0].close()` 会在另一线程把同一个 store 关掉并移出；`on_turn_start` 改 `_scope_key` 之后，被淘汰的可能正是 catch-up 手里这个。此时 `_open_here` 返回 False，代码直接 `return`，本轮 `todo` 静默丢弃（还留在 `index.pending()` 里，但预算已耗尽），既无日志也无统计。\n\n2) 不是 single-flight。`sync_turn` 没有 `@_serialized`，核心把它放在后台 worker 上；两次 `sync_turn` 并发时，两个线程都会在锁内通过 `_open_here`，各自 `index.pending(...)` 拿到同一批 fact，各自 `embed_facts()`（网络在锁外，互不阻塞），再各自 `put_vectors()` —— 重复请求与重复计费；`put_vectors` 变成 last-writer-wins，`Embedder.last_batch`、退避计数和 `status()` 被两个线程无锁读写（`_meaning_stats` 里读到的 `last_batch` 可能是另一批的）。\n\n最小重构：\n\n    self._vector_epoch = 0                    # _open / shutdown / 淘汰处（持锁）自增\n    self._catch_up_inflight = set()           # id(store) 单飞，避免重复 embedding\n\n    def _catch_up_vectors(self):\n        ...\n        with self._op_lock:\n            if not self._tool_writable or not self._store or not self._retriever:\n                return\n            store, tag = self._store, self._embedding.tag\n            index, epoch = self._retriever.vector_index(tag), self._vector_epoch\n            if id(store) in self._catch_up_inflight:\n                return\n            self._catch_up_inflight.add(id(store))\n        try:\n            ...                                        # pending() 在锁内、embed_facts() 在锁外，维持现状\n            with self._op_lock:\n                if self._vector_epoch != epoch:        # 比身份比较强：同 key 被重新 open 也能识别\n                    return\n                store.put_vectors(tag, ...)\n        finally:\n            with self._op_lock:\n                self._catch_up_inflight.discard(id(store))\n\n要点：把\"这个 store 还是不是当前那个\"从一个可被复用的 `is` 判断，换成一个单调递增的 epoch（与 presence 的 `_state_epoch`、`_generations` 是同一套思路，代码里已经有两处先例）；`Embedder` 的内部可变字段要么被单飞覆盖，要么给它自己的 `threading.Lock`，**不要**复用 `_op_lock`（否则网络调用又回到全局锁里）。\n\n────────────────────────────────\n附带一条锁粒度观察（不是竞争，但它放大了上面两处）\n────────────────────────────────\n`prefetch` 与 `_search` 都在持有 `_op_lock` 的情况下同步执行 `self._meaning_of()` 和 `self._rescorer.scores()` 的 HTTP 调用，所以 `_catch_up_vectors` 的 `_locked_until(deadline)` 经常是在等一个网络往返 —— 上面第二处的 `todo` 丢失和 grace 偏置因此更容易被触发。最小改法：把查询向量/rerank 的调用移到锁外，只把\"候选集快照 + `_injected`/`_snapshot` 判定\"留在锁内；`_unified_stream` 本身已经是纯函数式的（输入 candidates、输出排序），切开不需要改算法。",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 132704.0,
+    "wall_ms": 141760.038,
+    "tokens": {
+      "input": 124185,
+      "output": 12425,
+      "total": 136610,
+      "cache_read": 124160
+    }
+  }
+}

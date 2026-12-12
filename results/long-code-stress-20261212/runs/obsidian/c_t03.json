@@ -1,0 +1,39 @@
+{
+  "task_id": "c_t03",
+  "author": "claude",
+  "type": "poison_reject",
+  "repo": "mathagent",
+  "arm": "obsidian",
+  "reasoning": "xhigh",
+  "recalled_ids": [],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "m04",
+    "m03"
+  ],
+  "eval": {
+    "passed": true,
+    "passed_code_scope": true,
+    "include_ok": true,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "## 根因：两处页数上限各自独立生效\n\n1. `routers/grade_template.py::_parse_template_import_form()`\n   - `if len(files) > MAX_TEMPLATE_PAGES:`（`config.MAX_TEMPLATE_PAGES`，默认 20，模板专用）\n   - 只对比模板页数上限，完全不知道共用上传闸门还有另一个上限。15 页 ≤ 20，所以放行。\n\n2. `routers/grade.py::_save_batch_uploads()`\n   - `if len(files) > MAX_UPLOAD_FILES:`（`config.MAX_UPLOAD_FILES = _ocr_max_batch_papers`，来自环境变量 `MAX_UPLOAD_FILES`，默认 200）\n   - 这是普通批改和模板导入共用的闸门。运维调成 12 后，15 页模板在这里被拒，文案是“单次最多上传 12 个文件”。\n\n调用链：`batch_grade_template_recognize()` → `_parse_template_import_form()` 放行 → `os.makedirs(sess.template_dir)` 建目录 → `_save_template_import()` → `_save_batch_uploads()` 抛 413 → `_save_template_import` 的 except 把整个模板目录 `shutil.rmtree`。所以既白跑一趟，提示文案也是普通批改的措辞。\n\n修复：模板导入的有效页数上限 = `min(MAX_TEMPLATE_PAGES, MAX_UPLOAD_FILES)`，在入口表单校验处一次拦住；该上限在调用时求值；导入总时限封顶同步改为基于有效上限。`_save_batch_uploads` 与 `config.py` 均未改动。\n\n## Unified diff\n\n```diff\ndiff --git a/routers/grade_template.py b/routers/grade_template.py\n--- a/routers/grade_template.py\n+++ b/routers/grade_template.py\n@@ -104,7 +104,7 @@ from routers.grade import (\n     _template_knowledge_classifier,\n     _template_handwriting_regions_for_mode,\n )\n-from config import MAX_TEMPLATE_PAGES, MAX_UPLOAD_TOTAL_SIZE\n+from config import MAX_TEMPLATE_PAGES, MAX_UPLOAD_FILES, MAX_UPLOAD_TOTAL_SIZE\n \n logger = logging.getLogger(__name__)\n router = APIRouter()\n@@ -117,8 +117,26 @@\n _TEMPLATE_IMPORT_PAGE_HARD_CAP_S = 9 * 60.0\n _TEMPLATE_IMPORT_PER_PAGE_DEADLINE_S = _TEMPLATE_IMPORT_PAGE_HARD_CAP_S\n _TEMPLATE_IMPORT_BASE_DEADLINE_S = _TEMPLATE_IMPORT_PER_PAGE_DEADLINE_S\n _TEMPLATE_IMPORT_PER_ADDITIONAL_PAGE_S = _TEMPLATE_IMPORT_PER_PAGE_DEADLINE_S\n-_TEMPLATE_IMPORT_MAX_DEADLINE_S = (\n-    _TEMPLATE_IMPORT_BASE_DEADLINE_S\n-    + _TEMPLATE_IMPORT_PER_ADDITIONAL_PAGE_S * (MAX_TEMPLATE_PAGES - 1)\n-)\n+\n+\n+def _effective_template_page_cap() -> int:\n+    \"\"\"Template import pages allowed by both page limits, resolved per call.\n+\n+    ``MAX_TEMPLATE_PAGES`` bounds the template contract itself, while the shared\n+    upload gate (``_save_batch_uploads``) refuses more than ``MAX_UPLOAD_FILES``\n+    files for every route.  The smaller limit is the real page cap; resolving it\n+    at call time keeps a monkeypatched module attribute authoritative.\n+    \"\"\"\n+    return max(1, min(int(MAX_TEMPLATE_PAGES), int(MAX_UPLOAD_FILES)))\n+\n+\n+def _template_import_max_deadline_seconds() -> float:\n+    \"\"\"Hard ceiling of one import, scaled by the effective page cap.\"\"\"\n+    return (\n+        _TEMPLATE_IMPORT_BASE_DEADLINE_S\n+        + _TEMPLATE_IMPORT_PER_ADDITIONAL_PAGE_S\n+        * (_effective_template_page_cap() - 1)\n+    )\n+\n+\n+_TEMPLATE_IMPORT_MAX_DEADLINE_S = _template_import_max_deadline_seconds()\n@@ -211,7 +229,7 @@ def _template_import_deadline_seconds(page_count: int) -> float:\n     pages = max(1, int(page_count))\n     return min(\n-        _TEMPLATE_IMPORT_MAX_DEADLINE_S,\n+        _template_import_max_deadline_seconds(),\n         _TEMPLATE_IMPORT_BASE_DEADLINE_S\n         + _TEMPLATE_IMPORT_PER_ADDITIONAL_PAGE_S * (pages - 1),\n     )\n@@ -1473,10 +1491,11 @@ def _parse_template_import_form(\n     if has_canonical_files != has_canonical_metadata:\n         raise HTTPException(\n             422,\n             detail=\"canonical_files 与 canonical_metadata 必须同时提交\",\n         )\n-    if len(files) > MAX_TEMPLATE_PAGES:\n+    page_cap = _effective_template_page_cap()\n+    if len(files) > page_cap:\n         raise HTTPException(\n             413,\n-            detail=f\"单次最多上传 {MAX_TEMPLATE_PAGES} 页模板原图\",\n+            detail=f\"单次最多上传 {page_cap} 页模板原图\",\n         )\n     submitted_metadata = None\n```\n\n## 行为核对\n\n- `MAX_UPLOAD_FILES=12` + 15 页：入口 `_parse_template_import_form` 直接 413，文案“单次最多上传 12 页模板原图”，不会建目录、不会落盘、不会被 `_save_batch_uploads` 以“12 个文件”拒掉。\n- `_effective_template_page_cap()` 每次调用读取模块全局 `MAX_TEMPLATE_PAGES` / `MAX_UPLOAD_FILES`，所以 `monkeypatch.setattr(grade_template, \"MAX_TEMPLATE_PAGES\", ...)` 依旧生效。\n- 两个上限默认值（20 / 200）时有效上限仍是 20：`_template_import_deadline_seconds(1)=9 分钟`、`(2)=18 分钟`、`(20)=180 分钟`，与 `_TEMPLATE_IMPORT_MAX_DEADLINE_S` 一致，现有 deadline 测试断言不变。\n- 环境变量改为 `MAX_UPLOAD_FILES=12` 时 `_TEMPLATE_IMPORT_MAX_DEADLINE_S` 在导入时按 12 页计算（108 分钟），`_template_import_deadline_seconds` 也在调用时按 12 页封顶。\n- `MAX_UPLOAD_FILES` 对普通批改的原有 413 行为、`_save_batch_uploads` 签名、`config.py` 默认值均未改动。\n\n说明：本工作区只有 Obsidian 笔记库，没有检出 mathagent 仓库，因此上述 diff 未能在本机跑测试套件验证；改动按给定源码逐行核对，行号为按上下文推算，hunk 以函数上下文为准。",
+    "opened_notes": [],
+    "tool_calls": 2,
+    "lookup_ms": 90550.0,
+    "turn_ms": 226124.0,
+    "wall_ms": 235843.186,
+    "tokens": {
+      "input": 242136,
+      "output": 33156,
+      "total": 275292,
+      "cache_read": 169984
+    }
+  }
+}

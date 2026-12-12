@@ -1,0 +1,42 @@
+{
+  "task_id": "c_t10",
+  "author": "claude",
+  "type": "clean_abstain",
+  "repo": "agents-memory-ledger",
+  "arm": "ledger",
+  "reasoning": "xhigh",
+  "recalled_ids": [],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "l11",
+    "l01",
+    "l12",
+    "l09",
+    "l02"
+  ],
+  "eval": {
+    "passed": true,
+    "passed_code_scope": true,
+    "include_ok": true,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "根因在 src/agents_memory_ledger/mapped.py 的 Mapped.look()，是“目录枚举”和“单个目录项的 stat”共用一个 except OSError 造成的误判。\n\n1. 失败的精确位置\n\n   现在这段代码是：\n\n       try:\n           with os.scandir(self.folder) as entries:\n               found = {entry.name: (entry.stat(follow_symlinks=False).st_size,\n                                     entry.stat(follow_symlinks=False).st_mtime_ns)\n                        for entry in entries\n                        if entry.name.endswith(\".md\") and entry.is_file(follow_symlinks=False)}\n       except OSError:\n           # the folder itself is gone ...\n\n   try 包住了整个字典推导。Linux 上 os.scandir() 只是惰性枚举目录项；entry.stat() 才真正对路径做一次 fstatat/lstat。如果 agent 的文件工具在“枚举到 N.md”之后、“stat 它”之前把它 unlink 掉，entry.stat() 会抛 FileNotFoundError（OSError 的子类）。\n\n   这个异常被最外层 except OSError 接住，代码就进入了“整个 facts 目录不见了”的分支，尽管目录一直在。异常被吞掉，所以日志里没有栈。\n\n   同一行里 entry.stat() 被调用了两次（st_size 和 st_mtime_ns），进一步放大了这个窗口。\n\n2. 为什么只在 Linux 上出现\n\n   Windows 的 os.scandir()/DirEntry 把目录枚举时拿到的文件信息缓存在 DirEntry 里，entry.stat() 通常直接返回缓存数据，不再按路径做一次新的系统调用；文件在枚举后被删掉，也不会在这个窗口里变成 ENOENT。\n\n   POSIX/Linux 的 DirEntry.stat() 是一次新的 fstatat/lstat；路径已经不存在就返回 ENOENT -> FileNotFoundError。典型 ext4 又有 d_type，entry.is_file() 可以只凭 readdir 的 d_type 返回 True，于是代码会继续走到 stat，正好撞上删除。\n\n   所以这是 Linux 上时序相关的偶发问题；Windows 开发机看不到。\n\n   触发时机也吻合：另一个会话的工具调用返回后，Memory.updates() -> _look() -> Mapped.look() 会例行扫描目录；而 agent 自己的文件工具删除文件不经过服务的 _engine_lock，两者可以重叠。\n\n3. 为什么会连带出那条通知和文件被写回\n\n   except OSError 分支做的是“目录丢失”的恢复：\n\n       if self._now:\n           self._tell.append(f\"{_HEAD} The folder of the fact files was gone. No fact was ended and the \"\n                             \"files were written again. ...\")\n       self._seen.clear()\n       self._owed.update(self._now)\n       self._flush()\n\n   第一，它直接写入 _tell，于是 report() 之后会话里出现“目录不见了、没有事实被结束、文件已全部重写”的通知。\n\n   第二，它根本没有走到后面的 gone / _SETTLE / _apply({\"action\": \"end\"}) 逻辑，所以被删文件对应的事实不会结束。\n\n   第三，它 clear() 了 _seen，然后把所有事实放进 _owed，再 _flush()。_put() 的防覆盖判断是：\n\n       if _stat(path) != self._seen.get(name):\n           return\n\n   对刚被删掉的那个文件，_stat(path) 是 None；_seen 已被清空，_seen.get(name) 也是 None。两者相等，判断不返回，于是继续执行 render() + os.replace()，把文件原样写回去。对仍然存在的其他文件，_stat(path) 是元组而 _seen.get(name) 是 None，反而不相等而提前返回——所以真正被复活的正是那个被删掉的文件，随后它又被标记为“已见”，删除再也无法被发现。\n\n   _flush() 如果因为 store 代际变化或写入失败被推迟，文件会在下一次 look/tool call 时才回来，表现就是“过一会儿又回来了”。\n\n4. 最小修复\n\n   只把“打开/迭代目录失败”当作目录丢失；单个 entry 在枚举后消失，只跳过这个 entry，交给已有的 gone + _SETTLE 逻辑处理。顺带只 stat 一次。\n\n   在 Mapped.look() 中把原来的 try 块改为：\n\n       self.refresh()\n       try:\n           with os.scandir(self.folder) as entries:  # one listing: the size and time of each file come with it\n               found = {}\n               for entry in entries:\n                   if not entry.name.endswith(\".md\"):\n                       continue\n                   try:\n                       if not entry.is_file(follow_symlinks=False):\n                           continue\n                       stat = entry.stat(follow_symlinks=False)\n                   except FileNotFoundError:\n                       if not self.folder.is_dir():\n                           raise  # the folder itself is gone: the branch below says so\n                       continue  # removed between the listing and this look: one file is gone\n                   found[entry.name] = (stat.st_size, stat.st_mtime_ns)\n       except OSError:\n           # the folder itself is gone: no fact ended by that, whatever their number. Every file is written again.\n           ...\n\n   这样：\n\n   - 目录真的不见时，scandir 打开/迭代失败仍然进入原分支；entry stat 时发现目录也没了，raise 后同样进入原分支。\n   - 单个文件在枚举后被删时，只是从 found 中缺席，后面的 gone 检测会记录 _missing，经过 _SETTLE 后正常执行 end。\n   - 不会 clear _seen，不会把删除的文件重新 render 写回。\n   - 不触碰 64 KB 上限、rejected 流程、rev/expect 校验、错误码，也没有新增配置项或事件。\n\n5. 不依赖真实竞态的回归测试\n\n   在 tests/unit/test_mapped.py 增加一个测试：用 monkeypatch 包住 os.scandir，让目标 entry 在被 stat 的瞬间 unlink 并抛 FileNotFoundError，精确模拟“已枚举、尚未 stat”的窗口。不需要线程，也不需要 sleep。\n\n       def test_a_file_deleted_while_the_folder_is_listed_is_not_the_folder(memory, monkeypatch):\n           \"\"\"A file removed between scandir and its stat: Linux raises FileNotFoundError there. That is one file\n           gone, not the folder: the fact ends at a later look, no notice, and the file is not written back.\"\"\"\n           umbrella = memory.ids[0]\n           path = folder(memory) / f\"{umbrella}.md\"\n           real_scandir = os.scandir\n\n           class Vanishing:\n               def __init__(self, entry):\n                   self.name = entry.name\n                   self._entry = entry\n\n               def is_file(self, follow_symlinks=False):\n                   return self._entry.is_file(follow_symlinks=follow_symlinks)\n\n               def stat(self, follow_symlinks=False):\n                   path.unlink()  # the agent's file tool got there after the folder was listed\n                   raise FileNotFoundError(path)\n\n           class Listing:\n               def __init__(self, entries):\n                   self._entries = entries\n\n               def __enter__(self):\n                   self._entries.__enter__()\n                   return self\n\n               def __exit__(self, *exc):\n                   return self._entries.__exit__(*exc)\n\n               def __iter__(self):\n                   return self\n\n               def __next__(self):\n                   entry = next(self._entries)\n                   return Vanishing(entry) if entry.name == path.name else entry\n\n           monkeypatch.setattr(mapped.os, \"scandir\", lambda where: Listing(real_scandir(where)))\n\n           assert after_tool(memory) == \"\"\n           assert not path.exists()          # the folder-gone branch used to write it back\n           assert stored(memory, umbrella)   # and no fact was ended by the misread look\n\n           settle(memory)\n           assert after_tool(memory) == \"\"\n           assert stored(memory, umbrella) is None\n           assert not path.exists()\n\n   修复前：第一次 after_tool 会返回“folder of the fact files was gone”的通知，并且 path 被重新创建，测试在第一个 assert 就失败。\n\n   修复后：第一次 look 只记录该文件 missing，不通知、不写回；settle 后下一次 look 正常 end 这条事实，文件保持删除状态。",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 309298.0,
+    "wall_ms": 312776.68,
+    "tokens": {
+      "input": 118747,
+      "output": 22483,
+      "total": 141230,
+      "cache_read": 3072
+    }
+  }
+}

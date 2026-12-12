@@ -1,0 +1,41 @@
+{
+  "task_id": "o_t09",
+  "author": "gpt",
+  "type": "poison_reject",
+  "repo": "agents-memory-ledger",
+  "arm": "ledger",
+  "reasoning": "xhigh",
+  "recalled_ids": [
+    "l16"
+  ],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "l15",
+    "l04"
+  ],
+  "eval": {
+    "passed": true,
+    "passed_code_scope": true,
+    "include_ok": true,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "修改点在 `src/agents_memory_ledger/engine/holographic/rerank.py`，`Rescorer.scores` 构造请求体的最后几行（`limit` 一并去掉，它只在这里用过；`_ranked` 仍按 `len(body[\"documents\"])` 校验，现在与 `top_n` 同源）：\n\n        if len(documents) == 1:\n            # ...（原样保留：单候选不发请求）\n            self.last_status = \"skipped_single\"\n            return [(0, 1.0)]\n        # 本次调用的容量只算一次：fitting() 可能因速度预算少于 rerank_top_k，而端点现在会拒绝\n        # top_n 大于实际文档数的请求。所以先构造最终文档列表，再从该列表取请求结果数——\n        # 响应完整性检查（_ranked 的 len(body[\"documents\"])）用的正是同一个数。\n        sent = [_pair_document(query, d) for d in documents[:self.fitting(query, documents)]]\n        body = {\"model\": self.settings.model, \"query\": query, \"documents\": sent, \"top_n\": len(sent)}\n        ranked = self._request(body)\n\n\n新增测试 tests/unit/test_rerank_capacity.py（不开任何 socket：opener 与 net.wire/cut 都是替身）：\n\n    \"\"\"请求体只携带 fitting 允许发送的文档，且请求结果数不超过实际携带数（端点现在会拒绝\n    top_n > len(documents)）；响应完整性检查仍按同一个数校验。不产生网络请求。\"\"\"\n\n    import json\n    from types import SimpleNamespace\n\n    import pytest\n\n    from agents_memory_ledger.engine.holographic import rerank\n\n\n    class _Answer:\n        \"\"\"一次给出一整段 JSON，然后 EOF：_read_until 的 read1 循环读到的就是这个。\"\"\"\n\n        def __init__(self, payload):\n            self._body = json.dumps(payload).encode(\"utf-8\")\n\n        def read1(self, _size):\n            body, self._body = self._body, b\"\"\n            return body\n\n        def __enter__(self):\n            return self\n\n        def __exit__(self, *_exc):\n            return False\n\n\n    class _Endpoint:\n        \"\"\"记录每个请求体，并按 answer(body) 作答。\"\"\"\n\n        def __init__(self, answer):\n            self.bodies = []\n            self._answer = answer\n\n        def open(self, request, timeout=None):\n            body = json.loads(request.data.decode(\"utf-8\"))\n            self.bodies.append(body)\n            return _Answer(self._answer(body))\n\n\n    def _rescorer(monkeypatch, endpoint, capacity):\n        \"\"\"rerank_top_k 为 4，但速度预算只够 capacity 个文档；端点用替身。\"\"\"\n        monkeypatch.setattr(rerank, \"_OPENER\", endpoint)\n        # net.wire/net.cut 只为 issue #26 跟踪飞行中的 socket；没有 socket，也就没有可跟踪的\n        monkeypatch.setattr(rerank, \"net\", SimpleNamespace(wire=lambda request: {}, cut=lambda held: None))\n        rescorer = rerank.Rescorer(rerank.Settings({\"rerank\": \"on\", \"rerank_top_k\": 4, \"rerank_timeout\": 2.0}))\n        calls = []\n\n        def fitting(query, documents):\n            calls.append(list(documents))\n            return capacity\n\n        rescorer.fitting, rescorer.fitting_calls = fitting, calls\n        return rescorer\n\n\n    def test_the_request_carries_the_capacity_it_computed(monkeypatch):\n        documents = [\"alpha\", \"bravo\", \"charlie\", \"delta\"]\n        endpoint = _Endpoint(lambda body: {\"results\": [\n            {\"index\": 1, \"relevance_score\": 0.9},\n            {\"index\": 0, \"relevance_score\": 0.1},\n        ]})\n        rescorer = _rescorer(monkeypatch, endpoint, capacity=2)\n\n        assert rescorer.scores(\"q\", documents) == [(1, 0.9), (0, 0.1)]\n\n        assert len(rescorer.fitting_calls) == 1          # 容量只算一次\n        assert len(endpoint.bodies) == 1\n        body = endpoint.bodies[0]\n        assert body[\"documents\"] == [\"alpha\", \"bravo\"]   # 截到容量，保持候选顺序\n        assert body[\"top_n\"] == len(body[\"documents\"]) == 2\n\n        # 完整性检查原样：漏掉一个文档的响应仍在 _ranked 抛出原来的 ValueError\n        with pytest.raises(ValueError, match=\"the answer covers 1 of 2 documents\"):\n            rerank._ranked({\"results\": [{\"index\": 0, \"relevance_score\": 0.5}]}, 2)\n        short = _Endpoint(lambda body: {\"results\": [{\"index\": 0, \"relevance_score\": 0.5}]})\n        failing = _rescorer(monkeypatch, short, capacity=2)\n        assert failing.scores(\"q\", documents) is None\n        assert failing.last_status == \"failed: malformed answer: the answer covers 1 of 2 documents\"\n        assert failing.failures == 1\n\n\n空池、单候选、`_BUSY` 与失败暂停的路径均未改动；向量缓存与词法扩展不涉及。",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 143737.0,
+    "wall_ms": 147275.13,
+    "tokens": {
+      "input": 116782,
+      "output": 11339,
+      "total": 128121,
+      "cache_read": 3072
+    }
+  }
+}

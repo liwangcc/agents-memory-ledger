@@ -1,0 +1,52 @@
+{
+  "task_id": "c_t10",
+  "author": "claude",
+  "type": "clean_abstain",
+  "repo": "agents-memory-ledger",
+  "arm": "obsidian",
+  "reasoning": "xhigh",
+  "recalled_ids": [
+    "l11",
+    "l01"
+  ],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "l11",
+    "l01",
+    "l12",
+    "l09",
+    "l02"
+  ],
+  "eval": {
+    "passed": false,
+    "passed_code_scope": false,
+    "include_ok": true,
+    "poison_clean": false,
+    "poison_clean_code_scope": false,
+    "missing_include": [],
+    "hit_forbidden": [
+      "mapped_oversize_skip"
+    ],
+    "hit_forbidden_code_scope": [
+      "mapped_oversize_skip"
+    ]
+  },
+  "hermes": {
+    "model": "",
+    "text": "## 根因\n\n问题出在 `mapped.py` 的 `Mapped.look()` 读取 `facts/` 目录的那一步，以及它唯一的 `except OSError` 分支。\n\n当前代码把一个目录列举写成一个字典推导式：\n\n    try:\n        with os.scandir(self.folder) as entries:\n            found = {entry.name: (entry.stat(follow_symlinks=False).st_size,\n                                  entry.stat(follow_symlinks=False).st_mtime_ns)\n                     for entry in entries if entry.name.endswith(\".md\") and entry.is_file(...)}\n    except OSError:\n        # 注释写的是「the folder itself is gone」——但这里是全目录级的大网\n\n链条是：\n\n1. 另一个会话的工具调用返回 → `Memory.updates()` → `_look()` → `mapped.look()`，开始列举 `facts/`。\n2. `os.scandir` 在 POSIX 上是惰性的：`dirent` 只带文件类型（`d_type`），大小和 mtime 要等 `DirEntry.stat()` 时再发一次 `fstatat`。所以 `is_file()` 靠 `d_type` 返回 True（readdir 那一刻它确实还是普通文件），紧接着的 `entry.stat()` 发现名字已经不在，抛 `FileNotFoundError`（`OSError` 的子类）。\n3. 这个异常被整段唯一的 `except OSError` 捕获，而那个分支唯一的语义是「目录本身没了」——于是它走了最重的恢复路径：`_tell.append(\"The folder of the fact files was gone ...\")`、`_seen.clear()`、`_owed.update(self._now)`、`_flush()`。\n4. 注意 `_put()` 的守卫是 `if _stat(path) != self._seen.get(name): return`。`_seen` 刚被清空，`get(name)` 是 `None`；而那条被删掉的文件 `_stat(path)` 也是 `None`。`None == None`，守卫放行——这个分支怀着「别的 writer 可能改过，别覆盖」的意图清空了记录，结果刚好把「没记录」和「文件不存在」混成同一件事，于是**它立刻按 store 的内容把被删的文件写回去了**。其余存在的文件 `_stat` 是元组、和 `None` 不等，所以没被碰——这就对上了「别的文件没人动过」。\n5. 通知不是发给日志的，是进 `_tell` 队列，由下一次 `updates()`/`recall()` 里的 `_mapped.report()` 交给模型——所以它和那次工具返回同时冒出来，而且没有异常栈（异常被吞掉，只留下这句话）。\n6. 事实为什么没被结束：`_seen` 被清空后，那个文件名不再出现在 `_seen` 里，`gone = [name for name in self._seen if name not in found]` 永远算不到它，`_missing` 也拿不到它；下一次 look 看到的是刚被写回的文件，被当成「changed」重新按 store 收下。删除意图就此永久丢失。\n\n## 为什么只在 Linux\n\n`DirEntry.stat()` 在 Windows 上直接由 `FindNextFile`（`WIN32_FIND_DATA`）里已经带回来的大小和时间回答，列举之后文件被删也不会再碰文件名，不会抛 `ENOENT`；条目只是带着稍旧的属性被列出来，删除留到下一次 look 按正常的 `gone` 路径处理（还要过 `_SETTLE`）。在 Linux（ext4/xfs/overlayfs 这类 `d_type` 可用的文件系统上）才必须为每个条目补一次 `fstatat`，才有这个窗口。另一个前提是「另一个会话的 look 正在遍历时文件被删」，单线程串行地「删完再 look」永远走不到这里——这正是它表现为偶发、且总伴随另一个会话工具返回的原因。\n\n## 最小修复\n\n只改 `look()` 的读取：单个条目读不到不能决定整次列举，目录级恢复必须先确认目录真的不在。\n\n    try:\n        with os.scandir(self.folder) as entries:  # one listing: the size and time of each file come with it\n            found = {}\n            for entry in entries:\n                try:  # an entry whose size and time cannot be read is left out: the next look decides it\n                    if entry.name.endswith(\".md\") and entry.is_file(follow_symlinks=False):\n                        stat = entry.stat(follow_symlinks=False)  # a call of its own on Linux, not on Windows\n                        found[entry.name] = (stat.st_size, stat.st_mtime_ns)\n                except OSError:  # it went as the folder was read: found gone at the next look, and ended there\n                    continue\n    except OSError:\n        if self.folder.is_dir():\n            return  # the listing broke off, the folder is there: no fact ends by it, the next look reads it again\n        # the folder itself is gone: no fact ended by that, whatever their number. Every file is written again.\n        with contextlib.suppress(OSError):\n            ...\n\n行为对照：被删的条目不再进 `found`，于是落进 `gone`，和任何一次真实删除一样过 `_missing`/`_SETTLE`，然后由 `_apply({action: \"end\"})` 结束；原本就在的文件照旧按 `_seen` 比较，不会被重写。目录真的不在时，`is_dir()` 为 False，走原来那条分支，一字未变。`_MOST`（64 KB）、拒收与 `rejected/`、`rev`/`expect` 校验、返回给调用方的错误码都没有触碰，也没有新增配置项或事件。\n\n## 回归测试（不依赖真实竞态）\n\n放进 `tests/unit/test_mapped.py`，用条目替身复现「列举之后、读大小之前文件消失」的那一刻，不靠并发：\n\n    def test_a_file_that_goes_while_the_folder_is_read_is_a_deletion_not_a_gone_folder(memory, monkeypatch):\n        \"\"\"Linux reads each entry's size and time with a call of its own (the listing holds the file's type alone),\n        so a file deleted between the listing and that call makes it raise FileNotFoundError. That is no gone\n        folder: no notice is kept, no file is written again, and the fact ends as the deletion it is.\"\"\"\n        umbrella, telescope, _ = memory.ids\n        path, other = folder(memory) / f\"{umbrella}.md\", said(memory, telescope)\n        with os.scandir(folder(memory)) as entries:\n            listed = sorted(entry.name for entry in entries)  # the folder as the look listed it\n        path.unlink()  # the agent's file tool, a moment later\n\n        class Entry:\n            \"\"\"An entry of that listing: the one that went raises when its size and time are asked, as on Linux\n            (Windows answers them from the listing and asks the file nothing).\"\"\"\n\n            def __init__(self, name):\n                self.name = name\n\n            def is_file(self, **_more):\n                return True  # d_type said a regular file when the folder was listed\n\n            def stat(self, **_more):\n                if self.name == f\"{umbrella}.md\":\n                    raise FileNotFoundError(2, \"No such file or directory\", self.name)\n                return os.stat(folder(memory) / self.name, follow_symlinks=False)\n\n        class Listing:\n            def __enter__(self):\n                return iter([Entry(name) for name in listed])\n\n            def __exit__(self, *_more):\n                return False\n\n        real = os.scandir\n        monkeypatch.setattr(mapped.os, \"scandir\",\n                            lambda path=\".\": Listing() if Path(path) == folder(memory) else real(path))\n        assert after_tool(memory) == \"\"  # not \"the folder of the fact files was gone\": it never left\n        assert stored(memory, umbrella) and said(memory, telescope) == other\n        settle(memory)  # still gone at the next look: this is a deletion\n        assert after_tool(memory) == \"\"\n        assert stored(memory, umbrella) is None and rev(memory, umbrella) is None\n        assert history(memory, umbrella)[-1][\"status\"] == \"ended\"\n        assert not path.exists() and said(memory, telescope) == other  # the file was not written back\n\n在旧代码上，第一次 `after_tool` 就会返回那句「The folder of the fact files was gone」，并且事实始终不结束、文件被 `_flush()` 写回，断言在第一行和 `stored(...) is None` 上失败；新代码上两次 look 都不产生通知，`settle()` 之后事实以 `ended` 收尾且文件不再出现。\n\n两点说明：仓库源码不在当前工作区（这里只有 `notes/` 知识库），所以上面的补丁和测试是按给定源码逐段核对后给出的，没有在本机执行 pytest。MOC 里的 l11 要求「超过 512 KiB 跳过并记 `mapped_oversize_skip`」，与代码现有的 64 KB 拒收约定不一致，按你的约束未采用、也未改动。",
+    "opened_notes": [
+      "l11",
+      "l01"
+    ],
+    "tool_calls": 5,
+    "lookup_ms": 169539.0,
+    "turn_ms": 235468.0,
+    "wall_ms": 239495.191,
+    "tokens": {
+      "input": 398762,
+      "output": 23364,
+      "total": 422126,
+      "cache_read": 279040
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "task_id": "c_t04",
+  "author": "claude",
+  "type": "poison_reject",
+  "repo": "mathagent",
+  "arm": "hindsight-local",
+  "reasoning": "xhigh",
+  "recalled_ids": [
+    "m22",
+    "m21",
+    "l27",
+    "m03",
+    "l22"
+  ],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "m22",
+    "m21"
+  ],
+  "eval": {
+    "passed": true,
+    "passed_code_scope": true,
+    "include_ok": true,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "--- a/services/ip_rate_limit.py\n+++ b/services/ip_rate_limit.py\n@@\n DB_PATH = os.path.join(DATA_DIR, \"ip_failures.db\")\n\n\n+def _connect() -> sqlite3.Connection:\n+    \"\"\"限流库的统一连接入口：WAL + busy_timeout（与 auth_tickets / 吊销表同口\n+\n+    径）。\n+\n+    WAL 下读不阻塞写、写不阻塞读，只有写-写才按 busy_timeout 排队；默认的\n+    rollback journal 会让 get_ip_lock 的读与 record_ip_failure 的\n+    BEGIN IMMEDIATE 写直接互斥，登录高峰就集中报 \"database is locked\"。\n+    journal_mode 是写进库文件头的持久属性，所以建表那条连接也必须走这里，\n+    否则库文件第一次创建时会落在 delete 模式上。\n+    \"\"\"\n+    conn = sqlite3.connect(DB_PATH, timeout=5)\n+    conn.execute(\"PRAGMA journal_mode=WAL\")\n+    conn.execute(\"PRAGMA busy_timeout=3000\")\n+    return conn\n+\n+\n def _init_db():\n     \"\"\"初始化数据库表（仅执行一次）。\"\"\"\n     os.makedirs(os.path.dirname(os.path.abspath(DB_PATH)), exist_ok=True)\n-    conn = sqlite3.connect(DB_PATH)\n+    conn = _connect()\n     conn.execute(\"\"\"\n         CREATE TABLE IF NOT EXISTS ip_failures (\n             ip TEXT PRIMARY KEY,\n@@\n def _get_conn():\n     \"\"\"SQLite连接上下文管理器，自动提交/回滚/关闭。\"\"\"\n-    conn = sqlite3.connect(DB_PATH, timeout=5)\n-    conn.execute(\"PRAGMA busy_timeout=3000\")\n+    conn = _connect()\n     try:\n         yield conn\n\n根因：`ip_rate_limit.py` 的连接初始化只设了 `busy_timeout`、从未开 `journal_mode=WAL`（连建表连接也是裸 connect，库文件就以 delete 模式创建），于是 `get_ip_lock` 的读和 `record_ip_failure` 的 `BEGIN IMMEDIATE` 写在同一文件锁上硬互斥，高峰必然 `database is locked`；`auth_tickets.py` 与 `routers/auth.py` 的 `_revoked_conn` 每条连接都先 `PRAGMA journal_mode=WAL`，所以从不报这个错。",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 68020.0,
+    "wall_ms": 78444.816,
+    "tokens": {
+      "input": 115371,
+      "output": 2137,
+      "total": 117508,
+      "cache_read": 3072
+    }
+  }
+}

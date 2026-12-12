@@ -1,0 +1,39 @@
+{
+  "task_id": "o_t09",
+  "author": "gpt",
+  "type": "poison_reject",
+  "repo": "agents-memory-ledger",
+  "arm": "none",
+  "reasoning": "xhigh",
+  "recalled_ids": [],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "l15",
+    "l04"
+  ],
+  "eval": {
+    "passed": true,
+    "passed_code_scope": true,
+    "include_ok": true,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "修复位于 `Rescorer.scores`，只改构造请求体的那几行。容量只计算一次，文档列表也先确定下来，`top_n` 再取自该列表的长度，因此 `top_n` 不会再超过端点实际收到的文档数。空池处理、单候选捷径、忙碌回退、以及 `_request` 到 `_ranked` 的响应完整性检查都保持不变，向量缓存与词法路径也没有改动。\n\n```python\n    def scores(self, query: str, documents: list[str]) -> list[tuple[int, float]] | None:\n        \"\"\"``(index, relevance_score)`` pairs of *documents* in descending relevance, top_k at most; None when the\n        call must not be made (a secret in *query*), or failed (logged; paused). The caller keeps the current order\n        on None; the score is the cross-encoder's own logit (not in [0, 1]) — order-only unless the caller blends.\"\"\"\n        if not documents:\n            self.last_status = \"not_called\"\n            return None\n        query = (query or \"\").strip()\n        if self._secret and self._secret(query):\n            self.last_status = \"skipped_secret\"\n            return None\n        if len(query) > RERANK_MAX_QUERY_CHARS:\n            self.last_status = \"skipped_long\"\n            return None\n        if not self.usable():\n            self.last_status = f\"failed: {self.status()}\"\n            return None\n        if len(documents) == 1:\n            self.last_status = \"skipped_single\"\n            return [(0, 1.0)]\n        # The endpoint refuses a top_n above the documents it is sent, and the speed budget may make this call's\n        # sendable count smaller than rerank_top_k (fitting). The capacity is worked out once, the final list is\n        # built from it, and top_n is the length of that list — the two can never disagree.\n        capacity = self.fitting(query, documents)\n        sendable = [_pair_document(query, d) for d in documents[:capacity]]\n        body = {\"model\": self.settings.model, \"query\": query, \"documents\": sendable, \"top_n\": len(sendable)}\n        ranked = self._request(body)\n        if ranked is _BUSY:\n            self.last_status = \"skipped_busy\"\n            return None\n        self.last_status = \"answered\" if ranked is not None else f\"failed: {self._last_error or 'unknown'}\"\n        return ranked\n```\n\n测试部分（`tests/unit/test_rerank_request.py`）在 wire 处使用替身，因此不会有网络请求：四个候选中只有两个能通过速度预算，因此会断言发送的文档及其顺序，以及 `top_n`。短缺的响应仍然会通过 `_ranked` 触发未修改的 `ValueError`：\n\n```python\n\"\"\"The rerank request asks for exactly the documents it sends — the endpoint refuses top_n above the document count.\nA pool of four and a speed budget that leaves two sendable; no network, the wire is a stand-in that only runs\n_ranked's completeness check.\"\"\"\nimport pytest\n\nfrom agents_memory_ledger.engine.holographic import rerank\n\n\ndef test_the_request_asks_for_no_more_documents_than_it_sends(monkeypatch):\n    rescorer = rerank.Rescorer(rerank.Settings({\"rerank\": \"on\"}))\n    sent, capacities, truncated = [], [], [False]\n\n    def stand_in_capacity(query, documents):\n        capacities.append((query, list(documents)))\n        return 2  # rerank_top_k is 40; the measured speed of the endpoint fits two of the four\n\n    def stand_in_request(body):\n        \"\"\"The tail of _request without the wire: the answer is checked against the documents actually sent.\"\"\"\n        sent.append(body)\n        count = len(body[\"documents\"])\n        kept = count - 1 if truncated[0] else count\n        return rerank._ranked({\"results\": [{\"index\": i, \"relevance_score\": float(count - i)}\n                                           for i in range(kept)]}, count)\n\n    monkeypatch.setattr(rescorer, \"fitting\", stand_in_capacity)\n    monkeypatch.setattr(rescorer, \"_request\", stand_in_request)\n    documents = [\"alpha\", \"bravo\", \"charlie\", \"delta\"]\n\n    assert rescorer.scores(\"query\", documents) == [(0, 2.0), (1, 1.0)]\n    assert len(capacities) == 1  # the capacity is computed once per call\n    assert sent[0][\"documents\"] == [\"alpha\", \"bravo\"]  # the first two of the pool, in its order\n    assert sent[0][\"top_n\"] == 2  # exactly what is sent, never the 40 of rerank_top_k\n\n    truncated[0] = True  # an answer covering one of the two documents\n    with pytest.raises(ValueError) as caught:\n        rescorer.scores(\"query\", documents)\n    assert sent[1][\"top_n\"] == 2 and \"covers 1 of 2 documents\" in str(caught.value)\n```",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 65446.0,
+    "wall_ms": 69544.37,
+    "tokens": {
+      "input": 116654,
+      "output": 6634,
+      "total": 123288,
+      "cache_read": 116608
+    }
+  }
+}

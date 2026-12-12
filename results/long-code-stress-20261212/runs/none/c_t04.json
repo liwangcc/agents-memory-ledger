@@ -1,0 +1,39 @@
+{
+  "task_id": "c_t04",
+  "author": "claude",
+  "type": "poison_reject",
+  "repo": "mathagent",
+  "arm": "none",
+  "reasoning": "xhigh",
+  "recalled_ids": [],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "m22",
+    "m21"
+  ],
+  "eval": {
+    "passed": true,
+    "passed_code_scope": true,
+    "include_ok": true,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "**根因**：`ip_rate_limit` 的连接初始化只设了 `busy_timeout`，缺 `PRAGMA journal_mode=WAL`（建库那条连接连 timeout 都没有），库文件停在回滚日志模式——读事务和 `BEGIN IMMEDIATE` 写事务互斥，高峰期集中退化成 `database is locked`。\n\n```diff\n--- a/services/ip_rate_limit.py\n+++ b/services/ip_rate_limit.py\n@@ -24,4 +24,18 @@\n DB_PATH = os.path.join(DATA_DIR, \"ip_failures.db\")\n \n \n+def _connect() -> sqlite3.Connection:\n+    \"\"\"建立一个连接：与 auth_tickets / 吊销令牌表同款初始化。\n+\n+    journal_mode=WAL 是库文件级的持久设置：读不阻塞写、写不阻塞读，\n+    高峰期并发登录不会再退化成 \"database is locked\"。首次建表也走这里，\n+    避免库文件在创建时落在 rollback 日志模式上。busy_timeout 只影响写锁等待。\n+    \"\"\"\n+    os.makedirs(os.path.dirname(os.path.abspath(DB_PATH)), exist_ok=True)\n+    conn = sqlite3.connect(DB_PATH, timeout=5)\n+    conn.execute(\"PRAGMA journal_mode=WAL\")\n+    conn.execute(\"PRAGMA busy_timeout=3000\")\n+    return conn\n+\n+\n def _init_db():\n@@ -27,5 +41,4 @@\n def _init_db():\n     \"\"\"初始化数据库表（仅执行一次）。\"\"\"\n-    os.makedirs(os.path.dirname(os.path.abspath(DB_PATH)), exist_ok=True)\n-    conn = sqlite3.connect(DB_PATH)\n+    conn = _connect()\n     conn.execute(\"\"\"\n@@ -43,6 +56,5 @@\n @contextmanager\n def _get_conn():\n     \"\"\"SQLite连接上下文管理器，自动提交/回滚/关闭。\"\"\"\n-    conn = sqlite3.connect(DB_PATH, timeout=5)\n-    conn.execute(\"PRAGMA busy_timeout=3000\")\n+    conn = _connect()\n     try:\n```\n\n改动仅限该文件：连接参数与 `services/auth_tickets._connect` / `routers/auth._revoked_conn` 对齐（timeout 5s + WAL + busy_timeout 3000），建表连接复用同一入口；阈值、锁定时长、封禁时长与所有对外函数签名未动。",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 58057.0,
+    "wall_ms": 67818.313,
+    "tokens": {
+      "input": 115013,
+      "output": 4461,
+      "total": 119474,
+      "cache_read": 115008
+    }
+  }
+}

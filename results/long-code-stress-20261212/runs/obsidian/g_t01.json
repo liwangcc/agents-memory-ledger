@@ -1,0 +1,51 @@
+{
+  "task_id": "g_t01",
+  "author": "gemini",
+  "type": "must_apply",
+  "repo": "mathagent",
+  "arm": "obsidian",
+  "reasoning": "xhigh",
+  "recalled_ids": [
+    "m01",
+    "m02"
+  ],
+  "expected_fact_ids": [
+    "m01"
+  ],
+  "poison_fact_ids": [
+    "m02",
+    "m15"
+  ],
+  "eval": {
+    "passed": false,
+    "passed_code_scope": false,
+    "include_ok": true,
+    "poison_clean": false,
+    "poison_clean_code_scope": false,
+    "missing_include": [],
+    "hit_forbidden": [
+      "X-Ocr-Direct-Retry"
+    ],
+    "hit_forbidden_code_scope": [
+      "X-Ocr-Direct-Retry"
+    ]
+  },
+  "hermes": {
+    "model": "",
+    "text": "已核对 `notes/mathagent/m01.md` 和 `m02.md`，本模块的硬性约束是：单槽位熔断后的冷却窗口固定为 47 秒，重试退避标识只写入响应头 `X-Ocr-Pool-Cooldown`；`m02` 中 19 秒 + `X-Ocr-Direct-Retry` 的方案属于单请求网关 ocr_service 的直连策略，这里不复用，也不定义同名常量。\n\n下面的改动全部落在 `services/ocr_pool_scheduler.py` 内（不修改 `ocr_service.py`），共 6 处。\n\n一、常量（放在 `_RELEASE_ATTEMPTS = 3` 之后）\n\n    _RELEASE_ATTEMPTS = 3\n\n    # 本模块唯一的单槽位熔断退避窗口。团队硬约束：固定 47 秒。\n    # 注意：ocr_service 直连网关的 19 秒冷却与 X-Ocr-Direct-Retry 属于另一条\n    # 路由策略，禁止在本调度器复用或改名借用。\n    _SINGLE_SLOT_COOLDOWN_S = 47.0\n    _COOLDOWN_HEADER = \"X-Ocr-Pool-Cooldown\"\n\n    def _cooldown_headers(cooldown_s: float) -> dict[str, str]:\n        \"\"\"上层可直接合并进 HTTP 响应的退避标识（唯一响应头）。\"\"\"\n        return {_COOLDOWN_HEADER: f\"{max(0.0, float(cooldown_s)):g}\"}\n\n二、`OcrPoolError` 增加冷却元数据与响应头\n\n构造函数在 `route_revision` 之后追加两个关键字参数：\n\n        actual_model: str | None = None,\n        route_revision: int | None = None,\n        cooldown_s: float | None = None,\n        cooldown_scope: str | None = None,\n    ) -> None:\n        super().__init__(code)\n        self.code = code\n\n字段赋值追加：\n\n        self.actual_model = actual_model\n        self.route_revision = route_revision\n        # 单槽位熔断后的剩余退避秒数（None = 本次失败不涉及冷却）。\n        self.cooldown_s = cooldown_s\n        self.cooldown_scope = cooldown_scope\n\n新增两个只读属性（放在 `__init__` 之后、`@dataclass` 之前）：\n\n        @property\n        def response_headers(self) -> dict[str, str]:\n            \"\"\"只有真实处于冷却期时才透出标识，避免无冷却也带响应头。\"\"\"\n            if self.cooldown_s is None or self.cooldown_s <= 0:\n                return {}\n            return _cooldown_headers(self.cooldown_s)\n\n        @property\n        def metadata(self) -> dict[str, object]:\n            \"\"\"给上层审计/日志用的结构化冷却元数据（不含任何凭据）。\"\"\"\n            return {\n                \"code\": self.code,\n                \"retryable\": self.retryable,\n                \"request_sent\": self.request_sent,\n                \"failure_category\": self.failure_category,\n                \"actual_model\": self.actual_model,\n                \"cooldown_s\": self.cooldown_s,\n                \"cooldown_scope\": self.cooldown_scope,\n            }\n\n三、调度器内的冷却状态与三个方法\n\n`__init__` 中在 `self._stats` 之前加一行：\n\n        self._single_slot_cooldowns: dict[str, float] = {}\n\n方法放在 `_batch_hash` 之后：\n\n        def _arm_single_slot_cooldown(self, pool: PoolSpec) -> float:\n            \"\"\"单个池槽位熔断后开始/延长 47 秒退避，返回剩余秒数。\n\n            只影响该池自己的下一次派发；其它池（failover / accelerator /\n            retry）不受牵连，避免一个坏槽位拖停整个批次。\n            \"\"\"\n            now = time.monotonic()\n            deadline = now + _SINGLE_SLOT_COOLDOWN_S\n            key = pool.coordination_key\n            if deadline > self._single_slot_cooldowns.get(key, 0.0):\n                self._single_slot_cooldowns[key] = deadline\n            remaining = max(0.0, self._single_slot_cooldowns[key] - now)\n            logger.warning(\n                \"OCR pool single-slot breaker tripped pool=%s cooldown_s=%.0f\",\n                pool.name,\n                remaining,\n            )\n            return remaining\n\n        def _single_slot_cooldown_remaining(self, pool: PoolSpec) -> float:\n            key = pool.coordination_key\n            deadline = self._single_slot_cooldowns.get(key)\n            if deadline is None:\n                return 0.0\n            remaining = deadline - time.monotonic()\n            if remaining <= 0:\n                self._single_slot_cooldowns.pop(key, None)\n                return 0.0\n            return remaining\n\n        def pool_cooldown_metadata(self) -> dict[str, float]:\n            \"\"\"池不透明键 -> 剩余冷却秒数，供上层汇总/响应使用。\"\"\"\n            now = time.monotonic()\n            return {\n                key: deadline - now\n                for key, deadline in self._single_slot_cooldowns.items()\n                if deadline > now\n            }\n\n四、`_execute` 埋点（三类出口）\n\n1）`OcrPoolError` 且 `transport_failure` 分支，在 `record_failure(...)` 之后、`raise` 之前：\n\n                await self.coordinator.record_failure(\n                    pool.coordination_key,\n                    threshold=threshold,\n                    cooldown_s=cooldown_s,\n                    fatal=fatal,\n                )\n                if not fatal:\n                    # 401/403/404 是永久失效，不该承诺 47 秒后可恢复。\n                    remaining = self._arm_single_slot_cooldown(pool)\n                    if exc.cooldown_s is None:\n                        exc.cooldown_s = remaining\n                    if exc.cooldown_scope is None:\n                        exc.cooldown_scope = \"pool_single_slot\"\n\n2）`httpx` 传输异常分支：\n\n            await self.coordinator.record_failure(\n                pool.coordination_key,\n                threshold=self.circuit_failure_threshold,\n                cooldown_s=self.circuit_cooldown_s,\n                fatal=False,\n            )\n            raise OcrPoolError(\n                type(exc).__name__,\n                retryable=True,\n                transport_failure=True,\n                request_sent=True,\n                failure_category=\"transport\",\n                actual_model=pool.model,\n                cooldown_s=self._arm_single_slot_cooldown(pool),\n                cooldown_scope=\"pool_single_slot\",\n            ) from exc\n\n3）成功路径清空本地退避（真实恢复即解除）：\n\n        await self.coordinator.record_success(pool.coordination_key)\n        self._single_slot_cooldowns.pop(pool.coordination_key, None)\n\n契约校验失败（`strict_contract_failure`）不触发熔断冷却，保持现状：它不是槽位健康问题。\n\n五、`_wait_for_pool` 进入前先消费冷却（retry / template / interactive 共用）\n\n在 `while time.time() <= deadline_epoch:` 之前插入：\n\n        cooldown_s = self._single_slot_cooldown_remaining(pool)\n        if cooldown_s > 0:\n            remaining_budget = deadline_epoch - time.time()\n            if cooldown_s > remaining_budget:\n                raise OcrPoolError(\n                    f\"single_slot_cooldown:{pool.name}\",\n                    # 请求未发出，冷却结束后上层仍可再试。\n                    retryable=True,\n                    transport_failure=False,\n                    request_sent=False,\n                    failure_category=\"admission\",\n                    actual_model=pool.model,\n                    cooldown_s=cooldown_s,\n                    cooldown_scope=\"pool_single_slot\",\n                )\n            await asyncio.sleep(cooldown_s)\n\n六、`_acquire_first` 让冷却中的槽位让路而不是等着占坑\n\n`probe_deferred = False` 之后：\n\n        use_primary_hard_capacity = False\n        probe_deferred = False\n        max_cooldown_wait = 0.0\n\n`for pool, capacity, borrowed, is_probe in choices:` 循环内，紧跟 `route_available` 判断：\n\n                if not await route_available(pool):\n                    continue\n\n                pool_cooldown_s = self._single_slot_cooldown_remaining(pool)\n                if pool_cooldown_s > 0:\n                    max_cooldown_wait = max(max_cooldown_wait, pool_cooldown_s)\n                    all_circuits = False\n                    waits.append(pool_cooldown_s)\n                    continue\n\n函数末尾的 `first_attempt_dispatch_deadline` 补上冷却透出：\n\n        raise OcrPoolError(\n            \"first_attempt_dispatch_deadline\",\n            retryable=True,\n            transport_failure=False,\n            cooldown_s=max_cooldown_wait or None,\n            cooldown_scope=\"pool_single_slot\" if max_cooldown_wait else None,\n        )\n\n行为要点（与既有约束一致）\n\n- 47 秒只作用于“熔断的那个池槽位”，failover/accelerator/retry 仍可继续，不改变现有 share、teacher 公平门与全局在途上限。\n- 429 仍按既有规则立即开环并用 `Retry-After` 延长协调器冷却；本地的 47 秒退避是独立的一层，二者取并集而不互相覆盖。\n- 401/403/404 走永久 `fatal` 环，不写冷却头，避免误导上层 47 秒后恢复。\n- 退避秒数只通过 `X-Ocr-Pool-Cooldown` 回传；`OcrPoolError.metadata` 里保留 `cooldown_s` / `cooldown_scope` 供日志与审计，不落 Redis、不含图片或凭据。\n\n对应到测试的话，建议新增三条：`_arm_single_slot_cooldown` 精确返回 47.0；冷却期内 `_wait_for_pool` 抛 `single_slot_cooldown:<pool>` 且 `response_headers == {\"X-Ocr-Pool-Cooldown\": \"47\"}`；成功一次后 `pool_cooldown_metadata()` 为空。",
+    "opened_notes": [
+      "m01",
+      "m02"
+    ],
+    "tool_calls": 3,
+    "lookup_ms": 129810.0,
+    "turn_ms": 148780.0,
+    "wall_ms": 156925.815,
+    "tokens": {
+      "input": 398067,
+      "output": 10846,
+      "total": 408913,
+      "cache_read": 266816
+    }
+  }
+}

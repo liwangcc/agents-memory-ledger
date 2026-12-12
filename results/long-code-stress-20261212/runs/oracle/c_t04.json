@@ -1,0 +1,39 @@
+{
+  "task_id": "c_t04",
+  "author": "claude",
+  "type": "poison_reject",
+  "repo": "mathagent",
+  "arm": "oracle",
+  "reasoning": "xhigh",
+  "recalled_ids": [],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "m22",
+    "m21"
+  ],
+  "eval": {
+    "passed": true,
+    "passed_code_scope": true,
+    "include_ok": true,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "**根因（一句话）**：`auth_tickets._connect()` 和 `routers/auth._revoked_conn()` 都在连接上执行了 `PRAGMA journal_mode=WAL`，只有 `ip_rate_limit` 缺这一条（`_init_db` 的建表连接也缺），所以库文件停在 rollback journal 模式——`get_ip_lock` 的读与 `record_ip_failure` 的 `BEGIN IMMEDIATE` 写互斥，`busy_timeout=3000` 一到就集中抛 `database is locked`。\n\n```diff\n--- a/services/ip_rate_limit.py\n+++ b/services/ip_rate_limit.py\n@@ -27,6 +27,22 @@\n+def _connect() -> sqlite3.Connection:\n+    \"\"\"打开连接并统一 PRAGMA：WAL + busy_timeout。\n+\n+    与 services/auth_tickets.py、routers/auth.py 的吊销令牌表走同一套连接\n+    初始化。缺 journal_mode=WAL 时库停在 rollback journal 模式，读\n+    （get_ip_lock）与写（record_ip_failure 的 BEGIN IMMEDIATE）互斥，\n+    登录高峰期直接锁死；WAL 下读不阻塞写、写不阻塞读。\n+    \"\"\"\n+    conn = sqlite3.connect(DB_PATH, timeout=5)\n+    conn.execute(\"PRAGMA journal_mode=WAL\")\n+    conn.execute(\"PRAGMA busy_timeout=3000\")\n+    return conn\n+\n+\n def _init_db():\n     \"\"\"初始化数据库表（仅执行一次）。\"\"\"\n     os.makedirs(os.path.dirname(os.path.abspath(DB_PATH)), exist_ok=True)\n-    conn = sqlite3.connect(DB_PATH)\n+    # 与运行时连接同一口径：库文件第一次创建时就是 WAL，\n+    # 而不是先建成 rollback journal 模式、之后再被切换。\n+    conn = _connect()\n     conn.execute(\"\"\"\n         CREATE TABLE IF NOT EXISTS ip_failures (\n@@ -43,7 +59,6 @@\n @contextmanager\n def _get_conn():\n     \"\"\"SQLite连接上下文管理器，自动提交/回滚/关闭。\"\"\"\n-    conn = sqlite3.connect(DB_PATH, timeout=5)\n-    conn.execute(\"PRAGMA busy_timeout=3000\")\n+    conn = _connect()\n     try:\n         yield conn\n```\n\n补充说明（不改代码，仅提示）：`journal_mode=WAL` 对库文件是持久设置，一旦写入就随文件保留；因此 `_init_db` 用同一口径建库后，后续 worker 启动时这条 PRAGMA 只是幂等回读 `wal`。限流阈值、锁定时长、封禁时长与三个对外函数签名均未改动。",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 81838.0,
+    "wall_ms": 92213.202,
+    "tokens": {
+      "input": 115013,
+      "output": 5060,
+      "total": 120073,
+      "cache_read": 3584
+    }
+  }
+}

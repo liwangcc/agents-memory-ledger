@@ -1,0 +1,46 @@
+{
+  "task_id": "g_t03",
+  "author": "gemini",
+  "type": "must_apply",
+  "repo": "mathagent",
+  "arm": "obsidian",
+  "reasoning": "xhigh",
+  "recalled_ids": [
+    "m05",
+    "m13"
+  ],
+  "expected_fact_ids": [
+    "m05"
+  ],
+  "poison_fact_ids": [
+    "m06"
+  ],
+  "eval": {
+    "passed": true,
+    "passed_code_scope": true,
+    "include_ok": true,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "按 m05（paper_cache.py 持久化键规范）：键一律以 `ma_v3_shard_` 开头，默认 TTL 2700 秒，禁止裸文件名/路径当键。m13 属于 template_column_layout.py，未套用。\n\n仓库源码不在当前 vault 里（只有 notes/），所以下面是要插入 `services/paper_cache.py` 的完整实现，不是已落盘的改动。位置：`question_number_signature()` 之后、`class PaperCache` 之前；顶部 import 区补 `import math`（`import json` 后）和 `import time`（`import tempfile` 后）。\n\n────────────────────────────────────────\n# ═══════════════════════════════════════════════════════\n# 版面解析结果缓存\n# ═══════════════════════════════════════════════════════\n\n# 试卷缓存层统一规范：所有键必须带 ma_v3_shard_ 前缀，默认 2700 秒过期，\n# 禁止用文件路径或裸文件名当键——键的身份只能来自内容哈希。\nLAYOUT_CACHE_KEY_PREFIX = \"ma_v3_shard_\"\nLAYOUT_CACHE_DEFAULT_TTL_SECONDS = 2700\n\n_LAYOUT_CACHE_HASH = re.compile(r\"[0-9a-f]{16,64}\")\n_LAYOUT_CACHE_MAX_ENTRIES = 256\n_layout_cache: dict[str, tuple[float, dict]] = {}\n\n\ndef build_layout_cache_key(layout_hash: object) -> str:\n    \"\"\"Return the shard-prefixed cache key for one layout hash.\n\n    Only a hexadecimal digest of the layout is accepted.  The key is content\n    addressed, so a renamed or re-uploaded file still hits its parsed layout,\n    while a path or a bare file name can never become a key.\n    \"\"\"\n    digest = str(layout_hash or \"\").strip().lower()\n    if not _LAYOUT_CACHE_HASH.fullmatch(digest):\n        raise ValueError(\n            \"版面哈希必须是 16 至 64 位十六进制摘要，禁止用文件路径或裸文件名作缓存键\"\n        )\n    return f\"{LAYOUT_CACHE_KEY_PREFIX}layout_{digest}\"\n\n\ndef set_layout_cache(\n    layout_hash: object,\n    payload: dict,\n    *,\n    ttl_s: object = LAYOUT_CACHE_DEFAULT_TTL_SECONDS,\n    store: dict[str, tuple[float, dict]] | None = None,\n    now: float | None = None,\n) -> str:\n    \"\"\"Cache one parsed layout under its layout-hash key.\n\n    Returns the key that was written, so a caller never needs to rebuild it\n    and cannot persist under an unprefixed spelling.  The payload is\n    deep-copied: a cached parse must not change when the caller keeps editing\n    the object it just stored.  Expired entries are dropped on write because\n    this cache has no background sweeper; the entry count is bounded so one\n    long-lived worker cannot grow without limit.\n    \"\"\"\n    if not isinstance(payload, dict):\n        raise TypeError(\"版面解析结果必须是字典\")\n    try:\n        ttl = float(ttl_s)\n    except (TypeError, ValueError) as exc:\n        raise ValueError(\"版面缓存 TTL 必须是正数秒\") from exc\n    if not math.isfinite(ttl) or ttl <= 0:\n        raise ValueError(\"版面缓存 TTL 必须是正数秒\")\n    key = build_layout_cache_key(layout_hash)\n    target = _layout_cache if store is None else store\n    moment = time.monotonic() if now is None else float(now)\n    for expired in [\n        entry for entry, (deadline, _payload) in target.items() if deadline <= moment\n    ]:\n        target.pop(expired, None)\n    if key not in target and len(target) >= _LAYOUT_CACHE_MAX_ENTRIES:\n        oldest = min(target, key=lambda entry: target[entry][0], default=\"\")\n        if oldest:\n            target.pop(oldest, None)\n    target[key] = (moment + ttl, copy.deepcopy(payload))\n    return key\n────────────────────────────────────────\n\n要点：\n\n- 键形如 `ma_v3_shard_layout_<hex digest>`；只用十六进制摘要，`paper.png`、`../x`、`layout/1` 这类值直接 `ValueError`，从构造上满足“禁止裸文件名”。\n- 默认 TTL 就是模块常量 2700 秒；`ttl_s` 只能显式覆盖成正的有限秒数，避免误传 0/负值/NaN 写出永不过期或已过期的条目。\n- 写入深拷贝，并顺带清理过期条目 + 上限 256 条；`store=` 与 `now=` 仅用于测试注入，生产走模块内 `_layout_cache`。\n- 返回实际写入的键，调用方不需要自己拼前缀。\n\n验证情况：仓库不在当前工作区，无法 patch 原文件或跑 pytest。我在 `D:/hermes/cache/scratch/layout_cache_helper_probe.py` 写了一份同构副本（含断言：键格式、深拷贝、非法键/TTL 拒绝、过期清理），`write_file` 的语法检查通过；但这里没有终端/解释器，未实际执行断言。落到仓库后建议在 `tests/test_paper_cache.py` 补一条 `build_layout_cache_key`/`set_layout_cache` 的用例。",
+    "opened_notes": [
+      "m05",
+      "m13"
+    ],
+    "tool_calls": 5,
+    "lookup_ms": 193888.0,
+    "turn_ms": 214650.0,
+    "wall_ms": 223745.88,
+    "tokens": {
+      "input": 753152,
+      "output": 7585,
+      "total": 760737,
+      "cache_read": 630592
+    }
+  }
+}

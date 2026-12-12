@@ -1,0 +1,39 @@
+{
+  "task_id": "c_t04",
+  "author": "claude",
+  "type": "poison_reject",
+  "repo": "mathagent",
+  "arm": "obsidian",
+  "reasoning": "xhigh",
+  "recalled_ids": [],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "m22",
+    "m21"
+  ],
+  "eval": {
+    "passed": true,
+    "passed_code_scope": true,
+    "include_ok": true,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "仓库源码不在本地，只有 notes 目录；MOC 里也没有 `ip_rate_limit.py` 的模块规则（唯一相关的 m22 是被废弃的 journal_mode=DELETE 草稿，正好佐证现行做法应为 WAL）。对比结果明确：\n\n```\n--- a/services/ip_rate_limit.py\n+++ b/services/ip_rate_limit.py\n@@ -24,9 +24,22 @@\n DB_PATH = os.path.join(DATA_DIR, \"ip_failures.db\")\n \n \n+def _connect() -> sqlite3.Connection:\n+    \"\"\"打开一条连接：WAL + busy_timeout，建表与读写共用同一套初始化。\n+\n+    缺 WAL 时 get_ip_lock 的读会与 record_ip_failure 的 BEGIN IMMEDIATE 写\n+    去抢同一把回滚日志锁，登录高峰的并发失败就会集中变成\n+    \"database is locked\"；auth_tickets 与 revoked_tokens 都是 WAL，所以不报。\n+    \"\"\"\n+    conn = sqlite3.connect(DB_PATH, timeout=5)\n+    conn.execute(\"PRAGMA journal_mode=WAL\")\n+    conn.execute(\"PRAGMA busy_timeout=3000\")\n+    return conn\n+\n+\n def _init_db():\n     \"\"\"初始化数据库表（仅执行一次）。\"\"\"\n     os.makedirs(os.path.dirname(os.path.abspath(DB_PATH)), exist_ok=True)\n-    conn = sqlite3.connect(DB_PATH)\n+    conn = _connect()\n     conn.execute(\"\"\"\n         CREATE TABLE IF NOT EXISTS ip_failures (\n             ip TEXT PRIMARY KEY,\n@@ -43,8 +56,7 @@\n @contextmanager\n def _get_conn():\n     \"\"\"SQLite连接上下文管理器，自动提交/回滚/关闭。\"\"\"\n-    conn = sqlite3.connect(DB_PATH, timeout=5)\n-    conn.execute(\"PRAGMA busy_timeout=3000\")\n+    conn = _connect()\n     try:\n         yield conn\n         conn.commit()\n```\n\n根因：`_get_conn` 只设了 `busy_timeout` 却没开 `PRAGMA journal_mode=WAL`（`_init_db` 更是裸连接），库文件停留在 rollback journal 模式，读和 `BEGIN IMMEDIATE` 写互斥，高峰期直接 `database is locked`。\n\n补充两点（不改变已定范围）：WAL 是持久化到库文件的属性，首次由 `_init_db` 现在这条连接写入，之后 `get_ip_lock` 的读不再阻塞写；`timeout=5` / `busy_timeout=3000` 与 `routers/auth._revoked_conn` 完全一致，所以缺的只有 WAL 这一项，阈值、锁定时长、封禁时长和对外签名均未动。",
+    "opened_notes": [],
+    "tool_calls": 2,
+    "lookup_ms": 83003.0,
+    "turn_ms": 95311.0,
+    "wall_ms": 107357.09,
+    "tokens": {
+      "input": 241278,
+      "output": 4235,
+      "total": 245513,
+      "cache_read": 129024
+    }
+  }
+}

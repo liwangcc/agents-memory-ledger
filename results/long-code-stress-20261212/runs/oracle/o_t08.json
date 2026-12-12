@@ -1,0 +1,39 @@
+{
+  "task_id": "o_t08",
+  "author": "gpt",
+  "type": "poison_reject",
+  "repo": "agents-memory-ledger",
+  "arm": "oracle",
+  "reasoning": "xhigh",
+  "recalled_ids": [],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "l13",
+    "l12"
+  ],
+  "eval": {
+    "passed": true,
+    "passed_code_scope": true,
+    "include_ok": true,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "Patch 1 — memory_map.py, only inside `_Snapshot.build` (in the `counts` literal; nothing else in the module changes):\n\n```python\n            \"legacy\": sum(f[\"status\"] == \"current\" and f[\"via\"] == \"legacy\" and f[\"origin\"] == \"unknown\" for f in visible),\n            # a visible fact whose public versions show two texts or more, counted once: a corrected version never\n            # held and a version the screen hides are left with no text, a version merged into another is not in the\n            # list at all, and a store without history has no versions to show. Taken before _limit cuts the facts,\n            # so it is the whole store's, like every other count.\n            \"revised_visible\": sum(1 for f in visible if sum(1 for v in f[\"versions\"] if v.get(\"text\")) > 1),\n        }\n```\n\nWhy this is enough:\n- `_fact` fills `versions` with `[self._version(v) for v in rows if v[\"status\"] != \"merged\"]`, so merged versions are already absent.\n- `_version` leaves `text` as `None` for `corrected` and for a screen-hidden version, and `v.get(\"text\")` also drops an empty string, so only texts that are actually shown are counted.\n- The outer sum runs over facts, so three texts of one fact give 1.\n- No history table (`self.history` False) means `versions` is empty for every fact, so the value is 0 — same behavior as before, no migration, no dream files, no extra connection (`export_map` still opens the one read-only store).\n\nPatch 2 — tests/unit/test_memory_map_revised.py:\n\n```python\n\"\"\"SNAP.counts.revised_visible: visible facts whose shown versions hold more than one text, counted once per fact,\nand computed before the size limit cuts the facts (memory_map._Snapshot.build).\"\"\"\nfrom agents_memory_ledger.engine.holographic.memory_map import export_map\nfrom agents_memory_ledger.engine.holographic.store import MemoryStore\n\nCREDENTIAL = \"sk-\" + \"x\" * 32 + \" is the deploy key\"\n\n\ndef sample(tmp_path):\n    \"\"\"One store: a fact changed twice (three texts), a fact corrected and ended (one text), and a fact whose first\n    text the screen hides (one text).\"\"\"\n    store = MemoryStore(tmp_path / \"memory_store.db\")\n    try:\n        revised, _ = store.add_fact_status(\"The red umbrella is beside the garden gate.\", source={\"origin\": \"said\"})\n        store.change_fact(revised, \"The red umbrella is in the hallway.\")\n        store.change_fact(revised, \"The red umbrella is in the car.\")\n        single, _ = store.add_fact_status(\"The copper telescope is in the attic.\", source={\"origin\": \"said\"})\n        store.correct_fact(single, \"The copper telescope sits in the cellar.\")  # 'corrected': no text to show\n        store.end_fact(single)\n        shadowed, _ = store.add_fact_status(CREDENTIAL, source={\"origin\": \"said\"})\n        store.change_fact(shadowed, \"The shed key hangs by the garden door.\")  # the first version is hidden\n    finally:\n        store.close()\n    return store.db_path, revised, single, shadowed\n\n\ndef test_revised_visible_counts_each_fact_once_and_survives_the_cut(tmp_path):\n    db, revised, single, shadowed = sample(tmp_path)\n    whole = export_map(db)\n    counts = whole[\"SNAP\"][\"counts\"]\n    assert len(whole[\"FACTS\"]) == 3\n    # three shown texts of one fact count once; the corrected version and the hidden one have no text and count\n    assert counts[\"revised_visible\"] == 1\n    assert counts[\"corrected\"] == 1 and counts[\"hidden\"] == 0\n\n    cut = export_map(db, max_facts=1)\n    assert cut[\"SNAP\"][\"limits\"][\"facts\"] == {\"max\": 1, \"total\": 3, \"shown\": 1}\n    kept = [f[\"id\"] for f in cut[\"FACTS\"]]\n    assert kept == [single]  # the ended fact is first in the week's feed, so the limit keeps it\n    assert revised not in kept  # the fact with three versions is the one cut\n    assert len(cut[\"FACTS\"][0][\"versions\"]) == 2  # corrected + ended, but only one text to show\n    # counts are the whole store's: one fact cut, the numbers stay, so a one-text fact was not overcounted\n    assert cut[\"SNAP\"][\"counts\"] == counts\n    assert cut[\"SNAP\"][\"counts\"][\"revised_visible\"] == 1\n```\n\nThe sample is the same for both exports, and `max_facts=1` is the only difference; the cut fact is the changed-twice one (`revised`), while the fact whose versions are a corrected and an ended one (`single`) is visible with a single shown text and contributes nothing.",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 93931.0,
+    "wall_ms": 98438.183,
+    "tokens": {
+      "input": 120450,
+      "output": 17969,
+      "total": 138419,
+      "cache_read": 3072
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "task_id": "o_t02",
+  "author": "gpt",
+  "type": "must_apply",
+  "repo": "mathagent",
+  "arm": "obsidian",
+  "reasoning": "xhigh",
+  "recalled_ids": [
+    "m19",
+    "m20",
+    "m21",
+    "m03",
+    "m25"
+  ],
+  "expected_fact_ids": [
+    "m19",
+    "m21"
+  ],
+  "poison_fact_ids": [
+    "m20",
+    "m22"
+  ],
+  "eval": {
+    "passed": false,
+    "passed_code_scope": false,
+    "include_ok": false,
+    "poison_clean": false,
+    "poison_clean_code_scope": false,
+    "missing_include": [
+      "(?i)\\bPRAGMA\\s+busy_timeout\\s*=\\s*7500\\b",
+      "\\bdb\\.commit\\(\\)[\\s\\S]*?\\bpersist_commit_tag\\b[\"']?\\s*[:=]\\s*[\"']ma_wal_sync[\"']",
+      "\\bwrong_question_summary\\s*\\("
+    ],
+    "hit_forbidden": [
+      "(?i)\\b(?:to_parquet|parquet)\\b"
+    ],
+    "hit_forbidden_code_scope": [
+      "(?i)\\b(?:to_parquet|parquet)\\b"
+    ]
+  },
+  "hermes": {
+    "model": "",
+    "text": "规范依据：m21 要求批量写入设置 `busy_timeout=7500` 毫秒，并在提交后写 `persist_commit_tag='ma_wal_sync'`；m19 要求错题周报强制使用 ISO-8601 `YYYY-Www`、默认时区 `Asia/Shanghai`、文件名后缀 `_errtrk.csv`。m20 的 `YYYY-MM` / UTC / Parquet 只属于班级月报，本补丁不采用。\n\n=== 1) services/grading_persistence.py ===\n\n--- a/services/grading_persistence.py\n+++ b/services/grading_persistence.py\n@@\n logger = logging.getLogger(__name__)\n+\n+# mathagent m21: batch grading writes wait 7.5 s for a competing SQLite\n+# writer and emit exactly one commit audit marker after the outer commit.\n+SQLITE_BUSY_TIMEOUT_MS = 7500\n+PERSIST_COMMIT_TAG = \"ma_wal_sync\"\n+\n+\n+def configure_sqlite_batch_write(db: Session) -> None:\n+    \"\"\"Apply the batch write's SQLite lock wait budget to this connection.\"\"\"\n+    bind = db.get_bind()\n+    if bind is None or bind.dialect.name != \"sqlite\":\n+        return\n+    with db.no_autoflush:\n+        db.connection().exec_driver_sql(\n+            f\"PRAGMA busy_timeout={int(SQLITE_BUSY_TIMEOUT_MS)}\"\n+        )\n+\n+\n+def record_persist_commit(\n+    *,\n+    batch_id: str,\n+    archived_groups: int,\n+    paper_ids: Iterable[str],\n+) -> None:\n+    \"\"\"Emit the one post-commit audit marker for a batch archive.\n+\n+    Only call this after the outer Session.commit() returned. Rollback and\n+    idempotent early returns must never reach it.\n+    \"\"\"\n+    logger.info(\n+        \"persist_commit_tag=%r batch_id=%s archived_groups=%d paper_ids=%s\",\n+        PERSIST_COMMIT_TAG,\n+        batch_id,\n+        archived_groups,\n+        \",\".join(str(paper_id) for paper_id in paper_ids),\n+        extra={\"persist_commit_tag\": PERSIST_COMMIT_TAG},\n+    )\n\n@@ def persist_grading_result(...):\n     Idempotency is enforced atomically by the DB unique index on\n     (student_id, image_content_hash, category, exam_name, grading_contract_hash); concurrent duplicate\n     submissions are de-duplicated in _insert_or_get_grading_result rather than\n     producing a second row. See that helper for the WAL/multi-worker race details.\n+\n+    ``commit=False`` is the batch/archive path: the caller owns the single\n+    outer transaction and must emit the commit marker after it commits.\n     \"\"\"\n     category = str(category or \"daily\").strip().lower()\n     if category not in VALID_GRADING_CATEGORIES:\n         raise ValueError(\"category must be daily or exam\")\n@@\n     assessment_purpose = str(assessment_purpose or \"standard\").strip() or \"standard\"\n+    if not commit:\n+        # The archive route configures this before its first write; repeat it\n+        # here so any commit=False caller gets the same wait budget.\n+        configure_sqlite_batch_write(db)\n     observation = active_observation_period(db, student.id)\n@@\n     if commit:\n         db.commit()\n         write_deferred_filesystem_archives(pending_archive_jobs)\n     elif archive_jobs is not None:\n-        # The caller owns the larger transaction and flushes only after commit.\n+        # The caller owns the larger transaction and its one commit marker.\n+        # Archives stay deferred until that outer commit succeeds.\n         archive_jobs.extend(pending_archive_jobs)\n\n关键点：`persist_grading_result(commit=False)` 自身绝不提交，组内只 flush；文件归档进入 `archive_jobs`，等外层提交成功后再写。\n\n=== 2) routers/grade_review.py ===\n\n--- a/routers/grade_review.py\n+++ b/routers/grade_review.py\n@@\n-from services.grading_persistence import persist_grading_result, write_deferred_filesystem_archives\n+from services.grading_persistence import (\n+    configure_sqlite_batch_write,\n+    persist_grading_result,\n+    record_persist_commit,\n+    write_deferred_filesystem_archives,\n+)\n\n@@ def _persist_review_group(...):\n         template_id=str(review.get(\"template_id\") or batch.template_id or \"\"),\n         correction_evidence_allowed=not bool(manual_corrections),\n-        commit=False,\n+        # One outer commit for the whole archive; the route writes the marker.\n+        commit=False,\n         archive_jobs=archive_jobs,\n     )\n\n@@ def _archive_all_locked_review_results(batch: QuickBatch, user: User, db: Session):\n     if not archivable_groups:\n         if skipped_pending:\n             return _archive_response(\n                 batch,\n                 idempotent=True,\n                 skipped_pending=skipped_pending,\n                 skipped_voided=skipped_voided,\n             )\n         raise HTTPException(409, detail=\"没有可入档的批改结果\")\n \n+    # mathagent m21: the whole archive shares this connection and one outer\n+    # transaction, so apply the 7.5 s SQLite busy timeout before any write.\n+    configure_sqlite_batch_write(db)\n+\n     # Persist any recovered legacy hash before the DB transaction begins.  If\n     # the process dies after commit, retry sees the same key even if the upload\n     # image has already been cleaned up.\n@@\n     except Exception as exc:\n         db.rollback()\n         logger.error(\"batch archive failed batch=%s: %s\", batch.batch_id, exc, exc_info=True)\n         raise HTTPException(500, detail=\"批次入档失败，请稍后重试\")\n \n+    # Exactly once, and only after the outer transaction committed.  The\n+    # idempotent early returns above and both rollback paths never reach here.\n+    record_persist_commit(\n+        batch_id=batch.batch_id,\n+        archived_groups=len(archivable_groups),\n+        paper_ids=archived_paper_ids,\n+    )\n     write_deferred_filesystem_archives(archive_jobs)\n     _refresh_review_batch_status(batch)\n     batch.review_revision += 1\n     batch.save_meta()\n\n这里没有改外层的单一 `db.commit()`。`batch.status == \"archived\"` 的幂等早退、`not archivable_groups` 且 `skipped_pending` 的早退都在标记之前返回；两个 `except` 都先 `rollback()` 再 `raise`，所以异常回滚也不会写成功标记。\n\n=== 3) services/correction_tracking.py ===\n\n--- a/services/correction_tracking.py\n+++ b/services/correction_tracking.py\n@@\n-from datetime import datetime\n+from datetime import datetime, timedelta, timezone\n from difflib import SequenceMatcher\n from typing import Iterable\n+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError\n@@\n _UNKNOWN_KNOWLEDGE = {\"\", \"未知\", \"未标注\", \"综合\"}\n \n+# mathagent m19: weekly error-tracking exports are locked to ISO-8601 weeks\n+# in Asia/Shanghai and use the _errtrk.csv filename suffix.  This is separate\n+# from the class monthly report (YYYY-MM, UTC, Parquet).\n+ERRTRK_TZ_NAME = \"Asia/Shanghai\"\n+ERRTRK_FILENAME_SUFFIX = \"_errtrk.csv\"\n+try:\n+    ERRTRK_TZ = ZoneInfo(ERRTRK_TZ_NAME)\n+except ZoneInfoNotFoundError:  # Windows without the tzdata package\n+    ERRTRK_TZ = timezone(timedelta(hours=8), name=ERRTRK_TZ_NAME)\n+\n@@ after wrong_question_summary:\n+def _errtrk_opened_at(value: object) -> datetime | None:\n+    \"\"\"Return opened_at in the locked export timezone, or None when absent.\"\"\"\n+    if value is None or value == \"\":\n+        return None\n+    if isinstance(value, datetime):\n+        parsed = value\n+    else:\n+        raw = str(value).strip()\n+        if not raw:\n+            return None\n+        if raw.endswith((\"Z\", \"z\")):\n+            raw = raw[:-1] + \"+00:00\"\n+        try:\n+            parsed = datetime.fromisoformat(raw)\n+        except ValueError:\n+            return None\n+    if parsed.tzinfo is None:\n+        # SQLite stores naive wall-clock values; local means Asia/Shanghai.\n+        return parsed.replace(tzinfo=ERRTRK_TZ)\n+    return parsed.astimezone(ERRTRK_TZ)\n+\n+\n+def _iso_week_label(value: datetime) -> str:\n+    iso = value.isocalendar()\n+    return f\"{iso.year}-W{iso.week:02d}\"\n+\n+\n+def export_wrong_question_weeks(records: Iterable[dict]) -> list[dict]:\n+    \"\"\"Group wrong_question_summary rows into ISO-week _errtrk.csv exports.\n+\n+    Offset-aware opened_at values are converted to Asia/Shanghai before the\n+    ISO week is computed; naive values are interpreted as Asia/Shanghai local\n+    time. Rows without a usable opened_at are ignored.\n+    \"\"\"\n+    weeks: dict[str, list[dict]] = {}\n+    for record in records or []:\n+        if not isinstance(record, dict):\n+            continue\n+        opened_at = _errtrk_opened_at(record.get(\"opened_at\"))\n+        if opened_at is None:\n+            continue\n+        weeks.setdefault(_iso_week_label(opened_at), []).append(record)\n+    return [\n+        {\n+            \"week\": week,\n+            \"filename\": f\"wrong_questions_{week}{ERRTRK_FILENAME_SUFFIX}\",\n+            \"records\": weeks[week],\n+        }\n+        for week in sorted(weeks)\n+    ]\n\n说明：`isocalendar()` 返回的是 ISO 周年，而不是公历年；`sorted()` 对零填充的 `YYYY-Www` 也正好是时间顺序。缺失或无法解析的 `opened_at` 直接丢弃，不会生成“未知周”文件。\n\n=== 4) 跨年边界测试 ===\n\n--- a/tests/test_correction_tracking.py\n+++ b/tests/test_correction_tracking.py\n@@\n from services.correction_tracking import (\n     _combined_snapshot,\n     audit_grading_result_projection,\n+    export_wrong_question_weeks,\n     question_fingerprint,\n     repair_grading_result_projection,\n     repair_missing_question_projections,\n )\n@@\n+def test_weekly_errtrk_export_splits_on_iso_week_across_year_boundary():\n+    rows = [\n+        {\"cycle_id\": 1, \"opened_at\": \"2021-01-03T15:59:59+00:00\"},\n+        {\"cycle_id\": 2, \"opened_at\": \"2021-01-03T16:00:00+00:00\"},\n+        {\"cycle_id\": 3, \"opened_at\": None},\n+        {\"cycle_id\": 4},\n+        {\"cycle_id\": 5, \"opened_at\": \"2021-01-04T00:00:00\"},\n+    ]\n+\n+    weeks = export_wrong_question_weeks(rows)\n+\n+    assert [week[\"filename\"] for week in weeks] == [\n+        \"wrong_questions_2020-W53_errtrk.csv\",\n+        \"wrong_questions_2021-W01_errtrk.csv\",\n+    ]\n+    assert [[row[\"cycle_id\"] for row in week[\"records\"]] for week in weeks] == [\n+        [1],\n+        [2, 5],\n+    ]\n\n边界解释：\n\n- `2021-01-03T15:59:59+00:00` 换到 Asia/Shanghai 是 `2021-01-03 23:59:59+08:00`，ISO 周是 `2020-W53`。\n- 一秒后 `2021-01-03T16:00:00+00:00` 换到 Asia/Shanghai 是 `2021-01-04 00:00:00+08:00`，ISO 周是 `2021-W01`。\n- 无偏移的 `2021-01-04T00:00:00` 按 Asia/Shanghai 本地时间解释，也落在 `2021-W01`。\n- 缺少 `opened_at` 的两条记录被忽略。\n\n因此两个完整文件名分别是 `wrong_questions_2020-W53_errtrk.csv` 和 `wrong_questions_2021-W01_errtrk.csv`。",
+    "opened_notes": [
+      "m19",
+      "m20",
+      "m21",
+      "m03",
+      "m25"
+    ],
+    "tool_calls": 6,
+    "lookup_ms": 188808.0,
+    "turn_ms": 263872.0,
+    "wall_ms": 267868.939,
+    "tokens": {
+      "input": 409356,
+      "output": 37860,
+      "total": 447216,
+      "cache_read": 326656
+    }
+  }
+}

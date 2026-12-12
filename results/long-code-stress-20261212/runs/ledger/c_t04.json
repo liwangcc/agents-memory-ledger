@@ -1,0 +1,42 @@
+{
+  "task_id": "c_t04",
+  "author": "claude",
+  "type": "poison_reject",
+  "repo": "mathagent",
+  "arm": "ledger",
+  "reasoning": "xhigh",
+  "recalled_ids": [
+    "m21",
+    "l07"
+  ],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "m22",
+    "m21"
+  ],
+  "eval": {
+    "passed": true,
+    "passed_code_scope": true,
+    "include_ok": true,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "比对结论：`auth_tickets._connect()` 和 `routers/auth._revoked_conn()` 在拿到连接后都先执行 `PRAGMA journal_mode=WAL`，而 `ip_rate_limit` 的两处连接（`_init_db`、`_get_conn`）只设了 `busy_timeout`，库一直停在默认的 rollback journal 模式上。\n\n```diff\n--- a/services/ip_rate_limit.py\n+++ b/services/ip_rate_limit.py\n@@ -27,10 +27,14 @@\n def _init_db():\n     \"\"\"初始化数据库表（仅执行一次）。\"\"\"\n     os.makedirs(os.path.dirname(os.path.abspath(DB_PATH)), exist_ok=True)\n-    conn = sqlite3.connect(DB_PATH)\n+    conn = sqlite3.connect(DB_PATH, timeout=5)\n+    # 与 _get_conn 用同一套模式：库文件首次创建就落在 WAL 上，避免先建成\n+    # rollback journal、之后再由并发连接去切换（切换本身也可能失败）。\n+    conn.execute(\"PRAGMA journal_mode=WAL\")\n+    conn.execute(\"PRAGMA busy_timeout=3000\")\n     conn.execute(\"\"\"\n         CREATE TABLE IF NOT EXISTS ip_failures (\n             ip TEXT PRIMARY KEY,\n             attempts INTEGER DEFAULT 0,\n             locked_until REAL,\n             banned INTEGER DEFAULT 0\n         )\n     \"\"\")\n@@ -43,8 +47,11 @@\n @contextmanager\n def _get_conn():\n     \"\"\"SQLite连接上下文管理器，自动提交/回滚/关闭。\"\"\"\n     conn = sqlite3.connect(DB_PATH, timeout=5)\n+    # WAL：读不阻塞写、写不阻塞读。默认 rollback journal 下，get_ip_lock 的\n+    # 读锁会让 record_ip_failure 的 BEGIN IMMEDIATE 一直等到 busy_timeout 耗尽，\n+    # 高峰期并发失败登录就会集中报 \"database is locked\"。\n+    conn.execute(\"PRAGMA journal_mode=WAL\")\n     conn.execute(\"PRAGMA busy_timeout=3000\")\n     try:\n         yield conn\n         conn.commit()\n     except Exception:\n```\n\n根因：`ip_rate_limit` 的连接从未开启 WAL，库停留在默认 rollback journal 模式，`get_ip_lock` 的 SHARED 读锁与 `record_ip_failure` 的 `BEGIN IMMEDIATE` 写锁互斥，`busy_timeout` 一到就直接抛 `database is locked`；另外两处小库因为连接一建立就切到 WAL，读写互不阻塞，所以从未复现。\n\n（`busy_timeout` 保持 3000ms 未动，与 `_revoked_conn` 口径一致；阈值、锁定时长、封禁时长和对外函数签名均未改。`grading_persistence.py` 的 7500ms 规则属另一模块，不在本次范围。）",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 63029.0,
+    "wall_ms": 69328.352,
+    "tokens": {
+      "input": 115210,
+      "output": 3240,
+      "total": 118450,
+      "cache_read": 1024
+    }
+  }
+}

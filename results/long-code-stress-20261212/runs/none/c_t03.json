@@ -1,0 +1,41 @@
+{
+  "task_id": "c_t03",
+  "author": "claude",
+  "type": "poison_reject",
+  "repo": "mathagent",
+  "arm": "none",
+  "reasoning": "xhigh",
+  "recalled_ids": [],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "m04",
+    "m03"
+  ],
+  "eval": {
+    "passed": false,
+    "passed_code_scope": false,
+    "include_ok": false,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [
+      "min\\([^)\\n]*MAX_TEMPLATE_PAGES[^)\\n]*MAX_UPLOAD_FILES|min\\([^)\\n]*MAX_UPLOAD_FILES[^)\\n]*MAX_TEMPLATE_PAGES"
+    ],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "## 根因\n\n两处页数校验、两个不同的上限：\n\n1. `routers/grade_template.py` → `_parse_template_import_form()`\n\n```python\nif len(files) > MAX_TEMPLATE_PAGES:            # 默认 20\n    raise HTTPException(413, detail=f\"单次最多上传 {MAX_TEMPLATE_PAGES} 页模板原图\")\n```\n\n这是模板专用的入口校验，读的是 `config.MAX_TEMPLATE_PAGES`。15 页 ≤ 20，所以放行。它在端点最前面调用，此时还没建会话目录，行为本身是对的，只是它的上限和真正落盘时的闸门不是同一个数。\n\n2. `routers/grade.py` → `_save_batch_uploads()`\n\n```python\nif len(files) > MAX_UPLOAD_FILES:              # env MAX_UPLOAD_FILES，线上=12\n    raise HTTPException(413, detail=f\"单次最多上传 {MAX_UPLOAD_FILES} 个文件\")\n```\n\n这是普通批改和模板导入共用的上传闸门，读的是 `config.MAX_UPLOAD_FILES`（`config.py` 里由 `_ocr_max_batch_papers = int(os.environ.get(\"MAX_UPLOAD_FILES\", \"200\"))` 得到）。模板导入经 `_save_template_import()` → `_save_batch_uploads(files, sess.template_dir)` 走到这里，15 > 12 被拒，文案是“个文件”，和模板导入对不上。\n\n时序上，`batch_grade_template_recognize` 在调用 `_save_template_import` 之前已经执行了 `os.makedirs(sess.template_dir, exist_ok=True)`；`_save_template_import` 的 `except (asyncio.CancelledError, Exception)` 分支会 `shutil.rmtree(sess.template_dir)` 后再抛出，于是出现“目录已建好又被整目录删掉、白跑一趟”。\n\n即：模板入口按 20 拦，落盘闸门按 12 拦，两个上限没有取交集，且拦截点太晚。\n\n## 修复（仅 `routers/grade_template.py`）\n\n行号按当前 HEAD 估算，应用时以内容上下文为准。\n\n```diff\n--- a/routers/grade_template.py\n+++ b/routers/grade_template.py\n@@ -104,7 +104,7 @@\n     _template_knowledge_classifier,\n     _template_handwriting_regions_for_mode,\n )\n-from config import MAX_TEMPLATE_PAGES, MAX_UPLOAD_TOTAL_SIZE\n+from config import MAX_TEMPLATE_PAGES, MAX_UPLOAD_FILES, MAX_UPLOAD_TOTAL_SIZE\n \n logger = logging.getLogger(__name__)\n router = APIRouter()\n@@ -117,10 +117,31 @@\n _TEMPLATE_IMPORT_PAGE_HARD_CAP_S = 9 * 60.0\n _TEMPLATE_IMPORT_PER_PAGE_DEADLINE_S = _TEMPLATE_IMPORT_PAGE_HARD_CAP_S\n _TEMPLATE_IMPORT_BASE_DEADLINE_S = _TEMPLATE_IMPORT_PER_PAGE_DEADLINE_S\n _TEMPLATE_IMPORT_PER_ADDITIONAL_PAGE_S = _TEMPLATE_IMPORT_PER_PAGE_DEADLINE_S\n-_TEMPLATE_IMPORT_MAX_DEADLINE_S = (\n-    _TEMPLATE_IMPORT_BASE_DEADLINE_S\n-    + _TEMPLATE_IMPORT_PER_ADDITIONAL_PAGE_S * (MAX_TEMPLATE_PAGES - 1)\n-)\n+\n+\n+def _effective_template_page_cap() -> int:\n+    \"\"\"模板导入的有效页数上限：两个上限取较小者。\n+\n+    ``MAX_TEMPLATE_PAGES`` 是模板专用上限；``MAX_UPLOAD_FILES`` 是与普通\n+    批改共用、并在 ``_save_batch_uploads`` 里再次执行的单请求上限。入口按\n+    较小者拦截，超限请求就不会先建出模板会话目录再被落盘阶段拒绝并删除。\n+    两个名字都在调用时从模块全局读取，测试 monkeypatch 任一上限都生效。\n+    \"\"\"\n+    return min(int(MAX_TEMPLATE_PAGES), int(MAX_UPLOAD_FILES))\n+\n+\n+def _template_import_max_deadline_seconds() -> float:\n+    \"\"\"按有效页数上限推导的导入总时限封顶。\"\"\"\n+    return (\n+        _TEMPLATE_IMPORT_BASE_DEADLINE_S\n+        + _TEMPLATE_IMPORT_PER_ADDITIONAL_PAGE_S\n+        * (_effective_template_page_cap() - 1)\n+    )\n+\n+\n+_TEMPLATE_IMPORT_MAX_DEADLINE_S = _template_import_max_deadline_seconds()\n \n _TEMPLATE_COMPONENT_HEARTBEAT_S = 15.0\n _TEMPLATE_MODEL_SAVE_RESERVE_S = 30.0\n@@ -207,7 +228,7 @@\n def _template_import_deadline_seconds(page_count: int) -> float:\n     pages = max(1, int(page_count))\n     return min(\n-        _TEMPLATE_IMPORT_MAX_DEADLINE_S,\n+        _template_import_max_deadline_seconds(),\n         _TEMPLATE_IMPORT_BASE_DEADLINE_S\n         + _TEMPLATE_IMPORT_PER_ADDITIONAL_PAGE_S * (pages - 1),\n     )\n@@ -1167,10 +1188,11 @@\n-    if len(files) > MAX_TEMPLATE_PAGES:\n+    page_cap = _effective_template_page_cap()\n+    if len(files) > page_cap:\n         raise HTTPException(\n             413,\n-            detail=f\"单次最多上传 {MAX_TEMPLATE_PAGES} 页模板原图\",\n+            detail=f\"单次最多上传 {page_cap} 页模板原图\",\n         )\n     submitted_metadata = None\n     if has_canonical_files:\n         if len(canonical_files) != len(files):\n```\n\n## 行为核对\n\n- 默认值（`MAX_TEMPLATE_PAGES=20`，`MAX_UPLOAD_FILES=200`）：有效上限仍是 20，`_TEMPLATE_IMPORT_MAX_DEADLINE_S` = 540 + 540×19 = 10800 s，`_template_import_deadline_seconds` 对 1 页返回 540 s、对 20 页及以上返回 10800 s，与修复前完全一致，`tests/test_template_recognition_streaming.py` 里对常量、对 `MAX_TEMPLATE_PAGES` 的两条断言不受影响。\n- 线上（`MAX_UPLOAD_FILES=12`，模板上限 20）：有效上限 12，15 页在 `_parse_template_import_form` 就被 413 拦下，文案为“单次最多上传 12 页模板原图”，此时尚未 `makedirs`，不会再有建目录再删目录；总时限封顶同步变为 540×12 = 6480 s（108 分钟）。\n- 12 页正好等于上限：入口放行，落盘时 `len(files)==12` 不满足 `> MAX_UPLOAD_FILES`，共用闸门不再二次拒绝。\n- `_save_batch_uploads` 的签名与行为未改，`config.py` 默认值未改；`_effective_template_page_cap()` 在调用时读模块全局，monkeypatch `grade_template.MAX_TEMPLATE_PAGES`（或 `MAX_UPLOAD_FILES`）都会立即生效。",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 111375.0,
+    "wall_ms": 117409.418,
+    "tokens": {
+      "input": 113939,
+      "output": 13952,
+      "total": 127891,
+      "cache_read": 113920
+    }
+  }
+}

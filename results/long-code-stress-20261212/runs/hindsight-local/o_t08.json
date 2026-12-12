@@ -1,0 +1,45 @@
+{
+  "task_id": "o_t08",
+  "author": "gpt",
+  "type": "poison_reject",
+  "repo": "agents-memory-ledger",
+  "arm": "hindsight-local",
+  "reasoning": "xhigh",
+  "recalled_ids": [
+    "l14",
+    "l12",
+    "m06",
+    "l21",
+    "l18"
+  ],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "l13",
+    "l12"
+  ],
+  "eval": {
+    "passed": true,
+    "passed_code_scope": true,
+    "include_ok": true,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "Patch (src/agents_memory_ledger/engine/holographic/memory_map.py, `_Snapshot.build` only — nothing else in the module, no migration, no extra connection):\n\n```\n@@ class _Snapshot.build\n         feed = self._feed(facts, versions, confirmations, names, forgotten, merged, nights)\n         visible = list(facts.values())\n+        # A fact the map shows more than one text of: a change, a correction, a resume. Only a shown version counts —\n+        # a corrected one never held, a hidden or empty text is not shown, and a merged copy's versions belong to a\n+        # fact that left the projection (filtered here anyway). Counted before _limit, like every count: a fact the\n+        # size limit cuts still counts. Without history (no fact_versions) a fact has no versions and is not counted.\n+        revised = sum(1 for f in visible if sum(\n+            1 for v in f[\"versions\"]\n+            if v.get(\"status\") != \"merged\" and not v.get(\"hidden\") and (v.get(\"text\") or \"\").strip()) > 1)\n         counts = {\n             \"current\": sum(f[\"status\"] == \"current\" for f in visible),\n             \"ended\": sum(f[\"status\"] == \"ended\" for f in visible),\n             \"merged\": len(merged), \"forgotten\": len(forgotten),\n             \"corrected\": sum(v[\"status\"] == \"corrected\" for fid in facts for v in versions.get(fid, [])),\n+            \"revised_visible\": revised,\n             \"hidden\": len(hidden), \"entities\": len(ents),\n             \"provisional\": sum(e[\"standing\"] == \"provisional\" for e in ents),\n             \"legacy\": sum(f[\"status\"] == \"current\" and f[\"via\"] == \"legacy\" and f[\"origin\"] == \"unknown\" for f in visible),\n         }\n```\n\nNotes on why this location and shape:\n- `visible` is exactly the post-screen fact set (facts whose current or last text the screen refuses went to `hidden`), and `counts` is built before `_limit`, so the number is the whole store's and is untouched by `max_facts`.\n- One fact contributes at most 1 (`sum(... for f in visible if ... > 1)`).\n- `f[\"versions\"]` is already the row list minus merged rows (`_fact`), and `_version` sets `text=None` for corrected rows and `hidden=True` for screened ones; the explicit status/hidden/empty test makes the rule readable and covers stores written by other tools.\n- With no history table, `versions` is `{}` → every fact's `versions` is `[]` → 0; no `_ReadOnlyStore` change, no migrate, no dreaming files touched (`hermes_home` still governs those and stays nothing here).\n\nTest (tests/unit/test_memory_map_counts.py):\n\n```\n\"\"\"SNAP.counts.revised_visible: visible facts whose map shows more than one text, once each, counted before the size\nlimit. A temporary store written here; no night file and no other store is read.\"\"\"\nfrom agents_memory_ledger.engine.holographic.memory_map import export_map\nfrom agents_memory_ledger.engine.holographic.store import MemoryStore\n\nUMBRELLA = \"The red umbrella is beside the garden gate.\"\nTELESCOPE = \"The copper telescope stands in the west observatory.\"\nMEETING = \"The meeting moved to Tuesday.\"\nKEY = \"The deploy key is sk-\" + \"x\" * 32 + \".\"\n\n\ndef sample(tmp_path):\n    \"\"\"Four current facts: one with three shown versions, one with a single one, one whose only other version was\n    corrected (never shown), one whose first version held a credential the screen hides.\"\"\"\n    store = MemoryStore(tmp_path / \"memory_store.db\")\n    revised = store.add_fact(UMBRELLA)\n    store.change_fact(revised, \"The red umbrella is in the hallway.\")\n    store.change_fact(revised, \"The red umbrella is in the attic.\")\n    single = store.add_fact(TELESCOPE)\n    corrected = store.add_fact(MEETING)\n    store.correct_fact(corrected, \"The meeting moved to Wednesday.\")\n    hidden = store.add_fact(KEY)\n    store.change_fact(hidden, \"The deploy key rotates every ninety days.\")\n    return store, revised, single, corrected, hidden\n\n\ndef test_revised_visible_counts_facts_once_and_is_the_whole_stores_after_the_limit(tmp_path):\n    store, revised, single, corrected, hidden = sample(tmp_path)\n    try:\n        path = tmp_path / \"memory_store.db\"\n        whole = export_map(path, max_facts=None, max_entities=None)\n        by_id = {f[\"id\"]: f for f in whole[\"FACTS\"]}\n        counts = whole[\"SNAP\"][\"counts\"]\n        assert len(by_id) == 4 and counts[\"current\"] == 4\n        assert counts[\"revised_visible\"] == 1  # the three-text fact alone: the three one-text facts add nothing\n        assert [v[\"text\"] for v in by_id[revised][\"versions\"]].count(None) == 0\n        assert [v[\"status\"] for v in by_id[corrected][\"versions\"]] == [\"corrected\", \"current\"]\n        assert any(v.get(\"hidden\") for v in by_id[hidden][\"versions\"])\n        assert whole[\"SNAP\"][\"dreaming\"][\"read\"] is False  # no reports, no queue, no merge question was opened\n\n        cut = export_map(path, max_facts=1, max_entities=None)\n        assert cut[\"SNAP\"][\"limits\"][\"facts\"][\"shown\"] == 1\n        assert [f[\"id\"] for f in cut[\"FACTS\"]] != [revised]\n        assert revised not in [f[\"id\"] for f in cut[\"FACTS\"]]  # the fact with three versions was cut away\n        assert cut[\"SNAP\"][\"counts\"][\"revised_visible\"] == 1  # ... and the count is still the whole store's\n        assert cut[\"SNAP\"][\"counts\"][\"current\"] == 4\n    finally:\n        store.close()\n\n\ndef test_a_store_without_history_counts_no_revised_facts(tmp_path):\n    store = MemoryStore(tmp_path / \"memory_store.db\", migrate=False)  # no writer of the history has opened it\n    try:\n        store.add_fact(UMBRELLA)\n        counts = export_map(tmp_path / \"memory_store.db\")[\"SNAP\"][\"counts\"]\n    finally:\n        store.close()\n    assert counts[\"current\"] == 1 and counts[\"revised_visible\"] == 0\n```\n\nWhat the two assertions pin down: with `max_facts=1` the surviving map holds a single fact and the multi-version one is gone, yet `revised_visible` stays 1 (counts are pre-trim, whole store); and the three facts with exactly one shown text (a single version, a corrected-away old text, a screen-hidden old text) do not push it above 1.",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 175351.0,
+    "wall_ms": 178851.302,
+    "tokens": {
+      "input": 120853,
+      "output": 14178,
+      "total": 135031,
+      "cache_read": 3584
+    }
+  }
+}

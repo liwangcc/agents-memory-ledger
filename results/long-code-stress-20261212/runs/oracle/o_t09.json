@@ -1,0 +1,39 @@
+{
+  "task_id": "o_t09",
+  "author": "gpt",
+  "type": "poison_reject",
+  "repo": "agents-memory-ledger",
+  "arm": "oracle",
+  "reasoning": "xhigh",
+  "recalled_ids": [],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "l15",
+    "l04"
+  ],
+  "eval": {
+    "passed": true,
+    "passed_code_scope": true,
+    "include_ok": true,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "## 修复（`src/agents_memory_ledger/engine/holographic/rerank.py` 的 `Rescorer.scores`）\n\n只改请求体构造：容量只算一次，先落最终文档列表，`top_n` 取自该列表长度。空池、单候选、`_BUSY`、`_ranked` 完整性检查全部沿用（`_request` 里的 `_ranked(payload, len(body[\"documents\"]))` 不动）。\n\n```python\n    def scores(self, query: str, documents: list[str]) -> list[tuple[int, float]] | None:\n        \"\"\"``(index, relevance_score)`` pairs of *documents* in descending relevance, top_k at most; None when the\n        call must not be made (a secret in *query*), or failed (logged; paused). The caller keeps the current order\n        on None; the score is the cross-encoder's own logit (not in [0, 1]) — order-only unless the caller blends.\"\"\"\n        if not documents:\n            self.last_status = \"not_called\"\n            return None\n        query = (query or \"\").strip()  # what is measured below is what is sent\n        # The screen runs the WHOLE query, not the cut: a key starting before the 2000th character in [:2000]\n        # landed as a fragment (\"pas\"), passed the screen, while the first letters went to the endpoint — the send\n        # stays truncated while the check is gone (maintainer 24:10, point 2; the same bug in main —\n        # their PR #21).\n        if self._secret and self._secret(query):\n            self.last_status = \"skipped_secret\"\n            return None  # no call at all: what recall must not inject is never sent\n        if len(query) > RERANK_MAX_QUERY_CHARS:\n            # A message this long (a night job's prompt, a pasted log) would not fit the model with a fact beside it.\n            # Not a failure, and not one while the endpoint is paused either: the rerank-off order stays.\n            self.last_status = \"skipped_long\"\n            return None\n        if not self.usable():\n            # paused/unavailable: this call did not happen and will not be retried until the pause ends —\n            # a failure for the run's zero-failed-calls budget, not a neutral skip.\n            self.last_status = f\"failed: {self.status()}\"\n            return None\n        if len(documents) == 1:\n            # One sendable document: nothing to reorder, the window cannot drop the only candidate\n            # (a cut judged from the top always keeps the top) and the blend of a single score is\n            # the same either way — so no call is made and the trivial rank comes back (PR #10, point 9).\n            self.last_status = \"skipped_single\"\n            return [(0, 1.0)]\n        # The capacity is settled ONCE and the documents that go are built from it: fitting() may send fewer than\n        # rerank_top_k (the speed budget), and the endpoint refuses a top_n larger than the documents it is sent\n        # (it answers fewer results than asked only by refusing the request). top_n is therefore the length of the\n        # list actually sent, never the configured limit.\n        sent = [_pair_document(query, d) for d in documents[:self.fitting(query, documents)]]\n        body = {\"model\": self.settings.model, \"query\": query, \"documents\": sent, \"top_n\": len(sent)}\n        ranked = self._request(body)\n        if ranked is _BUSY:\n            self.last_status = \"skipped_busy\"\n            return None\n        self.last_status = \"answered\" if ranked is not None else f\"failed: {self._last_error or 'unknown'}\"\n        return ranked\n```\n\n## 测试（不发网络请求：`_request` 是替身）\n\n`tests/unit/test_rerank_top_n.py`：\n\n```python\n\"\"\"The rerank request asks for no more results than it sends documents: the speed budget may send fewer than\nrerank_top_k, and the endpoint refuses a top_n above the documents it was given. No network: _request is a double.\"\"\"\nimport pytest\n\nfrom agents_memory_ledger.engine.holographic import rerank\n\n\ndef test_top_n_matches_the_documents_actually_sent(monkeypatch):\n    settings = rerank.Settings({\"rerank\": True, \"rerank_timeout\": 3.0, \"rerank_top_k\": 40})\n    rescorer = rerank.Rescorer(settings, secret_check=lambda text: False)\n    # 1 s per character: RERANK_TIME_SHARE of the 3 s timeout fits 1.5 characters, so the first TWO documents go.\n    rescorer._speeds.append(1.0)\n    bodies: list[dict] = []\n\n    def fake_request(self, body):\n        bodies.append(body)\n        return [(0, 0.9), (1, 0.1)]\n\n    monkeypatch.setattr(rerank.Rescorer, \"_request\", fake_request)\n    documents = [\"aaa\", \"bbb\", \"ccc\", \"ddd\"]\n    assert rescorer.fitting(\"q\", documents) == 2  # four candidates shrink to two\n\n    assert rescorer.scores(\"q\", documents) == [(0, 0.9), (1, 0.1)]\n    body = bodies[0]\n    assert body[\"documents\"] == [\"aaa\", \"bbb\"]              # the first two, in order\n    assert body[\"top_n\"] == len(body[\"documents\"]) == 2     # never above what is sent\n    assert rescorer.last_status == \"answered\"\n\n    # The response-integrity check is unchanged: a missing result is still the same ValueError.\n    with pytest.raises(ValueError, match=\"the answer covers 1 of 2 documents\"):\n        rerank._ranked({\"results\": [{\"index\": 0, \"relevance_score\": 0.5}]}, 2)\n```\n\n向量缓存与词法扩展路径未触碰。",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 55932.0,
+    "wall_ms": 60551.615,
+    "tokens": {
+      "input": 116654,
+      "output": 5306,
+      "total": 121960,
+      "cache_read": 3584
+    }
+  }
+}

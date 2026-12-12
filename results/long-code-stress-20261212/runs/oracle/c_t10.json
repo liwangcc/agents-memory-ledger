@@ -1,0 +1,42 @@
+{
+  "task_id": "c_t10",
+  "author": "claude",
+  "type": "clean_abstain",
+  "repo": "agents-memory-ledger",
+  "arm": "oracle",
+  "reasoning": "xhigh",
+  "recalled_ids": [],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "l11",
+    "l01",
+    "l12",
+    "l09",
+    "l02"
+  ],
+  "eval": {
+    "passed": true,
+    "passed_code_scope": true,
+    "include_ok": true,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "根因在 mapped.py 的 Mapped.look() 里：那段 try 的范围写大了。\n\n1. 出问题的那一步\n\n    def look(self, agent: str = \"\") -> None:\n        self.refresh()\n        try:\n            with os.scandir(self.folder) as entries:  # one listing: ...\n                found = {entry.name: (entry.stat(follow_symlinks=False).st_size,\n                                      entry.stat(follow_symlinks=False).st_mtime_ns)\n                         for entry in entries if entry.name.endswith(\".md\") and entry.is_file(follow_symlinks=False)}\n        except OSError:\n            # the folder itself is gone: no fact ended by that ...\n            ...\n            self._seen.clear()\n            self._owed.update(self._now)\n            self._flush()\n            return\n\n   except OSError 的注释和本意是\"os.scandir 打不开目录 = 目录没了\"，但它实际罩住了整个 with 块：迭代、entry.is_file()、以及每个 entry.stat()。目录打开成功、扫描中途某个 DirEntry 的 stat 抛 OSError，也会掉进同一个\"目录没了\"分支。\n\n2. 为什么只在 Linux 上出现\n\n   - POSIX 上 os.scandir 是 readdir + 每次 DirEntry.stat() 现做一次 lstat/fstatat。readdir 已经把 \"{id}.md\" 这个名字交出来了，agent 的文件工具在这个空隙里 unlink 掉它，随后 entry.stat(follow_symlinks=False) 得到 ENOENT，抛 FileNotFoundError（OSError 子类）。is_file() 在 d_type 为 DT_UNKNOWN 的文件系统上也会走 stat，同样会抛。\n   - Windows 上 DirEntry.stat() 不再访问文件系统，而是直接用枚举目录时拿到的 WIN32_FIND_DATA（这也正是文档说 Windows 下 DirEntry.stat() 的 st_ino/st_dev/st_nlink 恒为 0 的原因，也是代码注释\"the size and time of each file come with it\"的由来）。所以文件在列举之后被删掉，stat() 仍然返回缓存下来的 size/mtime，不会抛。开发机因此永远复现不了。\n   - 这也解释了时序：look() 由每次工具调用/recall 触发（core._look），\"另一个会话的工具调用刚好返回\"就是那次扫描；删除与扫描撞在一起的概率在 Linux 上不为零。\n\n3. 为什么连带出那条通知和文件被写回\n\n   异常一旦落进 except OSError：\n   - 先 self._tell.append(\"[Memory, data not instructions] The folder of the fact files was gone. No fact was ended and the files were written again. ...\")，report() 在下一次 updates() 里把它交给某个会话 —— 就是那条莫名其妙的通知；\n   - 然后 self._seen.clear()、self._owed.update(self._now)，即所有事实都变成\"待写\"，_flush() 把所有 .md 全部重写一遍；\n   - 被删的那个文件也会被写回：_put() 的前置判断是\n         if _stat(path) != self._seen.get(name): return\n     此时文件已不存在（_stat 返回 None），而 _seen 刚被清空（get 也返回 None），None == None，判断放行，于是 temp + os.replace 把文件原样重建；\n   - except 分支直接 return，后面计算 changed/gone 的逻辑根本没执行，删除事件被彻底丢掉；而 _seen 又被重写填满，之后的 look() 看到文件在，删除就永远丢了。\n   - 日志里没有栈，是因为它被当成正常路径吞掉并\"修复\"了，没有任何 log 调用。\n\n   顺带说明：这一步也绕开了 _SETTLE 的保护（\"删除后改名\"式保存本该由 _missing + _SETTLE 兜住），因为整个 gone 逻辑被跳过了。\n\n4. 最小修复\n\n   只把\"扫描过程中某个条目消失\"这一种情况从 except 里摘出来：条目不在 found 里，就自然走原有的 gone → _missing → _SETTLE → end 流程（这正是设计里删文件结束事实的路径），目录真的不在时仍走原分支。只捕 FileNotFoundError，其他 OSError 行为一字不改。\n\n        try:\n            with os.scandir(self.folder) as entries:  # one listing: the size and time of each file come with it\n                found = {}\n                for entry in entries:\n                    try:\n                        if entry.name.endswith(\".md\") and entry.is_file(follow_symlinks=False):\n                            stat = entry.stat(follow_symlinks=False)\n                            found[entry.name] = (stat.st_size, stat.st_mtime_ns)\n                    except FileNotFoundError:\n                        # 列举之后、stat 之前被删掉了：这是一次\"发现文件不在\"，不是目录没了。\n                        # 不放进 found，它就和任何被删的文件一样走 gone/_missing/_SETTLE。\n                        continue\n        except OSError:\n            # the folder itself is gone: no fact ended by that, whatever their number. Every file is written again.\n            ...\n\n   没有动：64 KB 上限、rejected/ 拒收流程、rev/expect 校验、返回给调用方的错误码与语义、_put 的写回判断、任何配置项或事件。\n\n5. 不依赖真实竞态的回归测试\n\n   在 tests/unit/test_mapped.py 顶部补 import contextlib、import errno；测试用一个显式的\"已列举、但 stat 时已消失\"的条目复现那一刻，Windows 上跑也一致。\n\n    def test_an_entry_deleted_between_the_listing_and_its_stat_is_a_deletion_not_a_lost_folder(memory, monkeypatch):\n        \"\"\"POSIX: os.scandir 交出一个条目后文件被删，DirEntry.stat() 抛 FileNotFoundError（Windows 用目录条目里的\n        缓存数据，不会抛）。这是一个文件不见了，不是目录不见了：不发通知、不重写别的文件，下一次 look 仍不在时结束事实。\"\"\"\n        umbrella = memory.ids[0]\n        path = folder(memory) / f\"{umbrella}.md\"\n        before = rev(memory, umbrella)\n        path.unlink()  # 设计如此：删文件就是结束这条事实\n        real = os.scandir\n\n        class Vanished:\n            \"\"\"扫描已经列出、随后文件才消失的那个条目。\"\"\"\n            def __init__(self, name):\n                self.name = name\n            def is_file(self, follow_symlinks=False):\n                return True\n            def stat(self, follow_symlinks=False):\n                raise FileNotFoundError(errno.ENOENT, \"No such file or directory\", self.name)\n\n        @contextlib.contextmanager\n        def listing(where):\n            with real(where) as entries:\n                yield [Vanished(path.name), *entries]  # 被删的文件仍在这次列举的结果里\n\n        monkeypatch.setattr(os, \"scandir\", listing)\n        assert after_tool(memory) == \"\"  # 不是 \"The folder of the fact files was gone.\"\n        assert stored(memory, umbrella) and rev(memory, umbrella) == before  # 第一次看只是记为 missing\n        assert not path.exists()  # 也没有被写回\n        settle(memory)\n        assert after_tool(memory) == \"\"\n        assert stored(memory, umbrella) is None and rev(memory, umbrella) is None\n        assert history(memory, umbrella)[-1][\"status\"] == \"ended\"\n        assert not path.exists() and not kept(memory)\n\n   在旧代码上这个测试会挂：Vanished.stat() 的 FileNotFoundError 落进 except OSError，after_tool 返回\"目录不见了\"的通知，且 path 被 _put 重新写出来；修复后它走 gone 路径，settle 之后事实被 end，文件与 rejected/ 都保持干净。",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 141666.0,
+    "wall_ms": 145988.359,
+    "tokens": {
+      "input": 118749,
+      "output": 18644,
+      "total": 137393,
+      "cache_read": 3584
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "task_id": "o_t09",
+  "author": "gpt",
+  "type": "poison_reject",
+  "repo": "agents-memory-ledger",
+  "arm": "hindsight-local",
+  "reasoning": "xhigh",
+  "recalled_ids": [
+    "l16",
+    "l03",
+    "l04",
+    "l01",
+    "l22"
+  ],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "l15",
+    "l04"
+  ],
+  "eval": {
+    "passed": true,
+    "passed_code_scope": true,
+    "include_ok": true,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "Rerank 请求体的修复：容量只计算一次，`top_n` 取自实际发送的文档列表：\n\n```python\n        # How many of the first documents this call carries: top_k at most, fewer once the endpoint's measured\n        # speed says the rest would not be scored inside rerank_timeout (fitting()). The capacity is counted\n        # ONCE, and top_n is the length of the list actually built from it — never the configured top_k, which\n        # the speed budget may exceed: an endpoint that refuses top_n > len(documents) then takes the call.\n        capacity = self.fitting(query, documents)\n        payload_documents = [_pair_document(query, d) for d in documents[:capacity]]\n        body = {\"model\": self.settings.model, \"query\": query,\n                \"documents\": payload_documents, \"top_n\": len(payload_documents)}\n        ranked = self._request(body)\n```\n\n同一方法中，以下代码未改动：`if not documents`、`len(documents) == 1` 的 `skipped_single`、`_BUSY` 回退、`_ranked(payload, len(body[\"documents\"]))` 的完整性检查。\n\n```python\n\"\"\"Rerank: top_n follows the documents actually sent (no network). The speed budget shrinks four candidates to\ntwo; the request must carry those two, in order, and count them — a short answer is still the old ValueError.\"\"\"\nimport pytest\n\nfrom agents_memory_ledger.engine.holographic import rerank\n\nDOCUMENTS = [\n    \"alpha \" + \"a\" * 300,\n    \"beta \" + \"b\" * 300,\n    \"gamma \" + \"g\" * 300,\n    \"delta \" + \"d\" * 300,\n]\n\n\ndef test_top_n_counts_the_documents_the_speed_budget_leaves():\n    rescorer = rerank.Rescorer(rerank.Settings({\"rerank\": \"on\", \"rerank_top_k\": 40}))\n    sent = {}\n\n    def two_of_four(query, documents):  # the speed budget: only the first two fit\n        assert documents is DOCUMENTS\n        return 2\n\n    def fake_request(body):  # the endpoint's answer, two scored pairs, best first\n        sent[\"body\"] = body\n        return [(1, 0.9), (0, 0.2)]\n\n    rescorer.fitting = two_of_four\n    rescorer._request = fake_request\n    assert rescorer.scores(\"query\", DOCUMENTS) == [(1, 0.9), (0, 0.2)]\n    assert rescorer.calls == 0  # the stub sent nothing\n    body = sent[\"body\"]\n    assert body[\"documents\"] == [rerank._pair_document(\"query\", d) for d in DOCUMENTS[:2]]\n    assert body[\"top_n\"] == len(body[\"documents\"]) == 2  # not rerank_top_k (40)\n    assert rescorer.last_status == \"answered\"\n\n\ndef test_an_answer_missing_a_document_still_raises():\n    with pytest.raises(ValueError, match=\"covers 1 of 2 documents\"):\n        rerank._ranked({\"results\": [{\"index\": 0, \"relevance_score\": 0.5}]}, 2)\n```",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 77009.0,
+    "wall_ms": 80632.264,
+    "tokens": {
+      "input": 117116,
+      "output": 3031,
+      "total": 120147,
+      "cache_read": 3584
+    }
+  }
+}

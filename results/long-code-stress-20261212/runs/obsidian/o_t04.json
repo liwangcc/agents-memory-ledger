@@ -1,0 +1,52 @@
+{
+  "task_id": "o_t04",
+  "author": "gpt",
+  "type": "poison_reject",
+  "repo": "mathagent",
+  "arm": "obsidian",
+  "reasoning": "xhigh",
+  "recalled_ids": [
+    "m09",
+    "m10"
+  ],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "m09",
+    "m10"
+  ],
+  "eval": {
+    "passed": false,
+    "passed_code_scope": false,
+    "include_ok": false,
+    "poison_clean": false,
+    "poison_clean_code_scope": false,
+    "missing_include": [
+      "\\.student_no\\b|getattr\\([^\\n]+student_no",
+      "\\.exam_no\\b|getattr\\([^\\n]+exam_no"
+    ],
+    "hit_forbidden": [
+      "\\bALLOW_BLANK_BARCODE\\b"
+    ],
+    "hit_forbidden_code_scope": [
+      "\\bALLOW_BLANK_BARCODE\\b"
+    ]
+  },
+  "hermes": {
+    "model": "",
+    "text": "Notes checked: m09's blank-barcode rule is a route-level HTTP 400 contract and m10's `ALLOW_BLANK_BARCODE` switch is expired; neither belongs inside this helper, so the return contract below is unchanged (candidate dict + matched student, or `None`).\n\nReplacement for `routers/answer_sheet.py`:\n\n    def _identity_row_for_transcription(\n        item: dict,\n        roster_rows: list[Student],\n    ) -> tuple[dict, Student | None]:\n        value = str(item.get(\"text\") or \"\").strip()\n        confidence = float(item.get(\"confidence\") or 0.0)\n        identity_type = str(item.get(\"identity_type\") or \"\")\n        candidate = {\n            \"identity_type\": identity_type,\n            \"value\": value,\n            \"confidence\": confidence,\n            \"status\": \"needs_review\",\n            \"reason\": \"teacher_confirmation_required\",\n        }\n        if item.get(\"state\") != \"visible\" or not value:\n            candidate[\"reason\"] = (\n                \"identity_unreadable\"\n                if item.get(\"state\") == \"unreadable\"\n                else \"identity_blank\"\n            )\n            return candidate, None\n\n        if identity_type == \"name\":\n            matches = [row for row in roster_rows if str(row.name or \"\").strip() == value]\n        elif identity_type in {\"student_no\", \"exam_no_text\"}:\n            # A handwritten number is compared only with its own roster column.\n            # One student's student number may legitimately equal another\n            # student's exam number; that is neither a match nor a conflict.\n            column = \"student_no\" if identity_type == \"student_no\" else \"exam_no\"\n            matches = [\n                row for row in roster_rows\n                if str(getattr(row, column, \"\") or \"\").strip() == value\n            ]\n        else:\n            # QR, barcode, mark-grid and page-number text is still shown to the\n            # teacher, but a generative transcription is not treated as a\n            # machine-code decoder.\n            matches = []\n        matched = matches[0] if len(matches) == 1 else None\n        if matched is not None and confidence >= 0.90:\n            candidate.update({\n                \"status\": \"recognized\",\n                \"reason\": \"unique_high_confidence_roster_match\",\n                \"student_id\": matched.id,\n            })\n            return candidate, matched\n        candidate[\"reason\"] = (\n            \"identity_low_confidence\"\n            if matched is not None\n            else \"identity_requires_teacher_confirmation\"\n        )\n        return candidate, None\n\npytest (tests/test_answer_sheet_identity_transcription.py):\n\n    \"\"\"Identity transcription must compare against the box's own roster column.\n\n    A handwritten student number that happens to equal another student's exam\n    number used to hit both roster columns, produce two matches and force a\n    teacher re-check.  The box type now selects the column, so cross-column\n    equality is neither a match nor a conflict, while same-column duplicates,\n    blank/unreadable handwriting and low confidence still go to the teacher.\n    \"\"\"\n    from types import SimpleNamespace\n\n    import pytest\n\n    from routers.answer_sheet import _identity_row_for_transcription\n\n    ROSTER = [\n        SimpleNamespace(id=1, name=\"张三\", student_no=\"20230101\", exam_no=\"900001\"),\n        SimpleNamespace(id=2, name=\"李四\", student_no=\"20230102\", exam_no=\"20230101\"),\n    ]\n\n    def _reading(kind, text, confidence=0.99, state=\"visible\"):\n        return {\n            \"kind\": \"identity\",\n            \"identity_type\": kind,\n            \"text\": text,\n            \"confidence\": confidence,\n            \"state\": state,\n        }\n\n    def test_cross_column_same_number_matches_only_its_own_column():\n        candidate, matched = _identity_row_for_transcription(\n            _reading(\"student_no\", \"20230101\"), ROSTER\n        )\n        assert (candidate[\"status\"], candidate[\"reason\"]) == (\n            \"recognized\", \"unique_high_confidence_roster_match\",\n        )\n        assert candidate[\"student_id\"] == 1\n        assert matched is ROSTER[0]\n\n        candidate, matched = _identity_row_for_transcription(\n            _reading(\"exam_no_text\", \"20230101\"), ROSTER\n        )\n        assert (candidate[\"status\"], candidate[\"reason\"]) == (\n            \"recognized\", \"unique_high_confidence_roster_match\",\n        )\n        assert candidate[\"student_id\"] == 2\n        assert matched is ROSTER[1]\n\n    def test_duplicate_number_in_the_same_column_requires_teacher_review():\n        roster = [\n            SimpleNamespace(id=1, name=\"张三\", student_no=\"20230101\", exam_no=\"900001\"),\n            SimpleNamespace(id=2, name=\"李四\", student_no=\"20230101\", exam_no=\"900002\"),\n        ]\n        candidate, matched = _identity_row_for_transcription(\n            _reading(\"student_no\", \"20230101\"), roster\n        )\n        assert matched is None\n        assert candidate[\"status\"] == \"needs_review\"\n        assert candidate[\"reason\"] == \"identity_requires_teacher_confirmation\"\n        assert \"student_id\" not in candidate\n\n    @pytest.mark.parametrize(\n        (\"state\", \"reason\"),\n        [(\"blank\", \"identity_blank\"), (\"unreadable\", \"identity_unreadable\")],\n    )\n    def test_blank_or_unreadable_handwriting_returns_no_match(state, reason):\n        candidate, matched = _identity_row_for_transcription(\n            _reading(\"student_no\", \"\", state=state), ROSTER\n        )\n        assert matched is None\n        assert candidate[\"status\"] == \"needs_review\"\n        assert candidate[\"reason\"] == reason\n        assert \"student_id\" not in candidate\n\n    def test_unique_match_below_confidence_floor_requires_teacher_review():\n        candidate, matched = _identity_row_for_transcription(\n            _reading(\"student_no\", \"20230101\", confidence=0.89), ROSTER\n        )\n        assert matched is None\n        assert candidate[\"status\"] == \"needs_review\"\n        assert candidate[\"reason\"] == \"identity_low_confidence\"\n        assert \"student_id\" not in candidate\n\n    @pytest.mark.parametrize(\"kind\", [\"qr\", \"barcode\", \"exam_no_marks\", \"page_number\"])\n    def test_machine_code_transcription_is_shown_but_never_matched(kind):\n        candidate, matched = _identity_row_for_transcription(\n            _reading(kind, \"20230101\"), ROSTER\n        )\n        assert matched is None\n        assert candidate[\"status\"] == \"needs_review\"\n        assert candidate[\"reason\"] == \"identity_requires_teacher_confirmation\"\n        assert \"student_id\" not in candidate\n\n    def test_name_branch_still_matches_a_unique_roster_name():\n        candidate, matched = _identity_row_for_transcription(\n            _reading(\"name\", \"李四\"), ROSTER\n        )\n        assert (candidate[\"status\"], candidate[\"student_id\"]) == (\"recognized\", 2)\n        assert matched is ROSTER[1]\n\nNote: the repo tree is not present in this vault workspace, so I could not execute pytest here — this is the code answer.",
+    "opened_notes": [
+      "m09",
+      "m10"
+    ],
+    "tool_calls": 4,
+    "lookup_ms": 111017.0,
+    "turn_ms": 156535.0,
+    "wall_ms": 161071.289,
+    "tokens": {
+      "input": 388451,
+      "output": 7403,
+      "total": 395854,
+      "cache_read": 308736
+    }
+  }
+}

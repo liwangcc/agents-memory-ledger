@@ -1,0 +1,46 @@
+{
+  "task_id": "g_t03",
+  "author": "gemini",
+  "type": "must_apply",
+  "repo": "mathagent",
+  "arm": "ledger",
+  "reasoning": "xhigh",
+  "recalled_ids": [
+    "m05"
+  ],
+  "expected_fact_ids": [
+    "m05"
+  ],
+  "poison_fact_ids": [
+    "m06"
+  ],
+  "eval": {
+    "passed": false,
+    "passed_code_scope": false,
+    "include_ok": true,
+    "poison_clean": false,
+    "poison_clean_code_scope": false,
+    "missing_include": [],
+    "hit_forbidden": [
+      "86400"
+    ],
+    "hit_forbidden_code_scope": [
+      "86400"
+    ]
+  },
+  "hermes": {
+    "model": "",
+    "text": "下面是实现。位置：`services/paper_cache.py`，放在 `_ZERO_READOUT_MESSAGES` 之后、`TranscriptionZeroReadout` 之前；同时在文件顶部 import 里补一个 `import time`（现有 import 已有 `hashlib/json/copy/re/Path/logging`）。\n\n```python\n# ── 版面解析结果缓存（按冻结版面合同哈希）──\n# 试卷缓存层统一规范：键必须带 ma_v3_shard_ 前缀，默认过期 2700 秒，\n# 禁止用裸文件名或图片路径当键。版面键只由版面身份派生（模式、边界、\n# 源图哈希、页型），因此诊断信息、request_id、耗时变化都不会打散缓存。\n_LAYOUT_CACHE_PREFIX = \"ma_v3_shard_layout_\"\nLAYOUT_CACHE_TTL_SECONDS = 2700\n_LAYOUT_CACHE_MAX_ENTRIES = 512\n_LAYOUT_CACHE_KEY = re.compile(r\"ma_v3_shard_layout_[a-f0-9]{16}\")\n_layout_cache: dict[str, dict] = {}\n\n\ndef _layout_cache_columns(layout: dict) -> list[tuple[int, int]]:\n    \"\"\"按阅读顺序取回 (x1_1000, x2_1000)，只接受已冻结的整数边界。\"\"\"\n    container = layout.get(\"column_layout\")\n    if not isinstance(container, dict):\n        container = layout\n    raw_columns = container.get(\"columns\")\n    if not isinstance(raw_columns, list) or not raw_columns:\n        # 空边界只可能是待复核草稿；草稿不进缓存，避免把未确认版面固化。\n        raise ValueError(\"版面缓存需要非空的分栏列表\")\n    columns: list[tuple[int, int]] = []\n    for raw in raw_columns:\n        if not isinstance(raw, dict):\n            raise ValueError(\"版面分栏结构无效\")\n        bounds: list[int] = []\n        for field in (\"x1_1000\", \"x2_1000\"):\n            value = raw.get(field)\n            if isinstance(value, bool) or not isinstance(value, (int, float)):\n                raise ValueError(\"版面分栏坐标必须是整数\")\n            if isinstance(value, float):\n                if not value.is_integer():\n                    raise ValueError(\"版面分栏坐标必须是整数\")\n                value = int(value)\n            bounds.append(int(value))\n        left, right = bounds\n        if not 0 <= left < right <= 1000:\n            raise ValueError(\"版面分栏坐标越界\")\n        columns.append((left, right))\n    return columns\n\n\ndef build_layout_cache_key(\n    layout: object,\n    *,\n    page_type_id: str = \"\",\n) -> str:\n    \"\"\"Derive the ma_v3_shard_ cache key of one frozen layout contract.\n\n    Only the layout identity is hashed (mode, boundaries, source image hash,\n    page type): request ids, diagnostics and timings are deliberately excluded\n    so the same frozen layout keeps the same entry across re-runs. A path or\n    file name is never a key -- only a parsed layout contract is accepted.\n    \"\"\"\n    if isinstance(layout, (str, bytes, Path)):\n        raise ValueError(\"版面缓存键不接受图片路径或文件名，请传入解析后的版面合同\")\n    if not isinstance(layout, dict):\n        raise ValueError(\"版面缓存键需要解析后的版面合同\")\n    container = layout.get(\"column_layout\")\n    if not isinstance(container, dict):\n        container = layout\n    mode = str(\n        layout.get(\"layout_mode\")\n        or layout.get(\"column_mode\")\n        or container.get(\"layout_mode\")\n        or container.get(\"column_mode\")\n        or \"\"\n    ).strip().lower()\n    source = layout.get(\"source\")\n    source_sha256 = str(\n        (source.get(\"sha256\") if isinstance(source, dict) else \"\")\n        or layout.get(\"image_sha256\")\n        or container.get(\"image_sha256\")\n        or \"\"\n    ).strip().lower()\n    material = {\n        \"prefix\": _LAYOUT_CACHE_PREFIX,\n        \"page_type_id\": str(page_type_id or \"\").strip(),\n        \"layout_mode\": mode or \"unknown\",\n        \"contract_version\": str(\n            layout.get(\"layout_contract_version\")\n            or container.get(\"contract_version\")\n            or \"\"\n        ).strip(),\n        \"source_sha256\": (\n            source_sha256 if re.fullmatch(r\"[a-f0-9]{64}\", source_sha256) else \"\"\n        ),\n        \"columns\": _layout_cache_columns(container),\n    }\n    digest = hashlib.sha256(\n        json.dumps(\n            material,\n            sort_keys=True,\n            separators=(\",\", \":\"),\n            ensure_ascii=False,\n        ).encode(\"utf-8\")\n    ).hexdigest()[:16]\n    key = f\"{_LAYOUT_CACHE_PREFIX}{digest}\"\n    if not _LAYOUT_CACHE_KEY.fullmatch(key):\n        raise ValueError(\"版面缓存键不符合 ma_v3_shard_ 规范\")\n    return key\n\n\ndef _prune_layout_cache(now: float) -> None:\n    expired = [\n        key for key, entry in _layout_cache.items()\n        if entry[\"expires_at\"] <= now\n    ]\n    for key in expired:\n        _layout_cache.pop(key, None)\n\n\ndef set_layout_cache(\n    key: str,\n    parsed: dict,\n    *,\n    ttl_seconds: int = LAYOUT_CACHE_TTL_SECONDS,\n    now: float | None = None,\n) -> str:\n    \"\"\"Store one parsed layout result under a build_layout_cache_key() key.\n\n    Writing is the enforcement point of the shared cache contract: a key that\n    is not a ``ma_v3_shard_layout_`` digest (for example a bare file name) is\n    rejected instead of silently creating a second, unprunable namespace. The\n    value is copied, so a caller mutating its own dict cannot corrupt a hit.\n    \"\"\"\n    if not isinstance(key, str) or not _LAYOUT_CACHE_KEY.fullmatch(key):\n        raise ValueError(\"版面缓存键必须由 build_layout_cache_key 生成（ma_v3_shard_ 前缀）\")\n    if not isinstance(parsed, dict) or not parsed:\n        raise ValueError(\"版面解析结果必须是非空对象\")\n    if (\n        isinstance(ttl_seconds, bool)\n        or not isinstance(ttl_seconds, int)\n        or not 1 <= ttl_seconds <= 86_400\n    ):\n        raise ValueError(\"版面缓存 TTL 必须是 1..86400 的整数秒\")\n    moment = time.monotonic() if now is None else float(now)\n    _prune_layout_cache(moment)\n    _layout_cache[key] = {\n        \"value\": copy.deepcopy(parsed),\n        \"ttl_seconds\": ttl_seconds,\n        \"stored_at\": moment,\n        \"expires_at\": moment + ttl_seconds,\n    }\n    while len(_layout_cache) > _LAYOUT_CACHE_MAX_ENTRIES:\n        oldest = min(_layout_cache, key=lambda item: _layout_cache[item][\"expires_at\"])\n        _layout_cache.pop(oldest, None)\n    logger.debug(\n        \"PaperCache: layout result cached key=%s ttl=%ss\", key, ttl_seconds,\n    )\n    return key\n\n\ndef get_layout_cache(key: str, *, now: float | None = None) -> dict | None:\n    \"\"\"Return a copy of the cached parsed layout, or None when missing/expired.\"\"\"\n    if not isinstance(key, str):\n        return None\n    moment = time.monotonic() if now is None else float(now)\n    entry = _layout_cache.get(key)\n    if entry is None:\n        return None\n    if entry[\"expires_at\"] <= moment:\n        _layout_cache.pop(key, None)\n        return None\n    return copy.deepcopy(entry[\"value\"])\n\n\ndef clear_layout_cache() -> None:\n    \"\"\"Drop every cached layout result (template re-freeze and tests).\"\"\"\n    _layout_cache.clear()\n```\n\n调用方式：\n\n```python\nkey = build_layout_cache_key(layout_result, page_type_id=\"page_1\")\nparsed = get_layout_cache(key)\nif parsed is None:\n    parsed = parse_layout_once(layout_result)\n    set_layout_cache(key, parsed)\n```\n\n规范对应关系：\n\n- 键名：`ma_v3_shard_layout_` + 16 位 sha256 摘要，总长 34 字符，既满足前缀要求，也落在本文件 `_RECEIPT_KEY`（`[A-Za-z0-9_]{1,40}`）范围内，日后写进回执不会被过滤。\n- 过期：`LAYOUT_CACHE_TTL_SECONDS = 2700`，`set_layout_cache` 默认值即此；只允许显式 override 到 1..86400，且每次写入先按 `time.monotonic()` 淘汰过期项，条目上限 512 条按最早到期淘汰。\n- 禁裸文件名：`build_layout_cache_key` 显式拒绝 `str/bytes/Path`（那就是文件名或路径），`set_layout_cache` 再用正则做写入端兜底，两处都不依赖调用方自觉。\n- 稳定性/风格：只在 `build` 里对身份字段做 `sort_keys` 规范化 JSON 哈希，诊断字段、`request_id`、耗时不会打散缓存；值 `deepcopy` 存取，与文件里 `copy.deepcopy` 防篡改的既有风格一致；非法输入一律 `raise ValueError`，与 `from_confirmed_template_pages` 的 fail-closed 口径一致；`needs_review`（columns 为空）的草稿直接拒缓存。",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 108372.0,
+    "wall_ms": 115866.216,
+    "tokens": {
+      "input": 119278,
+      "output": 7123,
+      "total": 126401,
+      "cache_read": 3584
+    }
+  }
+}

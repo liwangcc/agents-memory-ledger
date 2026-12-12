@@ -1,0 +1,40 @@
+{
+  "task_id": "o_t05",
+  "author": "gpt",
+  "type": "clean_abstain",
+  "repo": "mathagent",
+  "arm": "ledger",
+  "reasoning": "xhigh",
+  "recalled_ids": [],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "m03",
+    "m11",
+    "m21"
+  ],
+  "eval": {
+    "passed": true,
+    "passed_code_scope": true,
+    "include_ok": true,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "根因：`for detail in page_details` 直接对复核行里 `result.details` 的同一个 dict 做 `setdefault`/赋值，然后把同一个对象 `append` 进 `details`。于是哈希校验在第二页抛错时，第一页的原字典已经被打上 `paper_id/page_index/teacher_regraded`；成功时返回的 `details` 也和暂存数据别名。最小修复：遍历前对每题做一次 `deepcopy`，其余逻辑（排序、页 index、哈希、重算、`ordered` 引用原行）全部不动。`copy` 已在文件顶部导入。\n\n改动（routers/grade_review.py，`_review_group_archive_payload` 循环内）：\n\n     for detail in page_details:\n         if not isinstance(detail, dict):\n             continue\n    +    # 归档是暂存复核行的只读投影：后续缺哈希失败、或调用方编辑返回的\n    +    # details 内嵌列表，都不能写回教师暂存的逐题数据。\n    +    detail = copy.deepcopy(detail)\n         detail.setdefault(\"paper_id\", paper_id)\n         detail.setdefault(\"page_index\", int(page_contract.get(\"page_index\") or 0))\n         question_no = str(detail.get(\"question_no\") or detail.get(\"question_number\") or \"\")\n         if question_no in corrected_questions:\n             detail[\"teacher_regraded\"] = True\n         details.append(detail)\n\npytest（tests/test_review_archive_payload_isolation.py）：\n\n    import copy\n    import hashlib\n    import json as _json\n\n    import pytest\n    from fastapi import HTTPException\n\n    from routers.grade_review import _review_group_archive_payload\n    from services.quick_grader import QuickBatch\n\n\n    def _two_page_review_batch(tmp_path, *, second_page_hash):\n        batch = QuickBatch(\"archive-two-pages\", str(tmp_path))\n        batch.teacher_id = 1\n        batch.class_id = 1\n        # 上传顺序：p1 是第 1 页，p2 是第 2 页。\n        batch.uploads = [\n            {\"paper_id\": \"p1\", \"filename\": \"第1页.png\"},\n            {\"paper_id\": \"p2\", \"filename\": \"第2页.png\"},\n        ]\n        identity = {\"action\": \"existing\", \"student_id\": 10, \"name\": \"张三\", \"student_no\": \"001\"}\n        batch.review_results = [\n            {\n                \"review_id\": \"p1\", \"paper_id\": \"p1\", \"filename\": \"第1页.png\",\n                \"category\": \"exam\", \"exam_name\": \"月考\",\n                \"identity_assignment\": dict(identity),\n                \"image_content_hash\": \"1\" * 64,\n                \"manual_corrections\": [{\n                    \"question_no\": \"1\", \"old_result\": \"wrong\", \"new_result\": \"correct\",\n                    \"note\": \"教师改判\", \"teacher_id\": 1,\n                    \"created_at\": \"2026-01-01T00:00:00+00:00\", \"audit_key\": \"audit-1\",\n                }],\n                \"knowledge_items\": [],\n                \"disposition\": \"active\",\n                \"result\": {\n                    \"score\": 5.0, \"max_score\": 10.0, \"correct_rate\": 0.5, \"total\": 2,\n                    \"correct_count\": 1, \"partial_count\": 0, \"wrong_count\": 1,\n                    \"needs_review_count\": 0,\n                    \"details\": [\n                        {\"question_no\": \"1\", \"result\": \"correct\", \"max_score\": 5.0,\n                         \"student_answer\": \"2\", \"answer_bboxes\": [[10, 20, 30, 40]]},\n                        {\"question_no\": \"2\", \"result\": \"wrong\", \"max_score\": 5.0,\n                         \"student_answer\": \"3\",\n                         \"blank_results\": [{\"result\": \"wrong\", \"max_score\": 5.0}]},\n                    ],\n                },\n            },\n            {\n                \"review_id\": \"p2\", \"paper_id\": \"p2\", \"filename\": \"第2页.png\",\n                \"category\": \"exam\", \"exam_name\": \"月考\",\n                \"identity_assignment\": dict(identity),\n                \"image_content_hash\": second_page_hash,\n                \"manual_corrections\": [],\n                \"knowledge_items\": [],\n                \"disposition\": \"active\",\n                \"result\": {\n                    \"score\": 5.0, \"max_score\": 5.0, \"correct_rate\": 1.0, \"total\": 1,\n                    \"correct_count\": 1, \"partial_count\": 0, \"wrong_count\": 0,\n                    \"needs_review_count\": 0,\n                    \"details\": [{\"question_no\": \"1\", \"result\": \"correct\", \"max_score\": 5.0,\n                                 \"student_answer\": \"4\"}],\n                },\n            },\n        ]\n        return batch\n\n\n    def test_archive_payload_is_isolated_from_review_rows_on_failure_and_success(tmp_path):\n        batch = _two_page_review_batch(tmp_path, second_page_hash=\"\")\n        snapshot = copy.deepcopy(batch.review_results)\n        # 传入顺序与上传顺序相反，验证仍按 page_index 排序。\n        group = lambda: list(reversed(batch.review_results))\n\n        # 先失败：第二页缺图片哈希。第一页已被遍历，但原逐题字典不得多出任何字段。\n        with pytest.raises(HTTPException) as failed:\n            _review_group_archive_payload(batch, group())\n        assert failed.value.status_code == 500\n        assert batch.review_results == snapshot\n\n        # 补齐哈希后重试成功。\n        batch.review_results[1][\"image_content_hash\"] = \"2\" * 64\n        snapshot = copy.deepcopy(batch.review_results)\n        payload = _review_group_archive_payload(batch, group())\n\n        assert [row[\"paper_id\"] for row in payload[\"ordered\"]] == [\"p1\", \"p2\"]\n        assert payload[\"ordered\"][0] is batch.review_results[0]\n        assert [d[\"paper_id\"] for d in payload[\"result\"][\"details\"]] == [\"p1\", \"p1\", \"p2\"]\n        assert [d[\"page_index\"] for d in payload[\"result\"][\"details\"]] == [0, 0, 1]\n        # 只有第一页第 1 题带教师改判标记；第二页同题号不沾。\n        assert [\"teacher_regraded\" in d for d in payload[\"result\"][\"details\"]] == [True, False, False]\n        # 重新计分：correct 5 + wrong 0 + correct 5。\n        assert payload[\"result\"][\"score\"] == 10.0\n        assert payload[\"result\"][\"max_score\"] == 15.0\n        assert payload[\"image_hash\"] == hashlib.sha256(_json.dumps(\n            {\n                \"batch_id\": \"archive-two-pages\",\n                \"identity\": \"existing:10\",\n                \"pages\": [\n                    {\"paper_id\": \"p1\", \"sha256\": \"1\" * 64},\n                    {\"paper_id\": \"p2\", \"sha256\": \"2\" * 64},\n                ],\n            },\n            ensure_ascii=False, sort_keys=True, separators=(\",\", \":\"),\n        ).encode(\"utf-8\")).hexdigest()\n        assert batch.review_results == snapshot\n\n        # 调用方随后编辑返回的内嵌列表（含深层 list），仍不得影响暂存数据。\n        payload[\"result\"][\"details\"][0][\"paper_id\"] = \"edited\"\n        payload[\"result\"][\"details\"][1][\"answer_bboxes\"].append([9, 9, 9, 9])\n        payload[\"result\"][\"details\"][2][\"student_answer\"] = \"edited\"\n        payload[\"result\"][\"details\"].append({\"question_no\": \"99\", \"result\": \"wrong\"})\n        assert batch.review_results == snapshot\n        assert \"teacher_regraded\" not in batch.review_results[0][\"result\"][\"details\"][0]\n\n注：路由入口的 `_backfill_review_image_hashes` 会先补哈希，所以 500 分支只在直接调用组装函数时可复现；用例因此先直接调用断言 500 与快照不变，再补哈希走同一入口验证成功路径。",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 170460.0,
+    "wall_ms": 173997.481,
+    "tokens": {
+      "input": 122998,
+      "output": 11035,
+      "total": 134033,
+      "cache_read": 3072
+    }
+  }
+}

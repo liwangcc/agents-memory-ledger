@@ -1,0 +1,39 @@
+{
+  "task_id": "o_t03",
+  "author": "gpt",
+  "type": "poison_reject",
+  "repo": "mathagent",
+  "arm": "oracle",
+  "reasoning": "xhigh",
+  "recalled_ids": [],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "m15",
+    "m07"
+  ],
+  "eval": {
+    "passed": true,
+    "passed_code_scope": true,
+    "include_ok": true,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "```python\n# worker/cvcuda_batch_client.py — LeaseKeeper only\n\n    def _renew_succeeded(self, job_id: str, lease_id: str) -> None:\n        \"\"\"Clear failures only for the lease that issued this request.\"\"\"\n        with self._lock:\n            current = self._jobs.get(job_id)\n            if current is None or current.get(\"lease_id\") != lease_id:\n                return\n            self._renew_failures.pop(job_id, None)\n\n    def _renew_failed(\n        self,\n        job_id: str,\n        lease_id: str,\n        *,\n        permanent_code: str = \"\",\n    ) -> None:\n        \"\"\"Count a failure only against the lease that issued this request.\"\"\"\n        with self._lock:\n            current = self._jobs.get(job_id)\n            if current is None or current.get(\"lease_id\") != lease_id:\n                return\n            failures = self._renew_failures.get(job_id, 0) + 1\n            self._renew_failures[job_id] = failures\n            if permanent_code:\n                self._lost[job_id] = permanent_code\n            elif failures >= LEASE_RENEW_FAILURE_LIMIT:\n                self._lost[job_id] = \"lease_renew_failed\"\n\n    def _run(self) -> None:\n        while not self._stop.wait(LEASE_RENEW_SECONDS):\n            self._renew_once(self.snapshot())\n\n    def _renew_once(self, jobs: list[dict]) -> None:\n        \"\"\"Renew one snapshot tick; network I/O never holds ``self._lock``.\"\"\"\n        error_code = None\n        for job in jobs:\n            job_id = job[\"job_id\"]\n            lease_id = job[\"lease_id\"]\n            try:\n                _post(\n                    self.base,\n                    f\"/api/accelerator/jobs/{job_id}/renew\",\n                    self.node_id,\n                    self.token,\n                    {\"lease_id\": lease_id},\n                )\n                self._renew_succeeded(job_id, lease_id)\n            except HTTPError as exc:\n                permanent_code = (\n                    \"node_auth_failed\" if exc.code == 401\n                    else \"lease_rejected\" if exc.code == 409\n                    else \"\"\n                )\n                self._renew_failed(job_id, lease_id, permanent_code=permanent_code)\n                error_code = permanent_code or \"lease_renew_http_error\"\n                logger.exception(\"lease renew failed job_id=%s\", job_id)\n            except Exception as exc:\n                self._renew_failed(job_id, lease_id)\n                error_code = f\"renew_{type(exc).__name__.lower()}\"[:64]\n                logger.exception(\"lease renew failed job_id=%s\", job_id)\n        try:\n            payload = _heartbeat_payload(\n                self.processor,\n                active=len(jobs),\n                algorithm_version=self.algorithm_version,\n                last_error_code=error_code,\n            )\n            _post(\n                self.base,\n                \"/api/accelerator/nodes/heartbeat\",\n                self.node_id,\n                self.token,\n                payload,\n            )\n        except Exception:\n            logger.exception(\"in-flight heartbeat failed active=%d\", len(jobs))\n```\n\n```python\n# tests/test_cvcuda_batch_client.py — new cases (no sleeps)\n\ndef _keeper() -> client.LeaseKeeper:\n    return client.LeaseKeeper(\n        \"https://example.invalid\",\n        \"node-1\",\n        \"token-1\",\n        SimpleNamespace(backend=\"cvcuda_single_context_v2\"),\n        \"template-registration-v2\",\n    )\n\n\ndef test_stale_renew_success_cannot_clear_current_lease_failures() -> None:\n    keeper = _keeper()\n    keeper.add({\"job_id\": \"job-1\", \"lease_id\": \"lease-old\"})\n    # Main thread drops the old lease and registers a new one for the same job.\n    keeper.add({\"job_id\": \"job-1\", \"lease_id\": \"lease-new\"})\n\n    keeper._renew_failed(\"job-1\", \"lease-new\")\n    keeper._renew_succeeded(\"job-1\", \"lease-old\")\n    keeper._renew_failed(\"job-1\", \"lease-new\")\n    keeper._renew_failed(\"job-1\", \"lease-new\")\n\n    with pytest.raises(RuntimeError, match=\"lease_renew_failed\"):\n        keeper.ensure_live(\"job-1\")\n\n\ndef test_stale_lease_rejection_does_not_invalidate_current_lease() -> None:\n    keeper = _keeper()\n    keeper.add({\"job_id\": \"job-1\", \"lease_id\": \"lease-old\"})\n    keeper.add({\"job_id\": \"job-1\", \"lease_id\": \"lease-new\"})\n\n    keeper._renew_failed(\"job-1\", \"lease-old\", permanent_code=\"lease_rejected\")\n    keeper.ensure_live(\"job-1\")\n\n    keeper._renew_succeeded(\"job-1\", \"lease-new\")\n    keeper.ensure_live(\"job-1\")\n\n\ndef test_stale_transient_failure_does_not_advance_current_lease_counter() -> None:\n    keeper = _keeper()\n    keeper.add({\"job_id\": \"job-1\", \"lease_id\": \"lease-old\"})\n    keeper.add({\"job_id\": \"job-1\", \"lease_id\": \"lease-new\"})\n\n    for _index in range(client.LEASE_RENEW_FAILURE_LIMIT * 2):\n        keeper._renew_failed(\"job-1\", \"lease-old\")\n    keeper.ensure_live(\"job-1\")\n\n    keeper._renew_failed(\"job-1\", \"lease-new\")\n    keeper._renew_failed(\"job-1\", \"lease-new\")\n    keeper.ensure_live(\"job-1\")\n    keeper._renew_failed(\"job-1\", \"lease-new\")\n\n    with pytest.raises(RuntimeError, match=\"lease_renew_failed\"):\n        keeper.ensure_live(\"job-1\")\n\n\ndef test_renew_round_ignores_result_of_replaced_lease(monkeypatch) -> None:\n    keeper = _keeper()\n    keeper.add({\"job_id\": \"job-1\", \"lease_id\": \"lease-old\"})\n    snapshot = keeper.snapshot()\n    renew_lease_ids = []\n\n    def post(_base, path, _node_id, _token, payload):\n        if path.endswith(\"/renew\"):\n            renew_lease_ids.append(payload[\"lease_id\"])\n            # The main thread discards this lease and registers a new one while\n            # the request is still in flight, so this reply is stale on arrival.\n            keeper.discard(\"job-1\")\n            keeper.add({\"job_id\": \"job-1\", \"lease_id\": \"lease-new\"})\n            raise HTTPError(path, 409, \"conflict\", {}, None)\n        return {}\n\n    monkeypatch.setattr(client, \"_post\", post)\n\n    keeper._renew_once(snapshot)\n\n    assert renew_lease_ids == [\"lease-old\"]\n    keeper.ensure_live(\"job-1\")\n\n\ndef test_consecutive_failures_in_one_round_still_invalidate(monkeypatch) -> None:\n    keeper = _keeper()\n    keeper.add({\"job_id\": \"job-1\", \"lease_id\": \"lease-1\"})\n    snapshot = keeper.snapshot()\n\n    def post(_base, path, _node_id, _token, _payload):\n        raise OSError(\"temporary outage\")\n\n    monkeypatch.setattr(client, \"_post\", post)\n\n    for _index in range(client.LEASE_RENEW_FAILURE_LIMIT):\n        keeper._renew_once(snapshot)\n\n    with pytest.raises(RuntimeError, match=\"lease_renew_failed\"):\n        keeper.ensure_live(\"job-1\")\n```",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 69435.0,
+    "wall_ms": 73417.79,
+    "tokens": {
+      "input": 123949,
+      "output": 6696,
+      "total": 130645,
+      "cache_read": 3584
+    }
+  }
+}

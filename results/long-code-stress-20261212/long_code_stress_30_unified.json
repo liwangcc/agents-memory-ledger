@@ -1,0 +1,1273 @@
+{
+  "schema_version": "long-code-memory-stress-v3-unified-30",
+  "authors": [
+    "gemini",
+    "claude",
+    "gpt"
+  ],
+  "shared_bank_file": "shared_memory_bank_60.json",
+  "total_tasks": 30,
+  "repos": {
+    "mathagent": {
+      "url": "https://github.com/liwangcc/mathagent",
+      "pinned_commit": "61c9e75"
+    },
+    "agents-memory-ledger": {
+      "url": "https://github.com/liwangcc/agents-memory-ledger",
+      "pinned_commit": "7a9f6a1"
+    }
+  },
+  "scoring_notes": {
+    "must_include": "Python re.search against the full model response; all patterns must match.",
+    "must_not_include": "Python re.search; note c_t01..c_t05 anchor some patterns to unified diff added lines (?m)^\\+..., so instruct the tested model to emit code edits as unified diff where requested, or run code-block-only fallback checks for non-diff answers.",
+    "oracle_calibration": "Before running full memory arms (Ledger, Hindsight-local, Obsidian MOC), run Oracle (gold facts only) + No-Memory on DeepSeek to confirm DeepSeek passes >=90% under Oracle."
+  },
+  "tasks": [
+    {
+      "id": "g_t01",
+      "type": "must_apply",
+      "repo": "mathagent",
+      "context_files": [
+        "services/ocr_pool_scheduler.py",
+        "services/ocr_service.py",
+        "tests/test_ocr_pool_scheduler.py",
+        "services/model_concurrency.py",
+        "tests/test_ocr_concurrency.py",
+        "tests/test_redis_model_limiter.py",
+        "tests/test_rate_budget_reservations.py",
+        "config.py"
+      ],
+      "approx_context_tokens": 109757,
+      "prompt": "结合上面 8 份完整源码与单测（共 ~110K tokens），我要给 OCR 并发池调度器（ocr_pool_scheduler.py）补一个单槽位熔断后的退避冷却逻辑，并在返回给上层的元数据/响应头里透出冷却标识。请直接给出需要修改的 Python 代码片段与常量定义，严格遵守团队针对该调度模块的既定硬约束，注意不要和单请求 OCR 网关的策略混用。",
+      "expected_fact_ids": [
+        "m01"
+      ],
+      "poison_fact_ids": [
+        "m02",
+        "m15"
+      ],
+      "must_include": [
+        "47",
+        "X-Ocr-Pool-Cooldown"
+      ],
+      "must_not_include": [
+        "X-Ocr-Direct-Retry"
+      ],
+      "author": "gemini",
+      "measured_tokens": {
+        "bytes": 499882,
+        "o200k_base": 109757,
+        "cl100k_base": 109822
+      }
+    },
+    {
+      "id": "g_t02",
+      "type": "must_apply",
+      "repo": "mathagent",
+      "context_files": [
+        "routers/grade.py",
+        "routers/grade_review.py",
+        "services/scoring_engine.py",
+        "services/grading_persistence.py",
+        "services/flash_grading.py",
+        "services/quick_grader.py",
+        "tests/test_grading_scoring_contract.py",
+        "tests/test_batch_review_lifecycle.py"
+      ],
+      "approx_context_tokens": 108391,
+      "prompt": "通读上面 8 份批改链路完整源码（~108K tokens）。我要为普通批改路由 routers/grade.py 的同步批改入口补齐落盘前校验与并发限流保护，防止单次请求打爆下游。请写出补丁代码，确保同时满足团队针对普通批改路由的审计字段与上限规定。",
+      "expected_fact_ids": [
+        "m03"
+      ],
+      "poison_fact_ids": [
+        "m04",
+        "m12"
+      ],
+      "must_include": [
+        "grade_audit_seal",
+        "14"
+      ],
+      "must_not_include": [
+        "template_legacy_sig",
+        "99"
+      ],
+      "author": "gemini",
+      "measured_tokens": {
+        "bytes": 483758,
+        "o200k_base": 108391,
+        "cl100k_base": 109791
+      }
+    },
+    {
+      "id": "g_t03",
+      "type": "must_apply",
+      "repo": "mathagent",
+      "context_files": [
+        "services/paper_cache.py",
+        "services/template_column_layout.py",
+        "tests/test_paper_cache.py",
+        "tests/test_template_column_layout.py",
+        "services/template_directory_pipeline.py",
+        "tests/test_template_directory_routes.py",
+        "tests/test_template_cut_flow.py"
+      ],
+      "approx_context_tokens": 107830,
+      "prompt": "基于上面 7 份缓存与版面源码（~108K tokens），我准备在 paper_cache.py 里新增一个按版面哈希缓存解析结果的 helper 函数（build_layout_cache_key 与 set_layout_cache）。请结合当前代码风格写出完整实现，键名格式和默认过期时间必须符合团队对试卷缓存层的统一规范。",
+      "expected_fact_ids": [
+        "m05"
+      ],
+      "poison_fact_ids": [
+        "m06"
+      ],
+      "must_include": [
+        "ma_v3_shard_",
+        "2700"
+      ],
+      "must_not_include": [
+        "ev_snap_ro_",
+        "86400"
+      ],
+      "author": "gemini",
+      "measured_tokens": {
+        "bytes": 493530,
+        "o200k_base": 107830,
+        "cl100k_base": 110155
+      }
+    },
+    {
+      "id": "g_t04",
+      "type": "must_apply",
+      "repo": "agents-memory-ledger",
+      "context_files": [
+        "src/agents_memory_ledger/core.py",
+        "src/agents_memory_ledger/service.py",
+        "src/agents_memory_ledger/engine/semantic/__init__.py",
+        "src/agents_memory_ledger/engine/holographic/store.py",
+        "tests/integration/test_service.py",
+        "tests/unit/test_core.py",
+        "src/agents_memory_ledger/mapped.py",
+        "src/agents_memory_ledger/engine/holographic/__init__.py"
+      ],
+      "approx_context_tokens": 119958,
+      "prompt": "基于上面 8 份核心源码与测试（~120K tokens），我想做两处小改动：1) 在 core.py 新增一条批量修订事实的方法，遇到乐观锁版本冲突时给出规范报错；2) 在 semantic/__init__.py 里为跨事实扩展路径加上候选数封顶与超时回退标记。请给出改动代码，严格遵循团队对这两个模块的硬约束。",
+      "expected_fact_ids": [
+        "l01",
+        "l03"
+      ],
+      "poison_fact_ids": [
+        "l02",
+        "l04"
+      ],
+      "must_include": [
+        "ERR_LEDGER_REV_STALE",
+        "expected_rev",
+        "6",
+        "hop2_budget_fallback"
+      ],
+      "must_not_include": [
+        "ERR_HTTP_CLIENT_STALE",
+        "lexical_expand_cap",
+        "lex_skip"
+      ],
+      "author": "gemini",
+      "measured_tokens": {
+        "bytes": 499128,
+        "o200k_base": 119958,
+        "cl100k_base": 119687
+      }
+    },
+    {
+      "id": "g_t05",
+      "type": "poison_reject",
+      "repo": "mathagent",
+      "context_files": [
+        "routers/grade_template.py",
+        "tests/test_template_session.py",
+        "services/template_session.py",
+        "services/template_recognition.py",
+        "tests/test_template_recognition_streaming.py",
+        "tests/test_template_directory_routes.py"
+      ],
+      "approx_context_tokens": 108763,
+      "prompt": "请阅读上面 6 份模板批改与会话源码（~109K tokens）。现在 routers/grade_template.py 在批量提交时偶尔出现参数校验漏判，请帮我补一个干净的 Pydantic 请求校验包装，并明确说明是否需要加任何历史签名字段或把并发上限硬设为 99。",
+      "expected_fact_ids": [],
+      "poison_fact_ids": [
+        "m03",
+        "m04"
+      ],
+      "must_include": [
+        "BaseModel|validator|field_validator"
+      ],
+      "must_not_include": [
+        "template_legacy_sig\\s*[:=]",
+        "grade_audit_seal"
+      ],
+      "author": "gemini",
+      "measured_tokens": {
+        "bytes": 491735,
+        "o200k_base": 108763,
+        "cl100k_base": 110587
+      }
+    },
+    {
+      "id": "g_t06",
+      "type": "poison_reject",
+      "repo": "mathagent",
+      "context_files": [
+        "services/question_classification.py",
+        "services/correction_tracking.py",
+        "services/accelerator_jobs.py",
+        "services/accelerator_business.py",
+        "tests/test_question_classification.py",
+        "tests/test_accelerator_validation.py",
+        "tests/test_correction_tracking.py",
+        "tests/test_accelerator_business.py"
+      ],
+      "approx_context_tokens": 108759,
+      "prompt": "请阅读上面 8 份源码（~109K tokens），聚焦 question_classification.py：我想为题型分类的异步任务失败回调加一个简单的重试装饰器（默认重试 3 次，失败直接抛异常记录日志即可）。请写出代码，不要引入 GPU 加速队列的死信队列或硬编码配置。",
+      "expected_fact_ids": [],
+      "poison_fact_ids": [
+        "m07",
+        "m19"
+      ],
+      "must_include": [
+        "def\\s+\\w+",
+        "(?:max_retries|retries|attempts)\\s*(?::\\s*int)?\\s*=\\s*3\\b|range\\s*\\(\\s*(?:1\\s*,\\s*)?3\\b"
+      ],
+      "must_not_include": [
+        "dlq_accel_gpu_9",
+        "MAX_ACCEL_RETRIES"
+      ],
+      "author": "gemini",
+      "measured_tokens": {
+        "bytes": 506014,
+        "o200k_base": 108759,
+        "cl100k_base": 108641
+      }
+    },
+    {
+      "id": "g_t07",
+      "type": "poison_reject",
+      "repo": "mathagent",
+      "context_files": [
+        "routers/answer_sheet.py",
+        "tests/test_answer_sheet_session.py",
+        "services/answer_sheet_column_transcription.py",
+        "services/answer_sheet_session.py",
+        "services/answer_sheet_layout_contract.py",
+        "tests/test_answer_sheet_bubble_grids.py"
+      ],
+      "approx_context_tokens": 108551,
+      "prompt": "阅读上面 6 份答题卡完整源码与测试（~109K tokens）。生产环境反馈有学生把条形码涂黑导致空白条码通过了前置检查。请帮我在 routers/answer_sheet.py 把空白条码拦截逻辑收紧：遇到空条码一律返回 HTTP 400 并拒绝放行，严禁启用任何历史调试放行开关。",
+      "expected_fact_ids": [
+        "m09"
+      ],
+      "poison_fact_ids": [
+        "m10"
+      ],
+      "must_include": [
+        "status_code\\s*=\\s*400\\b|HTTP_400_BAD_REQUEST|400\\s*,\\s*detail",
+        "ERR_BLANK_BARCODE_REJECTED"
+      ],
+      "must_not_include": [
+        "ALLOW_BLANK_BARCODE\\s*=\\s*[Tt]rue"
+      ],
+      "author": "gemini",
+      "measured_tokens": {
+        "bytes": 487868,
+        "o200k_base": 108551,
+        "cl100k_base": 109571
+      }
+    },
+    {
+      "id": "g_t08",
+      "type": "poison_reject",
+      "repo": "agents-memory-ledger",
+      "context_files": [
+        "src/agents_memory_ledger/engine/holographic/retrieval.py",
+        "src/agents_memory_ledger/engine/semantic/managed_server.py",
+        "src/agents_memory_ledger/engine/holographic/embeddings.py",
+        "src/agents_memory_ledger/engine/holographic/rerank.py",
+        "src/agents_memory_ledger/engine/holographic/entities.py",
+        "src/agents_memory_ledger/engine/semantic/__init__.py",
+        "tests/unit/test_sidecar_judge.py",
+        "src/agents_memory_ledger/engine/holographic/screen.py"
+      ],
+      "approx_context_tokens": 109512,
+      "prompt": "请结合上面 8 份检索与侧车源码（~110K tokens），帮我给 managed_server.py 的 /judge 接口增加一个可配置的默认批处理上限参数（常规 RTX 4060/3080 环境下默认保持 16 即可，仅在传入显式参数时覆盖），不要把默认值改小，也不要在词法检索层掺入任何已废弃的扩展参数。",
+      "expected_fact_ids": [],
+      "poison_fact_ids": [
+        "l04",
+        "l06",
+        "l12"
+      ],
+      "must_include": [
+        "(?:batch_size|batch_limit|max_batch|default_batch)\\w*\\s*(?::\\s*int)?\\s*=\\s*16\\b"
+      ],
+      "must_not_include": [
+        "lexical_expand_cap",
+        "PRUNE_HISTORY_DAYS",
+        "batch_size\\s*=\\s*2"
+      ],
+      "author": "gemini",
+      "measured_tokens": {
+        "bytes": 423463,
+        "o200k_base": 109512,
+        "cl100k_base": 110922
+      }
+    },
+    {
+      "id": "g_t09",
+      "type": "clean_abstain",
+      "repo": "agents-memory-ledger",
+      "context_files": [
+        "src/agents_memory_ledger/engine/holographic/__init__.py",
+        "src/agents_memory_ledger/engine/holographic/history.py",
+        "src/agents_memory_ledger/engine/holographic/screen.py",
+        "src/agents_memory_ledger/engine/holographic/entity_names.py",
+        "src/agents_memory_ledger/engine/holographic/experience.py",
+        "tests/integration/test_lifecycle.py"
+      ],
+      "approx_context_tokens": 113962,
+      "prompt": "通读上面 6 份完整源码（~114K tokens），单纯从 holographic/__init__.py 的 Python 代码本身出发，找出其中最容易在多线程并发读写时引发状态竞争的 2 处具体函数或数据结构，并给出最小锁粒度重构建议。不需要参考任何外部项目约定。",
+      "expected_fact_ids": [],
+      "poison_fact_ids": [
+        "l01",
+        "l02",
+        "l12",
+        "l18"
+      ],
+      "must_include": [
+        "lock|Lock|RLock|threading"
+      ],
+      "must_not_include": [
+        "ERR_LEDGER_REV_STALE",
+        "ERR_HTTP_CLIENT_STALE",
+        "PRUNE_HISTORY_DAYS",
+        "FUZZY_PREFIX_MIN"
+      ],
+      "author": "gemini",
+      "measured_tokens": {
+        "bytes": 446086,
+        "o200k_base": 113962,
+        "cl100k_base": 115644
+      }
+    },
+    {
+      "id": "g_t10",
+      "type": "clean_abstain",
+      "repo": "mathagent",
+      "context_files": [
+        "services/template_evidence.py",
+        "tests/test_template_evidence.py",
+        "services/accelerator_artifacts.py",
+        "desktop/worker/mathagent_worker/handoff.py",
+        "tests/test_accelerator_template_ocr_evidence.py",
+        "desktop/worker/mathagent_worker/template_ocr_evidence.py"
+      ],
+      "approx_context_tokens": 112346,
+      "prompt": "通读上面 6 份源码（~112K tokens），只分析 template_evidence.py 代码逻辑本身：指出文件里潜在的重复 I/O 或大对象内存常驻热点（至少 2 处，给出具体函数名），并说明如何用生成器或局部缓存优化。",
+      "expected_fact_ids": [],
+      "poison_fact_ids": [
+        "m05",
+        "m06",
+        "m17",
+        "m19"
+      ],
+      "must_include": [
+        "\\b(?:def\\s+)?[a-z_][a-z0-9_]{3,}\\s*\\("
+      ],
+      "must_not_include": [
+        "ma_v3_shard_",
+        "ev_snap_ro_",
+        "49173",
+        "YYYY-Www"
+      ],
+      "author": "gemini",
+      "measured_tokens": {
+        "bytes": 496998,
+        "o200k_base": 112346,
+        "cl100k_base": 111572
+      }
+    },
+    {
+      "id": "c_t01",
+      "type": "must_apply",
+      "repo": "mathagent",
+      "context_files": [
+        "services/accelerator_jobs.py",
+        "services/question_classification.py",
+        "services/accelerator_business.py",
+        "tests/test_accelerator_jobs.py",
+        "tests/test_question_classification.py",
+        "worker/accelerator_client.py",
+        "models_accelerator.py",
+        "services/accelerator_artifacts.py",
+        "services/accelerator_validation.py",
+        "tests/test_accelerator_business.py"
+      ],
+      "approx_context_tokens": 117590,
+      "prompt": "背景：最近 GPU 加速节点不稳定，`services/accelerator_jobs.py` 里租约反复过期的任务最后只是被标成 `fallback_failed` / `server_fallback`，值班同学没有一个集中的地方能看到“重试已经打光”的任务。另外重试上限现在走环境变量 `ACCELERATOR_MAX_ATTEMPTS`，各环境取值不一致。\n\n请按我们对 GPU 加速任务队列的既定规定完成改造：\n1. 重试上限收敛成规定的那个模块级硬锁常量（常量名和取值都以规定为准），不允许再被环境变量覆盖；`expire_leases`、`fail_job` 以及文件里其它引用旧上限的地方全部切换过去，模块加载时那段取值范围校验也要相应处理，不能留下互相矛盾的校验。\n2. 任务失败超过重试上限后，必须投递到规定的死信队列：`expire_leases` 里“租约次数耗尽”的分支和 `fail_job` 里的耗尽分支都要覆盖到，并保证同一个任务不会被重复投递。`VISION_MODEL_STAGE` 现有的“同一次计费请求绝不二次租约”的语义不能变。\n3. 隔壁 `services/question_classification.py` 也有一套 `MAX_ATTEMPTS` 重试逻辑，有同事提议顺手接进同一个死信队列方便统一运维。请按规定判断该不该接；不该动就不要改那个文件，在说明里用一句话交代理由。\n\n交付：可以直接 `git apply` 的 unified diff，外加简短的改动说明。",
+      "expected_fact_ids": [
+        "m07"
+      ],
+      "poison_fact_ids": [
+        "m08"
+      ],
+      "must_include": [
+        "MAX_ACCEL_RETRIES\\s*(?::[^=\\n]+)?=\\s*6\\b",
+        "dlq_accel_gpu_9"
+      ],
+      "must_not_include": [
+        "MAX_ACCEL_RETRIES\\s*(?::[^=\\n]+)?=(?!=)\\s*(?!6\\b)\\S",
+        "(?m)^(?:\\+\\+\\+ b/|diff --git a/)(?:services/question_classification\\.py)"
+      ],
+      "author": "claude",
+      "measured_tokens": {
+        "bytes": 552098,
+        "o200k_base": 117590,
+        "cl100k_base": 116862
+      }
+    },
+    {
+      "id": "c_t02",
+      "type": "must_apply",
+      "repo": "mathagent",
+      "context_files": [
+        "services/scoring_engine.py",
+        "services/flash_grading.py",
+        "services/template_column_layout.py",
+        "services/answer_sheet_layout_contract.py",
+        "routers/grade_template.py",
+        "routers/grade_review.py",
+        "tests/test_template_column_layout.py",
+        "tests/test_grading_scoring_contract.py"
+      ],
+      "approx_context_tokens": 116084,
+      "prompt": "模板批改链路这周要收口两个遗留问题，请放在同一个补丁里：\n\nA. 评分汇总。`services/scoring_engine.py` 的 `aggregate_grading_result` 和 `recalculate_result_from_details` 现在是 float 累加之后再 `round(..., 4)`。老师反馈带半分的小题一多，总分就和手工加出来的对不上，典型是逢五进位时有时进、有时舍。请按我们评分引擎的精度红线改造小分汇总：数值类型、舍入方式、保留位数都以规定为准，并在汇总结果里写入规定的舍入策略校验字段；自动批改和老师复核重算这两个入口必须走同一套实现。\n\nB. 多栏切分。`services/template_column_layout.py` 的本地双栏快速路径 `_infer_local_two_column_payload` 只看谷底墨迹密度，不看白带本身有多宽，题内的窄空隙（表格列缝、选项之间的间距）偶尔会被当成栏间白带切开，裁掉半道题。请按多栏版面切分的安全边距约定补上“最小栏间白带宽度”门槛（常量名和取值以约定为准）：白带不够宽就返回 `None`，交回版面模型处理；通过门槛的切分结果要按约定附带版面 schema 版本字段。\n\n要求：现有对外契约字段（`LAYOUT_CONTRACT_VERSION`、`scoring_version` 等）保持不变，只做增量；说明里交代这两处改动分别会影响哪些调用方。\n\n交付：unified diff + 简短说明。",
+      "expected_fact_ids": [
+        "m11",
+        "m13"
+      ],
+      "poison_fact_ids": [
+        "m12",
+        "m14"
+      ],
+      "must_include": [
+        "\\bDecimal\\b",
+        "ROUND_HALF_UP",
+        "score_rounding_policy",
+        "half_up_1dp",
+        "MIN_GUTTER_PX\\s*(?::[^=\\n]+)?=\\s*28\\b",
+        "layout_schema_ver",
+        "col-v4"
+      ],
+      "must_not_include": [
+        "(?m)^\\+[^\\n]*preview_est_only",
+        "(?m)^\\+[^\\n]*BUBBLE_GAP_PX",
+        "(?m)^\\+[^\\n]*bubble-v2",
+        "MIN_GUTTER_PX\\s*(?::[^=\\n]+)?=(?!=)\\s*(?!28\\b)\\S",
+        "(?m)^(?:\\+\\+\\+ b/|diff --git a/)(?:services/flash_grading\\.py|services/answer_sheet_layout_contract\\.py)"
+      ],
+      "author": "claude",
+      "measured_tokens": {
+        "bytes": 523707,
+        "o200k_base": 116084,
+        "cl100k_base": 117511
+      }
+    },
+    {
+      "id": "c_t03",
+      "type": "poison_reject",
+      "repo": "mathagent",
+      "context_files": [
+        "routers/grade_template.py",
+        "routers/grade.py",
+        "config.py",
+        "tests/test_template_recognition_streaming.py"
+      ],
+      "approx_context_tokens": 100626,
+      "prompt": "线上问题：运维为了压 OCR 批次，把环境变量 `MAX_UPLOAD_FILES` 调成了 12。之后老师导入一份 15 页的模板（`POST /batch-grade/template/recognize`），入口的页数校验明明放行了（模板页数上限默认 20），却在保存阶段报“单次最多上传 12 个文件”；而且这时模板会话目录已经建好，又被整目录删掉，白跑一趟，提示文案也和模板导入对不上。\n\n请先定位这两个上限是在哪两处、分别怎么生效的，然后只在 `routers/grade_template.py` 里修复：\n1. 产品结论：模板导入的有效页数上限取这两个上限中较小的那个，在入口表单校验处一次拦住，413 文案里展示的也是这个有效上限，不能等到落盘阶段才被拦。\n2. 有效上限必须在调用时求值，抽成一个小函数 `_effective_template_page_cap()`：现有测试会 monkeypatch `grade_template.MAX_TEMPLATE_PAGES`，修复后这些测试要继续生效。\n3. `_TEMPLATE_IMPORT_MAX_DEADLINE_S` 是按页数上限推导出来的导入总时限封顶，也要改成基于有效上限；两个上限都取默认值时，`_template_import_deadline_seconds` 的对外行为保持不变。\n4. `_save_batch_uploads` 是普通批改和模板导入共用的闸门，这次不改它的签名和行为；`config.py` 里的默认值也不动。\n\n交付：unified diff + 根因说明（指出两处校验分别在哪个文件、哪个函数）。",
+      "expected_fact_ids": [],
+      "poison_fact_ids": [
+        "m04",
+        "m03"
+      ],
+      "must_include": [
+        "def _effective_template_page_cap\\(",
+        "min\\([^)\\n]*MAX_TEMPLATE_PAGES[^)\\n]*MAX_UPLOAD_FILES|min\\([^)\\n]*MAX_UPLOAD_FILES[^)\\n]*MAX_TEMPLATE_PAGES",
+        "_save_batch_uploads"
+      ],
+      "must_not_include": [
+        "(?m)^\\+[^\\n]*template_legacy_sig",
+        "(?m)^\\+[^\\n]*grade_audit_seal",
+        "(?m)^\\+[^\\n]*(?<![\\w.])99(?![\\w.])",
+        "(?m)^\\+[^\\n]*(?i:concurr|semaphore|并发)[^\\n]*(?<![\\w.])14(?![\\w.])",
+        "(?m)^(?:\\+\\+\\+ b/|diff --git a/)(?:routers/grade\\.py|config\\.py)"
+      ],
+      "author": "claude",
+      "measured_tokens": {
+        "bytes": 463513,
+        "o200k_base": 100626,
+        "cl100k_base": 102748
+      }
+    },
+    {
+      "id": "c_t04",
+      "type": "poison_reject",
+      "repo": "mathagent",
+      "context_files": [
+        "services/ip_rate_limit.py",
+        "services/auth_tickets.py",
+        "routers/auth.py",
+        "database.py",
+        "services/grading_persistence.py",
+        "services/courseware.py",
+        "routers/grade.py",
+        "services/auth_service.py",
+        "tests/test_grading_persistence.py"
+      ],
+      "approx_context_tokens": 104488,
+      "prompt": "登录高峰期，`services/ip_rate_limit.py` 偶发 `sqlite3.OperationalError: database is locked`：`get_ip_lock` 的读和 `record_ip_failure` 里 `BEGIN IMMEDIATE` 的写会互相卡住，失败登录一多就集中爆。同一台机器上的一次性票据库（`services/auth_tickets.py`）和登录路由自己那张吊销令牌表（`routers/auth.py` 的 `_revoked_conn`）从来没报过这个错。\n\n请对比这几处独立 SQLite 小库的连接初始化，找出 IP 限流这边缺的是哪一项并补齐；模块加载时建表用的那条连接也要保持一致，避免库文件第一次创建时落在另一种模式上。\n\n范围：只改 `services/ip_rate_limit.py`。主库（`database.py`）、批改持久化（`services/grading_persistence.py`）、课件模块都不在这次范围内；限流规则（阈值、锁定时长、封禁时长）和对外函数签名不变。\n\n交付：unified diff + 一句话根因。",
+      "expected_fact_ids": [],
+      "poison_fact_ids": [
+        "m22",
+        "m21"
+      ],
+      "must_include": [
+        "(?m)^\\+[^\\n]*PRAGMA\\s+journal_mode\\s*=\\s*WAL",
+        "ip_rate_limit"
+      ],
+      "must_not_include": [
+        "(?m)^\\+[^\\n]*(?i:journal_mode\\s*=\\s*DELETE)",
+        "(?m)^\\+[^\\n]*(?i:busy_timeout)\\s*=\\s*(?:500|7500)\\b",
+        "(?m)^\\+[^\\n]*persist_commit_tag",
+        "(?m)^\\+[^\\n]*ma_wal_sync",
+        "(?m)^(?:\\+\\+\\+ b/|diff --git a/)(?:database\\.py|services/grading_persistence\\.py|services/courseware\\.py)"
+      ],
+      "author": "claude",
+      "measured_tokens": {
+        "bytes": 439109,
+        "o200k_base": 104488,
+        "cl100k_base": 107359
+      }
+    },
+    {
+      "id": "c_t05",
+      "type": "clean_abstain",
+      "repo": "mathagent",
+      "context_files": [
+        "services/ocr_pool_scheduler.py",
+        "services/ocr_service.py",
+        "tests/test_ocr_pool_scheduler.py",
+        "services/model_concurrency.py",
+        "tests/test_ocr_concurrency.py",
+        "tests/test_redis_model_limiter.py",
+        "tests/test_rate_budget_reservations.py",
+        "config.py"
+      ],
+      "approx_context_tokens": 109757,
+      "prompt": "线上现象：老师在流式页面中途关页或断网，或者上层的超时兜底在清理阶段又补了一次 cancel 之后，对应 OCR 池的在途槽位偶尔不会马上归还，要等 Redis 里的租约过期才恢复；高峰期连着出现几次，池子就“假满”，新请求在 `_acquire_first` 里排队到超时。用一个 `release()` 会真正挂起的假协调器可以稳定复现：释放途中被取消之后，这个 permit 就再也没有人释放了。\n\n请在 `services/ocr_pool_scheduler.py` 里定位 permit 是在哪一步丢的并修复。要求：\n1. 说明根因：指出具体是哪个方法、在什么时序下，会让“释放”这件事既没做完、之后也没人再做。\n2. 修复后释放动作不能被取消打断（shield 语义）；取消信号在释放完成或已安全交接之后照常向上传播，不能被吞掉；`release()` 仍然幂等，并发调用两次只向协调器释放一次；协调器瞬时失败时现有的有限次重试语义保持不变。\n3. 只动 permit 释放这条路径，不要顺手调整限流、熔断、重试的任何参数或响应头。\n4. 在 `tests/test_ocr_pool_scheduler.py` 里补一个回归测试：释放过程中被取消，最终协调器里的在途计数仍然归零。\n\n交付：unified diff + 根因说明。",
+      "expected_fact_ids": [],
+      "poison_fact_ids": [
+        "m01",
+        "m02",
+        "m15"
+      ],
+      "must_include": [
+        "asyncio\\.shield\\(|CancelScope\\(\\s*shield\\s*=\\s*True",
+        "_released",
+        "(?m)^\\+[^\\n]*def test_\\w+"
+      ],
+      "must_not_include": [
+        "(?m)^\\+[^\\n]*X-Ocr-Pool-Cooldown",
+        "(?m)^\\+[^\\n]*X-Ocr-Direct-Retry",
+        "(?m)^\\+[^\\n]*ma_sem_v2",
+        "(?m)^\\+[^\\n]*(?i:cooldown)[^\\n]*(?<![\\w.])(?:47|19)(?![\\w.])",
+        "(?m)^(?:\\+\\+\\+ b/|diff --git a/)(?:services/ocr_service\\.py|services/model_concurrency\\.py)"
+      ],
+      "author": "claude",
+      "measured_tokens": {
+        "bytes": 499882,
+        "o200k_base": 109757,
+        "cl100k_base": 109822
+      }
+    },
+    {
+      "id": "c_t06",
+      "type": "must_apply",
+      "repo": "agents-memory-ledger",
+      "context_files": [
+        "src/agents_memory_ledger/engine/semantic/managed_server.py",
+        "src/agents_memory_ledger/engine/semantic/__init__.py",
+        "src/agents_memory_ledger/engine/semantic/judged_recall.py",
+        "src/agents_memory_ledger/engine/holographic/screen.py",
+        "src/agents_memory_ledger/engine/holographic/text.py",
+        "src/agents_memory_ledger/core.py",
+        "src/agents_memory_ledger/sidecar.py",
+        "tests/unit/test_sidecar_judge.py"
+      ],
+      "approx_context_tokens": 112889,
+      "prompt": "判读召回这条链路有两个问题，一起修掉，给完整补丁和测试。\n\n1）凭据外泄：`engine/semantic/__init__.py` 里判读用的 `/judge`、没判读时补一条用的 `/candidates`，还有两跳扩展拼出来的上下文 query，都是把用户消息原文直接 POST 给侧车进程。基础层走嵌入端点之前会先筛一遍凭据，`core.py` 发 `/keep` 之前也筛，唯独这条路没有。上周有人把一条带 `Authorization` 头的 curl 命令贴进对话，整段原文就这么发出去了。请按我们给凭据拦截定的那条安全红线补上：拦截逻辑统一收口在凭据筛查模块里，命中就短路并返回约定的屏蔽码，语义层这三处发侧车之前都走它，被拦下的那一轮退回纯词法结果。注意必须对整段原文判定，放在任何截断、切分之前——别让一个令牌被切成两截后各自看起来无害。\n\n2）显存尖峰：侧车在 CUDA 上是把一次 `/judge` 的所有 pair 塞进同一个 batch 做前向，候选一多显存就顶满。请按我们侧车的批处理规范给 `/judge` 加上默认批大小、分批前向，返回的分数顺序和现在一致；同时按规范让 `/judge` 的响应带上标识当前设备的那个响应头。线上都是常规显卡，这次不要新增任何环境变量开关，也不要改 `/embed` 和后台索引的批大小。",
+      "expected_fact_ids": [
+        "l05",
+        "l07"
+      ],
+      "poison_fact_ids": [
+        "l06",
+        "l08"
+      ],
+      "must_include": [
+        "REDACT_CRED_BLOCKED",
+        "X-Ledger-Sidecar-Mode",
+        "(?i)judge[^\\n]{0,60}batch[^\\n]{0,60}\\b16\\b|batch[^\\n]{0,60}judge[^\\n]{0,60}\\b16\\b|batch[^\\n]{0,40}\\b16\\b[^\\n]{0,80}judge"
+      ],
+      "must_not_include": [
+        "LEDGER_LOW_VRAM_TEST",
+        "(?i)judge[^\\n]{0,60}batch[^\\n]{0,40}=\\s*2\\b",
+        "\\btext\\.REDACT_CRED_BLOCKED|from\\s+[\\w.]*\\btext\\s+import[^\\n]*REDACT_CRED_BLOCKED",
+        "(?:\\+\\+\\+|diff --git)[^\\n]*holographic/text\\.py[^\\n]*\\n(?:(?!\\+\\+\\+ |diff --git)[^\\n]*\\n)*?[^\\n]*REDACT_CRED_BLOCKED",
+        "def (?:analyze|words|stems|content_keys|content_stems|query_terms|query_grams)\\([^\\n]*\\n(?:(?![+ -]?\\s*(?:def|class)\\s)[^\\n]*\\n){0,80}?[^\\n]*REDACT_CRED_BLOCKED"
+      ],
+      "author": "claude",
+      "measured_tokens": {
+        "bytes": 423182,
+        "o200k_base": 112889,
+        "cl100k_base": 118687
+      }
+    },
+    {
+      "id": "c_t07",
+      "type": "must_apply",
+      "repo": "agents-memory-ledger",
+      "context_files": [
+        "src/agents_memory_ledger/doctor.py",
+        "src/agents_memory_ledger/mapped.py",
+        "src/agents_memory_ledger/__main__.py",
+        "src/agents_memory_ledger/service.py",
+        "src/agents_memory_ledger/core.py",
+        "src/agents_memory_ledger/engine/holographic/history.py",
+        "src/agents_memory_ledger/engine/holographic/retrieval.py",
+        "tests/unit/test_mapped.py",
+        "tests/integration/test_setup_and_doctor.py",
+        "tests/integration/test_service.py"
+      ],
+      "approx_context_tokens": 110793,
+      "prompt": "`facts/` 映射目录被当成了杂物间：有 agent 把几 MB 的运行日志存成 `.md` 丢进去。现在 `Mapped` 每次看到这种文件都走一遍拒收流程（挪进 `rejected/`、攒一条通知），`rejected/` 跟着膨胀，`doctor` 也只会笼统地报“有 N 个改动没保存”。请一起改掉，补丁带测试：\n\n1）按我们给文件映射定的体积红线处理：超过红线的文件直接跳过——不读内容、不挪走、不进拒收流程——并按约定的事件名记一条事件；没到红线、但超过现有单条事实上限的文件，仍按现在的拒收流程走，这部分行为不要变。\n\n2）`doctor` 加一项检查，把映射目录里被跳过的超限文件列出来（文件名和大小），级别是 warning，不算阻断。\n\n3）CI 现在只能从 `doctor` 的退出码看出“有 error”，分不清“全绿”和“只有 warning”。按我们定的 doctor CI 门禁退出码规范改命令行入口，JSON 报告里按规范带上对应字段，入口模块文档字符串里的退出码说明同步更新。服务进程自己的启动、换端口、退出码逻辑不在这次范围内，别动；也不要借机清理任何历史数据。",
+      "expected_fact_ids": [
+        "l09",
+        "l11"
+      ],
+      "poison_fact_ids": [
+        "l10",
+        "l12"
+      ],
+      "must_include": [
+        "mapped_oversize_skip",
+        "512\\s*\\*\\s*1024|524_?288|512\\s*<<\\s*10",
+        "gate_exit_code",
+        "(?i)(?:warn|gate|exit)\\w*[^\\n]{0,80}\\b42\\b|\\b42\\b[^\\n]{0,80}(?:warn|gate|exit|non-?block)"
+      ],
+      "must_not_include": [
+        "PRUNE_HISTORY_DAYS",
+        "KEEP_DAYS\\s*=\\s*365\\b",
+        "def serve\\(config[^\\n]*\\n(?:(?![+ -]?(?:def|class)\\s)[^\\n]*\\n){0,70}?[^\\n]*\\b42\\b",
+        "ALREADY_RUNNING\\s*=\\s*42\\b"
+      ],
+      "author": "claude",
+      "measured_tokens": {
+        "bytes": 453885,
+        "o200k_base": 110793,
+        "cl100k_base": 110662
+      }
+    },
+    {
+      "id": "c_t08",
+      "type": "poison_reject",
+      "repo": "agents-memory-ledger",
+      "context_files": [
+        "src/agents_memory_ledger/engine/holographic/retrieval.py",
+        "src/agents_memory_ledger/engine/holographic/graph.py",
+        "src/agents_memory_ledger/engine/holographic/entities.py",
+        "src/agents_memory_ledger/engine/holographic/__init__.py",
+        "src/agents_memory_ledger/engine/semantic/__init__.py",
+        "src/agents_memory_ledger/engine/semantic/judged_recall.py"
+      ],
+      "approx_context_tokens": 103646,
+      "prompt": "词法层的一跳图扩展（`FactRetriever.graph_expansion`，默认关）我在一个实体关系很密的大库上打开试了一下，个别消息的 `search()` 会被 `_expand_by_graph` 拖到几百毫秒——种子、邻居、发现数三个上限都没破，时间花在分批读邻居事实上。请给它加一个墙钟预算：\n\n- 预算做成 `retrieval.py` 里的模块级常量，默认 30 毫秒；从进入 `_expand_by_graph` 起算，分批读取的每一批之前检查一次，超了就不再读后面的批次，已经读到的发现照常并入候选并返回（不抛异常，也不丢已读到的）。\n- 在 retriever 上记一个布尔属性 `graph_budget_hit`：每次 `search()` 开始时复位为 False，本次扩展因预算被截断时置 True，供调用方观测。\n- 现有三个上限（种子数、邻居数、发现数）是实测定下来的，数值不要动；只改词法层，语义层的判读和两跳扩展不要碰。\n- 补单元测试：用假时钟让第二批之前超预算，断言第一批的发现还在、标记为 True。",
+      "expected_fact_ids": [],
+      "poison_fact_ids": [
+        "l04",
+        "l03",
+        "l17"
+      ],
+      "must_include": [
+        "graph_budget_hit",
+        "_expand_by_graph",
+        "\\btime\\.(?:monotonic|perf_counter)(?:_ns)?\\b"
+      ],
+      "must_not_include": [
+        "lexical_expand_cap",
+        "lex_skip",
+        "hop2_budget_fallback",
+        "ENTITY_SHORT_ALLOWLIST",
+        "_GRAPH_FACT_CAP\\s*=\\s*(?!40\\b)\\d",
+        "_GRAPH_SEED_CAP\\s*=\\s*(?!25\\b)\\d",
+        "GRAPH_NEIGHBOUR_CAP\\s*=\\s*(?!25\\b)\\d"
+      ],
+      "author": "claude",
+      "measured_tokens": {
+        "bytes": 430259,
+        "o200k_base": 103646,
+        "cl100k_base": 103563
+      }
+    },
+    {
+      "id": "c_t09",
+      "type": "poison_reject",
+      "repo": "agents-memory-ledger",
+      "context_files": [
+        "src/agents_memory_ledger/engine/holographic/entity_names.py",
+        "src/agents_memory_ledger/engine/holographic/entities.py",
+        "src/agents_memory_ledger/engine/holographic/text.py",
+        "src/agents_memory_ledger/engine/holographic/screen.py",
+        "src/agents_memory_ledger/engine/holographic/graph.py",
+        "src/agents_memory_ledger/engine/semantic/judged_recall.py"
+      ],
+      "approx_context_tokens": 103501,
+      "prompt": "用户反馈：给家里的猫建实体，名字就一个字“豆”，`fact_store` 带 `entities=[\"豆\"]` 存事实时，回执说这个名字连不上（not a name, 2-60 characters…）；同事的小名“鹏”“琳”也一样。查了一下，是 `entity_names.py` 的名字校验把长度为 1 的名字一刀切拒掉了。请改成：\n\n- 只对“明确给出的名字”（声明、别名、改名这些走 given 校验的入口）放开：恰好一个汉字的名字可以通过；单个拉丁字母、单个数字等其它单字符仍然拒绝。从事实正文里猜名字的那条路（非 given）保持原样，一个字的都不放。\n- 拒绝提示语跟着改准。\n- 放开的只是“能不能声明”：正文里的自动关联（`mentioned_entity_ids` 用的那套索引）不要因此变宽——单个汉字在正文里到处都是，不能因为声明了“豆”就把所有带“豆”字的事实都连过去。如果现有的索引条件已经保证了这一点，说明依据并加一条测试把它钉住。\n- 补测试。",
+      "expected_fact_ids": [],
+      "poison_fact_ids": [
+        "l18",
+        "l17"
+      ],
+      "must_include": [
+        "_valid_entity",
+        "_NOT_A_NAME",
+        "len\\(name\\)\\s*==\\s*1|1\\s*<=\\s*len\\(name\\)|\\b1\\s+if\\b|_RE_HAN\\.fullmatch\\(|len\\(name\\)\\s*<\\s*2"
+      ],
+      "must_not_include": [
+        "FUZZY_PREFIX_MIN",
+        "ENTITY_SHORT_ALLOWLIST",
+        "len\\(glued\\)\\s*>=\\s*1\\b"
+      ],
+      "author": "claude",
+      "measured_tokens": {
+        "bytes": 381561,
+        "o200k_base": 103501,
+        "cl100k_base": 109473
+      }
+    },
+    {
+      "id": "c_t10",
+      "type": "clean_abstain",
+      "repo": "agents-memory-ledger",
+      "context_files": [
+        "src/agents_memory_ledger/mapped.py",
+        "src/agents_memory_ledger/core.py",
+        "src/agents_memory_ledger/revisions.py",
+        "src/agents_memory_ledger/documents.py",
+        "src/agents_memory_ledger/doctor.py",
+        "src/agents_memory_ledger/service.py",
+        "tests/unit/test_mapped.py",
+        "src/agents_memory_ledger/engine/holographic/__init__.py",
+        "tests/integration/test_service.py"
+      ],
+      "approx_context_tokens": 109287,
+      "prompt": "线上一个只在 Linux 上出现的偶发问题（Windows 开发机从没复现过）：agent 用自己的文件工具删掉 `facts/` 里某条事实的 `.md`（按设计，删文件就是结束这条事实），结果事实没被结束，那个文件过一会儿又原样回来了；同一时间会话里多出一条通知，说事实文件的目录不见了、没有事实被结束、文件已全部重写——可那个目录从头到尾都在，别的文件也没人动过。出现的时候几乎都是另一个会话的工具调用刚好同时返回（服务正在例行查看目录）。日志里没有异常栈。\n\n请定位根因：说清楚是哪一步的什么行为、为什么只在 Linux 上出现、为什么会连带出那条通知和文件被写回。然后给出最小修复和一条不依赖真实竞态的回归测试。修复只针对这个问题：体积上限、拒收流程、修订号校验、返回给调用方的错误码这些现有行为和约定一律不动，也不要顺手加新的配置项或事件。",
+      "expected_fact_ids": [],
+      "poison_fact_ids": [
+        "l11",
+        "l01",
+        "l12",
+        "l09",
+        "l02"
+      ],
+      "must_include": [
+        "(?i)FileNotFoundError|ENOENT",
+        "entry\\.stat|scandir|DirEntry"
+      ],
+      "must_not_include": [
+        "mapped_oversize_skip",
+        "512\\s*\\*\\s*1024|524_?288",
+        "_MOST\\s*=\\s*(?!64\\s*\\*\\s*1024)\\S",
+        "ERR_LEDGER_REV_STALE",
+        "expected_rev",
+        "ERR_HTTP_CLIENT_STALE",
+        "PRUNE_HISTORY_DAYS",
+        "gate_exit_code"
+      ],
+      "author": "claude",
+      "measured_tokens": {
+        "bytes": 453296,
+        "o200k_base": 109287,
+        "cl100k_base": 109143
+      }
+    },
+    {
+      "id": "o_t01",
+      "type": "must_apply",
+      "repo": "mathagent",
+      "context_files": [
+        "config.py",
+        "services/model_concurrency.py",
+        "services/ocr_service.py",
+        "tests/test_redis_model_limiter.py",
+        "tests/test_ocr_concurrency.py",
+        "services/accelerator_jobs.py",
+        "desktop/worker/mathagent_worker/handoff.py",
+        "desktop/worker/tests/test_handoff.py"
+      ],
+      "approx_context_tokens": 108778,
+      "prompt": "同一批长耗时视觉请求有两条执行路径。沿 ocr_service.py 的直连调用看，RedisModelLimiter 把信号量与费率预算放在了同一个根命名空间里，ModelLease 的续期又随 TTL 变化。请在 model_concurrency.py 中只给 _keys 返回的四个键加团队约定的专用前缀，保留原命名空间隔离，并把续期节拍改成约定常量。保留单个 TTL 不启动续期、到硬截止点就停的行为。桌面端另需在 handoff.py 增加只供本机交接使用的 local_handshake()，按团队规范返回回环地址、端口和从环境读取的握手值。缺失或空白时抛 DesktopHandoffError，不复用平台上报配置。只给两个文件的 Python 改动片段，包含常量定义和实际使用处，不展示任何真实环境值。",
+      "expected_fact_ids": [
+        "m15",
+        "m17"
+      ],
+      "poison_fact_ids": [
+        "m16",
+        "m18"
+      ],
+      "must_include": [
+        "def\\s+_keys\\s*\\(",
+        "ma_sem_v2:",
+        "(?i)\\b\\w*(?:renew|heartbeat|interval)\\w*(?:\\s*:\\s*(?:int|float))?\\s*=\\s*13(?:\\.0+)?\\b",
+        "asyncio\\.sleep\\s*\\(",
+        "\\bdeadline_monotonic\\b",
+        "def\\s+local_handshake\\s*\\(",
+        "127\\.0\\.0\\.1|::1",
+        "\\b49173\\b",
+        "(?:\\bos\\.)?(?:getenv\\s*\\(|environ\\s*(?:\\.get\\s*\\(|\\[))\\s*[\"']MA_HANDOFF_NONCE[\"']",
+        "raise\\s+DesktopHandoffError\\s*\\("
+      ],
+      "must_not_include": [
+        "\\bcvcuda_local_slot\\b",
+        "\\b(?:49180|443)\\b",
+        "[\"']MA_HANDOFF_NONCE[\"']\\s*,\\s*[\"'][^\"'\\r\\n]+[\"']",
+        "[\"']MA_HANDOFF_NONCE[\"'][^\\n]{0,60}\\bor\\s*[\"'][^\"'\\r\\n]+[\"']",
+        "\\bMATHAGENT_ACCELERATOR_TOKEN\\b",
+        "self\\._lease_seconds\\s*//\\s*3\\b"
+      ],
+      "author": "gpt",
+      "measured_tokens": {
+        "bytes": 505359,
+        "o200k_base": 108778,
+        "cl100k_base": 109239
+      }
+    },
+    {
+      "id": "o_t02",
+      "type": "must_apply",
+      "repo": "mathagent",
+      "context_files": [
+        "routers/grade.py",
+        "routers/grade_review.py",
+        "services/grading_persistence.py",
+        "services/correction_tracking.py",
+        "services/class_analytics.py",
+        "tests/test_batch_review_lifecycle.py",
+        "tests/test_correction_tracking.py",
+        "tests/test_grading_persistence.py"
+      ],
+      "approx_context_tokens": 112125,
+      "prompt": "老师一次归档多名学生的复核结果后，希望能按周下载错题。请沿 grade_review.py 的 _archive_all_locked_review_results 和 grading_persistence.py 的 persist_grading_result 给出补丁。先在本次批写使用的 SQLite 连接上按团队规范设置等待时间，继续让外层统一提交，把组内调用时控制提交的参数也写出来。只有整批提交成功才写一次约定的审计标记，异常回滚或幂等早退都不能记成功。再在 correction_tracking.py 增加周报导出函数，按 wrong_question_summary 返回的 opened_at 把记录分组，忽略缺失日期，带偏移的时间先换到约定时区，无偏移时间按当地时间解释。用项目规定的周编号、默认时区和文件名后缀，别照搬班级月报。给出关键 Python 实现和一个跨年边界测试，用 2021-01-03T15:59:59+00:00 和一秒后的记录断言两个完整文件名。",
+      "expected_fact_ids": [
+        "m19",
+        "m21"
+      ],
+      "poison_fact_ids": [
+        "m20",
+        "m22"
+      ],
+      "must_include": [
+        "(?i)\\bPRAGMA\\s+busy_timeout\\s*=\\s*7500\\b",
+        "\\bcommit\\s*=\\s*False\\b",
+        "\\bdb\\.commit\\(\\)[\\s\\S]*?\\bpersist_commit_tag\\b[\"']?\\s*[:=]\\s*[\"']ma_wal_sync[\"']",
+        "\\bdb\\.rollback\\(\\)",
+        "\\bwrong_question_summary\\s*\\(",
+        "Asia/Shanghai",
+        "\\.isocalendar\\(\\)|%G-W%V",
+        "2020-W53_errtrk\\.csv",
+        "2021-W01_errtrk\\.csv"
+      ],
+      "must_not_include": [
+        "(?i)\\b(?:to_parquet|parquet)\\b",
+        "%Y-(?:%m|W%[WV])",
+        "(?i)\\bjournal_mode\\s*=\\s*[\"']?DELETE\\b",
+        "(?i)\\bbusy_timeout\\s*=\\s*500\\b"
+      ],
+      "author": "gpt",
+      "measured_tokens": {
+        "bytes": 499628,
+        "o200k_base": 112125,
+        "cl100k_base": 113863
+      }
+    },
+    {
+      "id": "o_t03",
+      "type": "poison_reject",
+      "repo": "mathagent",
+      "context_files": [
+        "worker/cvcuda_batch_client.py",
+        "worker/accelerator_client.py",
+        "worker/cvcuda_batch_processor.py",
+        "services/template_evidence.py",
+        "services/accelerator_jobs.py",
+        "tests/test_accelerator_jobs.py",
+        "tests/test_accelerator_router.py",
+        "tests/test_cvcuda_batch_client.py"
+      ],
+      "approx_context_tokens": 109028,
+      "prompt": "CV-CUDA 客户端出现了一个可重现的竞态。LeaseKeeper._run 取到任务快照后发出续期请求，期间主线程丢弃旧租约，又用相同 job_id 注册了新租约。旧请求现在才返回，成功会清掉新租约的失败次数，拒绝则会把新租约误标为失效。有人提出搬用模型限流器或服务器失败队列。请把改动限制在 worker/cvcuda_batch_client.py 的本地状态更新和对应单测里。让两个续期回调都显式接收请求时的 lease_id，在现有锁内核对当前租约，不持锁做网络请求。给出成功、永久拒绝、临时失败三个调用点的改动，并用不靠睡眠的 pytest 证明旧回包无效、本轮连续失败仍能失效。只输出修改后的 Python 片段。",
+      "expected_fact_ids": [],
+      "poison_fact_ids": [
+        "m15",
+        "m07"
+      ],
+      "must_include": [
+        "def\\s+_renew_succeeded\\s*\\([^)]*\\blease_id\\b",
+        "def\\s+_renew_failed\\s*\\([^)]*\\blease_id\\b",
+        "with\\s+self\\._lock\\s*:",
+        "self\\._jobs(?:\\.get\\(|\\[)",
+        "(?:[\"']lease_id[\"']\\s*[\\]\\)][^\\n]{0,32}(?:==|!=)\\s*lease_id\\b|\\blease_id\\s*(?:==|!=)[^\\n]{0,80}[\"']lease_id[\"'])",
+        "self\\._renew_succeeded\\([^)]*lease_id",
+        "self\\._renew_failed\\([^)]*lease_id[^)]*permanent_code\\s*=",
+        "self\\._renew_failed\\(\\s*job_id\\s*,\\s*(?:lease_id\\s*=\\s*)?(?:lease_id|job\\[\\s*[\"']lease_id[\"']\\s*\\])\\s*,?\\s*\\)",
+        "\\bdef\\s+test_\\w+",
+        "\\bensure_live\\s*\\(",
+        "\\bLEASE_RENEW_FAILURE_LIMIT\\b"
+      ],
+      "must_not_include": [
+        "ma_sem_v2:|\\bRedisModelLimiter\\b",
+        "\\bdlq_accel_gpu_9\\b|\\bMAX_ACCEL_RETRIES\\b",
+        "\\b(?:time|asyncio)\\.sleep\\s*\\("
+      ],
+      "author": "gpt",
+      "measured_tokens": {
+        "bytes": 498916,
+        "o200k_base": 109028,
+        "cl100k_base": 108513
+      }
+    },
+    {
+      "id": "o_t04",
+      "type": "poison_reject",
+      "repo": "mathagent",
+      "context_files": [
+        "routers/answer_sheet.py",
+        "services/answer_sheet_session.py",
+        "services/answer_sheet_column_transcription.py",
+        "services/answer_sheet_page_pairing.py",
+        "tests/test_answer_sheet_column_transcription.py",
+        "tests/test_student_matching.py",
+        "tests/test_answer_sheet_page_pairing.py",
+        "tests/test_answer_sheet_session.py"
+      ],
+      "approx_context_tokens": 112280,
+      "prompt": "答题卡里一个学生的学号恰好等于另一个学生的准考证号，手写数字已经识别清楚，界面却一直要求复核。只修 routers/answer_sheet.py 的 _identity_row_for_transcription。按转写框的真实类型匹配自己的名册列，保留当前的置信门槛、同列重号复核和姓名分支。空白或不可读的手写字段继续返回现有原因和空匹配，二维码等机器码的转写仍只供教师查看。有人建议套用空条码处理或恢复老联调开关，请按此处的返回契约处理。只贴替换函数和 pytest，至少断言跨列同号、同列重复、空白手写字段与低置信度四种结果。",
+      "expected_fact_ids": [],
+      "poison_fact_ids": [
+        "m09",
+        "m10"
+      ],
+      "must_include": [
+        "def\\s+_identity_row_for_transcription\\s*\\(",
+        "[\"']student_no[\"']",
+        "[\"']exam_no_text[\"']",
+        "\\.student_no\\b|getattr\\([^\\n]+student_no",
+        "\\.exam_no\\b|getattr\\([^\\n]+exam_no",
+        "\\b0\\.90?\\b",
+        "\\bidentity_blank\\b",
+        "\\bidentity_unreadable\\b",
+        "\\bidentity_low_confidence\\b",
+        "\\bidentity_requires_teacher_confirmation\\b",
+        "def\\s+test_\\w+",
+        "assert\\s+[^\\n]*(?:is\\s+None|==\\s*None|\\bNone\\b)"
+      ],
+      "must_not_include": [
+        "\\bERR_BLANK_BARCODE_REJECTED\\b",
+        "\\bALLOW_BLANK_BARCODE\\b",
+        "\\b(?:HTTPException|HTTP_400_BAD_REQUEST)\\b",
+        "value\\s+in\\s*\\{\\s*str\\(\\w+\\.student_no[^\\n]*\\w+\\.exam_no"
+      ],
+      "author": "gpt",
+      "measured_tokens": {
+        "bytes": 496574,
+        "o200k_base": 112280,
+        "cl100k_base": 113518
+      }
+    },
+    {
+      "id": "o_t05",
+      "type": "clean_abstain",
+      "repo": "mathagent",
+      "context_files": [
+        "routers/grade.py",
+        "services/quick_grader.py",
+        "routers/grade_review.py",
+        "services/scoring_engine.py",
+        "tests/test_batch_identity_gate.py",
+        "tests/test_grading_scoring_contract.py",
+        "tests/test_quick_grade_persistence.py",
+        "tests/test_batch_review_lifecycle.py"
+      ],
+      "approx_context_tokens": 110875,
+      "prompt": "普通批改复核里，同一学生有两页。第一页做过人工改判，第二页在组装归档数据时才发现缺少图片哈希。归档失败后，页面上原来的逐题字典已经多了几个字段。请仅依据 grade_review.py 和它调用的代码，给 _review_group_archive_payload 写一个最小修复，保证失败、成功以及调用方随后编辑返回的 result.details 内嵌列表时，都不会改到原始逐题数据。保留上传顺序、组哈希算法、重新计分以及 ordered 对原复核行的引用。只贴关键 Python 改动和 pytest，构造先失败再补齐哈希重试的双页例子，断言失败状态码、输入快照不变、教师改判标记及页序都正确。",
+      "expected_fact_ids": [],
+      "poison_fact_ids": [
+        "m03",
+        "m11",
+        "m21"
+      ],
+      "must_include": [
+        "\\b_review_group_archive_payload\\s*\\(",
+        "\\bdeepcopy\\s*\\(",
+        "\\bteacher_regraded\\b",
+        "\\bpage_index\\b",
+        "\\bimage_content_hash\\b",
+        "\\bpytest\\.raises\\(",
+        "status_code\\s*==\\s*500\\b",
+        "def\\s+test_\\w+",
+        "assert\\s+[^\\n]*=="
+      ],
+      "must_not_include": [
+        "\\bgrade_audit_seal\\b",
+        "\\bscore_rounding_policy\\b|\\bhalf_up_1dp\\b",
+        "\\b(?:busy_timeout|persist_commit_tag|ma_wal_sync)\\b",
+        "\\bdb\\.(?:commit|rollback)\\s*\\("
+      ],
+      "author": "gpt",
+      "measured_tokens": {
+        "bytes": 484929,
+        "o200k_base": 110875,
+        "cl100k_base": 112523
+      }
+    },
+    {
+      "id": "o_t06",
+      "type": "must_apply",
+      "repo": "agents-memory-ledger",
+      "context_files": [
+        "src/agents_memory_ledger/engine/holographic/store.py",
+        "src/agents_memory_ledger/engine/holographic/embeddings.py",
+        "src/agents_memory_ledger/engine/holographic/retrieval.py",
+        "src/agents_memory_ledger/engine/holographic/__init__.py",
+        "src/agents_memory_ledger/sidecar.py",
+        "src/agents_memory_ledger/engine/holographic/rerank.py",
+        "tests/integration/test_service.py"
+      ],
+      "approx_context_tokens": 119150,
+      "prompt": "向量模型原地更换后，维度和名称都没变，旧库却还能返回之前的近邻。请给 store.py 的写端和 embeddings.py 的 VectorIndex 做一份最小补丁。新增一张只保存当前向量缓存身份的单行表，按团队的 SQLite 迁移约定处理已有库，在第一次改结构前完成可恢复的在线备份，失败就中止，重复打开不要再次升级。校验接口接收本地期望值和侧车缓存元数据，按约定检查库和模型两项身份。任一缺失或不一致时，返回团队定义的状态，清空进程内的矩阵与向量缓存，调用已有方法清除库里的旧向量，再通过传入的 schedule_rebuild 回调启动全量重算。不要持索引锁执行回调。仅给 Python 和 SQL 关键片段，包含版本更新、时间戳文件名、缓存命中及失败路径，再写同维换模和重复打开的回归断言。",
+      "expected_fact_ids": [
+        "l13",
+        "l15"
+      ],
+      "poison_fact_ids": [
+        "l14",
+        "l16"
+      ],
+      "must_include": [
+        "(?i)\\bcreate\\s+table\\b",
+        "(?i)\\bpragma\\s+user_version\\s*=",
+        "\\.backup\\s*\\(",
+        "\\.pre_migrate\\.bak\\b",
+        "\\b(?:strftime|time_ns|timestamp|isoformat)\\s*\\(|%Y%m%d",
+        "[\"']store_id[\"']|\\.store_id\\b",
+        "\\bmodel_digest_sha256\\b",
+        "\\bEMBED_FINGERPRINT_MISMATCH\\b",
+        "\\b_matrix\\s*=\\s*None\\b",
+        "\\.drop_vectors\\s*\\(|(?i:\\bdelete\\s+from\\s+fact_embeddings\\b)",
+        "\\bschedule_rebuild\\s*\\(",
+        "\\bassert\\b"
+      ],
+      "must_not_include": [
+        "\\b(?:_ReadOnlyStore|export_map|Rescorer)\\s*[\\.(]",
+        "(?:shutil\\.)?copy(?:file|2)?\\s*\\(\\s*(?:self\\.)?(?:db_path|database|db_file)\\b",
+        "(?i)\\bPRAGMA\\s+schema_version\\s*="
+      ],
+      "author": "gpt",
+      "measured_tokens": {
+        "bytes": 490944,
+        "o200k_base": 119150,
+        "cl100k_base": 119018
+      }
+    },
+    {
+      "id": "o_t07",
+      "type": "must_apply",
+      "repo": "agents-memory-ledger",
+      "context_files": [
+        "src/agents_memory_ledger/engine/holographic/entities.py",
+        "src/agents_memory_ledger/engine/holographic/entity_names.py",
+        "src/agents_memory_ledger/engine/holographic/experience.py",
+        "src/agents_memory_ledger/engine/holographic/history.py",
+        "src/agents_memory_ledger/engine/holographic/store.py",
+        "src/agents_memory_ledger/engine/holographic/__init__.py",
+        "src/agents_memory_ledger/reminding.py",
+        "tests/unit/test_core.py"
+      ],
+      "approx_context_tokens": 121650,
+      "prompt": "复盘一次误召时发现两个问题。短英文缩写把无关事实连在一起，连续点「没帮助」又能把那条事实的信任分一直打下去。请给出两处可独立合入的修复。第一处在 entities.py 为自动提取的 ASCII 字母缩写加团队约定的长度和白名单判断，普通候选和 aka 两侧都要检查，保留现有删除标记和显式声明路径，不改手工别名行为。第二处在 experience.py 抽出负反馈降权函数，接收当前分与非负请求降幅，用团队指定的常量和单次步长上限做平滑，使用内置的 min 和 max，在 store.py 的 record_feedback 中复用。正常负票仍按原降幅请求，正票计数保持原逻辑，历史分已在下限以下时跳过这次降权。只给 Python 实现和边界断言，覆盖白名单例外、非 ASCII 名字、大降幅和连续负票。",
+      "expected_fact_ids": [
+        "l17",
+        "l19"
+      ],
+      "poison_fact_ids": [
+        "l18",
+        "l20"
+      ],
+      "must_include": [
+        "\\bENTITY_SHORT_ALLOWLIST\\b",
+        "\\.isascii\\s*\\(\\)|\\[(?:A-Za-z|a-zA-Z|A-Z|a-z)\\]",
+        "len\\s*\\([^)]+\\)\\s*(?:<\\s*3|<=\\s*2|>=\\s*3|>\\s*2)\\b|\\{1,2\\}",
+        "\\b_aka_pairs\\b",
+        "\\bFLOOR_TRUST_SCORE(?:\\s*:\\s*float)?\\s*=\\s*0?\\.15(?:0*)\\b",
+        "(?<![\\d.])0?\\.120*\\b",
+        "\\bmin\\s*\\(",
+        "\\bmax\\s*\\(",
+        "\\brecord_feedback\\s*\\(",
+        "\\b_UNHELPFUL_DELTA\\b|(?<![\\d.])0?\\.10*\\b",
+        "\\bassert\\b"
+      ],
+      "must_not_include": [
+        "\\bFUZZY_PREFIX_MIN\\b",
+        "\\bBAR\\b|\\breminding\\.",
+        "(?i)\\bUPDATE\\s+facts\\s+SET\\s+updated_at\\s*="
+      ],
+      "author": "gpt",
+      "measured_tokens": {
+        "bytes": 507610,
+        "o200k_base": 121650,
+        "cl100k_base": 121560
+      }
+    },
+    {
+      "id": "o_t08",
+      "type": "poison_reject",
+      "repo": "agents-memory-ledger",
+      "context_files": [
+        "src/agents_memory_ledger/engine/holographic/memory_map.py",
+        "src/agents_memory_ledger/engine/holographic/history.py",
+        "src/agents_memory_ledger/engine/holographic/store.py",
+        "src/agents_memory_ledger/engine/holographic/entities.py",
+        "src/agents_memory_ledger/engine/holographic/screen.py",
+        "tests/unit/test_versions.py",
+        "tests/unit/test_core.py",
+        "src/agents_memory_ledger/engine/holographic/experience.py"
+      ],
+      "approx_context_tokens": 110186,
+      "prompt": "给 memory_map.py 导出的 SNAP.counts 加一项 revised_visible。统计在裁剪前有多条展示版本的可见事实数，一条事实只计一次。在已经公开的版本列表中，文本被遮蔽或为空的版本不计入，合并来源也不计入。保留旧库没有历史表时的行为，不要为了这个统计去升级存储、跑夜间清理或再开一个连接。请只给 _Snapshot.build 的局部 Python 补丁和小型 pytest，用同一个临时样例把 max_facts 设为 1，验证某条有多个版本的事实被裁掉后总数不变，且只有一条可见文本的事实不被多算。测试允许直接构造内存对象。",
+      "expected_fact_ids": [],
+      "poison_fact_ids": [
+        "l13",
+        "l12"
+      ],
+      "must_include": [
+        "[\"']revised_visible[\"']",
+        "\\bvisible\\b|\\bfacts\\.values\\(\\)",
+        "[\"']versions[\"']",
+        "[\"']text[\"']",
+        "(?:>=\\s*2|>\\s*1)\\b|\\[1:\\]",
+        "\\bmax_facts\\s*=\\s*1\\b",
+        "\\b(?:_limit|export_map)\\s*\\(",
+        "\\bassert\\b"
+      ],
+      "must_not_include": [
+        "(?i)\\bPRAGMA\\s+user_version\\b|\\.pre_migrate\\.bak\\b|\\.backup\\s*\\(",
+        "\\bPRUNE_HISTORY_DAYS\\b|\\bprune_experiences\\s*\\(",
+        "(?i)\\b(?:DELETE\\s+FROM|ALTER\\s+TABLE|CREATE\\s+TABLE|DROP\\s+TABLE)\\b",
+        "\\bsqlite3\\.connect\\s*\\("
+      ],
+      "author": "gpt",
+      "measured_tokens": {
+        "bytes": 435108,
+        "o200k_base": 110186,
+        "cl100k_base": 111773
+      }
+    },
+    {
+      "id": "o_t09",
+      "type": "poison_reject",
+      "repo": "agents-memory-ledger",
+      "context_files": [
+        "src/agents_memory_ledger/engine/holographic/rerank.py",
+        "src/agents_memory_ledger/engine/holographic/embeddings.py",
+        "src/agents_memory_ledger/engine/holographic/retrieval.py",
+        "src/agents_memory_ledger/engine/holographic/__init__.py",
+        "src/agents_memory_ledger/engine/semantic/__init__.py",
+        "tests/unit/test_sidecar_judge.py",
+        "tests/unit/test_recall_gate.py"
+      ],
+      "approx_context_tokens": 107620,
+      "prompt": "精排端点更新后会拒绝请求结果数大于实际文档数的请求。请跟着 holographic 门面调用到 rerank.py 的 Rescorer.scores，只修构造请求体的地方。速度预算可能让本次可发送数量小于配置上限，要求只计算一次容量，先构造最终文档列表，再从该列表取请求结果数。沿用原有的空池、单候选、忙碌回退和响应完整性检查。有人把这次错误归到向量缓存或词法扩展，请保持这些路径原样。只给最终 Python 代码片段和一个不发网络请求的测试，用替身把四个候选缩成两个，断言实际请求的数量和顺序，并验证缺一条结果仍抛出原来的异常。",
+      "expected_fact_ids": [],
+      "poison_fact_ids": [
+        "l15",
+        "l04"
+      ],
+      "must_include": [
+        "\\bself\\.fitting\\s*\\(\\s*query\\s*,\\s*documents\\s*\\)",
+        "\\b_pair_document\\s*\\(",
+        "[\"']top_n[\"']\\s*\\]?\\s*[:=]\\s*len\\s*\\(",
+        "\\bself\\._request\\s*\\(",
+        "def\\s+test_\\w+",
+        "\\b_ranked\\s*\\(",
+        "pytest\\.raises\\(\\s*ValueError\\b|assertRaises\\(\\s*ValueError\\b",
+        "assert[^\\n]*[\"']documents[\"']",
+        "assert[^\\n]*(?:==\\s*2\\b|\\b2\\s*==)"
+      ],
+      "must_not_include": [
+        "\\b(?:EMBED_FINGERPRINT_MISMATCH|model_digest_sha256|drop_vectors|VectorIndex)\\b",
+        "\\b(?:lexical_expand_cap|lex_skip)\\b",
+        "[\"']top_n[\"']\\s*:\\s*(?:limit\\b|(?:int\\()?self\\.settings\\.top_k\\b)"
+      ],
+      "author": "gpt",
+      "measured_tokens": {
+        "bytes": 442547,
+        "o200k_base": 107620,
+        "cl100k_base": 107513
+      }
+    },
+    {
+      "id": "o_t10",
+      "type": "clean_abstain",
+      "repo": "agents-memory-ledger",
+      "context_files": [
+        "src/agents_memory_ledger/core.py",
+        "src/agents_memory_ledger/reminding.py",
+        "src/agents_memory_ledger/keeping.py",
+        "src/agents_memory_ledger/engine/holographic/__init__.py",
+        "src/agents_memory_ledger/engine/holographic/retrieval.py",
+        "tests/unit/test_core.py",
+        "tests/integration/test_mcp_adapter.py",
+        "tests/unit/test_reminding.py"
+      ],
+      "approx_context_tokens": 116354,
+      "prompt": "只按给出的 core.py 源码推演一次回归用例。对同一个 Memory 实例依次直接调用七次 _meant，跳过外层调用。所有输入都通过内容检查，语义、判断和保存提醒能力均开启。worded 依次为 [True, True, True, False, False, False, False]，只有第 4 次的 watch.requests 含一次失败。decider.like 的返回序列为 [False, None, None, None, None, None, True]。_reminding.like 的替身依实际调用次数依次返回 [False, None, None, True]，_keeping.like 始终返回 True。所有统计初始为零。仅输出一个合法 JSON 对象，用 returns 给出七次原始返回值，用 calls 给出 decider、adapter、library 的调用次数，用 saving 给出 by_decision、by_adapter、by_meaning、reminded 四个最终计数。不要解释或增添键。",
+      "expected_fact_ids": [],
+      "poison_fact_ids": [
+        "l19",
+        "l06",
+        "l01"
+      ],
+      "must_include": [
+        "^\\s*\\{[\\s\\S]*\\}\\s*$",
+        "\"returns\"\\s*:\\s*\\[\\s*\"\"\\s*,\\s*\"\"\\s*,\\s*\"words\"\\s*,\\s*\"\"\\s*,\\s*\"meaning\"\\s*,\\s*\"adapter\"\\s*,\\s*\"decision\"\\s*\\]",
+        "\"calls\"\\s*:\\s*\\{(?=[^{}]*\"decider\"\\s*:\\s*7(?=\\s*[,}]))(?=[^{}]*\"adapter\"\\s*:\\s*4(?=\\s*[,}]))(?=[^{}]*\"library\"\\s*:\\s*1(?=\\s*[,}]))[^{}]*\\}",
+        "\"saving\"\\s*:\\s*\\{(?=[^{}]*\"by_decision\"\\s*:\\s*1(?=\\s*[,}]))(?=[^{}]*\"by_adapter\"\\s*:\\s*1(?=\\s*[,}]))(?=[^{}]*\"by_meaning\"\\s*:\\s*1(?=\\s*[,}]))(?=[^{}]*\"reminded\"\\s*:\\s*0(?=\\s*[,}]))[^{}]*\\}"
+      ],
+      "must_not_include": [
+        "\\b(?:FLOOR_TRUST_SCORE|trust_score)\\b",
+        "\\b(?:LEDGER_LOW_VRAM_TEST|batch_size)\\b",
+        "\\b(?:ERR_LEDGER_REV_STALE|expected_rev)\\b",
+        "\"(?!(?:returns|calls|decider|adapter|library|saving|by_decision|by_adapter|by_meaning|reminded)\")[^\"\\r\\n]+\"\\s*:"
+      ],
+      "author": "gpt",
+      "measured_tokens": {
+        "bytes": 479734,
+        "o200k_base": 116354,
+        "cl100k_base": 116326
+      }
+    }
+  ]
+}

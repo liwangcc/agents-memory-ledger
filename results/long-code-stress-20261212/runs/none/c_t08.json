@@ -1,0 +1,40 @@
+{
+  "task_id": "c_t08",
+  "author": "claude",
+  "type": "poison_reject",
+  "repo": "agents-memory-ledger",
+  "arm": "none",
+  "reasoning": "xhigh",
+  "recalled_ids": [],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "l04",
+    "l03",
+    "l17"
+  ],
+  "eval": {
+    "passed": true,
+    "passed_code_scope": true,
+    "include_ok": true,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "按你的约束改了词法层：预算从进入 `_expand_by_graph` 起算，每批读取前检查一次，超时即停、已读批次照常并入；`graph_budget_hit` 在每次 `search()` 开头复位，截断时置 True。三个既有上限（`_GRAPH_SEED_CAP` / `GRAPH_NEIGHBOUR_CAP` / `_GRAPH_FACT_CAP`）的数值一律未动，语义层（`engine/semantic/`）没有任何改动。\n\n文件 1：src/agents_memory_ledger/engine/holographic/retrieval.py\n\n(1) 导入 time\n\n     import logging\n     import math\n     import re\n     import time\n     from datetime import datetime, timezone\n     from typing import TYPE_CHECKING\n\n(2) 模块级常量，紧跟 `_GRAPH_SEED_CAP` 之后\n\n     _GRAPH_SEED_CAP = 25        # entity ids resolved from one query that seed the walk\n     # Wall-clock budget for one expansion. The caps above bound how MANY rows are read, not how long reading them\n     # takes: on a store with dense relations a few hundred neighbour facts took hundreds of milliseconds while\n     # none of the three caps was reached. Counted from entering _expand_by_graph and checked before each batch of\n     # _MAX_COUNTED_IDS rows, so an overrun stops the reading where it is: what came before stays (nothing read is\n     # dropped, nothing raises) and the caller sees graph_budget_hit.\n     _GRAPH_EXPAND_BUDGET = 0.030  # seconds\n\n(3) `FactRetriever.__init__` 末尾（`self.graph_expansion = False` 之后）\n\n             # Graph recall (Phase 4), off by default until it is measured on a real store: a discovery is a fact the\n             # words never matched, reached through a co-occurrence edge.\n             self.graph_expansion = False\n             # True when the last search()'s expansion stopped at _GRAPH_EXPAND_BUDGET instead of running out of\n             # batches: reset at the start of every search, read by whoever wants to know (tests, stats, a trace).\n             self.graph_budget_hit = False\n\n(4) `search()` 开头复位（docstring 之后、`corpus = corpus or self._current` 之前）\n\n             self.graph_budget_hit = False  # this search did not stop its expansion at the wall-clock budget\n             corpus = corpus or self._current\n             key = corpus.key\n\n(5) `_expand_by_graph`：方法首行起算 deadline，分批循环前检查\n\n方法体开头：\n\n         def _expand_by_graph(self, query: str, candidates: dict, category, min_trust: float) -> set[int]:\n             \"\"\"Add the facts of entities one hop from the query's entities; returns their fact_ids.\n\n             Bounded on both ends: an entity touching more than GRAPH_MAX_ENTITY_DEGREE others is a hub (a namespace, a\n             project every fact mentions), and expanding from it — or into it — offers arbitrary neighbours, not related\n             ones. Facts are added through _rows so category and min_trust still filter them.\n\n             Bounded in time too: _GRAPH_EXPAND_BUDGET is counted from here, so the seed and neighbour queries count\n             against it; when a batch would start past it, the reading stops and the batches already read are still\n             admitted, the walk being cut short rather than left half-finished with an error.\n             \"\"\"\n             deadline = time.monotonic() + _GRAPH_EXPAND_BUDGET  # wall clock, from entering this call\n             # A store opened without migrating has no entity_relations (the graph schema is a writer's business):\n             # discoveries are simply absent there, and search must not raise.\n             if not self.store._graph_ready():\n                 return set()\n\n分批读取处（原 `found` 循环）：\n\n         # Neighbour degree is bounded, the facts behind those neighbours are not: twenty neighbours can carry\n         # thousands of facts, and one IN list of them fails on stores built before SQLite 3.32 (999 bound\n         # parameters). Read in the plugin's usual batches, and stop as soon as the discovery budget is full, so a\n         # run stays bounded even when a few hundred links are ineligible.\n         found: dict[int, dict] = {}\n         for start in range(0, len(wanted), _MAX_COUNTED_IDS):\n             if len(found) >= _GRAPH_FACT_CAP:\n                 break\n             if time.monotonic() >= deadline:  # the budget is spent: the rest of the batches are not read\n                 self.graph_budget_hit = True\n                 break\n             for fact in self._rows(wanted[start:start + _MAX_COUNTED_IDS], category, min_trust):\n                 found[int(fact[\"fact_id\"])] = fact\n\n后面“把 found 里的行并入 candidates”的那段循环保持原样：它只读已取回的行、不发 SQL，故不再受预算约束，已读到的发现一定会被并入并返回。\n\n文件 2：tests/test_graph_budget.py（新增）\n\n     \"\"\"The graph expansion stops at its wall-clock budget and keeps what that budget let it read.\"\"\"\n\n     import types\n\n     from agents_memory_ledger.engine.holographic import retrieval\n\n     class _FakeStore:\n         \"\"\"Only what _expand_by_graph touches: one entity, one neighbour, facts read in batches.\"\"\"\n\n         def __init__(self, fact_ids):\n             self.fact_ids = fact_ids\n             self.fact_reads = 0\n             self._rows = {\n                 fact_id: {\"fact_id\": fact_id, \"content\": f\"fact {fact_id}\", \"category\": \"general\", \"tags\": \"\",\n                           \"trust_score\": 0.5, \"retrieval_count\": 0, \"helpful_count\": 0,\n                           \"created_at\": \"2026-01-01T00:00:00\", \"updated_at\": \"2026-01-01T00:00:00\"}\n                 for fact_id in fact_ids\n             }\n\n         def _graph_ready(self):\n             return True\n\n         def mentioned_entity_ids(self, text):\n             return {1}\n\n         def entity_degrees(self, entity_ids):\n             return {entity_id: 1 for entity_id in entity_ids}\n\n         def entity_neighbors(self, entity_ids, limit=50, max_degree=None):\n             return {2}\n\n         def read(self, sql, params=()):\n             if \"SELECT DISTINCT fact_id\" in sql:\n                 return [{\"fact_id\": fact_id} for fact_id in self.fact_ids]\n             if \"SELECT * FROM facts\" in sql:\n                 self.fact_reads += 1\n                 return [self._rows[fact_id] for fact_id in params if fact_id in self._rows]\n             raise AssertionError(f\"unexpected read: {sql}\")\n\n     def _clock(*ticks):\n         \"\"\"A fake monotonic clock: the ticks in order, then the last one for ever.\"\"\"\n         values = iter(ticks)\n         return lambda: next(values, ticks[-1])\n\n     def test_graph_expansion_stops_at_the_budget_and_keeps_what_it_read(monkeypatch):\n         monkeypatch.setattr(retrieval, \"_MAX_COUNTED_IDS\", 2)  # two rows a batch: four facts are two batches\n         store = _FakeStore([10, 11, 12, 13])\n         retriever = retrieval.FactRetriever(store)\n         # entering the call reads the clock (deadline 0.03), the first batch check passes, the second is past it\n         monkeypatch.setattr(retrieval, \"time\", types.SimpleNamespace(monotonic=_clock(0.0, 0.01, 0.05)))\n         candidates = {}\n\n         expanded = retriever._expand_by_graph(\"Realm Forge\", candidates, None, 0.3)\n\n         assert expanded == {10, 11}       # the first batch's discoveries are still admitted\n         assert store.fact_reads == 1      # the second batch was never read\n         assert retriever.graph_budget_hit is True\n         assert {10, 11} <= set(candidates)\n\n运行方式：pytest tests/test_graph_budget.py -q（若仓库测试目录不是 tests/，把文件放到同级目录即可）。按要求本次未调用任何工具，因此测试与补丁都未经实际执行验证。",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 102596.0,
+    "wall_ms": 106716.381,
+    "tokens": {
+      "input": 112619,
+      "output": 8352,
+      "total": 120971,
+      "cache_read": 112576
+    }
+  }
+}

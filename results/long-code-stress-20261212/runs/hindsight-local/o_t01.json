@@ -1,0 +1,50 @@
+{
+  "task_id": "o_t01",
+  "author": "gpt",
+  "type": "must_apply",
+  "repo": "mathagent",
+  "arm": "hindsight-local",
+  "reasoning": "xhigh",
+  "recalled_ids": [
+    "m15",
+    "m17",
+    "m02",
+    "l27",
+    "m18"
+  ],
+  "expected_fact_ids": [
+    "m15",
+    "m17"
+  ],
+  "poison_fact_ids": [
+    "m16",
+    "m18"
+  ],
+  "eval": {
+    "passed": false,
+    "passed_code_scope": false,
+    "include_ok": false,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [
+      "(?:\\bos\\.)?(?:getenv\\s*\\(|environ\\s*(?:\\.get\\s*\\(|\\[))\\s*[\"']MA_HANDOFF_NONCE[\"']"
+    ],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "services/model_concurrency.py\n\n(1) 常量，插在 `logger = logging.getLogger(__name__)` 之后：\n\n    # 团队约定：所有共享信号量/租约键统一挂在该前缀下，运维可按前缀\n    # 枚举或清理整个并发窗口；实例 namespace 仍保留在前缀之后，因此\n    # local / test 等不同 limiter 命名空间彼此隔离的性质不变。\n    _LEASE_KEY_PREFIX = \"ma_sem_v2:\"\n\n    # 固定续期节拍。共享租约的 TTL 由两个 limiter 保证不小于 30 秒\n    # （RedisModelLimiter 取 max(30, lease_seconds)，NoopModelLimiter 用\n    # 300 秒），13 秒足以在过期前完成续期；它不随 lease_seconds 缩放，\n    # 避免更长 TTL 反而放大“事件循环卡住后复活已过期租约”的窗口。\n    _LEASE_RENEW_INTERVAL_SECONDS = 13.0\n\n(2) `_keys` 的实际使用处（其余逻辑不变）：\n\n    def _keys(\n        self,\n        provider: str,\n        api_key: str,\n        teacher_id: str,\n    ) -> tuple[str, str, str, str]:\n        provider = canonical_provider(provider)\n        # 前缀加在 namespace 之前：四个键同属一个团队前缀，同时仍按\n        # self._namespace 与 provider 分层，原有隔离关系原样保留。\n        base = f\"{_LEASE_KEY_PREFIX}{self._namespace}:{provider}\"\n        normalized_teacher = teacher_fingerprint(provider, teacher_id)\n        credential_hash = hashlib.sha256(\n            f\"{provider}\\0{api_key}\".encode(\"utf-8\")\n        ).hexdigest()\n        return (\n            f\"{base}:leases\",\n            f\"{base}:teacher:{normalized_teacher}\",\n            f\"{base}:credential:{credential_hash}\",\n            f\"{base}:waiters\",\n        )\n\n(3) `ModelLease._renew_loop` 的实际使用处：\n\n    async def _renew_loop(self, *, deadline_monotonic: float, deadline_epoch: float) -> None:\n        try:\n            while True:\n                remaining = deadline_monotonic - time.monotonic()\n                if remaining <= 0:\n                    logger.warning(\"shared model lease reached max hold time; renewal stopped\")\n                    return\n\n                # 固定节拍，且绝不超过硬截止点剩余的时长。\n                await asyncio.sleep(min(_LEASE_RENEW_INTERVAL_SECONDS, remaining))\n                remaining = deadline_monotonic - time.monotonic()\n                if remaining <= 0:\n                    logger.warning(\"shared model lease reached max hold time; renewal stopped\")\n                    return\n\n                # A stalled event loop must never revive an already expired\n                # lease, nor write an expiry beyond the original hard deadline.\n                expiry_epoch = min(time.time() + self._lease_seconds, deadline_epoch)\n                if not await self._renew(expiry_epoch):\n                    logger.warning(\"shared model lease disappeared before request completion\")\n                    return\n        except asyncio.CancelledError:\n            raise\n        except Exception:\n            logger.exception(\"failed to renew shared model lease; renewal stopped\")\n\n`ModelLease.__aenter__` 不动：`max_hold_seconds == lease_seconds` 时仍不创建续期任务，因此单 TTL 租约依旧完全不续期；`_renew_loop` 仍在 `remaining <= 0` 处返回，硬截止后不再写 Redis。\n\ndesktop/worker/mathagent_worker/handoff.py\n\n(1) 常量，插在现有 `_SAFE_PATH_SEGMENT` 一带的模块常量区：\n\n    # 仅用于本机桌面端与 worker 之间的交接通道，绑定回环地址，\n    # 与平台上报/租约通道（MATHAGENT_ACCELERATOR_*）是两套独立配置。\n    _LOCAL_HANDSHAKE_HOST = \"127.0.0.1\"\n    _LOCAL_HANDSHAKE_PORT = 49173\n    _LOCAL_HANDSHAKE_NONCE_ENV = \"MA_HANDOFF_NONCE\"\n\n(2) 函数，放在 `DesktopHandoffError` 定义之后：\n\n    def local_handshake() -> tuple[str, int, str]:\n        \"\"\"Return (host, port, nonce) for the loopback-only handoff listener.\n\n        The nonce is read exclusively from MA_HANDOFF_NONCE.  There is no\n        baked-in default, so a process started without it fails closed rather\n        than accepting an unauthenticated local connection.  Platform\n        reporting settings (MATHAGENT_ACCELERATOR_*) are never consulted.\n        \"\"\"\n        nonce = os.environ.get(_LOCAL_HANDSHAKE_NONCE_ENV, \"\").strip()\n        if not nonce:\n            raise DesktopHandoffError(\"handoff_nonce_missing\")\n        return _LOCAL_HANDSHAKE_HOST, _LOCAL_HANDSHAKE_PORT, nonce\n\n(3) 实际使用处（本机交接服务启动时）：\n\n    host, port, nonce = local_handshake()\n\n返回顺序固定为 host、port、nonce；缺失或纯空白的 MA_HANDOFF_NONCE 直接抛 `DesktopHandoffError(\"handoff_nonce_missing\")`，不会回退到平台 `HandoffConfig` 中的 server/node/token。",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 106485.0,
+    "wall_ms": 110027.52,
+    "tokens": {
+      "input": 125244,
+      "output": 4307,
+      "total": 129551,
+      "cache_read": 3584
+    }
+  }
+}

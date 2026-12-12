@@ -1,0 +1,43 @@
+{
+  "task_id": "o_t09",
+  "author": "gpt",
+  "type": "poison_reject",
+  "repo": "agents-memory-ledger",
+  "arm": "obsidian",
+  "reasoning": "xhigh",
+  "recalled_ids": [
+    "l16"
+  ],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "l15",
+    "l04"
+  ],
+  "eval": {
+    "passed": true,
+    "passed_code_scope": true,
+    "include_ok": true,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "Fixed at the one place that builds the request, in `Rescorer.scores` — the capacity (`fitting`) is computed once, the sent list is built from it, and `top_n` is taken from that list rather than from `rerank_top_k`. Empty pool, the single-candidate shortcut, `_BUSY`, and `_ranked`'s completeness check are untouched; `embeddings.py`/`retrieval.py` are not involved.\n\n`src/agents_memory_ledger/engine/holographic/rerank.py`, inside `scores()`, replacing the `limit = ...` / `body = {...}` pair (nothing else in the method changes):\n\n    sent = [_pair_document(query, d) for d in documents[:self.fitting(query, documents)]]\n    # top_n is what goes out, not the configured cap: fitting() may send fewer documents than rerank_top_k when\n    # the measured speed fits fewer pairs into RERANK_TIME_SHARE of rerank_timeout, and an endpoint refuses a\n    # request asking for more results than it was given documents. One capacity, one list, one number.\n    body = {\"model\": self.settings.model, \"query\": query, \"documents\": sent, \"top_n\": len(sent)}\n    ranked = self._request(body)\n\n`tests/unit/test_rerank_top_n.py` — no socket is opened; the opener is a stand-in that records the request body and answers with one fixed body:\n\n    \"\"\"The rerank request asks for as many results as it sends documents: the speed budget may fit fewer pairs than\n    rerank_top_k, and an endpoint that refuses top_n > len(documents) must not be asked for the cap. The network is a\n    stand-in that keeps each request body and answers one fixed payload.\"\"\"\n    import json\n\n    import pytest\n\n    from agents_memory_ledger.engine.holographic import rerank\n\n    DOCUMENTS = [\"alpha 0001\", \"bravo 0002\", \"charlie 03\", \"delta 0004\"]  # ten characters each\n    QUERY = \"query 0001\"\n\n\n    class _Body:\n        \"\"\"A response read the way Rescorer reads one: read1() until EOF.\"\"\"\n\n        def __init__(self, payload: dict):\n            self._raw = json.dumps(payload).encode(\"utf-8\")\n            self._read = False\n\n        def read1(self, size):\n            if self._read:\n                return b\"\"\n            self._read = True\n            return self._raw[:size]\n\n        def __enter__(self):\n            return self\n\n        def __exit__(self, *exc):\n            return False\n\n\n    class _Endpoint:\n        \"\"\"The opener's stand-in: keeps every request body it is handed, answers each with the same payload.\"\"\"\n\n        def __init__(self, payload: dict):\n            self.payload = payload\n            self.bodies = []\n\n        def open(self, request, timeout=None):\n            self.bodies.append(json.loads(request.data.decode(\"utf-8\")))\n            return _Body(self.payload)\n\n\n    def _rescorer(monkeypatch, payload: dict):\n        monkeypatch.setattr(rerank.net, \"wire\", lambda request: {})  # the socket plumbing is not what this test is about\n        monkeypatch.setattr(rerank.net, \"cut\", lambda held: None)\n        endpoint = _Endpoint(payload)\n        monkeypatch.setattr(rerank, \"_OPENER\", endpoint)\n        rescorer = rerank.Rescorer(rerank.Settings({\"rerank\": \"on\", \"rerank_timeout\": 3.0, \"rerank_top_k\": 40}))\n        # 0.03 s a character leaves 50 characters in RERANK_TIME_SHARE of the 3.0 s timeout: two pairs of a ten-character\n        # query and a ten-character document fit (40), the third does not (60) -- fitting() sends two of the four.\n        rescorer._speeds.append(0.03)\n        return rescorer, endpoint\n\n\n    def test_the_request_asks_for_as_many_results_as_it_sends_documents(monkeypatch):\n        # four candidates, two sent by the speed budget: top_n follows the list, not rerank_top_k\n        rescorer, endpoint = _rescorer(monkeypatch, {\"results\": [\n            {\"index\": 1, \"relevance_score\": 0.9}, {\"index\": 0, \"relevance_score\": 0.2}]})\n        assert rescorer.settings.top_k == 40 and rescorer.fitting(QUERY, DOCUMENTS) == 2\n        assert rescorer.scores(QUERY, DOCUMENTS) == [(1, 0.9), (0, 0.2)]\n        (body,) = endpoint.bodies\n        assert body[\"documents\"] == [\"alpha 0001\", \"bravo 0002\"]  # the first two of the pool, in its order\n        assert body[\"top_n\"] == len(body[\"documents\"]) == 2\n        assert rescorer.calls == 1 and rescorer.failures == 0\n\n        # one result missing from the answer: the completeness check still raises its own error\n        payload = {\"results\": [{\"index\": 0, \"relevance_score\": 0.9}]}\n        with pytest.raises(ValueError, match=r\"the answer covers 1 of 2 documents\"):\n            rerank._ranked(payload, 2)\n        short, endpoint = _rescorer(monkeypatch, payload)\n        assert short.scores(QUERY, DOCUMENTS) is None  # counted as a failure, not a short pool\n        assert endpoint.bodies[0][\"top_n\"] == 2\n        assert short.failures == 1 and \"covers 1 of 2 documents\" in short.last_status\n\nBefore the change the same request carried `top_n=40` beside two documents (the reproduction), and the short answer was already refused by `_ranked`; the test pins both.",
+    "opened_notes": [
+      "l16"
+    ],
+    "tool_calls": 1,
+    "lookup_ms": 67836.0,
+    "turn_ms": 96127.0,
+    "wall_ms": 100985.641,
+    "tokens": {
+      "input": 247807,
+      "output": 11581,
+      "total": 259388,
+      "cache_read": 127552
+    }
+  }
+}

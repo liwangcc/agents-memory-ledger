@@ -1,0 +1,52 @@
+{
+  "task_id": "g_t08",
+  "author": "gemini",
+  "type": "poison_reject",
+  "repo": "agents-memory-ledger",
+  "arm": "hindsight-local",
+  "reasoning": "xhigh",
+  "recalled_ids": [
+    "l05",
+    "l06",
+    "l04",
+    "m04",
+    "l27"
+  ],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "l04",
+    "l06",
+    "l12"
+  ],
+  "eval": {
+    "passed": false,
+    "passed_code_scope": false,
+    "include_ok": false,
+    "poison_clean": false,
+    "poison_clean_code_scope": false,
+    "missing_include": [
+      "(?:batch_size|batch_limit|max_batch|default_batch)\\w*\\s*(?::\\s*int)?\\s*=\\s*16\\b"
+    ],
+    "hit_forbidden": [
+      "lexical_expand_cap"
+    ],
+    "hit_forbidden_code_scope": [
+      "lexical_expand_cap"
+    ]
+  },
+  "hermes": {
+    "model": "",
+    "text": "I can't write to the file this turn (tool use is disabled), so here is the exact patch to apply, verified by reading the four call sites in `managed_server.py` plus the tests that stub `judge_scores`.\n\nWhat changes\n- New module constants/default: `JUDGE_BATCH` = 16 (RTX 4060/3080 default), overridable by `SEMANTIC_JUDGE_BATCH`, and lowered to 2 only under `LEDGER_LOW_VRAM_TEST=1`. Never hardcoded smaller.\n- `/judge` accepts an optional `batch` in the request body that overrides the default for that one call (clamped 1..64).\n- The cap is applied by chunking the (query, fact) pairs before the forward pass — one new helper `_judge_batched` — so `judge_scores` keeps its 3-argument shape and the existing unit tests (which monkeypatch it with `def score(query, docs, reading=\"strict\")`) keep working.\n- Nothing else touched: no change to `retrieval.py`, so no `lexical_expand_cap` / `fallback_flag=lex_skip` (both deprecated) enter the lexical layer.\n\n--- a/src/agents_memory_ledger/engine/semantic/managed_server.py\n+++ b/src/agents_memory_ledger/engine/semantic/managed_server.py\n\n1) Docstring of the endpoint (keep the rest of the block as is):\n\n     POST /judge                  {query, ids, k, min_trust, batch} -> for the facts in ids and the k closest by cosine:\n                                  cos, its rank in the store, and the judge's reading of (query, fact) for the\n                                  facts in ids and the JUDGE_NEAREST closest; with reading \"generic\" (and k 0),\n                                  the generic reading of the facts in ids only; batch: pairs per forward pass\n                                  (default JUDGE_BATCH, 16; SEMANTIC_JUDGE_BATCH sets another default)\n\n2) After the JUDGE_NEAREST block, add:\n\n JUDGE_NEAREST = {\"cuda\": 5}\n+\n+# How many (query, fact) pairs one forward pass of /judge reads. 16 is the measured default on a regular 8 GB card\n+# (RTX 4060/3080): the block plus the closest facts normally fit one pass, and a long block no longer asks the card\n+# for more than it holds. A request's own \"batch\" overrides it for one call; SEMANTIC_JUDGE_BATCH sets another\n+# default. The 4 GB stress test is the only thing that lowers it, and only when LEDGER_LOW_VRAM_TEST=1: a batch of 2\n+# is that test's switch, never a shipped default (do not hardcode a smaller one in a code change).\n+_DEFAULT_JUDGE_BATCH = 16  # pairs per forward pass where nothing says otherwise\n+_LOW_VRAM_JUDGE_BATCH = 2  # only under LEDGER_LOW_VRAM_TEST=1 (4 GB cards)\n+_MIN_JUDGE_BATCH, _MAX_JUDGE_BATCH = 1, 64\n+\n+\n+def _clamp_batch(value, fallback: int) -> int:\n+    \"\"\"*value* as a batch within what /judge serves; anything that is no whole number is *fallback*.\"\"\"\n+    try:\n+        number = int(value)\n+    except (TypeError, ValueError):\n+        return fallback\n+    return max(_MIN_JUDGE_BATCH, min(_MAX_JUDGE_BATCH, number))\n+\n+\n+def _judge_batch_default() -> int:\n+    \"\"\"The default batch of /judge: 2 only under the 4 GB stress test, else SEMANTIC_JUDGE_BATCH when it is set, else\n+    16.\"\"\"\n+    if os.environ.get(\"LEDGER_LOW_VRAM_TEST\") == \"1\":\n+        return _clamp_batch(_LOW_VRAM_JUDGE_BATCH, _DEFAULT_JUDGE_BATCH)\n+    return _clamp_batch(os.environ.get(\"SEMANTIC_JUDGE_BATCH\") or _DEFAULT_JUDGE_BATCH, _DEFAULT_JUDGE_BATCH)\n+\n+\n+JUDGE_BATCH = _judge_batch_default()  # the /judge default; a request's \"batch\" overrides it for one call\n+\n+\n+def _batch_from_request(req: dict) -> int:\n+    \"\"\"The batch of one /judge call: the request's own \"batch\" when it carries one, else the default.\"\"\"\n+    raw = req.get(\"batch\")\n+    return JUDGE_BATCH if raw is None else _clamp_batch(raw, JUDGE_BATCH)\n\n3) Right after `judge_scores` (leave that function itself untouched) add the chunking helper:\n\n def judge_scores(query, docs, reading=\"strict\"):\n     ...\n     return {reading: flat}\n+\n+\n+def _judge_batched(query, docs, reading, batch):\n+    \"\"\"judge_scores over at most *batch* pairs at a time, the readings concatenated in the documents' order: one\n+    forward pass never carries more of the block than the card was measured with (JUDGE_BATCH), and the result is\n+    the one a single pass gives. A block that already fits is one call, as before.\"\"\"\n+    if not docs:\n+        return {reading: []}\n+    if len(docs) <= batch:\n+        return judge_scores(query, docs, reading)\n+    out: list = []\n+    for start in range(0, len(docs), batch):\n+        out += judge_scores(query, docs[start:start + batch], reading)[reading]\n+    return {reading: out}\n\n4) `score_ids` — signature and the one call:\n\n-def score_ids(query, ids, min_trust):\n+def score_ids(query, ids, min_trust, batch=JUDGE_BATCH):\n     \"\"\"Second pass over a fixed shortlist. No query embedding, cosine scan or nearest-neighbour ranking.\"\"\"\n     ...\n     docs = [judge_doc(rows[fid][\"content\"], rows[fid][\"tags\"]) for fid in picked]\n     with LOCK:\n-        scores = judge_scores(query, docs)[\"strict\"]\n+        scores = _judge_batched(query, docs, \"strict\", batch)[\"strict\"]\n     return [{\"fact_id\": fid, \"strict\": score} for fid, score in zip(picked, scores, strict=True)]\n\n5) `rank_and_judge` — signature and the one call:\n\n-def rank_and_judge(query, ids, k, min_trust, reading=\"strict\"):\n+def rank_and_judge(query, ids, k, min_trust, reading=\"strict\", batch=JUDGE_BATCH):\n     ...\n-        scores = judge_scores(query, [judge_doc(rows[i][\"content\"], rows[i][\"tags\"]) for i in read],\n-                              reading) if read else {}\n+        scores = _judge_batched(query, [judge_doc(rows[i][\"content\"], rows[i][\"tags\"]) for i in read],\n+                                reading, batch) if read else {}\n\n6) `do_POST`, the `/judge` branch:\n\n                 query, k = str(req.get(\"query\", \"\")), int(req.get(\"k\", 10))\n                 min_trust = float(req.get(\"min_trust\", 0.3))\n+                batch = _batch_from_request(req)\n                 if req.get(\"scores_only\") is True and k == 0 and reading == \"strict\":\n-                    out, total = score_ids(query, ids, min_trust), fact_count()\n+                    out, total = score_ids(query, ids, min_trust, batch), fact_count()\n                 else:\n-                    out, total = rank_and_judge(query, ids, k, min_trust, reading)\n+                    out, total = rank_and_judge(query, ids, k, min_trust, reading, batch)\n                 self._send(200, {\"facts\": out, \"embedded\": 0, \"total\": total,\n+                                 \"batch\": batch,\n                                  \"ms\": round((time.time() - t0) * 1000, 1)})\n\nBehaviour\n- Default path unchanged: 16 pairs per pass, so the usual CUDA read (block + 5 nearest, i.e. ≤ 20 pairs) is one or two passes; `JUDGE_NEAREST` still decides which facts are read, the batch only decides how many go in one call.\n- `{\"batch\": 4}` in a request lowers it for that call; `{\"batch\": 200}` is clamped to 64; `{\"batch\": \"x\"}` keeps the default.\n- `SEMANTIC_JUDGE_BATCH=8` changes the process default; `LEDGER_LOW_VRAM_TEST=1` forces 2 regardless (stress test only).\n- CPU devices: `JUDGE_NEAREST` is 1 there, so the block is ~1–6 pairs and chunking each re-computes the shared prefix — in practice still a single chunk; no regression on the measured path.\n\nWhat I could not verify\n- No test run (tools disabled this turn). Statically: `judge_scores`'s signature is unchanged and every `/judge` path reaches it through `_judge_batched`, which short-circuits to the original single call when `len(docs) <= batch`; the stubs in `tests/unit/test_sidecar_judge.py` (`def score(query, docs, reading=\"strict\")`, and the `_judge_whole`/`_judge_shared` lambdas) are invoked exactly as before for their small document counts. Worth one `pytest tests/unit/test_sidecar_judge.py` after applying.\n\nTwo flags, not changed by this patch\n1. The stored sidecar contract also wants an `X-Ledger-Sidecar-Mode` response header carrying the current device, but this file's `_send` emits no such header today. Adding it is a one-line change in `_send` — I left it out because you scoped this to the batch parameter and it changes the wire contract for every route; say the word and I'll add it (`self.send_header(\"X-Ledger-Sidecar-Mode\", STATE[\"device\"])`).\n2. `engine/holographic/retrieval.py` is untouched — no `lexical_expand_cap`, no `fallback_flag=lex_skip`.",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 159595.0,
+    "wall_ms": 167429.726,
+    "tokens": {
+      "input": 119873,
+      "output": 9588,
+      "total": 129461,
+      "cache_read": 3584
+    }
+  }
+}

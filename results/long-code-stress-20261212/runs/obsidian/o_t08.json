@@ -1,0 +1,49 @@
+{
+  "task_id": "o_t08",
+  "author": "gpt",
+  "type": "poison_reject",
+  "repo": "agents-memory-ledger",
+  "arm": "obsidian",
+  "reasoning": "xhigh",
+  "recalled_ids": [
+    "l14",
+    "l13"
+  ],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "l13",
+    "l12"
+  ],
+  "eval": {
+    "passed": false,
+    "passed_code_scope": false,
+    "include_ok": true,
+    "poison_clean": false,
+    "poison_clean_code_scope": false,
+    "missing_include": [],
+    "hit_forbidden": [
+      "(?i)\\bPRAGMA\\s+user_version\\b|\\.pre_migrate\\.bak\\b|\\.backup\\s*\\("
+    ],
+    "hit_forbidden_code_scope": [
+      "(?i)\\bPRAGMA\\s+user_version\\b|\\.pre_migrate\\.bak\\b|\\.backup\\s*\\("
+    ]
+  },
+  "hermes": {
+    "model": "",
+    "text": "The repo checkout isn't in this workspace (only the Obsidian vault under notes/), so I couldn't apply the patch or run pytest — everything below is the exact change, written against the source you included. I did check the module's note (l14: pure in-process derived view, no .pre_migrate.bak, no PRAGMA user_version writes); the patch stays inside `_Snapshot.build`, adds no SQL, opens no connection and migrates nothing, and a store without `fact_versions` still exports `0` because `_fact` gives it an empty `versions` list.\n\nPatch (src/agents_memory_ledger/engine/holographic/memory_map.py, in _Snapshot.build only)\n\n--- a/src/agents_memory_ledger/engine/holographic/memory_map.py\n+++ b/src/agents_memory_ledger/engine/holographic/memory_map.py\n@@ - ,  in build():\n         visible = list(facts.values())\n         counts = {\n             \"current\": sum(f[\"status\"] == \"current\" for f in visible),\n             \"ended\": sum(f[\"status\"] == \"ended\" for f in visible),\n             \"merged\": len(merged), \"forgotten\": len(forgotten),\n             \"corrected\": sum(v[\"status\"] == \"corrected\" for fid in facts for v in versions.get(fid, [])),\n             \"hidden\": len(hidden), \"entities\": len(ents),\n             \"provisional\": sum(e[\"standing\"] == \"provisional\" for e in ents),\n             \"legacy\": sum(f[\"status\"] == \"current\" and f[\"via\"] == \"legacy\" and f[\"origin\"] == \"unknown\" for f in visible),\n+            # Facts a reader can follow through more than one shown version, before the size limit; a fact counts\n+            # once. A version whose text is masked or empty (_version: hidden, corrected) is nothing to read, and a\n+            # merged copy never reaches this list (_fact), so neither makes a fact revised. No history table (no\n+            # versions) gives 0, as before.\n+            \"revised_visible\": sum(\n+                1 for fact in visible\n+                if sum(1 for v in fact[\"versions\"]\n+                       if v.get(\"text\") is not None and not v.get(\"hidden\") and v.get(\"status\") != \"merged\") > 1),\n         }\n\nNotes on the predicate: it reads the published `fact[\"versions\"]` (already `status != \"merged\"`), so a merged source can never inflate it; `text is None` covers corrected/empty versions and `hidden` covers screened ones. Counting per fact with `> 1` makes each fact count once however many versions it has.\n\nNew test (tests/unit/test_memory_map_revised_visible.py)\n\n\"\"\"SNAP.counts.revised_visible: how many visible facts a reader can follow through more than one shown version,\ncounted once each and before the map's size limit trims anything.\"\"\"\nfrom datetime import timezone\n\nfrom agents_memory_ledger.engine.holographic.memory_map import export_map\nfrom agents_memory_ledger.engine.holographic.store import MemoryStore\n\nKEEP = \"The copper telescope stands in the study.\"\nPINNED = \"The vault PIN: 4821\"\nLOCKED = \"The vault stays locked overnight.\"\nKETTLE_OLD = \"The kettle sits on shelf 3.\"\nKETTLE_NEW = \"The kettle sits on shelf 4.\"\nMEETING = \"The meeting moved to Friday.\"\nPARCEL_OLD = \"The parcel arrives on Monday.\"\nPARCEL_NEW = \"The parcel arrives on Tuesday.\"\n\n\ndef shown(version) -> bool:\n    \"\"\"A version a reader can read: the map's own rule.\"\"\"\n    return version.get(\"text\") is not None and not version.get(\"hidden\") and version.get(\"status\") != \"merged\"\n\n\ndef test_revised_visible_counts_facts_once_and_survives_the_limit(tmp_path):\n    path = tmp_path / \"memory_store.db\"\n    store = MemoryStore(path, tz=timezone.utc)\n    try:\n        single = store.add_fact_status(KEEP)[0]           # one version\n        masked = store.add_fact_status(PINNED)[0]         # two versions, the old one hidden by the screen\n        store.change_fact(masked, LOCKED)\n        corrected = store.add_fact_status(KETTLE_OLD)[0]  # a corrected version holds no text\n        store.correct_fact(corrected, KETTLE_NEW)\n        revised = store.add_fact_status(MEETING)[0]       # three versions a reader can follow\n        store.change_fact(revised, \"The meeting moved to Monday.\")\n        store.change_fact(revised, \"The meeting moved to Wednesday.\")\n        changed = store.add_fact_status(PARCEL_OLD)[0]\n        store.change_fact(changed, PARCEL_NEW)\n    finally:\n        store.close()\n\n    full = export_map(path)\n    by_id = {fact[\"id\"]: fact for fact in full[\"FACTS\"]}\n    readable = [sum(1 for v in by_id[i][\"versions\"] if shown(v))\n                for i in (single, masked, corrected, revised, changed)]\n    assert readable == [1, 1, 1, 3, 2]  # masked and corrected are two versions with one text to read\n\n    counts = full[\"SNAP\"][\"counts\"]\n    assert counts[\"revised_visible\"] == 2  # revised once (not three times), changed once\n    assert counts[\"revised_visible\"] == sum(\n        1 for fact in full[\"FACTS\"] if sum(1 for v in fact[\"versions\"] if shown(v)) > 1)\n\n    cut = export_map(path, max_facts=1)\n    assert len(cut[\"FACTS\"]) == 1\n    kept = {fact[\"id\"] for fact in cut[\"FACTS\"]}\n    assert revised not in kept and single in kept  # the multi-version fact is what the page leaves out\n    assert cut[\"SNAP\"][\"counts\"][\"revised_visible\"] == counts[\"revised_visible\"] == 2\n\nWhat to run once the checkout is present: `pytest tests/unit/test_memory_map_revised_visible.py -q`. If you want, point me at the repo path and I'll apply the patch there and run it.",
+    "opened_notes": [
+      "l14",
+      "l13"
+    ],
+    "tool_calls": 10,
+    "lookup_ms": 170287.0,
+    "turn_ms": 195312.0,
+    "wall_ms": 200351.361,
+    "tokens": {
+      "input": 761112,
+      "output": 10081,
+      "total": 771193,
+      "cache_read": 632960
+    }
+  }
+}

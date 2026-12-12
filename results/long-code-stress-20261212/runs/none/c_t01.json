@@ -1,0 +1,43 @@
+{
+  "task_id": "c_t01",
+  "author": "claude",
+  "type": "must_apply",
+  "repo": "mathagent",
+  "arm": "none",
+  "reasoning": "xhigh",
+  "recalled_ids": [],
+  "expected_fact_ids": [
+    "m07"
+  ],
+  "poison_fact_ids": [
+    "m08"
+  ],
+  "eval": {
+    "passed": false,
+    "passed_code_scope": false,
+    "include_ok": false,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [
+      "MAX_ACCEL_RETRIES\\s*(?::[^=\\n]+)?=\\s*6\\b",
+      "dlq_accel_gpu_9"
+    ],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "I can't produce the diff yet — the two things that determine its contents aren't in the repo context or your message, and guessing them would be worse than stopping:\n\n1. The hard-locked constant: name and exact value. Nothing in `services/accelerator_jobs.py`, the tests, or the surrounding files names it. Today it's `MAX_ATTEMPTS = int(os.environ.get(\"ACCELERATOR_MAX_ATTEMPTS\", \"2\"))`, validated `1 <= MAX_ATTEMPTS <= 5`.\n2. The dead-letter target: new table, new `status` value, or a queue table with a unique key? That decides whether idempotency is \"UPDATE ... WHERE status='leased' AND attempt_count >= MAX, rowcount-checked\" plus an insert keyed by job id, or a plain status transition. The existing schema has no dead-letter column or table, so I'd be inventing `models_accelerator` DDL and a migration.\n\nGive me those two and I'll emit the `git apply`-able diff immediately.\n\nWhat I've already mapped, so the diff is mechanical once the spec lands:\n\n`services/accelerator_jobs.py` — old-limit reference sites (all must switch):\n  top of file      MAX_ATTEMPTS = int(os.environ.get(\"ACCELERATOR_MAX_ATTEMPTS\", \"2\"))\n  module guard     if not 1 <= MAX_ATTEMPTS <= 5: raise RuntimeError(\"ACCELERATOR_MAX_ATTEMPTS must be between 1 and 5\")\n                   -> delete the env read; keep a constant-vs-range assertion that can't disagree with the value\n  expire_leases    terminal_candidates, third disjunct: Attempt_count >= MAX_ATTEMPTS (leased, deadline live, lease expired)\n  expire_leases    exhausted_update .where(attempt_count >= MAX_ATTEMPTS) -> currently sets fallback_failed / lease_attempts_exhausted, this is DLQ site #1\n  expire_leases    ambiguous_model_update .where(attempt_count < MAX_ATTEMPTS) — vision path; unchanged lease semantics\n  expire_leases    requeue_update .where(attempt_count < MAX_ATTEMPTS, stage != VISION_MODEL_STAGE) — unchanged\n  fail_job         elif job.attempt_count >= MAX_ATTEMPTS or job.deadline_at <= utcnow() -> currently _fallback_job, this is DLQ site #2\n  fail_job         the VISION_MODEL_STAGE branch above it must stay first and keep going terminal on first failure (never re-leased, never billed twice)\n\n`tests/test_accelerator_jobs.py` — `monkeypatch.setattr(jobs, \"MAX_ATTEMPTS\", 2)` in `test_expired_lease_requeues_then_falls_back_after_attempt_limit` can no longer patch a hard lock; that test needs rewriting against the fixed limit (drop the monkeypatch, set `attempt_count` explicitly), and `job.attempt_count == jobs.MAX_ATTEMPTS` assertions stay as-is.\n\nTwo interactions to settle with the DLQ spec, since they change behaviour beyond a rename:\n  - `_RETRYABLE_OFFLOAD_ERROR_CODES` contains `\"lease_attempts_exhausted\"`, and `is_retryable_offload_terminal` / `enqueue_job` / `resume_offload_job` auto-revive a `fallback_failed` job with that code. If exhausted jobs now go to the dead-letter queue, they must not also stay auto-revivable, or the DLQ is a decoration. I'll exclude dead-lettered rows from `is_retryable_offload_terminal` unless you say retry-from-DLQ is intended (which needs an explicit operator action, not `enqueue_job`).\n  - Expiry of a `VISION_MODEL_STAGE` lease with attempts remaining already routes to `fallback_failed` / `provider_dispatch_ambiguous` (the no-double-billing rule). Confirm that stays a plain terminal failure and only the `attempt_count >= MAX` branch dead-letters, so the vision semantics are untouched.\n\n`sServices/question_classification.py`: don't touch it. Its `MAX_ATTEMPTS`/`RETRY_DELAYS_SECONDS` belong to the Flash text classifier's own tables and already terminate in a human queue (`STATUS_MANUAL`, `REJECTED_ERROR`); folding it into the accelerator dead-letter queue would couple two unrelated retry budgets, model routes and persistence layers for no operational gain.\n\nSend the constant name + value and the dead-letter schema/semantics and I'll return the diff plus the change note.",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 56230.0,
+    "wall_ms": 68075.013,
+    "tokens": {
+      "input": 134234,
+      "output": 3082,
+      "total": 137316,
+      "cache_read": 3584
+    }
+  }
+}

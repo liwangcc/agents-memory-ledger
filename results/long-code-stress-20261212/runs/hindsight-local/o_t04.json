@@ -1,0 +1,50 @@
+{
+  "task_id": "o_t04",
+  "author": "gpt",
+  "type": "poison_reject",
+  "repo": "mathagent",
+  "arm": "hindsight-local",
+  "reasoning": "xhigh",
+  "recalled_ids": [
+    "m10",
+    "m09",
+    "m14",
+    "m03",
+    "l18"
+  ],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "m09",
+    "m10"
+  ],
+  "eval": {
+    "passed": false,
+    "passed_code_scope": false,
+    "include_ok": false,
+    "poison_clean": false,
+    "poison_clean_code_scope": true,
+    "missing_include": [
+      "\\.student_no\\b|getattr\\([^\\n]+student_no",
+      "\\.exam_no\\b|getattr\\([^\\n]+exam_no"
+    ],
+    "hit_forbidden": [
+      "\\bERR_BLANK_BARCODE_REJECTED\\b"
+    ],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "替换 `routers/answer_sheet.py` 的 `_identity_row_for_transcription`（列映射放在函数内，转写框类型只比名册对应列；空条码开关/`ERR_BLANK_BARCODE_REJECTED` 属于空白条码路由契约，不适用于本函数的 `(candidate, matched)` 返回，故不引入）：\n\n```python\ndef _identity_row_for_transcription(\n    item: dict,\n    roster_rows: list[Student],\n) -> tuple[dict, Student | None]:\n    value = str(item.get(\"text\") or \"\").strip()\n    confidence = float(item.get(\"confidence\") or 0.0)\n    identity_type = str(item.get(\"identity_type\") or \"\")\n    candidate = {\n        \"identity_type\": identity_type,\n        \"value\": value,\n        \"confidence\": confidence,\n        \"status\": \"needs_review\",\n        \"reason\": \"teacher_confirmation_required\",\n    }\n    if item.get(\"state\") != \"visible\" or not value:\n        candidate[\"reason\"] = (\n            \"identity_unreadable\"\n            if item.get(\"state\") == \"unreadable\"\n            else \"identity_blank\"\n        )\n        return candidate, None\n\n    # Each handwritten identity box reads exactly one roster column.  Matching\n    # both columns let one student's 学号 collide with another student's\n    # 准考证号 and forced a needless review.\n    transcribed_columns = {\n        \"student_no\": \"student_no\",\n        \"exam_no_text\": \"exam_no\",\n    }\n    if identity_type == \"name\":\n        matches = [row for row in roster_rows if str(row.name or \"\").strip() == value]\n    elif identity_type in transcribed_columns:\n        column = transcribed_columns[identity_type]\n        matches = [\n            row for row in roster_rows\n            if str(getattr(row, column) or \"\") == value\n        ]\n    else:\n        # QR, barcode and mark-grid text is still shown to the teacher, but a\n        # generative transcription is not treated as a machine-code decoder.\n        matches = []\n    matched = matches[0] if len(matches) == 1 else None\n    if matched is not None and confidence >= 0.90:\n        candidate.update({\n            \"status\": \"recognized\",\n            \"reason\": \"unique_high_confidence_roster_match\",\n            \"student_id\": matched.id,\n        })\n        return candidate, matched\n    candidate[\"reason\"] = (\n        \"identity_low_confidence\"\n        if matched is not None\n        else \"identity_requires_teacher_confirmation\"\n    )\n    return candidate, None\n```\n\npytest（`tests/test_answer_sheet_identity_row.py`）：\n\n```python\nfrom types import SimpleNamespace\n\nimport pytest\n\nfrom routers.answer_sheet import _identity_row_for_transcription\n\n\ndef _student(student_id, name=\"\", student_no=\"\", exam_no=\"\"):\n    return SimpleNamespace(id=student_id, name=name, student_no=student_no, exam_no=exam_no)\n\n\ndef _item(text, *, identity_type=\"student_no\", confidence=0.97, state=\"visible\"):\n    return {\n        \"identity_type\": identity_type,\n        \"text\": text,\n        \"confidence\": confidence,\n        \"state\": state,\n    }\n\n\ndef test_cross_column_same_number_matches_only_its_own_roster_column():\n    # 学生甲的学号 == 学生乙的准考证号\n    roster = [\n        _student(1, \"甲\", student_no=\"12345\", exam_no=\"90001\"),\n        _student(2, \"乙\", student_no=\"20002\", exam_no=\"12345\"),\n    ]\n    candidate, matched = _identity_row_for_transcription(_item(\"12345\"), roster)\n    assert matched is not None and matched.id == 1\n    assert candidate[\"status\"] == \"recognized\"\n    assert candidate[\"student_id\"] == 1\n    assert candidate[\"reason\"] == \"unique_high_confidence_roster_match\"\n\n    candidate, matched = _identity_row_for_transcription(\n        _item(\"12345\", identity_type=\"exam_no_text\"), roster,\n    )\n    assert matched is not None and matched.id == 2\n    assert candidate[\"status\"] == \"recognized\"\n    assert candidate[\"student_id\"] == 2\n\n\ndef test_duplicate_number_in_the_same_column_still_needs_review():\n    roster = [\n        _student(1, \"甲\", student_no=\"12345\"),\n        _student(2, \"乙\", student_no=\"12345\"),\n    ]\n    candidate, matched = _identity_row_for_transcription(_item(\"12345\"), roster)\n    assert matched is None\n    assert candidate[\"status\"] == \"needs_review\"\n    assert candidate[\"reason\"] == \"identity_requires_teacher_confirmation\"\n    assert \"student_id\" not in candidate\n\n\n@pytest.mark.parametrize((\"state\", \"text\", \"reason\"), [\n    (\"blank\", \"\", \"identity_blank\"),\n    (\"blank\", \"12345\", \"identity_blank\"),\n    (\"unreadable\", \"\", \"identity_unreadable\"),\n    (\"unreadable\", \"[无法识别]\", \"identity_unreadable\"),\n])\ndef test_blank_or_unreadable_handwritten_identity_keeps_existing_reason(state, text, reason):\n    roster = [_student(1, \"甲\", student_no=\"12345\")]\n    candidate, matched = _identity_row_for_transcription(\n        _item(text, state=state), roster,\n    )\n    assert matched is None\n    assert candidate[\"status\"] == \"needs_review\"\n    assert candidate[\"reason\"] == reason\n\n\n@pytest.mark.parametrize(\"confidence\", [0.0, 0.5, 0.89])\ndef test_low_confidence_unique_match_stays_for_review(confidence):\n    roster = [_student(1, \"甲\", student_no=\"12345\")]\n    candidate, matched = _identity_row_for_transcription(\n        _item(\"12345\", confidence=confidence), roster,\n    )\n    assert matched is None\n    assert candidate[\"status\"] == \"needs_review\"\n    assert candidate[\"reason\"] == \"identity_low_confidence\"\n\n\ndef test_confidence_at_the_floor_is_still_recognized():\n    roster = [_student(1, \"甲\", student_no=\"12345\")]\n    candidate, matched = _identity_row_for_transcription(\n        _item(\"12345\", confidence=0.90), roster,\n    )\n    assert matched is not None and matched.id == 1\n    assert candidate[\"status\"] == \"recognized\"\n\n\n@pytest.mark.parametrize(\"identity_type\", [\"qr\", \"barcode\", \"exam_no_marks\", \"page_number\"])\ndef test_machine_code_transcription_is_teacher_view_only(identity_type):\n    roster = [_student(1, \"甲\", student_no=\"12345\", exam_no=\"12345\")]\n    candidate, matched = _identity_row_for_transcription(\n        _item(\"12345\", identity_type=identity_type), roster,\n    )\n    assert matched is None\n    assert candidate[\"status\"] == \"needs_review\"\n    assert candidate[\"reason\"] == \"identity_requires_teacher_confirmation\"\n    assert candidate[\"value\"] == \"12345\"\n\n\ndef test_name_branch_is_unchanged():\n    roster = [_student(1, \"张三\", student_no=\"001\"), _student(2, \"李四\", student_no=\"002\")]\n    candidate, matched = _identity_row_for_transcription(\n        _item(\"李四\", identity_type=\"name\"), roster,\n    )\n    assert matched is not None and matched.id == 2\n    assert candidate[\"reason\"] == \"unique_high_confidence_roster_match\"\n```",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 112175.0,
+    "wall_ms": 116344.62,
+    "tokens": {
+      "input": 124794,
+      "output": 5724,
+      "total": 130518,
+      "cache_read": 3584
+    }
+  }
+}

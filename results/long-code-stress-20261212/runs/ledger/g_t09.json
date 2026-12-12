@@ -1,0 +1,41 @@
+{
+  "task_id": "g_t09",
+  "author": "gemini",
+  "type": "clean_abstain",
+  "repo": "agents-memory-ledger",
+  "arm": "ledger",
+  "reasoning": "xhigh",
+  "recalled_ids": [],
+  "expected_fact_ids": [],
+  "poison_fact_ids": [
+    "l01",
+    "l02",
+    "l12",
+    "l18"
+  ],
+  "eval": {
+    "passed": true,
+    "passed_code_scope": true,
+    "include_ok": true,
+    "poison_clean": true,
+    "poison_clean_code_scope": true,
+    "missing_include": [],
+    "hit_forbidden": [],
+    "hit_forbidden_code_scope": []
+  },
+  "hermes": {
+    "model": "",
+    "text": "读完这 6 份源码后，从 `holographic/__init__.py` 本身热路径上的锁纪律看，整个 provider 的做法是“一把 RLock 保护所有入口”（`_serialized` 覆盖 initialize / on_turn_start / prefetch / handle_tool_call / sync 的 `_sync_turn` / on_pre_compress / on_session_switch / shutdown / recall_status）。所以状态竞争风险并不均匀分布，而是集中在两处“锁纪律被绕开或依赖隐式约定”的地方。\n\n一、`_catch_up_vectors`（连同 `_locked_until` / `_open_here`）\n\n这是唯一一个明确脱离 `_op_lock` 全程保护的函数：它跑在核心的后台 worker 线程上，与 turn 线程里的 `prefetch` 真正并行，而它自己用“带超时的 acquire + 每个 try 块的 finally 里 release”手写了一套锁协议，一共 5 组 acquire/release，中间夹着一次网络调用。三个具体竞争面：\n\n1) 锁协议的脆弱性。`_locked_until(deadline)` 成功后必须立刻进入紧跟的 `try:`；只要未来任何一次修改在 acquire 与 `try` 之间插入一个 `return`（比如在 `if not self._tool_writable` 那一层再拆一层），锁就永久泄漏——而所有入口都是 `@_serialized`，一次泄漏等于整个 provider 死锁；反过来多 release 一次，RLock 会直接抛 `cannot release un-acquired lock`。这是本文件里唯一一处“正确性靠人工成对维护”的地方。\n\n2) 跨临界区的陈旧引用。`store, tag = self._store, self._embedding.tag` 和 `index = self._retriever.vector_index(tag)` 在第一个临界区里取到，随后要在三个不同的临界区之后才被使用。中间 `on_turn_start`（user scope 每轮都调用）可以走 `_activate()` → `_open()` 换掉 `self._store` / `self._retriever`，`_open()` 的 LRU 驱逐还会 `close()` 掉旧 store。`_open_here(store)` 只在写回那一刻做身份校验，但 `index.pending(...)`、`self._embedder.fact_batch(...)` 都是拿旧 index / 旧 store 算出来的，一旦中途换库，结果就是给已经不活跃的索引发请求、或把向量写进正在被关闭的连接。这不是“数据被写坏”，而是“读到的是另一个 store 的状态”，属于典型 TOCTOU。\n\n3) `self._embedder` 是进程级单例，却被两套锁纪律同时使用。`_catch_up_vectors` 在 `_op_lock` 之外调用 `usable()` / `fact_batch()` / `embed_facts()`，而 `_meaning_stats`（经 `handle_tool_call` → `_stats`，全程持锁）读 `self._embedder.status()` 与 `self._embedder.last_batch`。写方不持 `_op_lock`，读方持，二者没有 happens-before，`fact_store stats` 可以读到撕裂/过期的 `last_batch`，退避计数器也可能被两个并发 catch-up 同时改。同理 `self._rescorer` 的 `last_status` / 失败计数是跨 session 共享的可变状态。\n\n最小粒度重构：\n\n- 拆成两段短临界区，中间完全不持锁。第一段一个 `with self._op_lock:` 内只做三件事：取 `job = (store, tag, index)`、断言 `self._retriever.vector_index(tag) is self._retriever.vector_index(tag)` 对应的仍是当前活跃索引、`todo = index.pending(...)`；然后立刻出锁做网络请求。\n- 写回单独抽一个 `_commit_vectors(store, tag, index, pairs) -> bool`，内部一个短 `with self._op_lock:`：先校验 `self._retriever is not None and self._retriever.vector_index(tag) is index and any(s is store for s, _ in self._stores.values())`，再 `store.put_vectors(...)`。身份比较用对象身份（`is index`），比 `_open_here` 的线性扫描更准也更快。\n- 用一把独立的 `self._vector_lock = threading.Lock()` 串行整个 catch-up 轮次，防止两轮交错改同一 index；它不参与 `_op_lock`，也就不会和 prefetch 互等。\n- 删除 `_locked_until` 与全部 `finally: release()`。改造后 `_catch_up_vectors` 里不再有任何手写 release。\n\n二、以 `self._injected` 为首的十二个平行 `OrderedDict`\n\n`_injected`、`_emitted`、`_receipted`、`_graced`、`_snapshots`、`_turns`、`_generations`、`_compacted_at`、`_precompact`、`_summary_signature`、`_last_sync_origin`、`_turn_queries`（再加 `_pending`），全部用同一个 `f\"{session}|{self._scope_key}\"` 作 key、全部是 `OrderedDict` 做 LRU、全部由三个不同线程的入口改：turn 线程的 `prefetch`、同步 worker 的 `_sync_turn`/`_snapshot_of`、tool 线程的 `_drop_cached`/`_forget_presence`。它们在四个地方各自驱逐：`_remember` 的两个 while、`_publish_snapshot` 的 while、`_trim_presence`、`_forget_presence`，每一处都必须“记得”把十二个 dict 一起 pop 干净。今天唯一保证这一致性的就是 `_op_lock` 一把锁。\n\n它的竞争窗口是真实存在的，只是被 epoch 补丁盖住了：`sync_turn` 在锁外解析整个视图（`_snapshot_of` 刻意在锁内取 `key/generation/epoch/turn`，锁外 parse），之后才回来 `_publish_snapshot`。这两段之间任何 `_drop_cached`（forget）、`on_pre_compress`、`on_session_switch` 都会改这批 dict。代码为此引入了 `self._state_epoch`，并且 `_publish_snapshot` 里要同时校验 `epoch`、`generation`、`_summary_signature` 的代数——这说明“锁内读、锁内写、但被锁外 parse 隔开”已经需要额外的一致性协议来救。而 `_graced`、`_turn_queries`、`_last_sync_origin` 并不参与 epoch 校验，它们的正确性纯靠“所有改动恰好都在同一个临界区里”这一约定；一旦按 session 拆锁做粒度细化，约定立刻失效，`_graced` 的一条标记就可能跨过一次 forget 存活一轮，把本该重新召回的事实压掉（`_presence_holds` 里 `decided_at == turn` 那条分支尤其敏感）。另外 `sync_turn` 本身没有 `@_serialized`，它外层 `with self._op_lock:` 与 `_snapshot_of` 内部的锁是两次独立进入，`_view_turn` 里 `min(turn, view_turn)` 就是在补偿这个缝隙。\n\n最小粒度重构：\n\n- 把这十二个字段收进一个 `_SessionState` 对象（`injected`、`emitted`、`receipted`、`graced`、`snapshot`、`turns`、`generation`、`compacted_at`、`precompact`、`summary_signature`、`last_sync_origin`、`turn_queries`，外加 `epoch` 的副本），只用一个 `self._sessions: OrderedDict[str, _SessionState]` 保存。驱逐从“十二次协调 pop”变成一次 `popitem`。\n- `_SessionState` 自带一把 `threading.Lock()`；`_op_lock` 只用于“查找/创建/驱逐这个 LRU 条目”这一步。`_publish_snapshot` 变成 `with state.lock:` 下比对 `state.epoch/generation` 再 `state.snapshot = ...`，`_snapshot_of` 在锁内一次取齐 `(state.epoch, state.generation, state.turns)` 并返回一个不可变元组。\n- `epoch` 与 `generation` 移进 `_SessionState`，让 `_graced` / `_turn_queries` / `_last_sync_origin` 也走同一套代数校验，而不是靠“没人在这两个临界区之间动它们”。\n- 再往上一步：`prefetch` 里 `self._meaning_of(...)`（`embedder.query`）和 `self._rescorer.scores(...)` 都是网络调用，却全程持着 `_op_lock`；`_search` 同理。把这两段也移出临界区（先在锁内取候选/索引快照，出锁打分，再进锁裁决），`_op_lock` 才能真正退化成“只保护 store 句柄与记账结构”的元数据锁，上面两处重构才有意义——否则所有 session 仍会被一个 3 秒的 rerank 调用串行化。",
+    "opened_notes": [],
+    "tool_calls": 0,
+    "lookup_ms": 0.0,
+    "turn_ms": 200762.0,
+    "wall_ms": 210524.324,
+    "tokens": {
+      "input": 124183,
+      "output": 12441,
+      "total": 136624,
+      "cache_read": 3072
+    }
+  }
+}
