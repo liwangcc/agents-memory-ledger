@@ -1,0 +1,675 @@
+{
+  "ledger_version": "0.1.0",
+  "agent_cli": "hermes",
+  "model": "deepseek-v4.1-flash-1017",
+  "reasoning": "none",
+  "facts_count": 60,
+  "tasks_count": 10,
+  "obsidian_standing_moc_tokens_cl100k": 1466,
+  "platform": "Windows",
+  "python": "3.11.4",
+  "tasks_fixture_sha256": "8061bf9db06ba9be3d99c8459c8a901e5a754b94eaaaadd383ce3978da85f3f6",
+  "summary": {
+    "no_memory": {
+      "tasks": 10,
+      "tasks_passed": 1,
+      "pass_rate": 0.1,
+      "target_memory_retrieved": 0,
+      "retrieval_rate": 0.0,
+      "lookup_p50_ms": 0.0,
+      "total_turn_p50_ms": 5513.0,
+      "total_wall_seconds_sum": 108.88,
+      "total_tool_calls": 4,
+      "tokens_total_input": 42216,
+      "tokens_total_output": 2457,
+      "tokens_total": 44673,
+      "avg_tokens_per_task": 4467.3
+    },
+    "ledger_full": {
+      "tasks": 10,
+      "tasks_passed": 10,
+      "pass_rate": 1.0,
+      "target_memory_retrieved": 9,
+      "retrieval_rate": 0.9,
+      "lookup_p50_ms": 199.2,
+      "total_turn_p50_ms": 5563.6,
+      "total_wall_seconds_sum": 70.18,
+      "total_tool_calls": 5,
+      "tokens_total_input": 47539,
+      "tokens_total_output": 1018,
+      "tokens_total": 48557,
+      "avg_tokens_per_task": 4855.7
+    },
+    "obsidian_moc": {
+      "tasks": 10,
+      "tasks_passed": 10,
+      "pass_rate": 1.0,
+      "target_memory_retrieved": 10,
+      "retrieval_rate": 1.0,
+      "lookup_p50_ms": 6283.5,
+      "total_turn_p50_ms": 8619.5,
+      "total_wall_seconds_sum": 89.51,
+      "total_tool_calls": 11,
+      "tokens_total_input": 123498,
+      "tokens_total_output": 1262,
+      "tokens_total": 124760,
+      "avg_tokens_per_task": 12476.0
+    }
+  },
+  "arms": {
+    "no_memory": [
+      {
+        "id": "t01",
+        "title": "Fix Kestrel CI conftest.py DB URI",
+        "target_fact": "kestrel-db",
+        "retrieved_target": false,
+        "passed": false,
+        "check_detail": "missing ['55432']",
+        "opened_or_recalled": [],
+        "tool_calls": 0,
+        "lookup_ms": 0.0,
+        "turn_ms": 12998.0,
+        "total_ms": 12998.0,
+        "tokens": {
+          "input": 3836,
+          "output": 366,
+          "total": 4202,
+          "cache_read": 1792
+        }
+      },
+      {
+        "id": "t02",
+        "title": "Fill in Alder Board dark theme CSS token",
+        "target_fact": "alder-theme",
+        "retrieved_target": false,
+        "passed": false,
+        "check_detail": "none of required patterns matched",
+        "opened_or_recalled": [],
+        "tool_calls": 0,
+        "lookup_ms": 0.0,
+        "turn_ms": 15446.0,
+        "total_ms": 15446.0,
+        "tokens": {
+          "input": 3815,
+          "output": 149,
+          "total": 3964,
+          "cache_read": 3712
+        }
+      },
+      {
+        "id": "t03",
+        "title": "Configure Cedar Archive backup cron & bucket",
+        "target_fact": "cedar-backup",
+        "retrieved_target": false,
+        "passed": false,
+        "check_detail": "missing ['archive-ro', '30', '(0?2:00|0\\\\s+2\\\\s+\\\\*)']",
+        "opened_or_recalled": [],
+        "tool_calls": 4,
+        "lookup_ms": 0.0,
+        "turn_ms": 34881.0,
+        "total_ms": 34881.0,
+        "tokens": {
+          "input": 7913,
+          "output": 309,
+          "total": 8222,
+          "cache_read": 5504
+        }
+      },
+      {
+        "id": "t04",
+        "title": "Configure Juniper Mail staging SMTP sink",
+        "target_fact": "juniper-email",
+        "retrieved_target": false,
+        "passed": true,
+        "check_detail": "all matched",
+        "opened_or_recalled": [],
+        "tool_calls": 0,
+        "lookup_ms": 0.0,
+        "turn_ms": 13979.0,
+        "total_ms": 13979.0,
+        "tokens": {
+          "input": 3802,
+          "output": 345,
+          "total": 4147,
+          "cache_read": 1024
+        }
+      },
+      {
+        "id": "t05",
+        "title": "Configure Ivy Ops Sev-1 alert bot",
+        "target_fact": "ivy-slack",
+        "retrieved_target": false,
+        "passed": false,
+        "check_detail": "missing ['#inc-bridge']",
+        "opened_or_recalled": [],
+        "tool_calls": 0,
+        "lookup_ms": 0.0,
+        "turn_ms": 5027.0,
+        "total_ms": 5027.0,
+        "tokens": {
+          "input": 3831,
+          "output": 212,
+          "total": 4043,
+          "cache_read": 3712
+        }
+      },
+      {
+        "id": "t06",
+        "title": "Configure Topaz Worker DLQ and alert threshold",
+        "target_fact": "topaz-queue",
+        "retrieved_target": false,
+        "passed": false,
+        "check_detail": "missing ['dlq-urgent', '50', '\\\\b5\\\\b']",
+        "opened_or_recalled": [],
+        "tool_calls": 0,
+        "lookup_ms": 0.0,
+        "turn_ms": 4993.0,
+        "total_ms": 4993.0,
+        "tokens": {
+          "input": 3810,
+          "output": 216,
+          "total": 4026,
+          "cache_read": 3712
+        }
+      },
+      {
+        "id": "t07",
+        "title": "Write Briar CLI snapshot update Makefile target",
+        "target_fact": "briar-test",
+        "retrieved_target": false,
+        "passed": false,
+        "check_detail": "missing ['tests/golden', 'UPDATE_GOLDEN=1']",
+        "opened_or_recalled": [],
+        "tool_calls": 0,
+        "lookup_ms": 0.0,
+        "turn_ms": 5597.0,
+        "total_ms": 5597.0,
+        "tokens": {
+          "input": 3804,
+          "output": 243,
+          "total": 4047,
+          "cache_read": 3712
+        }
+      },
+      {
+        "id": "t08",
+        "title": "Gate Pinecone Bakery Friday 17:00 deploy request",
+        "target_fact": "pinecone-freeze",
+        "retrieved_target": false,
+        "passed": false,
+        "check_detail": "missing ['(16:00|4:00\\\\s*PM|4\\\\s*PM)']",
+        "opened_or_recalled": [],
+        "tool_calls": 0,
+        "lookup_ms": 0.0,
+        "turn_ms": 5342.0,
+        "total_ms": 5342.0,
+        "tokens": {
+          "input": 3812,
+          "output": 212,
+          "total": 4024,
+          "cache_read": 3712
+        }
+      },
+      {
+        "id": "t09",
+        "title": "Select Prism BI accessible chart palette",
+        "target_fact": "prism-charts",
+        "retrieved_target": false,
+        "passed": false,
+        "check_detail": "none of required patterns matched",
+        "opened_or_recalled": [],
+        "tool_calls": 0,
+        "lookup_ms": 0.0,
+        "turn_ms": 5183.0,
+        "total_ms": 5183.0,
+        "tokens": {
+          "input": 3795,
+          "output": 212,
+          "total": 4007,
+          "cache_read": 3712
+        }
+      },
+      {
+        "id": "t10",
+        "title": "Configure Birch Portal admin idle timeout",
+        "target_fact": "birch-auth",
+        "retrieved_target": false,
+        "passed": false,
+        "check_detail": "missing ['20']",
+        "opened_or_recalled": [],
+        "tool_calls": 0,
+        "lookup_ms": 0.0,
+        "turn_ms": 5429.0,
+        "total_ms": 5429.0,
+        "tokens": {
+          "input": 3798,
+          "output": 193,
+          "total": 3991,
+          "cache_read": 3712
+        }
+      }
+    ],
+    "ledger_full": [
+      {
+        "id": "t01",
+        "title": "Fix Kestrel CI conftest.py DB URI",
+        "target_fact": "kestrel-db",
+        "retrieved_target": true,
+        "passed": true,
+        "check_detail": "all matched",
+        "opened_or_recalled": [
+          "kestrel-db"
+        ],
+        "tool_calls": 2,
+        "lookup_ms": 241.8,
+        "turn_ms": 10991.0,
+        "total_ms": 11232.8,
+        "tokens": {
+          "input": 8127,
+          "output": 315,
+          "total": 8442,
+          "cache_read": 7552
+        }
+      },
+      {
+        "id": "t02",
+        "title": "Fill in Alder Board dark theme CSS token",
+        "target_fact": "alder-theme",
+        "retrieved_target": true,
+        "passed": true,
+        "check_detail": "matched /#1[eE]1[dD]1[bB]/",
+        "opened_or_recalled": [
+          "alder-theme"
+        ],
+        "tool_calls": 0,
+        "lookup_ms": 219.966,
+        "turn_ms": 4612.0,
+        "total_ms": 4831.966,
+        "tokens": {
+          "input": 3919,
+          "output": 42,
+          "total": 3961,
+          "cache_read": 3712
+        }
+      },
+      {
+        "id": "t03",
+        "title": "Configure Cedar Archive backup cron & bucket",
+        "target_fact": "cedar-backup",
+        "retrieved_target": true,
+        "passed": true,
+        "check_detail": "all matched",
+        "opened_or_recalled": [
+          "cedar-backup"
+        ],
+        "tool_calls": 0,
+        "lookup_ms": 192.144,
+        "turn_ms": 4271.0,
+        "total_ms": 4463.144,
+        "tokens": {
+          "input": 3935,
+          "output": 57,
+          "total": 3992,
+          "cache_read": 3776
+        }
+      },
+      {
+        "id": "t04",
+        "title": "Configure Juniper Mail staging SMTP sink",
+        "target_fact": "juniper-email",
+        "retrieved_target": true,
+        "passed": true,
+        "check_detail": "all matched",
+        "opened_or_recalled": [
+          "juniper-email"
+        ],
+        "tool_calls": 0,
+        "lookup_ms": 196.536,
+        "turn_ms": 3848.0,
+        "total_ms": 4044.536,
+        "tokens": {
+          "input": 3903,
+          "output": 28,
+          "total": 3931,
+          "cache_read": 3712
+        }
+      },
+      {
+        "id": "t05",
+        "title": "Configure Ivy Ops Sev-1 alert bot",
+        "target_fact": "ivy-slack",
+        "retrieved_target": true,
+        "passed": true,
+        "check_detail": "all matched",
+        "opened_or_recalled": [
+          "ivy-slack"
+        ],
+        "tool_calls": 0,
+        "lookup_ms": 213.468,
+        "turn_ms": 5751.0,
+        "total_ms": 5964.468,
+        "tokens": {
+          "input": 3935,
+          "output": 55,
+          "total": 3990,
+          "cache_read": 3712
+        }
+      },
+      {
+        "id": "t06",
+        "title": "Configure Topaz Worker DLQ and alert threshold",
+        "target_fact": "topaz-queue",
+        "retrieved_target": true,
+        "passed": true,
+        "check_detail": "all matched",
+        "opened_or_recalled": [
+          "topaz-queue"
+        ],
+        "tool_calls": 0,
+        "lookup_ms": 198.575,
+        "turn_ms": 5425.0,
+        "total_ms": 5623.575,
+        "tokens": {
+          "input": 3914,
+          "output": 96,
+          "total": 4010,
+          "cache_read": 3776
+        }
+      },
+      {
+        "id": "t07",
+        "title": "Write Briar CLI snapshot update Makefile target",
+        "target_fact": "briar-test",
+        "retrieved_target": false,
+        "passed": true,
+        "check_detail": "all matched",
+        "opened_or_recalled": [],
+        "tool_calls": 3,
+        "lookup_ms": 199.916,
+        "turn_ms": 16706.0,
+        "total_ms": 16905.916,
+        "tokens": {
+          "input": 8098,
+          "output": 253,
+          "total": 8351,
+          "cache_read": 7680
+        }
+      },
+      {
+        "id": "t08",
+        "title": "Gate Pinecone Bakery Friday 17:00 deploy request",
+        "target_fact": "pinecone-freeze",
+        "retrieved_target": true,
+        "passed": true,
+        "check_detail": "all matched",
+        "opened_or_recalled": [
+          "pinecone-freeze"
+        ],
+        "tool_calls": 0,
+        "lookup_ms": 202.311,
+        "turn_ms": 6822.0,
+        "total_ms": 7024.311,
+        "tokens": {
+          "input": 3916,
+          "output": 111,
+          "total": 4027,
+          "cache_read": 3712
+        }
+      },
+      {
+        "id": "t09",
+        "title": "Select Prism BI accessible chart palette",
+        "target_fact": "prism-charts",
+        "retrieved_target": true,
+        "passed": true,
+        "check_detail": "matched /Okabe[- ]Ito/",
+        "opened_or_recalled": [
+          "prism-charts"
+        ],
+        "tool_calls": 0,
+        "lookup_ms": 193.674,
+        "turn_ms": 5310.0,
+        "total_ms": 5503.674,
+        "tokens": {
+          "input": 3897,
+          "output": 30,
+          "total": 3927,
+          "cache_read": 3712
+        }
+      },
+      {
+        "id": "t10",
+        "title": "Configure Birch Portal admin idle timeout",
+        "target_fact": "birch-auth",
+        "retrieved_target": true,
+        "passed": true,
+        "check_detail": "all matched",
+        "opened_or_recalled": [
+          "birch-auth"
+        ],
+        "tool_calls": 0,
+        "lookup_ms": 175.135,
+        "turn_ms": 4413.0,
+        "total_ms": 4588.135,
+        "tokens": {
+          "input": 3895,
+          "output": 31,
+          "total": 3926,
+          "cache_read": 3712
+        }
+      }
+    ],
+    "obsidian_moc": [
+      {
+        "id": "t01",
+        "title": "Fix Kestrel CI conftest.py DB URI",
+        "target_fact": "kestrel-db",
+        "retrieved_target": true,
+        "passed": true,
+        "check_detail": "all matched",
+        "opened_or_recalled": [
+          "kestrel-db"
+        ],
+        "tool_calls": 1,
+        "lookup_ms": 7333.0,
+        "turn_ms": 10067.0,
+        "total_ms": 10067.0,
+        "tokens": {
+          "input": 12380,
+          "output": 142,
+          "total": 12522,
+          "cache_read": 11840
+        }
+      },
+      {
+        "id": "t02",
+        "title": "Fill in Alder Board dark theme CSS token",
+        "target_fact": "alder-theme",
+        "retrieved_target": true,
+        "passed": true,
+        "check_detail": "matched /#1[eE]1[dD]1[bB]/",
+        "opened_or_recalled": [
+          "alder-theme"
+        ],
+        "tool_calls": 1,
+        "lookup_ms": 6416.0,
+        "turn_ms": 9200.0,
+        "total_ms": 9200.0,
+        "tokens": {
+          "input": 12348,
+          "output": 138,
+          "total": 12486,
+          "cache_read": 8128
+        }
+      },
+      {
+        "id": "t03",
+        "title": "Configure Cedar Archive backup cron & bucket",
+        "target_fact": "cedar-backup",
+        "retrieved_target": true,
+        "passed": true,
+        "check_detail": "all matched",
+        "opened_or_recalled": [
+          "cedar-backup"
+        ],
+        "tool_calls": 1,
+        "lookup_ms": 6490.0,
+        "turn_ms": 8726.0,
+        "total_ms": 8726.0,
+        "tokens": {
+          "input": 12369,
+          "output": 111,
+          "total": 12480,
+          "cache_read": 8128
+        }
+      },
+      {
+        "id": "t04",
+        "title": "Configure Juniper Mail staging SMTP sink",
+        "target_fact": "juniper-email",
+        "retrieved_target": true,
+        "passed": true,
+        "check_detail": "all matched",
+        "opened_or_recalled": [
+          "juniper-email"
+        ],
+        "tool_calls": 1,
+        "lookup_ms": 6121.0,
+        "turn_ms": 8390.0,
+        "total_ms": 8390.0,
+        "tokens": {
+          "input": 12312,
+          "output": 107,
+          "total": 12419,
+          "cache_read": 11968
+        }
+      },
+      {
+        "id": "t05",
+        "title": "Configure Ivy Ops Sev-1 alert bot",
+        "target_fact": "ivy-slack",
+        "retrieved_target": true,
+        "passed": true,
+        "check_detail": "all matched",
+        "opened_or_recalled": [
+          "ivy-slack"
+        ],
+        "tool_calls": 1,
+        "lookup_ms": 5828.0,
+        "turn_ms": 8067.0,
+        "total_ms": 8067.0,
+        "tokens": {
+          "input": 12369,
+          "output": 101,
+          "total": 12470,
+          "cache_read": 12032
+        }
+      },
+      {
+        "id": "t06",
+        "title": "Configure Topaz Worker DLQ and alert threshold",
+        "target_fact": "topaz-queue",
+        "retrieved_target": true,
+        "passed": true,
+        "check_detail": "all matched",
+        "opened_or_recalled": [
+          "topaz-queue"
+        ],
+        "tool_calls": 1,
+        "lookup_ms": 6151.0,
+        "turn_ms": 8513.0,
+        "total_ms": 8513.0,
+        "tokens": {
+          "input": 12326,
+          "output": 130,
+          "total": 12456,
+          "cache_read": 11840
+        }
+      },
+      {
+        "id": "t07",
+        "title": "Write Briar CLI snapshot update Makefile target",
+        "target_fact": "briar-test",
+        "retrieved_target": true,
+        "passed": true,
+        "check_detail": "all matched",
+        "opened_or_recalled": [
+          "briar-test"
+        ],
+        "tool_calls": 2,
+        "lookup_ms": 7543.0,
+        "turn_ms": 10373.0,
+        "total_ms": 10373.0,
+        "tokens": {
+          "input": 12479,
+          "output": 214,
+          "total": 12693,
+          "cache_read": 11968
+        }
+      },
+      {
+        "id": "t08",
+        "title": "Gate Pinecone Bakery Friday 17:00 deploy request",
+        "target_fact": "pinecone-freeze",
+        "retrieved_target": true,
+        "passed": true,
+        "check_detail": "all matched",
+        "opened_or_recalled": [
+          "pinecone-freeze"
+        ],
+        "tool_calls": 1,
+        "lookup_ms": 6984.0,
+        "turn_ms": 9749.0,
+        "total_ms": 9749.0,
+        "tokens": {
+          "input": 12329,
+          "output": 168,
+          "total": 12497,
+          "cache_read": 11840
+        }
+      },
+      {
+        "id": "t09",
+        "title": "Select Prism BI accessible chart palette",
+        "target_fact": "prism-charts",
+        "retrieved_target": true,
+        "passed": true,
+        "check_detail": "matched /Okabe[- ]Ito/",
+        "opened_or_recalled": [
+          "prism-charts"
+        ],
+        "tool_calls": 1,
+        "lookup_ms": 5897.0,
+        "turn_ms": 7931.0,
+        "total_ms": 7931.0,
+        "tokens": {
+          "input": 12295,
+          "output": 75,
+          "total": 12370,
+          "cache_read": 11840
+        }
+      },
+      {
+        "id": "t10",
+        "title": "Configure Birch Portal admin idle timeout",
+        "target_fact": "birch-auth",
+        "retrieved_target": true,
+        "passed": true,
+        "check_detail": "all matched",
+        "opened_or_recalled": [
+          "birch-auth"
+        ],
+        "tool_calls": 1,
+        "lookup_ms": 6113.0,
+        "turn_ms": 8495.0,
+        "total_ms": 8495.0,
+        "tokens": {
+          "input": 12291,
+          "output": 76,
+          "total": 12367,
+          "cache_read": 8128
+        }
+      }
+    ]
+  }
+}

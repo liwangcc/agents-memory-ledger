@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-label="Agents' Memory Ledger vs Holographic vs Obsidian benchmark comparison">
+  <defs>
+    <style>
+      .bg { fill: #0d1117; }
+      .card { fill: #161b22; stroke: #30363d; stroke-width: 1; rx: 12; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 20px; font-weight: 700; fill: #f0f6fc; }
+      .subtitle { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 12.5px; fill: #8b949e; }
+      .panel-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 14px; font-weight: 700; fill: #e6edf3; }
+      .panel-sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 11px; fill: #8b949e; }
+      .label { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 12px; fill: #c9d1d9; }
+      .label-bold { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #f0f6fc; }
+      .val { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; font-weight: 700; fill: #f0f6fc; }
+      .val-muted { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; fill: #8b949e; }
+      .track { fill: #21262d; rx: 4; }
+      .bar-ledger { fill: #2ea043; rx: 4; }
+      .bar-holo { fill: #d29922; rx: 4; }
+      .bar-lex { fill: #6e7681; rx: 4; }
+      .bar-obs { fill: #f85149; rx: 4; }
+      .badge-bg { fill: #1b4721; stroke: #2ea043; stroke-width: 1; rx: 10; }
+      .badge-txt { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; font-weight: 700; fill: #7ee787; }
+      .footer { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 11px; fill: #8b949e; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="960" height="560" rx="14"/>
+
+  <!-- Header -->
+  <text x="28" y="38" class="title">Agents' Memory Ledger vs. Holographic v0.30.1 vs. Obsidian MOC</text>
+  <text x="28" y="58" class="subtitle">Reproducible local synthetic benchmarks (100-query retrieval + 10 end-to-end tasks on Hermes CLI) · ~264 MiB RAM · ~2.37 GiB VRAM</text>
+
+  <!-- Legend -->
+  <rect x="652" y="22" width="12" height="12" class="bar-ledger"/>
+  <text x="670" y="32" class="label-bold">Ledger Full</text>
+  <rect x="748" y="22" width="12" height="12" class="bar-holo"/>
+  <text x="766" y="32" class="label">Holographic+Gate</text>
+  <rect x="875" y="22" width="12" height="12" class="bar-obs"/>
+  <text x="893" y="32" class="label">Obsidian</text>
+
+  <!-- Panel 1: Top-Left — Recall Hit@5 (100 queries) -->
+  <rect x="24" y="76" width="448" height="214" class="card"/>
+  <text x="42" y="102" class="panel-title">1. Recall Hit@5 (100-Query Bilingual Suite)</text>
+  <text x="42" y="118" class="panel-sub">60 positive (named + cross-lingual paraphrases) + 40 negative distractors</text>
+
+  <text x="42" y="146" class="label-bold">Ledger Full Dual-LoRA</text>
+  <rect x="42" y="153" width="280" height="14" class="track"/>
+  <rect x="42" y="153" width="280" height="14" class="bar-ledger"/>
+  <text x="330" y="164" class="val">100.0% (60/60)</text>
+
+  <text x="42" y="186" class="label">Obsidian + Standing MOC (pull)</text>
+  <rect x="42" y="193" width="280" height="14" class="track"/>
+  <rect x="42" y="193" width="275" height="14" class="bar-obs"/>
+  <text x="330" y="204" class="val">98.3% (59/60)</text>
+
+  <text x="42" y="226" class="label">Holographic + BGE-M3 Gate</text>
+  <rect x="42" y="233" width="280" height="14" class="track"/>
+  <rect x="42" y="233" width="229" height="14" class="bar-holo"/>
+  <text x="330" y="244" class="val">81.7% (49/60)</text>
+
+  <text x="42" y="266" class="label">Holographic Lexical Only</text>
+  <rect x="42" y="273" width="280" height="14" class="track"/>
+  <rect x="42" y="273" width="196" height="14" class="bar-lex"/>
+  <text x="330" y="284" class="val-muted">70.0% (42/60)</text>
+
+  <!-- Panel 2: Top-Right — Token Signal Density -->
+  <rect x="488" y="76" width="448" height="214" class="card"/>
+  <text x="506" y="102" class="panel-title">2. Token Signal Density (Higher = Cleaner)</text>
+  <text x="506" y="118" class="panel-sub">Target fact tokens / total memory-related prompt tokens across 100 turns</text>
+  <rect x="816" y="86" width="106" height="20" class="badge-bg"/>
+  <text x="826" y="100" class="badge-txt">147x cleaner</text>
+
+  <text x="506" y="150" class="label-bold">Ledger Full Dual-LoRA (SNR 7.5:1)</text>
+  <rect x="506" y="158" width="270" height="16" class="track"/>
+  <rect x="506" y="158" width="270" height="16" class="bar-ledger"/>
+  <text x="786" y="170" class="val">50.0%</text>
+
+  <text x="506" y="196" class="label">Holographic + BGE-M3 Gate (SNR 2.3:1)</text>
+  <rect x="506" y="204" width="270" height="16" class="track"/>
+  <rect x="506" y="204" width="217" height="16" class="bar-holo"/>
+  <text x="786" y="216" class="val">40.1%</text>
+
+  <text x="506" y="242" class="label">Obsidian + Standing MOC (826 tok/turn)</text>
+  <rect x="506" y="250" width="270" height="16" class="track"/>
+  <rect x="506" y="250" width="4" height="16" class="bar-obs"/>
+  <text x="786" y="262" class="val" fill="#ff7b72">0.34%</text>
+  <text x="506" y="280" class="panel-sub">Standing MOC injects 2,940 irrelevant catalog lines (1.7% even w/o tool calls)</text>
+
+  <!-- Panel 3: Bottom-Left — Memory Lookup Latency P50 -->
+  <rect x="24" y="306" width="448" height="214" class="card"/>
+  <text x="42" y="332" class="panel-title">3. Memory Lookup Latency P50 (Lower = Faster)</text>
+  <text x="42" y="348" class="panel-sub">Time spent retrieving memory before the model answers (100-query suite)</text>
+  <rect x="364" y="316" width="94" height="20" class="badge-bg"/>
+  <text x="375" y="330" class="badge-txt">48x faster</text>
+
+  <text x="42" y="380" class="label-bold">Ledger Full Dual-LoRA (local CUDA)</text>
+  <rect x="42" y="388" width="270" height="16" class="track"/>
+  <rect x="42" y="388" width="8" height="16" class="bar-ledger"/>
+  <text x="322" y="400" class="val">141 ms (0.14 s)</text>
+
+  <text x="42" y="426" class="label">Holographic + BGE-M3 Gate</text>
+  <rect x="42" y="434" width="270" height="16" class="track"/>
+  <rect x="42" y="434" width="4" height="16" class="bar-holo"/>
+  <text x="322" y="446" class="val">30 ms (no rerank)</text>
+
+  <text x="42" y="472" class="label">Obsidian + MOC (read_file round-trip)</text>
+  <rect x="42" y="480" width="270" height="16" class="track"/>
+  <rect x="42" y="480" width="270" height="16" class="bar-obs"/>
+  <text x="322" y="492" class="val" fill="#ff7b72">6,726 ms (6.73 s)</text>
+  <text x="42" y="510" class="panel-sub">Obsidian adds 63 extra LLM tool round-trips &amp; +4,192 net input tokens/query</text>
+
+  <!-- Panel 4: Bottom-Right — 10 Real Coding/Ops Tasks End-to-End -->
+  <rect x="488" y="306" width="448" height="214" class="card"/>
+  <text x="506" y="332" class="panel-title">4. 10 Real Tasks End-to-End (60 Buried Facts)</text>
+  <text x="506" y="348" class="panel-sub">Same Hermes CLI model · total tokens &amp; pass rate across 10 unguessable tasks</text>
+  <rect x="786" y="316" width="136" height="20" class="badge-bg"/>
+  <text x="795" y="330" class="badge-txt">2.6x fewer tokens</text>
+
+  <text x="506" y="380" class="label-bold">Ledger Full (Push) · 10/10 Pass · 5.6 s P50</text>
+  <rect x="506" y="388" width="270" height="16" class="track"/>
+  <rect x="506" y="388" width="105" height="16" class="bar-ledger"/>
+  <text x="786" y="400" class="val">48.6k tok</text>
+
+  <text x="506" y="426" class="label">Obsidian 60-Note MOC (Pull) · 10/10 Pass · 8.6 s P50</text>
+  <rect x="506" y="434" width="270" height="16" class="track"/>
+  <rect x="506" y="434" width="270" height="16" class="bar-obs"/>
+  <text x="786" y="446" class="val" fill="#ff7b72">124.8k tok</text>
+
+  <text x="506" y="472" class="label">No-Memory Baseline · 1/10 Pass · 5.5 s P50</text>
+  <rect x="506" y="480" width="270" height="16" class="track"/>
+  <rect x="506" y="480" width="97" height="16" class="bar-lex"/>
+  <text x="786" y="492" class="val-muted">44.7k tok</text>
+  <text x="506" y="510" class="panel-sub">Ledger lookup P50: 0.20 s vs Obsidian: 6.28 s (31.5x faster; +76.2k tok saved)</text>
+
+  <!-- Footer -->
+  <text x="28" y="544" class="footer">Receipts &amp; scripts: benchmarks/synthetic-semantic.json · benchmarks/real-tasks.json · benchmarks/results/ (100% synthetic, Windows + RTX 4060 Laptop GPU)</text>
+</svg>

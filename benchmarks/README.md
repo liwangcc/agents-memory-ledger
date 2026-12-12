@@ -44,6 +44,26 @@ python benchmarks/run_holographic.py --fixture benchmarks/synthetic-semantic.jso
 python benchmarks/run_obsidian.py --fixture benchmarks/synthetic-semantic.json --hermes hermes --workers 4 --out obsidian.json
 ```
 
+## Ledger 0.1.0：端到端真实任务实测（60 条记忆 / 10 道独特项目任务）
+
+[端到端任务集](real-tasks.json)在 60 条 100% 虚构记忆中埋入 10 条无法靠常识猜出的独特工程约束（自定义测试端口 `55432`、深色背景色值 `#1E1D1B`、对象桶 `archive-ro`、`Mailpit:1025`、事故频道 `#inc-bridge`、死信队列 `dlq-urgent`、`UPDATE_GOLDEN=1`、周五 `16:00` 发版冻结、`Okabe-Ito` 调色板、`20` 分钟硬件密钥超时），使用同一 **Hermes CLI**（`deepseek-v4.1-flash-1017`，`--reasoning none`）对比无记忆、Ledger 完整双 LoRA（推送式）与 Obsidian 60 篇常驻 MOC（拉取式）：
+
+| 对照组（60 条记忆 / 10 道任务） | 任务通过 | 检索耗时 P50 | 整轮耗时 P50 | 10 题总耗时 | 10 题总 Token | 平均 Token / 题 | 回执 |
+|---|---:|---:|---:|---:|---:|---:|---|
+| 无记忆基线 | 1 / 10 (10%) | — | 5.51 s | 108.9 s | 44,673 | 4,467 | [回执](results/windows-real-tasks-comparison.json) |
+| **Ledger 完整双 LoRA（推送式）** | **10 / 10 (100%)** | **0.20 s** | **5.56 s** | **70.2 s** | **48,557** | **4,856** | [回执](results/windows-real-tasks-comparison.json) |
+| Obsidian 60 篇 MOC（拉取式，常驻 1,466 tok） | 10 / 10 (100%) | **6.28 s** | **8.62 s** | 89.5 s | **124,760** | **12,476** | [回执](results/windows-real-tasks-comparison.json) |
+
+复跑命令：
+
+```bash
+python benchmarks/run_real_tasks.py --hermes hermes \
+  --semantic-python <模型Python> --embedding-model <bge-m3目录> \
+  --reranker-model <qwen3-base目录> \
+  --reranker-adapter models/recall-lora/adapter.safetensors \
+  --reminder-adapter models/keep-lora --out real-tasks.json
+```
+
 ## Ledger 0.1.0：不下载模型的回环冒烟测试
 
 [合成输入和标签](synthetic.json)包含 8 条虚构事实、10 条有目标问题和 2 条无须召回的负例，覆盖中文、英文、跨语关键词和近邻干扰；无真实学习者或个人库资料。

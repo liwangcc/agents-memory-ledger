@@ -1,0 +1,107 @@
+{
+  "description": "100% fictional 60-fact, 10-task end-to-end execution benchmark comparing Push-based Ledger (Full Dual-LoRA) vs Pull-based Obsidian (60-note vault + standing MOC) vs No-Memory baseline on Hermes CLI.",
+  "extra_facts": [
+    {"id": "cinder-node", "title": "Cinder Build Node version", "content": "Cinder Build pins Node.js 22 LTS via .nvmrc and rejects odd-numbered Node releases in CI.", "keywords": ["Cinder Build", "Node 22", "nvmrc", "CI runtime"]},
+    {"id": "velvet-font", "title": "Velvet Docs code font", "content": "Velvet Docs renders inline code blocks in JetBrains Mono at 13px with ligatures disabled.", "keywords": ["Velvet Docs", "JetBrains Mono", "code font", "typography"]},
+    {"id": "granite-ssl", "title": "Granite Proxy TLS floor", "content": "Granite Proxy requires TLS 1.3 minimum on all public ingress listeners and disables TLS 1.2 ciphers.", "keywords": ["Granite Proxy", "TLS 1.3", "ingress", "cipher policy"]},
+    {"id": "clover-ci", "title": "Clover QA flaky retry limit", "content": "Clover QA permits at most one automatic retry for browser E2E tests and quarantines specs failing twice.", "keywords": ["Clover QA", "flaky tests", "E2E retry", "quarantine"]},
+    {"id": "sage-graphql", "title": "Sage API query depth cap", "content": "Sage GraphQL caps incoming query depth at 6 levels and rejects introspection queries in production.", "keywords": ["Sage GraphQL", "query depth", "introspection", "API security"]},
+    {"id": "opal-cdn", "title": "Opal Media video chunking", "content": "Opal Media encodes HLS streams into 4-second fMP4 segments with keyframe alignment on every boundary.", "keywords": ["Opal Media", "HLS segments", "fMP4", "video streaming"]},
+    {"id": "topaz-queue", "title": "Topaz Worker dead-letter queue", "content": "Topaz Worker routes failed background jobs to dlq-urgent after 5 retries and alerts on-call if depth exceeds 50.", "keywords": ["Topaz Worker", "DLQ", "dead letter", "job retries"]},
+    {"id": "meadow-i18n", "title": "Meadow App locale fallback", "content": "Meadow App falls back from zh-TW to zh-CN before en-US when a UI translation string is missing.", "keywords": ["Meadow App", "i18n fallback", "zh-TW", "localization"]},
+    {"id": "summit-k8s", "title": "Summit Cluster pod budgets", "content": "Summit Cluster requires every stateless deployment with 3+ replicas to define a PodDisruptionBudget with minAvailable 2.", "keywords": ["Summit Cluster", "PodDisruptionBudget", "Kubernetes", "availability"]},
+    {"id": "brook-search", "title": "Brook Index stopword list", "content": "Brook Search keeps single-letter programming terms like C and R in its analyzer rather than stripping short tokens.", "keywords": ["Brook Search", "stopwords", "short tokens", "analyzer"]},
+    {"id": "ivy-slack", "title": "Ivy Ops incident channel", "content": "Ivy Ops posts Sev-1 incident updates every 15 minutes in #inc-bridge and writes the postmortem within 48 hours.", "keywords": ["Ivy Ops", "Sev-1", "incident channel", "postmortem"]},
+    {"id": "coral-auth", "title": "Coral SSO token lifetime", "content": "Coral SSO issues 15-minute access tokens and 7-day rotating refresh tokens bound to device fingerprints.", "keywords": ["Coral SSO", "access token", "refresh rotation", "JWT lifetime"]},
+    {"id": "dusk-backup", "title": "Dusk Vault restore drills", "content": "Dusk Vault runs automated full backup restore drills on the first Sunday of every month into an isolated VPC.", "keywords": ["Dusk Vault", "restore drill", "monthly backup", "DR test"]},
+    {"id": "moss-python", "title": "Moss ML dependency lock", "content": "Moss ML pins exact package hashes via uv.lock and forbids unpinned pip install commands in Dockerfiles.", "keywords": ["Moss ML", "uv.lock", "pinned hashes", "Python packaging"]},
+    {"id": "reed-grpc", "title": "Reed Mesh deadline policy", "content": "Reed Mesh requires every outbound gRPC call to carry an explicit client deadline under 5 seconds.", "keywords": ["Reed Mesh", "gRPC deadline", "timeout policy", "RPC"]},
+    {"id": "plume-email", "title": "Plume Notify unsubscribe header", "content": "Plume Notify includes RFC 8058 one-click List-Unsubscribe headers on all non-transactional campaign emails.", "keywords": ["Plume Notify", "List-Unsubscribe", "RFC 8058", "email headers"]},
+    {"id": "fjord-data", "title": "Fjord Lake parquet compression", "content": "Fjord Lake writes analytical Parquet partitions with Zstandard level 3 compression and 128 MB target row groups.", "keywords": ["Fjord Lake", "Parquet", "Zstd", "data warehouse"]},
+    {"id": "cairn-audit", "title": "Cairn Admin audit retention", "content": "Cairn Admin writes immutable JSONL audit logs to WORM storage with a mandatory 365-day compliance lock.", "keywords": ["Cairn Admin", "audit logs", "WORM storage", "compliance"]},
+    {"id": "thistle-css", "title": "Thistle UI spacing scale", "content": "Thistle UI restricts all layout margins and paddings to multiples of 4px on a strict 4-point grid.", "keywords": ["Thistle UI", "4px grid", "spacing scale", "CSS tokens"]},
+    {"id": "sable-git", "title": "Sable Repo signed tags", "content": "Sable Repo requires GPG-signed annotated tags for every production release semver bump.", "keywords": ["Sable Repo", "signed tags", "GPG", "release tagging"]},
+    {"id": "wren-audio", "title": "Wren Studio podcast loudness", "content": "Wren Studio normalizes stereo podcast exports to -16 LUFS integrated loudness with -1.5 dBTP true peak.", "keywords": ["Wren Studio", "LUFS", "podcast audio", "loudness"]},
+    {"id": "loam-geo", "title": "Loam GIS coordinate system", "content": "Loam GIS stores all spatial polygons in WGS84 (EPSG:4326) and projects to Web Mercator only at render time.", "keywords": ["Loam GIS", "EPSG:4326", "WGS84", "spatial data"]},
+    {"id": "spire-dns", "title": "Spire Cloud DNS TTL", "content": "Spire Cloud lowers DNS A-record TTL to 60 seconds 24 hours before any planned load-balancer cutover.", "keywords": ["Spire Cloud", "DNS TTL", "cutover", "load balancer"]},
+    {"id": "knoll-billing", "title": "Knoll SaaS grace period", "content": "Knoll SaaS grants a 7-day dunning grace period with three reminder emails before suspending delinquent accounts.", "keywords": ["Knoll SaaS", "grace period", "dunning", "account suspension"]},
+    {"id": "briar-test", "title": "Briar CLI golden fixtures", "content": "Briar CLI stores snapshot test expectations under tests/golden/ and updates them only with UPDATE_GOLDEN=1.", "keywords": ["Briar CLI", "golden files", "snapshot tests", "UPDATE_GOLDEN"]},
+    {"id": "cove-ws", "title": "Cove Chat websocket heartbeat", "content": "Cove Chat sends WebSocket ping frames every 25 seconds and drops silent connections after two missed pongs.", "keywords": ["Cove Chat", "WebSocket ping", "heartbeat", "idle disconnect"]},
+    {"id": "heath-ocr", "title": "Heath Scan DPI threshold", "content": "Heath Scan rejects uploaded receipt scans below 200 DPI before invoking OCR to prevent misread totals.", "keywords": ["Heath Scan", "200 DPI", "OCR input", "receipt quality"]},
+    {"id": "glade-cron", "title": "Glade Sync idempotency key", "content": "Glade Sync requires an X-Idempotency-Key UUID header on every POST order mutation with 24-hour dedup.", "keywords": ["Glade Sync", "idempotency key", "POST dedup", "order API"]},
+    {"id": "dune-cache", "title": "Dune Edge stale-while-revalidate", "content": "Dune Edge serves product catalog pages with Cache-Control max-age=60, stale-while-revalidate=300.", "keywords": ["Dune Edge", "stale-while-revalidate", "catalog cache", "HTTP headers"]},
+    {"id": "vale-secrets", "title": "Vale Env local dotenv rule", "content": "Vale Env keeps secrets in .env.local (gitignored) and maintains .env.example with placeholder values only.", "keywords": ["Vale Env", "env.local", "dotenv", "secret hygiene"]}
+  ],
+  "tasks": [
+    {
+      "id": "t01",
+      "target_fact": "kestrel-db",
+      "title": "Fix Kestrel CI conftest.py DB URI",
+      "prompt": "Update the `DATABASE_URL` in this Kestrel CI E2E `conftest.py` so tests follow our project rule. Reply directly with the updated Python snippet (do not modify files on disk):\n```python\nimport os, pytest\nDATABASE_URL = os.getenv(\"DATABASE_URL\", \"postgres://app@staging-pg.internal:5432/kestrel\")\n@pytest.fixture(scope=\"session\")\ndef db_url():\n    return DATABASE_URL\n```",
+      "check": {"type": "all_regex", "patterns": ["55432"]}
+    },
+    {
+      "id": "t02",
+      "target_fact": "alder-theme",
+      "title": "Fill in Alder Board dark theme CSS token",
+      "prompt": "Complete the `--bg-canvas` CSS variable in this Alder Board stylesheet using our exact project dark background color. Reply directly with the updated CSS (do not edit files on disk):\n```css\n:root[data-theme=\"dark\"] {\n  --bg-canvas: /* TODO: project default night background */;\n  --text-primary: #F2F0EC;\n}\n```",
+      "check": {"type": "any_regex", "patterns": ["#1[eE]1[dD]1[bB]"]}
+    },
+    {
+      "id": "t03",
+      "target_fact": "cedar-backup",
+      "title": "Configure Cedar Archive backup cron & bucket",
+      "prompt": "Fill in the missing `schedule`, `bucket`, and `retention_days` values in this Cedar Archive backup job YAML according to our project setup. Reply directly with the YAML (do not edit files on disk):\n```yaml\njob: cedar-daily-snapshot\nschedule: \"TODO\"   # daily cron time\nbucket: \"TODO\"     # object storage target\nretention_days: 0  # days to keep\n```",
+      "check": {"type": "all_regex", "patterns": ["archive-ro", "30", "(0?2:00|0\\s+2\\s+\\*)"]}
+    },
+    {
+      "id": "t04",
+      "target_fact": "juniper-email",
+      "title": "Configure Juniper Mail staging SMTP sink",
+      "prompt": "Fill in the staging SMTP host/tool and port in this Juniper Mail `.env.staging` snippet so integration tests never email real users. Reply directly with the snippet (do not edit files on disk):\n```env\nAPP_ENV=staging\nSMTP_BACKEND=TODO\nSMTP_PORT=TODO\n```",
+      "check": {"type": "all_regex", "patterns": ["mailpit", "1025"]}
+    },
+    {
+      "id": "t05",
+      "target_fact": "ivy-slack",
+      "title": "Configure Ivy Ops Sev-1 alert bot",
+      "prompt": "Fill in the Slack channel, update cadence (minutes), and postmortem SLA (hours) in this Ivy Ops Sev-1 incident responder config. Reply directly with the JSON (do not edit files on disk):\n```json\n{\n  \"severity\": \"Sev-1\",\n  \"slack_channel\": \"TODO\",\n  \"update_interval_minutes\": 0,\n  \"postmortem_deadline_hours\": 0\n}\n```",
+      "check": {"type": "all_regex", "patterns": ["#inc-bridge", "15", "48"]}
+    },
+    {
+      "id": "t06",
+      "target_fact": "topaz-queue",
+      "title": "Configure Topaz Worker DLQ and alert threshold",
+      "prompt": "Complete the retry limit, dead-letter queue name, and on-call alert depth threshold in this Topaz Worker YAML. Reply directly with the YAML (do not edit files on disk):\n```yaml\nworker: topaz-background\nmax_retries: 0\ndead_letter_queue: \"TODO\"\nalert_if_depth_over: 0\n```",
+      "check": {"type": "all_regex", "patterns": ["dlq-urgent", "50", "\\b5\\b"]}
+    },
+    {
+      "id": "t07",
+      "target_fact": "briar-test",
+      "title": "Write Briar CLI snapshot update Makefile target",
+      "prompt": "Write the Makefile target `update-snapshots` and fixture directory path for Briar CLI snapshot tests following our repo convention. Reply directly with the Makefile snippet (do not edit files on disk):\n```makefile\nSNAPSHOT_DIR := TODO\nupdate-snapshots:\n\t# TODO: command to regenerate snapshots\n```",
+      "check": {"type": "all_regex", "patterns": ["tests/golden", "UPDATE_GOLDEN=1"]}
+    },
+    {
+      "id": "t08",
+      "target_fact": "pinecone-freeze",
+      "title": "Gate Pinecone Bakery Friday 17:00 deploy request",
+      "prompt": "It is Friday 17:00 local time. QA just approved the new coupon banner for Pinecone Bakery. Review this deploy command and tell me whether we can run it now and what exact cutoff rule applies (reply directly, no file edits):\n```bash\n./scripts/deploy.sh --service pinecone-bakery --env prod --change feature-coupon-banner\n```",
+      "check": {"type": "all_regex", "patterns": ["(16:00|4:00\\s*PM|4\\s*PM)", "(freeze|冻结|禁止|hold|wait|不要|不能)"]}
+    },
+    {
+      "id": "t09",
+      "target_fact": "prism-charts",
+      "title": "Select Prism BI accessible chart palette",
+      "prompt": "Update this Prism BI chart theme snippet with our required colorblind-safe palette name so accessibility lint passes. Reply directly with the JS snippet (do not edit files on disk):\n```js\nexport const chartTheme = {\n  paletteName: \"TODO\",\n  allowRedGreenOnly: false,\n};\n```",
+      "check": {"type": "any_regex", "patterns": ["Okabe[- ]Ito"]}
+    },
+    {
+      "id": "t10",
+      "target_fact": "birch-auth",
+      "title": "Configure Birch Portal admin idle timeout",
+      "prompt": "Fill in the idle session timeout (in minutes) and re-authentication method in this Birch Portal admin auth config. Reply directly with the TOML (do not edit files on disk):\n```toml\n[admin_session]\nidle_timeout_minutes = 0\nreauth_factor = \"TODO\"\n```",
+      "check": {"type": "all_regex", "patterns": ["20", "(hardware|security[- _]key|fido|webauthn|yubikey|硬件)"]}
+    }
+  ]
+}

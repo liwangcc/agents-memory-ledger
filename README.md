@@ -6,7 +6,9 @@
 
 Instead of dumping an entire `MEMORY.md` or Obsidian Markdown folder into every prompt, Ledger keeps curated, versioned facts in one local SQLite store. Before each turn, a lightweight local sidecar (**BGE-M3** + one shared **Qwen3-Reranker-0.6B** base running two bundled 9 MB LoRAs for recall judging and save reminders) injects only relevant facts — and stays silent on small talk.
 
-[Recommended Full Install](#install-recommended-full-semantic--dual-lora) · [Hardware & Resource Footprint](#benchmarks--resource-footprint) · [Client Support (7 Agents)](#client-support) · [Try It in a Fresh Chat](#try-it-in-a-fresh-chat) · [Download ZIP](https://github.com/liwangcc/agents-memory-ledger/archive/refs/heads/main.zip)
+[Recommended Full Install (`-Full`)](#install-recommended-full-semantic--dual-lora) · [Benchmarks & Real Tasks](#benchmarks--resource-footprint) · [Client Support (7 Agents)](#client-support) · [Try It in a Fresh Chat](#try-it-in-a-fresh-chat) · [Download ZIP](https://github.com/liwangcc/agents-memory-ledger/archive/refs/heads/main.zip)
+
+![Agents' Memory Ledger vs. Holographic v0.30.1 vs. Obsidian MOC benchmark comparison](docs/images/benchmark-comparison.svg)
 
 ---
 
@@ -50,7 +52,21 @@ Measured on the **exact same** 100% synthetic 30-fact, 100-query bilingual & dis
   - **Best-case bias of isolated Q&A (pull vs. push):** Obsidian relies on the LLM *actively deciding* to check notes (**pull-based**). This clean single-question benchmark (`-t file` only, zero code/log clutter) is an **upper bound** for Obsidian — in real long coding tasks, models get absorbed in debugging/editing and silently skip checking the vault, whereas Ledger's pre-turn hook (**push-based**) runs deterministically regardless of task complexity.
 - Verifiable JSON receipts: [Ledger full](benchmarks/results/windows-semantic-bench-full.json) · [Ledger BGE-M3](benchmarks/results/windows-semantic-bench-embedding.json) · [Ledger lexical](benchmarks/results/windows-semantic-bench-lexical.json) · [Holographic + BGE-M3 outlier gate (kw)](benchmarks/results/windows-semantic-bench-holographic-emb-kw.json) · [Holographic + BGE-M3 outlier gate (no-kw)](benchmarks/results/windows-semantic-bench-holographic-emb-nokw.json) · [Holographic lexical](benchmarks/results/windows-semantic-bench-holographic-kw.json) · [Obsidian + Hermes CLI](benchmarks/results/windows-semantic-bench-obsidian-hermes.json).
 
-### 2. Bundled `keep-lora` (save-reminder LoRA) on unseen holdout sets
+### 2. End-to-end real task execution (10 unguessable tasks buried in 60 memories)
+
+To test real coding/ops work rather than trivia Q&A, we buried 10 unique project constraints (exact DB port `55432`, dark canvas hex `#1E1D1B`, backup bucket `archive-ro`, staging SMTP `Mailpit:1025`, incident channel `#inc-bridge`, DLQ `dlq-urgent`, `UPDATE_GOLDEN=1`, Friday `16:00` freeze, `Okabe-Ito` palette, `20`-min hardware-key timeout) inside a **60-fact** store and ran all 10 tasks end-to-end on the **same Hermes CLI agent** (`deepseek-v4.1-flash-1017`, `--reasoning none`, [`benchmarks/real-tasks.json`](benchmarks/real-tasks.json)):
+
+| Arm (60 buried facts, 10 real tasks) | Tasks passed | Memory lookup P50 | End-to-end turn P50 | Total time (10 tasks) | Total tokens (10 tasks) | Avg tokens / task |
+|---|---:|---:|---:|---:|---:|---:|
+| No-Memory baseline | 1 / 10 (10%) | — | 5.51 s | 108.9 s | 44,673 | 4,467 |
+| **Ledger Full Dual-LoRA (Push)** | **10 / 10 (100%)** | **0.20 s** *(199 ms)* | **5.56 s** | **70.2 s** | **48,557** *(+8.7% vs no-memory)* | **4,856** |
+| Obsidian 60-note Vault + MOC (Pull) | 10 / 10 (100%) | **6.28 s** *(31.5× slower)* | **8.62 s** *(+55%)* | 89.5 s | **124,760** *(2.57× more)* | **12,476** |
+
+- Without memory, the model fails **9 / 10** tasks (only guessing `Mailpit:1025` once).
+- **Ledger (push)** delivers **10 / 10** in **5.56 s P50** — virtually identical to no-memory latency (`5.51 s`) — for only **+8.7%** extra tokens (`48.6k` total).
+- **Obsidian 60-note MOC (pull)** burns **2.57× more total tokens** (`124.8k`, **+76.2k extra tokens** across just 10 tasks, with a 1,466-token standing MOC on every call) and takes **31.5× longer** on memory lookup (`6.28 s` vs `0.20 s`). Verifiable receipt: [`benchmarks/results/windows-real-tasks-comparison.json`](benchmarks/results/windows-real-tasks-comparison.json) · runner: [`benchmarks/run_real_tasks.py`](benchmarks/run_real_tasks.py).
+
+### 3. Bundled `keep-lora` (save-reminder LoRA) on unseen holdout sets
 
 [`models/keep-lora`](models/keep-lora/) shares the same `Qwen3-Reranker-0.6B` base (loaded once on CUDA, ~50 ms/message) to decide whether a user message states something worth saving:
 
@@ -63,7 +79,7 @@ Measured on the **exact same** 100% synthetic 30-fact, 100-query bilingual & dis
 
 Full training & acceptance logs: [`docs/TRAINING-RESULTS.md`](docs/TRAINING-RESULTS.md) (中文).
 
-### 3. Larger held-out & historical recall benchmarks (`recall-lora`, 360 & 618 queries)
+### 4. Larger held-out & historical recall benchmarks (`recall-lora`, 360 & 618 queries)
 
 - **360-row held-out `J-H` (165 answerable + 195 negative):** raising the full-text threshold to the current `KEEP=0.20` kept **147 / 165 (89.1%) Hit@5** with **0** targets lost (the 4 dropped from full text remained as pointers) while cutting wrong full-text facts on answerable queries by **72% (`97 → 27`)** and noise rows by **62% (`81 → 31`)** ([`benchmarks/results/keep-threshold-J-H.json`](benchmarks/results/keep-threshold-J-H.json)).
 - **618-row predecessor comparison (300 answerable):** Hit@5 counts queries with a target in the top 5 full-text results; non-target counts total extra facts shown across all 618 inputs:
@@ -101,26 +117,38 @@ The LoRA was trained on 27 synthetic stores (23,328 pairs) and held-out evaluate
 | **Apple Silicon (MPS)** | `bge-m3` (+ optional reranker with `SEMANTIC_DEVICE=mps`; macOS full verification pending) | ~0.2–0.3 s (predecessor M-series receipt) | Unified memory |
 | **No-model fallback** | Lexical-only (skips paraphrases & cross-lingual recall) | ~15 ms | ~90 MiB RAM |
 
-### Step 1: Install the Ledger CLI (Windows PowerShell)
+### One-command full install on Windows PowerShell (recommended)
 
-Requires **Python 3.11+**. Clone or extract the ZIP, then run:
+Requires **Python 3.11+**. Clone or extract the ZIP, then run **`install.ps1 -Full`**. It installs the Ledger CLI, detects CUDA vs. CPU, creates a dedicated `model-venv`, installs PyTorch + runtime packages, downloads `BAAI/bge-m3` (+ pinned `Qwen3-Reranker-0.6B` on CUDA), copies the bundled dual LoRAs into `%LOCALAPPDATA%\AgentsMemoryLedger\models`, runs `setup`, and verifies `status`:
 
 ```powershell
 git clone https://github.com/liwangcc/agents-memory-ledger.git
 cd agents-memory-ledger
+powershell -ExecutionPolicy Bypass -File installers/windows/install.ps1 -Full
+# Mainland China Hugging Face mirror:
+# powershell -ExecutionPolicy Bypass -File installers/windows/install.ps1 -Full -HfMirror
+```
+
+Then **open a new terminal** and run `agents-memory-ledger doctor` to finish any client-specific hook steps (e.g. trusting hooks in Codex `/hooks`).
+
+<details>
+<summary><strong>Manual 3-step install (custom Python environment, existing model paths, or Linux/WSL/macOS)</strong></summary>
+
+*(Linux / WSL / macOS CLI steps: see [docs/INSTALL.md](docs/INSTALL.md).)*
+
+**Step 1: Install the Ledger CLI only**
+
+```powershell
 powershell -ExecutionPolicy Bypass -File installers/windows/install.ps1
 ```
 
-**Open a new terminal** (so `agents-memory-ledger` is on your `PATH`), and `cd` back into the `agents-memory-ledger` directory.
+Open a new terminal and `cd` back into `agents-memory-ledger`.
 
-*(Linux / WSL / macOS instructions: see [docs/INSTALL.md](docs/INSTALL.md).)*
+**Step 2: Create the model Python environment & download base models**
 
-### Step 2: Create the model Python environment & download base models
-
-Both LoRA weights (`models/recall-lora/adapter.safetensors` and `models/keep-lora/`) are already bundled in this repository (9 MB each). You only need PyTorch + the two open base models (`peft` is **not** required):
+Both LoRA weights (`models/recall-lora/adapter.safetensors` and `models/keep-lora/`) are bundled in this repository (9 MB each; `peft` is **not** required):
 
 ```powershell
-# 1. Create a dedicated model venv (use the CUDA wheel index if you have an NVIDIA GPU)
 python -m venv .model-venv
 .\.model-venv\Scripts\python -m pip install --upgrade pip
 # NVIDIA GPU (CUDA 12.x):
@@ -128,45 +156,31 @@ python -m venv .model-venv
 # (Or CPU-only: .\.model-venv\Scripts\python -m pip install torch)
 .\.model-venv\Scripts\python -m pip install transformers safetensors sentence-transformers huggingface_hub
 
-# 2. Download BGE-M3 and the pinned Qwen3-Reranker-0.6B base
-# (Mainland China mirror if needed: $env:HF_ENDPOINT = "https://hf-mirror.com")
+# Mainland China mirror if needed: $env:HF_ENDPOINT = "https://hf-mirror.com"
 .\.model-venv\Scripts\hf download BAAI/bge-m3 --local-dir .\models\bge-m3
 .\.model-venv\Scripts\hf download Qwen/Qwen3-Reranker-0.6B --revision e61197ed45024b0ed8a2d74b80b4d909f1255473 --local-dir .\models\qwen3-base
 ```
 
-*(CPU-only users only need `BAAI/bge-m3` and can skip downloading `Qwen3-Reranker-0.6B`.)*
-
-### Step 3: Initialize Ledger + full dual-LoRA stack + agent adapters (one command)
-
-**With NVIDIA CUDA GPU (recommended full stack):**
+**Step 3: Initialize Ledger + full dual-LoRA stack + agent adapters**
 
 ```powershell
+# With NVIDIA CUDA GPU (recommended full stack):
 agents-memory-ledger setup `
   --semantic-python (Resolve-Path .\.model-venv\Scripts\python.exe).Path `
   --embedding-model (Resolve-Path .\models\bge-m3).Path `
   --reranker-model (Resolve-Path .\models\qwen3-base).Path `
   --reranker-adapter (Resolve-Path .\models\recall-lora\adapter.safetensors).Path `
   --reminder-adapter (Resolve-Path .\models\keep-lora).Path
-```
 
-**Without CUDA GPU (CPU-only semantic recall):**
-
-```powershell
+# Without CUDA GPU (CPU-only semantic recall):
 agents-memory-ledger setup `
   --semantic-python (Resolve-Path .\.model-venv\Scripts\python.exe).Path `
   --embedding-model (Resolve-Path .\models\bge-m3).Path
 ```
 
-`setup` creates your local store, loads the sidecar, auto-calibrates recall latency budgets on your hardware, installs adapters for detected clients (add `--no-agents` to register clients manually later with `agents-memory-ledger agents install <client>`), and runs a write/recall self-test.
+Verify with `agents-memory-ledger status` and `agents-memory-ledger doctor` (`"enabled": true`, `"state": "ready"`, `"judge_loaded": true`, and on CUDA `"reminder_loaded": true`).
 
-**Verify the full stack is active:**
-
-```powershell
-agents-memory-ledger status
-agents-memory-ledger doctor
-```
-
-Confirm `"enabled": true`, `"state": "ready"`, `"judge_loaded": true`, and (on CUDA) `"reminder_loaded": true`. Follow any client-specific finish steps printed under `next`.
+</details>
 
 <details>
 <summary><strong>Fallback: Lexical-only install (no models / no GPU — not recommended for daily use)</strong></summary>

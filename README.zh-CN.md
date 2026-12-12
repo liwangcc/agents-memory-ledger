@@ -6,7 +6,9 @@
 
 区别于把整本 `MEMORY.md` 或 Obsidian Markdown 文件夹硬塞进每轮上下文的做法，Ledger 把精炼、带版本号的事实保存在本机 SQLite 账本里；每轮对话前，由轻量的本地侧车（**BGE-M3** + 共用同一个 **Qwen3-Reranker-0.6B** 底座的两个 9 MB 微调 LoRA，分别负责**召回精排**与**保存提醒**）按需精准注入相关记忆，闲聊时保持安静。
 
-[推荐完整安装（语义＋双 LoRA）](#安装推荐完整语义＋双-lora-版) · [实测对比与显存占用](#实测对比与资源占用) · [客户端兼容表（7 家 Agent）](#客户端兼容表) · [下载源码 ZIP](https://github.com/liwangcc/agents-memory-ledger/archive/refs/heads/main.zip)
+[一键完整安装（`-Full`）](#安装推荐完整语义＋双-lora-版) · [实测对比与真实任务](#实测对比与资源占用) · [客户端兼容表（7 家 Agent）](#客户端兼容表) · [下载源码 ZIP](https://github.com/liwangcc/agents-memory-ledger/archive/refs/heads/main.zip)
+
+![Agents' Memory Ledger vs 上游 Holographic v0.30.1 vs Obsidian MOC 实测对比](docs/images/benchmark-comparison.svg)
 
 ---
 
@@ -50,7 +52,21 @@
   - **拉取式（Pull）的测试上限偏差**：Obsidian 完全依赖模型**主动想起来去查**；在干净的单问测试里（无长代码/日志干扰、仅文件工具），`59/60` 测出的是它的**最好情况上限**——真实复杂开发任务上下文越长，模型越容易顾着改代码而直接忽略知识库；而 Ledger 与 Holographic 走的是对话前**确定性推送（Push）**，不依赖模型自觉。
 - 可复算原始回执：[Ledger 完整版](benchmarks/results/windows-semantic-bench-full.json) · [Ledger BGE-M3](benchmarks/results/windows-semantic-bench-embedding.json) · [Ledger 纯词法](benchmarks/results/windows-semantic-bench-lexical.json) · [Holographic 向量离群门（同词）](benchmarks/results/windows-semantic-bench-holographic-emb-kw.json) · [Holographic 向量离群门（无词）](benchmarks/results/windows-semantic-bench-holographic-emb-nokw.json) · [Holographic 纯词法](benchmarks/results/windows-semantic-bench-holographic-kw.json) · [Obsidian + Hermes CLI](benchmarks/results/windows-semantic-bench-obsidian-hermes.json)。
 
-### 2. 随仓自带的提醒微调权重（`keep-lora`）留出集实测
+### 2. 端到端真实任务实测（60 条记忆里埋 10 道拿不到必做错的工程任务）
+
+为了测真实干活而不是纯问答，我们在 **60 条虚构记忆**里埋入 10 条完全无法靠常识猜出的独特项目事实（测试端口 `55432`、背景色 `#1E1D1B`、备份桶 `archive-ro`、测试发信 `Mailpit:1025`、事故频道 `#inc-bridge`、死信队列 `dlq-urgent`、`UPDATE_GOLDEN=1`、周五 `16:00` 冻结、`Okabe-Ito` 调色板、`20` 分钟硬件密钥超时），让**同一个 Hermes CLI（`deepseek-v4.1-flash-1017`，`--reasoning none`）**带着三套配置完成 10 道真实配置/代码任务（[`benchmarks/real-tasks.json`](benchmarks/real-tasks.json)）：
+
+| 对照组（60 条背景记忆 / 10 道真实工程任务） | 任务通过率 | 记忆检索耗时 P50 | 整轮端到端耗时 P50 | 10 题总耗时 | 10 题总 Token | 平均 Token / 题 |
+|---|---:|---:|---:|---:|---:|---:|
+| 无记忆基线 | 1 / 10 (10%) | — | 5.51 s | 108.9 s | 44,673 | 4,467 |
+| **Ledger 完整双 LoRA（推送式）** | **10 / 10 (100%)** | **0.20 s** *(199 ms)* | **5.56 s** | **70.2 s** | **48,557** *(仅比无记忆多 8.7%)* | **4,856** |
+| Obsidian 60 篇目录＋MOC（拉取式） | 10 / 10 (100%) | **6.28 s** *(慢 31.5 倍)* | **8.62 s** *(慢 55%)* | 89.5 s | **124,760** *(多烧 2.57 倍)* | **12,476** |
+
+- 无记忆时模型做错 **9 / 10**（只能猜错或反问用户，仅蒙对 1 题 `Mailpit:1025`）；
+- **Ledger（推送式）** **10 / 10 全过**，整轮 P50 耗时 **5.56 秒**（几乎与无记忆的 5.51 秒持平），10 题总消耗仅 **48,557 tokens**（比无记忆只多 8.7%）；
+- **Obsidian 60 篇 MOC（拉取式）** 虽然也能拿到 10/10，但**仅 10 道任务就多烧了 +76,203 tokens（2.57 倍）**（60 篇常驻 MOC 每轮占 1,466 tokens + 11 次工具往返），记忆查找慢 **31.5 倍**（6.28 秒 vs 0.20 秒），整轮耗时慢 **55%**。原始回执：[`benchmarks/results/windows-real-tasks-comparison.json`](benchmarks/results/windows-real-tasks-comparison.json) · 运行脚本：[`benchmarks/run_real_tasks.py`](benchmarks/run_real_tasks.py)。
+
+### 3. 随仓自带的提醒微调权重（`keep-lora`）留出集实测
 
 [`models/keep-lora`](models/keep-lora/README.zh-CN.md) 与召回精排共用同一个 `Qwen3-Reranker-0.6B` 底座（底座只加载一次，CUDA 上单句约 50 ms），自动判断用户这句话是否值得长期保存并提醒模型：
 
@@ -63,7 +79,7 @@
 
 完整训练与历次验收记录见 [`docs/TRAINING-RESULTS.md`](docs/TRAINING-RESULTS.md)。
 
-### 3. 大规模留出集与 618 题同题对照（`recall-lora`）
+### 4. 大规模留出集与 618 题同题对照（`recall-lora`）
 
 - **360 行留出集 `J-H`（165 可答题 + 195 负例）：** 采用现行 `KEEP=0.20` 门槛后，命中保持 **147 / 165（89.1%）** 且 **0 目标丢失**（退出全文的 4 条全部保留在指针行），同时把可答题错误全文压降 **72%（`97 → 27`）**、噪声行压降 **62%（`81 → 31`）**（[`benchmarks/results/keep-threshold-J-H.json`](benchmarks/results/keep-threshold-J-H.json)）。
 - **618 行前身同题对照（300 道有标准答案）：** 对比当时 Holographic v0.31.4（带同一套关键词，只计全文展示）：
@@ -101,72 +117,71 @@
 | **Apple Silicon（MPS）** | `bge-m3`（设 `SEMANTIC_DEVICE=mps`；macOS 全链路待补验收） | ~0.2–0.3 s（前身 M 系列回执） | 统一内存 |
 | **无模型降级版** | 纯词法（换说法/跨语会大量漏召回） | ~15 ms | ~90 MiB 内存 |
 
-### 第 1 步：安装 Ledger 主程序（Windows PowerShell）
+### Windows PowerShell 一键完整安装（推荐）
 
-需要 **Python 3.11+**。克隆仓库或解压源码 ZIP 后执行：
+需要 **Python 3.11+**。克隆仓库或解压源码 ZIP 后，直接运行 **`install.ps1 -Full`**——脚本会自动安装 Ledger CLI、检测 CUDA/CPU、建独立 `model-venv`、装匹配 PyTorch 与依赖、下载 `BAAI/bge-m3`（CUDA 机器同时下固定版本 `Qwen3-Reranker-0.6B`）、把随仓自带的两份 LoRA 拷贝到 `%LOCALAPPDATA%\AgentsMemoryLedger\models`（删源码目录也不影响运行），最后自动执行 `setup` 与状态验收：
 
 ```powershell
 git clone https://github.com/liwangcc/agents-memory-ledger.git
 cd agents-memory-ledger
-powershell -ExecutionPolicy Bypass -File installers/windows/install.ps1
+# 国内网络加 -HfMirror 自动走 hf-mirror.com：
+powershell -ExecutionPolicy Bypass -File installers/windows/install.ps1 -Full -HfMirror
+# 海外/直连 Hugging Face：
+# powershell -ExecutionPolicy Bypass -File installers/windows/install.ps1 -Full
 ```
 
-**新开一个终端**（让 `agents-memory-ledger` 进入 `PATH`），再 `cd` 回 `agents-memory-ledger` 仓库根目录。
+装完后**新开一个终端**运行 `agents-memory-ledger doctor`，按 `next` 提示完成各客户端收尾（如 Codex 里 `/hooks` 信任钩子）。
+
+<details>
+<summary><strong>手动分步安装（已有模型目录、自定义 Python 环境，或 Linux/WSL/macOS）</strong></summary>
 
 *（Linux / WSL / macOS 安装命令见 [docs/INSTALL.md](docs/INSTALL.md)。）*
 
-### 第 2 步：建模型环境并下载两个开源底座
-
-两份微调权重（`models/recall-lora/adapter.safetensors` 和 `models/keep-lora/`，各约 9 MB）**已经随本仓库自带**，且**不需要安装 `peft`**，只需准备 PyTorch 环境并下载两个开源底座：
+**第 1 步：仅安装 Ledger CLI**
 
 ```powershell
-# 1. 创建独立的模型虚拟环境
+powershell -ExecutionPolicy Bypass -File installers/windows/install.ps1
+```
+
+新开终端并 `cd` 回 `agents-memory-ledger` 仓库根目录。
+
+**第 2 步：建模型环境并下载开源底座**
+
+两份微调权重（`models/recall-lora/adapter.safetensors` 和 `models/keep-lora/`，各约 9 MB）已随仓自带，**无需安装 `peft`**：
+
+```powershell
 python -m venv .model-venv
 .\.model-venv\Scripts\python -m pip install --upgrade pip
 # 有 NVIDIA 显卡（CUDA 12.x）：
 .\.model-venv\Scripts\python -m pip install torch --index-url https://download.pytorch.org/whl/cu124
-# （纯 CPU 机器改为：.\.model-venv\Scripts\python -m pip install torch）
+# （纯 CPU 改为：.\.model-venv\Scripts\python -m pip install torch）
 .\.model-venv\Scripts\python -m pip install transformers safetensors sentence-transformers huggingface_hub
 
-# 2. 下载 BGE-M3 与固定版本的 Qwen3-Reranker-0.6B 官方底座
-# （国内网络可先设镜像：$env:HF_ENDPOINT = "https://hf-mirror.com"）
+# 国内网络可先设镜像：$env:HF_ENDPOINT = "https://hf-mirror.com"
 .\.model-venv\Scripts\hf download BAAI/bge-m3 --local-dir .\models\bge-m3
 .\.model-venv\Scripts\hf download Qwen/Qwen3-Reranker-0.6B --revision e61197ed45024b0ed8a2d74b80b4d909f1255473 --local-dir .\models\qwen3-base
 ```
 
-*（纯 CPU 机器只需下载 `BAAI/bge-m3`，可跳过 `Qwen3-Reranker-0.6B`。）*
-
-### 第 3 步：一条命令完成初始化、双 LoRA 挂载与客户端接入
-
-**有 NVIDIA CUDA 显卡（推荐完整版）：**
+**第 3 步：一条命令初始化、挂载双 LoRA 并接入客户端**
 
 ```powershell
+# 有 NVIDIA CUDA 显卡（推荐完整版）：
 agents-memory-ledger setup `
   --semantic-python (Resolve-Path .\.model-venv\Scripts\python.exe).Path `
   --embedding-model (Resolve-Path .\models\bge-m3).Path `
   --reranker-model (Resolve-Path .\models\qwen3-base).Path `
   --reranker-adapter (Resolve-Path .\models\recall-lora\adapter.safetensors).Path `
   --reminder-adapter (Resolve-Path .\models\keep-lora).Path
-```
 
-**无 CUDA 显卡（纯 CPU 语义版）：**
-
-```powershell
+# 无 CUDA 显卡（纯 CPU 语义版）：
 agents-memory-ledger setup `
   --semantic-python (Resolve-Path .\.model-venv\Scripts\python.exe).Path `
   --embedding-model (Resolve-Path .\models\bge-m3).Path
 ```
 
-`setup` 会自动建库、拉起侧车、在本机实测耗时并校准等待预算、为已检测到的客户端装好适配器（如想手动挑客户端，可加 `--no-agents` 后单独执行 `agents-memory-ledger agents install <客户端>`），并跑一次写入→召回→清除的自检。
+运行 `agents-memory-ledger status` 与 `agents-memory-ledger doctor`，确认 `"enabled": true`、`"state": "ready"`、`"judge_loaded": true`（CUDA 另有 `"reminder_loaded": true`）。
 
-**验收确认：**
-
-```powershell
-agents-memory-ledger status
-agents-memory-ledger doctor
-```
-
-确认输出中 `"enabled": true`、`"state": "ready"`、`"judge_loaded": true`，CUDA 机器还应有 `"reminder_loaded": true`。按输出中 `next` 完成各客户端重启或信任钩子。
+</details>
 
 <details>
 <summary><strong>降级方案：纯词法模式（不装模型 / 无显卡，不推荐日常主力使用）</strong></summary>

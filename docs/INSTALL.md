@@ -13,7 +13,10 @@ Windows 是目前完整验证过的宿主平台；Ubuntu（WSL）验证过安装
 现在还没有可以 `irm … | iex` 的在线安装地址。从源码目录或一个打好的 wheel 安装：
 
 ```powershell
-# 在 agents-memory-ledger 目录里
+# 推荐：一键安装 Ledger + 模型环境 + 下载底座 + 拷贝自带双 LoRA + setup 与状态验收（国内加 -HfMirror）
+powershell -ExecutionPolicy Bypass -File installers\windows\install.ps1 -Full -HfMirror
+
+# 仅安装 Ledger CLI（不下载模型，后续可手工运行 setup）
 powershell -ExecutionPolicy Bypass -File installers\windows\install.ps1
 
 # 或者指定要装的东西：wheel、源码目录，或任何 pip 认识的写法
