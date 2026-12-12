@@ -15,8 +15,10 @@
 | **Ledger 完整双 LoRA 栈（CUDA）** | **60 / 60 (100.0%)** | **88.2% (7.50:1)** | **8** | 8 / 40 | **140.8 / 165.8 ms** | **~29 tokens** | **0** | 264.1 MiB / 2.37 GiB | [回执](results/windows-semantic-bench-full.json) |
 | Ledger 仅 BGE-M3（CUDA） | 57 / 60 (95.0%) | 72.2% (2.59:1) | 22 | 18 / 40 | 52.4 / 71.8 ms | ~33 tokens | **0** | 205.3 MiB / 1.21 GiB | [回执](results/windows-semantic-bench-embedding.json) |
 | Ledger 纯词法（无模型） | 42 / 60 (70.0%) | 68.9% (2.21:1) | 19 | 15 / 40 | 24.6 / 29.9 ms | ~26 tokens | **0** | 98.4 MiB / 0 | [回执](results/windows-semantic-bench-lexical.json) |
-| 上游 Holographic `v0.30.1`（同关键词） | 42 / 60 (70.0%) | 68.9% (2.21:1) | 19 | 15 / 40 | 3.7 / 5.8 ms *(进程内)* | ~26 tokens | **0** | 进程内 | [回执](results/windows-semantic-bench-holographic-kw.json) |
-| 上游 Holographic `v0.30.1`（无关键词） | 42 / 60 (70.0%) | 71.2% (2.47:1) | 17 | 13 / 40 | 3.6 / 5.4 ms *(进程内)* | ~25 tokens | **0** | 进程内 | [回执](results/windows-semantic-bench-holographic-nokw.json) |
+| 上游 Holographic `v0.30.1` + `bge-m3` 向量离群门（同关键词） | 49 / 60 (81.7%) | 70.0% (2.33:1) | 21 | 17 / 40 | 29.6 / 50.0 ms *(进程内+HTTP)* | ~29 tokens | **0** | ~1.2 GiB 显存 | [回执](results/windows-semantic-bench-holographic-emb-kw.json) |
+| 上游 Holographic `v0.30.1` + `bge-m3` 向量离群门（无关键词） | 49 / 60 (81.7%) | 72.1% (2.58:1) | 19 | 15 / 40 | 30.3 / 54.0 ms *(进程内+HTTP)* | ~29 tokens | **0** | ~1.2 GiB 显存 | [回执](results/windows-semantic-bench-holographic-emb-nokw.json) |
+| 上游 Holographic `v0.30.1`（纯词法，同关键词） | 42 / 60 (70.0%) | 68.9% (2.21:1) | 19 | 15 / 40 | 3.7 / 5.8 ms *(进程内)* | ~26 tokens | **0** | 进程内 | [回执](results/windows-semantic-bench-holographic-kw.json) |
+| 上游 Holographic `v0.30.1`（纯词法，无关键词） | 42 / 60 (70.0%) | 71.2% (2.47:1) | 17 | 13 / 40 | 3.6 / 5.4 ms *(进程内)* | ~25 tokens | **0** | 进程内 | [回执](results/windows-semantic-bench-holographic-nokw.json) |
 | Obsidian + 常驻 MOC *(Hermes CLI)* | 59 / 60 (98.3%) | 98.3% (59.0:1) | 1 | 1 / 40 | **6,726 / 8,207 ms** *(读笔记时)* | **+4,192 净增输入 tokens** *(总计 881,896)* | **63** | 0 *(云端模型)* | [回执](results/windows-semantic-bench-obsidian-hermes.json) |
 
 Obsidian 口径补充：Hermes 无记忆空跑基线为 4,458 输入 tokens，常驻 MOC 固定占 826 tokens（`cl100k_base`），100 题累计注入 **82,600 tokens / 2,940 条无关目录项**（全部 40 道负例同样每轮吃满 826 tokens 目录噪声），共发生 63 次文件工具调用、净增输入 419,228 tokens（含单轮前缀缓存命中 `cache_read = 834,944`），整轮端到端耗时 P50 8,410 ms / P95 11,400 ms。按 Token 有效信号比（目标事实正文 tokens / 记忆相关总开销 tokens）计：Ledger 完整栈为 **50.0%**（1,444 / 2,888），Obsidian 仅计常驻 MOC 为 **1.7%**（1,418 / 84,018），计入全部净增输入仅 **0.34%**（1,418 / 419,228）。
@@ -33,9 +35,10 @@ python benchmarks/run.py --fixture benchmarks/synthetic-semantic.json --repeats 
   --reminder-adapter models/keep-lora > full.json
 python benchmarks/run.py --fixture benchmarks/synthetic-semantic.json --verify benchmarks/results/windows-semantic-bench-full.json
 
-# 上游 Holographic v0.30.1
+# 上游 Holographic v0.30.1（纯词法 / 开启原生 BGE-M3 向量离群门）
 python benchmarks/run_holographic.py --fixture benchmarks/synthetic-semantic.json > holo-kw.json
-python benchmarks/run_holographic.py --fixture benchmarks/synthetic-semantic.json --no-keywords > holo-nokw.json
+python benchmarks/run_holographic.py --fixture benchmarks/synthetic-semantic.json --embedding-model <bge-m3目录> > holo-emb-kw.json
+python benchmarks/run_holographic.py --fixture benchmarks/synthetic-semantic.json --embedding-model <bge-m3目录> --no-keywords > holo-emb-nokw.json
 
 # Obsidian 目录 + 常驻 MOC（需本机安装 Hermes CLI）
 python benchmarks/run_obsidian.py --fixture benchmarks/synthetic-semantic.json --hermes hermes --workers 4 --out obsidian.json
