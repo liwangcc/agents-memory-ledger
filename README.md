@@ -23,20 +23,29 @@ Instead of dumping an entire `MEMORY.md` or Obsidian Markdown folder into every 
 
 ## Benchmarks & Resource Footprint
 
-### 1. Live Ledger 0.1.0 three-tier comparison (100 queries): why you should install the full stack
+### 1. External 3-way comparison on 100 queries: Ledger vs. Holographic vs. Obsidian (Hermes CLI)
 
-Measured directly on Ledger `0.1.0` in isolated temporary stores using the bundled 100% synthetic 30-fact, 100-query bilingual & distractor suite ([`benchmarks/synthetic-semantic.json`](benchmarks/synthetic-semantic.json): 30 fictional engineering rules, 60 positive queries mixing named + zero-lexical-overlap cross-lingual paraphrases, and 40 negative queries including general CS distractors sharing keywords with stored facts; Windows + RTX 4060 Laptop GPU):
+Measured on the **exact same** 100% synthetic 30-fact, 100-query bilingual & distractor suite ([`benchmarks/synthetic-semantic.json`](benchmarks/synthetic-semantic.json): 30 fictional engineering rules, 60 positive queries mixing named + zero-lexical-overlap cross-lingual paraphrases, 40 negative queries including general CS distractors sharing keywords with stored facts; Windows + RTX 4060 Laptop GPU):
 
-| Mode | Hit@5 (60 positive) | Non-target facts shown | False positives (40 negatives) | Warm P50 / P95 | System RAM (service + sidecar) | Dedicated VRAM |
-|---|---:|---:|---:|---:|---:|---:|
-| Lexical-only (no models) | 42 / 60 (70.0%) | 19 | 15 / 40 (37.5%) | 24.6 / 29.9 ms | 98 MiB | 0 |
-| BGE-M3 embedding only | 57 / 60 (95.0%) | 22 | 18 / 40 (45.0%) | 52.4 / 71.8 ms | 205 MiB | 1.21 GiB |
-| **Full stack (`bge-m3` + `Qwen3-Reranker-0.6B` + `recall-lora` + `keep-lora`)** | **60 / 60 (100.0%)** | **8** | **8 / 40 (20.0%)** | **140.8 / 165.8 ms** | **264 MiB** | **2.37 GiB** |
+- **Upstream Holographic `v0.30.1`** ([`benchmarks/run_holographic.py`](benchmarks/run_holographic.py)): unmodified upstream provider (commit `76689f95`), tested both without and with identical keywords.
+- **Obsidian Vault + Standing MOC** ([`benchmarks/run_obsidian.py`](benchmarks/run_obsidian.py)): modeled after mainstream X (Karpathy LLM Wiki), YouTube (MOC + `CLAUDE.md`), and Douyin/Bilibili tutorials — two Markdown folders (`notes/engineering/`, `notes/operations/`, 30 notes with YAML frontmatter & `[[wikilinks]]`) + standing `index.md` MOC (~826 tokens/turn), driven by **Hermes CLI** (`deepseek-v4.1-flash-1017`, `--reasoning none`, isolated `--ignore-rules -t file`).
 
-- **Lexical-only misses 30%** of realistic queries (`42/60`) and still injects **19** non-target facts (`15/40` false alarms on keyword distractors).
-- **BGE-M3 alone** lifts Hit@5 to **95.0% (`57/60`)**, but pushes raw embedding noise up to **22** non-target facts (`18/40` false alarms).
-- **Full dual-LoRA stack** achieves **60 / 60 (100.0%) Hit@5** with **0** extra wrong facts on all 60 positive queries, **cuts non-target noise by 64% vs BGE-M3 (`22 → 8`) and 58% vs lexical (`19 → 8`)**, and runs at **140.8 ms P50** in **264 MiB RAM + 2.37 GiB VRAM** (peaks around **2.51 GiB** on larger batches; see [`results/round-v4.md`](results/round-v4.md)).
-- Verifiable JSON receipts: [lexical](benchmarks/results/windows-semantic-bench-lexical.json) · [embedding-only](benchmarks/results/windows-semantic-bench-embedding.json) · [full stack](benchmarks/results/windows-semantic-bench-full.json).
+| System (same 30 facts, 100 queries) | Recall (Hit@5, /60) | Precision / SNR | False alarms (/40 neg) | Retrieval latency (P50 / P95) | Memory token overhead / query | Extra LLM tool calls | Local RAM / VRAM |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **Ledger Full Stack (`bge-m3` + `Qwen3-Reranker-0.6B` + `recall-lora` + `keep-lora`)** | **60 / 60 (100.0%)** | **88.2% (7.50 : 1)** | 8 / 40 | **140.8 / 165.8 ms** | **~29 tokens** (0 on neg) | **0** | 264 MiB / 2.37 GiB |
+| Ledger (`bge-m3` embedding only) | 57 / 60 (95.0%) | 72.2% (2.59 : 1) | 18 / 40 | 52.4 / 71.8 ms | ~33 tokens | **0** | 205 MiB / 1.21 GiB |
+| Ledger (lexical-only fallback) | 42 / 60 (70.0%) | 68.9% (2.21 : 1) | 15 / 40 | 24.6 / 29.9 ms | ~26 tokens | **0** | 98 MiB / 0 |
+| Upstream Holographic `v0.30.1` (same keywords) | 42 / 60 (70.0%) | 68.9% (2.21 : 1) | 15 / 40 | 3.7 / 5.8 ms *(in-process)* | ~26 tokens | **0** | in-process |
+| Upstream Holographic `v0.30.1` (no keywords) | 42 / 60 (70.0%) | 71.2% (2.47 : 1) | 13 / 40 | 3.6 / 5.4 ms *(in-process)* | ~25 tokens | **0** | in-process |
+| Obsidian Vault + Standing MOC *(Hermes CLI, `deepseek-v4.1-flash-1017`)* | 59 / 60 (98.3%) | 98.3% (59.0 : 1) | 1 / 40 | **6,726 / 8,207 ms** *(when reading notes; 5,759 ms all-query P50)* | **+4,192 net input tokens** *(826-tok standing MOC + extra tool round-trip)* | **63** | 0 *(cloud LLM)* |
+
+**What the external numbers actually show:**
+- **vs. Upstream Holographic (`v0.30.1`):** Ledger Full Stack boosts recall by **+30 percentage points (`70.0% → 100.0%`)**, raises Signal-to-Noise Ratio by **3.4× (`2.21 : 1 → 7.50 : 1`)**, and cuts non-target noise by **58% (`19 → 8`)** with **0** extra wrong facts on all 60 positive queries — while adding only ~141 ms local latency and 2.37 GiB VRAM (peaks around **2.51 GiB** on larger batches; see [`results/round-v4.md`](results/round-v4.md)).
+- **vs. Obsidian Vault + Standing MOC:** With only 30 notes, a strong cloud LLM reading the full MOC achieves high accuracy (`59/60`, `98.3%` precision) — **at a steep hidden cost tutorials rarely measure**:
+  - **48× slower retrieval:** **6.73 s P50 / 8.21 s P95** waiting on tool-call round-trips before answering (vs. **0.14 s** for Ledger).
+  - **~145× more prompt tokens burned on memory:** **+4,192 net extra input tokens/query** (**419,228** extra input tokens over 100 queries; `881,896` total tokens vs. `2,888` injected tokens for Ledger). Even when API prefix caching absorbs repeated static prefixes (834,944 cached reads in this 1-turn test), every tool-call round-trip still re-sends the growing conversation history in real multi-turn chats.
+  - **Linear context bloat at scale:** the standing MOC alone is already **826 tokens on every turn** (including `"Thanks!"`) at 30 notes — growing toward ~8,000–27,000 tokens/turn at 300–1,000 notes, with no version locking (`rev`) or cross-agent in-turn corrections.
+- Verifiable JSON receipts: [Ledger full](benchmarks/results/windows-semantic-bench-full.json) · [Ledger BGE-M3](benchmarks/results/windows-semantic-bench-embedding.json) · [Ledger lexical](benchmarks/results/windows-semantic-bench-lexical.json) · [Holographic kw](benchmarks/results/windows-semantic-bench-holographic-kw.json) · [Holographic no-kw](benchmarks/results/windows-semantic-bench-holographic-nokw.json) · [Obsidian + Hermes CLI](benchmarks/results/windows-semantic-bench-obsidian-hermes.json).
 
 ### 2. Bundled `keep-lora` (save-reminder LoRA) on unseen holdout sets
 

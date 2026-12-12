@@ -23,20 +23,29 @@
 
 ## 实测对比与资源占用
 
-### 1. Ledger 0.1.0 实时服务三档对比（100 题）：为什么强烈建议装完整版
+### 1. 100 题外部三方同题对比：Ledger vs 上游 Holographic vs Obsidian（Hermes CLI）
 
-以下为当前 `Ledger 0.1.0` 在隔离临时库上的实测结果，使用仓库自带的 100% 虚构 30 事实 / 100 题双语与干扰题集（[`benchmarks/synthetic-semantic.json`](benchmarks/synthetic-semantic.json)：30 条虚构工程规范，60 道正例含具名提问与无词面重合的跨语改写提问，40 道负例含与事实共享关键词的通用技术干扰题；Windows + RTX 4060 Laptop GPU）：
+在**完全相同**的 100% 虚构 30 事实 / 100 题双语与干扰题集上实测（[`benchmarks/synthetic-semantic.json`](benchmarks/synthetic-semantic.json)：30 条虚构工程规范、60 道正例含具名提问与无词面重合的跨语改写提问、40 道负例含共享技术词的通用 CS 干扰题；Windows + RTX 4060 Laptop GPU）：
 
-| 运行档位 | 命中@5（共 60 正例） | 展示的非目标事实 | 负例误召回（共 40 负例） | 热态延迟 P50 / P95 | 系统内存（服务＋侧车） | 专用显存峰值 |
-|---|---:|---:|---:|---:|---:|---:|
-| 纯词法（不装模型） | 42 / 60（70.0%） | 19 | 15 / 40（37.5%） | 24.6 / 29.9 ms | 98 MiB | 0 |
-| 仅 BGE-M3 向量召回 | 57 / 60（95.0%） | 22 | 18 / 40（45.0%） | 52.4 / 71.8 ms | 205 MiB | 1.21 GiB |
-| **完整版（`bge-m3` + `Qwen3-Reranker-0.6B` + `recall-lora` + `keep-lora`）** | **60 / 60（100.0%）** | **8** | **8 / 40（20.0%）** | **140.8 / 165.8 ms** | **264 MiB** | **2.37 GiB** |
+- **上游 Holographic `v0.30.1`**（[`benchmarks/run_holographic.py`](benchmarks/run_holographic.py)）：未修改的上游原版引擎（`76689f95`），分别测无关键词与带相同关键词两档。
+- **Obsidian 知识库 + 常驻 MOC 图谱**（[`benchmarks/run_obsidian.py`](benchmarks/run_obsidian.py)）：按 X（Karpathy LLM Wiki）、YouTube（MOC + `CLAUDE.md`）、抖音/B站主流教程搭建——两个分类 Markdown 目录（`notes/engineering/`、`notes/operations/`，共 30 篇带 YAML frontmatter 和 `[[双链]]` 的笔记）+ 常驻目录图谱 `index.md`（每轮固定 ~826 tokens），由 **Hermes CLI**（`deepseek-v4.1-flash-1017`，`--reasoning none`，`--ignore-rules -t file` 完全隔离运行）按需调用文件工具查阅。
 
-- **只装纯词法**会漏掉 **30%** 的真实提问（`42/60`），同时在通用技术干扰题上吐出 **19** 条非目标噪声（`15/40` 误召回）。
-- **只开 BGE-M3** 能把命中拉高到 **95.0%（`57/60`）**，但裸向量会把噪声进一步推高到 **22** 条（`18/40` 误召回）。
-- **开齐双 LoRA 完整版** 后，正例命中达到 **60 / 60（100.0%）** 且 60 道正例零误挂，**把非目标噪声相比 BGE-M3 压低 64%（`22 → 8`）、相比纯词法压低 58%（`19 → 8`）**；热态中位延迟 **140.8 ms**，整套仅吃 **264 MiB 内存 + 2.37 GiB 显存**（大批量压力实测峰值 **2.51 GiB**，见 [`results/round-v4.md`](results/round-v4.md)）。
-- 可复算原始回执：[纯词法](benchmarks/results/windows-semantic-bench-lexical.json) · [仅向量](benchmarks/results/windows-semantic-bench-embedding.json) · [完整双 LoRA](benchmarks/results/windows-semantic-bench-full.json)。
+| 方案（同一批 30 事实 / 100 题） | 召回率 Hit@5 (/60) | 精确率 / 信噪比 (SNR) | 负例误召回 (/40) | 检索延迟 (P50 / P95) | 记忆相关 Token 开销 / 题 | 额外工具调用 | 本地内存 / 显存 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **Ledger 完整双 LoRA 栈（`bge-m3` + 底座 + `recall-lora` + `keep-lora`）** | **60 / 60 (100.0%)** | **88.2% (7.50 : 1)** | 8 / 40 | **140.8 / 165.8 ms** | **~29 tokens**（负例为 0） | **0** | 264 MiB / 2.37 GiB |
+| Ledger（仅 `bge-m3` 向量） | 57 / 60 (95.0%) | 72.2% (2.59 : 1) | 18 / 40 | 52.4 / 71.8 ms | ~33 tokens | **0** | 205 MiB / 1.21 GiB |
+| Ledger（纯词法降级） | 42 / 60 (70.0%) | 68.9% (2.21 : 1) | 15 / 40 | 24.6 / 29.9 ms | ~26 tokens | **0** | 98 MiB / 0 |
+| 上游 Holographic `v0.30.1`（同关键词） | 42 / 60 (70.0%) | 68.9% (2.21 : 1) | 15 / 40 | 3.7 / 5.8 ms *（进程内）* | ~26 tokens | **0** | 进程内 |
+| 上游 Holographic `v0.30.1`（无关键词） | 42 / 60 (70.0%) | 71.2% (2.47 : 1) | 13 / 40 | 3.6 / 5.4 ms *（进程内）* | ~25 tokens | **0** | 进程内 |
+| Obsidian 目录＋常驻 MOC *（Hermes CLI，`deepseek-v4.1-flash-1017`）* | 59 / 60 (98.3%) | 98.3% (59.0 : 1) | 1 / 40 | **6,726 / 8,207 ms** *（读笔记时；全 100 题中位 5,759 ms）* | **+4,192 净增输入 tokens** *（826 常驻 MOC + 二次工具往返）* | **63 次** | 0 *（走云端模型）* |
+
+**三方实测揭示的真实差距：**
+- **对比上游 Holographic（`v0.30.1`）**：Ledger 完整栈把召回率从 **70.0% 提到 100.0%（+30 个百分点）**，信噪比（SNR）提升 **3.4 倍（`2.21 : 1 → 7.50 : 1`）**，非目标噪声减少 **58%（`19 → 8`）** 且 60 道正例零误挂；代价仅是 141 ms 本地耗时与 2.37 GiB 显存（大批量压力峰值 **2.51 GiB**，见 [`results/round-v4.md`](results/round-v4.md)）。
+- **对比 Obsidian 目录＋常驻图谱（MOC）**：在只有 30 篇笔记的小库上，大模型直接看整张 MOC 确实能拿到很高的准确率（`59/60`、精确率 `98.3%`），但背后是教程极少提起的**真实硬成本**：
+  - **检索慢 48 倍**：模型每次翻笔记要多走一轮工具往返，拿齐记忆的中位耗时 **6.73 秒（P95 8.21 秒）**，而 Ledger 只要 **0.14 秒**；
+  - **记忆 Token 消耗高 ~145 倍**：扣除 Hermes 空跑基线（4,458 输入 tokens）后，Obsidian 方案平均每题净增 **+4,192 输入 tokens**（100 题净增 **419,228 tokens**、总消耗 **881,896 tokens**），而 Ledger 100 题累计注入仅 **2,888 tokens（~29 tokens/题）**。即便在单轮固定前缀下 API 缓存能分摊一部分输入计费（本次测得 `cache_read = 834,944`），在真实多轮长对话里，每次多出一轮 `read_file` 往返仍会重复发送整段对话历史并叠加秒级等待；
+  - **规模一大就线性膨胀**：30 篇笔记时常驻 MOC 就已经每轮硬占 **826 tokens**（哪怕你只说了句“早安”或“谢谢”）；涨到 300–1,000 篇时，常驻图谱会膨胀到 **8,000–27,000 tokens/轮**，且没有跨 Agent 乐观锁（`rev`）、轮中更正广播与保存提醒门控。
+- 可复算原始回执：[Ledger 完整版](benchmarks/results/windows-semantic-bench-full.json) · [Ledger BGE-M3](benchmarks/results/windows-semantic-bench-embedding.json) · [Ledger 纯词法](benchmarks/results/windows-semantic-bench-lexical.json) · [Holographic 同词](benchmarks/results/windows-semantic-bench-holographic-kw.json) · [Holographic 无词](benchmarks/results/windows-semantic-bench-holographic-nokw.json) · [Obsidian + Hermes CLI](benchmarks/results/windows-semantic-bench-obsidian-hermes.json)。
 
 ### 2. 随仓自带的提醒微调权重（`keep-lora`）留出集实测
 

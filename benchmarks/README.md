@@ -2,19 +2,29 @@
 
 先区分两组结果：**首发 Ledger 的实时服务测量**，以及**前身日常插件与 Holographic 原版的历史对照**。两组不能混成一张榜，也不能用检索结果推断最终模型回答正确率。
 
-## Ledger 0.1.0：三档实时服务对照（30 事实 / 100 题双语与干扰集）
+## Ledger 0.1.0：100 题外部三方对照（Ledger vs 上游 Holographic vs Obsidian）
 
-[合成双语与干扰题集](synthetic-semantic.json)包含 30 条 100% 虚构的工程规范、60 道正例提问（含具名提问与无词面重合的跨语改写提问）以及 40 道无关或近词干扰负例，每档在全新隔离临时库上实跑 100 次热态回环召回（Windows / RTX 4060 Laptop GPU）：
+[合成双语与干扰题集](synthetic-semantic.json)包含 30 条 100% 虚构的工程规范、60 道正例提问（含具名提问与无词面重合的跨语改写提问）以及 40 道无关或近词干扰负例。在同一批 100 题上实跑三方系统（Windows / RTX 4060 Laptop GPU）：
 
-| 实测档位 | 命中@5（共 60 正例） | 非目标事实 | 负例误召回（共 40 负例） | 热态延迟 P50 / P95 | 系统内存峰值（服务＋侧车） | 专用显存峰值 | 回执 |
-|---|---:|---:|---:|---:|---:|---:|---|
-| 纯词法（无模型） | 42 / 60（70.0%） | 19 | 15 / 40（37.5%） | 24.602 / 29.939 ms | 98.4 MiB | 0 | [回执](results/windows-semantic-bench-lexical.json) |
-| 仅 BGE-M3（CUDA） | 57 / 60（95.0%） | 22 | 18 / 40（45.0%） | 52.391 / 71.780 ms | 205.3 MiB（98.7 + 106.6） | 1240.81 MiB（1.21 GiB） | [回执](results/windows-semantic-bench-embedding.json) |
-| **完整版（`bge-m3` + `Qwen3-Reranker-0.6B` + `recall-lora` + `keep-lora`，CUDA）** | **60 / 60（100.0%）** | **8** | **8 / 40（20.0%）** | **140.818 / 165.833 ms** | **264.1 MiB（98.4 + 165.7）** | **2430.82 MiB（2.37 GiB）** | [回执](results/windows-semantic-bench-full.json) |
+- **Agents' Memory Ledger 0.1.0**（[`run.py`](run.py)）：隔离临时库回环服务，分纯词法、仅 BGE-M3、完整双 LoRA 栈三档；
+- **上游 Holographic `v0.30.1`**（[`run_holographic.py`](run_holographic.py)）：未修改的上游 provider（`76689f95`），分别测无关键词与带相同关键词；
+- **Obsidian 目录＋常驻 MOC 图谱**（[`run_obsidian.py`](run_obsidian.py)）：按 X（Karpathy LLM Wiki）、YouTube（MOC + `CLAUDE.md`）、抖音/B站主流教程搭建双目录（`notes/engineering/` + `notes/operations/`，30 篇带 frontmatter 与 `[[双链]]` 的 Markdown 笔记）+ 常驻 `index.md`（826 tokens），经 **Hermes CLI**（`deepseek-v4.1-flash-1017`，`--reasoning none`，`--ignore-rules -t file`）隔离执行。
+
+| 实测方案 | 召回 Hit@5 (/60) | 精确率 / SNR | 非目标事实 | 负例误召回 (/40) | 检索延迟 P50 / P95 | 记忆 Token 开销 / 题 | 额外工具调用 | 本地内存 / 显存 | 回执 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| **Ledger 完整双 LoRA 栈（CUDA）** | **60 / 60 (100.0%)** | **88.2% (7.50:1)** | **8** | 8 / 40 | **140.8 / 165.8 ms** | **~29 tokens** | **0** | 264.1 MiB / 2.37 GiB | [回执](results/windows-semantic-bench-full.json) |
+| Ledger 仅 BGE-M3（CUDA） | 57 / 60 (95.0%) | 72.2% (2.59:1) | 22 | 18 / 40 | 52.4 / 71.8 ms | ~33 tokens | **0** | 205.3 MiB / 1.21 GiB | [回执](results/windows-semantic-bench-embedding.json) |
+| Ledger 纯词法（无模型） | 42 / 60 (70.0%) | 68.9% (2.21:1) | 19 | 15 / 40 | 24.6 / 29.9 ms | ~26 tokens | **0** | 98.4 MiB / 0 | [回执](results/windows-semantic-bench-lexical.json) |
+| 上游 Holographic `v0.30.1`（同关键词） | 42 / 60 (70.0%) | 68.9% (2.21:1) | 19 | 15 / 40 | 3.7 / 5.8 ms *(进程内)* | ~26 tokens | **0** | 进程内 | [回执](results/windows-semantic-bench-holographic-kw.json) |
+| 上游 Holographic `v0.30.1`（无关键词） | 42 / 60 (70.0%) | 71.2% (2.47:1) | 17 | 13 / 40 | 3.6 / 5.4 ms *(进程内)* | ~25 tokens | **0** | 进程内 | [回执](results/windows-semantic-bench-holographic-nokw.json) |
+| Obsidian + 常驻 MOC *(Hermes CLI)* | 59 / 60 (98.3%) | 98.3% (59.0:1) | 1 | 1 / 40 | **6,726 / 8,207 ms** *(读笔记时)* | **+4,192 净增输入 tokens** *(总计 881,896)* | **63** | 0 *(云端模型)* | [回执](results/windows-semantic-bench-obsidian-hermes.json) |
+
+Obsidian 口径补充：Hermes 无记忆空跑基线为 4,458 输入 tokens，常驻 MOC 固定占 826 tokens（`cl100k_base`），100 题共发生 63 次文件工具调用、净增输入 419,228 tokens（含单轮前缀缓存命中 `cache_read = 834,944`），整轮端到端耗时 P50 8,410 ms / P95 11,400 ms；在 30 篇笔记规模下已每轮固定占用 826 tokens，随笔记数线性增长。
 
 复跑与验算命令：
 
 ```bash
+# Ledger（纯词法 / 完整双 LoRA）
 python benchmarks/run.py --fixture benchmarks/synthetic-semantic.json --repeats 1 > lexical.json
 python benchmarks/run.py --fixture benchmarks/synthetic-semantic.json --repeats 1 \
   --semantic-python <模型Python> --embedding-model <bge-m3目录> \
@@ -22,6 +32,13 @@ python benchmarks/run.py --fixture benchmarks/synthetic-semantic.json --repeats 
   --reranker-adapter models/recall-lora/adapter.safetensors \
   --reminder-adapter models/keep-lora > full.json
 python benchmarks/run.py --fixture benchmarks/synthetic-semantic.json --verify benchmarks/results/windows-semantic-bench-full.json
+
+# 上游 Holographic v0.30.1
+python benchmarks/run_holographic.py --fixture benchmarks/synthetic-semantic.json > holo-kw.json
+python benchmarks/run_holographic.py --fixture benchmarks/synthetic-semantic.json --no-keywords > holo-nokw.json
+
+# Obsidian 目录 + 常驻 MOC（需本机安装 Hermes CLI）
+python benchmarks/run_obsidian.py --fixture benchmarks/synthetic-semantic.json --hermes hermes --workers 4 --out obsidian.json
 ```
 
 ## Ledger 0.1.0：不下载模型的回环冒烟测试
