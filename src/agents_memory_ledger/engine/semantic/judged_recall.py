@@ -18,7 +18,9 @@ keeps the judge's readings but changes what "closest at tau" admits; another jud
 """
 from __future__ import annotations
 
+from collections import Counter
 import math
+import re
 
 _STRICT, _WORDS, _CLOSEST, _BIAS = 0.5502, 0.5578, 2.3547, -2.1772  # round2/model.json
 # KEEP was 0.03: a fact sharing one name with a message stayed though the judge found it off it. The word stream
@@ -31,6 +33,29 @@ ADD, KEEP = 0.2, 0.2
 POINTERS, POINTER_STRICT, POINTER_COS = 2, -1.0, 0.40  # how many; the floors of the strict logit and of cosine
 TOP_K = 10  # how many of the closest facts /judge returns beside the base's block; its judge reads the first few
 MAX_QUERY_CHARS = 500  # a longer message is not judged: the pair would be read by its first lines
+
+# Bounded query-time 2-hop expansion (CUDA judge only): rare lexical clues from the top Hop-1 shown facts pull
+# unvisited linked facts, which the same local judge verifies against (query + Hop-1 facts). Measured on
+# synthetic-semantic (100q) and recall-race J-dev (258q, 199-fact stores): TWO_HOP_STRICT=3.0 adds 0 extra noise
+# on both overall suites while raising 2-hop bridge->leaf recall from 44.4% to 88.9% with 0 same-entity distractors.
+TWO_HOP_STRICT = 3.0
+TWO_HOP_SOURCES = 2
+TWO_HOP_CANDIDATES = 6
+TWO_HOP_MAX_ADDED = 2
+TWO_HOP_MAX_DF_RATIO = 0.15
+TWO_HOP_MAX_DF_FLOOR = 5
+TWO_HOP_MAX_CONTEXT_CHARS = 900
+
+_TWO_HOP_TOKEN = re.compile(r"[#A-Za-z0-9][A-Za-z0-9_.\-]{2,}|[\u0400-\u04ff]{3,}|[\u4e00-\u9fff]{2,4}")
+_TWO_HOP_STOP = frozenset({
+    "the", "and", "for", "with", "from", "that", "this", "are", "was", "were", "have", "has",
+    "not", "all", "can", "use", "uses", "using", "only", "must", "never", "every", "after",
+    "before", "into", "over", "under", "than", "when", "where", "what", "which", "who", "how",
+    "always", "instead", "without", "within", "default", "local", "time", "days", "day",
+    "必须", "需要", "固定", "统一", "默认", "自动", "所有", "进行", "执行", "使用", "要求",
+    "禁止", "不能", "超过", "小时", "分钟", "每周", "每天", "每月", "没有", "不要", "可以",
+    "для", "или", "что", "как", "при", "без", "под", "над", "это", "все", "его", "она", "они",
+})
 
 
 def probability(strict: float, words: bool, closest: bool) -> float:
@@ -67,3 +92,80 @@ def decide(facts: list, base: list, words: set, ask: bool, tau: float, cap: int,
     near = [f for f in facts if f["fact_id"] not in ids and f.get("strict", -math.inf) >= POINTER_STRICT
             and (f.get("cos") or -1.0) >= POINTER_COS]
     return ids, [f["fact_id"] for f in sorted(near, key=lambda f: -f["strict"])[:POINTERS]]
+
+
+def two_hop_tokens(content: str, keywords) -> frozenset[str]:
+    """Lexical clue tokens extracted from a fact's keywords and content for rare-term 2-hop bridging."""
+    tokens: set[str] = set()
+    for raw in keywords or ():
+        kw = str(raw).strip().lower()
+        if len(kw) >= 2 and kw not in _TWO_HOP_STOP and not (kw.isdigit() and len(kw) < 4):
+            tokens.add(kw)
+            for sub in _TWO_HOP_TOKEN.findall(kw):
+                if sub not in _TWO_HOP_STOP and not (sub.isdigit() and len(sub) < 4):
+                    tokens.add(sub)
+    for tok in _TWO_HOP_TOKEN.findall((content or "").lower()):
+        if tok not in _TWO_HOP_STOP and not (tok.isdigit() and len(tok) < 4):
+            tokens.add(tok)
+    return frozenset(tokens)
+
+
+def build_two_hop_index(rows: list[dict], split_tags) -> tuple[dict[str, set[int]], dict[int, frozenset[str]], dict[str, int], int]:
+    """In-memory inverted index over recallable store rows, cached per store facts_version()."""
+    inverted: dict[str, set[int]] = {}
+    fact_tokens: dict[int, frozenset[str]] = {}
+    for row in rows:
+        fid = int(row["fact_id"])
+        _, keywords = split_tags(row.get("tags") or "")
+        toks = two_hop_tokens(row.get("content") or "", keywords)
+        fact_tokens[fid] = toks
+        for tok in toks:
+            inverted.setdefault(tok, set()).add(fid)
+    doc_freq = {tok: len(postings) for tok, postings in inverted.items()}
+    return inverted, fact_tokens, doc_freq, len(fact_tokens)
+
+
+def two_hop_candidates(shown_ids: list[int], index: tuple, *, max_cands: int = TWO_HOP_CANDIDATES) -> list[int]:
+    """Unvisited fact ids linked via rare (non-hub) lexical tokens shared with the top Hop-1 shown facts."""
+    if not shown_ids:
+        return []
+    inverted, fact_tokens, doc_freq, total = index
+    if total < 2:
+        return []
+    visited = set(shown_ids)
+    max_df = max(TWO_HOP_MAX_DF_FLOOR, int(total * TWO_HOP_MAX_DF_RATIO))
+    scores: Counter[int] = Counter()
+    for src in shown_ids[:TWO_HOP_SOURCES]:
+        for tok in fact_tokens.get(src, ()):
+            freq = doc_freq.get(tok, 0)
+            if freq < 2 or freq > max_df:
+                continue
+            idf = math.log((total + 1) / (freq + 1)) + 1.0
+            for dst in inverted[tok]:
+                if dst not in visited:
+                    scores[dst] += idf
+    return [fid for fid, _ in scores.most_common(max_cands)]
+
+
+def two_hop_query(query: str, bridge_facts: list[dict]) -> str:
+    """Contextual query pairing the user's message with the top Hop-1 recalled facts for 2-hop judging."""
+    lines = [" ".join((f.get("content") or "").split()) for f in bridge_facts[:TWO_HOP_SOURCES]]
+    lines = [f"- {line}" for line in lines if line]
+    if not lines:
+        return query
+    text = f"{query}\n[Already recalled]\n" + "\n".join(lines)
+    return text[:TWO_HOP_MAX_CONTEXT_CHARS]
+
+
+def two_hop_pick(rows: list[dict], *, limit: int, addable) -> list[int]:
+    """Admit 2-hop candidates whose contextual strict logit reaches TWO_HOP_STRICT, best first."""
+    if limit <= 0 or not rows:
+        return []
+    cap = min(limit, TWO_HOP_MAX_ADDED)
+    picked = [
+        (float(row["strict"]), int(row["fact_id"]))
+        for row in rows
+        if "strict" in row and float(row["strict"]) >= TWO_HOP_STRICT and addable(int(row["fact_id"]))
+    ]
+    picked.sort(key=lambda item: -item[0])
+    return [fid for _, fid in picked[:cap]]

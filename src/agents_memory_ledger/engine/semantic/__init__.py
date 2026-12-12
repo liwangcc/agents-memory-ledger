@@ -108,6 +108,8 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
         self._sem_warned = False
         self._judge = _orig.is_truthy_value(c.get("semantic_judge", False))
         self._judge_model = str(c.get("semantic_judge_model") or "")
+        self._two_hop = _orig.is_truthy_value(c.get("semantic_two_hop", True))
+        self._two_hop_cache: tuple | None = None
         self._shared_encoder = _orig.is_truthy_value(c.get("local_embedding_sidecar", False))
         self._turn = threading.local()  # this turn's judged layout: set in prefetch, filled inside the base's
         self._judge_paused = 0.0  # time.monotonic() until which the judge is left alone
@@ -588,9 +590,10 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
         if not health.get("judge"):
             return out
         base = [f["fact_id"] for f in facts]
+        started = time.monotonic()
+        timeout = max(self._sem_timeout, _JUDGE_TIMEOUT)
         rows = self._sidecar("/judge", {"query": query, "ids": base, "k": judged_recall.TOP_K if ask else 0,
-                                        "min_trust": self._sem_min_trust},
-                             max(self._sem_timeout, _JUDGE_TIMEOUT)).get("facts")
+                                        "min_trust": self._sem_min_trust}, timeout).get("facts")
         if not isinstance(rows, list) or not set(base) <= {f["fact_id"] for f in rows}:
             raise ValueError("the sidecar's /judge answer does not cover the block")
         words = {f["fact_id"] for f in self._retriever.relevant(query, candidates, self._min_coverage)}
@@ -609,12 +612,62 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
                         and self._retriever.names_fit(query, f))
 
         shown, listed = judged_recall.decide(rows, base, words, ask, self._sem_tau, self._sem_total_cap, addable)
+        if self._two_hop and ask and shown and len(shown) < self._sem_total_cap and health.get("device") == "cuda":
+            remaining = timeout - (time.monotonic() - started)
+            if remaining >= 0.15:
+                extra = self._two_hop_expand(query, key, turn, shown, fact, self._sem_total_cap,
+                                             min(remaining, _JUDGE_TIMEOUT))
+                if extra:
+                    shown = [*shown, *extra]
+                    shown_set = set(shown)
+                    listed = [fid for fid in listed if fid not in shown_set]
         # a pointer shows part of a fact: never one recall refuses, nor one the model was shown a few turns ago
         state["pointers"] = [f for f in map(fact, listed)
                              if f and self._recallable(f) and self._not_recent(key, f, turn)]
         state["judged"] = True
         self._sem_warned = False
         return [fact(i) for i in shown], set(by_meaning) | (set(shown) - set(base))
+
+    def _two_hop_index(self) -> tuple:
+        version = self._store.facts_version() if hasattr(self._store, "facts_version") else None
+        cache_key = (version, self._sem_min_trust)
+        if version is not None and self._two_hop_cache is not None and self._two_hop_cache[0] == cache_key:
+            return self._two_hop_cache[1]
+        rows = [dict(r) for r in self._store.read(
+            "SELECT fact_id, content, tags FROM facts WHERE trust_score >= ?", (self._sem_min_trust,))]
+        index = judged_recall.build_two_hop_index(rows, _orig._split_tags)
+        if version is not None:
+            self._two_hop_cache = (cache_key, index)
+        return index
+
+    def _two_hop_expand(self, query: str, key: str, turn: int, shown: list[int], fact, cap: int,
+                        timeout: float) -> list[int]:
+        """Fail-safe bounded 2-hop expansion: rare lexical clues from Hop-1 shown facts pull unvisited candidates,
+        which the CUDA judge verifies against (query + Hop-1 facts). Any failure leaves Hop-1 intact."""
+        room = cap - len(shown)
+        if room <= 0:
+            return []
+        try:
+            cands = judged_recall.two_hop_candidates(shown, self._two_hop_index())
+            eligible = [fid for fid in cands
+                        if (f := fact(fid)) and self._not_recent(key, f, turn) and self._recallable(f)]
+            if not eligible:
+                return []
+            bridges = [f for fid in shown[:judged_recall.TWO_HOP_SOURCES] if (f := fact(fid))]
+            ctx_query = judged_recall.two_hop_query(query, bridges)
+            answer = (self.transport or self._request)(
+                "/judge",
+                {"query": ctx_query, "ids": eligible, "k": 0, "min_trust": self._sem_min_trust},
+                timeout,
+            )
+            rows = answer.get("facts") if isinstance(answer, dict) else None
+            if not isinstance(rows, list):
+                return []
+            shown_set = set(shown)
+            return judged_recall.two_hop_pick(rows, limit=room, addable=lambda fid: fid not in shown_set)
+        except Exception as e:  # noqa: BLE001 - optional 2-hop never degrades a completed Hop-1 recall
+            logger.debug("holographic-semantic: 2-hop expansion skipped (%s)", lifecycle.failed(e))
+            return []
 
     def _with_pointers(self, block: str, facts: list) -> str:
         """*block*, then the facts that were close but not shown, each as the catalog would label it."""

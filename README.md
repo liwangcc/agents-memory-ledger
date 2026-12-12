@@ -82,6 +82,7 @@ Full training & acceptance logs: [`docs/TRAINING-RESULTS.md`](docs/TRAINING-RESU
 ### 4. Larger held-out & historical recall benchmarks (`recall-lora`, 360 & 618 queries)
 
 - **360-row held-out `J-H` (165 answerable + 195 negative):** raising the full-text threshold to the current `KEEP=0.20` kept **147 / 165 (89.1%) Hit@5** with **0** targets lost (the 4 dropped from full text remained as pointers) while cutting wrong full-text facts on answerable queries by **72% (`97 → 27`)** and noise rows by **62% (`81 → 31`)** ([`benchmarks/results/keep-threshold-J-H.json`](benchmarks/results/keep-threshold-J-H.json)).
+- **Bounded CUDA 2-hop contextual recall (`TWO_HOP_STRICT=3.0`, zero retraining of `recall-lora`):** adds **0** extra non-target facts on both the 100-query bilingual suite (`60/60`, `8` non-target, SNR `7.50`) and the 258-row `J-dev` dense-store pool (199-fact stores: `16` wrong full-text, `11/123` noise rows, SNR `4.96` — suppressing all `167` raw lexical 2-hop distractors), while lifting synthetic 2-hop bridge→leaf full-chain recall from **8 / 18 (44.4%)** to **16 / 18 (88.9%)** with **0 / 18** same-bridge distractor hits and **0** extra negative false alarms.
 - **618-row predecessor comparison (300 answerable):** Hit@5 counts queries with a target in the top 5 full-text results; non-target counts total extra facts shown across all 618 inputs:
 
 | Predecessor configuration | Hit@5 | Facts shown | Non-target facts | Noise rows | Confusion rows |
@@ -242,6 +243,7 @@ Open the local dashboard anytime with `agents-memory-ledger ui`.
 - **One machine, one user:** clients share a loopback HTTP service. Database, embeddings, and both LoRAs stay 100% local (only recalled fact text is sent to your chat model). Do not expose the service port publicly.
 - **Optimistic locking (`rev`), not last-write-wins:** every rewrite/delete names the revision it read (`expect`) and is re-checked inside a SQLite `BEGIN IMMEDIATE` transaction after approval. Stale windows cannot silently overwrite newer facts.
 - **Selective recall & clean boundaries:** skips greetings, recognized background events, and repeated input within a turn. Recalled text is explicitly labeled as data, not instructions.
+- **Bounded CUDA 2-hop contextual recall:** when the local CUDA judge is active and Hop-1 recalls facts with room left under the cap, rare non-hub lexical clues from the top-2 recalled facts pull up to 6 unvisited candidates (from a `facts_version()`-cached in-memory index) and verify them with the same local `recall-lora` against `query + [Already recalled]` at `strict ≥ 3.0`. Fail-safe on timeout/error (never degrades Hop-1), zero overhead on CPU/lexical/silent turns, and toggleable via `[engine] semantic_two_hop = false`.
 - **Editable fact files + long document pointers:** facts ≤500 chars stay crisp in recall; longer references live in attached `.md` files so they never bloat prompts.
 
 ---

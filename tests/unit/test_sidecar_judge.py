@@ -131,3 +131,115 @@ def test_a_full_block_keeps_a_near_miss_as_a_pointer_only_on_semantic_queries():
         shown, pointers = rule.decide(rows, base, set(base), ask, 0.55, len(base), lambda _: True)
         assert shown == base
         assert pointers == expected
+
+
+def test_two_hop_candidates_bridge_rare_tokens_and_drop_hubs():
+    rule = load("judged_recall")
+    split = lambda tags: ([], [t.strip() for t in tags.replace("keywords:", "").split(",") if t.strip()])
+    rows = [
+        {"fact_id": 1, "content": "BlueWhale integration tests run on pg-amber-02.", "tags": "keywords: BlueWhale, pg-amber-02, commonhub"},
+        {"fact_id": 2, "content": "pg-amber-02 runs offline backups Friday 16:00 on port 55432.", "tags": "keywords: pg-amber-02, 55432"},
+        {"fact_id": 3, "content": "pg-amber-02 NVMe invoice is FIN-2025-883.", "tags": "keywords: pg-amber-02, invoice"},
+        *[
+            {"fact_id": n, "content": f"Unrelated commonhub note {n}.", "tags": "keywords: commonhub"}
+            for n in range(4, 15)
+        ],
+    ]
+    index = rule.build_two_hop_index(rows, split)
+    cands = rule.two_hop_candidates([1], index)
+    assert set(cands) == {2, 3}, cands  # linked by rare pg-amber-02; hub commonhub (df=12 > max_df=5) is dropped
+
+
+def test_two_hop_pick_enforces_strict_threshold_and_cap():
+    rule = load("judged_recall")
+    rows = [
+        {"fact_id": 2, "strict": 6.5},
+        {"fact_id": 3, "strict": -3.8},
+        {"fact_id": 4, "strict": 2.9},  # below TWO_HOP_STRICT (3.0)
+        {"fact_id": 5, "strict": 4.2},
+        {"fact_id": 6, "strict": 5.1},
+    ]
+    assert rule.two_hop_pick(rows, limit=5, addable=lambda _: True) == [2, 6]  # capped at TWO_HOP_MAX_ADDED (2)
+    assert rule.two_hop_pick(rows, limit=1, addable=lambda _: True) == [2]  # bounded by remaining cap
+    assert rule.two_hop_pick(rows, limit=5, addable=lambda fid: fid != 2) == [6, 5]
+
+
+def test_two_hop_end_to_end_on_cuda_and_failsafe_on_error(tmp_path):
+    from agents_memory_ledger.core import Memory
+
+    def build_mem(device: str, *, two_hop: bool = True, fail_hop2: bool = False):
+        calls = []
+
+        def transport(route, body, timeout):
+            if route == "/health":
+                return {"ok": True, "judge": True, "device": device, "store_id": "s", "keep": False}
+            if route == "/sync":
+                return {"remaining": 0, "embedded": 0, "facts": 3}
+            if route == "/judge":
+                calls.append(body)
+                if body.get("k", 0) == 0:  # Hop-2 contextual judge pass
+                    if fail_hop2:
+                        raise TimeoutError("hop2 slow")
+                    assert "[Already recalled]" in body["query"]
+                    return {"facts": [
+                        {"fact_id": fid, "strict": 6.5 if fid == leaf else -3.8}
+                        for fid in body["ids"]
+                    ]}
+                # Hop-1 pass: return bridge only
+                return {"facts": [{"fact_id": fid, "cos": 0.9, "rank": 0, "strict": 5.0 if fid == bridge else -5.0}
+                                  for fid in set(body["ids"]) | {bridge}]}
+            return {}
+
+        settings = {"db_path": str(tmp_path / f"{device}_{two_hop}_{fail_hop2}.db"),
+                    "semantic_enabled": True, "semantic_judge": True, "semantic_two_hop": two_hop}
+        mem = Memory(tmp_path / f"dir_{device}_{two_hop}_{fail_hop2}", settings)
+        mem.provider.transport = transport
+        mem._ask = transport
+        bridge = mem.call("fact_store", {"action": "add", "title": "BlueWhale DB", "origin": "said",
+                                         "content": "BlueWhale integration DB runs on pg-amber-02.",
+                                         "keywords": ["BlueWhale", "pg-amber-02"]}, agent="test")["fact_id"]
+        leaf = mem.call("fact_store", {"action": "add", "title": "pg-amber-02 rules", "origin": "said",
+                                       "content": "pg-amber-02 backs up Friday 16:00 on port 55432.",
+                                       "keywords": ["pg-amber-02", "55432"]}, agent="test")["fact_id"]
+        noise = mem.call("fact_store", {"action": "add", "title": "pg-amber-02 invoice", "origin": "said",
+                                        "content": "pg-amber-02 NVMe invoice is FIN-2025-883.",
+                                        "keywords": ["pg-amber-02", "invoice"]}, agent="test")["fact_id"]
+        return mem, calls, bridge, leaf, noise
+
+    # 1. CUDA + two_hop=True: recalls bridge + leaf, suppresses same-bridge noise
+    mem, calls, bridge, leaf, noise = build_mem("cuda", two_hop=True)
+    try:
+        res = mem.recall("Running BlueWhale integration tests Friday afternoon, what port?", agent="test",
+                         session_id="s1", source="explicit")
+        assert res["fact_ids"] == [bridge, leaf], res
+        assert noise not in res["fact_ids"]
+        assert not res["degraded"] and len(calls) == 2
+    finally:
+        mem.close()
+
+    # 2. CPU: never triggers second /judge pass
+    mem, calls, bridge, leaf, _ = build_mem("cpu", two_hop=True)
+    try:
+        res = mem.recall("Running BlueWhale integration tests Friday afternoon, what port?", agent="test",
+                         session_id="s2", source="explicit")
+        assert res["fact_ids"] == [bridge] and len(calls) == 1
+    finally:
+        mem.close()
+
+    # 3. CUDA + two_hop=False: opt-out respected
+    mem, calls, bridge, _, _ = build_mem("cuda", two_hop=False)
+    try:
+        res = mem.recall("Running BlueWhale integration tests Friday afternoon, what port?", agent="test",
+                         session_id="s3", source="explicit")
+        assert res["fact_ids"] == [bridge] and len(calls) == 1
+    finally:
+        mem.close()
+
+    # 4. Hop-2 timeout/failure is strictly fail-safe: keeps Hop-1 result and degraded stays False
+    mem, calls, bridge, _, _ = build_mem("cuda", two_hop=True, fail_hop2=True)
+    try:
+        res = mem.recall("Running BlueWhale integration tests Friday afternoon, what port?", agent="test",
+                         session_id="s4", source="explicit")
+        assert res["fact_ids"] == [bridge] and not res["degraded"] and len(calls) == 2
+    finally:
+        mem.close()

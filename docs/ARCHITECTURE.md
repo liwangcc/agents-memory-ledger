@@ -66,6 +66,7 @@ flowchart LR
    精排在暂停中的一轮不发这个请求。
 4. 引擎做词法检索；语义开启时向侧车要语义候选和复核。每次调用前引擎先确认侧车说明自己索引的就是这个
    库，不是就不问它。侧车失败、超时只影响这一部分，等待时间是 `recall.semantic_timeout_ms`。
+   - **受控 2-hop 关联扩展（仅 CUDA 精排生效）**：第 1 跳精排结束后，若 `engine.semantic_two_hop` 开启（默认 `true`）、本轮值得语义查找、第 1 跳有命中且未达条数上限、且本轮剩余预算充足，引擎从前 2 条命中事实中提取非 Hub 低频词项，在按 `store.facts_version()` 缓存的内存倒排索引中捞出最多 6 条未访问且通过 `_not_recent` / `_recallable` 筛查的关联候选，拼入 `原问题 + [Already recalled]` 上下文，通过同一条已校验库身份的通道向侧车发一次 `k=0` 的 `/judge` 批量复核；仅放行 `strict ≥ 3.0`（`judged_recall.TWO_HOP_STRICT`，最多补 2 条）的关联事实，并从指针行中去重。该步骤完全 fail-safe：任何超时或异常仅保留第 1 跳结果，不触发降级也不暂停精排。
 5. 引擎去掉本会话近几轮给过的事实，按自己的上限取前几条。
 6. 核心给每一行加上那条事实的版本号，把结果包进 `<memory-context>`，去掉事实正文里出现的同名标记，连同各阶段有没有运行（`stages`）和
    降级原因（`degraded_reason`）一起返回。日志只记召回编号、Agent、条数、降级原因、有没有加「该存」的提醒（`reminded=words|meaning|adapter|decision|no`）和耗时。
