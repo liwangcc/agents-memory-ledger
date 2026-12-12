@@ -248,6 +248,24 @@ def test_a_fact_from_before_titles_is_changed_in_its_file_as_through_the_tool(me
     assert "title" in after_tool(memory) and memory._titles._keywords(old) == ["Quay bell"]
 
 
+@pytest.mark.skipif(os.name != "posix", reason="POSIX file timestamps")
+def test_same_size_edit_in_the_tick_that_wrote_the_fact(memory, monkeypatch):
+    # Model two automatic mtimes rounded to the same kernel clock tick.
+    tick = 1_700_000_000_000_000_000
+    write = Path.write_bytes
+
+    def on_tick(path, data):
+        count = write(path, data)
+        os.utime(path, ns=(tick, tick))
+        return count
+
+    monkeypatch.setattr(Path, "write_bytes", on_tick)
+    fact = add(memory, "The quay bell rings at noon.")
+    path = folder(memory) / f"{fact}.md"
+    path.write_bytes(path.read_bytes().replace(b"at noon", b"at dusk"))
+    assert after_tool(memory) == "" and stored(memory, fact) == "The quay bell rings at dusk."
+
+
 def test_a_file_removed_during_scandir_does_not_reset_the_folder(memory):
     umbrella, telescope, _ = memory.ids
     path = folder(memory) / f"{umbrella}.md"

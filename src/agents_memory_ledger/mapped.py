@@ -194,6 +194,12 @@ class Mapped:
         try:
             temp = path.with_name(f"{fact}.{os.getpid()}.tmp")  # this process's own: another service may write it too
             temp.write_bytes(render(fact, rev, fields).encode("utf-8"))
+            if os.name == "posix":
+                # Linux can give two writes in one clock tick the same mtime. Stamp our temporary file at full
+                # precision so an immediate same-size edit gets a different (size, mtime) on the next scan.
+                with contextlib.suppress(OSError):  # some filesystems do not allow explicit timestamps
+                    now = time.time_ns()
+                    os.utime(temp, ns=(now, now))
             os.replace(temp, path)  # whole or not at all: a reader never finds half a file
         except OSError:
             return  # open elsewhere, or the disk is full: again at the next look
