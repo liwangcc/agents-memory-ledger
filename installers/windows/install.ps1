@@ -119,6 +119,7 @@ $version = & $cli --version
 Write-Output "Agents' Memory Ledger $version is installed in $InstallDir."
 if ($NoPath) { Write-Output "Command: $(Join-Path $bin 'agents-memory-ledger.cmd')" }
 else { Write-Output "Open a new terminal so that 'agents-memory-ledger' is found, then:" }
-Write-Output "  agents-memory-ledger setup                           a new store, and adapters for the agents found"
+Write-Output "  agents-memory-ledger setup --semantic-python <py> --embedding-model <bge-m3> --reranker-model <qwen3-base> --reranker-adapter models\recall-lora\adapter.safetensors --reminder-adapter models\keep-lora   recommended full stack (~2.5 GiB VRAM)"
+Write-Output "  agents-memory-ledger setup                           lexical-only fallback (no model download)"
 Write-Output "  agents-memory-ledger setup --from-hermes <profile>   bring an existing Hermes store and its settings"
-Write-Output "  agents-memory-ledger doctor                          what is left to do"
+Write-Output "  agents-memory-ledger doctor                          verify models, hooks and what is left to do"

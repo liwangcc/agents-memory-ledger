@@ -75,14 +75,29 @@ def _round_trip(data_dir: Path, write: bool, hold=None) -> dict:
         session.close()
 
 
-def _semantic_on(data_dir: Path, command: list, embedding_model, reranker_model) -> None:
-    """Write the settings that make the service run a sidecar. Nothing is written when a model is not there."""
+def _semantic_on(data_dir: Path, command: list, embedding_model, reranker_model,
+                 reranker_adapter=None, reminder_adapter=None) -> None:
+    """Write the settings that make the service run a sidecar. Nothing is written when a model or adapter is not there."""
     updates = {"models.embedding.mode": "local", "models.embedding.command": command}
     if embedding_model:
         updates["models.embedding.model"] = str(Path(embedding_model).expanduser().resolve())
     if reranker_model:
         updates.update({"models.reranker.enabled": True,
                         "models.reranker.model": str(Path(reranker_model).expanduser().resolve())})
+    if reranker_adapter:
+        if not reranker_model:
+            raise ValueError("--reranker-adapter goes with --reranker-model (the official Qwen3-Reranker-0.6B base)")
+        adapter_path = Path(reranker_adapter).expanduser().resolve()
+        if not adapter_path.is_file():
+            raise ValueError(f"{adapter_path} is not a reranker adapter file (expected e.g. models/recall-lora/adapter.safetensors)")
+        updates["models.reranker.adapter"] = str(adapter_path)
+    if reminder_adapter:
+        if not (reranker_model and reranker_adapter):
+            raise ValueError("--reminder-adapter shares the reranker base, so pass --reranker-model and --reranker-adapter too")
+        reminder_path = Path(reminder_adapter).expanduser().resolve()
+        if not (reminder_path / "adapter_model.safetensors").is_file():
+            raise ValueError(f"{reminder_path} is not a reminder adapter directory (it has no adapter_model.safetensors)")
+        updates["models.reminder.adapter"] = str(reminder_path)
     config = settings.load(data_dir)
     models = [updates.get("models.embedding.model") or config.file(config.values["models"]["embedding"]["model"]),
               *([updates["models.reranker.model"]] if reranker_model else [])]
@@ -105,7 +120,8 @@ def _fit(session, data_dir: Path, codex_home: Path, hermes_home: Path, wait: flo
         if seen["state"] != "starting" or time.monotonic() > deadline:
             break
         time.sleep(1.0)
-    report = {key: seen[key] for key in ("state", "detail", "device", "judge_loaded") if seen.get(key) is not None}
+    report = {key: seen[key] for key in ("state", "detail", "device", "judge_loaded", "reminder_loaded")
+              if seen.get(key) is not None}
     report["loaded"] = seen["state"] in ("ready", "indexing")
     if not report["loaded"]:
         why = {"starting": f"is still loading its models after {wait:.0f} seconds",
@@ -137,7 +153,8 @@ def _fit(session, data_dir: Path, codex_home: Path, hermes_home: Path, wait: flo
 
 def run(data_dir: Path, *, source: Path | None = None, from_hermes: Path | None = None, codex_home: Path,
         hermes_home: Path, agents: bool = True, write_test: bool = True, sidecar_command: list | None = None,
-        embedding_model: Path | None = None, reranker_model: Path | None = None, sidecar_wait: float = 180.0,
+        embedding_model: Path | None = None, reranker_model: Path | None = None,
+        reranker_adapter: Path | None = None, reminder_adapter: Path | None = None, sidecar_wait: float = 180.0,
         opencode_home: Path | None = None, dsh_home: Path | None = None, zcode_config: Path | None = None,
         claude_home: Path | None = None) -> dict:
     """*opencode_home*, *dsh_home*, *zcode_config*: where to look for OpenCode, DeepSeek Harness and ZCode; None looks
@@ -163,7 +180,8 @@ def run(data_dir: Path, *, source: Path | None = None, from_hermes: Path | None 
     if not config.path.exists():
         config.path.write_text(settings.default_text(), encoding="utf-8")
     if sidecar_command:
-        _semantic_on(data_dir, sidecar_command, embedding_model, reranker_model)
+        _semantic_on(data_dir, sidecar_command, embedding_model, reranker_model,
+                     reranker_adapter=reranker_adapter, reminder_adapter=reminder_adapter)
     config = settings.load(data_dir)
     report["settings"] = {"file": str(config.path), "warnings": config.warnings}
     report["gpu"] = _gpu()
@@ -175,10 +193,12 @@ def run(data_dir: Path, *, source: Path | None = None, from_hermes: Path | None 
                           f'model) in memory.toml, or run a sidecar for this store yourself (SEMANTIC_DB="{database}"). '
                           "Until one answers, recall is lexical.")
     elif embedding["mode"] != "local":
-        next_steps.append("Recall is lexical. For semantic recall: agents-memory-ledger setup --semantic-python <a Python "
-                          "with torch and sentence-transformers> --embedding-model <the downloaded bge-m3 directory> "
-                          "[--reranker-model <directory>]. It times a lookup on this machine and sets how long recall "
-                          "waits for one (docs/USER-GUIDE.md).")
+        next_steps.append("Recall is currently lexical-only (misses paraphrases and cross-lingual queries). For the full "
+                          "semantic + dual-LoRA stack (~2.5 GiB VRAM on GPU; or BGE-M3 only on CPU): "
+                          "agents-memory-ledger setup --semantic-python <Python with torch, transformers, safetensors, "
+                          "sentence-transformers> --embedding-model <bge-m3 dir> [--reranker-model <qwen3-base dir> "
+                          "--reranker-adapter <models/recall-lora/adapter.safetensors> "
+                          "--reminder-adapter <models/keep-lora>] (see README.md).")
     report["agents"] = {}
     homes = {"codex": codex_home, "hermes": hermes_home, "opencode": opencode_home, "dsh": dsh_home,
              "zcode": zcode_config, "claude-code": claude_home}

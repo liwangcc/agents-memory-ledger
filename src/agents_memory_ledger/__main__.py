@@ -168,8 +168,12 @@ def _setup(options):
     from .adapters import install
 
     codex_home, hermes_home = _homes(options)
-    if (options.embedding_model or options.reranker_model) and not options.semantic_python:
-        raise ValueError("--embedding-model and --reranker-model go with --semantic-python")
+    if (options.embedding_model or options.reranker_model or options.reranker_adapter or options.reminder_adapter) and not options.semantic_python:
+        raise ValueError("--embedding-model, --reranker-model, --reranker-adapter and --reminder-adapter go with --semantic-python")
+    if options.reranker_adapter and not options.reranker_model:
+        raise ValueError("--reranker-adapter goes with --reranker-model (the official Qwen3-Reranker-0.6B base)")
+    if options.reminder_adapter and not (options.reranker_model and options.reranker_adapter):
+        raise ValueError("--reminder-adapter shares the reranker base, so pass --reranker-model and --reranker-adapter too")
     # -I: the sidecar's Python takes nothing from the directory it is started in or from PYTHON* variables
     command = [str(options.semantic_python), "-I", "-B", "-u", "{server}"] if options.semantic_python else None
     report = firstrun.run(_dir(options), source=options.migrate, from_hermes=options.from_hermes,
@@ -177,7 +181,8 @@ def _setup(options):
                           opencode_home=install.opencode_home(options.opencode_home), dsh_home=install.dsh_home(),
                           zcode_config=install.zcode_config(_dir(options)), claude_home=install.claude_home(_dir(options), options.claude_home),
                           write_test=not options.no_write_test, sidecar_command=command,
-                          embedding_model=options.embedding_model, reranker_model=options.reranker_model)
+                          embedding_model=options.embedding_model, reranker_model=options.reranker_model,
+                          reranker_adapter=options.reranker_adapter, reminder_adapter=options.reminder_adapter)
     # the store and the adapters are set up either way; the semantic recall that was asked for is not
     return report, PROBLEMS if report["models"].get("sidecar", {}).get("problem") else 0
 
@@ -251,7 +256,11 @@ def main(argv: list[str] | None = None) -> int:
                               "service then runs the sidecar with; the lookup is timed and the wait for it set to fit")
     command.add_argument("--embedding-model", type=Path, metavar="DIR", help="the downloaded embedding model (bge-m3)")
     command.add_argument("--reranker-model", type=Path, metavar="DIR",
-                         help="also turn the reranker on, with this downloaded model (Qwen3-Reranker)")
+                         help="also turn the reranker on, with this downloaded model (official Qwen3-Reranker-0.6B base)")
+    command.add_argument("--reranker-adapter", type=Path, metavar="FILE",
+                         help="bundled recall LoRA file (models/recall-lora/adapter.safetensors) on the official base")
+    command.add_argument("--reminder-adapter", type=Path, metavar="DIR",
+                         help="bundled reminder LoRA directory (models/keep-lora), sharing the official base on CUDA")
     command.set_defaults(run=_setup)
     command = commands.add_parser("migrate", parents=[where], help="copy an existing store into the data directory")
     command.add_argument("source", nargs="?", type=Path, help="the store file (not needed with --from-hermes)")

@@ -1,4 +1,4 @@
-"""Measure real loopback lexical recall on the bundled synthetic data, never on a live store."""
+"""Measure real loopback recall (lexical-only or full semantic + LoRA) on bundled synthetic data, never on a live store."""
 from __future__ import annotations
 
 import argparse
@@ -8,6 +8,8 @@ import math
 import os
 from pathlib import Path
 import platform
+import shutil
+import socket
 import statistics
 import subprocess
 import sys
@@ -16,12 +18,90 @@ import time
 
 import psutil
 
-from agents_memory_ledger import __version__, client
+from agents_memory_ledger import __version__, client, config as settings, sidecar
 
 
-def run(data: Path, fixture: dict, repeats: int) -> dict:
+def _free_port() -> int:
+    with socket.socket() as sock:
+        sock.bind(('127.0.0.1', 0))
+        return sock.getsockname()[1]
+
+
+def _gpu_vram_mib(pids: set[int]) -> float | None:
+    tool = shutil.which('nvidia-smi')
+    if not tool or not pids:
+        return None
+    try:
+        out = subprocess.run(
+            [tool, '--query-compute-apps=pid,used_gpu_memory', '--format=csv,noheader,nounits'],
+            timeout=5, capture_output=True, text=True, errors='replace',
+            creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0),
+        ).stdout
+        total = 0.0
+        found = False
+        for line in out.splitlines():
+            parts = [p.strip() for p in line.split(',')]
+            if len(parts) == 2 and parts[0].isdigit() and int(parts[0]) in pids:
+                try:
+                    total += float(parts[1])
+                    found = True
+                except ValueError:
+                    pass
+        if found:
+            return round(total, 2)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return None
+
+
+def _windows_gpu_dedicated_mib(pids: set[int]) -> float | None:
+    if os.name != 'nt' or not pids:
+        return None
+    try:
+        script = (
+            "$pids = @(" + ",".join(str(p) for p in sorted(pids)) + "); "
+            "$c = Get-Counter '\\GPU Process Memory(*)\\Dedicated Usage' -ErrorAction SilentlyContinue; "
+            "$sum = 0; "
+            "foreach ($s in $c.CounterSamples) { "
+            "  if ($s.InstanceName -match 'pid_(\\d+)_' -and ($pids -contains [int]$matches[1])) { $sum += $s.CookedValue } "
+            "}; "
+            "Write-Output ([math]::Round($sum / 1MB, 2))"
+        )
+        out = subprocess.run(
+            ['powershell', '-NoProfile', '-Command', script],
+            timeout=8, capture_output=True, text=True, errors='replace',
+            creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0),
+        ).stdout.strip()
+        val = float(out)
+        return round(val, 2) if val > 0 else None
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return None
+
+
+def run(data: Path, fixture: dict, repeats: int, *, semantic_python: Path | None = None,
+        embedding_model: Path | None = None, reranker_model: Path | None = None,
+        reranker_adapter: Path | None = None, reminder_adapter: Path | None = None) -> dict:
     env = {key: value for key, value in os.environ.items() if not key.upper().startswith('AGENTS_MEMORY_LEDGER_')}
-    (data / 'memory.toml').write_text('[service]\nport = "auto"\n', encoding='utf-8')
+    cfg = settings.load(data, {})
+    updates: dict = {'service.port': 'auto', 'recall.semantic_timeout_ms': 3000}
+    if semantic_python:
+        sidecar_port = _free_port()
+        updates.update({
+            'models.embedding.mode': 'local',
+            'models.embedding.url': f'http://127.0.0.1:{sidecar_port}',
+            'models.embedding.model': str(embedding_model.expanduser().resolve()),
+            'models.embedding.command': [str(semantic_python.expanduser().resolve()), '-I', '-B', '-u', '{server}'],
+        })
+        if reranker_model:
+            updates.update({
+                'models.reranker.enabled': True,
+                'models.reranker.model': str(reranker_model.expanduser().resolve()),
+            })
+        if reranker_adapter:
+            updates['models.reranker.adapter'] = str(reranker_adapter.expanduser().resolve())
+        if reminder_adapter:
+            updates['models.reminder.adapter'] = str(reminder_adapter.expanduser().resolve())
+    (data / 'memory.toml').write_text(settings.changed(cfg, updates), encoding='utf-8')
     started = time.perf_counter()
     with subprocess.Popen([sys.executable, '-m', 'agents_memory_ledger', 'service', 'run', '--data-dir', str(data)],
                           env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as proc:
@@ -33,14 +113,37 @@ def run(data: Path, fixture: dict, repeats: int) -> dict:
                 time.sleep(0.025)
             start_ms = round((time.perf_counter() - started) * 1000, 3)
             process = psutil.Process(service['pid'])
+            sem_info: dict = {}
+            if semantic_python:
+                wait_deadline = time.perf_counter() + 180
+                while True:
+                    _, health = client.call(service, 'GET', '/v1/health', instance='benchmark')
+                    sem_info = health.get('semantic', {})
+                    if sem_info.get('state') in ('ready', 'indexing'):
+                        break
+                    if sem_info.get('state') == 'failed' or time.perf_counter() >= wait_deadline:
+                        raise RuntimeError(f'semantic sidecar failed to load: {sem_info}')
+                    time.sleep(0.5)
             ids = {}
             for fact in fixture['facts']:
                 status, out = client.call(service, 'POST', '/v1/tools/call', {
-                    'tool': 'fact_store', 'args': {'action': 'add', 'origin': 'said', 'content': fact['content'],
+                    'tool': 'fact_store', 'args': {'action': 'add', 'title': fact.get('title') or fact['id'],
+                                                  'origin': 'said', 'content': fact['content'],
                                                   'keywords': fact['keywords']}}, instance='benchmark')
-                if status != 200 or out['result']['status'] != 'added':
-                    raise RuntimeError(f'failed to seed {fact["id"]}')
+                if status != 200 or out['result'].get('status') != 'added':
+                    raise RuntimeError(f'failed to seed {fact["id"]}: {status} {out}')
                 ids[out['result']['fact_id']] = fact['id']
+            if semantic_python:
+                loaded_cfg = settings.load(data, {})
+                url = sidecar.address(loaded_cfg)
+                store_id = sidecar.store_id(loaded_cfg.file(loaded_cfg.values['storage']['database']))
+                idx_deadline = time.perf_counter() + 120
+                while time.perf_counter() < idx_deadline:
+                    if sidecar.lacking(url, store_id, index=True, timeout=30.0) == 0:
+                        break
+                    time.sleep(0.3)
+                _, health = client.call(service, 'GET', '/v1/health', instance='benchmark')
+                sem_info = health.get('semantic', {})
 
             def recall(query, session):
                 before = time.perf_counter_ns()
@@ -48,13 +151,21 @@ def run(data: Path, fixture: dict, repeats: int) -> dict:
                     'prompt': query['text'], 'session_id': session, 'source': 'explicit'}, instance='benchmark')
                 elapsed = round((time.perf_counter_ns() - before) / 1e6, 3)
                 if code != 200 or response.get('degraded'):
-                    raise RuntimeError(f'recall failed: {query["id"]} ({code})')
+                    raise RuntimeError(f'recall failed: {query["id"]} ({code}, degraded={response.get("degraded")})')
                 return [ids[i] for i in response['fact_ids'][:5]], elapsed
 
             for query in fixture['queries']:
                 recall(query, 'warm-' + query['id'])
             baseline_cpu = sum(process.cpu_times()[:2])
             rss_peak = process.memory_info().rss
+            sidecar_rss_peak = 0
+            child_pids = {c.pid for c in process.children(recursive=True)}
+            for child in process.children(recursive=True):
+                try:
+                    sidecar_rss_peak = max(sidecar_rss_peak, child.memory_info().rss)
+                except psutil.Error:
+                    pass
+            vram_peak = _gpu_vram_mib(child_pids) or _windows_gpu_dedicated_mib(child_pids) if semantic_python else None
             samples = []
             batch = time.perf_counter()
             for repeat in range(repeats):
@@ -62,10 +173,29 @@ def run(data: Path, fixture: dict, repeats: int) -> dict:
                     seen, elapsed = recall(query, f'{repeat}-{query["id"]}')
                     samples.append({'qid': query['id'], 'shown': seen, 'ms': elapsed})
                     rss_peak = max(rss_peak, process.memory_info().rss)
+                    for child in process.children(recursive=True):
+                        try:
+                            sidecar_rss_peak = max(sidecar_rss_peak, child.memory_info().rss)
+                        except psutil.Error:
+                            pass
+            if semantic_python:
+                after_vram = _gpu_vram_mib(child_pids) or _windows_gpu_dedicated_mib(child_pids)
+                if after_vram is not None:
+                    vram_peak = max(vram_peak or 0.0, after_vram)
             wall = time.perf_counter() - batch
             cpu = sum(process.cpu_times()[:2]) - baseline_cpu
-            return {'cold_service_ms': start_ms, 'sampled_peak_service_rss_bytes': rss_peak,
-                    'service_cpu_seconds': round(cpu, 4), 'batch_wall_seconds': round(wall, 4), 'rows': samples}
+            result = {'cold_service_ms': start_ms, 'sampled_peak_service_rss_bytes': rss_peak,
+                      'service_cpu_seconds': round(cpu, 4), 'batch_wall_seconds': round(wall, 4), 'rows': samples}
+            if semantic_python:
+                result['sampled_peak_sidecar_rss_bytes'] = sidecar_rss_peak
+                if vram_peak is not None:
+                    result['sampled_peak_sidecar_vram_mib'] = vram_peak
+                result['semantic'] = {
+                    'device': sem_info.get('device'),
+                    'judge_loaded': bool(sem_info.get('judge_loaded')),
+                    'reminder_loaded': bool(sem_info.get('reminder_loaded')),
+                }
+            return result
         finally:
             try:
                 client.stop(data, wait=5)
@@ -96,12 +226,20 @@ def summarize(rows: list, fixture: dict, repeats: int) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--fixture', type=Path, default=Path(__file__).with_name('synthetic.json'))
     parser.add_argument('--repeats', type=int, default=10)
     parser.add_argument('--verify', type=Path, help='recalculate metrics from a saved JSON receipt')
+    parser.add_argument('--semantic-python', type=Path, help='optional model Python to measure semantic/LoRA recall')
+    parser.add_argument('--embedding-model', type=Path, help='bge-m3 model directory (with --semantic-python)')
+    parser.add_argument('--reranker-model', type=Path, help='Qwen3-Reranker-0.6B directory (optional)')
+    parser.add_argument('--reranker-adapter', type=Path, help='recall-lora adapter.safetensors (optional)')
+    parser.add_argument('--reminder-adapter', type=Path, help='keep-lora directory (optional)')
     args = parser.parse_args()
     if not 1 <= args.repeats <= 100:
         parser.error('--repeats must be between 1 and 100')
-    raw = Path(__file__).with_name('synthetic.json').read_bytes()
+    if args.semantic_python and not args.embedding_model:
+        parser.error('--embedding-model is required with --semantic-python')
+    raw = args.fixture.read_bytes()
     sha = hashlib.sha256(raw).hexdigest()
     fixture = json.loads(raw)
     if args.verify:
@@ -112,10 +250,23 @@ def main() -> None:
         print(json.dumps(summary, indent=2))
         return
     with tempfile.TemporaryDirectory(prefix='ledger-bench-') as tmp:
-        report = run(Path(tmp), fixture, args.repeats)
-    report.update(ledger=__version__, device='cpu-lexical (no models)', platform=platform.system(),
-                  python=platform.python_version(), fixture_sha256=sha, repeats=args.repeats,
-                  summary=summarize(report['rows'], fixture, args.repeats))
+        report = run(Path(tmp), fixture, args.repeats, semantic_python=args.semantic_python,
+                     embedding_model=args.embedding_model, reranker_model=args.reranker_model,
+                     reranker_adapter=args.reranker_adapter, reminder_adapter=args.reminder_adapter)
+    mode = 'cpu-lexical (no models)'
+    if args.semantic_python:
+        dev = report.get('semantic', {}).get('device') or 'unknown'
+        parts = ['bge-m3']
+        if args.reranker_model:
+            parts.append('qwen3-reranker-0.6b')
+        if args.reranker_adapter:
+            parts.append('recall-lora')
+        if args.reminder_adapter:
+            parts.append('keep-lora')
+        mode = f'{dev} ({" + ".join(parts)})'
+    report.update(ledger=__version__, device=mode, platform=platform.system(),
+                  python=platform.python_version(), fixture=args.fixture.name, fixture_sha256=sha,
+                  repeats=args.repeats, summary=summarize(report['rows'], fixture, args.repeats))
     print(json.dumps(report, indent=2))
 
 

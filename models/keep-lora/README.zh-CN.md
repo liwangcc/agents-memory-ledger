@@ -27,6 +27,18 @@
 hf download Qwen/Qwen3-Reranker-0.6B --revision e61197ed45024b0ed8a2d74b80b4d909f1255473 --local-dir ./models/qwen3-base
 ```
 
+如果是**全新安装**，可以在仓库根目录用一条命令同时开启 BGE-M3 + 官方底座 + `recall-lora` + `keep-lora`：
+
+```powershell
+$modelPython = python -c "import sys; print(sys.executable)"
+agents-memory-ledger setup `
+  --semantic-python "$modelPython" `
+  --embedding-model (Resolve-Path ./models/bge-m3).Path `
+  --reranker-model (Resolve-Path ./models/qwen3-base).Path `
+  --reranker-adapter (Resolve-Path ./models/recall-lora/adapter.safetensors).Path `
+  --reminder-adapter (Resolve-Path ./models/keep-lora).Path
+```
+
 在已经开了语义召回的安装上，从仓库根目录执行（Windows PowerShell）：
 
 ```powershell

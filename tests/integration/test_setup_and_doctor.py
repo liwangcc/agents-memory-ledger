@@ -450,3 +450,41 @@ def test_doctor_says_when_the_mcp_package_is_missing(tmp_path, homes, monkeypatc
     install.remove_codex(data, codex)
     install.install_hermes(data, hermes, tools="plugin")  # the provider's own tools need no MCP server
     assert not said()
+
+
+def test_setup_writes_dual_lora_adapters_in_one_shot(tmp_path, homes, stand_in):
+    """`setup` accepts --reranker-adapter and --reminder-adapter so the full dual-LoRA stack can be configured in one
+    command, while rejecting missing files or mismatched combinations before writing anything."""
+    codex, hermes = homes
+    command, model = stand_in
+    recall_adapter = tmp_path / "recall-lora" / "adapter.safetensors"
+    recall_adapter.parent.mkdir()
+    recall_adapter.write_bytes(b"fake-recall-lora")
+    keep_dir = tmp_path / "keep-lora"
+    keep_dir.mkdir()
+    (keep_dir / "adapter_model.safetensors").write_bytes(b"fake-keep-lora")
+    data = tmp_path / "dual"
+
+    with pytest.raises(ValueError, match="--reranker-model"):
+        firstrun.run(data, codex_home=codex, hermes_home=hermes, agents=False, sidecar_command=command,
+                     embedding_model=model, reranker_adapter=recall_adapter)
+    with pytest.raises(ValueError, match="--reranker-adapter"):
+        firstrun.run(data, codex_home=codex, hermes_home=hermes, agents=False, sidecar_command=command,
+                     embedding_model=model, reranker_model=model, reminder_adapter=keep_dir)
+    with pytest.raises(ValueError, match="adapter_model.safetensors"):
+        firstrun.run(data, codex_home=codex, hermes_home=hermes, agents=False, sidecar_command=command,
+                     embedding_model=model, reranker_model=model, reranker_adapter=recall_adapter,
+                     reminder_adapter=tmp_path / "empty-dir")
+    assert settings.load(data, {}).values["models"]["embedding"]["mode"] == "off"
+
+    try:
+        report = firstrun.run(data, codex_home=codex, hermes_home=hermes, agents=False, sidecar_command=command,
+                              embedding_model=model, reranker_model=model, reranker_adapter=recall_adapter,
+                              reminder_adapter=keep_dir, sidecar_wait=30)
+        assert report["models"]["semantic_recall"] == "local" and report["models"]["reranker"] is True
+        written = settings.load(data, {}).values["models"]
+        assert written["reranker"]["model"] == str(model.resolve())
+        assert written["reranker"]["adapter"] == str(recall_adapter.resolve())
+        assert written["reminder"]["adapter"] == str(keep_dir.resolve())
+    finally:
+        client.stop(data)

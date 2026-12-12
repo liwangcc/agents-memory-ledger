@@ -2,7 +2,29 @@
 
 先区分两组结果：**首发 Ledger 的实时服务测量**，以及**前身日常插件与 Holographic 原版的历史对照**。两组不能混成一张榜，也不能用检索结果推断最终模型回答正确率。
 
-## Ledger 0.1.0：不下载模型的回环测试
+## Ledger 0.1.0：三档实时服务对照（改写 / 跨语 / 干扰题集）
+
+[合成改写与跨语题集](synthetic-semantic.json)包含 12 条 100% 虚构的工程规则、16 条跨语或换说法提问（几乎无词面重合）以及 8 条无关或近词干扰负例，每档在全新隔离临时库上重复 3 轮（共 72 次热态回环召回，Windows / RTX 4060 Laptop GPU）：
+
+| 实测档位 | 命中@5（共 16 题） | 非目标事实 | 负例误召回（共 8 题） | 热态延迟 P50 / P95 | 系统内存峰值（服务＋侧车） | 专用显存峰值 | 回执 |
+|---|---:|---:|---:|---:|---:|---:|---|
+| 纯词法（无模型） | 4 / 16 | 2 | 2 / 8 | 13.877 / 29.915 ms | 92.4 MiB | 0 | [回执](results/windows-semantic-bench-lexical.json) |
+| 仅 BGE-M3（CUDA） | 8 / 16 | 4 | 3 / 8 | 49.192 / 72.500 ms | 186.1 MiB（92.8 + 93.3） | 1240.81 MiB（1.21 GiB） | [回执](results/windows-semantic-bench-embedding.json) |
+| **完整版（`bge-m3` + `Qwen3-Reranker-0.6B` + `recall-lora` + `keep-lora`，CUDA）** | **11 / 16** | **2** | **2 / 8** | **135.500 / 160.436 ms** | **230.8 MiB（92.5 + 138.3）** | **2422.82 MiB（2.37 GiB）** | [回执](results/windows-semantic-bench-full.json) |
+
+复跑与验算命令：
+
+```bash
+python benchmarks/run.py --fixture benchmarks/synthetic-semantic.json --repeats 3 > lexical.json
+python benchmarks/run.py --fixture benchmarks/synthetic-semantic.json --repeats 3 \
+  --semantic-python <模型Python> --embedding-model <bge-m3目录> \
+  --reranker-model <qwen3-base目录> \
+  --reranker-adapter models/recall-lora/adapter.safetensors \
+  --reminder-adapter models/keep-lora > full.json
+python benchmarks/run.py --fixture benchmarks/synthetic-semantic.json --verify benchmarks/results/windows-semantic-bench-full.json
+```
+
+## Ledger 0.1.0：不下载模型的回环冒烟测试
 
 [合成输入和标签](synthetic.json)包含 8 条虚构事实、10 条有目标问题和 2 条无须召回的负例，覆盖中文、英文、跨语关键词和近邻干扰；无真实学习者或个人库资料。
 
@@ -65,4 +87,4 @@ python benchmarks/run.py --verify benchmarks/results/windows-lexical.json
 
 原始输出固定在同一提交：[618 行子集](https://github.com/liwangcc/hermes-optimization/blob/9305d5112f2b461d1a4704db269a670638a56924/memory/recall-race/finetune/receipts/subset-618.txt)、[各池完整回执](https://github.com/liwangcc/hermes-optimization/blob/9305d5112f2b461d1a4704db269a670638a56924/memory/recall-race/finetune/receipts/all-pools.txt)。这些是前身合成题的历史结果，不是当前 Ledger 的新测量，也不证明真实个人库或多轮任务的最终回答正确率。
 
-**本仓库没有训练器、默认微调权重或自动下载。** 已有完整兼容模型目录时，可传给 `setup --reranker-model <模型目录>`；接入步骤和实测等待预算见[语义召回](../docs/USER-GUIDE.md#语义召回)。
+**本仓库随仓分发两份约 9 MB 的微调 LoRA（[`models/recall-lora`](../models/recall-lora/README.zh-CN.md) 与 [`models/keep-lora`](../models/keep-lora/README.zh-CN.md)），不包含官方底座模型或自动下载。** 准备好模型 Python 与本地底座目录后，可用 `setup --semantic-python ... --embedding-model ... --reranker-model ... --reranker-adapter ... --reminder-adapter ...` 一条命令启用并实测校准；详见[安装说明](../docs/INSTALL.md)与[语义召回](../docs/USER-GUIDE.md#语义召回)。

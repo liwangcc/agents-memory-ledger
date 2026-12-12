@@ -1,0 +1,464 @@
+{
+  "cold_service_ms": 2685.614,
+  "sampled_peak_service_rss_bytes": 97345536,
+  "service_cpu_seconds": 0.5156,
+  "batch_wall_seconds": 5.734,
+  "rows": [
+    {
+      "qid": "p01",
+      "shown": [
+        "staging-db"
+      ],
+      "ms": 29.031
+    },
+    {
+      "qid": "p02",
+      "shown": [
+        "commit-lang"
+      ],
+      "ms": 51.578
+    },
+    {
+      "qid": "p03",
+      "shown": [],
+      "ms": 53.987
+    },
+    {
+      "qid": "p04",
+      "shown": [
+        "dark-palette"
+      ],
+      "ms": 46.543
+    },
+    {
+      "qid": "p05",
+      "shown": [],
+      "ms": 91.537
+    },
+    {
+      "qid": "p06",
+      "shown": [
+        "package-mgr"
+      ],
+      "ms": 60.059
+    },
+    {
+      "qid": "p07",
+      "shown": [],
+      "ms": 27.276
+    },
+    {
+      "qid": "p08",
+      "shown": [],
+      "ms": 50.861
+    },
+    {
+      "qid": "p09",
+      "shown": [],
+      "ms": 42.328
+    },
+    {
+      "qid": "p10",
+      "shown": [
+        "backup-dir"
+      ],
+      "ms": 43.132
+    },
+    {
+      "qid": "p11",
+      "shown": [],
+      "ms": 36.489
+    },
+    {
+      "qid": "p12",
+      "shown": [
+        "gpu-batch"
+      ],
+      "ms": 28.876
+    },
+    {
+      "qid": "p13",
+      "shown": [],
+      "ms": 51.031
+    },
+    {
+      "qid": "p14",
+      "shown": [
+        "package-mgr"
+      ],
+      "ms": 47.942
+    },
+    {
+      "qid": "p15",
+      "shown": [
+        "backup-dir"
+      ],
+      "ms": 65.355
+    },
+    {
+      "qid": "p16",
+      "shown": [
+        "png-export"
+      ],
+      "ms": 40.903
+    },
+    {
+      "qid": "n01",
+      "shown": [],
+      "ms": 55.151
+    },
+    {
+      "qid": "n02",
+      "shown": [],
+      "ms": 56.31
+    },
+    {
+      "qid": "n03",
+      "shown": [],
+      "ms": 40.945
+    },
+    {
+      "qid": "n04",
+      "shown": [
+        "staging-db"
+      ],
+      "ms": 53.528
+    },
+    {
+      "qid": "n05",
+      "shown": [
+        "retry-cap"
+      ],
+      "ms": 47.265
+    },
+    {
+      "qid": "n06",
+      "shown": [
+        "dark-palette"
+      ],
+      "ms": 64.779
+    },
+    {
+      "qid": "n07",
+      "shown": [],
+      "ms": 54.987
+    },
+    {
+      "qid": "n08",
+      "shown": [],
+      "ms": 41.152
+    },
+    {
+      "qid": "p01",
+      "shown": [
+        "staging-db"
+      ],
+      "ms": 45.139
+    },
+    {
+      "qid": "p02",
+      "shown": [
+        "commit-lang"
+      ],
+      "ms": 52.555
+    },
+    {
+      "qid": "p03",
+      "shown": [],
+      "ms": 51.012
+    },
+    {
+      "qid": "p04",
+      "shown": [
+        "dark-palette"
+      ],
+      "ms": 46.045
+    },
+    {
+      "qid": "p05",
+      "shown": [],
+      "ms": 70.481
+    },
+    {
+      "qid": "p06",
+      "shown": [
+        "package-mgr"
+      ],
+      "ms": 29.781
+    },
+    {
+      "qid": "p07",
+      "shown": [],
+      "ms": 64.679
+    },
+    {
+      "qid": "p08",
+      "shown": [],
+      "ms": 69.432
+    },
+    {
+      "qid": "p09",
+      "shown": [],
+      "ms": 56.371
+    },
+    {
+      "qid": "p10",
+      "shown": [
+        "backup-dir"
+      ],
+      "ms": 41.917
+    },
+    {
+      "qid": "p11",
+      "shown": [],
+      "ms": 54.16
+    },
+    {
+      "qid": "p12",
+      "shown": [
+        "gpu-batch"
+      ],
+      "ms": 38.928
+    },
+    {
+      "qid": "p13",
+      "shown": [],
+      "ms": 29.661
+    },
+    {
+      "qid": "p14",
+      "shown": [
+        "package-mgr"
+      ],
+      "ms": 33.073
+    },
+    {
+      "qid": "p15",
+      "shown": [
+        "backup-dir"
+      ],
+      "ms": 74.005
+    },
+    {
+      "qid": "p16",
+      "shown": [
+        "png-export"
+      ],
+      "ms": 41.291
+    },
+    {
+      "qid": "n01",
+      "shown": [],
+      "ms": 55.031
+    },
+    {
+      "qid": "n02",
+      "shown": [],
+      "ms": 44.574
+    },
+    {
+      "qid": "n03",
+      "shown": [],
+      "ms": 40.758
+    },
+    {
+      "qid": "n04",
+      "shown": [
+        "staging-db"
+      ],
+      "ms": 54.801
+    },
+    {
+      "qid": "n05",
+      "shown": [
+        "retry-cap"
+      ],
+      "ms": 57.715
+    },
+    {
+      "qid": "n06",
+      "shown": [
+        "dark-palette"
+      ],
+      "ms": 38.145
+    },
+    {
+      "qid": "n07",
+      "shown": [],
+      "ms": 45.895
+    },
+    {
+      "qid": "n08",
+      "shown": [],
+      "ms": 50.442
+    },
+    {
+      "qid": "p01",
+      "shown": [
+        "staging-db"
+      ],
+      "ms": 42.302
+    },
+    {
+      "qid": "p02",
+      "shown": [
+        "commit-lang"
+      ],
+      "ms": 72.5
+    },
+    {
+      "qid": "p03",
+      "shown": [],
+      "ms": 71.57
+    },
+    {
+      "qid": "p04",
+      "shown": [
+        "dark-palette"
+      ],
+      "ms": 56.144
+    },
+    {
+      "qid": "p05",
+      "shown": [],
+      "ms": 75.321
+    },
+    {
+      "qid": "p06",
+      "shown": [
+        "package-mgr"
+      ],
+      "ms": 30.373
+    },
+    {
+      "qid": "p07",
+      "shown": [],
+      "ms": 43.199
+    },
+    {
+      "qid": "p08",
+      "shown": [],
+      "ms": 72.205
+    },
+    {
+      "qid": "p09",
+      "shown": [],
+      "ms": 62.92
+    },
+    {
+      "qid": "p10",
+      "shown": [
+        "backup-dir"
+      ],
+      "ms": 28.639
+    },
+    {
+      "qid": "p11",
+      "shown": [],
+      "ms": 46.435
+    },
+    {
+      "qid": "p12",
+      "shown": [
+        "gpu-batch"
+      ],
+      "ms": 43.056
+    },
+    {
+      "qid": "p13",
+      "shown": [],
+      "ms": 66.377
+    },
+    {
+      "qid": "p14",
+      "shown": [
+        "package-mgr"
+      ],
+      "ms": 47.671
+    },
+    {
+      "qid": "p15",
+      "shown": [
+        "backup-dir"
+      ],
+      "ms": 67.887
+    },
+    {
+      "qid": "p16",
+      "shown": [
+        "png-export"
+      ],
+      "ms": 52.16
+    },
+    {
+      "qid": "n01",
+      "shown": [],
+      "ms": 36.604
+    },
+    {
+      "qid": "n02",
+      "shown": [],
+      "ms": 43.602
+    },
+    {
+      "qid": "n03",
+      "shown": [],
+      "ms": 52.034
+    },
+    {
+      "qid": "n04",
+      "shown": [
+        "staging-db"
+      ],
+      "ms": 34.098
+    },
+    {
+      "qid": "n05",
+      "shown": [
+        "retry-cap"
+      ],
+      "ms": 54.138
+    },
+    {
+      "qid": "n06",
+      "shown": [
+        "dark-palette"
+      ],
+      "ms": 32.359
+    },
+    {
+      "qid": "n07",
+      "shown": [],
+      "ms": 38.07
+    },
+    {
+      "qid": "n08",
+      "shown": [],
+      "ms": 55.59
+    }
+  ],
+  "sampled_peak_sidecar_rss_bytes": 97800192,
+  "sampled_peak_sidecar_vram_mib": 1240.81,
+  "semantic": {
+    "device": "cuda",
+    "judge_loaded": false,
+    "reminder_loaded": false
+  },
+  "ledger": "0.1.0",
+  "device": "cuda (bge-m3)",
+  "platform": "Windows",
+  "python": "3.11.4",
+  "fixture": "synthetic-semantic.json",
+  "fixture_sha256": "b228a20256c93c7e4afd63bd458afa35fab2d759ab179cea1c895d5014f7f0e8",
+  "repeats": 3,
+  "summary": {
+    "hits_at_5": 8,
+    "positive_queries": 16,
+    "negative_queries": 8,
+    "negative_queries_with_output": 3,
+    "non_target_facts_at_5": 4,
+    "query_count": 72,
+    "warm_p50_ms": 49.192,
+    "warm_p95_ms": 72.5
+  }
+}

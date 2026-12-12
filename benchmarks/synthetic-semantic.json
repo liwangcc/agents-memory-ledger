@@ -1,0 +1,187 @@
+{
+  "description": "100% fictional paraphrase, cross-lingual, and distractor benchmark for comparing lexical-only vs semantic+LoRA recall in Agents' Memory Ledger.",
+  "facts": [
+    {
+      "id": "staging-db",
+      "content": "Fictional Kestrel CI runs end-to-end tests against a disposable PostgreSQL container on port 55432, never the shared staging cluster.",
+      "keywords": ["Kestrel CI", "PostgreSQL", "staging cluster"]
+    },
+    {
+      "id": "commit-lang",
+      "content": "In the fictional Harbor Docs repository, all pull request titles and commit messages must be written in English.",
+      "keywords": ["Harbor Docs", "PR titles", "commit messages"]
+    },
+    {
+      "id": "deploy-freeze",
+      "content": "虚构的松果烘焙系统在每周五下午四点之后禁止发版，紧急回滚除外。",
+      "keywords": ["松果烘焙", "周五发版", "发布窗口"]
+    },
+    {
+      "id": "png-export",
+      "content": "Fictional Oriole Studio exports UI icons as 2x lossless PNG with transparent alpha channels rather than JPEG.",
+      "keywords": ["Oriole Studio", "UI icons", "alpha channel"]
+    },
+    {
+      "id": "log-scrub",
+      "content": "虚构的云雀网关在写入诊断日志前必须脱敏手机号与访问令牌，严禁明文落盘。",
+      "keywords": ["云雀网关", "日志脱敏", "访问令牌"]
+    },
+    {
+      "id": "package-mgr",
+      "content": "Fictional Linden Web uses pnpm exclusively; running npm install corrupts the workspace lockfile.",
+      "keywords": ["Linden Web", "pnpm", "lockfile"]
+    },
+    {
+      "id": "retry-cap",
+      "content": "Fictional Cobalt Billing caps automatic webhook retries at three attempts with exponential backoff starting at two seconds.",
+      "keywords": ["Cobalt Billing", "webhook retries", "backoff"]
+    },
+    {
+      "id": "dark-palette",
+      "content": "虚构的赤杨看板默认使用暖灰深色背景（#1E1D1B），避免纯黑背景造成的眩光。",
+      "keywords": ["赤杨看板", "深色模式", "配色"]
+    },
+    {
+      "id": "schema-mig",
+      "content": "Fictional Trellis Analytics requires every destructive SQL column drop to ship as a two-release deprecation instead of a single migration.",
+      "keywords": ["Trellis Analytics", "SQL migration", "column drop"]
+    },
+    {
+      "id": "backup-dir",
+      "content": "虚构的青松归档工具每天凌晨两点把压缩快照同步到只读对象桶 archive-ro，保留三十天。",
+      "keywords": ["青松归档", "凌晨快照", "archive-ro"]
+    },
+    {
+      "id": "voice-tone",
+      "content": "Fictional Maple Helpdesk replies to end users in plain non-technical language and omits internal stack traces.",
+      "keywords": ["Maple Helpdesk", "customer replies", "stack traces"]
+    },
+    {
+      "id": "gpu-batch",
+      "content": "Fictional Quartz Vision limits local inference batch size to 4 on 8 GB GPUs to avoid out-of-memory crashes.",
+      "keywords": ["Quartz Vision", "batch size", "OOM"]
+    }
+  ],
+  "queries": [
+    {
+      "id": "p01",
+      "text": "跑端到端集成测试的时候该连哪个数据库，能直接连预发环境吗？",
+      "targets": ["staging-db"]
+    },
+    {
+      "id": "p02",
+      "text": "Should I write my git changelog and merge request headline in Chinese or English for Harbor?",
+      "targets": ["commit-lang"]
+    },
+    {
+      "id": "p03",
+      "text": "It is 5 PM on Friday — can we push a routine release for the bakery app right now?",
+      "targets": ["deploy-freeze"]
+    },
+    {
+      "id": "p04",
+      "text": "导出一批界面小图标素材，应该选什么图片格式和透明背景设置？",
+      "targets": ["png-export"]
+    },
+    {
+      "id": "p05",
+      "text": "Before saving diagnostic traces in the gateway service, what sensitive fields need masking?",
+      "targets": ["log-scrub"]
+    },
+    {
+      "id": "p06",
+      "text": "前端项目装新依赖可以直接敲 npm i 吗？",
+      "targets": ["package-mgr"]
+    },
+    {
+      "id": "p07",
+      "text": "账单回调推送失败后最多会自动重发几次，间隔怎么算？",
+      "targets": ["retry-cap"]
+    },
+    {
+      "id": "p08",
+      "text": "What hex background shade does the Alder dashboard pick for night theme so it avoids pure black glare?",
+      "targets": ["dark-palette"]
+    },
+    {
+      "id": "p09",
+      "text": "数据库表里有个废弃字段，能不能在一次变更脚本里直接删除？",
+      "targets": ["schema-mig"]
+    },
+    {
+      "id": "p10",
+      "text": "How long are nightly compressed snapshots kept in the read-only bucket?",
+      "targets": ["backup-dir"]
+    },
+    {
+      "id": "p11",
+      "text": "给终端用户写工单回复时，能把后台报错堆栈贴进去方便排查吗？",
+      "targets": ["voice-tone"]
+    },
+    {
+      "id": "p12",
+      "text": "8G 显存跑本地视觉推理的时候，单批并发设多大才不会爆显存？",
+      "targets": ["gpu-batch"]
+    },
+    {
+      "id": "p13",
+      "text": "Can we ship a hotfix rollback on Friday evening after 16:00?",
+      "targets": ["deploy-freeze"]
+    },
+    {
+      "id": "p14",
+      "text": "Why shouldn't I run npm install inside the Linden frontend repo?",
+      "targets": ["package-mgr"]
+    },
+    {
+      "id": "p15",
+      "text": "Where does the nightly backup job upload compressed dumps at 2 AM?",
+      "targets": ["backup-dir"]
+    },
+    {
+      "id": "p16",
+      "text": "Does Oriole prefer JPEG or lossless transparent graphics for toolbar icons?",
+      "targets": ["png-export"]
+    },
+    {
+      "id": "n01",
+      "text": "How do I reverse a linked list in Python?",
+      "targets": []
+    },
+    {
+      "id": "n02",
+      "text": "帮我把这段 CSV 转成 JSON 数组。",
+      "targets": []
+    },
+    {
+      "id": "n03",
+      "text": "What is the time difference between Tokyo and London?",
+      "targets": []
+    },
+    {
+      "id": "n04",
+      "text": "PostgreSQL 和 MySQL 在 MVCC 实现上有什么本质区别？",
+      "targets": []
+    },
+    {
+      "id": "n05",
+      "text": "Explain how HTTP 429 exponential backoff works in general REST APIs.",
+      "targets": []
+    },
+    {
+      "id": "n06",
+      "text": "为什么深色模式在 OLED 屏幕上更省电？",
+      "targets": []
+    },
+    {
+      "id": "n07",
+      "text": "帮我写一个正则匹配标准电子邮件地址。",
+      "targets": []
+    },
+    {
+      "id": "n08",
+      "text": "Good morning! Ready to start today's coding session?",
+      "targets": []
+    }
+  ]
+}

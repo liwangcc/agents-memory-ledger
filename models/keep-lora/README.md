@@ -27,6 +27,18 @@ Skip the download if you already have the official base at this revision:
 hf download Qwen/Qwen3-Reranker-0.6B --revision e61197ed45024b0ed8a2d74b80b4d909f1255473 --local-dir ./models/qwen3-base
 ```
 
+For a **fresh install**, you can enable BGE-M3 + official base + `recall-lora` + `keep-lora` in one command from the repository root:
+
+```powershell
+$modelPython = python -c "import sys; print(sys.executable)"
+agents-memory-ledger setup `
+  --semantic-python "$modelPython" `
+  --embedding-model (Resolve-Path ./models/bge-m3).Path `
+  --reranker-model (Resolve-Path ./models/qwen3-base).Path `
+  --reranker-adapter (Resolve-Path ./models/recall-lora/adapter.safetensors).Path `
+  --reminder-adapter (Resolve-Path ./models/keep-lora).Path
+```
+
 On an installation that already has semantic recall on, run this in **Windows PowerShell** from the repository root:
 
 ```powershell

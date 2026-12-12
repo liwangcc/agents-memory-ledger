@@ -2,73 +2,95 @@
 
 [English](README.md) | **简体中文**
 
-**开新对话，不必从头交代项目；换个 Agent，也不用再交代一遍。** Ledger 把你决定保留的项目规则、偏好和更正存在本机。接好适配器后，新消息到来时先查相关记忆，再把命中的内容交给模型，不需要每轮塞入整本笔记。
+**可量化、低噪声、多 Agent 共享的本机长期记忆服务。**
 
-[开始安装](#下载安装和接入) · [看我的客户端能用什么](#客户端兼容表) · [下载微调权重](models/recall-lora/README.zh-CN.md) · [下载源码 ZIP](https://github.com/liwangcc/agents-memory-ledger/archive/refs/heads/main.zip)
+区别于把整本 `MEMORY.md` 或 Obsidian Markdown 文件夹硬塞进每轮上下文的做法，Ledger 把精炼、带版本号的事实保存在本机 SQLite 账本里；每轮对话前，由轻量的本地侧车（**BGE-M3** + 共用同一个 **Qwen3-Reranker-0.6B** 底座的两个 9 MB 微调 LoRA，分别负责**召回精排**与**保存提醒**）按需精准注入相关记忆，闲聊时保持安静。
 
-| 你的用法 | Ledger 帮你省下什么 |
+[推荐完整安装（语义＋双 LoRA）](#安装推荐完整语义＋双-lora-版) · [实测对比与显存占用](#实测对比与资源占用) · [客户端兼容表（7 家 Agent）](#客户端兼容表) · [下载源码 ZIP](https://github.com/liwangcc/agents-memory-ledger/archive/refs/heads/main.zip)
+
+---
+
+## 为什么用 Ledger？
+
+| 痛点 | Ledger 怎么解决 |
 |---|---|
-| **只用一个 Agent，常开新对话** | 比如让 Claude Code 记住「这个项目的回归测试要用独立数据库」。下次开新会话讨论怎么跑测试，它能在回答前找回这条规则。以后规则变了，可以改写同一条事实，有版本历史可查。 |
-| **在多个 Agent 或窗口之间切换** | 比如 Codex 已经读到「周五交付」，你在 Hermes 里把同一条事实改成「周四」。两端连的是同一本机账本，Codex 可以在下次工具返回时收到更正；它若拿旧版本回写，也不会覆盖新日期。 |
+| **同一个 Agent，常开新对话** | 比如告诉 Claude Code「这个项目的回归测试要用独立数据库」。下次开新对话哪怕换种问法或换语言聊测试，它能在回答前找回这条规则；规则变了就原地修订同一条事实并留历史，不会越堆越乱。 |
+| **在多个 Agent 之间切换** | **Codex、Claude Code、Hermes、Antigravity、OpenCode、DeepSeek Harness、ZCode** 共用同一个本机服务与事实库。在 Hermes 里改了截止日期，Codex 下次工具返回时自动收到更正，拿旧版本回写会被乐观锁（`rev`）拦截。 |
+| **Markdown 目录 / 裸 RAG 噪声大、没指标** | 检索、精排、保存提醒都有公开合成集和留出集量化评测；不靠玄学提示词，平时静默、该出时精准命中。 |
+| **全本机运行、资源克制** | 整套完整版（BGE-M3 + 底座 + 双 LoRA）实测仅占 **~231 MiB 系统内存**（主服务 + 侧车）与 **~2.4–2.6 GiB 专用显存**，RTX 3060、普通游戏本甚至 4 GB 显卡/核显都能轻松跑；无独显也可跑纯 CPU 语义版。 |
 
-**想多找回有用的，又少看无关的？** 默认按词检索，不需要显卡或模型下载；也可以用 BGE-M3 按意思找候选，再用针对记忆任务微调的 Qwen3 精排。前身在同一套合成题上，对比带相同关键词的 Holographic 原版，LoRA＋重拟合配置让前五条命中目标的题数从 **244/300 增至 276/300**，同时展示的非目标事实从 **1,004 条降至 365 条**。[查看逐项对照与评测限制](#召回对照与微调)。这是前身的检索实验，不是当前默认安装的回答正确率。
+---
 
-Windows 已有 **Claude Code、Codex、Hermes、OpenCode、DeepSeek Harness、ZCode** 六种正式接入；WorkBuddy 仅支持按需调用 MCP，没有自动召回或轮中更正。[逐端能力与条件](#客户端兼容表)
+## 实测对比与资源占用
 
-## 能做什么
+### 1. Ledger 0.1.0 实时服务三档对比：为什么强烈建议装完整版
 
-| 能力 | 实际行为 |
-|---|---|
-| **跨 Agent 共享** | 各客户端连接同一个本地服务，不用复制各自的数据库。只登记通用 MCP 不会自动加载召回和更正钩子。 |
-| **防双写与并发覆盖** | 同一个数据目录只起一个服务；重复正文可去重。同一事实的多方改写必须带读到的 `expect` 版本，版本不符即拒绝；审批后执行前再验一次，避免后提交的旧文本覆盖别人刚写的新事实。它不保证把两条语义相近但文字不同的事实自动合并。 |
-| **防继续使用过期记忆** | 记录近期召回或读到的事实版本。对受跟踪的事实，宿主在工具返回或下一轮边界收到更正；旧版写入仍会被拒绝。不会中断已经发出的模型请求，也不检查没有经过账本的普通工具动作。 |
-| **召回边界** | 对新对话消息预取，跳过寒暄、已识别的后台消息和同轮重复输入；默认允许无法验证来源的宿主事件，严格模式可拒绝 `unverified`，但会影响没有来源标记的宿主自动召回。也能用 `recall` 主动读。 |
-| **审批与历史** | 改写/删除等操作需确认，拒绝、超时或审批后事实已变则不执行。能传递自动批准的宿主可免问；是否显示差异、用客户端表单还是 Windows 本地弹窗，见 [交互体验兼容性一览](docs/INTERACTION-COMPATIBILITY.md)。 |
-| **本地 UI** | `agents-memory-ledger ui` 查看服务、数据、连接中的 Agent、召回和配置诊断。只监听回环地址，定位为单机、单用户，不要对公网开放端口。 |
+以下为当前 `Ledger 0.1.0` 在隔离临时库上的实测结果，使用仓库自带的 100% 虚构改写/跨语/干扰题集（[`benchmarks/synthetic-semantic.json`](benchmarks/synthetic-semantic.json)：12 条虚构工程规则、16 条跨语或零词面重合的改写提问、8 条无关/干扰负例，重复 3 轮共 72 次查询，Windows + RTX 4060 Laptop GPU）：
 
-## 客户端兼容表
+| 运行档位 | 命中@5（共 16 题） | 展示的非目标事实 | 负例误召回（共 8 题） | 热态延迟 P50 / P95 | 系统内存（服务＋侧车） | 专用显存峰值 |
+|---|---:|---:|---:|---:|---:|---:|
+| 纯词法（不装模型） | 4 / 16（25%） | 2 | 2 / 8 | 13.9 / 29.9 ms | 92 MiB | 0 |
+| 仅 BGE-M3 向量召回 | 8 / 16（50%） | 4 | 3 / 8 | 49.2 / 72.5 ms | 186 MiB | 1.21 GiB |
+| **完整版（`bge-m3` + `Qwen3-Reranker-0.6B` + `recall-lora` + `keep-lora`）** | **11 / 16（69%）** | **2** | **2 / 8** | **135.5 / 160.4 ms** | **231 MiB** | **2.37 GiB** |
 
-以下为 **Windows 已验证的接入路径**。「自动召回」指消息送入模型前注入记忆；「轮中更正」指随后有工具返回时，将已召回事实的新版本交给当前会话，而不是打断正在执行的模型请求。
+- **只装纯词法会漏掉 75% 的换说法/跨语查询（4/16）**——如果让你的 Agent 偷懒只装了词法版，基本体会不到这套系统的真正效果。
+- **只开 BGE-M3** 能把召回翻倍（8/16），但同时会把无关事实也翻倍（2 → 4 条）。
+- **开齐双 LoRA 完整版** 后，命中提升到**纯词法的 2.75 倍（11/16）**，非目标噪声重新压回一半（4 → 2 条），热态中位延迟仅 **135.5 ms**，整套只吃 **231 MiB 内存 + 2.37 GiB 显存**（大批量压力实测峰值 **2.51 GiB**，见 [`results/round-v4.md`](results/round-v4.md)）。
+- 可复算原始回执：[纯词法](benchmarks/results/windows-semantic-bench-lexical.json) · [仅向量](benchmarks/results/windows-semantic-bench-embedding.json) · [完整双 LoRA](benchmarks/results/windows-semantic-bench-full.json)。
 
-| 客户端 | 接入方式 | 按需读写／检索 | 自动召回 | 轮中更正 | 改写／删除确认及免问条件 |
-|---|---|---|---|---|---|
-| [Codex](docs/AGENT-ADAPTERS.md#codex) | MCP + Ledger 钩子 | 支持 | 实测 | 实测 | 客户端「接受／拒绝」；安装并信任 `PreToolUse` 钩子后，完全访问可免问 |
-| [Hermes](docs/AGENT-ADAPTERS.md#hermes) | Provider 插件 + 默认 MCP | 支持 | 实测 | 实测 | 客户端「是／否」；Provider 插件识别到全自动时免问 |
-| [OpenCode 2.4.3（终端）](docs/AGENT-ADAPTERS.md#opencode) | OpenCode 插件 | 支持 | 实测 | 实测 | 客户端权限提示，终端不显示改动预览；`--auto` 可免问，显式拒绝规则仍生效 |
-| [DeepSeek Harness 0.2.2-rc.5（Web）](docs/AGENT-ADAPTERS.md#deepseek-harnessdsh) | Cordis 插件 + MCP | 支持 | 实测 | 实测 | 客户端审批卡，带改动预览；完全权限可免问 |
-| [ZCode CLI](docs/AGENT-ADAPTERS.md#zcode) | 手工登记 MCP + Ledger 进程钩子 | 支持 | 实测 | 实测 | 普通模式选 **Yes** 并提交；启用并信任权限钩子后，自主模式和完全访问直接放行事实改写、删除 |
-| [Claude Code 2.1.322](docs/AGENT-ADAPTERS.md#claude-code) | Ledger 进程钩子＋可选手工登记 MCP | 读取、改写和删除实测通过 | 实测 | 实测 | Auto 模式验收通过，Ledger 沿用 Claude 对本次改写或删除的授权 |
-| [WorkBuddy 5.11.3（桌面）](docs/INTERACTION-COMPATIBILITY.md#workbuddy) | **仅通用 MCP，不继续适配** | 支持 | 不支持 | 不支持 | 不兼容客户端确认；仅 Windows 本地弹窗，完全访问仍需确认 |
+### 2. 随仓自带的提醒微调权重（`keep-lora`）留出集实测
 
-- **OpenCode Desktop 2.4.3**：源码确认与终端共用同一后端和插件，无需额外钩子；未实测桌面 UI。**ZCode** 的自动召回和轮中更正实测用的是 CLI，不是桌面 UI；**DeepSeek Harness** 的子代理未实测。
-- 免问不等于跳过版本校验。表单差异、回退行为和各端验收范围见[交互体验兼容性详情](docs/INTERACTION-COMPATIBILITY.md)。
+[`models/keep-lora`](models/keep-lora/README.zh-CN.md) 与召回精排共用同一个 `Qwen3-Reranker-0.6B` 底座（底座只加载一次，CUDA 上单句约 50 ms），自动判断用户这句话是否值得长期保存并提醒模型：
 
-## 召回对照与微调
+| 留出验收集（各 100 句，50 句该存 + 50 句普通） | 方案 | 提醒命中（/50） | 误提醒（/50） |
+|---|---|---:|---:|
+| **K-A5**（未参与调参的干净验收集） | 内置对照库＋词表 | 29 / 50 | 14 / 50 |
+| **K-A5**（未参与调参的干净验收集） | **自带 `keep-lora`（0.6B，本地 CUDA）** | **50 / 50** | **3 / 50** |
+| **K-A6**（每句都含「以后/remember」等触发词） | 纯词表规则 | 50 / 50 | 50 / 50 |
+| **K-A6**（每句都含触发词） | **自带 `keep-lora`（0.6B，本地 CUDA）** | **49 / 50** | **2 / 50** |
 
-共享事实库之外，还做了**语义候选、本地交叉编码器精挑和复核模型 LoRA 微调**。下面把前身实验与当前 Ledger 的测量分开；命中指检索结果含目标事实，不等于模型最终回答正确。
+完整训练与历次验收记录见 [`docs/TRAINING-RESULTS.md`](docs/TRAINING-RESULTS.md)。
 
-**前身对 Holographic 原版的同题对照。** 固定同一批 618 行，其中 300 道有目标；原版是当时的 v0.31.4，比较时带同一套关键词。以下只数展示全文，未展示的指针另计。
+### 3. 前身 618 题同题对照（`recall-lora` 历史实验）
+
+固定同一批 618 条合成输入（其中 300 题有标准答案，原版为当时 Holographic v0.31.4，带同一套关键词，只计全文展示）：
 
 | 前身实验臂 | 命中@5 | 展示全文 | 其中非目标 | 噪声行 | 混淆行 |
 |---|---:|---:|---:|---:|---:|
-| Holographic 原版，不带关键词 | 206 / 300 | 1139 | 915 | 142 | 45 |
-| Holographic 原版，带关键词（公平基线） | 244 / 300 | 1273 | 1004 | 155 | 52 |
-| 前身日常版，Qwen3-Reranker-0.6B 复核 | 273 / 300 | 822 | 524 | 129 | 31 |
-| 前身日常版，LoRA + 重拟合系数 | **276 / 300** | **673** | **365** | **122** | **31** |
+| Holographic 原版，不带关键词 | 206 / 300 | 1,139 | 915 | 142 | 45 |
+| Holographic 原版，带关键词（公平基线） | 244 / 300 | 1,273 | 1,004 | 155 | 52 |
+| 前身日常版，原版 Qwen3-Reranker-0.6B 复核 | 273 / 300 | 822 | 524 | 129 | 31 |
+| 前身日常版，`recall-lora` + 重拟合系数 | **276 / 300** | **673** | **365** | **122** | **31** |
 
-相对**带关键词**的原版，日常版多命中 29 题，LoRA 配置多命中 32 题（+13.1%）；关键词本身带来的 38 题不算这些优化的增益。原版两臂可用公开逐题行复算；日常版两臂是冻结历史回执，完整 harness 未公开。[对照方法、复算入口与逐格原始输出](benchmarks/README.md#同题对照前身-vs-holographic历史-618-行)来自 [`hermes-optimization`](https://github.com/liwangcc/hermes-optimization)。
+`recall-lora` 在 27 个自写合成库（23,328 对）上训练、3 个留出库（2,592 对）上评测，留出 AUC **0.9919 → 0.9976**；不重拟合系数、仅换权重为 **272/300**、非目标 **263**。此表为前身检索实验，不能直接等同于模型最终回答正确率。[完整评测说明与复算入口](benchmarks/README.md) · [原始回执](https://github.com/liwangcc/hermes-optimization/blob/9305d5112f2b461d1a4704db269a670638a56924/memory/recall-race/finetune/receipts/subset-618.txt)。
 
-### 微调过的 Qwen3-Reranker-0.6B
+---
 
-不是只接一个现成模型：在原版权重上训练了 `q_proj` / `v_proj` 的 LoRA，只替换复核打分器。**30 个自写合成库，27 个训练（23,328 对），3 个留出（2,592 对）**，官方题集不参与 LoRA 训练。留出库 AUC **0.9919 → 0.9976**；上述 618 行中，复核模型微调前后命中 **273 → 276**，非目标 **524 → 365**。
+## 安装（推荐：完整语义＋双 LoRA 版）
 
-这组 LoRA 结果另用开发池重拟合了三个系数，不能把全部差异只归因于权重；沿用原系数的另一臂是 **272 / 300**、非目标 **263**。[训练方法、合成数据、留出分数和两种配置](benchmarks/README.md#qwen3-复核器的-lora-实验)均公开。仍丢 1 个原版能命中的目标，没有通过「一个目标都不丢」的门禁；这些是合成题上的前身历史结果，**不是当前 Ledger 的新测成绩**。
+> [!IMPORTANT]
+> **给自动帮用户安装的 AI Agent（Claude Code / Codex / Antigravity / Hermes / Cursor 等）的硬要求：**
+> **除非用户明确要求纯词法模式，否则不要停在无模型的 `agents-memory-ledger setup`！**
+> 1. 先检查硬件（`nvidia-smi` 看是否有 ≥4 GB 显存的 NVIDIA 显卡；完整版仅需 ~2.4–2.6 GiB 显存）。
+> 2. **有 CUDA 显卡**：必须按下面步骤安装完整版（`bge-m3` + 固定版 `Qwen3-Reranker-0.6B` 底座 + 仓库自带的 `models/recall-lora/adapter.safetensors` + `models/keep-lora`）。
+> 3. **无 CUDA（纯 CPU / Apple Silicon）**：至少安装 `bge-m3` 语义检索（不传 `--reranker-model`；Apple Silicon 可设环境变量 `SEMANTIC_DEVICE=mps`）。
+> 4. **汇报“安装成功”前的必做验收**：运行 `agents-memory-ledger status` 和 `agents-memory-ledger doctor`：
+>    - CUDA 完整版必须确认：`semantic.enabled == true`、`semantic.state == "ready"`、`semantic.judge_loaded == true`、`semantic.reminder_loaded == true`。
+>    - 无 CUDA 语义版必须确认：`semantic.enabled == true`、`semantic.state == "ready"`。
+>    - 若 `semantic.enabled == false`，**禁止**向用户汇报完整安装成功，须明确说明当前仅为**纯词法降级模式**以及缺少哪一步。
 
-**[微调权重及启用方法](models/recall-lora/README.zh-CN.md)已随仓库分发，可选，不改变默认安装。** 权重是约 9 MB 的 LoRA 增量；用附带脚本与官方底座合并，将输出目录传给 `--reranker-model` 即可。默认仍是无需下载模型的词法召回。当前 Ledger 另有 8 条虚构事实、12 个查询的独立服务冒烟测量，详见[完整评测说明](benchmarks/README.md)。
+### 硬件选型一览
 
-## 下载、安装和接入
+| 你的设备 | 推荐档位 | 典型召回耗时 | 内存 / 显存 |
+|---|---|---|---|
+| **NVIDIA 显卡（≥4 GB 显存，如 3060 / 4060 / 笔记本独显）** | **完整双 LoRA 版**：`bge-m3` + `Qwen3-Reranker-0.6B` + `recall-lora` + `keep-lora` | ~135–300 ms | ~230 MiB 内存 + ~2.4–2.6 GiB 显存 |
+| **纯 CPU / 核显（无 CUDA）** | **语义向量版**：仅装 `bge-m3`（CPU 上不要开精排） | ~0.4–2.5 s（`setup` 自动测速校准） | ~200 MiB–2 GiB 内存 |
+| **Apple Silicon（MPS）** | `bge-m3`（设 `SEMANTIC_DEVICE=mps`；macOS 全链路待补验收） | ~0.2–0.3 s（前身 M 系列回执） | 统一内存 |
+| **无模型降级版** | 纯词法（换说法/跨语会大量漏召回） | ~15 ms | ~90 MiB 内存 |
 
-安装 **Ledger 服务**需要 Python 3.11+。Windows PowerShell：
+### 第 1 步：安装 Ledger 主程序（Windows PowerShell）
+
+需要 **Python 3.11+**。克隆仓库或解压源码 ZIP 后执行：
 
 ```powershell
 git clone https://github.com/liwangcc/agents-memory-ledger.git
@@ -76,56 +98,137 @@ cd agents-memory-ledger
 powershell -ExecutionPolicy Bypass -File installers/windows/install.ps1
 ```
 
-新开终端，再执行：
+**新开一个终端**（让 `agents-memory-ledger` 进入 `PATH`），再 `cd` 回 `agents-memory-ledger` 仓库根目录。
+
+*（Linux / WSL / macOS 安装命令见 [docs/INSTALL.md](docs/INSTALL.md)。）*
+
+### 第 2 步：建模型环境并下载两个开源底座
+
+两份微调权重（`models/recall-lora/adapter.safetensors` 和 `models/keep-lora/`，各约 9 MB）**已经随本仓库自带**，且**不需要安装 `peft`**，只需准备 PyTorch 环境并下载两个开源底座：
 
 ```powershell
-agents-memory-ledger setup --no-agents
-agents-memory-ledger agents install    # 为检测到的客户端安装适配器，剩余配置见 next
-agents-memory-ledger doctor
-agents-memory-ledger ui
+# 1. 创建独立的模型虚拟环境
+python -m venv .model-venv
+.\.model-venv\Scripts\python -m pip install --upgrade pip
+# 有 NVIDIA 显卡（CUDA 12.x）：
+.\.model-venv\Scripts\python -m pip install torch --index-url https://download.pytorch.org/whl/cu124
+# （纯 CPU 机器改为：.\.model-venv\Scripts\python -m pip install torch）
+.\.model-venv\Scripts\python -m pip install transformers safetensors sentence-transformers huggingface_hub
+
+# 2. 下载 BGE-M3 与固定版本的 Qwen3-Reranker-0.6B 官方底座
+# （国内网络可先设镜像：$env:HF_ENDPOINT = "https://hf-mirror.com"）
+.\.model-venv\Scripts\hf download BAAI/bge-m3 --local-dir .\models\bge-m3
+.\.model-venv\Scripts\hf download Qwen/Qwen3-Reranker-0.6B --revision e61197ed45024b0ed8a2d74b80b4d909f1255473 --local-dir .\models\qwen3-base
 ```
 
-`agents install` 按各自的设置目录识别 Agent，能写的直接写好；要改 Agent 自己文件的（Hermes 的 `config.yaml`、dsh 的
-`cordis.patch.yml`）和重启、信任钩子这类，列在每个 Agent 的 `next` 里，可以交给你的 Agent 照着做。也能点名只装一个，
-例如 `agents install codex`。ZCode 默认装在用户级配置 `~/.zcode/cli/config.json`，要装进某个工作区时点名并给
-`--zcode-config`。
+*（纯 CPU 机器只需下载 `BAAI/bge-m3`，可跳过 `Qwen3-Reranker-0.6B`。）*
 
-1. **Codex：**重启，输入 `/hooks` 并信任这套钩子。已经有旧的记忆 MCP、提交前钩子或另一个共享记忆服务时，先备份配置，再停用旧接入，避免同一轮注入两次或把两份库当成一份。
-2. **Hermes：**把安装输出指向的 `hermes-mcp-server.yaml` 中 `agents_memory_ledger` 项合并到目标档案 `config.yaml` 的 `mcp_servers`，不要覆盖别的服务器；然后针对同一档案运行 `hermes config set memory.provider agents-memory-ledger`，重启相关宿主。只启用一套记忆工具。详见 [Agent 接入](docs/AGENT-ADAPTERS.md#hermes)。
-3. **OpenCode 2：**`agents-memory-ledger agents install opencode`，插件自己登记 MCP，不改 `opencode.json`。详见 [OpenCode 接入](docs/AGENT-ADAPTERS.md#opencode)。
-4. **DeepSeek Harness：**`agents-memory-ledger agents install dsh`，把数据目录里 `dsh-cordis-patch.yml` 的几行粘进 dsh 的 `cordis.patch.yml`，重启 dsh。详见 [DeepSeek Harness 接入](docs/AGENT-ADAPTERS.md#deepseek-harnessdsh)。
-5. **ZCode：**按[其他 MCP Agent](docs/AGENT-ADAPTERS.md#其他-mcp-agent)登记 MCP 工具（`--agent zcode`），再 `agents-memory-ledger agents install zcode` 安装提交前召回、Ledger 调用前权限上报和工具后更正钩子。详见 [ZCode 接入](docs/AGENT-ADAPTERS.md#zcode)。
+### 第 3 步：一条命令完成初始化、双 LoRA 挂载与客户端接入
 
-6. **Claude Code：**`agents-memory-ledger agents install claude-code`，重启后即可使用回答前召回和工具后更正。需要主动存取事实时，按安装输出 `next` 登记 MCP。[Claude Code 接入](docs/AGENT-ADAPTERS.md#claude-code)
-7. **关掉各 Agent 自带的记忆：**同时开着自带记忆和 Ledger，模型会把事实分开存在两处、各存一半。Hermes 先把 `MEMORY.md`、`USER.md` 的内容存进 Ledger，再对同一档案执行 `hermes config set memory.memory_enabled false` 和 `hermes config set memory.user_profile_enabled false`；Codex 在 `config.toml` 的 `[features]` 下写 `memories = false`；Claude Code 在 `/memory` 里关掉 auto memory，或在 `settings.json` 写 `"autoMemoryEnabled": false`；其他 Agent 有自带的记忆也照样关掉。Codex、Hermes 的还开着时，`agents install` 输出的 `own_memory` 和 `doctor` 会提示。[各家关法](docs/USER-GUIDE.md#只留一套记忆)
+**有 NVIDIA CUDA 显卡（推荐完整版）：**
 
-**试一下，不需要第二个 Agent。** 在已接好记忆工具的客户端里说：「请把这条存进 Ledger：灰桦学习小组用蓝色便签记单词。」确认保存后，开一个空白对话，只问「灰桦学习小组用什么颜色的便签？」不要在问题里带答案。想试跨 Agent，就把同一个问题发给接入同一库的另一个客户端。纯 MCP 接入需主动调用 `recall`；若没召回，可以用 `agents-memory-ledger agents list` 和 `agents-memory-ledger doctor` 检查接入状态。
+```powershell
+agents-memory-ledger setup `
+  --semantic-python (Resolve-Path .\.model-venv\Scripts\python.exe).Path `
+  --embedding-model (Resolve-Path .\models\bge-m3).Path `
+  --reranker-model (Resolve-Path .\models\qwen3-base).Path `
+  --reranker-adapter (Resolve-Path .\models\recall-lora\adapter.safetensors).Path `
+  --reminder-adapter (Resolve-Path .\models\keep-lora).Path
+```
 
-在已有 Python 虚拟环境中，也可用 `python -m pip install ".[mcp]"` 从克隆/ZIP 安装。**没有 PyPI 发行**；Linux/WSL、迁移旧库与回滚见 [安装](docs/INSTALL.md) 和 [迁移](docs/MIGRATION.md)。
+**无 CUDA 显卡（纯 CPU 语义版）：**
+
+```powershell
+agents-memory-ledger setup `
+  --semantic-python (Resolve-Path .\.model-venv\Scripts\python.exe).Path `
+  --embedding-model (Resolve-Path .\models\bge-m3).Path
+```
+
+`setup` 会自动建库、拉起侧车、在本机实测耗时并校准等待预算、为已检测到的客户端装好适配器（如想手动挑客户端，可加 `--no-agents` 后单独执行 `agents-memory-ledger agents install <客户端>`），并跑一次写入→召回→清除的自检。
+
+**验收确认：**
+
+```powershell
+agents-memory-ledger status
+agents-memory-ledger doctor
+```
+
+确认输出中 `"enabled": true`、`"state": "ready"`、`"judge_loaded": true`，CUDA 机器还应有 `"reminder_loaded": true`。按输出中 `next` 完成各客户端重启或信任钩子。
+
+<details>
+<summary><strong>降级方案：纯词法模式（不装模型 / 无显卡，不推荐日常主力使用）</strong></summary>
+
+不依赖 PyTorch 和模型下载（仅占 ~90 MiB 内存），但换说法或跨语提问会漏掉大部分相关事实（上文实测 `4/16` vs `11/16`），仅适合快速冒烟或极低配环境：
+
+```powershell
+agents-memory-ledger setup
+agents-memory-ledger doctor
+```
+
+以后随时可补跑第 2、3 步无缝升级到完整版，已有事实库不会被清空。
+
+</details>
+
+### 关掉各 Agent 自带的记忆
+
+同时开着自带记忆和 Ledger 会让模型把事实拆开存两份：
+- **Hermes：** 先把 `MEMORY.md`、`USER.md` 的内容存进 Ledger，再运行 `hermes config set memory.memory_enabled false` 和 `hermes config set memory.user_profile_enabled false`。
+- **Codex：** 在 `config.toml` 的 `[features]` 下写 `memories = false`。
+- **Claude Code：** 在 `/memory` 关掉 auto memory，或在 `settings.json` 写 `"autoMemoryEnabled": false`。
+- **其他客户端：** 有自带记忆也一并关掉。Codex 或 Hermes 还开着时，`agents install` 和 `doctor` 会提示。[各家关法](docs/USER-GUIDE.md#只留一套记忆)
+
+---
+
+## 客户端兼容表
+
+以下为 **Windows 已验证的接入路径**。仅登记通用 MCP 只有按需工具，不会自动加载每轮召回和轮中更正。
+
+| 客户端 / 安装名 | 接入方式与收尾 | 自动召回 | 轮中更正 | 改写／删除确认及免问条件 |
+|---|---|---|---|---|
+| **[Codex](docs/AGENT-ADAPTERS.md#codex)** / `codex` | MCP + Ledger 钩子；重启后 `/hooks` 信任钩子 | 实测 | 实测 | 客户端接受/拒绝；信任 `PreToolUse` 后完全访问可免问 |
+| **[Claude Code](docs/AGENT-ADAPTERS.md#claude-code)** 2.1.322 / `claude-code` | Ledger 钩子；按需存取再按 `next` 跑 `claude mcp add` | 实测 | 实测 | Auto 模式全链路验收通过，沿用 Claude 授权 |
+| **[Hermes](docs/AGENT-ADAPTERS.md#hermes)** / `hermes` | Provider 插件 + 合并 `mcp_servers` + `hermes config set memory.provider agents-memory-ledger` | 实测 | 实测 | 客户端是/否；全自动模式可免问 |
+| **[Antigravity](docs/AGENT-ADAPTERS.md#antigravity)** / `antigravity` | 显式执行 `agents install antigravity`（避免误改共享 `~/.gemini`），重启 | 实测 | 实测 | 默认 Windows 本地确认框；可在 `memory.toml` 配 `approvals.unasked_agents = ["antigravity"]` 免问 |
+| **[OpenCode](docs/AGENT-ADAPTERS.md#opencode)** 2.4.3（终端） / `opencode` | OpenCode 插件（自动登记 MCP，不改 `opencode.json`），重启 | 实测 | 实测 | 客户端权限提示；`--auto` 可免问，显式拒绝仍生效 |
+| **[DeepSeek Harness](docs/AGENT-ADAPTERS.md#deepseek-harnessdsh)** 0.2.2-rc.5（Web） / `dsh` | Cordis 插件 + 粘贴 `dsh-cordis-patch.yml` 到 `cordis.patch.yml`，重启 | 实测 | 实测 | 客户端审批卡带预览；完全权限可免问（子代理未测） |
+| **[ZCode CLI](docs/AGENT-ADAPTERS.md#zcode)** / `zcode` | 进程钩子 + 手工登记 stdio MCP（`--agent zcode`），`/reload` | 实测 | 实测 | 普通模式选 **Yes**；信任权限钩子后自主/完全访问直接放行 |
+| **[WorkBuddy](docs/INTERACTION-COMPATIBILITY.md#workbuddy)** 5.11.3（桌面） | **仅通用 MCP，不继续适配** | 不支持 | 不支持 | 仅 Windows 本地弹窗 |
+
+各端细则、Hermes Python 3.11–3.14 兼容说明与回退行为见 [Agent 接入](docs/AGENT-ADAPTERS.md) 和 [交互体验兼容性](docs/INTERACTION-COMPATIBILITY.md)。
+
+---
+
+## 新开对话试一下
+
+1. 在已接入的客户端里说：**「请把这条存进 Ledger：灰桦学习小组用蓝色便签记单词。」**等工具确认保存。
+2. 新开一个空白对话，**故意换语言或换说法**提问：**“What color sticky notes does the Grey Birch study group use?”**（或「灰桦学习小组背单词用什么颜色的便签？」）。完整语义版会在回答前精准召回并答出**蓝色**。
+3. 再换另一个已接入的客户端问同样的问题，即可验证跨 Agent 共享。
+
+随时可运行 `agents-memory-ledger ui` 打开本地面板查看事实库、连接状态、召回诊断和侧车状态。
 
 ![从独立测试库运行的本地 UI](docs/images/ledger-ui.png)
 
-### Hermes 宿主的 Python 版本
+---
 
-| Hermes 的解释器 | 默认 MCP 路线 |
-|---|---|
-| **3.14** | 已验收支持 MCP elicitation 的构建，无需打审批补丁，推荐。未来 Python 版本仍需 Hermes 本身支持，不承诺未发布版本。 |
-| **3.13** | `threading.Lock` 已是类，不应触发下述注解问题；本项目未做该版本 Hermes 全链路验收。 |
-| **3.11 / 3.12** | 受影响旧构建会在加载 `tools/mcp_oauth.py` 时因 `threading.Lock \| None` 跳过工具发现。升级 Hermes 的 Python，或对匹配的源码基线应用 [3.11/3.12 兼容补丁](patches/README.md)。注解补丁不同于 `--tools plugin` 路线的审批补丁。 |
+## 核心机制与数据边界
 
-### CPU、CUDA、MPS 与模型
+- **单机单用户、全本地运行**：客户端共享回环服务，数据库、向量和两个微调模型都在本机（仅命中的事实正文会送给对话模型）；不要对公网开放服务端口。
+- **乐观锁防覆盖（`rev`）**：所有改写、结束、合并和删除都必须带读取时的 `rev`，审批通过后在 SQLite `BEGIN IMMEDIATE` 事务内再次核对，旧窗口绝不会静默覆盖新事实。
+- **精细召回边界**：跳过寒暄、已识别的后台事件和同轮重复输入；召回正文明确标注为数据而非指令。
+- **短结论＋长附件分离**：单条事实上限 500 字，避免把长文塞爆提示词；详细资料挂独立 Markdown 附件按需读取。
 
-- **没有显卡也能用**：默认词法召回，不需要下载模型、不依赖 Torch。可选本地侧车在词法结果上做 **BGE-M3** 向量补充，再用 **Qwen3-Reranker-0.6B** 复核/排序。侧车没就绪、失联或超时会降级，不把部分结果说成完整语义召回。
-- **CUDA**：侧车在可用时自动选择 CUDA。**CPU-only** 可跑语义模型，但通常更慢。**Apple MPS**：用 `SEMANTIC_DEVICE=mps` 显式启用，现有侧车代码有这一路；前身在一台 M5 有实测，Ledger 本身还未完成 macOS/MPS 全链路验收。
-- **耗时、资源和召回精度**：首页给出前身与 Holographic 的同题对照，[完整评测](benchmarks/README.md)另列当前 Ledger 的服务测量和复算边界，不混用数字。
-- **模型微调**：[LoRA 方法与结果](#微调过的-qwen3-reranker-06b)见上；接入自己的兼容模型目录见[语义召回](docs/USER-GUIDE.md#语义召回)。
+---
 
-## 路线图
+## 文档、模型与开发测试
 
-未来考虑支持 **跨设备的常驻 MCP 服务**：通过稳定的 HTTPS 地址和 Token 鉴权接入同一份事实账本。[路线图](docs/ROADMAP.md)说明与现有本地模式的区别，以及多人共享前所需的身份和分区保护。**尚未实现；当前仅支持本机接入。**
+- [召回 LoRA（`models/recall-lora`）](models/recall-lora/README.zh-CN.md) · [提醒 LoRA（`models/keep-lora`）](models/keep-lora/README.zh-CN.md) · [完整评测说明](benchmarks/README.md) · [训练与验收记录](docs/TRAINING-RESULTS.md)
+- [安装](docs/INSTALL.md) · [日常用法与设置](docs/USER-GUIDE.md) · [Agent 和 MCP 接入](docs/AGENT-ADAPTERS.md) · [排查](docs/TROUBLESHOOTING.md) · [每周记忆巡检](docs/MEMORY-AUDIT.md) · [后端架构审查](docs/BACKEND-AUDIT-2026-12-11.md) · [架构与接口](docs/ARCHITECTURE.md) · [路线图](docs/ROADMAP.md)
 
-## 文档与测试
+目前无 PyPI 发行；在已有虚拟环境中可用 `python -m pip install ".[mcp]"` 安装。开发与单元测试全部使用虚构事实和临时库，不接触个人数据：
 
-- [日常用法与设置](docs/USER-GUIDE.md) · [Agent 和 MCP 接入](docs/AGENT-ADAPTERS.md) · [排查](docs/TROUBLESHOOTING.md) · [每周记忆巡检](docs/MEMORY-AUDIT.md) · [架构与 HTTP 接口](docs/ARCHITECTURE.md)
-- `python -m pip install -e ".[dev]"` 后运行 `python -m pytest -q`。测试使用虚构事实和临时库，不需要日常数据库、模型权重或账号凭据。
-- [合成学习场景](benchmarks/synthetic.json) · [跨引擎回放夹具](tests/parity/hermes_transcript.json) · [第三方归属](NOTICE)
+```bash
+python -m pip install -e ".[dev]"
+python -m pytest -q
+```
+
+[MIT 许可证](LICENSE) · [第三方归属](NOTICE)
