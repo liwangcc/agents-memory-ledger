@@ -657,14 +657,16 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
             ctx_query = judged_recall.two_hop_query(query, bridges)
             answer = (self.transport or self._request)(
                 "/judge",
-                {"query": ctx_query, "ids": eligible, "k": 0, "min_trust": self._sem_min_trust},
+                {"query": ctx_query, "ids": eligible, "k": 0, "min_trust": self._sem_min_trust, "scores_only": True},
                 timeout,
             )
             rows = answer.get("facts") if isinstance(answer, dict) else None
-            if not isinstance(rows, list):
+            if not isinstance(rows, list) or len(rows) != len(eligible):
                 return []
-            shown_set = set(shown)
-            return judged_recall.two_hop_pick(rows, limit=room, addable=lambda fid: fid not in shown_set)
+            allowed = set(eligible)
+            if any(not isinstance(row, dict) or row.get("fact_id") not in allowed for row in rows):
+                return []
+            return judged_recall.two_hop_pick(rows, limit=room, addable=allowed.__contains__)
         except Exception as e:  # noqa: BLE001 - optional 2-hop never degrades a completed Hop-1 recall
             logger.debug("holographic-semantic: 2-hop expansion skipped (%s)", lifecycle.failed(e))
             return []

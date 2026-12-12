@@ -349,13 +349,16 @@ def save_cache():
 def fact_hash(content, tags):
     return hashlib.sha256(((content or "") + "\x00" + (tags or "")).encode("utf-8")).hexdigest()[:16]
 
-def read_facts():
-    if not DB.is_file():
+def read_facts(ids=None):
+    if not DB.is_file() or ids is not None and not ids:
         return []
+    sql = "SELECT fact_id, content, tags, trust_score FROM facts"
+    if ids is not None:
+        sql += f" WHERE fact_id IN ({','.join('?' * len(ids))})"
     con = sqlite3.connect(f"{DB.as_uri()}?mode=ro", uri=True)
     con.row_factory = sqlite3.Row
     try:
-        return [dict(r) for r in con.execute("SELECT fact_id, content, tags, trust_score FROM facts")]
+        return [dict(r) for r in con.execute(sql, ids or ())]
     finally:
         con.close()
 
@@ -434,6 +437,19 @@ def sync_and_candidates(query, tau, limit, min_trust):
                 out.append({"fact_id": fid, "cos": round(cos, 4)})
         out.sort(key=lambda x: -x["cos"])
         return out[:limit], embedded, len(facts)
+
+def score_ids(query, ids, min_trust):
+    """Second pass over a fixed shortlist. No query embedding, cosine scan or nearest-neighbour ranking."""
+    ids = list(dict.fromkeys(ids))
+    rows = {f["fact_id"]: f for f in read_facts(ids) if f["trust_score"] >= min_trust}
+    picked = [fid for fid in ids if fid in rows]
+    if not picked:
+        return []
+    docs = [judge_doc(rows[fid]["content"], rows[fid]["tags"]) for fid in picked]
+    with LOCK:
+        scores = judge_scores(query, docs)["strict"]
+    return [{"fact_id": fid, "strict": score} for fid, score in zip(picked, scores, strict=True)]
+
 
 def rank_and_judge(query, ids, k, min_trust, reading="strict"):
     """The facts in *ids* and the *k* closest by cosine, each with its cosine and its rank among the store's trusted
@@ -521,8 +537,12 @@ class Handler(BaseHTTPRequestHandler):
                 reading = str(req.get("reading") or "strict")
                 if reading not in _JUDGE_READINGS:
                     return self._send(400, {"error": "unknown judge reading"})
-                out, total = rank_and_judge(str(req.get("query", "")), ids, int(req.get("k", 10)),
-                                            float(req.get("min_trust", 0.3)), reading)
+                query, k = str(req.get("query", "")), int(req.get("k", 10))
+                min_trust = float(req.get("min_trust", 0.3))
+                if req.get("scores_only") is True and k == 0 and reading == "strict":
+                    out, total = score_ids(query, ids, min_trust), fact_count()
+                else:
+                    out, total = rank_and_judge(query, ids, k, min_trust, reading)
                 self._send(200, {"facts": out, "embedded": 0, "total": total,
                                  "ms": round((time.time() - t0) * 1000, 1)})
             elif self.path == "/keep":

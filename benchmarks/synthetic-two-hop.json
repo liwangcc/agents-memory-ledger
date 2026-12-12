@@ -1,0 +1,24 @@
+{
+  "facts": [
+    {"id": "blue-db", "content": "BlueWhale integration tests use the database host pg-amber-02.", "keywords": ["BlueWhale", "pg-amber-02"]},
+    {"id": "amber-port", "content": "pg-amber-02 accepts database connections on port 55432.", "keywords": ["pg-amber-02", "port"]},
+    {"id": "amber-invoice", "content": "The invoice for the storage upgrade of pg-amber-02 is FIN-883.", "keywords": ["pg-amber-02", "invoice"]},
+    {"id": "green-db", "content": "GreenLake integration tests run against pg-maple-11.", "keywords": ["GreenLake", "pg-maple-11"]},
+    {"id": "maple-port", "content": "For pg-maple-11, set the connection port to 55439.", "keywords": ["pg-maple-11", "port"]},
+    {"id": "maple-owner", "content": "The budget for pg-maple-11 is managed by the field team.", "keywords": ["pg-maple-11", "budget"]},
+    {"id": "gallery", "content": "云杉展馆的闭馆通知通过松露印务制作。", "keywords": ["云杉展馆", "松露印务"]},
+    {"id": "printer-deadline", "content": "松露印务的交稿截止时间为每周三下午四点。", "keywords": ["松露印务", "交稿截止时间"]},
+    {"id": "printer-address", "content": "松露印务的收件地址是白桦路八号。", "keywords": ["松露印务", "收件地址"]}
+  ],
+  "queries": [
+    {"id": "blue-port", "text": "Which database host and port should I use for BlueWhale integration tests?", "targets": ["blue-db", "amber-port"]},
+    {"id": "green-port", "text": "Which database host and port do GreenLake integration tests use?", "targets": ["green-db", "maple-port"]},
+    {"id": "gallery-due", "text": "云杉展馆的闭馆通知由哪家印刷厂制作，最晚什么时候交稿？", "targets": ["gallery", "printer-deadline"]},
+    {"id": "direct-invoice", "text": "What is the invoice number for the pg-amber-02 storage upgrade?", "targets": ["amber-invoice"]},
+    {"id": "direct-owner", "text": "Which team manages the budget for pg-maple-11?", "targets": ["maple-owner"]},
+    {"id": "direct-address", "text": "松露印务的收件地址是什么？", "targets": ["printer-address"]},
+    {"id": "blue-logo", "text": "What color is the BlueWhale logo?", "targets": []},
+    {"id": "green-room", "text": "Which room did GreenLake book for its staff meeting?", "targets": []},
+    {"id": "gallery-ticket", "text": "云杉展馆的学生票多少钱？", "targets": []}
+  ]
+}

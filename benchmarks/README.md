@@ -46,6 +46,22 @@ python benchmarks/run_holographic.py --fixture benchmarks/synthetic-semantic.jso
 python benchmarks/run_obsidian.py --fixture benchmarks/synthetic-semantic.json --hermes hermes --workers 4 --out obsidian.json
 ```
 
+## 逐题检查召回回退
+
+在改动前后使用同一份题库、模型、设备和重复次数。以下命令从仓库根目录运行，实测需要 `psutil`。先在基线版本生成第一份回执，换到待测版本后执行第二条。两份回执都已保存时，用第三条离线复查。
+
+```bash
+python benchmarks/run.py --fixture benchmarks/synthetic-semantic.json --repeats 3 > before.json
+python benchmarks/run.py --fixture benchmarks/synthetic-semantic.json --repeats 3 --baseline before.json > after.json
+python benchmarks/run.py --fixture benchmarks/synthetic-semantic.json --verify after.json --baseline before.json
+```
+
+上例走纯词法。验证 CUDA 第二跳时，给前两条命令加上文的完整模型参数，并另跑一组 [双跳题](synthetic-two-hop.json)。这组小样本含三道需要两条事实的提问、三道直接提问和三道同名干扰题。
+
+`--baseline` 核对题库哈希、题序、运行模式和轮数，再比较每轮每题。原有目标丢失、排名下降、新增非目标正文或新出现的无关指针都会返回非零退出码，错误信息给出轮次、题号和事实 ID。原有的目标指针可以升级为正文。脚本不会校验模型文件的内容哈希。
+
+公开回执的 `summary` 保留首轮准确率与所有轮次的计时口径。新版逐行记录前五条正文、后续正文和指针。旧基线缺少后两项时，只能对比前五条正文。
+
 ## Ledger 0.1.0：端到端真实任务实测（60 条记忆 / 10 道独特项目任务）
 
 [端到端任务集](real-tasks.json)在 60 条 100% 虚构记忆中埋入 10 条无法靠常识猜出的独特工程约束（自定义测试端口 `55432`、深色背景色值 `#1E1D1B`、对象桶 `archive-ro`、`Mailpit:1025`、事故频道 `#inc-bridge`、死信队列 `dlq-urgent`、`UPDATE_GOLDEN=1`、周五 `16:00` 发版冻结、`Okabe-Ito` 调色板、`20` 分钟硬件密钥超时），使用同一 **Hermes CLI**（`deepseek-v4.1-flash-1017`，`--reasoning none`）对比无记忆、Ledger 完整双 LoRA（推送式）与 Obsidian 60 篇常驻 MOC（拉取式）：

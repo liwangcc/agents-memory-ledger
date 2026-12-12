@@ -87,10 +87,11 @@ class Standing:
         with self._store._tx():
             seen = self._store.read("SELECT digest, turns FROM standing_shown WHERE session = ?", (session,))
             if seen and seen[0]["digest"] == digest and seen[0]["turns"] + 1 < REFRESH:
-                self._store._write("UPDATE standing_shown SET turns = turns + 1 WHERE session = ?", (session,))
+                self._store.write_display_counter("UPDATE standing_shown SET turns = turns + 1 WHERE session = ?",
+                                                  (session,))
                 return ""
-            self._store._write("INSERT OR REPLACE INTO standing_shown (session, digest, turns) VALUES (?, ?, 0)",
-                               (session, digest))
+            self._store.write_display_counter(
+                "INSERT OR REPLACE INTO standing_shown (session, digest, turns) VALUES (?, ?, 0)", (session, digest))
         return block
 
     def problem(self, name: str, args: dict) -> str | None:
@@ -98,7 +99,7 @@ class Standing:
         if name != "fact_store" or args.get("action") != ACTION:
             return None
         line = args.get("content")
-        if not isinstance(line, str) or not line.strip() or "\n" in line.strip() or len(line.strip()) > LINE:
+        if not isinstance(line, str) or len(line.strip().splitlines()) != 1 or len(line.strip()) > LINE:
             return (f"Nothing was written: standing takes one line in content, at most {LINE} characters: the rule or "
                     "preference as the user stated it.")
         reason = self._screen(line.strip())

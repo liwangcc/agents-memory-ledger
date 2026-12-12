@@ -8,6 +8,22 @@ We keep four groups of measurements strictly separate:
 3. **Ledger 0.1.0 model-free loopback smoke test** (8 facts, 12 queries);
 4. **Historical 618-row predecessor comparison** and **LoRA training/holdout results** (`recall-lora`, `keep-lora`).
 
+## Check each query for regressions
+
+Run the first command on the baseline and the second on the candidate. Keep the fixture, models, device and repeat count fixed. Live measurements require `psutil`. The third command compares saved receipts offline.
+
+```bash
+python benchmarks/run.py --fixture benchmarks/synthetic-semantic.json --repeats 3 > before.json
+python benchmarks/run.py --fixture benchmarks/synthetic-semantic.json --repeats 3 --baseline before.json > after.json
+python benchmarks/run.py --fixture benchmarks/synthetic-semantic.json --verify after.json --baseline before.json
+```
+
+These commands use lexical recall. To exercise CUDA second-pass scoring, add the full model arguments to both live runs and repeat with [the two-hop fixture](synthetic-two-hop.json). It includes three queries with two targets each, three direct lookups and three same-name distractors.
+
+`--baseline` checks the fixture hash, query order, mode and repeats. It reports the round, query and fact IDs and exits with a failure if a target disappears or drops in rank, a new non-target fact appears or a previously unseen non-target pointer appears. A target pointer may become a full result. Use identical weights for both runs, as receipts do not hash the models.
+
+The published `summary` still reports first-round accuracy and timings across all rounds. The comparison uses every round, including full results after the fifth and pointers when recorded by the baseline. Older receipts cover only the first five full results.
+
 ---
 
 ## 1. External 3-Way Comparison on 100 Queries (Ledger vs. Holographic vs. Obsidian)

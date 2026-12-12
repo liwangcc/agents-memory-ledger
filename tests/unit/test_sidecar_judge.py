@@ -4,7 +4,10 @@ elsewhere, in the strict reading, and on request the generic reading of the fact
 (engine/semantic/judged_recall.py) lists the strict one's near misses as pointers. Why: tests/JUDGE-PAIRS-OFFLINE.md,
 with Codex's timing on the real store (TEST-HANDOFF section 8)."""
 import importlib.util
+import json
 import os
+import sqlite3
+from io import BytesIO
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -76,7 +79,6 @@ def test_the_generic_reading_reads_only_the_facts_it_is_given(server, monkeypatc
 
 def test_a_sidecar_failure_records_its_location_and_omits_private_text(server, tmp_path, monkeypatch):
     from http.server import BaseHTTPRequestHandler
-    from io import BytesIO
 
     marker = "synthetic private fixture"
     def encode(*args, **kwargs):
@@ -162,6 +164,56 @@ def test_two_hop_pick_enforces_strict_threshold_and_cap():
     assert rule.two_hop_pick(rows, limit=5, addable=lambda _: True) == [2, 6]  # capped at TWO_HOP_MAX_ADDED (2)
     assert rule.two_hop_pick(rows, limit=1, addable=lambda _: True) == [2]  # bounded by remaining cap
     assert rule.two_hop_pick(rows, limit=5, addable=lambda fid: fid != 2) == [6, 5]
+
+
+def test_two_hop_equal_scores_have_a_stable_cutoff():
+    rule = load("judged_recall")
+    # Every clue links exactly one other fact. Reverse the iteration order without relying on PYTHONHASHSEED.
+    links = {str(i): {1, i} for i in range(2, 10)}
+    freq = dict.fromkeys(links, 2)
+    for clues in (list(links), list(reversed(links))):
+        assert rule.two_hop_candidates([1], (links, {1: clues}, freq, 9)) == [2, 3, 4, 5, 6, 7]
+
+
+def test_second_pass_scores_only_eligible_ids_in_request_order(server, monkeypatch):
+    with sqlite3.connect(server.DB) as conn:
+        conn.execute("CREATE TABLE facts (fact_id INTEGER PRIMARY KEY, content TEXT, tags TEXT, trust_score REAL)")
+        conn.executemany("INSERT INTO facts VALUES (?, ?, '', ?)",
+                         [(1, "first", 0.6), (2, "below trust", 0.1), (3, "third", 0.9), (4, "other", 0.7)])
+    given = []
+
+    def score(query, docs, reading="strict"):
+        given.extend(docs)
+        return {reading: [5.25, -1.5]}
+
+    monkeypatch.setattr(server, "judge_scores", score)
+    monkeypatch.setattr(server, "current_vector", lambda _: pytest.fail("unneeded vector scan"))
+    server.STATE.update(ready=True, judge=object(), model=None)
+    payload = json.dumps({"ids": [3, 1, 2, 3, 99], "query": "context", "k": 0, "min_trust": 0.3,
+                          "scores_only": True}).encode()
+    answers = []
+    request = SimpleNamespace(path="/judge", headers={"Content-Length": str(len(payload))}, rfile=BytesIO(payload),
+                              _send=lambda code, body: answers.append((code, body)))
+    server.Handler.do_POST(request)
+    assert answers[0][0] == 200
+    assert given == ["third", "first"]
+    assert answers[0][1]["facts"] == [{"fact_id": 3, "strict": 5.25}, {"fact_id": 1, "strict": -1.5}]
+
+
+@pytest.mark.parametrize("invalid", [
+    [{"fact_id": 4, "strict": 9.0}],  # in the store, outside the requested batch
+    [{"fact_id": 2, "strict": 9.0}, {"fact_id": 2, "strict": 8.0}],
+    [{"fact_id": 2.5, "strict": 9.0}],
+    [{"fact_id": 2, "strict": float("inf")}],
+    [{"fact_id": 2, "strict": "9.0"}],
+])
+def test_two_hop_unusable_response_keeps_the_first_pass(memory, monkeypatch, invalid):
+    provider = memory.provider
+    rule = memory._engine.judged_recall
+    monkeypatch.setattr(rule, "two_hop_candidates", lambda *_: [2])
+    monkeypatch.setattr(provider, "transport", lambda *_: {"facts": invalid})
+    facts = {i: dict(row) for i, row in enumerate(provider.store.read("SELECT * FROM facts ORDER BY fact_id"), 1)}
+    assert provider._two_hop_expand("query", "s", 1, [1], facts.get, 5, 1.0) == []
 
 
 def test_two_hop_end_to_end_on_cuda_and_failsafe_on_error(tmp_path):

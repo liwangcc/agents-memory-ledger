@@ -644,11 +644,18 @@ class MemoryStore(EntityMixin, GraphMixin, HistoryMixin, ExperienceMixin):
 
     def facts_version(self) -> tuple:
         """A key that changes whenever a fact's text may have: a write on this connection other than the recall
-        counts (total_changes less those), a rollback (generation) or a commit by another connection (PRAGMA
+        and display counts (total_changes less those), a rollback (generation) or a commit by another connection (PRAGMA
         data_version). For caches of what the facts hold: the recall counts are written every few searches."""
         with self._lock:
             return (self._entry.get("generation", 0), self._conn.total_changes - self._entry.get("counted", 0),
                     self._one("PRAGMA data_version")[0])
+
+    def write_display_counter(self, sql: str, params) -> None:
+        """Record session display metadata without expiring fact caches. Count only direct changes so
+        changes made by triggers, if any, still invalidate them."""
+        with self._lock:
+            changed = self._write(sql, params).rowcount
+            self._entry["counted"] = self._entry.get("counted", 0) + max(0, changed)
 
     def fact_tags(self, fact_id: int) -> str | None:
         """The tags column of a current fact ("" when empty), None when no current fact has that id."""

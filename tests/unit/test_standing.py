@@ -1,6 +1,8 @@
 """The standing memory: the few lines every agent has in every session, whatever the message is about. The user
 writes it; a model may add a line the user stated, and a person is asked each time. Synthetic lines in a temporary
 store."""
+import sqlite3
+
 import pytest
 
 from agents_memory_ledger import standing
@@ -32,7 +34,8 @@ def test_a_model_adds_a_line_the_user_stated_and_a_person_is_asked(memory):
         assert out["code"] == "invalid", out
         return out["error"]
 
-    assert "one line" in refused("Answer in Chinese.\nAnd keep it short.")
+    for separator in ("\n", "\r", "\r\n", "\u0085", "\u2028", "\u2029"):
+        assert "one line" in refused(f"Answer in Chinese.{separator}And keep it short.")
     assert "one line" in refused("x" * (standing.LINE + 1)) and "one line" in refused("  ")
     assert "credential" in refused("Deploy with DEPLOY_TOKEN=9f8e7d6c5b4a3f2e1d0c every time.")
     memory.standing("\n".join(f"Rule number {n:02d}: " + "w" * 88 for n in range(13)))  # 1364 of 1375 characters
@@ -67,3 +70,31 @@ def test_every_session_is_shown_it_once_and_again_when_it_changed(memory, monkey
     with pytest.raises(ValueError, match=str(standing.LIMIT)):
         memory.standing("x" * (standing.LIMIT + 1))
     assert memory.standing()["text"] == ENGLISH  # too long: nothing was written
+
+
+def test_standing_display_does_not_expire_fact_caches(memory):
+    memory.standing(ENGLISH)
+    store = memory.provider.store
+    said(memory)
+    passes = memory.files()["passes"]
+    index = memory.provider._two_hop_index()
+    for session in ("s", "t", "s"):
+        said(memory, session=session)
+        assert memory.provider._two_hop_index() is index
+    assert memory.files()["passes"] == passes
+
+    # Real changes made on this connection or elsewhere must still invalidate both caches.
+    fact = memory.ids[0]
+    for external in (False, True):
+        query = "UPDATE facts SET tags = ? WHERE fact_id = ?"
+        values = (f"synthetic-{external}", fact)
+        if external:
+            with sqlite3.connect(store.db_path) as conn:
+                conn.execute(query, values)
+        else:
+            with store._tx():
+                store._write(query, values)
+        said(memory)
+        assert memory.files()["passes"] > passes
+        assert memory.provider._two_hop_index() is not index
+        passes, index = memory.files()["passes"], memory.provider._two_hop_index()

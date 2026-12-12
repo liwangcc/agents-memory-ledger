@@ -6,8 +6,8 @@ import hashlib
 import json
 import math
 import os
-from pathlib import Path
 import platform
+import re
 import shutil
 import socket
 import statistics
@@ -15,10 +15,10 @@ import subprocess
 import sys
 import tempfile
 import time
+from pathlib import Path
 
-import psutil
-
-from agents_memory_ledger import __version__, client, config as settings, sidecar
+from agents_memory_ledger import __version__, client, sidecar
+from agents_memory_ledger import config as settings
 
 
 def _free_port() -> int:
@@ -34,7 +34,7 @@ def _gpu_vram_mib(pids: set[int]) -> float | None:
     try:
         out = subprocess.run(
             [tool, '--query-compute-apps=pid,used_gpu_memory', '--format=csv,noheader,nounits'],
-            timeout=5, capture_output=True, text=True, errors='replace',
+            timeout=5, capture_output=True, text=True, errors='replace', check=False,
             creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0),
         ).stdout
         total = 0.0
@@ -69,7 +69,7 @@ def _windows_gpu_dedicated_mib(pids: set[int]) -> float | None:
         )
         out = subprocess.run(
             ['powershell', '-NoProfile', '-Command', script],
-            timeout=8, capture_output=True, text=True, errors='replace',
+            timeout=8, capture_output=True, text=True, errors='replace', check=False,
             creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0),
         ).stdout.strip()
         val = float(out)
@@ -81,6 +81,8 @@ def _windows_gpu_dedicated_mib(pids: set[int]) -> float | None:
 def run(data: Path, fixture: dict, repeats: int, *, semantic_python: Path | None = None,
         embedding_model: Path | None = None, reranker_model: Path | None = None,
         reranker_adapter: Path | None = None, reminder_adapter: Path | None = None) -> dict:
+    import psutil
+
     env = {key: value for key, value in os.environ.items() if not key.upper().startswith('AGENTS_MEMORY_LEDGER_')}
     cfg = settings.load(data, {})
     updates: dict = {'service.port': 'auto', 'recall.semantic_timeout_ms': 3000}
@@ -148,11 +150,14 @@ def run(data: Path, fixture: dict, repeats: int, *, semantic_python: Path | None
             def recall(query, session):
                 before = time.perf_counter_ns()
                 code, response = client.call(service, 'POST', '/v1/recall', {
-                    'prompt': query['text'], 'session_id': session, 'source': 'explicit'}, instance='benchmark')
+                    'prompt': query['text'], 'session_id': session, 'source': fixture.get('source', 'explicit')},
+                    instance='benchmark')
                 elapsed = round((time.perf_counter_ns() - before) / 1e6, 3)
                 if code != 200 or response.get('degraded'):
                     raise RuntimeError(f'recall failed: {query["id"]} ({code}, degraded={response.get("degraded")})')
-                return [ids[i] for i in response['fact_ids'][:5]], elapsed
+                shown = [ids[i] for i in response['fact_ids']]
+                pointers = [ids[int(i)] for i in re.findall(r'(?m)^#(\d+)=', response['block'])]
+                return {'qid': query['id'], 'shown': shown[:5], 'tail': shown[5:], 'pointers': pointers, 'ms': elapsed}
 
             for query in fixture['queries']:
                 recall(query, 'warm-' + query['id'])
@@ -170,8 +175,7 @@ def run(data: Path, fixture: dict, repeats: int, *, semantic_python: Path | None
             batch = time.perf_counter()
             for repeat in range(repeats):
                 for query in fixture['queries']:
-                    seen, elapsed = recall(query, f'{repeat}-{query["id"]}')
-                    samples.append({'qid': query['id'], 'shown': seen, 'ms': elapsed})
+                    samples.append(recall(query, f'{repeat}-{query["id"]}'))
                     rss_peak = max(rss_peak, process.memory_info().rss)
                     for child in process.children(recursive=True):
                         try:
@@ -205,8 +209,9 @@ def run(data: Path, fixture: dict, repeats: int, *, semantic_python: Path | None
 
 
 def summarize(rows: list, fixture: dict, repeats: int) -> dict:
+    """Keep the published first-pass accuracy and all-pass timing metrics for older receipts."""
     targets = {q['id']: set(q['targets']) for q in fixture['queries']}
-    if repeats < 1 or len(targets) != len(fixture['queries']) or len(rows) != repeats * len(targets):
+    if not targets or repeats < 1 or len(targets) != len(fixture['queries']) or len(rows) != repeats * len(targets):
         raise ValueError('incomplete fixture or receipt')
     first = rows[:len(targets)]
     qids = list(targets)
@@ -224,11 +229,59 @@ def summarize(rows: list, fixture: dict, repeats: int) -> dict:
             'warm_p95_ms': times[math.ceil(len(times) * 0.95) - 1]}
 
 
+def verified(path: Path, sha: str, fixture: dict) -> dict:
+    receipt = json.loads(path.read_bytes())
+    if (receipt['fixture_sha256'] != sha
+            or receipt['summary'] != summarize(receipt['rows'], fixture, receipt['repeats'])):
+        raise ValueError(f'{path}: receipt or fixture mismatch')
+    return receipt
+
+
+def regressions(baseline: dict, candidate: dict, fixture: dict) -> list[str]:
+    """Compare every repetition of two verified receipts, including each target of a multi-fact query."""
+    for field in ('fixture_sha256', 'device', 'semantic', 'repeats'):
+        if baseline.get(field) != candidate.get(field):
+            raise ValueError(f'incomparable receipts: {field} differs')
+    targets = {q['id']: set(q['targets']) for q in fixture['queries']}
+    known = {f['id'] for f in fixture['facts']}
+    problems = []
+    for i, (old, new) in enumerate(zip(baseline['rows'], candidate['rows'], strict=True)):
+        qid = old['qid']
+        label = f'round {i // len(targets) + 1}, {qid}'
+        want = targets[qid]
+        for row in (old, new):
+            ids = row['shown'] + row.get('tail', []) + row.get('pointers', [])
+            if (len(row['shown']) > 5 or (row.get('tail') and len(row['shown']) != 5)
+                    or len(ids) != len(set(ids)) or not (set(ids) | want) <= known):
+                raise ValueError(f'{label}: invalid fact IDs in receipt or fixture')
+        if any(field in old and field not in new for field in ('tail', 'pointers')):
+            raise ValueError(f'{label}: candidate lacks baseline detail')
+        # Historical receipts only recorded the first five full facts.
+        before = old['shown'] + old.get('tail', [])
+        after = new['shown'] + (new['tail'] if 'tail' in old else [])
+        worse = [fid for rank, fid in enumerate(before) if fid in want and fid not in after[:rank + 1]]
+        noise = sorted(set(after) - set(before) - want)
+        if worse:
+            problems.append(f'{label}: lost or lower-ranked targets {worse}')
+        if noise:
+            problems.append(f'{label}: new non-target facts {noise}')
+        if 'pointers' in old:
+            previous, current = set(old['pointers']), set(new['pointers'])
+            lost = sorted((previous & want) - current - set(after))
+            added = sorted(current - previous - want - set(before))
+            if lost:
+                problems.append(f'{label}: lost target pointers {lost}')
+            if added:
+                problems.append(f'{label}: new non-target pointers {added}')
+    return problems
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--fixture', type=Path, default=Path(__file__).with_name('synthetic.json'))
     parser.add_argument('--repeats', type=int, default=10)
     parser.add_argument('--verify', type=Path, help='recalculate metrics from a saved JSON receipt')
+    parser.add_argument('--baseline', type=Path, help='fail on any target regression or new noise in any round')
     parser.add_argument('--semantic-python', type=Path, help='optional model Python to measure semantic/LoRA recall')
     parser.add_argument('--embedding-model', type=Path, help='bge-m3 model directory (with --semantic-python)')
     parser.add_argument('--reranker-model', type=Path, help='Qwen3-Reranker-0.6B directory (optional)')
@@ -242,13 +295,18 @@ def main() -> None:
     raw = args.fixture.read_bytes()
     sha = hashlib.sha256(raw).hexdigest()
     fixture = json.loads(raw)
-    if args.verify:
-        recorded = json.loads(args.verify.read_text(encoding='utf-8'))
-        summary = summarize(recorded['rows'], fixture, recorded['repeats'])
-        if recorded['fixture_sha256'] != sha or recorded['summary'] != summary:
-            raise SystemExit('receipt or fixture mismatch')
-        print(json.dumps(summary, indent=2))
-        return
+    try:
+        baseline = verified(args.baseline, sha, fixture) if args.baseline else None
+        report = verified(args.verify, sha, fixture) if args.verify else measure(args, fixture, sha)
+        problems = regressions(baseline, report, fixture) if baseline else []
+    except (KeyError, ValueError, TypeError) as exc:
+        parser.error(str(exc))
+    print(json.dumps(report['summary'] if args.verify else report, indent=2))
+    if problems:
+        raise SystemExit('\n'.join(problems))
+
+
+def measure(args, fixture: dict, sha: str) -> dict:
     with tempfile.TemporaryDirectory(prefix='ledger-bench-') as tmp:
         report = run(Path(tmp), fixture, args.repeats, semantic_python=args.semantic_python,
                      embedding_model=args.embedding_model, reranker_model=args.reranker_model,
@@ -267,7 +325,7 @@ def main() -> None:
     report.update(ledger=__version__, device=mode, platform=platform.system(),
                   python=platform.python_version(), fixture=args.fixture.name, fixture_sha256=sha,
                   repeats=args.repeats, summary=summarize(report['rows'], fixture, args.repeats))
-    print(json.dumps(report, indent=2))
+    return report
 
 
 if __name__ == '__main__':

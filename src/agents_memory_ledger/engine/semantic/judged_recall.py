@@ -19,6 +19,7 @@ keeps the judge's readings but changes what "closest at tau" admits; another jud
 from __future__ import annotations
 
 from collections import Counter
+import heapq
 import math
 import re
 
@@ -136,7 +137,8 @@ def two_hop_candidates(shown_ids: list[int], index: tuple, *, max_cands: int = T
     max_df = max(TWO_HOP_MAX_DF_FLOOR, int(total * TWO_HOP_MAX_DF_RATIO))
     scores: Counter[int] = Counter()
     for src in shown_ids[:TWO_HOP_SOURCES]:
-        for tok in fact_tokens.get(src, ()):
+        # Sum in a fixed order across hash seeds, then break ties at the shortlist boundary by fact id.
+        for tok in sorted(fact_tokens.get(src, ())):
             freq = doc_freq.get(tok, 0)
             if freq < 2 or freq > max_df:
                 continue
@@ -144,7 +146,7 @@ def two_hop_candidates(shown_ids: list[int], index: tuple, *, max_cands: int = T
             for dst in inverted[tok]:
                 if dst not in visited:
                     scores[dst] += idf
-    return [fid for fid, _ in scores.most_common(max_cands)]
+    return heapq.nsmallest(max_cands, scores, key=lambda fid: (-scores[fid], fid))
 
 
 def two_hop_query(query: str, bridge_facts: list[dict]) -> str:
@@ -162,10 +164,15 @@ def two_hop_pick(rows: list[dict], *, limit: int, addable) -> list[int]:
     if limit <= 0 or not rows:
         return []
     cap = min(limit, TWO_HOP_MAX_ADDED)
-    picked = [
-        (float(row["strict"]), int(row["fact_id"]))
-        for row in rows
-        if "strict" in row and float(row["strict"]) >= TWO_HOP_STRICT and addable(int(row["fact_id"]))
-    ]
-    picked.sort(key=lambda item: -item[0])
+    seen, picked = set(), []
+    for row in rows:
+        if not isinstance(row, dict):
+            return []
+        fid, score = row.get("fact_id"), row.get("strict")
+        if (type(fid) is not int or fid in seen or type(score) not in (float, int) or not math.isfinite(score)):
+            return []
+        seen.add(fid)
+        if score >= TWO_HOP_STRICT and addable(fid):
+            picked.append((score, fid))
+    picked.sort(key=lambda item: (-item[0], item[1]))
     return [fid for _, fid in picked[:cap]]
