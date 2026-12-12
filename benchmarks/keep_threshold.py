@@ -4,7 +4,8 @@ judged_recall's KEEP, chosen on J-dev and checked once on J-H, from the recall-r
 scores (round2/scores_ft.json: the fine-tuned 0.6B, merged; the sidecar's unmerged path is within 0.5 of it). No GPU.
 Without --held-out only J-dev is read: what a higher KEEP takes from targets and from noise. --held-out reads J-H
 once: KEEP 0.03 against the KEEP in judged_recall.py, judged by the gates of docs/SAVING-SCOPE.md 9.1, and archives
-the result. Pointers go by cosine (the archive holds no generic reading), as without CUDA.
+the result. J-H was read while pointers went by cosine (the rule then, without CUDA); they now follow
+judged_recall's strict rule, so the dev sweep's "lost" is no longer the figure of docs/SAVING-SCOPE.md 9.1.
 """
 
 import argparse

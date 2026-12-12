@@ -68,9 +68,9 @@ KEEP_ADAPTER = os.environ.get("SEMANTIC_KEEP_ADAPTER", "")
 # shortcut: mps is asked for, never picked: one Mac (an M5) has run it; pick it by default once more have
 DEVICE = os.environ.get("SEMANTIC_DEVICE", "")
 # The judge reads a message and a fact together (Qwen3-Reranker's own input format) and answers with its
-# yes-minus-no logit: the strict reading decides what recall shows in full; the generic one is asked for the few
-# closest facts not shown, to rank the wrapper's pointers. Both texts are the ones memory/recall-race/round2
-# measured; the wrapper's constants belong to them.
+# yes-minus-no logit: the strict reading decides what recall shows in full and what it lists as pointers; the
+# generic one is read on request only (the benchmarks ask; recall no longer does). Both texts are the ones
+# memory/recall-race/round2 measured; the wrapper's constants belong to them.
 _JUDGE_HEAD = ('<|im_start|>system\nJudge whether the Document meets the requirements based on the Query and the '
                'Instruct provided. Note that the answer can only be "yes" or "no".<|im_end|>\n<|im_start|>user\n')
 _JUDGE_TAIL = '<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n'
@@ -265,7 +265,7 @@ def load_judge():
 
 def judge_scores(query, docs, reading="strict"):
     """{reading: [yes-minus-no logit per doc]}, in one reading. Reading every pair twice took half the judge's time
-    on the real store (1.9 s -> 1.0 s): the generic reading is asked for the pointers' few facts only."""
+    on the real store (1.9 s -> 1.0 s)."""
     _, model, _, _, device = STATE["judge"]
     prefix = pair_prefix(_JUDGE_HEAD, _JUDGE_READINGS[reading], query)
     texts = [prefix + d + _JUDGE_TAIL for d in docs]

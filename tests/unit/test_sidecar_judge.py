@@ -1,7 +1,7 @@
 """What the judge reads and how its pointers are listed, without torch: the model, the vectors and the judge's logits
 are stand-ins. The sidecar (engine/semantic/managed_server.py) reads the block and the 5 closest on CUDA, 1
 elsewhere, in the strict reading, and on request the generic reading of the facts it is given; the wrapper's rule
-(engine/semantic/judged_recall.py) lists the pointers 2+2 after that second look. Why: tests/JUDGE-PAIRS-OFFLINE.md,
+(engine/semantic/judged_recall.py) lists the strict one's near misses as pointers. Why: tests/JUDGE-PAIRS-OFFLINE.md,
 with Codex's timing on the real store (TEST-HANDOFF section 8)."""
 import importlib.util
 import os
@@ -105,38 +105,28 @@ def test_cpu_batches_use_a_cache_the_model_supports(server, monkeypatch, layers,
     assert server.judge_scores("query", ["one", "two"]) == {"strict": [0, 1]}
 
 
-def test_the_pointers_are_two_by_the_generic_reading_then_two_by_cosine():
-    """Nothing is shown in full (the strict reading rejects all). The four closest are looked at again: those the
-    generic reading passes come first, best first, then the closest by cosine; without that look, the four closest.
-    A strong full-text match doesn't suppress pointers to other facts."""
+def test_the_pointers_are_the_two_best_near_misses_of_the_strict_reading():
+    """A fact the judge read and did not show is listed when its reading is near enough and it is close by cosine:
+    the two best by the reading. One it found far off, or did not read, is not listed however close it is. A strong
+    full-text match doesn't suppress pointers to other facts."""
     rule = load("judged_recall")
-    rows = [{"fact_id": n, "cos": 0.9 - n / 100, "rank": n - 1, **({"strict": -9.0} if n <= 3 else {})}
-            for n in range(1, 9)]
-    looked = []
 
-    def generic(scores):
-        def read(ids):
-            looked.append(ids)
-            return scores
-        return read
+    def pointers(*strict, cos=0.8):
+        rows = [{"fact_id": n, "cos": cos, "rank": n - 1, **({} if s is None else {"strict": s})}
+                for n, s in enumerate(strict, 1)]
+        return rule.decide(rows, [], set(), True, 0.55, 7, lambda _fact: True)
 
-    def pointers(read=None, facts=rows):
-        return rule.decide(facts, [], set(), True, 0.55, 7, lambda _fact: True, read)
-
-    assert pointers(generic({3: 0.5, 4: -2.0, 1: -9.0, 2: -9.0})) == ([], [3, 4, 1, 2]) and looked == [[1, 2, 3, 4]]
-    assert pointers(generic({1: -9.0, 2: -9.0, 3: -9.0, 4: -9.0})) == ([], [1, 2])  # nothing passes: two by cosine
-    assert pointers() == pointers(generic(None)) == pointers(generic({})) == ([], [1, 2, 3, 4])
-    looked.clear()
-    answered = [{**rows[0], "strict": 9.0}, *rows[1:]]
-    assert pointers(generic({4: 1.0, 5: 2.0}), answered) == ([1], [5, 4, 2, 3])
-    assert looked == [[2, 3, 4, 5]]
+    assert pointers(-9.0, -9.0, -9.0, None) == ([], [])  # nothing near: no line, however close by cosine
+    assert pointers(-9.0, -3.0, -1.0, -2.0, None) == ([], [3, 4])  # the two best, best first
+    assert pointers(-9.0, -3.0, cos=0.39) == ([], [])  # near by the reading, far by cosine
+    assert pointers(9.0, -9.0, -3.0) == ([1], [3])
 
 
-def test_a_full_block_keeps_a_sixth_ranked_pointer_only_on_semantic_queries():
+def test_a_full_block_keeps_a_near_miss_as_a_pointer_only_on_semantic_queries():
     rule = load("judged_recall")
     base = [1, 2, 3, 4, 5]
     rows = [{"fact_id": n, "rank": n - 1, "cos": 0.8, "strict": 9.0} for n in base]
-    rows += [{"fact_id": 36, "rank": 5, "cos": 0.65}, {"fact_id": 37, "rank": 6, "cos": 0.39}]
+    rows += [{"fact_id": 36, "rank": 5, "cos": 0.65, "strict": -2.0}, {"fact_id": 37, "rank": 6, "cos": 0.65}]
     for ask, expected in ((True, [36]), (False, [])):
         shown, pointers = rule.decide(rows, base, set(base), ask, 0.55, len(base), lambda _: True)
         assert shown == base

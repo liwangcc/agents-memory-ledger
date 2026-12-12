@@ -227,25 +227,24 @@ def test_an_index_that_lacks_facts_is_said(data, tmp_path, monkeypatch):
     assert found["degraded"] and found["degraded_reason"] == "indexing"
 
 
-@pytest.mark.parametrize("device, pointers, second_looks", [("cuda", 3, 1), ("cpu", 4, 0)])
-def test_the_pointers_take_a_second_look_on_cuda(data, monkeypatch, device, pointers, second_looks):
-    """A judged recall that shows nothing in full lists pointers. On CUDA the four closest facts not shown are read
-    once more, in the generic reading: the best of them by it (here one passes), then the closest by cosine, two.
-    Elsewhere the four closest by cosine, with no second request."""
+@pytest.mark.parametrize("strict, full, pointers", [("-2", 1, 2), ("-9", 0, 0)])
+def test_the_pointers_are_the_near_misses_of_the_one_reading(data, monkeypatch, strict, full, pointers):
+    """The facts the judge read and found near, but not enough to show, are listed: two at most. Those it found far
+    off are not listed however close by cosine, nor the close ones it did not read; no fact is read a second time."""
     from agents_memory_ledger import sidecar
 
     url, _ = managed(data, reranker=True)
-    for name, value in (("FAKE_SIDECAR_DEVICE", device), ("FAKE_SIDECAR_STRICT", "-9"), ("FAKE_SIDECAR_CLOSEST", "1")):
-        monkeypatch.setenv(name, value)
+    monkeypatch.setenv("FAKE_SIDECAR_STRICT", strict)
+    monkeypatch.setenv("FAKE_SIDECAR_CLOSEST", "1")
     service = client.ensure(data)
     semantic(service, "ready")
     remember(service, 6)
     status, found = client.call(service, "POST", "/v1/recall", {
         "source": "person", "session_id": "s", "prompt": "Which shelf holds the copper kettle?"}, agent="t")
     listed = [line for line in found.get("context", "").splitlines() if line[:1] == "#" and "=" in line.split()[0]]
-    assert status == 200 and found["stages"]["judge"] == "ran" and found["count"] == 0, found
+    assert status == 200 and found["stages"]["judge"] == "ran" and found["count"] == full, found
     assert len(listed) == pointers, found
-    assert sidecar.health(url)["asked"].get("/judge generic", 0) == second_looks
+    assert sidecar.health(url)["asked"]["/judge"] == 1
 
 
 def test_the_reranker_is_timed_on_the_facts_a_turn_reads(data, tmp_path, monkeypatch):

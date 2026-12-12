@@ -6,8 +6,8 @@ take), FAKE_SIDECAR_FACTS (facts the store holds and the index still lacks), FAK
 FAKE_SIDECAR_FOREIGN_AFTER (lookups after which it says it indexes another store), FAKE_SIDECAR_DROP and
 FAKE_SIDECAR_FAIL (a route it hangs up on without an answer, and one it answers with 503), FAKE_SIDECAR_SEEN. Its
 judge keeps every fact it is asked about, unless FAKE_SIDECAR_STRICT gives the logit it reads them all with;
-FAKE_SIDECAR_CLOSEST: /judge also returns the store's other facts as the closest, unread. Asked for the generic
-reading, it finds only the first fact it is given relevant. FAKE_SIDECAR_DEVICE: the device it says it runs on
+FAKE_SIDECAR_CLOSEST: /judge also returns the store's other facts as the closest, unread.
+FAKE_SIDECAR_DEVICE: the device it says it runs on
 (cpu). /health also counts the requests it got. Like the sidecar the package runs, it keeps a connection open
 between requests, unless FAKE_SIDECAR_HTTP10 is set. Given a reminder adapter it says on CUDA that it holds one, and
 its /keep takes a sentence with "copper" in it for one that states something to keep."""
@@ -63,19 +63,14 @@ class Handler(BaseHTTPRequestHandler):
             return
         time.sleep(DELAYS.get(self.path, DELAY))
         ids = asked.get("ids") or []
-        if asked.get("reading") == "generic":
-            ASKED["/judge generic"] = ASKED.get("/judge generic", 0) + 1
-            facts = [{"fact_id": fact, "cos": 0.9, "rank": place, "generic": -9.0 if place else 0.0}
-                     for place, fact in enumerate(ids)]
-        else:
-            strict = float(os.environ.get("FAKE_SIDECAR_STRICT", "5.0"))
-            facts = [{"fact_id": fact, "cos": 0.9, "rank": place, "strict": strict} for place, fact in enumerate(ids)]
-            if os.environ.get("FAKE_SIDECAR_CLOSEST") and asked.get("k"):
-                with sqlite3.connect(SEEN["SEMANTIC_DB"]) as store:
-                    others = [row[0] for row in store.execute("SELECT fact_id FROM facts ORDER BY fact_id")
-                              if row[0] not in ids]
-                facts += [{"fact_id": fact, "cos": 0.85 - 0.01 * n, "rank": len(ids) + n}
-                          for n, fact in enumerate(others)]
+        strict = float(os.environ.get("FAKE_SIDECAR_STRICT", "5.0"))
+        facts = [{"fact_id": fact, "cos": 0.9, "rank": place, "strict": strict} for place, fact in enumerate(ids)]
+        if os.environ.get("FAKE_SIDECAR_CLOSEST") and asked.get("k"):
+            with sqlite3.connect(SEEN["SEMANTIC_DB"]) as store:
+                others = [row[0] for row in store.execute("SELECT fact_id FROM facts ORDER BY fact_id")
+                          if row[0] not in ids]
+            facts += [{"fact_id": fact, "cos": 0.85 - 0.01 * n, "rank": len(ids) + n}
+                      for n, fact in enumerate(others)]
         self._answer({"candidates": [], "embedded": 0, "remaining": FACTS, "facts": facts,
                       "scores": [0.93 if "copper" in sentence else 0.04 for sentence in asked.get("sentences") or []]})
 

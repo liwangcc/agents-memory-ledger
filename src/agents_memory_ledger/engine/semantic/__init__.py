@@ -606,18 +606,7 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
             return bool(f and self._not_recent(key, f, turn) and self._recallable(f)
                         and self._retriever.names_fit(query, f))
 
-        def generic(ids: list) -> dict | None:  # the pointers' second look: on CUDA, where a few pairs cost little
-            if self._judge_health.get("device") != "cuda":
-                return None
-            try:
-                again = self._sidecar("/judge", {"query": query, "ids": ids, "k": 0, "min_trust": self._sem_min_trust,
-                                                 "reading": "generic"}, max(self._sem_timeout, _JUDGE_TIMEOUT))
-                return {f["fact_id"]: f["generic"] for f in again["facts"] if "generic" in f}
-            except Exception:  # noqa: BLE001 - without it the pointers go by cosine
-                return None
-
-        shown, listed = judged_recall.decide(rows, base, words, ask, self._sem_tau, self._sem_total_cap, addable,
-                                             generic)
+        shown, listed = judged_recall.decide(rows, base, words, ask, self._sem_tau, self._sem_total_cap, addable)
         # a pointer shows part of a fact: never one recall refuses, nor one the model was shown a few turns ago
         state["pointers"] = [f for f in map(fact, listed)
                              if f and self._recallable(f) and self._not_recent(key, f, turn)]
