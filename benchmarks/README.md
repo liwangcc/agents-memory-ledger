@@ -19,7 +19,7 @@
 | 上游 Holographic `v0.30.1`（无关键词） | 42 / 60 (70.0%) | 71.2% (2.47:1) | 17 | 13 / 40 | 3.6 / 5.4 ms *(进程内)* | ~25 tokens | **0** | 进程内 | [回执](results/windows-semantic-bench-holographic-nokw.json) |
 | Obsidian + 常驻 MOC *(Hermes CLI)* | 59 / 60 (98.3%) | 98.3% (59.0:1) | 1 | 1 / 40 | **6,726 / 8,207 ms** *(读笔记时)* | **+4,192 净增输入 tokens** *(总计 881,896)* | **63** | 0 *(云端模型)* | [回执](results/windows-semantic-bench-obsidian-hermes.json) |
 
-Obsidian 口径补充：Hermes 无记忆空跑基线为 4,458 输入 tokens，常驻 MOC 固定占 826 tokens（`cl100k_base`），100 题共发生 63 次文件工具调用、净增输入 419,228 tokens（含单轮前缀缓存命中 `cache_read = 834,944`），整轮端到端耗时 P50 8,410 ms / P95 11,400 ms；在 30 篇笔记规模下已每轮固定占用 826 tokens，随笔记数线性增长。
+Obsidian 口径补充：Hermes 无记忆空跑基线为 4,458 输入 tokens，常驻 MOC 固定占 826 tokens（`cl100k_base`），100 题累计注入 **82,600 tokens / 2,940 条无关目录项**（全部 40 道负例同样每轮吃满 826 tokens 目录噪声），共发生 63 次文件工具调用、净增输入 419,228 tokens（含单轮前缀缓存命中 `cache_read = 834,944`），整轮端到端耗时 P50 8,410 ms / P95 11,400 ms。按 Token 有效信号比（目标事实正文 tokens / 记忆相关总开销 tokens）计：Ledger 完整栈为 **50.0%**（1,444 / 2,888），Obsidian 仅计常驻 MOC 为 **1.7%**（1,418 / 84,018），计入全部净增输入仅 **0.34%**（1,418 / 419,228）。
 
 复跑与验算命令：
 
