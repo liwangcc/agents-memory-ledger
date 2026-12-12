@@ -26,8 +26,9 @@ _STRICT, _WORDS, _CLOSEST, _BIAS = 0.5502, 0.5578, 2.3547, -2.1772  # round2/mod
 ADD, KEEP = 0.2, 0.2
 # Until 2026-12-12 the two closest by cosine were listed whatever the judge found, after a second (generic) reading.
 # On J-dev (recall-lora's archived scores; not yet judged on J-H) the four closest by cosine put pointers on 98 of
-# the 123 messages that need no fact and listed 21 of the 22 targets not shown; this rule: 10 of 123, 11 of 22.
-POINTERS, POINTER_STRICT, POINTER_COS = 2, -3.5, 0.40  # how many; the floors of the strict logit and of cosine
+# the 123 messages that need no fact and listed 21 of the 22 targets not shown. A floor of -3.5: 10 of 123, 11 of
+# 22, in 84 lines; -1.0: 1 of 123, 7 of 22, in 22 lines.
+POINTERS, POINTER_STRICT, POINTER_COS = 2, -1.0, 0.40  # how many; the floors of the strict logit and of cosine
 TOP_K = 10  # how many of the closest facts /judge returns beside the base's block; its judge reads the first few
 MAX_QUERY_CHARS = 500  # a longer message is not judged: the pair would be read by its first lines
 

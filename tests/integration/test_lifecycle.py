@@ -227,7 +227,7 @@ def test_an_index_that_lacks_facts_is_said(data, tmp_path, monkeypatch):
     assert found["degraded"] and found["degraded_reason"] == "indexing"
 
 
-@pytest.mark.parametrize("strict, full, pointers", [("-2", 1, 2), ("-9", 0, 0)])
+@pytest.mark.parametrize("strict, full, pointers", [("-0.5", 1, 2), ("-9", 0, 0)])
 def test_the_pointers_are_the_near_misses_of_the_one_reading(data, monkeypatch, strict, full, pointers):
     """The facts the judge read and found near, but not enough to show, are listed: two at most. Those it found far
     off are not listed however close by cosine, nor the close ones it did not read; no fact is read a second time."""
@@ -243,7 +243,7 @@ def test_the_pointers_are_the_near_misses_of_the_one_reading(data, monkeypatch, 
         "source": "person", "session_id": "s", "prompt": "Which shelf holds the copper kettle?"}, agent="t")
     listed = [line for line in found.get("context", "").splitlines() if line[:1] == "#" and "=" in line.split()[0]]
     assert status == 200 and found["stages"]["judge"] == "ran" and found["count"] == full, found
-    assert len(listed) == pointers, found
+    assert len(listed) == pointers and ("low confidence" in found.get("context", "")) == bool(pointers), found
     assert sidecar.health(url)["asked"]["/judge"] == 1
 
 

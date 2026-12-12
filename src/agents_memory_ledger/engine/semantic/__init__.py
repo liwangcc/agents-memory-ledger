@@ -63,7 +63,9 @@ _GET_SPENT = (f"No more reads from the fact store for this message (get used its
               "returns no facts. Go on without it; if what you read does not say it, tell the user the fact store "
               "did not show it.")
 _LOOKUPS = ("search", "probe", "related", "reason", "list")  # closed with get's budget, or the sweep moves to them
-_POINTER_HEAD = "Close, not recalled (read one in full: fact_store get {fact_ids}):"
+# said to be doubtful: a pointer is a fact the judge passed over, and a short one is shown whole on its line
+_POINTER_HEAD = ("Possibly related, low confidence: recall passed these over "
+                 "(read one in full: fact_store get {fact_ids}):")
 _JUDGE_TIMEOUT = 1.5  # seconds: the judge reads about twenty pairs a turn, 0.2-0.35 s on a laptop GPU
 _JUDGE_PAUSE = 60.0  # CPU and unknown devices
 _JUDGE_CUDA_PAUSE = 12.0

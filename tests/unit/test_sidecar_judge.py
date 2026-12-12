@@ -116,17 +116,17 @@ def test_the_pointers_are_the_two_best_near_misses_of_the_strict_reading():
                 for n, s in enumerate(strict, 1)]
         return rule.decide(rows, [], set(), True, 0.55, 7, lambda _fact: True)
 
-    assert pointers(-9.0, -9.0, -9.0, None) == ([], [])  # nothing near: no line, however close by cosine
-    assert pointers(-9.0, -3.0, -1.0, -2.0, None) == ([], [3, 4])  # the two best, best first
-    assert pointers(-9.0, -3.0, cos=0.39) == ([], [])  # near by the reading, far by cosine
-    assert pointers(9.0, -9.0, -3.0) == ([1], [3])
+    assert pointers(-9.0, -1.5, -9.0, None) == ([], [])  # nothing near: no line, however close by cosine
+    assert pointers(-9.0, -0.8, 0.5, -0.2, None) == ([], [3, 4])  # the two best, best first
+    assert pointers(-9.0, -0.5, cos=0.39) == ([], [])  # near by the reading, far by cosine
+    assert pointers(9.0, -9.0, -0.5) == ([1], [3])
 
 
 def test_a_full_block_keeps_a_near_miss_as_a_pointer_only_on_semantic_queries():
     rule = load("judged_recall")
     base = [1, 2, 3, 4, 5]
     rows = [{"fact_id": n, "rank": n - 1, "cos": 0.8, "strict": 9.0} for n in base]
-    rows += [{"fact_id": 36, "rank": 5, "cos": 0.65, "strict": -2.0}, {"fact_id": 37, "rank": 6, "cos": 0.65}]
+    rows += [{"fact_id": 36, "rank": 5, "cos": 0.65, "strict": -0.5}, {"fact_id": 37, "rank": 6, "cos": 0.65}]
     for ask, expected in ((True, [36]), (False, [])):
         shown, pointers = rule.decide(rows, base, set(base), ask, 0.55, len(base), lambda _: True)
         assert shown == base
