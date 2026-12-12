@@ -6,7 +6,7 @@ Windows 是目前完整验证过的宿主平台；Ubuntu（WSL）验证过安装
 
 - Python 3.11 或更新（[python.org](https://www.python.org/downloads/)）。
 - 能访问 PyPI，用来下载依赖：`numpy`、`snowballstemmer`，以及 MCP 适配器用的 `mcp`。
-- **强烈建议开启语义＋双 LoRA 完整版**：准备一个装了 `torch`、`transformers`、`safetensors`、`sentence-transformers` 的模型 Python 环境，并下载 `BAAI/bge-m3` 与固定版本 `Qwen/Qwen3-Reranker-0.6B`（两份 9 MB LoRA 已随本仓库提供，**无需安装 `peft`**）。整套在 Windows CUDA 上仅占约 **231 MiB 内存 + 2.4–2.6 GiB 专用显存**（RTX 3060 / 4 GB 显存即可运行）。不配模型也可退回纯词法，但换说法/跨语查询会大幅漏召回。详见 [README.zh-CN.md](../README.zh-CN.md#安装推荐完整语义＋双-lora-版) 与 [USER-GUIDE.md](USER-GUIDE.md#语义召回)。
+- **强烈建议开启语义＋双 LoRA 完整版**：准备一个装了 `torch`、`transformers`、`safetensors`、`sentence-transformers` 的模型 Python 环境，并下载 `BAAI/bge-m3` 与固定版本 `Qwen/Qwen3-Reranker-0.6B`（两份 9 MB LoRA 已随本仓库提供，**无需安装 `peft`**）。整套在 Windows CUDA 上仅占约 **264 MiB 内存 + 2.4–2.5 GiB 专用显存**（RTX 3060 / 4 GB 显存即可运行）。不配模型也可退回纯词法，但换说法/跨语查询会漏召回且噪声明显更高。详见 [README.zh-CN.md](../README.zh-CN.md#安装推荐完整语义＋双-lora-版) 与 [USER-GUIDE.md](USER-GUIDE.md#语义召回)。
 
 ## Windows
 

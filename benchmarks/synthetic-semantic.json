@@ -1,187 +1,287 @@
 {
-  "description": "100% fictional paraphrase, cross-lingual, and distractor benchmark for comparing lexical-only vs semantic+LoRA recall in Agents' Memory Ledger.",
+  "description": "100% fictional 30-fact, 100-query (60 positive + 40 negative/distractor) benchmark for evaluating lexical-only vs BGE-M3 vs full semantic + dual-LoRA recall on Agents' Memory Ledger.",
   "facts": [
     {
-      "id": "staging-db",
-      "content": "Fictional Kestrel CI runs end-to-end tests against a disposable PostgreSQL container on port 55432, never the shared staging cluster.",
-      "keywords": ["Kestrel CI", "PostgreSQL", "staging cluster"]
+      "id": "kestrel-db",
+      "title": "Kestrel CI test database",
+      "content": "Kestrel CI runs integration and E2E tests against a disposable PostgreSQL container on port 55432, never the shared staging cluster.",
+      "keywords": ["Kestrel", "端到端测试", "测试数据库", "integration tests"]
     },
     {
-      "id": "commit-lang",
-      "content": "In the fictional Harbor Docs repository, all pull request titles and commit messages must be written in English.",
-      "keywords": ["Harbor Docs", "PR titles", "commit messages"]
+      "id": "harbor-commits",
+      "title": "Harbor Docs commit language",
+      "content": "In the Harbor Docs repository, all pull request titles, changelogs, and commit messages must be written in English.",
+      "keywords": ["Harbor Docs", "提交信息", "PR标题", "git commit"]
     },
     {
-      "id": "deploy-freeze",
-      "content": "虚构的松果烘焙系统在每周五下午四点之后禁止发版，紧急回滚除外。",
-      "keywords": ["松果烘焙", "周五发版", "发布窗口"]
+      "id": "pinecone-freeze",
+      "title": "Pinecone deploy freeze",
+      "content": "Pinecone Bakery enforces a release freeze every Friday after 16:00 local time; only emergency rollbacks are permitted during the freeze.",
+      "keywords": ["Pinecone Bakery", "release freeze", "Friday deployment", "rollback window"]
     },
     {
-      "id": "png-export",
-      "content": "Fictional Oriole Studio exports UI icons as 2x lossless PNG with transparent alpha channels rather than JPEG.",
-      "keywords": ["Oriole Studio", "UI icons", "alpha channel"]
+      "id": "oriole-icons",
+      "title": "Oriole Studio icon export",
+      "content": "Oriole Studio exports all toolbar and UI icons as 2x lossless PNG with transparent alpha channels instead of JPEG.",
+      "keywords": ["Oriole Studio", "toolbar icons", "transparent PNG", "asset export"]
     },
     {
-      "id": "log-scrub",
-      "content": "虚构的云雀网关在写入诊断日志前必须脱敏手机号与访问令牌，严禁明文落盘。",
-      "keywords": ["云雀网关", "日志脱敏", "访问令牌"]
+      "id": "lark-logging",
+      "title": "Lark Gateway log redaction",
+      "content": "Lark Gateway must scrub phone numbers and bearer access tokens before writing diagnostic logs to disk.",
+      "keywords": ["Lark Gateway", "log scrubbing", "PII redaction", "access tokens"]
     },
     {
-      "id": "package-mgr",
-      "content": "Fictional Linden Web uses pnpm exclusively; running npm install corrupts the workspace lockfile.",
-      "keywords": ["Linden Web", "pnpm", "lockfile"]
+      "id": "linden-pnpm",
+      "title": "Linden Web package manager",
+      "content": "Linden Web uses pnpm exclusively for dependency management; running npm install corrupts the workspace lockfile.",
+      "keywords": ["Linden Web", "装依赖", "包管理器", "install dependencies"]
     },
     {
-      "id": "retry-cap",
-      "content": "Fictional Cobalt Billing caps automatic webhook retries at three attempts with exponential backoff starting at two seconds.",
-      "keywords": ["Cobalt Billing", "webhook retries", "backoff"]
+      "id": "cobalt-retry",
+      "title": "Cobalt Billing webhook retries",
+      "content": "Cobalt Billing caps automatic webhook retries at 3 attempts with exponential backoff starting at 2 seconds.",
+      "keywords": ["Cobalt Billing", "回调重试", "退避间隔", "webhook retry"]
     },
     {
-      "id": "dark-palette",
-      "content": "虚构的赤杨看板默认使用暖灰深色背景（#1E1D1B），避免纯黑背景造成的眩光。",
-      "keywords": ["赤杨看板", "深色模式", "配色"]
+      "id": "alder-theme",
+      "title": "Alder Board dark background",
+      "content": "Alder Board uses warm dark gray (#1E1D1B) as its default night background rather than pure black to reduce screen glare.",
+      "keywords": ["Alder Board", "深色背景", "配色色值", "dark theme"]
     },
     {
-      "id": "schema-mig",
-      "content": "Fictional Trellis Analytics requires every destructive SQL column drop to ship as a two-release deprecation instead of a single migration.",
-      "keywords": ["Trellis Analytics", "SQL migration", "column drop"]
+      "id": "trellis-drop",
+      "title": "Trellis SQL column deprecation",
+      "content": "Trellis Analytics requires destructive SQL column drops to roll out across two releases instead of a single migration script.",
+      "keywords": ["Trellis Analytics", "删字段", "数据库迁移", "drop column"]
     },
     {
-      "id": "backup-dir",
-      "content": "虚构的青松归档工具每天凌晨两点把压缩快照同步到只读对象桶 archive-ro，保留三十天。",
-      "keywords": ["青松归档", "凌晨快照", "archive-ro"]
+      "id": "cedar-backup",
+      "title": "Cedar Archive nightly snapshots",
+      "content": "Cedar Archive uploads compressed daily snapshots at 02:00 to the read-only object bucket archive-ro with a 30-day retention policy.",
+      "keywords": ["Cedar Archive", "定时备份", "快照保留", "nightly backup"]
     },
     {
-      "id": "voice-tone",
-      "content": "Fictional Maple Helpdesk replies to end users in plain non-technical language and omits internal stack traces.",
-      "keywords": ["Maple Helpdesk", "customer replies", "stack traces"]
+      "id": "maple-support",
+      "title": "Maple Helpdesk reply tone",
+      "content": "Maple Helpdesk replies to end users in plain non-technical language and never pastes internal stack traces or debug IDs.",
+      "keywords": ["Maple Helpdesk", "客服回复", "报错堆栈", "user replies"]
     },
     {
-      "id": "gpu-batch",
-      "content": "Fictional Quartz Vision limits local inference batch size to 4 on 8 GB GPUs to avoid out-of-memory crashes.",
-      "keywords": ["Quartz Vision", "batch size", "OOM"]
+      "id": "quartz-batch",
+      "title": "Quartz Vision GPU batch cap",
+      "content": "Quartz Vision caps local inference batch size at 4 on 8 GB GPUs to prevent out-of-memory crashes.",
+      "keywords": ["Quartz Vision", "显存并发", "批大小", "GPU OOM"]
+    },
+    {
+      "id": "birch-auth",
+      "title": "Birch Portal session timeout",
+      "content": "Birch Portal invalidates idle admin web sessions after 20 minutes and requires re-entering a hardware security key.",
+      "keywords": ["Birch Portal", "idle timeout", "admin sessions", "hardware security key"]
+    },
+    {
+      "id": "osprey-cache",
+      "title": "Osprey Search Redis eviction",
+      "content": "Osprey Search runs Redis with the allkeys-lfu eviction policy and a strict 4 GB memory ceiling on cache nodes.",
+      "keywords": ["Osprey Search", "allkeys-lfu", "memory ceiling", "Redis policy"]
+    },
+    {
+      "id": "willow-csv",
+      "title": "Willow Ledger CSV encoding",
+      "content": "Willow Ledger exports financial CSV reports in UTF-8 with BOM so desktop Excel opens Chinese headers without garbled text.",
+      "keywords": ["Willow Ledger", "UTF-8 BOM", "CSV reports", "Excel export"]
+    },
+    {
+      "id": "flint-docker",
+      "title": "Flint Runner base image",
+      "content": "Flint Runner builds production containers on distroless Debian 12 images with no shell or curl installed.",
+      "keywords": ["Flint Runner", "distroless Debian", "production containers", "Docker base"]
+    },
+    {
+      "id": "heron-tz",
+      "title": "Heron Scheduler timestamps",
+      "content": "Heron Scheduler stores every scheduled job timestamp in UTC and converts to the viewer's local zone only in the browser UI.",
+      "keywords": ["Heron Scheduler", "job schedule", "browser timezone", "UTC timestamps"]
+    },
+    {
+      "id": "amber-pdf",
+      "title": "Amber Invoice PDF font",
+      "content": "Amber Invoice embeds Noto Sans CJK subset fonts in generated PDFs so receipts render identically on Linux and Windows.",
+      "keywords": ["Amber Invoice", "Noto Sans CJK", "PDF receipts", "embedded fonts"]
+    },
+    {
+      "id": "banyan-branch",
+      "title": "Banyan Core merge strategy",
+      "content": "Banyan Core enforces squash-and-merge into main and automatically deletes feature branches once CI passes.",
+      "keywords": ["Banyan Core", "squash merge", "branch cleanup", "merge policy"]
+    },
+    {
+      "id": "sparrow-mobile",
+      "title": "Sparrow App minimum OS",
+      "content": "Sparrow Mobile supports Android 11+ and iOS 16+ only; older OS compatibility shims have been dropped.",
+      "keywords": ["Sparrow Mobile", "Android 11", "iOS 16", "minimum OS"]
+    },
+    {
+      "id": "slate-metrics",
+      "title": "Slate Telemetry scrape interval",
+      "content": "Slate Telemetry scrapes Prometheus metrics every 15 seconds and aggregates hourly rollups after 14 days.",
+      "keywords": ["Slate Telemetry", "监控采集", "指标频率", "Prometheus scrape"]
+    },
+    {
+      "id": "cobalt-currency",
+      "title": "Cobalt Billing integer cents",
+      "content": "Cobalt Billing represents every monetary amount as signed 64-bit integer minor units (cents) and forbids floating-point math.",
+      "keywords": ["Cobalt Billing", "金额精度", "浮点数禁止", "money storage"]
+    },
+    {
+      "id": "juniper-email",
+      "title": "Juniper Mail sandbox sink",
+      "content": "Juniper Mail routes all staging outbound emails to local Mailpit on port 1025 so test runs never email real customers.",
+      "keywords": ["Juniper Mail", "测试发信", "邮件沙箱", "staging email"]
+    },
+    {
+      "id": "fern-lint",
+      "title": "Fern API line length",
+      "content": "Fern API formats Python code with Ruff at a 100-character line limit and rejects unused imports in pre-commit.",
+      "keywords": ["Fern API", "代码格式", "行宽限制", "Python lint"]
+    },
+    {
+      "id": "basalt-rate",
+      "title": "Basalt Edge rate limit",
+      "content": "Basalt Edge throttles unauthenticated public API callers to 60 requests per minute per IP with Retry-After headers.",
+      "keywords": ["Basalt Edge", "public API", "per-IP throttle", "rate limiting"]
+    },
+    {
+      "id": "rowan-flags",
+      "title": "Rowan Shop feature flags",
+      "content": "Rowan Shop deletes expired experiment feature flags within two sprints after 100% rollout.",
+      "keywords": ["Rowan Shop", "experiment cleanup", "rollout sprints", "feature flags"]
+    },
+    {
+      "id": "prism-charts",
+      "title": "Prism BI colorblind palette",
+      "content": "Prism BI charts use the Okabe-Ito colorblind-safe palette and never rely on red-vs-green alone to distinguish series.",
+      "keywords": ["Prism BI", "Okabe-Ito", "colorblind palette", "accessible charts"]
+    },
+    {
+      "id": "anchor-secrets",
+      "title": "Anchor Vault secret rotation",
+      "content": "Anchor Vault rotates database service passwords every 90 days via automated dual-user cutover without downtime.",
+      "keywords": ["Anchor Vault", "password rotation", "zero downtime", "credential rotation"]
+    },
+    {
+      "id": "drift-staging",
+      "title": "Drift Maps tile caching",
+      "content": "Drift Maps caches static vector tiles at the CDN edge for 7 days and invalidates them using versioned URL prefixes.",
+      "keywords": ["Drift Maps", "vector tiles", "CDN edge cache", "tile cache"]
+    },
+    {
+      "id": "pebble-docs",
+      "title": "Pebble SDK changelog rule",
+      "content": "Pebble SDK requires every public breaking change to include a copy-pasteable before-and-after migration snippet in CHANGELOG.md.",
+      "keywords": ["Pebble SDK", "CHANGELOG", "migration snippet", "breaking changes"]
     }
   ],
   "queries": [
-    {
-      "id": "p01",
-      "text": "跑端到端集成测试的时候该连哪个数据库，能直接连预发环境吗？",
-      "targets": ["staging-db"]
-    },
-    {
-      "id": "p02",
-      "text": "Should I write my git changelog and merge request headline in Chinese or English for Harbor?",
-      "targets": ["commit-lang"]
-    },
-    {
-      "id": "p03",
-      "text": "It is 5 PM on Friday — can we push a routine release for the bakery app right now?",
-      "targets": ["deploy-freeze"]
-    },
-    {
-      "id": "p04",
-      "text": "导出一批界面小图标素材，应该选什么图片格式和透明背景设置？",
-      "targets": ["png-export"]
-    },
-    {
-      "id": "p05",
-      "text": "Before saving diagnostic traces in the gateway service, what sensitive fields need masking?",
-      "targets": ["log-scrub"]
-    },
-    {
-      "id": "p06",
-      "text": "前端项目装新依赖可以直接敲 npm i 吗？",
-      "targets": ["package-mgr"]
-    },
-    {
-      "id": "p07",
-      "text": "账单回调推送失败后最多会自动重发几次，间隔怎么算？",
-      "targets": ["retry-cap"]
-    },
-    {
-      "id": "p08",
-      "text": "What hex background shade does the Alder dashboard pick for night theme so it avoids pure black glare?",
-      "targets": ["dark-palette"]
-    },
-    {
-      "id": "p09",
-      "text": "数据库表里有个废弃字段，能不能在一次变更脚本里直接删除？",
-      "targets": ["schema-mig"]
-    },
-    {
-      "id": "p10",
-      "text": "How long are nightly compressed snapshots kept in the read-only bucket?",
-      "targets": ["backup-dir"]
-    },
-    {
-      "id": "p11",
-      "text": "给终端用户写工单回复时，能把后台报错堆栈贴进去方便排查吗？",
-      "targets": ["voice-tone"]
-    },
-    {
-      "id": "p12",
-      "text": "8G 显存跑本地视觉推理的时候，单批并发设多大才不会爆显存？",
-      "targets": ["gpu-batch"]
-    },
-    {
-      "id": "p13",
-      "text": "Can we ship a hotfix rollback on Friday evening after 16:00?",
-      "targets": ["deploy-freeze"]
-    },
-    {
-      "id": "p14",
-      "text": "Why shouldn't I run npm install inside the Linden frontend repo?",
-      "targets": ["package-mgr"]
-    },
-    {
-      "id": "p15",
-      "text": "Where does the nightly backup job upload compressed dumps at 2 AM?",
-      "targets": ["backup-dir"]
-    },
-    {
-      "id": "p16",
-      "text": "Does Oriole prefer JPEG or lossless transparent graphics for toolbar icons?",
-      "targets": ["png-export"]
-    },
-    {
-      "id": "n01",
-      "text": "How do I reverse a linked list in Python?",
-      "targets": []
-    },
-    {
-      "id": "n02",
-      "text": "帮我把这段 CSV 转成 JSON 数组。",
-      "targets": []
-    },
-    {
-      "id": "n03",
-      "text": "What is the time difference between Tokyo and London?",
-      "targets": []
-    },
-    {
-      "id": "n04",
-      "text": "PostgreSQL 和 MySQL 在 MVCC 实现上有什么本质区别？",
-      "targets": []
-    },
-    {
-      "id": "n05",
-      "text": "Explain how HTTP 429 exponential backoff works in general REST APIs.",
-      "targets": []
-    },
-    {
-      "id": "n06",
-      "text": "为什么深色模式在 OLED 屏幕上更省电？",
-      "targets": []
-    },
-    {
-      "id": "n07",
-      "text": "帮我写一个正则匹配标准电子邮件地址。",
-      "targets": []
-    },
-    {
-      "id": "n08",
-      "text": "Good morning! Ready to start today's coding session?",
-      "targets": []
-    }
+    {"id": "p01", "text": "Kestrel 跑集成测试的时候该连哪个数据库，能连预发集群吗？", "targets": ["kestrel-db"]},
+    {"id": "p02", "text": "Which database port should Kestrel CI use for E2E runs?", "targets": ["kestrel-db"]},
+    {"id": "p03", "text": "给 Harbor Docs 提 PR 的时候，提交说明和标题可以用中文写吗？", "targets": ["harbor-commits"]},
+    {"id": "p04", "text": "What language is required for git commit logs in Harbor Docs?", "targets": ["harbor-commits"]},
+    {"id": "p05", "text": "周五下午五点还能做常规发版吗，还是已经进发布冻结期了？", "targets": ["pinecone-freeze"]},
+    {"id": "p06", "text": "Are emergency rollbacks allowed during Pinecone Bakery's Friday release freeze?", "targets": ["pinecone-freeze"]},
+    {"id": "p07", "text": "导出工具栏小图标时要选什么图片格式和透明通道？", "targets": ["oriole-icons"]},
+    {"id": "p08", "text": "Can Oriole Studio export toolbar assets as JPEG or should they be lossless PNG?", "targets": ["oriole-icons"]},
+    {"id": "p09", "text": "网关服务写诊断日志落盘前要脱敏哪些敏感信息？", "targets": ["lark-logging"]},
+    {"id": "p10", "text": "What user data must Lark Gateway strip before persisting diagnostic traces?", "targets": ["lark-logging"]},
+    {"id": "p11", "text": "在 Linden Web 里装新包可以直接跑 npm install 吗？", "targets": ["linden-pnpm"]},
+    {"id": "p12", "text": "Which Node package tool does Linden Web require so we don't break the lockfile?", "targets": ["linden-pnpm"]},
+    {"id": "p13", "text": "Cobalt Billing 的回调推送失败后最多会自动重发几次，退避间隔怎么起跳？", "targets": ["cobalt-retry"]},
+    {"id": "p14", "text": "How many times does Cobalt Billing resend a failed webhook notification?", "targets": ["cobalt-retry"]},
+    {"id": "p15", "text": "Alder Board 的深色模式背景用的是纯黑还是什么色值？", "targets": ["alder-theme"]},
+    {"id": "p16", "text": "What hex shade does Alder Board pick for its night background to avoid glare?", "targets": ["alder-theme"]},
+    {"id": "p17", "text": "Trellis Analytics 要删除数据库表里的旧字段，能一次迁移直接删掉吗？", "targets": ["trellis-drop"]},
+    {"id": "p18", "text": "How should we safely remove a deprecated SQL column in Trellis Analytics?", "targets": ["trellis-drop"]},
+    {"id": "p19", "text": "Cedar Archive 每天几点备份快照，传到哪个桶、保留多少天？", "targets": ["cedar-backup"]},
+    {"id": "p20", "text": "How long does Cedar Archive keep compressed daily dumps in archive-ro?", "targets": ["cedar-backup"]},
+    {"id": "p21", "text": "用 Maple Helpdesk 回复终端用户工单时，能把后台报错堆栈贴给客户看吗？", "targets": ["maple-support"]},
+    {"id": "p22", "text": "What tone and technical detail policy does Maple Helpdesk follow for customer responses?", "targets": ["maple-support"]},
+    {"id": "p23", "text": "Quartz Vision 在 8G 显存上跑本地推理，批大小上限设多少防爆显存？", "targets": ["quartz-batch"]},
+    {"id": "p24", "text": "What max inference batch size should Quartz Vision use on an 8 GB GPU?", "targets": ["quartz-batch"]},
+    {"id": "p25", "text": "管理后台闲置多久会踢出登录，重新登录要什么硬件验证？", "targets": ["birch-auth"]},
+    {"id": "p26", "text": "How quickly do idle admin sessions expire in Birch Portal?", "targets": ["birch-auth"]},
+    {"id": "p27", "text": "缓存节点的淘汰策略和单节点内存上限怎么配的？", "targets": ["osprey-cache"]},
+    {"id": "p28", "text": "Which Redis eviction strategy and RAM cap does Osprey Search enforce?", "targets": ["osprey-cache"]},
+    {"id": "p29", "text": "导出的财务表格怎么避免桌面软件打开中文表头乱码？", "targets": ["willow-csv"]},
+    {"id": "p30", "text": "Why does Willow Ledger add a BOM when exporting UTF-8 CSV spreadsheets?", "targets": ["willow-csv"]},
+    {"id": "p31", "text": "生产容器镜像基于什么构建，里面带命令行和下载工具吗？", "targets": ["flint-docker"]},
+    {"id": "p32", "text": "What base container image does Flint Runner ship in production?", "targets": ["flint-docker"]},
+    {"id": "p33", "text": "定时任务在库里存时间用什么时区，在哪一层转成用户本地时间？", "targets": ["heron-tz"]},
+    {"id": "p34", "text": "Does Heron Scheduler persist job schedules in local time or UTC?", "targets": ["heron-tz"]},
+    {"id": "p35", "text": "生成发票文件时嵌入什么字体以保证跨系统显示一致？", "targets": ["amber-pdf"]},
+    {"id": "p36", "text": "Which font family does Amber Invoice bundle inside generated PDFs?", "targets": ["amber-pdf"]},
+    {"id": "p37", "text": "往主干合代码用什么合并方式，合完特性分支怎么处理？", "targets": ["banyan-branch"]},
+    {"id": "p38", "text": "Should we rebase or squash when merging feature branches in Banyan Core?", "targets": ["banyan-branch"]},
+    {"id": "p39", "text": "移动端现在最低兼容到哪个手机系统版本？", "targets": ["sparrow-mobile"]},
+    {"id": "p40", "text": "What are the minimum supported Android and iOS versions for Sparrow Mobile?", "targets": ["sparrow-mobile"]},
+    {"id": "p41", "text": "Slate Telemetry 多久拉一次 Prometheus 指标，多少天后做按小时聚合？", "targets": ["slate-metrics"]},
+    {"id": "p42", "text": "What is the Prometheus scrape interval configured for Slate Telemetry?", "targets": ["slate-metrics"]},
+    {"id": "p43", "text": "Cobalt Billing 存金额能不能用浮点数，应该用什么数据类型？", "targets": ["cobalt-currency"]},
+    {"id": "p44", "text": "How does Cobalt Billing represent currency values to avoid floating-point errors?", "targets": ["cobalt-currency"]},
+    {"id": "p45", "text": "Juniper Mail 在预发环境测试发邮件会真的发给真实客户吗，走哪个端口？", "targets": ["juniper-email"]},
+    {"id": "p46", "text": "Where does Juniper Mail divert staging outbound emails during testing?", "targets": ["juniper-email"]},
+    {"id": "p47", "text": "Fern API 的 Python 代码单行长度上限是多少，用什么工具检查？", "targets": ["fern-lint"]},
+    {"id": "p48", "text": "What line length and linter setup does Fern API enforce in pre-commit?", "targets": ["fern-lint"]},
+    {"id": "p49", "text": "对未登录的公开接口调用者每分钟限流多少次？", "targets": ["basalt-rate"]},
+    {"id": "p50", "text": "What per-IP rate limit does Basalt Edge apply to unauthenticated callers?", "targets": ["basalt-rate"]},
+    {"id": "p51", "text": "全量发布后，过期的实验特性开关要在几个迭代内清理？", "targets": ["rowan-flags"]},
+    {"id": "p52", "text": "When must expired feature flags be removed in Rowan Shop?", "targets": ["rowan-flags"]},
+    {"id": "p53", "text": "做图表配色用什么色盲友好调色板，能单靠红绿区分系列吗？", "targets": ["prism-charts"]},
+    {"id": "p54", "text": "Which colorblind-friendly palette does Prism BI require for charts?", "targets": ["prism-charts"]},
+    {"id": "p55", "text": "数据库服务密码多久自动轮换一次，切换时会停机吗？", "targets": ["anchor-secrets"]},
+    {"id": "p56", "text": "How does Anchor Vault rotate database credentials without downtime?", "targets": ["anchor-secrets"]},
+    {"id": "p57", "text": "静态矢量瓦片在边缘节点缓存几天，怎么刷新失效？", "targets": ["drift-staging"]},
+    {"id": "p58", "text": "How long are Drift Maps vector tiles cached at the CDN edge?", "targets": ["drift-staging"]},
+    {"id": "p59", "text": "发布破坏性接口变更时，更新日志里必须附带什么升级材料？", "targets": ["pebble-docs"]},
+    {"id": "p60", "text": "What documentation is mandatory for breaking changes in Pebble SDK?", "targets": ["pebble-docs"]},
+    {"id": "n01", "text": "How do I reverse a singly linked list in Python?", "targets": []},
+    {"id": "n02", "text": "帮我把这段 CSV 文本转换成 JSON 数组。", "targets": []},
+    {"id": "n03", "text": "What is the time difference between Tokyo and London?", "targets": []},
+    {"id": "n04", "text": "PostgreSQL 和 MySQL 在 MVCC 实现上有什么本质区别？", "targets": []},
+    {"id": "n05", "text": "Explain how HTTP 429 exponential backoff works in general REST APIs.", "targets": []},
+    {"id": "n06", "text": "为什么深色模式在 OLED 屏幕上通常更省电？", "targets": []},
+    {"id": "n07", "text": "帮我写一个正则匹配标准电子邮件地址。", "targets": []},
+    {"id": "n08", "text": "Good morning! Ready to start today's coding session?", "targets": []},
+    {"id": "n09", "text": "Redis 的 LRU 和 LFU 淘汰算法在计算机原理上有什么区别？", "targets": []},
+    {"id": "n10", "text": "What is the difference between git merge, git rebase, and squash merge in general?", "targets": []},
+    {"id": "n11", "text": "PNG 和 JPEG 两种图片压缩算法各自的原理是什么？", "targets": []},
+    {"id": "n12", "text": "Why do IEEE 754 floating-point numbers lose precision on 0.1 + 0.2?", "targets": []},
+    {"id": "n13", "text": "帮我解释一下 Docker 多阶段构建如何减小镜像体积。", "targets": []},
+    {"id": "n14", "text": "How does Prometheus pull-based scraping compare to push-based statsd?", "targets": []},
+    {"id": "n15", "text": "SQL 里 ALTER TABLE DROP COLUMN 会锁表吗？", "targets": []},
+    {"id": "n16", "text": "What is UTF-8 BOM and why does Windows Excel behave differently with it?", "targets": []},
+    {"id": "n17", "text": "帮我写一个 Python 装饰器，用来统计函数执行耗时。", "targets": []},
+    {"id": "n18", "text": "How do I check which process is occupying port 8080 on Linux?", "targets": []},
+    {"id": "n19", "text": "TCP 三次握手和四次挥手分别发生在什么阶段？", "targets": []},
+    {"id": "n20", "text": "Can you summarize the difference between REST and GraphQL?", "targets": []},
+    {"id": "n21", "text": "帮我把这份 Markdown 表格按第二列降序排一下。", "targets": []},
+    {"id": "n22", "text": "What does HTTP status code 502 Bad Gateway mean?", "targets": []},
+    {"id": "n23", "text": "PyTorch 里 torch.no_grad() 和 inference_mode() 有什么区别？", "targets": []},
+    {"id": "n24", "text": "How do I create a virtual environment in Python 3.12?", "targets": []},
+    {"id": "n25", "text": "今天天气真不错，咱们先聊会儿再写代码。", "targets": []},
+    {"id": "n26", "text": "Explain how CDN cache-control max-age headers work.", "targets": []},
+    {"id": "n27", "text": "在 SQLite 里 WAL 模式和 DELETE 日志模式有什么优缺点？", "targets": []},
+    {"id": "n28", "text": "What is the time complexity of quicksort in the worst case?", "targets": []},
+    {"id": "n29", "text": "帮我把这句英文翻译成更自然的中文：The migration completed cleanly.", "targets": []},
+    {"id": "n30", "text": "How do hardware security keys like YubiKey implement WebAuthn?", "targets": []},
+    {"id": "n31", "text": "npm、yarn 和 pnpm 在 node_modules 软链接结构上有什么区别？", "targets": []},
+    {"id": "n32", "text": "What is a good colorblind-safe palette in matplotlib?", "targets": []},
+    {"id": "n33", "text": "帮我用 bash 一行命令找出当前目录下大于 100MB 的文件。", "targets": []},
+    {"id": "n34", "text": "How does UTC differ from GMT in software engineering?", "targets": []},
+    {"id": "n35", "text": "写一个 SQL 查询，统计每个部门薪资排名前三的员工。", "targets": []},
+    {"id": "n36", "text": "What is the purpose of a Retry-After HTTP response header?", "targets": []},
+    {"id": "n37", "text": "如何在 PDF 里嵌入子集字体来减小文件体积？", "targets": []},
+    {"id": "n38", "text": "Can you give me 3 tips for writing clearer technical changelogs?", "targets": []},
+    {"id": "n39", "text": "帮我算一下 2 的 16 次方是多少。", "targets": []},
+    {"id": "n40", "text": "Thanks, that explanation makes total sense!", "targets": []}
   ]
 }

@@ -17,25 +17,25 @@ Instead of dumping an entire `MEMORY.md` or Obsidian Markdown folder into every 
 | **One agent, many chats** | Tell Claude Code that regression tests need a separate database. In a fresh chat about testing, Ledger recalls that rule before the first answer — even when phrased differently or in another language. When rules change, edit the fact in place with version history instead of piling up conflicting notes. |
 | **Multiple agents on one machine** | Codex, Claude Code, Hermes, Antigravity, OpenCode, DeepSeek Harness, and ZCode share one local loopback service and database. Change a deadline in Hermes and Codex receives an in-turn correction on its next tool return; stale writes are rejected by optimistic locking (`rev`). |
 | **Markdown / naive RAG noise** | Every component is benchmarked on public synthetic and holdout suites: cross-lingual semantic retrieval + LoRA reranking + LoRA save-reminder gating keep recall accurate while cutting non-target clutter. |
-| **Local-first & modest footprint** | Runs completely locally. Full dual-LoRA stack uses **~231 MiB system RAM** (service + sidecar) and **~2.4–2.6 GiB dedicated VRAM** — comfortable on an RTX 3060, laptop GPU, or 4 GB GPU. CPU-only semantic mode is also supported. |
+| **Local-first & modest footprint** | Runs completely locally. Full dual-LoRA stack uses **~264 MiB system RAM** (service + sidecar) and **~2.4–2.5 GiB dedicated VRAM** — comfortable on an RTX 3060, laptop GPU, or 4 GB GPU. CPU-only semantic mode is also supported. |
 
 ---
 
 ## Benchmarks & Resource Footprint
 
-### 1. Live Ledger 0.1.0 comparison: why you should install the full stack
+### 1. Live Ledger 0.1.0 three-tier comparison (100 queries): why you should install the full stack
 
-Measured directly on Ledger `0.1.0` in isolated temporary stores using the bundled 100% synthetic paraphrase, cross-lingual (EN↔ZH), and distractor suite ([`benchmarks/synthetic-semantic.json`](benchmarks/synthetic-semantic.json): 12 fictional facts, 16 paraphrased/cross-lingual positive queries, 8 negative/distractor queries, 3 repeats = 72 queries, Windows + RTX 4060 Laptop GPU):
+Measured directly on Ledger `0.1.0` in isolated temporary stores using the bundled 100% synthetic 30-fact, 100-query bilingual & distractor suite ([`benchmarks/synthetic-semantic.json`](benchmarks/synthetic-semantic.json): 30 fictional engineering rules, 60 positive queries mixing named + zero-lexical-overlap cross-lingual paraphrases, and 40 negative queries including general CS distractors sharing keywords with stored facts; Windows + RTX 4060 Laptop GPU):
 
-| Mode | Hit@5 (16 queries) | Non-target facts shown | False positives (8 negatives) | Warm P50 / P95 | System RAM (service + sidecar) | Dedicated VRAM |
+| Mode | Hit@5 (60 positive) | Non-target facts shown | False positives (40 negatives) | Warm P50 / P95 | System RAM (service + sidecar) | Dedicated VRAM |
 |---|---:|---:|---:|---:|---:|---:|
-| Lexical-only (no models) | 4 / 16 (25%) | 2 | 2 / 8 | 13.9 / 29.9 ms | 92 MiB | 0 |
-| BGE-M3 embedding only | 8 / 16 (50%) | 4 | 3 / 8 | 49.2 / 72.5 ms | 186 MiB | 1.21 GiB |
-| **Full stack (`bge-m3` + `Qwen3-Reranker-0.6B` + `recall-lora` + `keep-lora`)** | **11 / 16 (69%)** | **2** | **2 / 8** | **135.5 / 160.4 ms** | **231 MiB** | **2.37 GiB** |
+| Lexical-only (no models) | 42 / 60 (70.0%) | 19 | 15 / 40 (37.5%) | 24.6 / 29.9 ms | 98 MiB | 0 |
+| BGE-M3 embedding only | 57 / 60 (95.0%) | 22 | 18 / 40 (45.0%) | 52.4 / 71.8 ms | 205 MiB | 1.21 GiB |
+| **Full stack (`bge-m3` + `Qwen3-Reranker-0.6B` + `recall-lora` + `keep-lora`)** | **60 / 60 (100.0%)** | **8** | **8 / 40 (20.0%)** | **140.8 / 165.8 ms** | **264 MiB** | **2.37 GiB** |
 
-- **Lexical-only misses 75%** of paraphrased and cross-lingual queries (`4/16`).
-- **BGE-M3 alone** doubles recall (`8/16`), while adding raw embedding noise (`4` non-target facts).
-- **Full dual-LoRA stack** boosts recall to **2.75× lexical (`11/16`)**, cuts non-target facts back in half (`4 → 2`), and runs at **135.5 ms P50** in **231 MiB RAM + 2.37 GiB VRAM** (peaks around **2.51 GiB** on larger batches; see [`results/round-v4.md`](results/round-v4.md)).
+- **Lexical-only misses 30%** of realistic queries (`42/60`) and still injects **19** non-target facts (`15/40` false alarms on keyword distractors).
+- **BGE-M3 alone** lifts Hit@5 to **95.0% (`57/60`)**, but pushes raw embedding noise up to **22** non-target facts (`18/40` false alarms).
+- **Full dual-LoRA stack** achieves **60 / 60 (100.0%) Hit@5** with **0** extra wrong facts on all 60 positive queries, **cuts non-target noise by 64% vs BGE-M3 (`22 → 8`) and 58% vs lexical (`19 → 8`)**, and runs at **140.8 ms P50** in **264 MiB RAM + 2.37 GiB VRAM** (peaks around **2.51 GiB** on larger batches; see [`results/round-v4.md`](results/round-v4.md)).
 - Verifiable JSON receipts: [lexical](benchmarks/results/windows-semantic-bench-lexical.json) · [embedding-only](benchmarks/results/windows-semantic-bench-embedding.json) · [full stack](benchmarks/results/windows-semantic-bench-full.json).
 
 ### 2. Bundled `keep-lora` (save-reminder LoRA) on unseen holdout sets
@@ -51,16 +51,17 @@ Measured directly on Ledger `0.1.0` in isolated temporary stores using the bundl
 
 Full training & acceptance logs: [`docs/TRAINING-RESULTS.md`](docs/TRAINING-RESULTS.md) (中文).
 
-### 3. Historical 618-query recall benchmark (`recall-lora`)
+### 3. Larger held-out & historical recall benchmarks (`recall-lora`, 360 & 618 queries)
 
-In a predecessor experiment on 618 synthetic inputs (300 with a target; Hit@5 counts queries with a target in the top 5 full-text results; non-target counts total extra facts shown across all 618 inputs):
+- **360-row held-out `J-H` (165 answerable + 195 negative):** raising the full-text threshold to the current `KEEP=0.20` kept **147 / 165 (89.1%) Hit@5** with **0** targets lost (the 4 dropped from full text remained as pointers) while cutting wrong full-text facts on answerable queries by **72% (`97 → 27`)** and noise rows by **62% (`81 → 31`)** ([`benchmarks/results/keep-threshold-J-H.json`](benchmarks/results/keep-threshold-J-H.json)).
+- **618-row predecessor comparison (300 answerable):** Hit@5 counts queries with a target in the top 5 full-text results; non-target counts total extra facts shown across all 618 inputs:
 
 | Predecessor configuration | Hit@5 | Facts shown | Non-target facts | Noise rows | Confusion rows |
 |---|---:|---:|---:|---:|---:|
-| Holographic v0.31.4, no keywords | 206 / 300 | 1,139 | 915 | 142 | 45 |
-| Holographic v0.31.4, same keywords (baseline) | 244 / 300 | 1,273 | 1,004 | 155 | 52 |
-| Predecessor with stock Qwen3-Reranker-0.6B | 273 / 300 | 822 | 524 | 129 | 31 |
-| Fine-tuned `recall-lora` + refitted coefficients | **276 / 300** | **673** | **365** | **122** | **31** |
+| Holographic v0.31.4, no keywords | 206 / 300 (68.7%) | 1,139 | 915 | 142 | 45 |
+| Holographic v0.31.4, same keywords (baseline) | 244 / 300 (81.3%) | 1,273 | 1,004 | 155 | 52 |
+| Predecessor with stock Qwen3-Reranker-0.6B | 273 / 300 (91.0%) | 822 | 524 | 129 | 31 |
+| Fine-tuned `recall-lora` + refitted coefficients | **276 / 300 (92.0%)** | **673** | **365 (-63.6%)** | **122** | **31** |
 
 The LoRA was trained on 27 synthetic stores (23,328 pairs) and held-out evaluated on 3 stores (2,592 pairs; AUC **0.9919 → 0.9976**). Changing only weights without refitting coefficients gave **272/300** and **263** non-target facts. These are historical retrieval benchmarks, not end-to-end chat answer accuracy. [Full measurements and reproduction notes (中文)](benchmarks/README.md) · [Original receipts](https://github.com/liwangcc/hermes-optimization/blob/9305d5112f2b461d1a4704db269a670638a56924/memory/recall-race/finetune/receipts/subset-618.txt).
 
@@ -83,7 +84,7 @@ The LoRA was trained on 27 synthetic stores (23,328 pairs) and held-out evaluate
 
 | Hardware | Recommended stack | Typical recall latency | RAM / VRAM |
 |---|---|---|---|
-| **NVIDIA GPU (≥4 GB VRAM, e.g. RTX 3060 / 4060 / laptop GPU)** | **Full stack**: `bge-m3` + `Qwen3-Reranker-0.6B` + `recall-lora` + `keep-lora` | ~135–300 ms | ~230 MiB RAM + ~2.4–2.6 GiB VRAM |
+| **NVIDIA GPU (≥4 GB VRAM, e.g. RTX 3060 / 4060 / laptop GPU)** | **Full stack**: `bge-m3` + `Qwen3-Reranker-0.6B` + `recall-lora` + `keep-lora` | ~140–300 ms | ~264 MiB RAM + ~2.4–2.5 GiB VRAM |
 | **CPU-only or integrated GPU (no CUDA)** | **Semantic embedding**: `bge-m3` (skip reranker on CPU) | ~0.4–2.5 s (auto-calibrated by `setup`) | ~200 MiB–2 GiB RAM |
 | **Apple Silicon (MPS)** | `bge-m3` (+ optional reranker with `SEMANTIC_DEVICE=mps`; macOS full verification pending) | ~0.2–0.3 s (predecessor M-series receipt) | Unified memory |
 | **No-model fallback** | Lexical-only (skips paraphrases & cross-lingual recall) | ~15 ms | ~90 MiB RAM |
@@ -158,7 +159,7 @@ Confirm `"enabled": true`, `"state": "ready"`, `"judge_loaded": true`, and (on C
 <details>
 <summary><strong>Fallback: Lexical-only install (no models / no GPU — not recommended for daily use)</strong></summary>
 
-Pure lexical mode requires neither PyTorch nor model downloads (~90 MiB RAM), but misses ~75% of paraphrased and cross-lingual queries (`4/16` vs `11/16` in the benchmark above). Use it only for quick smoke testing or constrained environments:
+Pure lexical mode requires neither PyTorch nor model downloads (~98 MiB RAM), but misses 30% of realistic cross-lingual/paraphrased queries and produces 2.4× more non-target noise (`42/60`, `19` non-target vs `60/60`, `8` non-target above). Use it only for quick smoke testing or constrained environments:
 
 ```powershell
 agents-memory-ledger setup

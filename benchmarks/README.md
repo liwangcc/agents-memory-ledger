@@ -2,21 +2,21 @@
 
 先区分两组结果：**首发 Ledger 的实时服务测量**，以及**前身日常插件与 Holographic 原版的历史对照**。两组不能混成一张榜，也不能用检索结果推断最终模型回答正确率。
 
-## Ledger 0.1.0：三档实时服务对照（改写 / 跨语 / 干扰题集）
+## Ledger 0.1.0：三档实时服务对照（30 事实 / 100 题双语与干扰集）
 
-[合成改写与跨语题集](synthetic-semantic.json)包含 12 条 100% 虚构的工程规则、16 条跨语或换说法提问（几乎无词面重合）以及 8 条无关或近词干扰负例，每档在全新隔离临时库上重复 3 轮（共 72 次热态回环召回，Windows / RTX 4060 Laptop GPU）：
+[合成双语与干扰题集](synthetic-semantic.json)包含 30 条 100% 虚构的工程规范、60 道正例提问（含具名提问与无词面重合的跨语改写提问）以及 40 道无关或近词干扰负例，每档在全新隔离临时库上实跑 100 次热态回环召回（Windows / RTX 4060 Laptop GPU）：
 
-| 实测档位 | 命中@5（共 16 题） | 非目标事实 | 负例误召回（共 8 题） | 热态延迟 P50 / P95 | 系统内存峰值（服务＋侧车） | 专用显存峰值 | 回执 |
+| 实测档位 | 命中@5（共 60 正例） | 非目标事实 | 负例误召回（共 40 负例） | 热态延迟 P50 / P95 | 系统内存峰值（服务＋侧车） | 专用显存峰值 | 回执 |
 |---|---:|---:|---:|---:|---:|---:|---|
-| 纯词法（无模型） | 4 / 16 | 2 | 2 / 8 | 13.877 / 29.915 ms | 92.4 MiB | 0 | [回执](results/windows-semantic-bench-lexical.json) |
-| 仅 BGE-M3（CUDA） | 8 / 16 | 4 | 3 / 8 | 49.192 / 72.500 ms | 186.1 MiB（92.8 + 93.3） | 1240.81 MiB（1.21 GiB） | [回执](results/windows-semantic-bench-embedding.json) |
-| **完整版（`bge-m3` + `Qwen3-Reranker-0.6B` + `recall-lora` + `keep-lora`，CUDA）** | **11 / 16** | **2** | **2 / 8** | **135.500 / 160.436 ms** | **230.8 MiB（92.5 + 138.3）** | **2422.82 MiB（2.37 GiB）** | [回执](results/windows-semantic-bench-full.json) |
+| 纯词法（无模型） | 42 / 60（70.0%） | 19 | 15 / 40（37.5%） | 24.602 / 29.939 ms | 98.4 MiB | 0 | [回执](results/windows-semantic-bench-lexical.json) |
+| 仅 BGE-M3（CUDA） | 57 / 60（95.0%） | 22 | 18 / 40（45.0%） | 52.391 / 71.780 ms | 205.3 MiB（98.7 + 106.6） | 1240.81 MiB（1.21 GiB） | [回执](results/windows-semantic-bench-embedding.json) |
+| **完整版（`bge-m3` + `Qwen3-Reranker-0.6B` + `recall-lora` + `keep-lora`，CUDA）** | **60 / 60（100.0%）** | **8** | **8 / 40（20.0%）** | **140.818 / 165.833 ms** | **264.1 MiB（98.4 + 165.7）** | **2430.82 MiB（2.37 GiB）** | [回执](results/windows-semantic-bench-full.json) |
 
 复跑与验算命令：
 
 ```bash
-python benchmarks/run.py --fixture benchmarks/synthetic-semantic.json --repeats 3 > lexical.json
-python benchmarks/run.py --fixture benchmarks/synthetic-semantic.json --repeats 3 \
+python benchmarks/run.py --fixture benchmarks/synthetic-semantic.json --repeats 1 > lexical.json
+python benchmarks/run.py --fixture benchmarks/synthetic-semantic.json --repeats 1 \
   --semantic-python <模型Python> --embedding-model <bge-m3目录> \
   --reranker-model <qwen3-base目录> \
   --reranker-adapter models/recall-lora/adapter.safetensors \
