@@ -459,14 +459,16 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
         super().initialize(session_id, **kwargs)
 
     def prefetch(self, query: str, *, session_id: str = "") -> str:
+        # Screen the full message before the base trims it for the judge. The fallback /candidates uses it whole.
+        can_ask = self._sem_enabled and bool(query) and not secret_in(query)
         # judged recall decides inside the base's layout, before the base remembers what it showed
-        self._turn.state = {} if self._sem_enabled and self._judge and query else None
+        self._turn.state = {} if can_ask and self._judge else None
         try:
             base = super().prefetch(query, session_id=session_id)
             state = self._turn.state or {}
         finally:
             self._turn.state = None
-        if not self._sem_enabled or not query or not self._retriever:
+        if not can_ask or not self._retriever:
             return base
         if state.get("judged"):  # the judge decided this block: its pointers follow, nothing else is appended
             return self._with_pointers(base, state["pointers"])
@@ -532,7 +534,7 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
         which facts join them and which are only listed; any failure leaves the base's own layout."""
         out = super()._off_layout(query, meaning, key, turn, candidates)
         state = getattr(self._turn, "state", None)
-        if (self._judge and candidates is not None and len(query) <= judged_recall.MAX_QUERY_CHARS
+        if (state is not None and candidates is not None and len(query) <= judged_recall.MAX_QUERY_CHARS
                 and time.monotonic() < self._judge_paused and self._worth(query, out[0])):
             self.observer.judged("paused")  # left alone after a failure, with work for it
         # rerank on: its fallback lands here too (without candidates); judged recall was measured with rerank off
@@ -654,7 +656,12 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
             if not eligible:
                 return []
             bridges = [f for fid in shown[:judged_recall.TWO_HOP_SOURCES] if (f := fact(fid))]
+            # A locally recallable fact may still contain a credential. Check before the context cap can split it.
+            if any(secret_in(f.get("content") or "") for f in bridges):
+                return []
             ctx_query = judged_recall.two_hop_query(query, bridges)
+            if secret_in(ctx_query):
+                return []
             answer = (self.transport or self._request)(
                 "/judge",
                 {"query": ctx_query, "ids": eligible, "k": 0, "min_trust": self._sem_min_trust, "scores_only": True},

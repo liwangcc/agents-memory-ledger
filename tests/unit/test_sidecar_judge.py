@@ -216,6 +216,23 @@ def test_two_hop_unusable_response_keeps_the_first_pass(memory, monkeypatch, inv
     assert provider._two_hop_expand("query", "s", 1, [1], facts.get, 5, 1.0) == []
 
 
+def test_two_hop_screens_bridge_text_before_truncation(memory, monkeypatch):
+    provider = memory.provider
+    rule = memory._engine.judged_recall
+    monkeypatch.setattr(rule, "two_hop_candidates", lambda *_: [2])
+    calls = []
+    monkeypatch.setattr(provider, "transport", lambda route, body, timeout: calls.append(body))
+    facts = {r["fact_id"]: dict(r) for r in provider.store.read("SELECT * FROM facts")}
+    query = "Where is the spare greenhouse key?"
+    facts[1]["content"] = "Authorization: Bearer synthetic1234567"
+    # Only a fragment of the value would fit in the contextual query.
+    full = rule.two_hop_query(query, [facts[1]])
+    monkeypatch.setattr(rule, "TWO_HOP_MAX_CONTEXT_CHARS", len(full) - 10)
+    assert not memory._engine.secret_in(rule.two_hop_query(query, [facts[1]]))
+    assert provider._two_hop_expand(query, "s", 1, [1], facts.get, 5, 1.0) == []
+    assert calls == []
+
+
 def test_two_hop_end_to_end_on_cuda_and_failsafe_on_error(tmp_path):
     from agents_memory_ledger.core import Memory
 

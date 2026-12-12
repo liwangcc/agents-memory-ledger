@@ -211,12 +211,18 @@ class Mapped:
         """Take what was done to the files since the last look. *agent*: whose tool call this look follows, recorded
         as the one that changed a fact; "" when it follows none (a message, a start), and the change is a file's."""
         self.refresh()
+        found = {}
         try:
-            with os.scandir(self.folder) as entries:  # one listing: the size and time of each file come with it
-                found = {entry.name: (entry.stat(follow_symlinks=False).st_size,
-                                      entry.stat(follow_symlinks=False).st_mtime_ns)
-                         for entry in entries if entry.name.endswith(".md") and entry.is_file(follow_symlinks=False)}
-        except OSError:
+            with os.scandir(self.folder) as entries:
+                for entry in entries:
+                    try:
+                        if not entry.name.endswith(".md") or not entry.is_file(follow_symlinks=False):
+                            continue
+                        info = entry.stat(follow_symlinks=False)
+                    except FileNotFoundError:
+                        continue  # gone since the listing: the usual settle check below applies to this file
+                    found[entry.name] = (info.st_size, info.st_mtime_ns)
+        except FileNotFoundError:
             # the folder itself is gone: no fact ended by that, whatever their number. Every file is written again.
             with contextlib.suppress(OSError):
                 (self.folder / REJECTED).mkdir(parents=True, exist_ok=True)
@@ -227,6 +233,8 @@ class Mapped:
                 self._owed.update(self._now)
                 self._flush()
             return
+        except OSError:
+            return  # an incomplete scan cannot establish which files are missing; try again at the next look
         changed = sorted(name for name, stat in found.items() if self._seen.get(name) != stat)
         gone = [name for name in self._seen if name not in found]
         if not changed and not gone:

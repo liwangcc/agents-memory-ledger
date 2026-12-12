@@ -51,10 +51,6 @@ def _log_agent(agent: str) -> str:
 
 def _call_key(agent: str, session: str, tool: str, args: dict, call_id: str = "") -> tuple[str, str, str]:
     """One call of an agent's session as every preview of it sees it: its arguments in one canonical form."""
-    try:
-        args = whole(args)  # native grants and protobuf MCP calls can encode the same ID as 1 or 1.0
-    except ValueError as exc:
-        raise Refused("invalid", str(exc)) from None
     exact = json.dumps([tool, args], sort_keys=True, ensure_ascii=False).encode("utf-8")
     scope = json.dumps([session if agent != "claude-code" or not call_id else "", call_id])
     return agent, scope, hashlib.sha256(exact).hexdigest()
@@ -333,6 +329,10 @@ class Service:
         args = data.get("args", {})
         if not isinstance(args, dict):
             raise Refused("invalid", "args must be an object.")
+        try:
+            args = whole(args)  # calls, previews and grants must agree on protobuf IDs and revisions such as 1.0
+        except ValueError as exc:
+            raise Refused("invalid", str(exc)) from None
         session = self._text(data, "session_id", 128, required=False)
         if not session:
             with self._guard:

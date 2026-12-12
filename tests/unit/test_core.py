@@ -7,6 +7,8 @@ import threading
 import time
 from pathlib import Path
 
+import pytest
+
 from agents_memory_ledger.core import Memory, nothing
 from conftest import HERMES, add, versions
 
@@ -247,6 +249,27 @@ def semantic_memory(tmp_path, judge: bool = False):
     sidecar.asked.clear()  # the add asked which stored facts say the same (test_alike.py)
     sidecar.sent.clear()
     return memory, sidecar, fact
+
+
+@pytest.mark.parametrize("judge", [False, True])
+def test_a_prompt_with_a_credential_stays_in_lexical_recall(tmp_path, judge):
+    memory, sidecar, fact = semantic_memory(tmp_path, judge)
+    try:
+        header = "Authorization: Bearer synthetic1234567"
+        direct = memory.recall(f"{BY_WORDS}\n{header}", agent="codex", session_id="a", source="person")
+        # The base strips a leading quote. Screen the original message and still find the fact by words.
+        reply = f'[Replying to Alex: "{header}"]\n\n{BY_WORDS}'
+        quoted = memory.recall(reply, agent="codex", session_id="reply", source="person")
+        assert sidecar.asked == [] and quoted["fact_ids"] == [fact]
+        assert not direct["degraded"] and not quoted["degraded"]
+        assert direct["stages"] == quoted["stages"] == {
+            "lexical": "ran", "semantic": "skipped", "judge": "skipped" if judge else "off"}
+
+        memory.recall(BY_WORDS, agent="codex", session_id="b", source="person")
+        assert sidecar.lookups() == (["/judge"] if judge else ["/candidates"])
+    finally:
+        memory.close()
+        sidecar.close()
 
 
 def test_only_a_sidecar_of_this_store_is_asked(tmp_path):

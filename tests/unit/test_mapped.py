@@ -5,6 +5,8 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 import pytest
 
@@ -244,6 +246,30 @@ def test_a_fact_from_before_titles_is_changed_in_its_file_as_through_the_tool(me
     assert after_tool(memory) == "" and memory._titles._keywords(old) == ["Quay bell"]
     edit(memory, old, "title: Quay bell\n", "title:\n")  # once it has a name it keeps one
     assert "title" in after_tool(memory) and memory._titles._keywords(old) == ["Quay bell"]
+
+
+def test_a_file_removed_during_scandir_does_not_reset_the_folder(memory):
+    umbrella, telescope, _ = memory.ids
+    path = folder(memory) / f"{umbrella}.md"
+    edit(memory, telescope, "cedar cabinet", "oak chest")
+    # POSIX can know the type from the listing but need a later stat. Windows caches both.
+    vanished = SimpleNamespace(name=path.name, is_file=lambda **kw: True, stat=path.stat)
+    path.unlink()
+    with os.scandir(path.parent) as entries, patch.object(os, "scandir") as scan:
+        scan.return_value.__enter__.return_value = [vanished, *entries]
+        assert after_tool(memory) == ""
+    assert "oak chest" in stored(memory, telescope)
+    assert not path.exists() and stored(memory, umbrella)
+    settle(memory)
+    assert after_tool(memory) == "" and stored(memory, umbrella) is None
+
+
+def test_only_a_missing_folder_triggers_recovery(memory):
+    with patch.object(os, "scandir", side_effect=PermissionError):
+        assert after_tool(memory) == ""
+    folder(memory).rename(memory.data_dir / "moved")
+    assert "folder of the fact files was gone" in after_tool(memory)
+    assert all(stored(memory, fact) in said(memory, fact) for fact in memory.ids)
 
 
 def test_a_deleted_file_ends_the_fact_and_revert_brings_both_back(memory):

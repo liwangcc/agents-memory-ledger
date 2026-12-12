@@ -151,6 +151,32 @@ def test_a_gated_write_takes_a_preview_and_one_execution(api):
     assert [v["source"]["platform"] for v in versions] == ["codex", "codex"]
 
 
+@pytest.mark.parametrize("action", ["change", "correct", "forget"])
+def test_antigravity_double_revisions_work_through_approval_and_still_detect_conflicts(api, action):
+    fact = api.add()
+    who = {"agent": "antigravity", "instance": "antigravity-1"}
+    rev = float(api.seen(fact)[str(fact)])
+    args = {"action": action, "fact_id": float(fact), "expect": {str(fact): rev}}
+    if action != "forget":
+        args["content"] = "The red umbrella is in the hallway."
+    body = {"tool": "fact_store", "args": args}
+    status, out = api.ask("POST", "/v1/tools/call", body, **who)
+    assert status == 409 and out["code"] == "approval_required", out
+    status, preview = api.ask("POST", "/v1/approvals/preview", body, **who)
+    assert status == 200 and preview["required"], preview
+    status, done = api.ask("POST", "/v1/approvals/execute", {"approval_token": preview["approval_token"]}, **who)
+    assert status == 200 and "error" not in done["result"], done
+    status, read = api.tool(action="get", fact_ids=[float(fact)])
+    assert status == 200 and [f["content"] for f in read["facts"]] == ([] if action == "forget" else [args["content"]])
+    for path in ("/v1/tools/call", "/v1/approvals/preview"):
+        status, out = api.ask("POST", path, body, **who)
+        assert status == 409 and out["code"] == "changed", out
+        for invalid in (rev + 0.5, True, float(2**53)):
+            bad = {**body, "args": {**args, "expect": {str(fact): invalid}}}
+            status, out = api.ask("POST", path, bad, **who)
+            assert status == 400 and out["code"] == "invalid", out
+
+
 def test_an_approval_does_not_outlive_a_change_or_its_time(api):
     fact = api.add()
     first = api.preview(action="change", fact_id=fact, content="The red umbrella is in the car.", expect=api.seen(fact))
@@ -606,7 +632,9 @@ def test_a_call_its_host_approved_goes_unasked_once(api, monkeypatch):
     other = {**change, "args": {**change["args"], "content": "The red umbrella is in the attic."}}
     assert asks(other, **adapter) is True and asks({**change, "session_id": "ses-2"}, **adapter) is True
     assert asks(agent="codex", instance="codex-1") is True
-    assert asks(**adapter) is False and asks(**adapter) is True  # one word, one call
+    doubles = {**change, "args": {**change["args"], "fact_id": float(fact),
+                                  "expect": {str(fact): float(api.seen(fact)[str(fact)])}}}
+    assert asks(doubles, **adapter) is False and asks(**adapter) is True  # one word, one call
     assert grant() == grant() == (200, {"granted": True})
     assert asks(**adapter) is False and asks(**adapter) is False and asks(**adapter) is True
     monkeypatch.setattr(module, "UNATTENDED_SECONDS", 0)  # an approval whose call never came grows old
