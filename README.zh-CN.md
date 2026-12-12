@@ -46,7 +46,8 @@
   - **常驻目录即噪声（Token 有效信号比仅 0.34%）**：100 题（包括全部 40 道闲聊/通用题）每轮都被硬塞全部 30 条目录项（**826 × 100 = 82,600 tokens**，累计 **2,940 条无关目录噪声**）；即使只算常驻 MOC 不算工具往返，有效目标正文占比也只有 **1.7%**；计入全部净增输入（419,228 tokens）后有效信号比仅 **0.34%**，而 Ledger 是 **50.0%**（**信噪密度高 ~147 倍**，且 32/40 负例注入为 0 tokens）；
   - **检索慢 48 倍**：模型每次翻笔记要多走一轮工具往返，拿齐记忆的中位耗时 **6.73 秒（P95 8.21 秒）**，而 Ledger 只要 **0.14 秒**；
   - **记忆 Token 消耗高 ~145 倍**：扣除 Hermes 空跑基线（4,458 输入 tokens）后，Obsidian 方案平均每题净增 **+4,192 输入 tokens**（100 题净增 **419,228 tokens**、总消耗 **881,896 tokens**），而 Ledger 100 题累计注入仅 **2,888 tokens（~29 tokens/题）**。即便在单轮固定前缀下 API 缓存能分摊一部分输入计费（本次测得 `cache_read = 834,944`），在真实多轮长对话里，每次多出一轮 `read_file` 往返仍会重复发送整段对话历史并叠加秒级等待；
-  - **规模一大线性膨胀**：涨到 300–1,000 篇时，常驻图谱本身就会膨胀到 **8,000–27,000 tokens/轮**，且没有跨 Agent 乐观锁（`rev`）、轮中更正广播与保存提醒门控。
+  - **规模一大线性膨胀**：涨到 300–1,000 篇时，常驻图谱本身就会膨胀到 **8,000–27,000 tokens/轮**，且没有跨 Agent 乐观锁（`rev`）、轮中更正广播与保存提醒门控；
+  - **拉取式（Pull）的测试上限偏差**：Obsidian 完全依赖模型**主动想起来去查**；在干净的单问测试里（无长代码/日志干扰、仅文件工具），`59/60` 测出的是它的**最好情况上限**——真实复杂开发任务上下文越长，模型越容易顾着改代码而直接忽略知识库；而 Ledger 与 Holographic 走的是对话前**确定性推送（Push）**，不依赖模型自觉。
 - 可复算原始回执：[Ledger 完整版](benchmarks/results/windows-semantic-bench-full.json) · [Ledger BGE-M3](benchmarks/results/windows-semantic-bench-embedding.json) · [Ledger 纯词法](benchmarks/results/windows-semantic-bench-lexical.json) · [Holographic 向量离群门（同词）](benchmarks/results/windows-semantic-bench-holographic-emb-kw.json) · [Holographic 向量离群门（无词）](benchmarks/results/windows-semantic-bench-holographic-emb-nokw.json) · [Holographic 纯词法](benchmarks/results/windows-semantic-bench-holographic-kw.json) · [Obsidian + Hermes CLI](benchmarks/results/windows-semantic-bench-obsidian-hermes.json)。
 
 ### 2. 随仓自带的提醒微调权重（`keep-lora`）留出集实测
