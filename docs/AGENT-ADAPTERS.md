@@ -336,7 +336,8 @@ Antigravity 的实测限制，钩子都已处理：
 
 - **钩子输出不能带 `metadata`。** Antigravity 遇到不认识的字段会丢掉整次注入，所以输出里只有那条系统消息。召回提示条（`indicator`）不显示，模型照常收到完整的 `<memory-context>`。
 - **后台任务结束时不重复召回。** 这时 Antigravity 也会以 `invocationNum` 0 调用钩子，`lastUserInput` 还是上一条用户消息。钩子用这条消息的哈希作为 `turn_id`，同一个轮次服务只召回一次。代价是同一句话连续发两次时，第二次不召回。
-- **工具参数里的整数会变成浮点数**（经过 protobuf Struct）。MCP 适配器会把整值的浮点数转回整数，`expect`、`fact_id` 这些参数照常可用。
+- **写入时用 JSON 文本传 `expect`。** Antigravity 的 `call_mcp_tool` 经由一个字符串传递 ID 和修订号，避免依赖嵌套对象的动态键。比如刚读到 #42 的 `rev` 为 7，传 `"expect":"{\"42\":7}"`。批量操作把各条记录放在同一个映射里。适配器仍接受缓存旧定义的客户端发来的对象。升级后重新连接 MCP 或重启 Antigravity，确认 `fact_store` 的 `expect` 显示为 `string`。其他客户端继续用对象。
+- **工具参数里的整数可能变成浮点数**（经过 protobuf Struct）。MCP 适配器只还原精确范围内的整值浮点数。版本仍由服务逐条核对，冲突时重读记录再决定怎么写。
 - **没有表单确认，也不报告权限模式。** 改写和删除由 Ledger 弹 Windows 本地对话框确认。要在 Antigravity 里不问就改、删，在 `memory.toml` 的 `[approvals]` 下写 `unasked_agents = ["antigravity"]`，重启服务后生效。这一项连永久删除也一并放行。
 
 检查和卸载：`agents-memory-ledger agents list` 显示两项各自的状态；`doctor` 发现缺失或被改动会报错，`doctor --fix` 可以补回。`agents-memory-ledger agents remove antigravity` 只拿掉这两项，然后重启 Antigravity。

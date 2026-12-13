@@ -59,7 +59,10 @@ def test_codex_through_mcp(data):
                 assert not failed
                 return out.get("hookSpecificOutput", {}).get("additionalContext", "")
 
-            tools = {tool.name: tool.description for tool in (await mcp.list_tools()).tools}
+            listed = (await mcp.list_tools()).tools
+            tools = {tool.name: tool.description for tool in listed}
+            store = next(tool for tool in listed if tool.name == "fact_store")
+            assert store.input_schema["properties"]["expect"]["type"] == "object"
             assert {"fact_store", "fact_feedback", "recall", "memory_status"} <= tools.keys()
             # the hooks' tools are not the model's; Codex recalls before each turn, so recall is for when it is asked
             assert not {"prefetch_for_prompt", adapter.AFTER_TOOL} & tools.keys() and "only when" in tools["recall"]
@@ -84,6 +87,8 @@ def test_codex_through_mcp(data):
             # a rewrite asks the person through the client, once
             change = {"action": "change", "fact_id": fact, "content": "The red umbrella is in the hallway.",
                       "expect": added["revs"]}
+            invalid, failed = await call("fact_store", **{**change, "expect": json.dumps(added["revs"])})
+            assert failed and "expect" in invalid["error"] and not prompts
             refused, failed = await call("fact_store", **change)
             assert failed and len(prompts) == 1 and "hallway" in prompts[0] and "not approved" in refused["error"]
             assert forms[0] == {"type": "object", "properties": {}} and "勾选" not in prompts[0]
@@ -1023,6 +1028,61 @@ def test_hermes_writes_go_unasked_while_its_session_asks_no_one(data):
 
     asyncio.run(session())
     assert "decided_by=host_policy" in (data / lifecycle.LOG).read_text(encoding="utf-8")
+
+
+def test_antigravity_expect_survives_a_text_only_argument_and_keeps_the_revision_guard(data):
+    """A dynamic ID map can travel as one string through call_mcp_tool. Use real MCP and a temporary service."""
+    prompts = []
+
+    async def choose(_context, request):
+        prompts.append(request.message)
+        return types.ElicitResult(action="accept", content={"approve": True})
+
+    async def session():
+        server = StdioServerParameters(command=sys.executable, args=[
+            "-m", "agents_memory_ledger.adapters.mcp", "--agent", "antigravity", "--data-dir", str(data)])
+        async with stdio_client(server) as (read, write), ClientSession(
+                read, write, elicitation_callback=choose) as mcp:
+            await mcp.initialize()
+
+            async def call(**args):
+                result = await mcp.call_tool("fact_store", args, read_timeout_seconds=30.0)
+                return json.loads(result.content[0].text)
+
+            tools = {tool.name: tool.input_schema for tool in (await mcp.list_tools()).tools}
+            field = tools["fact_store"]["properties"]["expect"]
+            assert field["type"] == "string" and "JSON" in field["description"]
+            added = await call(action="add", title="Red umbrella", content=UMBRELLA, origin="said")
+            fact = added["fact_id"]
+            rev = added["revs"][str(fact)]
+            change = {"action": "change", "fact_id": float(fact), "content": "The red umbrella is in the hallway."}
+            for bad in ("{}", "[]", "null", "broken", {}, f'{{"{fact}":{rev + 1},"{fact}":{rev}}}',
+                        f'{{"{fact}":{rev}.0000000000000000001}}', f'{{"{fact}":{2**53}.0}}',
+                        *[json.dumps({str(fact): x}) for x in (True, rev + 0.5, f"0{rev}", f"+{rev}", None)]):
+                assert "expect" in (await call(**change, expect=bad))["error"], bad
+            assert not prompts
+            changed = await call(**change, expect=json.dumps(added["revs"]))
+            assert changed["status"] == "changed" and len(prompts) == 1
+            delete = {"action": "forget", "fact_id": fact}
+            for old in (json.dumps(added["revs"]), {str(fact): float(rev)}, {str(fact): str(rev)},
+                        json.dumps({str(fact): float(rev)}), json.dumps({str(fact): str(rev)})):
+                assert f"read #{fact} again" in (await call(**delete, expect=old))["error"]
+            assert len(prompts) == 1
+            readback = (await call(action="get", fact_ids=[fact]))["facts"][0]
+            assert readback["content"] == change["content"]
+            current = {str(fact): readback["rev"]}
+            assert "error" not in await call(**delete, expect=json.dumps(current))
+            assert (await call(action="get", fact_ids=[fact]))["count"] == 0 and len(prompts) == 2
+
+            a = await call(action="add", title="Red umbrella", content=UMBRELLA, origin="said")
+            b = await call(action="add", title="Telescope", content="The telescope is in the attic.", origin="said")
+            batch = {"action": "forget_many", "fact_ids": [a["fact_id"], b["fact_id"]]}
+            missing = await call(**batch, expect=json.dumps(a["revs"]))
+            assert f"read #{b['fact_id']} again" in missing["error"] and len(prompts) == 2
+            both = await call(**batch, expect=json.dumps({**a["revs"], **b["revs"]}))
+            assert sorted(both["forgotten"]) == sorted(batch["fact_ids"]) and len(prompts) == 3
+
+    asyncio.run(session())
 
 
 def test_protobuf_integer_fields_are_normalized_without_coercing_other_fields():
