@@ -1,10 +1,10 @@
 # Instinct 2B 召回适配器
 
-这是可选的 CUDA 精排配置。仓库附带第二轮的四层 LoRA，已有安装默认继续使用 `standard`。精排读取的最近候选仍为 5 条，查询上限仍为 500 字。推送门槛、指针和双跳规则保持原样。
+这是可选的 CUDA 精排配置。仓库提供第二轮的 24 层和四层 LoRA，已有安装默认继续使用 `standard`。精排读取的最近候选仍为 5 条，查询上限仍为 500 字。推送门槛、指针和双跳规则保持原样。
 
 ## 使用方法
 
-先按仓库说明启用 BGE-M3 和标准双 LoRA 服务。另下载专用精排 `srpone/zoowork-instinct-reranker-2b` 的固定版本，保留原文件名。装有 Hugging Face CLI 时，可以在仓库根目录运行以下命令。
+先按仓库说明启用本地 BGE-M3。另下载专用精排 `srpone/zoowork-instinct-reranker-2b` 的固定版本，保留原文件名。装有 Hugging Face CLI 时，可以在仓库根目录运行以下命令。
 
 ```powershell
 hf download srpone/zoowork-instinct-reranker-2b --revision 37e8252adbae8b5c3cf41d8195a031f5d2da0398 --local-dir ./models/instinct-base
@@ -22,12 +22,15 @@ semantic_timeout_ms = 3000
 enabled = true
 profile = "instinct-2b-int8"
 model = "C:/ledger/models/instinct-base"
-adapter = "C:/ledger/models/instinct-2b/adapter.safetensors"
+adapter = "C:/ledger/models/instinct-2b/adapter-24l-e2.safetensors"
 
 [models.reminder]
-model = "C:/ledger/models/qwen3-base"
-adapter = "C:/ledger/models/keep-lora"
+enabled = false
+model = ""
+adapter = ""
 ```
+
+`models.reminder.enabled = false` 关闭所有自动保存提醒，包括决策模型、提醒适配器、语义规则库和关键词触发。自动召回和手动存取仍可用。省略此开关时默认开启提醒。要重新启用旧提醒模型，将开关改为 `true`，并把 `model` 和 `adapter` 分别指向 Qwen3 底座和 `models/keep-lora` 目录。
 
 - 整个服务可用约 6 GiB 显存时，可将 `profile` 改为 `instinct-2b-bf16`，每批最多 12 对。
 - 4 GiB 显卡优先尝试 `instinct-2b-int8`，每批最多 4 对。按输出通道量化权重，激活仍为 BF16。两档都把词嵌入表保留在系统内存，只计算 no 和 yes 两个输出。长输入会缩小批次。
@@ -40,6 +43,8 @@ adapter = "C:/ledger/models/keep-lora"
 ## 权重与适用范围
 
 [查看四层、全层、三轮训练和完整服务的对照结果](EVALUATION.zh-CN.md)
+
+`adapter-24l-e2.safetensors` 是 24 层召回 LoRA 的第二轮权重，SHA-256 为 `3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2`。每层训练 MLP 的 gate、up 和 down 投影，共 9,437,184 个参数，学习率为 0.00005。在 4060 Laptop 上用 INT8 复核，135 道开发集正题命中 121 道，全部日常题共给出 8 条无关正文，误发 1 道空题，旧库损失为 0.018465。独立盲测尚未进行。
 
 四层权重的 SHA-256 是 `6361115acd4a3f687d7158697afdea4ff852384edccabf0d5e998d6b7597893d`。训练第 20 到 23 层 MLP 的 gate、up 和 down 投影，LoRA 秩和 alpha 都是 16，共 1,572,864 个可训练参数。每轮 29,265 对样本，AdamW 学习率 0.0001，批量 16。适配器采用 Ledger 专用张量命名和 1 倍缩放。上游底座单独按 Apache-2.0 发布。
 

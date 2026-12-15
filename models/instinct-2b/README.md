@@ -1,6 +1,6 @@
 # Instinct 2B recall adapter
 
-This optional CUDA profile keeps the standard Qwen3 reminder on its own base. Existing installations continue using `standard`. The default display thresholds, five nearest CUDA candidates, two-hop checks and 500-character query limit stay in effect.
+This optional CUDA profile supports both the 24-layer and four-layer recall adapters. Existing installations continue using `standard`. The default display thresholds, five nearest CUDA candidates, two-hop checks and 500-character query limit stay in effect.
 
 ## Install and enable
 
@@ -22,12 +22,15 @@ semantic_timeout_ms = 3000
 enabled = true
 profile = "instinct-2b-int8"
 model = "C:/ledger/models/instinct-base"
-adapter = "C:/ledger/models/instinct-2b/adapter.safetensors"
+adapter = "C:/ledger/models/instinct-2b/adapter-24l-e2.safetensors"
 
 [models.reminder]
-model = "C:/ledger/models/qwen3-base"
-adapter = "C:/ledger/models/keep-lora"
+enabled = false
+model = ""
+adapter = ""
 ```
+
+`models.reminder.enabled = false` disables saving prompts from the decision model, reminder adapter, semantic library and word list. Automatic recall and manual memory tools remain available. Omitting the switch keeps reminders enabled. To restore the reminder model, set `enabled = true` in that section and point `model` at the Qwen3 base and `adapter` at the `models/keep-lora` directory.
 
 Use `instinct-2b-bf16` for a service memory budget around 6 GiB. The INT8 profile targets 4 GiB cards. It uses per-output-channel weight quantization, BF16 activations and up to four pairs per batch. BF16 uses up to twelve pairs. Both keep vocabulary tables in host RAM and compute only two output logits. Very long pairs can reduce the batch size. A 500-character query over 12 long candidates took 2.55 seconds on the 4060 Laptop in a stress test. The example increases the wait in this installation only.
 
@@ -39,7 +42,9 @@ To roll back, restore the previous sections and restart. The standard setup uses
 
 [Training depth, precision and HTTP service measurements (Chinese)](EVALUATION.zh-CN.md)
 
-The bundled file is the second epoch of the last-four-layer run. SHA-256 is `6361115acd4a3f687d7158697afdea4ff852384edccabf0d5e998d6b7597893d`. LoRA covers MLP gate, up and down projections in blocks 20–23 with rank and alpha 16. Its 1,572,864 trainable parameters were fitted on 29,265 development training pairs per epoch with AdamW at 0.0001 and an effective batch of 16. The adapter uses Ledger's own tensor names and scale 1. The upstream base is distributed separately under Apache-2.0.
+`adapter-24l-e2.safetensors` is the second epoch of the 24-layer recall run. Its SHA-256 is `3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2`. LoRA covers the gate, up and down projections of every MLP, with 9,437,184 trainable parameters and a learning rate of 0.00005. On a 4060 Laptop, the INT8 profile retrieved a target on 121 of 135 positive development queries, with 8 unrelated bodies overall, one disturbed empty query and a legacy cross-entropy of 0.018465. An independent blind evaluation is still pending.
+
+`adapter.safetensors` is the second epoch of the last-four-layer run. SHA-256 is `6361115acd4a3f687d7158697afdea4ff852384edccabf0d5e998d6b7597893d`. LoRA covers MLP gate, up and down projections in blocks 20–23 with rank and alpha 16. Its 1,572,864 trainable parameters were fitted on 29,265 development training pairs per epoch with AdamW at 0.0001 and an effective batch of 16. The adapter uses Ledger's own tensor names and scale 1. The upstream base is distributed separately under Apache-2.0.
 
 On 135 positive development queries, the standard judge retrieved a target in 119 cases, with 25 unrelated bodies across the full set and 10 disturbed empty queries. Four-layer BF16 yielded 119, 12 and 3 respectively. INT8 yielded 118, 13 and 3. Their legacy cross-entropies of 0.023955 and 0.023680 exceed the prior 0.022137 limit. This remains an opt-in candidate. Generalization to unseen histories and downstream answer quality are unverified.
 

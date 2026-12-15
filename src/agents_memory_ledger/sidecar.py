@@ -228,7 +228,7 @@ def start(config: Config) -> subprocess.Popen | None:
     if reranker["enabled"] and reranker["model"]:
         environ["SEMANTIC_JUDGE_MODEL"] = str(config.file(reranker["model"]))
         environ["SEMANTIC_JUDGE_PROFILE"] = reranker["profile"]
-        reminder = config.values["models"]["reminder"]["adapter"]
+        reminder = config.reminder_adapter
         if reranker["adapter"]:  # model is then the adapters' base: the reminder's may ride it too
             environ["SEMANTIC_JUDGE_ADAPTER"] = str(config.file(reranker["adapter"]))
             if reminder:

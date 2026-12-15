@@ -63,8 +63,11 @@ class Service:
         self.config, self.token = config, token
         host.journal_mode = config.values["storage"]["journal_mode"]
         host.language = config.values["approvals"]["language"]
-        self.memory = Memory(config.data_dir, engine_settings(config), mapped_facts=config.values["storage"]["mapped_facts"])
-        self.memory.decider = deciding.of(config.values)
+        self.memory = Memory(config.data_dir, engine_settings(config),
+                             mapped_facts=config.values["storage"]["mapped_facts"],
+                             reminders_enabled=config.values["models"]["reminder"]["enabled"])
+        if self.memory.reminders_enabled:
+            self.memory.decider = deciding.of(config.values)
         self.started = time.time()
         self.clients: dict[str, dict] = {}  # instance id -> who it is and when it was last heard
         self.approvals: dict[str, dict] = {}  # approval token -> the previewed call
@@ -501,6 +504,7 @@ class Service:
                     "recall": cfg["recall"], "lifecycle": cfg["lifecycle"],
                     "approvals": {k: cfg["approvals"][k] for k in ("language", "token_seconds", "mode")},
                     "models": {"embedding": {k: models["embedding"][k] for k in ("mode", "url")},
+                               "reminder": {"enabled": self.memory.reminders_enabled},
                                "reranker": {"enabled": models["reranker"]["enabled"],
                                             "configured": bool(models["reranker"]["model"])}}}
         return {"version": __version__, "python": sys.version.split()[0], "sqlite": sqlite3.sqlite_version,

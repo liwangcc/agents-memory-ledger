@@ -122,8 +122,10 @@ class Memory:
     """The engine opened on *data_dir*/memory_store.db. One per process: the engine's host settings are
     process-wide (host.configure)."""
 
-    def __init__(self, data_dir, settings: dict | None = None, *, mapped_facts: bool = True):
+    def __init__(self, data_dir, settings: dict | None = None, *, mapped_facts: bool = True,
+                 reminders_enabled: bool = True):
         self.data_dir = Path(data_dir).resolve()
+        self.reminders_enabled = reminders_enabled
         self.data_dir.mkdir(parents=True, exist_ok=True)
         host.configure(self.data_dir, settings)
         self._engine = host.import_provider_module("semantic")
@@ -277,7 +279,7 @@ class Memory:
             with provider.observing(watch):
                 provider.on_turn_start(0, prompt)
                 block = provider.prefetch(prompt, session_id=key) or ""
-                reminded = self._reminded(prompt, watch) if person else ""
+                reminded = self._reminded(prompt, watch) if person and self.reminders_enabled else ""
             with self._lock:
                 return self._recalled_for(key, person, block, reminded, watch)
 

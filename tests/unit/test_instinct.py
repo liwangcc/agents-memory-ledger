@@ -61,6 +61,18 @@ def test_no_reminder_required_for_judge_only(tmp_path):
     assert not configured(tmp_path, **{"models.reminder.model": "", "models.reminder.adapter": ""}).warnings
 
 
+def test_disabled_reminder_ignores_saved_paths_and_inherited_environment(tmp_path, monkeypatch):
+    settings = configured(tmp_path, **{"models.reminder.enabled": False, "models.reminder.model": ""})
+    assert not settings.warnings and not settings.reminder_adapter
+    monkeypatch.setenv("SEMANTIC_KEEP_MODEL", "stale")
+    monkeypatch.setenv("SEMANTIC_KEEP_ADAPTER", "stale")
+    monkeypatch.setattr(sidecar, "health", lambda *a, **kw: None)
+    monkeypatch.setattr(sidecar.subprocess, "Popen", lambda *a, **kw: SimpleNamespace(pid=1, env=kw["env"]))
+    env = sidecar.start(settings).env
+    assert env["SEMANTIC_JUDGE_PROFILE"] == "instinct-2b-int8"
+    assert "SEMANTIC_KEEP_MODEL" not in env and "SEMANTIC_KEEP_ADAPTER" not in env
+
+
 @pytest.fixture
 def server(tmp_path, monkeypatch):
     monkeypatch.setattr(os, "environ", dict(os.environ))
@@ -163,13 +175,17 @@ def test_refuse_wrong_lora_and_shadow_checkpoint(tmp_path, monkeypatch):
         m._validate(tmp_path, wrong)
 
 
-def test_bundled_candidate_is_pinned():
+@pytest.mark.parametrize("filename,depth,expected", [
+    ("adapter.safetensors", 4, "6361115acd4a3f687d7158697afdea4ff852384edccabf0d5e998d6b7597893d"),
+    ("adapter-24l-e2.safetensors", 24, "3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2"),
+])
+def test_bundled_candidate_is_pinned(filename, depth, expected):
     import hashlib
 
-    path = Path(__file__).resolve().parents[2] / "models" / "instinct-2b" / "adapter.safetensors"
+    path = Path(__file__).resolve().parents[2] / "models" / "instinct-2b" / filename
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
-    assert digest == "6361115acd4a3f687d7158697afdea4ff852384edccabf0d5e998d6b7597893d"
-    assert f'"{digest}": 4' in (SEMANTIC / "instinct.py").read_text(encoding="utf-8")
+    assert digest == expected
+    assert f'"{digest}": {depth}' in (SEMANTIC / "instinct.py").read_text(encoding="utf-8")
 
 
 def test_index_limits_long_rows_only_on_instinct(server):

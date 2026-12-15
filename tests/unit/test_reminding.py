@@ -91,7 +91,8 @@ def test_memory_toml_names_the_adapters_and_says_when_the_reminder_has_no_base(t
         return settings.load(tmp_path, {})
 
     models = settings.load(tmp_path, {}).values["models"]
-    assert models["reranker"]["adapter"] == "" and models["reminder"] == {"adapter": "", "model": ""}
+    assert models["reranker"]["adapter"] == ""
+    assert models["reminder"] == {"enabled": True, "adapter": "", "model": ""}
     reranker = '[models.reranker]\nenabled = true\nmodel = "models/base"\n'
     whole = load(reranker + 'adapter = "models/recall.safetensors"\n[models.reminder]\nadapter = "models/keep-lora"\n')
     assert not whole.warnings and whole.values["models"]["reminder"]["adapter"] == "models/keep-lora"

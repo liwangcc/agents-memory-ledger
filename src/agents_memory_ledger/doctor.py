@@ -220,7 +220,7 @@ def _models(config, note) -> None:
     if reranker["enabled"] and reranker["model"] and not config.file(reranker["model"]).exists():
         note("models.reranker", "error", f"The reranker model directory {config.file(reranker['model'])} does not exist.",
              f'edit {config.path}: point [models.reranker] model at the model directory, or set enabled = false')
-    reminder = config.values["models"]["reminder"]["adapter"]
+    reminder = config.reminder_adapter
     for section, adapter in (("reranker", reranker["adapter"]), ("reminder", reminder)):
         if reranker["enabled"] and adapter and not config.file(adapter).exists():
             note(f"models.{section}", "error", f"The adapter {config.file(adapter)} does not exist.",

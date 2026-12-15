@@ -17,6 +17,7 @@ _FILES = {
 _ADAPTERS = {
     "6361115acd4a3f687d7158697afdea4ff852384edccabf0d5e998d6b7597893d": 4,
     "14403f7e196e8db08e10f54782223c2448f101664082f4883050bd7c740f1aed": 24,
+    "3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2": 24,
 }
 BATCH = {"instinct-2b-bf16": 12, "instinct-2b-int8": 4}
 

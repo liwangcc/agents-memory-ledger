@@ -18,6 +18,7 @@ dist/
 *.safetensors
 !/models/recall-lora/adapter.safetensors
 !/models/instinct-2b/adapter.safetensors
+!/models/instinct-2b/adapter-24l-e2.safetensors
 !/models/keep-lora/adapter_model.safetensors
 *.pt
 /training/keeping/sentences.jsonl

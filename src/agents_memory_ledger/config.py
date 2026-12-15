@@ -44,7 +44,7 @@ DEFAULTS: dict = {
                              "idle_unload_seconds": 60},
                "reranker": {"enabled": False, "model": "", "adapter": "", "cpu_strategy": "reduced",
                             "profile": "standard"},
-               "reminder": {"adapter": "", "model": ""},
+               "reminder": {"enabled": True, "adapter": "", "model": ""},
                "decision": {"url": "", "model": "", "key_env": "AGENTS_MEMORY_LEDGER_DECISION_KEY",
                             "threshold": 0.4}},
     "lifecycle": {"start_on_client_connect": True, "idle_seconds": 60, "heartbeat_seconds": 10,
@@ -101,6 +101,11 @@ class Config:
     @property
     def path(self) -> Path:
         return self.data_dir / FILE
+
+    @property
+    def reminder_adapter(self) -> str:
+        reminder = self.values["models"]["reminder"]
+        return reminder["adapter"] if reminder["enabled"] else ""
 
     def file(self, name: str) -> Path:
         """A configured path: absolute, or relative to the data directory."""
@@ -210,14 +215,15 @@ def _checked_whole(given: dict, config: Config) -> dict:
                           "(http://127.0.0.1:8765/v1)")
     if not 0 < decision["threshold"] <= 1:
         raise ConfigError("models.decision.threshold must be a probability above 0, at most 1")
-    reranker, reminder = values["models"]["reranker"], values["models"]["reminder"]["adapter"]
+    reranker, reminder = values["models"]["reranker"], values["models"]["reminder"]
+    with_adapter = reminder["enabled"] and reminder["adapter"]
     if reranker["enabled"] and reranker["profile"] != "standard":
         if not reranker["model"] or not reranker["adapter"]:
             raise ConfigError("Instinct 2B requires models.reranker.model and models.reranker.adapter")
-        if reminder and not values["models"]["reminder"]["model"]:
+        if with_adapter and not reminder["model"]:
             raise ConfigError("With Instinct 2B, models.reminder.model must point to the Qwen3-Reranker-0.6B base")
     # a warning, not an error: setup turns a slow reranker off by itself, and the file must still load then
-    if reminder and not (reranker["enabled"] and reranker["model"] and reranker["adapter"]):
+    if with_adapter and not (reranker["enabled"] and reranker["model"] and reranker["adapter"]):
         config.warnings.append("models.reminder.adapter has no effect: it shares the reranker's base, so "
                                "[models.reranker] must be enabled, with model (the base) and adapter set")
     return values

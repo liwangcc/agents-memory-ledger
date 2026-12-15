@@ -114,6 +114,26 @@ def test_recall_settings(tmp_path):
         api.service.close()
 
 
+def test_disabled_reminders_leave_recall_and_manual_tools_available(tmp_path, monkeypatch):
+    api = Api(tmp_path, AGENTS_MEMORY_LEDGER__MODELS__REMINDER__ENABLED="false",
+              AGENTS_MEMORY_LEDGER__MODELS__DECISION__URL="http://127.0.0.1:9")
+    try:
+        memory = api.service.memory
+        assert memory.decider is None
+        assert not api.ask("GET", "/v1/diagnostics")[1]["config"]["models"]["reminder"]["enabled"]
+        monkeypatch.setattr(memory, "_reminded", lambda *args: pytest.fail("saving prompt evaluated"))
+        fact = api.add()
+        assert api.text(fact) == UMBRELLA
+        for source in ("person", "unverified", "explicit"):
+            status, found = api.ask("POST", "/v1/recall", {"source": source, "prompt": "记住：" + ASK,
+                                                           "session_id": source})
+            assert status == 200 and found["fact_ids"] == [fact]
+            assert found["reminded"] == "" and "[Memory]" not in found["context"]
+        assert memory.saving["reminded"] == 0
+    finally:
+        api.service.close()
+
+
 def test_a_dead_sidecar_degrades_the_recall(tmp_path):
     api = Api(tmp_path, AGENTS_MEMORY_LEDGER__MODELS__EMBEDDING__MODE="local",
               AGENTS_MEMORY_LEDGER__MODELS__EMBEDDING__URL='"http://127.0.0.1:9"',
