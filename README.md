@@ -288,6 +288,7 @@ Open the local dashboard anytime with `agents-memory-ledger ui`.
 ## Further reading & development
 
 - [Recall LoRA (`models/recall-lora`)](models/recall-lora/) · [Reminder LoRA (`models/keep-lora`)](models/keep-lora/) · [Full Benchmarks](benchmarks/README.en.md) · [Training Results (中文)](docs/TRAINING-RESULTS.md)
+- [Optional Instinct 2B CUDA profiles, BF16 and INT8](models/instinct-2b/README.md)
 - [Installation (中文)](docs/INSTALL.md) · [User Guide (中文)](docs/USER-GUIDE.md) · [Agent Adapters (中文)](docs/AGENT-ADAPTERS.md) · [Troubleshooting (中文)](docs/TROUBLESHOOTING.md) · [Backend Audit (中文)](docs/BACKEND-AUDIT-2026-12-11.md) · [Architecture (中文)](docs/ARCHITECTURE.md) · [Roadmap (中文)](docs/ROADMAP.md)
 
 There is no PyPI release yet. To install into an existing virtual environment: `python -m pip install ".[mcp]"`. For development and tests (isolated temporary stores, no personal memory or credentials):

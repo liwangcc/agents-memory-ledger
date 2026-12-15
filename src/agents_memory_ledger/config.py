@@ -39,11 +39,12 @@ DEFAULTS: dict = {
     # is read from (no key belongs in this file). threshold: the probability of yes that brings the reminder.
     # reranker.adapter: the recall adapter's file (models/recall-lora/adapter.safetensors). With it, reranker.model
     # is the base it was trained on, not a merged model, and reminder.adapter, a reminder adapter's directory
-    # (models/keep-lora), rides the same base on CUDA: it then says which messages bring the reminder (reminding.py).
+    # (models/keep-lora), rides the same base on CUDA. The Instinct profiles need their own Qwen3 reminder.model.
     "models": {"embedding": {"mode": "off", "model": "models/bge-m3", "url": "auto", "command": [],
                              "idle_unload_seconds": 60},
-               "reranker": {"enabled": False, "model": "", "adapter": "", "cpu_strategy": "reduced"},
-               "reminder": {"adapter": ""},
+               "reranker": {"enabled": False, "model": "", "adapter": "", "cpu_strategy": "reduced",
+                            "profile": "standard"},
+               "reminder": {"adapter": "", "model": ""},
                "decision": {"url": "", "model": "", "key_env": "AGENTS_MEMORY_LEDGER_DECISION_KEY",
                             "threshold": 0.4}},
     "lifecycle": {"start_on_client_connect": True, "idle_seconds": 60, "heartbeat_seconds": 10,
@@ -65,6 +66,7 @@ CHOICES = {
     "recall.unverified_turns": {"recall", "refuse"},
     "recall.max_facts": {5},  # the engine's own count: 5 facts by words, 7 with the semantic ones
     "models.embedding.mode": {"off", "local"}, "approvals.mode": {"inherit-host"},
+    "models.reranker.profile": {"standard", "instinct-2b-bf16", "instinct-2b-int8"},
     "approvals.batch_delete": {"one-confirmation"}, "approvals.language": {"en", "zh"},
 }
 # Read and checked, without effect until the stage that uses them: named in a warning when the file sets them.
@@ -209,6 +211,11 @@ def _checked_whole(given: dict, config: Config) -> dict:
     if not 0 < decision["threshold"] <= 1:
         raise ConfigError("models.decision.threshold must be a probability above 0, at most 1")
     reranker, reminder = values["models"]["reranker"], values["models"]["reminder"]["adapter"]
+    if reranker["enabled"] and reranker["profile"] != "standard":
+        if not reranker["model"] or not reranker["adapter"]:
+            raise ConfigError("Instinct 2B requires models.reranker.model and models.reranker.adapter")
+        if reminder and not values["models"]["reminder"]["model"]:
+            raise ConfigError("With Instinct 2B, models.reminder.model must point to the Qwen3-Reranker-0.6B base")
     # a warning, not an error: setup turns a slow reranker off by itself, and the file must still load then
     if reminder and not (reranker["enabled"] and reranker["model"] and reranker["adapter"]):
         config.warnings.append("models.reminder.adapter has no effect: it shares the reranker's base, so "

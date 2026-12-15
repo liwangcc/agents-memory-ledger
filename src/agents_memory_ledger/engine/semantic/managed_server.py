@@ -16,6 +16,8 @@ Environment overrides:
     SEMANTIC_MODEL_ID, SEMANTIC_MODEL_REV   the model and pinned version /health reports (default: bge-m3)
     SEMANTIC_DIM    the vector size the model must have; another size refuses to serve
     SEMANTIC_JUDGE_MODEL   optional: a local Qwen3-Reranker directory; with it /judge is served
+    SEMANTIC_JUDGE_PROFILE standard (default), instinct-2b-bf16 or instinct-2b-int8. For Instinct use its own
+                    checkpoint as JUDGE_MODEL and specify SEMANTIC_KEEP_MODEL for the separate reminder base.
     SEMANTIC_JUDGE_ADAPTER optional: the recall adapter's file; SEMANTIC_JUDGE_MODEL is then the base it was trained
                     on, loaded once, and the judge reads through the adapter (shared_base.py)
     SEMANTIC_KEEP_ADAPTER  optional, with the one above: a reminder adapter's directory on the same base; on CUDA
@@ -65,6 +67,8 @@ DIM = int(os.environ.get("SEMANTIC_DIM", "0"))
 JUDGE = os.environ.get("SEMANTIC_JUDGE_MODEL", "")
 JUDGE_ADAPTER = os.environ.get("SEMANTIC_JUDGE_ADAPTER", "")
 KEEP_ADAPTER = os.environ.get("SEMANTIC_KEEP_ADAPTER", "")
+KEEP_MODEL = os.environ.get("SEMANTIC_KEEP_MODEL", "")
+PROFILE = os.environ.get("SEMANTIC_JUDGE_PROFILE", "standard")
 # shortcut: mps is asked for, never picked: one Mac (an M5) has run it; pick it by default once more have
 DEVICE = os.environ.get("SEMANTIC_DEVICE", "")
 # The judge reads a message and a fact together (Qwen3-Reranker's own input format) and answers with its
@@ -107,7 +111,7 @@ INDEX_LOCK = threading.Lock()
 _INDEX_BATCH = 4
 _INDEX_INTERVAL = 2.0
 STATE = {"model": None, "device": "cpu", "dim": 0, "vecs": {}, "hashes": {}, "ready": False, "error": "",
-         "judge": None, "adapters": None, "keep": False}
+         "judge": None, "adapters": None, "keep": False, "reminder": None, "window": None}
 
 _TRIM_ABOVE = 512 << 20  # bytes resident before Windows is told to take pages back: serving needs about 150 MB
 
@@ -202,6 +206,11 @@ def load_model():
     kw = {"torch_dtype": torch.float16} if dev == "cuda" else {}
     t0 = time.time()
     m = SentenceTransformer(str(MODEL), device=dev, model_kwargs=kw, local_files_only=True)
+    if PROFILE != "standard" and dev == "cuda":
+        embeddings = getattr(getattr(m[0], "auto_model", None), "embeddings", None)
+        if hasattr(embeddings, "word_embeddings"):
+            from instinct import HostLookup
+            embeddings.word_embeddings = HostLookup(embeddings.word_embeddings)
     dim = len(m.encode(["warmup"], normalize_embeddings=True, show_progress_bar=False)[0])  # CUDA kernel warmup
     if DIM and dim != DIM:  # not the model this profile deployed: its vectors must never reach the index
         STATE.update(dim=dim, error=f"the model returns {dim}-dimensional vectors, expected {DIM}")
@@ -230,6 +239,23 @@ def load_judge():
         from transformers import AutoModelForCausalLM, AutoTokenizer
         t0 = time.time()
         dev = DEVICE or ("cuda" if torch.cuda.is_available() else "cpu")
+        if PROFILE != "standard":
+            if dev != "cuda":
+                raise ValueError("Instinct requires CUDA")
+            import instinct
+            STATE["window"] = instinct.BATCH[PROFILE]
+            STATE["judge"] = instinct.judge(PROFILE, JUDGE, JUDGE_ADAPTER)
+            judge_scores("warmup", ["warmup"] * 2)
+            if KEEP_ADAPTER:
+                try:
+                    STATE["reminder"] = instinct.reminder(KEEP_MODEL, KEEP_ADAPTER)
+                    keep_scores(["warmup"] * 2, "keep")
+                    STATE["keep"] = True
+                except Exception as e:
+                    STATE["reminder"] = None
+                    log_failure("reminder unavailable", e)
+            log(f"{PROFILE} loaded in {time.time()-t0:.1f}s, reminder={STATE['keep']}")
+            return
         # mps: float32 was no faster than the CPU of the M5 it ran on; float16 took 2.1 s for 5.0 s and scores
         # within 0.03 of float32 (CUDA's bfloat16, which the wrapper's constants were fitted on, is 0.4 off)
         dtype = (torch.bfloat16 if dev == "cuda" and torch.cuda.is_bf16_supported()
@@ -259,8 +285,7 @@ def load_judge():
         STATE["keep"] = keep
         log(f"judge loaded in {time.time()-t0:.1f}s" + (", with the reminder adapter" if keep else ""))
     except Exception as e:
-        STATE["judge"] = None
-        STATE["adapters"] = None
+        STATE.update(judge=None, adapters=None, reminder=None, window=None, keep=False)
         log_failure("judge unavailable", e)
 
 def judge_scores(query, docs, reading="strict"):
@@ -279,23 +304,34 @@ def judge_scores(query, docs, reading="strict"):
     return {reading: flat}
 
 def _judge_whole(texts):
-    """The yes-minus-no logit of each text, every text read whole in one batch."""
-    import torch
+    """Preserve common left padding and candidate order across microbatches."""
     tok, model, yes, no, dev = STATE["judge"]
-    enc = tok(texts, return_tensors="pt", padding=True, add_special_tokens=False).to(dev)
-    with torch.inference_mode():  # logits_to_keep: the vocabulary head on the last position only
-        logits = model(**enc, use_cache=False, logits_to_keep=1).logits[:, -1].float()
+    enc = tok(texts, return_tensors="pt", padding=True, add_special_tokens=False)
+    logits = _last_logits(model, enc, dev, STATE["window"])
     return (logits[:, yes] - logits[:, no]).tolist()
 
 
+def _last_logits(model, enc, dev, window):
+    import torch
+    count, length = enc["input_ids"].shape
+    step = min(window, max(1, window * 512 // length)) if window else count
+    with torch.inference_mode():
+        outputs = []
+        for i in range(0, count, step):
+            batch = {k: v[i:i + step].to(dev) for k, v in enc.items()}
+            outputs.append(model(**batch, use_cache=False, logits_to_keep=1).logits[:, -1].float())
+        return outputs[0] if len(outputs) == 1 else torch.cat(outputs)
+
+
 def keep_scores(sentences, adapter):
-    """Score a complete message's sentences on a shared Qwen3 base with a frozen reminder adapter."""
+    """Score sentences on the Qwen3 reminder base, shared only with the standard judge."""
     import torch
     if not sentences:
         return []
     with LOCK, torch.inference_mode():
-        tok, model, yes, no, dev = STATE["judge"]
-        STATE["adapters"].use(adapter)
+        tok, model, yes, no, dev = STATE["reminder"] or STATE["judge"]
+        if STATE["reminder"] is None:
+            STATE["adapters"].use(adapter)
         prefix = keep_prefix(_JUDGE_HEAD)
         texts = [prefix + text + _JUDGE_TAIL for text in sentences]
         rows = tok(texts, add_special_tokens=False, verbose=False)["input_ids"]
@@ -304,8 +340,9 @@ def keep_scores(sentences, adapter):
             if len(ids) >= 256:
                 head = tok.encode(prefix + sentences[i], add_special_tokens=False)
                 rows[i] = head[:255 - len(tail)] + tail
-        batch = tok.pad({"input_ids": rows}, padding=True, return_tensors="pt").to(dev)
-        logits = model(**batch, use_cache=False, logits_to_keep=1).logits[:, -1].float()
+        batch = tok.pad({"input_ids": rows}, padding=True, return_tensors="pt")
+        # The reminder is capped at 255 tokens and has a much smaller model. Preserve normal batch shapes.
+        logits = _last_logits(model, batch, dev, 16 if STATE["reminder"] is not None else None)
         return logits[:, [no, yes]].softmax(-1)[:, 1].tolist()
 
 def _judge_shared(texts):
@@ -372,6 +409,14 @@ def fact_count():
     finally:
         con.close()
 
+def _encode_batch(texts):
+    # Keep ordinary BGE requests at the original batch size, even on INT8. Limit unusually long index rows.
+    if not STATE["window"] or not texts:
+        return 16
+    width = max(len(text.encode("utf-8")) for text in texts) + 2
+    return min(16, max(1, 8192 // width))
+
+
 def sync(limit=None, *, background=False):
     """Embed new or changed facts (at most `limit` of them) and drop deleted ones.
     Returns (facts, embedded, remaining): the store's rows, vectors made now, facts still without a current one."""
@@ -389,7 +434,8 @@ def sync(limit=None, *, background=False):
         try:
             if batch:
                 texts = [(f["content"] or "") + " " + (f.get("tags") or "") for f, _ in batch]
-                vecs = STATE["model"].encode(texts, normalize_embeddings=True, batch_size=16, show_progress_bar=False)
+                vecs = STATE["model"].encode(texts, normalize_embeddings=True, batch_size=_encode_batch(texts),
+                                             show_progress_bar=False)
                 for (f, h), v in zip(batch, vecs):  # the hash only once the vector exists
                     STATE["vecs"][f["fact_id"]] = np.asarray(v, dtype=np.float32)
                     STATE["hashes"][f["fact_id"]] = h
@@ -506,7 +552,7 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, {"ok": STATE["ready"], "model": MODEL_ID, "revision": MODEL_REV, "dim": STATE["dim"],
                              "device": STATE["device"], "facts_indexed": len(STATE["vecs"]), "facts": facts,
                              "error": STATE["error"], "store_id": STORE_ID, "judge": STATE["judge"] is not None,
-                             "keep": STATE["keep"]})
+                             "judge_profile": PROFILE if STATE["judge"] is not None else None, "keep": STATE["keep"]})
         else:
             self._send(404, {"error": "not found"})
 
@@ -553,7 +599,8 @@ class Handler(BaseHTTPRequestHandler):
                     try:
                         scores = keep_scores([str(s) for s in req.get("sentences") or []], "keep")
                     finally:
-                        STATE["adapters"].use("judge")
+                        if STATE["adapters"] is not None:
+                            STATE["adapters"].use("judge")
                 self._send(200, {"scores": scores, "ms": round((time.time() - t0) * 1000, 1)})
             elif self.path == "/sync":
                 t0 = time.time()
@@ -564,8 +611,9 @@ class Handler(BaseHTTPRequestHandler):
             elif self.path == "/embed":
                 import numpy as np
                 with LOCK:
-                    vs = STATE["model"].encode(req.get("texts", []), normalize_embeddings=True,
-                                               batch_size=16, show_progress_bar=False)
+                    texts = req.get("texts", [])
+                    vs = STATE["model"].encode(texts, normalize_embeddings=True, batch_size=_encode_batch(texts),
+                                               show_progress_bar=False)
                 self._send(200, {"vectors": np.asarray(vs).tolist()})
             else:
                 self._send(404, {"error": "not found"})

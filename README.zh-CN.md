@@ -289,6 +289,7 @@ agents-memory-ledger doctor
 ## 文档、模型与开发测试
 
 - [召回 LoRA（`models/recall-lora`）](models/recall-lora/README.zh-CN.md) · [提醒 LoRA（`models/keep-lora`）](models/keep-lora/README.zh-CN.md) · [完整评测说明](benchmarks/README.md) · [训练与验收记录](docs/TRAINING-RESULTS.md)
+- [可选的 Instinct 2B CUDA 精排，支持 BF16 和 INT8](models/instinct-2b/README.zh-CN.md)
 - [安装](docs/INSTALL.md) · [日常用法与设置](docs/USER-GUIDE.md) · [Agent 和 MCP 接入](docs/AGENT-ADAPTERS.md) · [排查](docs/TROUBLESHOOTING.md) · [每周记忆巡检](docs/MEMORY-AUDIT.md) · [后端架构审查](docs/BACKEND-AUDIT-2026-12-11.md) · [架构与接口](docs/ARCHITECTURE.md) · [路线图](docs/ROADMAP.md)
 
 目前无 PyPI 发行；在已有虚拟环境中可用 `python -m pip install ".[mcp]"` 安装。开发与单元测试全部使用虚构事实和临时库，不接触个人数据：

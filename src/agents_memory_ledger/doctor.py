@@ -278,6 +278,9 @@ def _models(config, note) -> None:
             note("models.reranker", "warning", "The reranker is on, but the sidecar runs without a judge model: recall "
                                                f"goes without it. What the sidecar printed is in {output}.",
                  restart if managed else by_hand)
+        elif reranker["enabled"] and seen.get("judge_profile", "standard") != reranker["profile"]:
+            note("models.reranker", "warning", "The running sidecar has a different reranker profile or cannot "
+                 "confirm the selected Instinct profile.", restart if managed else by_hand)
         elif reminder and reranker["enabled"] and reranker["adapter"] and not seen.get("reminder_loaded"):
             note("models.reminder", "warning" if seen.get("device") == "cuda" else "info",
                  "The sidecar runs without the reminder adapter, so the library says which messages bring the "

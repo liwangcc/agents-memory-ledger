@@ -82,6 +82,8 @@ def state(config: Config, process: subprocess.Popen | None = None) -> dict:
             "facts_indexed": answer.get("facts_indexed") if type(answer.get("facts_indexed")) is int else None,
             "facts": answer.get("facts") if type(answer.get("facts")) is int else None, "judge_loaded": bool(answer.get("judge")),
             "reminder_loaded": bool(answer.get("keep"))}
+    if answer.get("judge_profile") in ("standard", "instinct-2b-bf16", "instinct-2b-int8"):
+        seen["judge_profile"] = answer["judge_profile"]
     if answer.get("store_id") != ours["store_id"]:
         return {"state": "foreign", **seen}
     if answer.get("ok") is not True:
@@ -220,13 +222,19 @@ def start(config: Config) -> subprocess.Popen | None:
                "SEMANTIC_PORT": url.rsplit(":", 1)[1], "SEMANTIC_MODEL": str(config.file(embedding["model"])),
                "SEMANTIC_CACHE": str(config.data_dir / "sidecar-cache"), "SEMANTIC_CLIENT_PID": str(os.getpid()),
                "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"}
+    # Never inherit another store's choice of model, precision or adapters.
+    for key in ("JUDGE_MODEL", "JUDGE_ADAPTER", "JUDGE_PROFILE", "KEEP_MODEL", "KEEP_ADAPTER"):
+        environ.pop("SEMANTIC_" + key, None)
     if reranker["enabled"] and reranker["model"]:
         environ["SEMANTIC_JUDGE_MODEL"] = str(config.file(reranker["model"]))
+        environ["SEMANTIC_JUDGE_PROFILE"] = reranker["profile"]
         reminder = config.values["models"]["reminder"]["adapter"]
         if reranker["adapter"]:  # model is then the adapters' base: the reminder's may ride it too
             environ["SEMANTIC_JUDGE_ADAPTER"] = str(config.file(reranker["adapter"]))
             if reminder:
                 environ["SEMANTIC_KEEP_ADAPTER"] = str(config.file(reminder))
+                if reranker["profile"] != "standard":
+                    environ["SEMANTIC_KEEP_MODEL"] = str(config.file(config.values["models"]["reminder"]["model"]))
     command = [str(SERVER) if part == "{server}" else part for part in embedding["command"]]
     output = config.data_dir / OUTPUT
     output.parent.mkdir(parents=True, exist_ok=True)
