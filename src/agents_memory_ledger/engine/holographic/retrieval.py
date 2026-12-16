@@ -212,6 +212,8 @@ class FactRetriever:
         self._weights: tuple[float, float, float] | None = None  # settled on the first search, not here (#145156)
         # row id -> (text, Analysis), for word-level scans: one cache for the current facts, one for versions
         self._current = _Corpus("facts", (), "facts_fts", "fact_id", {})
+        self._scan_version = None
+        self._scans: dict[tuple, list] = {}
         self._version_cache: dict[int, tuple[str, object]] = {}
         self._glued_cache: tuple | None = None  # (facts_version, _glued_rows of the current facts)
         self._vectors: VectorIndex | None = None  # search by meaning, built on first use
@@ -440,10 +442,17 @@ class FactRetriever:
 
     def _texts(self, category: str | None = None, min_trust: float | None = None,
                corpus: _Corpus | None = None) -> list[tuple[int, float, object]]:
-        """(row id, trust, Analysis) of every fact (or version) passing the filters. The rows are read on every call
-        (the table is the truth; another process may have written); a row is analysed again only when its text
-        changed, so the first scan after start analyses every fact and later ones only what changed."""
+        """Reuse current scan rows until a local write, rollback or external commit changes facts_version.
+        Historical queries always read their own rows. Callers only iterate the returned lists."""
         corpus = corpus or self._current
+        version = self.store.facts_version() if corpus is self._current else None
+        key = (category, min_trust)
+        if version is not None:
+            if version != self._scan_version:
+                self._scans.clear()
+                self._scan_version = version
+            if key in self._scans:
+                return self._scans[key]
         where = [c for c, on in (("f.trust_score >= ?", min_trust is not None), ("f.category = ?", category)) if on]
         params = [p for p, on in ((min_trust, min_trust is not None), (category, category)) if on]
         rows = self.store.read(f"SELECT f.{corpus.key} AS rid, f.content, f.tags, f.trust_score FROM {corpus.source} f"
@@ -462,6 +471,10 @@ class FactRetriever:
             cache.update(kept)
         elif corpus is not self._current and len(cache) > 20_000:
             cache.clear()
+        if version is not None:
+            if len(self._scans) >= 4:  # bound filtered views, including unusual category/trust combinations
+                self._scans.pop(next(iter(self._scans)))
+            self._scans[key] = out
         return out
 
     def _scan_terms(self, terms, corpus: _Corpus | None = None, query: str = "") -> list:
@@ -779,6 +792,8 @@ class FactRetriever:
     def drop_cached(self, fact_id: int) -> None:
         """Forget what this retriever holds of a fact: its analysed text, every version's, and its vector (forget)."""
         self._current.cache.pop(fact_id, None)
+        self._scans.clear()
+        self._glued_cache = None
         self._version_cache.clear()
         if self._vectors is not None:
             self._vectors.drop(fact_id)

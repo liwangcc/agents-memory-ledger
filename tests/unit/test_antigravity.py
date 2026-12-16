@@ -25,6 +25,11 @@ def test_the_hook_recalls_once_per_user_message_and_tells_of_changes_after_a_too
     antigravity.answer({**turn, "initialNumSteps": 9}, tmp_path, "antigravity")
     (_, first), (_, woken) = sent
     assert first["source"] == "unverified" and first["session_id"] == "c-1" and first["turn_id"] == woken["turn_id"]
+    envelope = f"<USER_REQUEST>{turn['lastUserInput']}</USER_REQUEST><ADDITIONAL_METADATA>new</ADDITIONAL_METADATA>"
+    antigravity.answer({**turn, "lastUserInput": envelope}, tmp_path, "antigravity")
+    assert sent[-1][1]["turn_id"] == first["turn_id"]
+    assert antigravity.answer({**turn, "lastUserInput": "<system>notice</system>"}, tmp_path, "antigravity") == {}
+    assert len(sent) == 3
     other = antigravity.answer({**turn, "lastUserInput": "Another question"}, tmp_path, "antigravity")
     assert other and sent[-1][1]["turn_id"] != first["turn_id"]
     after = antigravity.answer({**turn, "invocationNum": 2}, tmp_path, "antigravity")

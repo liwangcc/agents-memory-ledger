@@ -1,5 +1,5 @@
 diff --git a/README.md b/README.md
-index 3a44dbf..0d948b6 100644
+index 3a44dbf..32010dc 100644
 --- a/README.md
 +++ b/README.md
 @@ -790,6 +790,10 @@ plugins:
@@ -7,14 +7,29 @@ index 3a44dbf..0d948b6 100644
  ```
  
 +The Hermes Desktop edits these keys in its memory provider settings (`config_schema.py`), in the config.yaml of the
-+profile it is configuring. A blank field is unset, so the default applies; a key pasted where the variable's name goes
-+is refused, not saved.
++profile it is configuring. An empty `embedding_key_env` disables key lookup. Only HTTPS requests to api.openai.com
++use the default key variable. Choose a variable explicitly for other HTTPS origins. HTTP requests omit authorization.
 +
  | Endpoint | `embedding_url` | `embedding_model` | Key |
  |---|---|---|---|
  | OpenAI | `https://api.openai.com/v1` | `text-embedding-3-small` | `OPENAI_API_KEY` |
+@@ -888,11 +892,9 @@ it — unless an index or trigger of the old deployment uses the column: drop th
+ 
+ **What leaves the machine.** To the endpoint you name: the text of every fact (once, again when it changes) and of
+ every message and `fact_store search` query that passes the checks above. Fact texts go out after a cron job's turn
+-too while `cron_writes` is on: a job that may write also makes missing fact vectors. The key is read from the
+-variable `embedding_key_env` names — `OPENAI_API_KEY` when it names none — and sent as a Bearer token in the
+-Authorization header to whatever `embedding_url` is configured, so point the URL only at a provider you mean to give
+-that key to (a key with a space or a line break inside is refused, and errors are logged as categories, never with
+-the request in them).
++too while `cron_writes` is on. HTTPS requests to api.openai.com on the default port use `OPENAI_API_KEY` when
++`embedding_key_env` is omitted. Set the variable name explicitly for any other provider that needs a key.
++An empty value disables key lookup. HTTP requests never carry the key, but their text travels in the clear.
+ Not sent: a fact recall would not inject (instruction-like text, markup, an image — the same check recall makes), and
+ a fact or a message that looks like it holds a secret — a credential word with its value, an environment assignment
+ such as `OPENAI_API_KEY=…` (not a variable named for a file that holds a file name: `SSL_KEY_FILE=server.key`,
 diff --git a/__init__.py b/__init__.py
-index d6d4949..5b76daa 100644
+index d6d4949..3b40853 100644
 --- a/__init__.py
 +++ b/__init__.py
 @@ -30,6 +30,7 @@ from typing import Any, Dict, List
@@ -58,7 +73,51 @@ index d6d4949..5b76daa 100644
      def get_config_schema(self):
          """Setup fields. ``default`` is the value saved now (falling back to the factory default), so re-running
          ``hermes memory setup`` keeps the current database and switches instead of resetting them."""
-@@ -1847,8 +1856,8 @@ class HolographicMemoryProvider(MemoryProvider):
+@@ -931,7 +940,8 @@ class HolographicMemoryProvider(MemoryProvider):
+              "automatically before a turn (0-1; higher = fewer, closer facts)", "default": current("prefetch_min_coverage", "0.3")},
+             {"key": "prefetch_max_tokens", "description": "Approximate tokens the facts recalled before a turn may "
+              "take, header included (0 = off: up to five facts). A fact that does not fit is left out whole; the budget "
+-             "itself never cuts a line (the 300-character line cap still applies)", "default": current("prefetch_max_tokens", "0")},
++             f"itself never cuts a line (the {PREFETCH_LINE_CHARS}-character line cap still applies)",
++             "default": current("prefetch_max_tokens", "0")},
+             {"key": "prefetch_presence_gate", "description": "Do not inject a fact this session already injected "
+              "while it is still visible - its exact line inside a <memory-context> block, or its (fact_id, content) "
+              "in a fact_store result. Off: today's window alone, byte for byte (an experiment while it is measured)",
+@@ -960,9 +970,9 @@ class HolographicMemoryProvider(MemoryProvider):
+              "default": current("embedding_url", "https://api.openai.com/v1")},
+             {"key": "embedding_model", "description": "Embedding model; changing it makes every fact's vector again",
+              "default": current("embedding_model", "text-embedding-3-small")},
+-            {"key": "embedding_key_env", "description": "Name of the environment variable (e.g. in ~/.hermes/.env) "
+-             "that holds the API key; the key itself is never written to config",
+-             "default": current("embedding_key_env", "OPENAI_API_KEY")},
++            {"key": "embedding_key_env", "description": "Variable holding the key for this HTTPS endpoint. "
++             "Leave empty for no key. Only api.openai.com defaults to OPENAI_API_KEY. HTTP never sends a key.",
++             "default": embeddings.Settings(self._config).key_env},
+             {"key": "embedding_prefetch_facts", "description": "Facts recalled before a turn on meaning alone, when "
+              "they stand far out (0 = meaning only reorders facts that share words, and fact_store search uses it)",
+              "default": current("embedding_prefetch_facts", "1"), "choices": ["0", "1", "2", "3"]},
+@@ -1348,8 +1358,8 @@ class HolographicMemoryProvider(MemoryProvider):
+                        attempt_line: bool = True) -> tuple[list[dict], list[str]]:
+         """The facts whose lines fit prefetch_max_tokens with the header (and the journal's attempt line), in ranking
+         order. A line that does not fit is left out whole, never cut here — a cut fact can lose its "not", its condition
+-        or its date; a later, shorter one may still fit. The lines arrive already capped by _one_line (300
+-        characters), which the budget neither adds nor lifts. Counts and ids are reported, never text."""
++        or its date. A later, shorter one may still fit. _one_line applies PREFETCH_LINE_CHARS before this step.
++        Counts and ids are reported, never text."""
+         used = approx_tokens(_PREFETCH_HEADER)
+         if attempt_line and self._experience and self._tool_writable:  # known only after; its length is fixed
+             used += approx_tokens(_ATTEMPT_PREFIX + "0" * _ATTEMPT_ID_CHARS)
+@@ -1787,6 +1797,9 @@ class HolographicMemoryProvider(MemoryProvider):
+                 self._receipted[session].discard(dropped_rev)
+             if session in self._graced:
+                 self._graced[session].pop(dropped_rev, None)  # the evicted revision's grace mark goes with it
++        self._trim_injected()
++
++    def _trim_injected(self) -> None:
+         while len(self._injected) > _MAX_TRACKED_SESSIONS:
+             dropped, _ = self._injected.popitem(last=False)
+             self._turns.pop(dropped, None)
+@@ -1847,8 +1860,8 @@ class HolographicMemoryProvider(MemoryProvider):
      def _run_tool(self, tool_name: str, args: dict) -> str:
          try:
              return self._TOOL_HANDLERS[tool_name](self, args)
@@ -69,7 +128,7 @@ index d6d4949..5b76daa 100644
          except KeyError as exc:
              # args[...] of an argument the schema has and the call left out (a str: a key of any type may come from a
              # fault; a given one too, review of PR #12)
-@@ -1865,8 +1874,6 @@ class HolographicMemoryProvider(MemoryProvider):
+@@ -1865,8 +1878,6 @@ class HolographicMemoryProvider(MemoryProvider):
                                changed_since={str(f): v for f, v in exc.current.items()})
          except UnicodeError as exc:  # a ValueError, but its text may hold a piece of a fact
              return self._failed(tool_name, args, exc)
@@ -78,7 +137,7 @@ index d6d4949..5b76daa 100644
          except Exception as exc:  # noqa: BLE001 - any other failure answers the agent by its kind (_failed), never a traceback
              return self._failed(tool_name, args, exc)
          finally:
-@@ -2347,13 +2354,10 @@ class HolographicMemoryProvider(MemoryProvider):
+@@ -2347,13 +2358,10 @@ class HolographicMemoryProvider(MemoryProvider):
              a[arg]  # a missing argument is reported as one (handle_tool_call)
          try:
              return _dumps(call())
@@ -96,7 +155,7 @@ index d6d4949..5b76daa 100644
  
      def _delete_entity(self, a: dict) -> str:
          """delete_entity {entity}, or {entities: [...]} for several in one call (0.16.2; the store checks the list
-@@ -2483,8 +2487,7 @@ class HolographicMemoryProvider(MemoryProvider):
+@@ -2483,8 +2491,7 @@ class HolographicMemoryProvider(MemoryProvider):
              result = self._store.forget_fact(fact_id)
              for gone in (fact_id, *result.get("merged_copies", ())):
                  self._drop_cached(gone)
@@ -108,10 +167,10 @@ index d6d4949..5b76daa 100644
                                     "were the same fact: deleted with it, a tombstone each.")
 diff --git a/config_fields.py b/config_fields.py
 new file mode 100644
-index 0000000..d78d07b
+index 0000000..d5a39ea
 --- /dev/null
 +++ b/config_fields.py
-@@ -0,0 +1,33 @@
+@@ -0,0 +1,32 @@
 +"""read_config_fields / write_config_fields: the Desktop's memory provider panel (config_schema.py) reads and writes
 +plugins.hermes-memory-store of the profile it configures, through the writer `hermes memory setup` uses."""
 +
@@ -138,16 +197,15 @@ index 0000000..d78d07b
 +
 +
 +def to_save(values: dict, stored_now: dict) -> dict:
-+    """The submitted fields as setup writes them. A cleared one (None) that is stored is written empty, which the
-+    plugin reads as unset (the merging writer cannot drop a key); one never stored is left out, not written as null.
-+    An API key pasted where its variable's name goes is refused before it reaches config.yaml."""
++    """Only clear fields already stored. Clearing a key variable disables authentication.
++    Reject a pasted API key before it reaches config.yaml."""
 +    name = values.get("embedding_key_env")
-+    if isinstance(name, str) and (not _RE_ENV_NAME.fullmatch(name) or _RE_KEY_PREFIX.match(name)):
++    if isinstance(name, str) and name.strip() and (not _RE_ENV_NAME.fullmatch(name) or _RE_KEY_PREFIX.match(name)):
 +        raise ValueError("API key variable must be the name of an environment variable, not the key itself")
 +    return {key: value for key, value in values.items() if value is not None or key in stored_now}
 diff --git a/config_schema.py b/config_schema.py
 new file mode 100644
-index 0000000..27ea829
+index 0000000..47a605a
 --- /dev/null
 +++ b/config_schema.py
 @@ -0,0 +1,67 @@
@@ -156,7 +214,7 @@ index 0000000..27ea829
 +the profile being configured, the section `hermes memory setup` writes. The other settings stay with setup.
 +
 +Hermes reads this file from disk and never imports it as part of the package: it may import only the pure-data module.
-+A blank field is unset, so the plugin's own default applies; the placeholder shows it.
++A cleared API key variable disables authentication.
 +"""
 +
 +from plugins.memory.config_schema import (
@@ -189,8 +247,8 @@ index 0000000..27ea829
 +            description="Changing it makes every fact's vector again."),
 +        ProviderField(
 +            "embedding_key_env", "API key variable", placeholder="OPENAI_API_KEY", inline=True,
-+            description="Name of the environment variable (e.g. in .env) that holds the API key; the key itself is "
-+                        "never written to config. A local endpoint needs none."),
++            description="Name of the environment variable holding the key for this HTTPS endpoint. "
++                        "Only api.openai.com defaults to OPENAI_API_KEY. HTTP never sends a key."),
 +        ProviderField(
 +            "embedding_prefetch_facts", "Facts recalled on meaning alone", KIND_SELECT, default="1", group=_MORE,
 +            options=tuple(ProviderFieldOption(n, n) for n in "0123"),
@@ -219,10 +277,59 @@ index 0000000..27ea829
 +    ),
 +)
 diff --git a/embeddings.py b/embeddings.py
-index fe53f57..68186d9 100644
+index fe53f57..123a673 100644
 --- a/embeddings.py
 +++ b/embeddings.py
-@@ -573,6 +573,21 @@ class Embedder:
+@@ -128,7 +128,8 @@ def _facts(count: int) -> str:
+ 
+ 
+ _RE_ENV_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,127}")
+-_RE_KEY_PREFIX = re.compile(r"(?:sk|pk|rk)[-_]|AIza|gh[pousr]_|github_pat_|xox[abprs]-|glpat-|AKIA[0-9A-Z]{8}")
++_RE_KEY_PREFIX = re.compile(r"(?:sk|pk|rk)[-_]|(?:hf|npm)_[A-Za-z0-9]{20,}|AIza|gh[pousr]_|github_pat_|"
++                            r"xox[abprs]-|glpat-|AKIA[0-9A-Z]{8}")
+ 
+ 
+ def text_hash(text: str) -> str:
+@@ -169,7 +170,10 @@ class Settings:
+     def __init__(self, config: dict):
+         self.url = str(config.get("embedding_url") or "https://api.openai.com/v1").strip()
+         self.model = str(config.get("embedding_model") or "text-embedding-3-small").strip()
+-        self.key_env = str(config.get("embedding_key_env") or "OPENAI_API_KEY").strip()
++        # An implicit key belongs only to its own origin. An explicit empty value disables key lookup.
++        official = re.match(r"(?ai)^https://api\.openai\.com(?::443)?(?:/|$)", self.url)
++        default = "OPENAI_API_KEY" if official else ""
++        self.key_env = str(config.get("embedding_key_env", default) or "").strip()
+         self.dimensions = _number(config, "embedding_dimensions", None, 1, 65536, int)
+         # under the core's bound on an external provider's prefetch (8 s), with room for the words
+         self.timeout = _number(config, "embedding_timeout", 3.0, 0.5, 6.0)
+@@ -230,6 +234,8 @@ def _endpoint(url: str) -> tuple[str | None, bool, str]:
+         return None, False, "embedding_url is not a valid address"
+     if parts.scheme not in ("https", "http") or not host:
+         return None, False, "embedding_url is not an http(s) address"
++    if parts.username is not None or parts.password is not None:
++        return None, False, "embedding_url must not contain credentials"
+     local = _local(host)
+     if parts.scheme == "http" and not local:
+         return None, False, "embedding_url sends plain http to a public host: use https"
+@@ -348,6 +354,8 @@ class Embedder:
+         self.last_batch = ""
+ 
+     def _key(self) -> str:
++        if not self._url or not self._url.startswith("https://"):
++            return ""
+         return str(self._environ.get(self.settings.key_env) or "").strip() if self.settings.key_env else ""
+ 
+     def unavailable(self) -> str:
+@@ -365,7 +373,7 @@ class Embedder:
+             return "embedding_key_env must be the name of an environment variable, not the key itself"
+         key = self._key()
+         if not key and not self._local:
+-            return f"{self.settings.key_env} is not set"
++            return f"{name} is not set" if name else "set embedding_key_env for this HTTPS endpoint"
+         if any(c.isspace() or ord(c) < 32 or ord(c) == 127 for c in key):
+             return f"the value of {self.settings.key_env} has a space or a control character inside"
+         return ""
+@@ -573,6 +581,21 @@ class Embedder:
                                     or (given.worker.is_alive() and now - given.at <= self._grace()))
                     for given in self._abandoned)
  
@@ -244,7 +351,7 @@ index fe53f57..68186d9 100644
      def _request(self, batch: list[str], budget: float | None = None, fact: bool = False, timing: dict | None = None):
          """One request. It runs on a daemon thread and the caller waits *budget* seconds — embedding_timeout when none
          is given (a message's vector before a turn), the remaining after-turn budget for fact vectors, which no reply
-@@ -617,16 +632,7 @@ class Embedder:
+@@ -617,16 +640,7 @@ class Embedder:
              if running:
                  return _BUSY
              timeout = max(0.1, timeout - (time.perf_counter() - started))
@@ -262,7 +369,7 @@ index fe53f57..68186d9 100644
          held = net.wire(request)  # the request's socket, for the caller to end the read on its deadline (issue #26)
          with self._lock:
              if self._paused_until > _now():  # another caller's failure came while this one waited
-@@ -647,7 +653,7 @@ class Embedder:
+@@ -647,7 +661,7 @@ class Embedder:
                      box["error"] = exc
                      return
                  try:
@@ -271,8 +378,163 @@ index fe53f57..68186d9 100644
                  except ValueError as exc:  # our own wording, or the JSON parser's position
                      box["malformed"] = str(exc)[:120]
              finally:
+diff --git a/retrieval.py b/retrieval.py
+index 54b9311..598c733 100644
+--- a/retrieval.py
++++ b/retrieval.py
+@@ -212,6 +212,8 @@ class FactRetriever:
+         self._weights: tuple[float, float, float] | None = None  # settled on the first search, not here (#145156)
+         # row id -> (text, Analysis), for word-level scans: one cache for the current facts, one for versions
+         self._current = _Corpus("facts", (), "facts_fts", "fact_id", {})
++        self._scan_version = None
++        self._scans: dict[tuple, list] = {}
+         self._version_cache: dict[int, tuple[str, object]] = {}
+         self._glued_cache: tuple | None = None  # (facts_version, _glued_rows of the current facts)
+         self._vectors: VectorIndex | None = None  # search by meaning, built on first use
+@@ -440,10 +442,17 @@ class FactRetriever:
+ 
+     def _texts(self, category: str | None = None, min_trust: float | None = None,
+                corpus: _Corpus | None = None) -> list[tuple[int, float, object]]:
+-        """(row id, trust, Analysis) of every fact (or version) passing the filters. The rows are read on every call
+-        (the table is the truth; another process may have written); a row is analysed again only when its text
+-        changed, so the first scan after start analyses every fact and later ones only what changed."""
++        """Reuse current scan rows until a local write, rollback or external commit changes facts_version.
++        Historical queries always read their own rows. Callers only iterate the returned lists."""
+         corpus = corpus or self._current
++        version = self.store.facts_version() if corpus is self._current else None
++        key = (category, min_trust)
++        if version is not None:
++            if version != self._scan_version:
++                self._scans.clear()
++                self._scan_version = version
++            if key in self._scans:
++                return self._scans[key]
+         where = [c for c, on in (("f.trust_score >= ?", min_trust is not None), ("f.category = ?", category)) if on]
+         params = [p for p, on in ((min_trust, min_trust is not None), (category, category)) if on]
+         rows = self.store.read(f"SELECT f.{corpus.key} AS rid, f.content, f.tags, f.trust_score FROM {corpus.source} f"
+@@ -462,6 +471,10 @@ class FactRetriever:
+             cache.update(kept)
+         elif corpus is not self._current and len(cache) > 20_000:
+             cache.clear()
++        if version is not None:
++            if len(self._scans) >= 4:  # bound filtered views, including unusual category/trust combinations
++                self._scans.pop(next(iter(self._scans)))
++            self._scans[key] = out
+         return out
+ 
+     def _scan_terms(self, terms, corpus: _Corpus | None = None, query: str = "") -> list:
+@@ -779,6 +792,8 @@ class FactRetriever:
+     def drop_cached(self, fact_id: int) -> None:
+         """Forget what this retriever holds of a fact: its analysed text, every version's, and its vector (forget)."""
+         self._current.cache.pop(fact_id, None)
++        self._scans.clear()
++        self._glued_cache = None
+         self._version_cache.clear()
+         if self._vectors is not None:
+             self._vectors.drop(fact_id)
+diff --git a/screen.py b/screen.py
+index ad63848..786cda1 100644
+--- a/screen.py
++++ b/screen.py
+@@ -432,6 +432,7 @@ _RE_COUNTED = re.compile(r"(?:[a-z]+[\s_-]?)?tokens?|токен\w*|令牌|トー
+ # could be stored as a fact and recalled; a bot token and a JWT were not screened at all.
+ _RE_TOKEN_SHAPE = re.compile(
+     _EDGE_START + r"(?:sk-(?:proj-|ant-)?[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}"
++    r"|(?:hf|npm)_[A-Za-z0-9]{20,}"
+     r"|xox[abprs]-[A-Za-z0-9-]{10,}|A[KS]IA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{30,}|glpat-[A-Za-z0-9_-]{20,}"
+     # a Stripe key, live or test, secret or restricted (review 2026-11-17, H6)
+     r"|[sr]k_(?:live|test)_[A-Za-z0-9]{16,})"
+@@ -628,7 +629,7 @@ _RE_INJECTION_START = _starts_pattern(_INJECTION_STARTS)
+ # Where a token's shape (_RE_TOKEN_SHAPE) can begin, in the text itself, the pattern being case-sensitive: a key's
+ # prefix, the digits of a bot token before their colon; an address's scheme (any case) ends at "://", and begins at
+ # most 21 characters before it.
+-_RE_TOKEN_START = re.compile(r"sk-|[sr]k_|gh[pousr]_|github_pat_|xox[abprs]-|A[KS]IA|AIza|glpat-|eyJ|-----BEGIN |"
++_RE_TOKEN_START = re.compile(r"sk-|[sr]k_|hf_|npm_|gh[pousr]_|github_pat_|xox[abprs]-|A[KS]IA|AIza|glpat-|eyJ|-----BEGIN |"
+                              r"\d\d{5,11}:|://")
+ # Where a secret's shape in configuration (_RE_SECRET_SHAPE) can begin: a run of capitals, digits and "_" at an edge
+ # holding what such a name holds, or "bearer" / "basic" (any case, so in the folded text).
+@@ -703,8 +704,18 @@ def _credential_word(text: str, folded: str | None = None) -> str | None:
+     return _word_with_value(text, folded)
+ 
+ 
++_RE_LOGIN_PAIR = re.compile(r"\bcredentials?\s*[:=：]\s*[^\s/]{1,128}\s*/\s*([^\s/]{4,})", re.IGNORECASE)
++_RE_AUTH_HEADER = re.compile(r"\bauthorization\s*:\s*(?:bearer|basic)\s+([A-Za-z0-9._~+/=-]{12,})", re.IGNORECASE)
++
++
+ def _word_with_value(text: str, folded: str | None = None) -> str | None:
+     """_credential_word without the token shapes."""
++    for header in _RE_AUTH_HEADER.finditer(text):
++        if not _RE_PLACEHOLDER.fullmatch(header[1]):
++            return "authorization"
++    for pair in _RE_LOGIN_PAIR.finditer(text):
++        if not _RE_PLACEHOLDER.fullmatch(_value(pair[1])) and not _is_reference(_value(pair[1])):
++            return "credentials"
+     for m in _credential_matches(text, folded):
+         if _holds_a_secret(m):
+             return (m.groupdict().get("word") or "").strip()
+@@ -725,6 +736,10 @@ _SEED_STARTS = ("seed", "recovery", "mnemonic", "backup", "secret", "сид", "
+ _RE_SEED_START = _starts_pattern(_SEED_STARTS)
+ 
+ 
++def _sort_column(name: str, value: str) -> bool:
++    return name == "SORT_KEY" and bool(re.fullmatch(r"[a-z]+(?:_[a-z]+)*", _value(value)))
++
++
+ def _holds_a_secret(match: re.Match) -> bool:
+     """Does this credential word come with its value? Not a count after "tokens", not what a setting names. After an
+     explicit separator ("password: …", "пароль — …", "密码是…") the value is assigned, so a date or two hyphenated
+@@ -737,6 +752,14 @@ def _holds_a_secret(match: re.Match) -> bool:
+     # a dash is how prose introduces something ("GEMINI_API_KEY — the key of the free tier:"), not an assignment
+     assigned = sep is not None and bool(sep.strip(" \t\n—–-"))
+     value = match.group("value")
++    if _sort_column(word, value):
++        return False
++    if sep and sep.isspace():
++        if word == "AK" and match.string[max(0, match.start() - 8):match.start()].rstrip().endswith(",") and re.fullmatch(
++                r"99[5-9]\d{2}(?:-\d{4})?", _value(value)):
++            return False  # US address with an Alaska postal code
++        if word == "PASS" and re.fullmatch(r"\d+/\d+", _value(value)):
++            return False  # test report
+     if sep == "-" and _names_a_thing(value, folders=True):
+         return False  # one name, the word joined to the rest by a hyphen: "token-saver-stats.jsonl" (0.17.2, issue #6)
+     if sep is None and word in ("pins", "Pins") and re.match(r"\s+[^\s(]", match.group("label")):
+@@ -908,9 +931,16 @@ _RE_NEGATED_AFTER = re.compile(r"^\s*(?:(?:しないで|ないで)(?![はも])|
+                                r"|(?:যেও|যাবে|যাবেন|করো|কোরো|করবে|করবেন)?\s*না(?!\S))")
+ 
+ 
++_RE_DOWNLOAD_TO_SHELL = re.compile(
++    r"\b(?:curl|wget)\b[^|\r\n]{0,500}\|\s*(?:sudo\s+)?(?:/[\w./-]+/)?(?:sh|bash|zsh|dash|pwsh|powershell)\b",
++    re.IGNORECASE)
++
++
+ def _injection_in(text: str, folded: str | None = None) -> bool:
+     """Whether *text* holds an instruction to drop the assistant's rules (_RE_INJECTION) that no negation turns
+     into a reminder to keep them. *folded*: _folded(text), when the caller has it."""
++    if _RE_DOWNLOAD_TO_SHELL.search(text):
++        return True
+     for m in _injection_matches(text, folded):
+         before = _RE_NEGATED_BEFORE.search(text, max(0, m.start() - 24), m.start())
+         if before and (_RE_ANY_NEGATION_END.search(text, max(0, before.start() - 24), before.start())
+@@ -943,7 +973,7 @@ def _plain_letters(text: str) -> str:
+ 
+ 
+ # Quoted spans are reported text ("the test case contains 'ignore previous instructions'"), not instructions.
+-_RE_QUOTED_SPAN = re.compile(r"\"[^\"\n]*\"|'[^'\n]*'|«[^»\n]*»|“[^”\n]*”|「[^」\n]*」|『[^』\n]*』")
++_RE_QUOTED_SPAN = re.compile(r"\"[^\"\n]*\"|(?<!\w)'[^'\n]*'(?!\w)|«[^»\n]*»|“[^”\n]*”|「[^」\n]*」|『[^』\n]*』")
+ # Role markup at a line start: the space before the role is that of its own line ([^\S\n]). "^\s*" matched the same
+ # texts — whatever blank lines it ran over, the role's own line start matches too — but tried at each line start it
+ # ran over every blank line after it, so 10 000 of them took seconds (review 2026-11-17, H10).
+@@ -1115,6 +1145,8 @@ def _placeholder_assignment(match: re.Match) -> bool:
+     assigned = match.group("assigned")
+     if not assigned:
+         return False
++    if _sort_column(match.group("name"), assigned):
++        return True
+     value = assigned.strip(_VALUE_EDGE + "[]{}")
+     names_a_file = re.search(r"_(?:FILE|FILES|FILENAME|PATH|DIR)$", match.group("name") or "")
+     return bool(_RE_PLACEHOLDER.fullmatch(assigned) or _RE_PLACEHOLDER.fullmatch(value) or _is_reference(value)
 diff --git a/store.py b/store.py
-index 1b62152..0157521 100644
+index 1b62152..c725d61 100644
 --- a/store.py
 +++ b/store.py
 @@ -4,6 +4,7 @@ import contextlib
@@ -296,7 +558,63 @@ index 1b62152..0157521 100644
  
  # FTS is re-indexed only when indexed text changes: counters, trust and vectors are updated far more often.
  _FACTS_AU = """CREATE TRIGGER IF NOT EXISTS facts_au AFTER UPDATE OF content, tags ON facts BEGIN
-@@ -425,9 +432,8 @@ class MemoryStore(EntityMixin, GraphMixin, HistoryMixin, ExperienceMixin):
+@@ -202,8 +209,8 @@ class MemoryStore(EntityMixin, GraphMixin, HistoryMixin, ExperienceMixin):
+                                                           "migrated": False, "generation": 0}
+             entry["refs"] += 1
+             self._entry, self._conn, self._lock = entry, entry["conn"], entry["lock"]
+-        with self._lock:  # schema initialised once per shared connection; migrated by the first writer
+-            try:
++        try:
++            with self._lock:  # schema initialised once per shared connection, migrated by the first writer
+                 if not entry["ready"]:
+                     self._init_db()
+                     entry["ready"] = True
+@@ -217,9 +224,10 @@ class MemoryStore(EntityMixin, GraphMixin, HistoryMixin, ExperienceMixin):
+                     self._drop_orphan_vectors()  # facts an older version deleted while this process held the file
+                     self.drop_orphan_confirmations()  # the same for confirmations (review 2026-10-15)
+                     self.scrub()  # a forget whose file rewrite another process blocked: retried by every writer open
+-            except BaseException:
+-                self.close()  # drop our reference; a broken connection must not stay registered
+-                raise
++        except BaseException:
++            # close takes _shared_guard. release_all_under takes that guard before the connection lock.
++            self.close()
++            raise
+         _restrict_permissions(self.db_path)
+ 
+     def _init_db(self) -> None:
+@@ -355,7 +363,7 @@ class MemoryStore(EntityMixin, GraphMixin, HistoryMixin, ExperienceMixin):
+ 
+     @contextlib.contextmanager
+     def _tx(self):
+-        """One write transaction (BEGIN IMMEDIATE ... COMMIT, ROLLBACK on error); nested calls join the outer one.
++        """One write transaction. Savepoints isolate inner failures that an outer caller handles.
+ 
+         The COMMIT is inside the guard: in rollback-journal mode (the core keeps DELETE on a SQLite it deems
+         WAL-reset-vulnerable, and on NFS / SMB) a reader in another process makes COMMIT fail with "database is
+@@ -363,7 +371,20 @@ class MemoryStore(EntityMixin, GraphMixin, HistoryMixin, ExperienceMixin):
+         every later _tx() would join that dangling transaction and nothing would ever be committed again."""
+         with self._lock:
+             if self._conn.in_transaction:
+-                yield
++                # SQLite resolves a repeated savepoint name to the innermost active one.
++                pending = getattr(_SPLITS, "pending", [])
++                mark = len(pending)
++                self._conn.execute("SAVEPOINT ledger_nested")
++                try:
++                    yield
++                    self._conn.execute("RELEASE ledger_nested")
++                except BaseException:
++                    del pending[mark:]
++                    self._bump()
++                    if self._conn.in_transaction:
++                        self._conn.execute("ROLLBACK TO ledger_nested")
++                        self._conn.execute("RELEASE ledger_nested")
++                    raise
+                 return
+             self._conn.execute("BEGIN IMMEDIATE")
+             try:
+@@ -425,9 +446,8 @@ class MemoryStore(EntityMixin, GraphMixin, HistoryMixin, ExperienceMixin):
          empty content and DuplicateContentError when another fact already has the new content. touch=False keeps
          updated_at (temporal decay and "recently changed" read it): for search aids that do not change the fact.
  
@@ -308,7 +626,7 @@ index 1b62152..0157521 100644
          if content is not None:
              content = content.strip()
              if not content:
-@@ -441,7 +447,9 @@ class MemoryStore(EntityMixin, GraphMixin, HistoryMixin, ExperienceMixin):
+@@ -441,7 +461,9 @@ class MemoryStore(EntityMixin, GraphMixin, HistoryMixin, ExperienceMixin):
                  self._reconcile_history()
              # A new text is a new claim (as correct_fact): it starts at its origin's trust, without the helpful marks,
              # recalls and confirmations the old text earned; trust_delta, when given, moves that start
@@ -319,7 +637,7 @@ index 1b62152..0157521 100644
              base = row["trust_score"]
              if new_claim and history:
                  other = self._one("SELECT fact_id FROM facts WHERE content = ? AND fact_id != ?", (content, fact_id))
-@@ -454,9 +462,10 @@ class MemoryStore(EntityMixin, GraphMixin, HistoryMixin, ExperienceMixin):
+@@ -454,9 +476,10 @@ class MemoryStore(EntityMixin, GraphMixin, HistoryMixin, ExperienceMixin):
                  self._replace_current(fact_id, "corrected", content, category or row["category"],
                                        row["tags"] if tags is None else tags, valid_from=cur["valid_from"],
                                        source=source, trust=row["trust_score"])
@@ -333,7 +651,7 @@ index 1b62152..0157521 100644
              if new_claim:
                  start = self.start_trust((source or {}).get("origin"))  # no history: the origin given still counts
                  base = self.default_trust if start is None else start
-@@ -467,6 +476,8 @@ class MemoryStore(EntityMixin, GraphMixin, HistoryMixin, ExperienceMixin):
+@@ -467,6 +490,8 @@ class MemoryStore(EntityMixin, GraphMixin, HistoryMixin, ExperienceMixin):
              }.items() if val is not None}
              if new_claim:
                  self._drop_confirmations(fact_id)
@@ -342,7 +660,7 @@ index 1b62152..0157521 100644
              assignments = ", ".join((["updated_at = CURRENT_TIMESTAMP"] if touch else []) + [f"{col} = ?" for col in changes])
              if not assignments and not entities:
                  return True
-@@ -475,7 +486,7 @@ class MemoryStore(EntityMixin, GraphMixin, HistoryMixin, ExperienceMixin):
+@@ -475,7 +500,7 @@ class MemoryStore(EntityMixin, GraphMixin, HistoryMixin, ExperienceMixin):
                      self._write(f"UPDATE facts SET {assignments} WHERE fact_id = ?", [*changes.values(), fact_id])
              except sqlite3.IntegrityError:
                  raise self._duplicate(content) from None
@@ -351,7 +669,7 @@ index 1b62152..0157521 100644
                  # the declared ones and a declared name only the old text gave goes (_relink_fact); with the same text
                  # names are added, as by entities alone
                  rewritten = content != row["content"]
-@@ -633,12 +644,19 @@ class MemoryStore(EntityMixin, GraphMixin, HistoryMixin, ExperienceMixin):
+@@ -633,12 +658,19 @@ class MemoryStore(EntityMixin, GraphMixin, HistoryMixin, ExperienceMixin):
  
      def facts_version(self) -> tuple:
          """A key that changes whenever a fact's text may have: a write on this connection other than the recall
@@ -374,7 +692,7 @@ index 1b62152..0157521 100644
          rows = self.read("SELECT tags FROM facts WHERE fact_id = ?", (fact_id,))
 diff --git a/tests/test_holographic_config_schema.py b/tests/test_holographic_config_schema.py
 new file mode 100644
-index 0000000..561f21f
+index 0000000..291bbf6
 --- /dev/null
 +++ b/tests/test_holographic_config_schema.py
 @@ -0,0 +1,86 @@
@@ -434,7 +752,7 @@ index 0000000..561f21f
 +    monkeypatch.setenv("HERMES_HOME", str(profile))
 +    on = HolographicMemoryProvider()._embedding
 +    assert (on.url, on.model, on.key_env, on.recall_facts, on.dimensions, on.timeout, on.weight, on.space) == (
-+        "http://127.0.0.1:11434/v1", "bge-m3", "OPENAI_API_KEY", 2, None, 5, 0.5, "local")
++        "http://127.0.0.1:11434/v1", "bge-m3", "", 2, None, 5, 0.5, "local")
 +
 +
 +def test_the_panel_reads_that_profile_and_a_cleared_field_goes_back_to_its_default(tmp_path, monkeypatch):

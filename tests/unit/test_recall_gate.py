@@ -18,9 +18,9 @@ def searches(memory, monkeypatch):
     """Every search of the engine's, as (prompt, session)."""
     seen, prefetch = [], memory.provider.prefetch
 
-    def spy(query, *, session_id=""):
+    def spy(query, *, session_id="", **kwargs):
         seen.append((query, session_id))
-        return prefetch(query, session_id=session_id)
+        return prefetch(query, session_id=session_id, **kwargs)
 
     monkeypatch.setattr(memory.provider, "prefetch", spy)
     return seen

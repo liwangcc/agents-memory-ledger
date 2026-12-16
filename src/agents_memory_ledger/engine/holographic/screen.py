@@ -432,6 +432,7 @@ _RE_COUNTED = re.compile(r"(?:[a-z]+[\s_-]?)?tokens?|токен\w*|令牌|トー
 # could be stored as a fact and recalled; a bot token and a JWT were not screened at all.
 _RE_TOKEN_SHAPE = re.compile(
     _EDGE_START + r"(?:sk-(?:proj-|ant-)?[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}"
+    r"|(?:hf|npm)_[A-Za-z0-9]{20,}"
     r"|xox[abprs]-[A-Za-z0-9-]{10,}|A[KS]IA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{30,}|glpat-[A-Za-z0-9_-]{20,}"
     # a Stripe key, live or test, secret or restricted (review 2026-11-17, H6)
     r"|[sr]k_(?:live|test)_[A-Za-z0-9]{16,})"
@@ -628,7 +629,7 @@ _RE_INJECTION_START = _starts_pattern(_INJECTION_STARTS)
 # Where a token's shape (_RE_TOKEN_SHAPE) can begin, in the text itself, the pattern being case-sensitive: a key's
 # prefix, the digits of a bot token before their colon; an address's scheme (any case) ends at "://", and begins at
 # most 21 characters before it.
-_RE_TOKEN_START = re.compile(r"sk-|[sr]k_|gh[pousr]_|github_pat_|xox[abprs]-|A[KS]IA|AIza|glpat-|eyJ|-----BEGIN |"
+_RE_TOKEN_START = re.compile(r"sk-|[sr]k_|hf_|npm_|gh[pousr]_|github_pat_|xox[abprs]-|A[KS]IA|AIza|glpat-|eyJ|-----BEGIN |"
                              r"\d\d{5,11}:|://")
 # Where a secret's shape in configuration (_RE_SECRET_SHAPE) can begin: a run of capitals, digits and "_" at an edge
 # holding what such a name holds, or "bearer" / "basic" (any case, so in the folded text).
@@ -703,8 +704,18 @@ def _credential_word(text: str, folded: str | None = None) -> str | None:
     return _word_with_value(text, folded)
 
 
+_RE_LOGIN_PAIR = re.compile(r"\bcredentials?\s*[:=：]\s*[^\s/]{1,128}\s*/\s*([^\s/]{4,})", re.IGNORECASE)
+_RE_AUTH_HEADER = re.compile(r"\bauthorization\s*:\s*(?:bearer|basic)\s+([A-Za-z0-9._~+/=-]{12,})", re.IGNORECASE)
+
+
 def _word_with_value(text: str, folded: str | None = None) -> str | None:
     """_credential_word without the token shapes."""
+    for header in _RE_AUTH_HEADER.finditer(text):
+        if not _RE_PLACEHOLDER.fullmatch(header[1]):
+            return "authorization"
+    for pair in _RE_LOGIN_PAIR.finditer(text):
+        if not _RE_PLACEHOLDER.fullmatch(_value(pair[1])) and not _is_reference(_value(pair[1])):
+            return "credentials"
     for m in _credential_matches(text, folded):
         if _holds_a_secret(m):
             return (m.groupdict().get("word") or "").strip()
@@ -725,6 +736,10 @@ _SEED_STARTS = ("seed", "recovery", "mnemonic", "backup", "secret", "сид", "�
 _RE_SEED_START = _starts_pattern(_SEED_STARTS)
 
 
+def _sort_column(name: str, value: str) -> bool:
+    return name == "SORT_KEY" and bool(re.fullmatch(r"[a-z]+(?:_[a-z]+)*", _value(value)))
+
+
 def _holds_a_secret(match: re.Match) -> bool:
     """Does this credential word come with its value? Not a count after "tokens", not what a setting names. After an
     explicit separator ("password: …", "пароль — …", "密码是…") the value is assigned, so a date or two hyphenated
@@ -737,6 +752,14 @@ def _holds_a_secret(match: re.Match) -> bool:
     # a dash is how prose introduces something ("GEMINI_API_KEY — the key of the free tier:"), not an assignment
     assigned = sep is not None and bool(sep.strip(" \t\n—–-"))
     value = match.group("value")
+    if _sort_column(word, value):
+        return False
+    if sep and sep.isspace():
+        if word == "AK" and match.string[max(0, match.start() - 8):match.start()].rstrip().endswith(",") and re.fullmatch(
+                r"99[5-9]\d{2}(?:-\d{4})?", _value(value)):
+            return False  # US address with an Alaska postal code
+        if word == "PASS" and re.fullmatch(r"\d+/\d+", _value(value)):
+            return False  # test report
     if sep == "-" and _names_a_thing(value, folders=True):
         return False  # one name, the word joined to the rest by a hyphen: "token-saver-stats.jsonl" (0.17.2, issue #6)
     if sep is None and word in ("pins", "Pins") and re.match(r"\s+[^\s(]", match.group("label")):
@@ -908,9 +931,16 @@ _RE_NEGATED_AFTER = re.compile(r"^\s*(?:(?:しないで|ないで)(?![はも])|�
                                r"|(?:যেও|যাবে|যাবেন|করো|কোরো|করবে|করবেন)?\s*না(?!\S))")
 
 
+_RE_DOWNLOAD_TO_SHELL = re.compile(
+    r"\b(?:curl|wget)\b[^|\r\n]{0,500}\|\s*(?:sudo\s+)?(?:/[\w./-]+/)?(?:sh|bash|zsh|dash|pwsh|powershell)\b",
+    re.IGNORECASE)
+
+
 def _injection_in(text: str, folded: str | None = None) -> bool:
     """Whether *text* holds an instruction to drop the assistant's rules (_RE_INJECTION) that no negation turns
     into a reminder to keep them. *folded*: _folded(text), when the caller has it."""
+    if _RE_DOWNLOAD_TO_SHELL.search(text):
+        return True
     for m in _injection_matches(text, folded):
         before = _RE_NEGATED_BEFORE.search(text, max(0, m.start() - 24), m.start())
         if before and (_RE_ANY_NEGATION_END.search(text, max(0, before.start() - 24), before.start())
@@ -943,7 +973,7 @@ def _plain_letters(text: str) -> str:
 
 
 # Quoted spans are reported text ("the test case contains 'ignore previous instructions'"), not instructions.
-_RE_QUOTED_SPAN = re.compile(r"\"[^\"\n]*\"|'[^'\n]*'|«[^»\n]*»|“[^”\n]*”|「[^」\n]*」|『[^』\n]*』")
+_RE_QUOTED_SPAN = re.compile(r"\"[^\"\n]*\"|(?<!\w)'[^'\n]*'(?!\w)|«[^»\n]*»|“[^”\n]*”|「[^」\n]*」|『[^』\n]*』")
 # Role markup at a line start: the space before the role is that of its own line ([^\S\n]). "^\s*" matched the same
 # texts — whatever blank lines it ran over, the role's own line start matches too — but tried at each line start it
 # ran over every blank line after it, so 10 000 of them took seconds (review 2026-11-17, H10).
@@ -1115,6 +1145,8 @@ def _placeholder_assignment(match: re.Match) -> bool:
     assigned = match.group("assigned")
     if not assigned:
         return False
+    if _sort_column(match.group("name"), assigned):
+        return True
     value = assigned.strip(_VALUE_EDGE + "[]{}")
     names_a_file = re.search(r"_(?:FILE|FILES|FILENAME|PATH|DIR)$", match.group("name") or "")
     return bool(_RE_PLACEHOLDER.fullmatch(assigned) or _RE_PLACEHOLDER.fullmatch(value) or _is_reference(value)

@@ -940,7 +940,8 @@ class HolographicMemoryProvider(MemoryProvider):
              "automatically before a turn (0-1; higher = fewer, closer facts)", "default": current("prefetch_min_coverage", "0.3")},
             {"key": "prefetch_max_tokens", "description": "Approximate tokens the facts recalled before a turn may "
              "take, header included (0 = off: up to five facts). A fact that does not fit is left out whole; the budget "
-             "itself never cuts a line (the 300-character line cap still applies)", "default": current("prefetch_max_tokens", "0")},
+             f"itself never cuts a line (the {PREFETCH_LINE_CHARS}-character line cap still applies)",
+             "default": current("prefetch_max_tokens", "0")},
             {"key": "prefetch_presence_gate", "description": "Do not inject a fact this session already injected "
              "while it is still visible - its exact line inside a <memory-context> block, or its (fact_id, content) "
              "in a fact_store result. Off: today's window alone, byte for byte (an experiment while it is measured)",
@@ -969,9 +970,9 @@ class HolographicMemoryProvider(MemoryProvider):
              "default": current("embedding_url", "https://api.openai.com/v1")},
             {"key": "embedding_model", "description": "Embedding model; changing it makes every fact's vector again",
              "default": current("embedding_model", "text-embedding-3-small")},
-            {"key": "embedding_key_env", "description": "Name of the environment variable (e.g. in ~/.hermes/.env) "
-             "that holds the API key; the key itself is never written to config",
-             "default": current("embedding_key_env", "OPENAI_API_KEY")},
+            {"key": "embedding_key_env", "description": "Variable holding the key for this HTTPS endpoint. "
+             "Leave empty for no key. Only api.openai.com defaults to OPENAI_API_KEY. HTTP never sends a key.",
+             "default": embeddings.Settings(self._config).key_env},
             {"key": "embedding_prefetch_facts", "description": "Facts recalled before a turn on meaning alone, when "
              "they stand far out (0 = meaning only reorders facts that share words, and fact_store search uses it)",
              "default": current("embedding_prefetch_facts", "1"), "choices": ["0", "1", "2", "3"]},
@@ -1357,8 +1358,8 @@ class HolographicMemoryProvider(MemoryProvider):
                        attempt_line: bool = True) -> tuple[list[dict], list[str]]:
         """The facts whose lines fit prefetch_max_tokens with the header (and the journal's attempt line), in ranking
         order. A line that does not fit is left out whole, never cut here — a cut fact can lose its "not", its condition
-        or its date; a later, shorter one may still fit. The lines arrive already capped by _one_line (300
-        characters), which the budget neither adds nor lifts. Counts and ids are reported, never text."""
+        or its date. A later, shorter one may still fit. _one_line applies PREFETCH_LINE_CHARS before this step.
+        Counts and ids are reported, never text."""
         used = approx_tokens(_PREFETCH_HEADER)
         if attempt_line and self._experience and self._tool_writable:  # known only after; its length is fixed
             used += approx_tokens(_ATTEMPT_PREFIX + "0" * _ATTEMPT_ID_CHARS)
@@ -1796,6 +1797,9 @@ class HolographicMemoryProvider(MemoryProvider):
                 self._receipted[session].discard(dropped_rev)
             if session in self._graced:
                 self._graced[session].pop(dropped_rev, None)  # the evicted revision's grace mark goes with it
+        self._trim_injected()
+
+    def _trim_injected(self) -> None:
         while len(self._injected) > _MAX_TRACKED_SESSIONS:
             dropped, _ = self._injected.popitem(last=False)
             self._turns.pop(dropped, None)

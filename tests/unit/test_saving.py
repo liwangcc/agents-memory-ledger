@@ -5,6 +5,20 @@ in a temporary store."""
 CUE = "[Memory] If this message states something worth keeping"
 
 
+def test_model_free_reminders_recognize_durable_preferences_in_other_languages(memory):
+    examples = (
+        "Yo prefiero los informes en español.", "Je préfère les dates en format ISO.",
+        "Ich bevorzuge kurze Antworten.", "Eu prefiro respostas em português.",
+        "Я предпочитаю краткие ответы.", "今後は日本語で答えてください。", "앞으로는 한국어로 답해 주세요.",
+        "Mulai sekarang gunakan bahasa Indonesia.", "أنا أفضل الإجابات القصيرة.", "จำไว้ว่าให้ตอบเป็นภาษาไทย",
+    )
+    turn = {"agent": "test", "session_id": "language", "source": "person"}
+    for prompt in examples:
+        assert memory.recall(prompt, **turn)["reminded"] == "words", prompt
+        assert not memory.recall("Explain this example.\n```\n" + prompt + "\n```", **turn)["reminded"]
+    assert memory.status()["database"]["facts"] == 3
+
+
 def test_an_agent_is_told_about_recall_and_reminded_in_the_turn(memory):
     store = next(tool for tool in memory.tool_schemas() if tool["name"] == "fact_store")
     introduction = store["description"].splitlines()[0]

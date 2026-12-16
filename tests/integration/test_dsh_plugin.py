@@ -56,7 +56,7 @@ def test_the_dsh_plugin_recalls_asks_through_dsh_and_tells_of_changes(data, tmp_
     assert turn["name"] == "agents-memory-ledger" and len(turn["recalled"]) == 1, turn
     assert f"#{fact['fact_id']} " in turn["recalled"][0]["text"]
     assert turn["recalled"][0]["source"] == "agents-memory-ledger" and turn["recalled"][0]["role"] == "user"
-    assert turn["subagent"] == 1 and turn["empty"] == 0
+    assert turn["subagent"] == 1 and turn["empty"] == 0 and turn["host"] == 3
     ran = {"decision": {"kind": "allow"}, "by": "plugin", "error": False}
     for key in ("allowed", "read", "never", "recall"):
         assert {name: turn[key].get(name) for name in ran} == ran, (key, turn[key])

@@ -53,7 +53,7 @@ def test_a_message_is_reminded_for_by_the_adapter_where_the_sidecar_holds_one(me
         raise ConnectionRefusedError(route)  # the library's own request: nothing embeds here
 
     monkeypatch.setattr(memory, "_ask", ask)
-    monkeypatch.setattr(memory.provider, "prefetch", lambda query, session_id="": "")  # the engine's own lookups aside
+    monkeypatch.setattr(memory.provider, "prefetch", lambda query, **kwargs: "")  # the engine's own lookups aside
     monkeypatch.setattr(memory.provider, "_judge_status", lambda: {"ok": True, "judge": True, **holds})
     assert recall(KETTLE)["reminded"] == "" and sent == []  # no sidecar for this store: nothing is sent anywhere
     monkeypatch.setattr(memory.provider, "_sem_enabled", True)

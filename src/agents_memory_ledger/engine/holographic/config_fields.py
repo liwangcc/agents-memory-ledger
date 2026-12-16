@@ -24,10 +24,9 @@ def stored(hermes_home: str, load: Callable[[], dict]) -> dict:
 
 
 def to_save(values: dict, stored_now: dict) -> dict:
-    """The submitted fields as setup writes them. A cleared one (None) that is stored is written empty, which the
-    plugin reads as unset (the merging writer cannot drop a key); one never stored is left out, not written as null.
-    An API key pasted where its variable's name goes is refused before it reaches config.yaml."""
+    """Only clear fields already stored. Clearing a key variable disables authentication.
+    Reject a pasted API key before it reaches config.yaml."""
     name = values.get("embedding_key_env")
-    if isinstance(name, str) and (not _RE_ENV_NAME.fullmatch(name) or _RE_KEY_PREFIX.match(name)):
+    if isinstance(name, str) and name.strip() and (not _RE_ENV_NAME.fullmatch(name) or _RE_KEY_PREFIX.match(name)):
         raise ValueError("API key variable must be the name of an environment variable, not the key itself")
     return {key: value for key, value in values.items() if value is not None or key in stored_now}

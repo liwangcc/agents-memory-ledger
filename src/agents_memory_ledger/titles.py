@@ -9,7 +9,7 @@ import re
 
 CHARS = 40  # the engine's limit for one keyword
 _TAKES = ("add", "update", "change", "correct")  # fact_store's actions that take a title
-_LISTED = re.compile(r"^#(\d+)=(.*)$", re.M)  # a fact listed by its label
+_LISTED = re.compile(r"^#(\d+)=(.*)$", re.MULTILINE)  # a fact listed by its label
 
 
 def describe(schema: dict) -> None:
@@ -33,6 +33,7 @@ class Titles:
 
     def __init__(self, store, engine, fact_id, held):
         self._store, self._split_tags, self._fact_id, self._held = store, engine.split_tags, fact_id, held
+        self._engine = engine
 
     def _keywords(self, fact) -> list | None:
         """The keywords of a current fact; None when *fact* is none."""
@@ -109,7 +110,7 @@ class Titles:
             if row is None:
                 return found[0]
             title = (self._split_tags(row["tags"])[1] or [""])[0]
-            if title and label != " ".join((row["content"] or "").split()):
+            if title and self._engine.safe_to_show(title) and label != " ".join((row["content"] or "").split()):
                 label = title
             return f"#{fact}={label}" + (" +document" if fact in held else "")
 

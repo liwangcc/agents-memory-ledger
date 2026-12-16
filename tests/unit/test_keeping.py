@@ -42,8 +42,9 @@ def test_a_sentence_closer_to_a_line_to_keep_brings_the_reminder():
     assert [text for batch in asked for text in batch] == KEEP + PLAIN
     assert library.like(RULE, 1.0) and not library.like(ASK, 1.0) and not library.like("ok", 1.0)
     assert library.like(f"Fix the failing test first.\n{RULE}\nThen run the build", 1.0)
-    assert keeping.pieces("好。把构建跑一遍；然后看日志吗？" + "word " * 100) == [
-        "把构建跑一遍；", "然后看日志吗？", ("word " * 100)[:200]]
+    sentences = keeping.pieces("好。把构建跑一遍；然后看日志吗？Start " + "word " * 100 + "finish")
+    assert sentences[:2] == ["把构建跑一遍；", "然后看日志吗？"]
+    assert len(sentences[2]) <= 200 and sentences[2].startswith("Start ") and sentences[2].endswith("finish")
     assert len(keeping.pieces("\n".join(f"this is line number {n}" for n in range(40)))) == 12
     # what the person wrote, not what was pasted with it: a fenced block, an indented line (a frame of a trace), a
     # line with a time before it (a log); nor a fragment of a few words
@@ -70,7 +71,7 @@ def test_a_message_the_word_list_misses_is_reminded_for_where_a_sidecar_embeds(m
     memory._keeping = keeping.Library(embedder(asked=asked))
     assert CUE not in said(RULE) and asked == []  # no sidecar for this store: nothing is sent anywhere
     monkeypatch.setattr(memory.provider, "_sem_enabled", True)
-    monkeypatch.setattr(memory.provider, "prefetch", lambda query, session_id="": "")  # the engine's own lookups aside
+    monkeypatch.setattr(memory.provider, "prefetch", lambda query, **kwargs: "")  # the engine's own lookups aside
     memory._keeping.load()
     asked.clear()
     found = memory.recall(RULE, agent="codex", session_id="s", source="person")
@@ -81,7 +82,7 @@ def test_a_message_the_word_list_misses_is_reminded_for_where_a_sidecar_embeds(m
     assert asked == [[RULE], [ASK]]
     assert memory.saving["reminded"] == 2 and memory.saving["by_meaning"] == 1
 
-    def late(query, session_id=""):  # the sidecar let this recall's own lookup run out of time
+    def late(query, **kwargs):  # the sidecar let this recall's own lookup run out of time
         memory.provider.observer.asked("/candidates", "TimeoutError")
         return ""
 

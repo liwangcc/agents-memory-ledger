@@ -18,6 +18,8 @@ import threading
 import time
 from pathlib import Path
 
+from . import user_input
+
 try:
     import numpy as np
 except ImportError:  # the engine runs without it too: then only the word list reminds
@@ -90,7 +92,7 @@ def written(prompt: str) -> str:
 def pieces(prompt: str) -> list[str]:
     """The sentences of a message that are compared: what the person wrote (written), without pieces of fewer than
     a few words. shortcut: of more than twelve sentences only those at the two ends."""
-    found = [piece.strip()[:_LONGEST] for piece in _SPLIT.split(written(prompt))]
+    found = [user_input.ends(piece.strip(), _LONGEST, "…") for piece in _SPLIT.split(written(prompt))]
     found = [piece for piece in found
              if len(_CJK.findall(piece)) + len(_WORD.findall(_CJK.sub(" ", piece))) >= _FEWEST]
     return found if len(found) <= 2 * _EACH_END else found[:_EACH_END] + found[-_EACH_END:]

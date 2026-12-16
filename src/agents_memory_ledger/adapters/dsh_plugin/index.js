@@ -105,8 +105,10 @@ export function apply(ctx, config) {
     if (messages.length === 0) return next()
     let found = null
     try { // whatever fails here, the step goes on without recalled memory
-      const prompt = messages.flatMap((one) => one.content).filter((block) => block.type === "text")
+      const prompt = messages.filter((one) => one.role === "user" && (!one.source || one.source.kind === "user"))
+        .flatMap((one) => one.content).filter((block) => block.type === "text")
         .map((block) => block.text).join("")
+      if (!prompt.trim()) return next()
       // dsh does not say who wrote a message; input steered into a running step keeps its turn and recalls nothing
       found = await service("POST", "/v1/recall", { prompt, session_id: agent.session.header.id, turn_id: String(turn),
         source: subagents.has(agent) ? "background" : "unverified" })

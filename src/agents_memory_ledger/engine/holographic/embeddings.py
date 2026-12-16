@@ -128,7 +128,8 @@ def _facts(count: int) -> str:
 
 
 _RE_ENV_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,127}")
-_RE_KEY_PREFIX = re.compile(r"(?:sk|pk|rk)[-_]|AIza|gh[pousr]_|github_pat_|xox[abprs]-|glpat-|AKIA[0-9A-Z]{8}")
+_RE_KEY_PREFIX = re.compile(r"(?:sk|pk|rk)[-_]|(?:hf|npm)_[A-Za-z0-9]{20,}|AIza|gh[pousr]_|github_pat_|"
+                            r"xox[abprs]-|glpat-|AKIA[0-9A-Z]{8}")
 
 
 def text_hash(text: str) -> str:
@@ -169,7 +170,10 @@ class Settings:
     def __init__(self, config: dict):
         self.url = str(config.get("embedding_url") or "https://api.openai.com/v1").strip()
         self.model = str(config.get("embedding_model") or "text-embedding-3-small").strip()
-        self.key_env = str(config.get("embedding_key_env") or "OPENAI_API_KEY").strip()
+        # An implicit key belongs only to its own origin. An explicit empty value disables key lookup.
+        official = re.match(r"(?ai)^https://api\.openai\.com(?::443)?(?:/|$)", self.url)
+        default = "OPENAI_API_KEY" if official else ""
+        self.key_env = str(config.get("embedding_key_env", default) or "").strip()
         self.dimensions = _number(config, "embedding_dimensions", None, 1, 65536, int)
         # under the core's bound on an external provider's prefetch (8 s), with room for the words
         self.timeout = _number(config, "embedding_timeout", 3.0, 0.5, 6.0)
@@ -230,6 +234,8 @@ def _endpoint(url: str) -> tuple[str | None, bool, str]:
         return None, False, "embedding_url is not a valid address"
     if parts.scheme not in ("https", "http") or not host:
         return None, False, "embedding_url is not an http(s) address"
+    if parts.username is not None or parts.password is not None:
+        return None, False, "embedding_url must not contain credentials"
     local = _local(host)
     if parts.scheme == "http" and not local:
         return None, False, "embedding_url sends plain http to a public host: use https"
@@ -348,6 +354,8 @@ class Embedder:
         self.last_batch = ""
 
     def _key(self) -> str:
+        if not self._url or not self._url.startswith("https://"):
+            return ""
         return str(self._environ.get(self.settings.key_env) or "").strip() if self.settings.key_env else ""
 
     def unavailable(self) -> str:
@@ -365,7 +373,7 @@ class Embedder:
             return "embedding_key_env must be the name of an environment variable, not the key itself"
         key = self._key()
         if not key and not self._local:
-            return f"{self.settings.key_env} is not set"
+            return f"{name} is not set" if name else "set embedding_key_env for this HTTPS endpoint"
         if any(c.isspace() or ord(c) < 32 or ord(c) == 127 for c in key):
             return f"the value of {self.settings.key_env} has a space or a control character inside"
         return ""

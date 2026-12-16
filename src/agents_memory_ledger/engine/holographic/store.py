@@ -209,8 +209,8 @@ class MemoryStore(EntityMixin, GraphMixin, HistoryMixin, ExperienceMixin):
                                                           "migrated": False, "generation": 0}
             entry["refs"] += 1
             self._entry, self._conn, self._lock = entry, entry["conn"], entry["lock"]
-        with self._lock:  # schema initialised once per shared connection; migrated by the first writer
-            try:
+        try:
+            with self._lock:  # schema initialised once per shared connection, migrated by the first writer
                 if not entry["ready"]:
                     self._init_db()
                     entry["ready"] = True
@@ -224,9 +224,10 @@ class MemoryStore(EntityMixin, GraphMixin, HistoryMixin, ExperienceMixin):
                     self._drop_orphan_vectors()  # facts an older version deleted while this process held the file
                     self.drop_orphan_confirmations()  # the same for confirmations (review 2026-10-15)
                     self.scrub()  # a forget whose file rewrite another process blocked: retried by every writer open
-            except BaseException:
-                self.close()  # drop our reference; a broken connection must not stay registered
-                raise
+        except BaseException:
+            # close takes _shared_guard. release_all_under takes that guard before the connection lock.
+            self.close()
+            raise
         _restrict_permissions(self.db_path)
 
     def _init_db(self) -> None:
@@ -362,7 +363,7 @@ class MemoryStore(EntityMixin, GraphMixin, HistoryMixin, ExperienceMixin):
 
     @contextlib.contextmanager
     def _tx(self):
-        """One write transaction (BEGIN IMMEDIATE ... COMMIT, ROLLBACK on error); nested calls join the outer one.
+        """One write transaction. Savepoints isolate inner failures that an outer caller handles.
 
         The COMMIT is inside the guard: in rollback-journal mode (the core keeps DELETE on a SQLite it deems
         WAL-reset-vulnerable, and on NFS / SMB) a reader in another process makes COMMIT fail with "database is
@@ -370,7 +371,20 @@ class MemoryStore(EntityMixin, GraphMixin, HistoryMixin, ExperienceMixin):
         every later _tx() would join that dangling transaction and nothing would ever be committed again."""
         with self._lock:
             if self._conn.in_transaction:
-                yield
+                # SQLite resolves a repeated savepoint name to the innermost active one.
+                pending = getattr(_SPLITS, "pending", [])
+                mark = len(pending)
+                self._conn.execute("SAVEPOINT ledger_nested")
+                try:
+                    yield
+                    self._conn.execute("RELEASE ledger_nested")
+                except BaseException:
+                    del pending[mark:]
+                    self._bump()
+                    if self._conn.in_transaction:
+                        self._conn.execute("ROLLBACK TO ledger_nested")
+                        self._conn.execute("RELEASE ledger_nested")
+                    raise
                 return
             self._conn.execute("BEGIN IMMEDIATE")
             try:

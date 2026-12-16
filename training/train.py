@@ -407,11 +407,40 @@ def dev_reference(dev, gaps):
     ]
 
 
+def task_data(answers, race, folder, init, history_review=False):
+    from task_recall import sealed
+    from v4_data import FILTERED_ROUND, LEGACY_SHA, file_sha, row_hashes
+
+    rows, audit = sealed(folder)
+    data, source = dataset("judge", answers, race, "v4", FILTERED_ROUND)
+    items = [(row, label) for row in rows for label in ("yes", "no")]
+    prompts = [judge_prompt(row[label], row["fact"]) for row, label in items]
+    tokens = answers.tokenizer(prompts, add_special_tokens=False, verbose=False)["input_ids"]
+    for (row, label), ids in zip(items, tokens, strict=True):
+        if len(ids) > 512:
+            raise ValueError(f"Task input exceeds 512 tokens: {row['id']}")
+        data.append(Example(ids, int(label == "yes"), "judge", row["kind"],
+                            f"task-v2/{row['id']}/{label}", row["split"] == "dev"))
+    source["files"].append(dict(path=path_name(folder / "rows.jsonl"), sha256=audit["dataset_sha256"],
+                                rows=len(items)))
+    source.update(task_v2=dict(init=init, legacy_sha256=LEGACY_SHA if init == "resume" else None,
+                               audit_sha256=file_sha(folder / "audit.json"), writer_sha256=audit["writers"]),
+                  counts={s: {"judge": sum(x.dev == dev for x in data)} for s, dev in (("train", False), ("dev", True))},
+                  encoded_rows_sha256=row_hashes(data),
+                  split_sha256=digest("\n".join(f"{x.key}:{int(x.dev)}" for x in data).encode()))
+    if history_review:
+        from history_review import apply_review
+        return apply_review(data, source)
+    return data, source
+
+
 def run(args):
     start = time.perf_counter()
     set_seed(SEED)
     answers = lora.Answers(args.base, args.recipe)
-    if args.writer_arm:
+    if args.task_v2:
+        data, source = task_data(answers, args.recall_race, args.task_v2, args.init, args.history_review)
+    elif args.writer_arm:
         data, source = writer_dataset(args.task, answers, args.recall_race, args.recipe, args.data_round, args.writer_arm)
         source["writer_comparison"]["local_audit_sha256"] = args.writer_intake
     else:
@@ -429,9 +458,14 @@ def run(args):
     model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
     scope = args.targets or ("all-linear" if args.recipe == "v2" else "qv")
     targets = "all-linear" if scope == "all-linear" else ["q_proj", "v_proj"]
-    model = get_peft_model(
-        model, LoraConfig(task_type="CAUSAL_LM", r=16, lora_alpha=16, lora_dropout=0, target_modules=targets)
-    )
+    if args.init == "resume":
+        sys.path.insert(0, str(ROOT / "benchmarks"))
+        from judge import legacy_adapter
+        model = legacy_adapter(model, ROOT / "models/recall-lora")
+    else:
+        model = get_peft_model(
+            model, LoraConfig(task_type="CAUSAL_LM", r=16, lora_alpha=16, lora_dropout=0, target_modules=targets)
+        )
     counts = check_layers(model, scope == "all-linear", 28 if v4 else 24)
     if args.recipe == "v3" and scope == "qv" and counts != [0, 0, 0, 2] * 6:
         raise ValueError(f"Unexpected Qwen3.5-0.8B q/v coverage: {counts}")
@@ -463,7 +497,7 @@ def run(args):
         rental_cost=0,
         hyperparameters=dict(
             rank=16,
-            alpha=16,
+            alpha=32 if args.init == "resume" else 16,
             dropout=0,
             target_modules=targets,
             modules_per_layer=counts,
@@ -585,7 +619,21 @@ def verify(args):
     arm = meta["data"].get("writer_comparison", {}).get("arm")
     if args.writer_arm and args.writer_arm != arm:
         raise ValueError("Writer arm differs from the archived run")
-    if arm:
+    if "task_v2" in meta["data"]:
+        saved = meta["data"]["task_v2"]
+        if not args.task_v2:
+            raise ValueError("Pass the sealed --task-v2 directory for verification")
+        reviewed = "history_review" in meta["data"]
+        if args.history_review and not reviewed:
+            raise ValueError("This run did not use the historical review")
+        data, source = task_data(answers, args.recall_race, args.task_v2, saved["init"], reviewed)
+        if source.get("history_review") != meta["data"].get("history_review"):
+            raise ValueError("History review changed")
+        if source["task_v2"] != saved or source["encoded_rows_sha256"] != meta["data"]["encoded_rows_sha256"]:
+            raise ValueError("Task inputs changed")
+    elif args.task_v2:
+        raise ValueError("This archive did not train on task-v2")
+    elif arm:
         data, source = writer_dataset(args.task, answers, args.recall_race, args.recipe, archived_round, arm)
     else:
         data, source = dataset(args.task, answers, args.recall_race, args.recipe, archived_round)
@@ -633,7 +681,18 @@ def main():
     parser.add_argument("--micro-batch", type=int, choices=(8, 16), default=16)
     parser.add_argument("--writer-arm", choices=("D", "G", "Q", "GQ", "DGQ", "R8"), help="Frozen reminder data arm.")
     parser.add_argument("--verify", action="store_true", help="Rescore this run's first 100 dev examples.")
+    parser.add_argument("--task-v2", type=Path, help="Sealed task pair directory, v4 judge only.")
+    parser.add_argument("--history-review", action="store_true", help="Apply the frozen 20261214 training pair decisions.")
+    parser.add_argument("--init", choices=("fresh", "resume"), default="fresh",
+                        help="For task-v2 only. Resume initializes a new run from recall-lora.")
+    parser.add_argument("--check-data", action="store_true", help="Only tokenize task-v2 and audit replay on CPU.")
     args = parser.parse_args()
+    if args.task_v2:
+        if (args.recipe, args.task) != ("v4", "judge") or args.writer_arm or args.data_round:
+            parser.error("--task-v2 requires v4 judge without a writer arm or another data round")
+        args.task_v2 = args.task_v2.resolve()
+    elif args.init == "resume" or args.check_data or args.history_review:
+        parser.error("--init resume, --check-data and --history-review require --task-v2")
     if args.writer_arm:
         if (args.recipe, args.task) != (("v3", "mixed") if args.writer_arm == "R8" else ("v4", "keep")):
             parser.error("R8 uses v3 mixed; all other writer arms use v4 keep")
@@ -649,6 +708,8 @@ def main():
         if args.revision and args.revision != REVISION:
             parser.error("Wrong v4 revision")
         args.revision = REVISION
+        if args.task_v2 and not args.verify and not args.parity_report:
+            args.parity_report = args.task_v2.parent / "parity.json"
         if not args.verify:
             if not args.parity_report:
                 parser.error("v4 training requires --parity-report")
@@ -656,6 +717,12 @@ def main():
     elif args.data_round and args.recipe != "v3":
         parser.error("--data-round requires the v3 recipe")
     args.base = args.base.resolve()
+    if args.check_data:
+        if args.verify:
+            parser.error("--check-data and --verify cannot be combined")
+        _, source = task_data(lora.Answers(args.base, "v4"), args.recall_race, args.task_v2, args.init, args.history_review)
+        print(json.dumps({k: source[k] for k in ("counts", "truncated", "encoded_rows_sha256", "task_v2")}, indent=2))
+        return
     if not args.revision:
         metadata_file = args.base / ".cache/huggingface/download/config.json.metadata"
         args.revision = metadata_file.read_text().splitlines()[0] if metadata_file.is_file() else args.base.name

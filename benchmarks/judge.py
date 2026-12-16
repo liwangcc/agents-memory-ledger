@@ -205,7 +205,7 @@ def measurement(read, rows):
     return stats
 
 
-def evaluate(base, adapter, rows, *, unmerged=False, pair_scores=None, timed=True):
+def evaluate(base, adapter, rows, *, unmerged=False, pair_scores=None, timed=True, details=None):
     read = scorer(base, adapter, unmerged=unmerged)
     torch.cuda.reset_peak_memory_stats()
     timing = measurement(read, rows) if timed else {}
@@ -222,7 +222,10 @@ def evaluate(base, adapter, rows, *, unmerged=False, pair_scores=None, timed=Tru
         ]
         words = {d["key"] for d in docs if d["words"]}
         allowed = {d["key"] for d in docs if d["addable"]}
-        full[row["key"]] = rule.decide(facts, row["base"], words, row["ask"], 0.55, 7, allowed.__contains__)[0]
+        shown, pointers = rule.decide(facts, row["base"], words, row["ask"], 0.55, 7, allowed.__contains__)
+        full[row["key"]] = shown
+        if details is not None:
+            details[row["key"]] = {"full": shown, "pointers": pointers}
     result = {g: metrics([r for r in rows if r["group"] == g], full) for g in ("test", "tasks", "dev")}
     tasks_without_t12 = [r for r in rows if r["group"] == "tasks" and r["key"] != "task:T12"]
     if len(tasks_without_t12) != 35:

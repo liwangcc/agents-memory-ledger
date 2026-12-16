@@ -23,6 +23,7 @@ from pathlib import Path
 
 from .. import client
 from .. import config as settings
+from .. import user_input
 
 _WAIT = 6.0  # seconds to reach or start the service, inside the 10 the hook is given (install.antigravity_entries)
 
@@ -45,9 +46,12 @@ def answer(event: dict, data_dir: Path, agent: str) -> dict:
         notice = found.get("notice", "") if status == 200 else ""
         return injected(notice) if notice else {}
     prompt = event.get("lastUserInput")
-    if not isinstance(prompt, str) or not prompt.strip():
+    words = user_input.clean(prompt) if isinstance(prompt, str) else ""
+    if not words:
         return {}
-    turn = "message-" + hashlib.sha256(prompt.encode("utf-8")).hexdigest()[:32]
+    # Metadata can change on a background wake. Hash all the user's words before clipping,
+    # while leaving the complete input available for the service's credential check.
+    turn = "message-" + hashlib.sha256(words.encode("utf-8")).hexdigest()[:32]
     body = {"prompt": prompt, "session_id": session, "source": "unverified", "turn_id": turn}
     status, found = client.call(client.ensure(data_dir, wait=_WAIT), "POST", "/v1/recall", body, agent=agent,
                                 timeout=7.0)

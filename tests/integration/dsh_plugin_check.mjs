@@ -55,6 +55,9 @@ async function run(exec) {
 if (phase === "turn") {
   agents.set("child-1", child)
   for (const listener of listeners["subagent/start"] ?? []) listener({ id: "child-1" })
+  const hostMessages = [{ ...said(process.env.ASK), role: "system" }, { ...said(process.env.ASK), role: "assistant" },
+    { ...said(process.env.ASK), source: { kind: "agents-memory-ledger" } }]
+  report.host = (await enter({ agent, messages: hostMessages, turn: 1 })).messages.length
   const mine = await enter({ agent, messages: [said(process.env.ASK)], turn: 1 })
   report.recalled = mine.messages.slice(1).map((one) => ({ text: one.content[0].text, source: one.source.kind,
     role: one.role }))

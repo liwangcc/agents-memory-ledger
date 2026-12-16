@@ -2,9 +2,9 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-**Measured, low-noise local long-term memory shared across AI coding agents.**
+**Local long-term memory for AI coding agents: it remembers what you told it, doesn't feed your agents outdated rules, follows you from one agent to the next — and hands over only the few facts that actually matter.**
 
-Instead of dumping an entire `MEMORY.md` or Obsidian Markdown folder into every prompt, Ledger keeps curated, versioned facts in one local SQLite store. Before each turn, a lightweight local sidecar (**BGE-M3** + one shared **Qwen3-Reranker-0.6B** base running two bundled 9 MB LoRAs for recall judging and save reminders) injects only relevant facts — and stays silent on small talk.
+Most setups either paste an ever-growing `MEMORY.md` / `CLAUDE.md` or a whole Markdown vault into every prompt, or retrieve the five nearest notes whether they help or not. Ledger keeps curated, versioned facts in one local SQLite store. Before each turn, a small local sidecar (**BGE-M3** + one shared **Qwen3-Reranker-0.6B** base running two bundled 9 MB LoRAs, one for recall and one for save reminders) decides which facts are worth the model's attention — and says nothing when none are.
 
 [Recommended Full Install (`-Full`)](#install-recommended-full-semantic--dual-lora) · [Public Benchmarks & 120K Code Stress Test](#benchmarks--resource-footprint) · [Client Support (7 Agents)](#client-support) · [Try It in a Fresh Chat](#try-it-in-a-fresh-chat) · [Download ZIP](https://github.com/liwangcc/agents-memory-ledger/archive/refs/heads/main.zip)
 
@@ -14,12 +14,32 @@ Instead of dumping an entire `MEMORY.md` or Obsidian Markdown folder into every 
 
 ## Why Ledger?
 
-| Problem | How Ledger solves it |
-|---|---|
-| **One agent, many chats** | Tell Claude Code that regression tests need a separate database. In a fresh chat about testing, Ledger recalls that rule before the first answer — even when phrased differently or in another language. When rules change, edit the fact in place with version history instead of piling up conflicting notes. |
-| **Multiple agents on one machine** | Codex, Claude Code, Hermes, Antigravity, OpenCode, DeepSeek Harness, and ZCode share one local loopback service and database. Change a deadline in Hermes and Codex receives an in-turn correction on its next tool return; stale writes are rejected by optimistic locking (`rev`). |
-| **Markdown / naive RAG noise** | Every component is benchmarked on public synthetic and holdout suites: cross-lingual semantic retrieval + LoRA reranking + LoRA save-reminder gating keep recall accurate while cutting non-target clutter. |
-| **Local-first & modest footprint** | Runs completely locally. Full dual-LoRA stack uses **~264 MiB system RAM** (service + sidecar) and **~2.4–2.5 GiB dedicated VRAM** — comfortable on an RTX 3060, laptop GPU, or 4 GB GPU. CPU-only semantic mode is also supported. |
+### It doesn't clutter the context
+
+Pushed memory is paid for on every turn, and what gets recalled is, by construction, whatever *looks* relevant: the most convincing kind of distraction. On the full 10-conversation LoCoMo, with one reader for every stack and noise counted in tokens:
+
+- Default Ledger carries **49%–63%** of the peers' non-evidence text (129 tokens per evidence question vs 204–262); the optional 2B profile carries **15%–19%** (39 tokens).
+- When it isn't sure, it stays quiet. On the 30 LongMemEval-S questions that should be refused, Ledger injected **nothing at all on 12** (2B profile: 23). Every peer sent five facts on all 30.
+
+### It doesn't poison the code
+
+A memory that looks right but isn't — a sibling module's config, a rule that has since changed — is worse than no memory. In a 120K-token real-codebase stress test (30 tasks, DeepSeek `xhigh`), the tasks that ended with poisoned rules written into code were **3** with Ledger, 6 with Hindsight-local and 9 with an Obsidian MOC; Ledger passed **20 / 30** (Hindsight-local 19, Obsidian 17, no memory 14, gold-facts-only ceiling 25).
+
+When a rule changes, Ledger edits the fact in place and keeps its version history, so the model is handed the rule that is current — not two conflicting versions to guess between.
+
+### It follows you across chats, agents and hardware
+
+- **Across chats and languages:** tell Claude Code that regression tests need a separate database, and in a fresh chat about testing — phrased differently, even in another language — Ledger recalls that rule before the first answer.
+- **Across agents:** Codex, Claude Code, Hermes, Antigravity, OpenCode, DeepSeek Harness and ZCode share one local service and store. Change a deadline in Hermes and Codex gets the correction on its next tool return; stale writes are rejected by optimistic locking (`rev`).
+- **Across hardware, fully local:** CPU-only semantic recall with BGE-M3; the standard dual-LoRA stack on any NVIDIA GPU with 4 GB or more (~264 MiB RAM + ~2.4–2.5 GiB VRAM); optional [Instinct 2B profiles](models/instinct-2b/README.md), INT8 aimed at 4 GiB cards and BF16 at about 6 GiB.
+
+### The trade-off, stated up front
+
+Ledger would rather say less than say something wrong. On answer-only leaderboards, where filling every slot pays, that costs a few points: default Ledger scores 41.06 word F1 on LoCoMo, Hindsight-local 43.40. Filled to the same five facts as the peers, Ledger scores 43.6–44.1, in the same band as the strongest peer, and still sends the highest share of evidence of any stack that sends five (23%–24% of body tokens vs 17%–22%). [Full tables](#benchmarks--resource-footprint).
+
+### "Won't stronger models just sort it out?"
+
+A stronger model reasons better, but it cannot reason its way to information that isn't in its context — such as which of two conflicting rules is the current one. And no product puts a user's entire history into every prompt: something always chooses what goes in. The only questions are who chooses, and how well. Ledger lets a small local model choose, so the expensive one only reads what made the cut.
 
 ---
 
