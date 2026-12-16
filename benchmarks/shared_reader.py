@@ -12,6 +12,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import requests
 from locomo_local import prepare
@@ -21,8 +22,30 @@ MODES = ("ledger", "hindsight-local", "mem0-plus", "mem0", "claudemem")
 MODEL = "deepseek-v4.1-flash-1017"
 SYSTEM = "Use only the notes. Give a short answer with no explanation. If unsupported, reply UNKNOWN."
 OUT = Path("results/full-local")
+CROSS16 = Path("results/cross-local-2b-20261216")
+ROUND = "cross12"
 thread = threading.local()
 shutdown = threading.Event()
+
+
+def use_cross16(modes=None):
+    """Second cross-evaluation: the three Ledger profiles the 3080 retrieved and the peers' archived retrieval,
+    read by a newer DeepSeek snapshot (the first round's reader is gone). modes limits which rows are read."""
+    global MODES, MODEL, OUT, ROUND
+    every = ("ledger", "ledger-2b-bf16", "ledger-2b-int8") + MODES[1:]
+    MODES = tuple(modes.split(",")) if modes else every
+    assert set(MODES) <= set(every) | {m + "-fill5" for m in every[:3]}, MODES
+    MODEL, OUT, ROUND = "deepseek-v4.1-flash-1214", CROSS16 / "reader", "cross16"
+
+
+def retrieved(name, mode):
+    """A retrieval receipt: this round's Ledger profiles under CROSS16/3080 (filled-to-five ones under CROSS16/fill5,
+    built by cross16_fill.py), everything else as archived."""
+    if ROUND == "cross16" and mode.endswith("-fill5"):
+        return CROSS16 / "fill5" / name
+    if ROUND == "cross16" and mode.startswith("ledger"):
+        return CROSS16 / "3080" / mode / name
+    return Path("results/full-local" if name.startswith("lme-") else "results") / name
 
 
 def digest(data):
@@ -36,13 +59,13 @@ def source(dataset):
     return json.loads(data)
 
 
-def locomo_jobs(data, modes=MODES):
+def locomo_jobs(data, modes=None):
     for i, sample in enumerate(data):
         fixture = prepare(sample)
         facts = {f["id"]: f["content"] for f in fixture["facts"]}
-        for mode in modes:
+        for mode in modes or MODES:
             retrieval = "ledger" if mode == "none" else mode
-            file = Path(f"results/locomo-dated-{i}-{retrieval}.json")
+            file = retrieved(f"locomo-dated-{i}-{retrieval}.json", retrieval)
             if not file.exists():
                 continue
             try:
@@ -61,7 +84,7 @@ def locomo_jobs(data, modes=MODES):
 
 def lme_jobs(data):
     for mode in MODES:
-        path = OUT / f"lme-{mode}.jsonl"
+        path = retrieved(f"lme-{mode}.jsonl", mode)
         if not path.exists():
             continue
         rows = [json.loads(line) for line in path.read_bytes().splitlines()]
@@ -120,7 +143,10 @@ def answer(prompt, judge=False):
         body["messages"] = body["messages"][1:]
         body["max_tokens"] = 10
     base = os.environ["QWEN_BASE_URL"].rstrip("/")
-    if base != "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1":
+    url = urlsplit(base)
+    if (url.scheme, url.path, url.query, url.port) != ("https", "/compatible-mode/v1", "", None) or not (
+        url.hostname or ""
+    ).endswith(".aliyuncs.com"):
         raise ValueError("unexpected subscription endpoint")
     error = "incomplete response"
     for attempt in range(5):
@@ -172,9 +198,14 @@ def main():
     p.add_argument("--pointers", action="store_true")
     p.add_argument("--control", choices=("none", "bge"))
     p.add_argument("--judge-script", type=Path, help="Path to LongMemEval evaluate_qa.py, scoring phase only")
-    p.add_argument("--jobs", type=int, default=7, choices=range(1, 9))
+    p.add_argument("--jobs", type=int, default=7, choices=range(1, 33))
+    p.add_argument("--round", choices=("cross12", "cross16"), default="cross12")
+    p.add_argument("--modes", help="cross16 only: comma-separated rows to read, all by default")
     args = p.parse_args()
     judge = args.judge_script is not None
+    if args.round == "cross16":
+        assert not args.pointers
+        use_cross16(args.modes)
     if args.pointers:
         from pointer_diagnostics import pointer_jobs
 

@@ -27,21 +27,38 @@ Instead of dumping an entire `MEMORY.md` or Obsidian Markdown folder into every 
 
 ### 1. Public Memory Benchmarks (Full 10-Conv LoCoMo + LongMemEval-S) & 120K Real-Code Anti-Poisoning
 
-Measured completely locally on the same RTX 4060 Laptop (8 GB VRAM) with the same **DeepSeek** reader across two independent full evaluations:
+Measured with fully local memory stacks and a **DeepSeek** reader across two independent full evaluations:
 
 #### A. Full Public Conversational Memory: LoCoMo (10 Convs, 1,986 Qs) + LongMemEval-S (102 Qs)
 
-Identical dated text chunks, identical DeepSeek reader (`temperature=0`), up to 5 facts per query across 5 local memory stacks (full methodology, per-query CSV, and 12,666 deduplicated receipts in [`results/full-local/README.md`](results/full-local/README.md) · [`metrics.md`](results/full-local/metrics.md)):
+Identical dated text chunks, one reader for every row (`deepseek-v4.1-flash-1214`, `temperature=0`), at most 5 bodies per question. Ledger's three recall tiers were retrieved on one RTX 3080 from the same commit; the peers' retrieval is the archived December 12 run. The peers always send 5 bodies, while Ledger's gate sends fewer, or none, when it is unsure, so Ledger is listed both ways: its default gate, and filled to 5 like the peers (its own picks first, empty slots filled from the archived BGE-M3 cosine top 5). Method, receipts and reproduction: [`results/cross-local-2b-20261216/README.md`](results/cross-local-2b-20261216/README.md).
 
-| Local stack (Full LoCoMo 10 convs, 1,986 Qs) | Hit (/1,527) | All-found (/1,527) | **Evidence Precision** | Upstream F1 | Word F1 | Adv. Abstain (/446) | Avg Body Tokens | LongMemEval-S Update (/72) · Abstain Silence (/30) · Tok |
-|---|---:|---:|---:|---:|---:|---:|---:|---|
-| **Ledger Full Dual-LoRA** | 1,168 | 960 | **28.54% (#1, 9/9 on unseen convs)** | **38.97** *(94.5% of best)* | 41.15 | 422 | **186.0 (-43%)** | 53/72 · **12/30 silent (0 tok)** · **228.6 tok** |
-| Hindsight-local (`hs-rerank-1`) | **1,265** | **1,050** | 19.29% | **41.24** | **44.81** | 420 | 326.5 | **58/72** · 0/30 *(30/30 full-5)* · 399.3 tok |
-| Mem0-plus (`fastembed+BM25+spaCy`) | 1,158 | 948 | 17.17% | 37.09 | 41.17 | **426** | 300.9 | **58/72** · 0/30 *(30/30 full-5)* · 404.9 tok |
-| Mem0 / BGE-M3 Top-5 | 1,112 | 902 | 16.23% | 35.44 | 39.16 | 420 | 252.7 | 56/72 · 0/30 *(30/30 full-5)* · 401.0 tok |
-| Claude-Mem local | 926 | 768 | 12.97% | 31.75 | 34.99 | 425 | 279.3 | 56/72 · 0/30 *(30/30 full-5)* · 374.8 tok |
+| Local stack | Placement | LoCoMo Word F1 | Evidence in body (/1,527) | Evidence share of body tokens | Noise tokens / evidence Q | Avg body tokens / Q | Adv. abstain (/446) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| **Ledger 2B INT8** | filled to 5 | 44.08 | 1,242 | 24.03% | 205.7 | 262.0 | 426 |
+| **Ledger 2B BF16** | filled to 5 | 44.02 | 1,240 | 24.00% | 205.6 | 261.8 | 427 |
+| **Ledger 0.6B** | filled to 5 | 43.63 | 1,258 | 22.97% | 221.1 | 282.2 | 429 |
+| Hindsight-local (`hs-rerank-1`) | always 5 | 43.40 | 1,265 | 20.61% | 261.7 | 326.5 | 426 |
+| Mem0-plus (`fastembed+BM25+spaCy`) | always 5 | 40.67 | 1,158 | 19.95% | 244.1 | 300.9 | 431 |
+| Mem0 / BGE-M3 Top-5 | always 5 | 39.44 | 1,112 | 21.74% | 203.7 | 252.7 | 425 |
+| Claude-Mem | always 5 | 34.51 | 926 | 16.55% | 234.1 | 279.3 | 432 |
+| **Ledger 0.6B** | default gate | 41.06 | 1,169 | 31.80% | 129.2 | 185.9 | 434 |
+| **Ledger 2B BF16** | default gate | 39.54 | 1,018 | 57.04% | 39.0 | 78.3 | 423 |
+| **Ledger 2B INT8** | default gate | 39.66 | 1,024 | 56.65% | 40.1 | 79.9 | 423 |
 
-- **94.5% of the top upstream F1 at 57% of the context tokens:** across all 9 unseen LoCoMo conversations, Ledger wins evidence precision **9 / 9** (`28.54%` vs `12.97%–19.29%`) and outperforms `Mem0-plus` (+1.88), `Mem0` (+3.53), and `Claude-Mem` (+7.22) on upstream F1; main remaining gaps are temporal localization, multi-hop completeness, and unpaired state overwrites (detailed honestly in [`results/full-local/README.md`](results/full-local/README.md)).
+| LongMemEval-S (102 Qs), default placement | Update judged correct (/72) | Abstention judged correct (/30) | Abstain Qs with no body (/30) |
+|---|---:|---:|---:|
+| **Ledger 0.6B** | 49 | 29 | 12 |
+| **Ledger 2B BF16** | 49 | 29 | 23 |
+| **Ledger 2B INT8** | 48 | 29 | 23 |
+| Hindsight-local | 53 | 30 | 0 |
+| Mem0-plus | 54 | 29 | 0 |
+| Mem0 | 54 | 30 | 0 |
+| Claude-Mem | 54 | 29 | 0 |
+
+- Word F1 is the mean word-level F1 over the 1,540 answerable questions (0–100). Evidence share and noise are counted in tokens on the 1,527 evidence questions; noise is body text that is not labeled evidence. Counted by facts instead of tokens, Hindsight-local's evidence share is 19.29% and filled Ledger's 18.6%–18.9%.
+- With an empty body the reader abstains every time, so on this benchmark the tokens the gate saves are paid for in F1. The filled rows are Ledger's picks without the gate; the empty slots follow BGE-M3 order, an offline counterfactual rather than a product mode. LongMemEval-S was not filled.
+- The previous run (December 12, retired reader snapshot `1017`, with upstream F1 and a per-query CSV) is in [`results/full-local/README.md`](results/full-local/README.md). The two runs are not directly comparable: the newer reader abstains more on every row.
 
 #### B. 120K Real-Codebase Anti-Poisoning Stress Test (30 Tasks × 5 Arms = 150 DeepSeek `xhigh` Runs)
 
@@ -60,50 +77,7 @@ Clean single-turn chat benchmarks rarely penalize stuffing 5 noisy facts into ev
 
 ---
 
-### 2. External 3-way comparison on 100 queries: Ledger vs. Holographic vs. Obsidian (Hermes CLI)
-
-![Agents' Memory Ledger vs. Holographic v0.30.1 vs. Obsidian MOC benchmark comparison](docs/images/benchmark-comparison.svg)
-
-Measured on the **exact same** 100% synthetic 30-fact, 100-query bilingual & distractor suite ([`benchmarks/synthetic-semantic.json`](benchmarks/synthetic-semantic.json): 30 fictional engineering rules, 60 positive queries mixing named + zero-lexical-overlap cross-lingual paraphrases, 40 negative queries including general CS distractors sharing keywords with stored facts; Windows + RTX 4060 Laptop GPU):
-
-- **Upstream Holographic `v0.30.1`** ([`benchmarks/run_holographic.py`](benchmarks/run_holographic.py)): unmodified upstream provider (commit `76689f95`), tested both **with its native `embeddings: on` + z-score outlier gate (`z_bar(N, margin=1.0)`) using the exact same local `bge-m3`** and lexical-only.
-- **Obsidian Vault + Standing MOC** ([`benchmarks/run_obsidian.py`](benchmarks/run_obsidian.py)): modeled after mainstream X (Karpathy LLM Wiki), YouTube (MOC + `CLAUDE.md`), and Douyin/Bilibili tutorials — two Markdown folders (`notes/engineering/`, `notes/operations/`, 30 notes with YAML frontmatter & `[[wikilinks]]`) + standing `index.md` MOC (~826 tokens/turn), driven by **Hermes CLI** (`deepseek-v4.1-flash-1017`, `--reasoning none`, isolated `--ignore-rules -t file`).
-
-| System (same 30 facts, 100 queries) | Recall (Hit@5, /60) | Item Precision / SNR | Token Signal Density *(target / memory tokens)* | False alarms (/40 neg) | Retrieval latency (P50 / P95) | Memory token overhead / query | Extra tool calls | Local RAM / VRAM |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **Ledger Full Stack (`bge-m3` + `Qwen3-Reranker-0.6B` + `recall-lora` + `keep-lora`)** | **60 / 60 (100.0%)** | **88.2% (7.50 : 1)** | **50.0%** *(1,444 / 2,888)* | **8 / 40** *(32/40 inject 0 tok)* | **140.8 / 165.8 ms** | **~29 tokens** | **0** | 264 MiB / 2.37 GiB |
-| Ledger (`bge-m3` embedding only) | 57 / 60 (95.0%) | 72.2% (2.59 : 1) | 41.4% | 18 / 40 | 52.4 / 71.8 ms | ~33 tokens | **0** | 205 MiB / 1.21 GiB |
-| Ledger (lexical-only fallback) | 42 / 60 (70.0%) | 68.9% (2.21 : 1) | 39.6% | 15 / 40 | 24.6 / 29.9 ms | ~26 tokens | **0** | 98 MiB / 0 |
-| Upstream Holographic `v0.30.1` + **`bge-m3` outlier gate** *(same kw)* | 49 / 60 (81.7%) | 70.0% (2.33 : 1) | 40.1% | 17 / 40 | 29.6 / 50.0 ms *(in-process + local HTTP)* | ~29 tokens | **0** | ~1.2 GiB VRAM |
-| Upstream Holographic `v0.30.1` + **`bge-m3` outlier gate** *(no kw)* | 49 / 60 (81.7%) | 72.1% (2.58 : 1) | 41.3% | 15 / 40 | 30.3 / 54.0 ms *(in-process + local HTTP)* | ~29 tokens | **0** | ~1.2 GiB VRAM |
-| Upstream Holographic `v0.30.1` *(lexical only, same kw)* | 42 / 60 (70.0%) | 68.9% (2.21 : 1) | 39.6% | 15 / 40 | 3.7 / 5.8 ms *(in-process)* | ~26 tokens | **0** | in-process |
-| Obsidian Vault + Standing MOC *(Hermes CLI, `deepseek-v4.1-flash-1017`)* | 59 / 60 (98.3%) | 98.3% *(file reads only; **+2,940 irrelevant MOC lines**)* | **0.34%** *(1.7% vs MOC alone)* | 1 / 40 file reads *(**40/40** receive 826-tok MOC)* | **6,726 / 8,207 ms** *(when reading; 5,759 ms all-query P50)* | **+4,192 net input tokens** *(826 MOC + tool round-trip)* | **63** | 0 *(cloud LLM)* |
-
-**What the external numbers actually show:**
-- **vs. Upstream Holographic `v0.30.1` (even with `bge-m3` + z-score outlier gate):** Enabling Holographic's native outlier gate lifts its recall from `42/60` (70.0%) to **`49/60` (81.7%)**, but it still misses 11/60 cross-lingual paraphrases and passes through lexical distractor false alarms (`21` non-target facts, `17/40` false alarms, SNR `2.33 : 1`). Using the **exact same `bge-m3` model**, Ledger Full Stack pushes recall to **60 / 60 (100.0%, +18.3 pts)**, raises SNR by **3.2× (`2.33 : 1 → 7.50 : 1`)**, and cuts non-target noise by **62% (`21 → 8`)** with **0** extra wrong facts on all 60 positive queries — for ~141 ms local latency and 2.37 GiB VRAM (peaks around **2.51 GiB** on larger batches; see [`results/round-v4.md`](results/round-v4.md)).
-- **vs. Obsidian Vault + Standing MOC:** With only 30 notes, a strong cloud LLM reading the full MOC achieves high file-read accuracy (`59/60`) — **but the standing index itself is permanent prompt noise, plus tutorials rarely measure the real cost**:
-  - **The standing MOC is constant noise (`0.34%` token signal density):** every single turn — including all 40 negative/chit-chat turns — gets injected with all 30 catalog entries (**826 tokens × 100 = 82,600 standing MOC tokens**, **2,940 irrelevant catalog lines**). Even ignoring tool round-trips, useful target text is only **1.7%** of the injected MOC tokens; counting full net extra input tokens (`419,228`), token signal density drops to **0.34%** vs. **50.0%** for Ledger (**~147× cleaner**).
-  - **48× slower retrieval:** **6.73 s P50 / 8.21 s P95** waiting on tool-call round-trips before answering (vs. **0.14 s** for Ledger).
-  - **~145× more prompt tokens burned on memory:** **+4,192 net extra input tokens/query** (**419,228** extra input tokens over 100 queries; `881,896` total tokens vs. `2,888` injected tokens for Ledger). Even when API prefix caching absorbs repeated static prefixes (834,944 cached reads in this 1-turn test), every tool-call round-trip still re-sends the growing conversation history in real multi-turn chats.
-  - **Linear context bloat at scale:** at 300–1,000 notes, the standing MOC alone balloons to ~8,000–27,000 tokens/turn, with no version locking (`rev`) or cross-agent in-turn corrections.
-  - **Best-case bias of isolated Q&A (pull vs. push):** Obsidian relies on the LLM *actively deciding* to check notes (**pull-based**). This clean single-question benchmark (`-t file` only, zero code/log clutter) is an **upper bound** for Obsidian — in real long coding tasks, models get absorbed in debugging/editing and silently skip checking the vault, whereas Ledger's pre-turn hook (**push-based**) runs deterministically regardless of task complexity.
-- Verifiable JSON receipts: [Ledger full](benchmarks/results/windows-semantic-bench-full.json) · [Ledger BGE-M3](benchmarks/results/windows-semantic-bench-embedding.json) · [Ledger lexical](benchmarks/results/windows-semantic-bench-lexical.json) · [Holographic + BGE-M3 outlier gate (kw)](benchmarks/results/windows-semantic-bench-holographic-emb-kw.json) · [Holographic + BGE-M3 outlier gate (no-kw)](benchmarks/results/windows-semantic-bench-holographic-emb-nokw.json) · [Holographic lexical](benchmarks/results/windows-semantic-bench-holographic-kw.json) · [Obsidian + Hermes CLI](benchmarks/results/windows-semantic-bench-obsidian-hermes.json).
-
-### 3. End-to-end real task execution (10 unguessable tasks buried in 60 memories)
-
-To test real coding/ops work rather than trivia Q&A, we buried 10 unique project constraints (exact DB port `55432`, dark canvas hex `#1E1D1B`, backup bucket `archive-ro`, staging SMTP `Mailpit:1025`, incident channel `#inc-bridge`, DLQ `dlq-urgent`, `UPDATE_GOLDEN=1`, Friday `16:00` freeze, `Okabe-Ito` palette, `20`-min hardware-key timeout) inside a **60-fact** store and ran all 10 tasks end-to-end on the **same Hermes CLI agent** (`deepseek-v4.1-flash-1017`, `--reasoning none`, [`benchmarks/real-tasks.json`](benchmarks/real-tasks.json)):
-
-| Arm (60 buried facts, 10 real tasks) | Tasks passed | Memory lookup P50 | End-to-end turn P50 | Total time (10 tasks) | Total tokens (10 tasks) | Avg tokens / task |
-|---|---:|---:|---:|---:|---:|---:|
-| No-Memory baseline | 1 / 10 (10%) | — | 5.51 s | 108.9 s | 44,673 | 4,467 |
-| **Ledger Full Dual-LoRA (Push)** | **10 / 10 (100%)** | **0.20 s** *(199 ms)* | **5.56 s** | **70.2 s** | **48,557** *(+8.7% vs no-memory)* | **4,856** |
-| Obsidian 60-note Vault + MOC (Pull) | 10 / 10 (100%) | **6.28 s** *(31.5× slower)* | **8.62 s** *(+55%)* | 89.5 s | **124,760** *(2.57× more)* | **12,476** |
-
-- Without memory, the model fails **9 / 10** tasks (only guessing `Mailpit:1025` once).
-- **Ledger (push)** delivers **10 / 10** in **5.56 s P50** — virtually identical to no-memory latency (`5.51 s`) — for only **+8.7%** extra tokens (`48.6k` total).
-- **Obsidian 60-note MOC (pull)** burns **2.57× more total tokens** (`124.8k`, **+76.2k extra tokens** across just 10 tasks, with a 1,466-token standing MOC on every call) and takes **31.5× longer** on memory lookup (`6.28 s` vs `0.20 s`). Verifiable receipt: [`benchmarks/results/windows-real-tasks-comparison.json`](benchmarks/results/windows-real-tasks-comparison.json) · runner: [`benchmarks/run_real_tasks.py`](benchmarks/run_real_tasks.py).
-
-### 4. Bundled `keep-lora` (save-reminder LoRA) on unseen holdout sets
+### 2. Bundled `keep-lora` (save-reminder LoRA) on unseen holdout sets
 
 [`models/keep-lora`](models/keep-lora/) shares the same `Qwen3-Reranker-0.6B` base (loaded once on CUDA, ~50 ms/message) to decide whether a user message states something worth saving:
 
@@ -115,21 +89,6 @@ To test real coding/ops work rather than trivia Q&A, we buried 10 unique project
 | **K-A6** (every message contains a trigger word) | **Bundled `keep-lora` (0.6B, local CUDA)** | **49 / 50** | **2 / 50** |
 
 Full training & acceptance logs: [`docs/TRAINING-RESULTS.md`](docs/TRAINING-RESULTS.md) (中文).
-
-### 5. Larger held-out & historical recall benchmarks (`recall-lora`, 360 & 618 queries)
-
-- **360-row held-out `J-H` (165 answerable + 195 negative):** raising the full-text threshold to the current `KEEP=0.20` kept **147 / 165 (89.1%) Hit@5** with **0** targets lost (the 4 dropped from full text remained as pointers) while cutting wrong full-text facts on answerable queries by **72% (`97 → 27`)** and noise rows by **62% (`81 → 31`)** ([`benchmarks/results/keep-threshold-J-H.json`](benchmarks/results/keep-threshold-J-H.json)).
-- **Bounded CUDA 2-hop contextual recall (`TWO_HOP_STRICT=3.0`, zero retraining of `recall-lora`):** adds **0** extra non-target facts on both the 100-query bilingual suite (`60/60`, `8` non-target, SNR `7.50`) and the 258-row `J-dev` dense-store pool (199-fact stores: `16` wrong full-text, `11/123` noise rows, SNR `4.96` — suppressing all `167` raw lexical 2-hop distractors), while lifting synthetic 2-hop bridge→leaf full-chain recall from **8 / 18 (44.4%)** to **16 / 18 (88.9%)** with **0 / 18** same-bridge distractor hits and **0** extra negative false alarms.
-- **618-row predecessor comparison (300 answerable):** Hit@5 counts queries with a target in the top 5 full-text results; non-target counts total extra facts shown across all 618 inputs:
-
-| Predecessor configuration | Hit@5 | Facts shown | Non-target facts | Noise rows | Confusion rows |
-|---|---:|---:|---:|---:|---:|
-| Holographic v0.31.4, no keywords | 206 / 300 (68.7%) | 1,139 | 915 | 142 | 45 |
-| Holographic v0.31.4, same keywords (baseline) | 244 / 300 (81.3%) | 1,273 | 1,004 | 155 | 52 |
-| Predecessor with stock Qwen3-Reranker-0.6B | 273 / 300 (91.0%) | 822 | 524 | 129 | 31 |
-| Fine-tuned `recall-lora` + refitted coefficients | **276 / 300 (92.0%)** | **673** | **365 (-63.6%)** | **122** | **31** |
-
-The LoRA was trained on 27 synthetic stores (23,328 pairs) and held-out evaluated on 3 stores (2,592 pairs; AUC **0.9919 → 0.9976**). Changing only weights without refitting coefficients gave **272/300** and **263** non-target facts. These are historical retrieval benchmarks, not end-to-end chat answer accuracy. [Full measurements and reproduction notes](benchmarks/README.en.md) · [Original receipts](https://github.com/liwangcc/hermes-optimization/blob/9305d5112f2b461d1a4704db269a670638a56924/memory/recall-race/finetune/receipts/subset-618.txt).
 
 ---
 
@@ -223,7 +182,7 @@ Verify with `agents-memory-ledger status` and `agents-memory-ledger doctor` (`"e
 <details>
 <summary><strong>Fallback: Lexical-only install (no models / no GPU — not recommended for daily use)</strong></summary>
 
-Pure lexical mode requires neither PyTorch nor model downloads (~98 MiB RAM), but misses 30% of realistic cross-lingual/paraphrased queries and produces 2.4× more non-target noise (`42/60`, `19` non-target vs `60/60`, `8` non-target above). Use it only for quick smoke testing or constrained environments:
+Pure lexical mode requires neither PyTorch nor model downloads (~98 MiB RAM), but without semantic recall it misses cross-lingual and paraphrased queries. Use it only for quick smoke testing or constrained environments:
 
 ```powershell
 agents-memory-ledger setup

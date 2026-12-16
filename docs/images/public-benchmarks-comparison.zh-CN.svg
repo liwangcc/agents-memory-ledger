@@ -34,7 +34,7 @@
 
   <!-- 标题栏 -->
   <text x="26" y="36" class="title">Agents' Memory Ledger 公开题集与 120K 真实代码横评（统一 DeepSeek 读者）</text>
-  <text x="26" y="56" class="subtitle">LoCoMo 全 10 段（1,986 题）· LongMemEval-S 更新/拒答（102 题）· 120K 真实代码抗毒化（30 题）· RTX 4060 全本地实测</text>
+  <text x="26" y="56" class="subtitle">LoCoMo 全 10 段（1,986 题）· LongMemEval-S 更新/拒答（102 题）· 120K 真实代码抗毒化（30 题）· 全本地实测</text>
 
   <!-- 图例 -->
   <rect x="598" y="21" width="10" height="10" rx="2" fill="#2ea043"/>
@@ -46,96 +46,101 @@
   <rect x="858" y="21" width="10" height="10" rx="2" fill="#f85149"/>
   <text x="873" y="30" class="label">Obsidian</text>
 
-  <!-- 面板 1：左上 — LoCoMo 全 10 段帕累托图 -->
+  <!-- Panel 1: LoCoMo word F1 vs body tokens, 2026-12-16 cross-evaluation -->
   <rect x="24" y="74" width="448" height="278" class="card"/>
-  <text x="42" y="99" class="panel-title">1. LoCoMo 全 10 段帕累托前沿（1,986 题）</text>
-  <text x="42" y="115" class="panel-sub">越靠左上越好 · 气泡大小 = 证据精确率 · Ledger 以 57% 正文拿 94.5% 最优上游 F1</text>
-
-  <!-- 甜蜜区 -->
-  <rect x="72" y="132" width="150" height="86" rx="6" fill="#2ea043" fill-opacity="0.10" stroke="#2ea043" stroke-opacity="0.45" stroke-dasharray="4 3"/>
-  <text x="80" y="148" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="10.5" font-weight="700" fill="#7ee787">高精确低耗前沿</text>
-
-  <!-- 网格与坐标轴 (X: 150..350 -> 72..444, Y: 30..44 -> 304..132) -->
-  <line x1="72" y1="156.6" x2="444" y2="156.6" class="grid"/>
-  <line x1="72" y1="205.7" x2="444" y2="205.7" class="grid"/>
-  <line x1="72" y1="254.9" x2="444" y2="254.9" class="grid"/>
+  <text x="42" y="99" class="panel-title">1. LoCoMo 词级 F1 与正文 tokens（10 段 1,986 题）</text>
+  <text x="42" y="115" class="panel-sub">同一读者 · Ledger：● 默认闸门 · ○ 像对手一样放满 5 条</text>
+  <line x1="72" y1="246.7" x2="444" y2="246.7" class="grid"/>
+  <line x1="72" y1="189.3" x2="444" y2="189.3" class="grid"/>
+  <line x1="72" y1="132.0" x2="444" y2="132.0" class="grid"/>
   <line x1="72" y1="304" x2="444" y2="304" class="axis"/>
   <line x1="72" y1="132" x2="72" y2="304" class="axis"/>
+  <line x1="134.0" y1="132" x2="134.0" y2="304" class="grid"/>
+  <line x1="196.0" y1="132" x2="196.0" y2="304" class="grid"/>
+  <line x1="258.0" y1="132" x2="258.0" y2="304" class="grid"/>
+  <line x1="320.0" y1="132" x2="320.0" y2="304" class="grid"/>
+  <line x1="382.0" y1="132" x2="382.0" y2="304" class="grid"/>
+  <line x1="444.0" y1="132" x2="444.0" y2="304" class="grid"/>
+  <text x="66" y="307.0" text-anchor="end" class="tick">34</text>
+  <text x="66" y="249.7" text-anchor="end" class="tick">38</text>
+  <text x="66" y="192.3" text-anchor="end" class="tick">42</text>
+  <text x="66" y="135.0" text-anchor="end" class="tick">46</text>
+  <text x="42" y="220" text-anchor="middle" transform="rotate(-90 42 220)" class="panel-sub">LoCoMo 词级 F1</text>
+  <text x="72.0" y="319" text-anchor="middle" class="tick">50</text>
+  <text x="134.0" y="319" text-anchor="middle" class="tick">100</text>
+  <text x="196.0" y="319" text-anchor="middle" class="tick">150</text>
+  <text x="258.0" y="319" text-anchor="middle" class="tick">200</text>
+  <text x="320.0" y="319" text-anchor="middle" class="tick">250</text>
+  <text x="382.0" y="319" text-anchor="middle" class="tick">300</text>
+  <text x="444.0" y="319" text-anchor="middle" class="tick">350</text>
+  <text x="258" y="338" text-anchor="middle" class="panel-sub">平均每题正文 Tokens</text>
+  <circle cx="107.1" cy="224.6" r="12" fill="#2ea043" fill-opacity="0.20"/>
+  <circle cx="107.1" cy="224.6" r="7.5" fill="#2ea043" stroke="#7ee787" stroke-width="1.5"/>
+  <text x="96" y="246" text-anchor="start" class="label-bold">Ledger 2B（闸门）</text>
+  <text x="96" y="260" text-anchor="start" class="val-green">39.54 · 78 tok</text>
+  <circle cx="240.5" cy="202.8" r="12" fill="#2ea043" fill-opacity="0.20"/>
+  <circle cx="240.5" cy="202.8" r="7.5" fill="#2ea043" stroke="#7ee787" stroke-width="1.5"/>
+  <text x="226" y="200" text-anchor="end" class="label-bold">Ledger 0.6B（闸门）</text>
+  <text x="226" y="214" text-anchor="end" class="val-green">41.06 · 186 tok</text>
+  <circle cx="334.6" cy="160.4" r="7.5" fill="#2ea043" fill-opacity="0.15" stroke="#7ee787" stroke-width="2"/>
+  <text x="322" y="142" text-anchor="end" class="label-bold">Ledger 2B（放满5条）</text>
+  <text x="322" y="156" text-anchor="end" class="val-green">44.02 · 262 tok</text>
+  <circle cx="359.9" cy="166.0" r="7.5" fill="#2ea043" fill-opacity="0.15" stroke="#7ee787" stroke-width="2"/>
+  <text x="374" y="188" text-anchor="end" class="label-bold">Ledger 0.6B（放满5条）</text>
+  <text x="374" y="202" text-anchor="end" class="val-green">43.63 · 282 tok</text>
+  <circle cx="414.9" cy="169.3" r="7" fill="#388bfd" fill-opacity="0.9"/>
+  <text x="462" y="142" text-anchor="end" class="label">Hindsight 精排</text>
+  <text x="462" y="156" text-anchor="end" class="val-muted">43.40 · 327 tok</text>
+  <circle cx="383.1" cy="208.4" r="7" fill="#d29922" fill-opacity="0.9"/>
+  <text x="466" y="228" text-anchor="end" class="label">Mem0-plus</text>
+  <text x="466" y="242" text-anchor="end" class="val-muted">40.67 · 301 tok</text>
+  <circle cx="323.3" cy="226.0" r="7" fill="#8b949e" fill-opacity="0.9"/>
+  <text x="311" y="232" text-anchor="end" class="label">Mem0 / BGE</text>
+  <text x="311" y="246" text-anchor="end" class="val-muted">39.44 · 253 tok</text>
+  <circle cx="356.3" cy="296.7" r="7" fill="#6e7681" fill-opacity="0.9"/>
+  <text x="344" y="294" text-anchor="end" class="label">Claude-Mem · 34.51 · 279 tok</text>
 
-  <line x1="165" y1="132" x2="165" y2="304" class="grid"/>
-  <line x1="258" y1="132" x2="258" y2="304" class="grid"/>
-  <line x1="351" y1="132" x2="351" y2="304" class="grid"/>
-
-  <text x="66" y="160" text-anchor="end" class="tick">42</text>
-  <text x="66" y="209" text-anchor="end" class="tick">38</text>
-  <text x="66" y="258" text-anchor="end" class="tick">34</text>
-  <text x="66" y="307" text-anchor="end" class="tick">30</text>
-  <text x="42" y="220" text-anchor="middle" transform="rotate(-90 42 220)" class="panel-sub">LoCoMo 上游 F1</text>
-
-  <text x="72" y="319" text-anchor="middle" class="tick">150</text>
-  <text x="165" y="319" text-anchor="middle" class="tick">200</text>
-  <text x="258" y="319" text-anchor="middle" class="tick">250</text>
-  <text x="351" y="319" text-anchor="middle" class="tick">300</text>
-  <text x="444" y="319" text-anchor="middle" class="tick">350</text>
-  <text x="258" y="338" text-anchor="middle" class="panel-sub">平均正文注入 Tokens / 题（越低越省）</text>
-
-  <!-- 气泡点：Ledger (186.0, 38.97 -> 139, 193.8), Hindsight (326.5, 41.24 -> 400.3, 165.9), Mem0-plus (300.9, 37.09 -> 352.7, 216.9), Mem0 (252.7, 35.44 -> 263, 237.2), Claude-Mem (279.3, 31.75 -> 312.5, 282.5) -->
-  <circle cx="139" cy="194" r="20" fill="#2ea043" fill-opacity="0.20"/>
-  <circle cx="139" cy="194" r="14.5" fill="#2ea043" stroke="#7ee787" stroke-width="1.5"/>
-  <text x="160" y="190" class="label-bold">Ledger (38.97)</text>
-  <text x="160" y="204" class="val-green">28.5% 精确 · 186 tok</text>
-
-  <circle cx="400" cy="166" r="11" fill="#388bfd" fill-opacity="0.9"/>
-  <text x="384" y="162" text-anchor="end" class="label">Hindsight 精排 (41.24)</text>
-  <text x="384" y="176" text-anchor="end" class="val-muted">19.3% · 327 tok</text>
-
-  <circle cx="353" cy="217" r="10" fill="#d29922" fill-opacity="0.9"/>
-  <text x="367" y="215" class="label">Mem0-plus</text>
-  <text x="367" y="229" class="val-muted">37.09 · 301 tok</text>
-
-  <circle cx="263" cy="237" r="9.5" fill="#8b949e" fill-opacity="0.88"/>
-  <text x="249" y="235" text-anchor="end" class="label">Mem0 / BGE</text>
-  <text x="249" y="249" text-anchor="end" class="val-muted">35.44 · 253 tok</text>
-
-  <circle cx="313" cy="283" r="8" fill="#6e7681" fill-opacity="0.88"/>
-  <text x="326" y="287" class="label">Claude-Mem (31.75)</text>
-
-  <!-- 面板 2：右上 — 精确率排行 + LongMemEval-S -->
+  <!-- Panel 2: evidence share of body tokens and LongMemEval-S, 2026-12-16 cross-evaluation -->
   <rect x="488" y="74" width="448" height="278" class="card"/>
-  <text x="506" y="99" class="panel-title">2. 证据精确率（LoCoMo 10 段）与 LongMemEval-S</text>
-  <text x="506" y="115" class="panel-sub">新增 9 段逐段对比，Ledger 证据精确率 9 / 9 全胜，平均每题仅推 2.97 条</text>
-
-  <!-- 精确率条形图 (满分 32% -> 240px) -->
-  <text x="506" y="142" class="label-bold">Ledger 双 LoRA</text>
-  <rect x="618" y="131" width="210" height="13" class="track"/>
-  <rect x="618" y="131" width="187" height="13" class="bar-ledger"/>
-  <text x="836" y="142" class="val-green">28.54% (第一)</text>
-
-  <text x="506" y="167" class="label">Hindsight 精排</text>
-  <rect x="618" y="156" width="210" height="13" class="track"/>
-  <rect x="618" y="156" width="127" height="13" class="bar-hindsight"/>
-  <text x="836" y="167" class="val-muted">19.29% (塞5条)</text>
-
-  <text x="506" y="192" class="label">Mem0-plus</text>
-  <rect x="618" y="181" width="210" height="13" class="track"/>
-  <rect x="618" y="181" width="113" height="13" class="bar-mem0p"/>
-  <text x="836" y="192" class="val-muted">17.17% (塞5条)</text>
-
-  <text x="506" y="217" class="label">Mem0 / BGE</text>
-  <rect x="618" y="206" width="210" height="13" class="track"/>
-  <rect x="618" y="206" width="107" height="13" class="bar-muted"/>
-  <text x="836" y="217" class="val-muted">16.23% (塞5条)</text>
-
-  <text x="506" y="242" class="label">Claude-Mem</text>
-  <rect x="618" y="231" width="210" height="13" class="track"/>
-  <rect x="618" y="231" width="85" height="13" class="bar-muted"/>
-  <text x="836" y="242" class="val-muted">12.97% (4.98条)</text>
-
-  <!-- LongMemEval-S 摘要框 -->
-  <rect x="506" y="261" width="412" height="75" class="pill-box"/>
-  <text x="518" y="280" class="label-bold">LongMemEval-S 更新与拒答子集（72 更新 + 30 拒答 = 102 题）</text>
-  <text x="518" y="299" class="label">· Ledger：更新判对 <tspan class="val-green">53/72 (91.4%最优)</tspan> · 拒答 <tspan class="val-green">28/30</tspan> · 正文仅 <tspan class="val-green">228.6 tok</tspan></text>
-  <text x="518" y="317" class="label">· 拒答静默：Ledger <tspan class="val-green">12/30 零注入</tspan> · 另 4 家均 <tspan class="val-red">30/30 给满 5 条</tspan> (375–405 tok)</text>
+  <text x="506" y="99" class="panel-title">2. 正文里证据 tokens 占比（LoCoMo）与 LongMemEval-S</text>
+  <text x="506" y="115" class="panel-sub">证据 tokens ÷ 正文 tokens · 1,527 道证据题 · 越高噪声越少</text>
+  <text x="506" y="140.0" class="label-bold">Ledger 2B（闸门）</text>
+  <rect x="640" y="131.0" width="180" height="10" class="track"/>
+  <rect x="640" y="131.0" width="171.1" height="10" class="bar-ledger" fill-opacity="1"/>
+  <text x="828" y="140.0" class="val-green">57.04%</text>
+  <text x="506" y="155.5" class="label-bold">Ledger 0.6B（闸门）</text>
+  <rect x="640" y="146.5" width="180" height="10" class="track"/>
+  <rect x="640" y="146.5" width="95.4" height="10" class="bar-ledger" fill-opacity="1"/>
+  <text x="828" y="155.5" class="val-green">31.80%</text>
+  <text x="506" y="171.0" class="label-bold">Ledger 2B（放满5条）</text>
+  <rect x="640" y="162.0" width="180" height="10" class="track"/>
+  <rect x="640" y="162.0" width="72.0" height="10" class="bar-ledger" fill-opacity="0.55"/>
+  <text x="828" y="171.0" class="val-green">24.00%</text>
+  <text x="506" y="186.5" class="label-bold">Ledger 0.6B（放满5条）</text>
+  <rect x="640" y="177.5" width="180" height="10" class="track"/>
+  <rect x="640" y="177.5" width="68.9" height="10" class="bar-ledger" fill-opacity="0.55"/>
+  <text x="828" y="186.5" class="val-green">22.97%</text>
+  <text x="506" y="202.0" class="label">Mem0 / BGE</text>
+  <rect x="640" y="193.0" width="180" height="10" class="track"/>
+  <rect x="640" y="193.0" width="65.2" height="10" class="bar-muted" fill-opacity="1"/>
+  <text x="828" y="202.0" class="val-muted">21.74%</text>
+  <text x="506" y="217.5" class="label">Hindsight 精排</text>
+  <rect x="640" y="208.5" width="180" height="10" class="track"/>
+  <rect x="640" y="208.5" width="61.8" height="10" class="bar-hindsight" fill-opacity="1"/>
+  <text x="828" y="217.5" class="val-muted">20.61%</text>
+  <text x="506" y="233.0" class="label">Mem0-plus</text>
+  <rect x="640" y="224.0" width="180" height="10" class="track"/>
+  <rect x="640" y="224.0" width="59.8" height="10" class="bar-mem0p" fill-opacity="1"/>
+  <text x="828" y="233.0" class="val-muted">19.95%</text>
+  <text x="506" y="248.5" class="label">Claude-Mem</text>
+  <rect x="640" y="239.5" width="180" height="10" class="track"/>
+  <rect x="640" y="239.5" width="49.7" height="10" class="bar-muted" fill-opacity="1"/>
+  <text x="828" y="248.5" class="val-muted">16.55%</text>
+  <rect x="506" y="262" width="412" height="80" class="pill-box"/>
+  <text x="518" y="280" class="label-bold">LongMemEval-S 更新与拒答（72 + 30 题），默认放法</text>
+  <text x="518" y="298" class="label">· 更新判对：Ledger 0.6B / 2B / 2B INT8 <tspan class="val-green">49 / 49 / 48</tspan> · 对手 53–54</text>
+  <text x="518" y="316" class="label">· 拒答判对：Ledger <tspan class="val-green">29 / 29 / 29</tspan> · 对手 29–30</text>
+  <text x="518" y="334" class="label">· 拒答题零注入：Ledger <tspan class="val-green">12 / 23 / 23</tspan> 题 · 对手 0 题（都给满 5 条）</text>
 
   <!-- 面板 3：左下 — 120K 真实代码抗毒化总通过率 -->
   <rect x="24" y="368" width="448" height="236" class="card"/>
@@ -201,5 +206,5 @@
   <text x="518" y="586" class="label">Obsidian 额外发起 <tspan class="val-red">132 次</tspan> 读文件往返，多烧 <tspan class="val-red">+1,000 万 tokens</tspan>（P50 195s，纯码 5/6）</text>
 
   <!-- 页脚 -->
-  <text x="26" y="628" class="footer">全部结果均可在隔离库离线复算：results/full-local/README.md（LoCoMo 10 段 + LongMemEval-S）· results/long-code-stress-20261212/STRESS-30-REPORT.md（120K 实战 150 次实跑）</text>
+  <text x="26" y="628" class="footer">全部结果均可在隔离库离线复算：results/cross-local-2b-20261216/README.md（LoCoMo 10 段 + LongMemEval-S）· results/long-code-stress-20261212/STRESS-30-REPORT.md（120K 实战 150 次实跑）</text>
 </svg>

@@ -1,0 +1,101 @@
+{
+  "task": "cross-local-2b-20261216",
+  "machine": {
+    "os": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "hostname": "DESKTOP-885LLFB",
+    "gpu": "NVIDIA GeForce RTX 3080, 10240 MiB, 610.88",
+    "python": "3.12.3",
+    "torch": "2.9.1+cu128",
+    "cuda": "12.8",
+    "transformers": "5.24.0",
+    "sentence_transformers": "5.5.0",
+    "peft": "0.18.1"
+  },
+  "commit": "6ea93f97dec8764c49b126c55777af9edbf694bc",
+  "script_sha256": {
+    "benchmarks/run.py": "dc0e61694061cf95213857056cd0a1621d1c089f9a0a530f092b34ca780cb057",
+    "benchmarks/locomo_local.py": "6f88e114d865e5dcaaf3bd954ab6ad760fb2252a11e296098cd8d5961f69b111",
+    "benchmarks/lme_ledger.py": "25aff303498b8bf19fcc885893b8b4ca492012eddaabfca2e5d997ec14951309"
+  },
+  "asset_sha256": {
+    "bge-m3/pytorch_model.bin": "b5e0ce3470abf5ef3831aa1bd5553b486803e83251590ab7ff35a117cf6aad38",
+    "Qwen3-Reranker-0.6B/model.safetensors": "27cd75a405b9c1b46b59abfd88aaa209e6fed2a1972cde9b70e7659537c5e65b",
+    "instinct-2b/model.safetensors-00001-of-00001.safetensors": "9d1a9edc371dd1dd1b067c1302c99122b70132cb1e7d7db029047508c8028a26",
+    "models/recall-lora/adapter.safetensors": "5cbe35ca4e4d38bc4dcbdfc607f1e7b8d12d59f9b73cde74e7eef1569e12bde8",
+    "models/instinct-2b/adapter-24l-e2.safetensors": "3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2",
+    "models/keep-lora/adapter_model.safetensors": "2f1e044da58070ccf9df9f712c6e639eab399863a205171e77198ead15ea7db6",
+    "locomo10.json": "79fa87e90f04081343b8c8debecb80a9a6842b76a7aa537dc9fdf651ea698ff4",
+    "longmemeval_s_cleaned.json": "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442"
+  },
+  "self_check_5_1": {
+    "ledger_seg0_hits": 112,
+    "ledger_seg0_baseline_4060": 111,
+    "ledger_2b_int8_seg0_hits": 96,
+    "ledger_2b_int8_seg0_baseline_4060": 96
+  },
+  "modes": {
+    "ledger": {
+      "status": "ok",
+      "started": "2026-12-16T17:38:44+0800",
+      "finished": "2026-12-16T18:00:54+0800",
+      "gpu_before": "952 MiB, 0 %",
+      "locomo_hits": {
+        "0": 112,
+        "1": 60,
+        "2": 124,
+        "3": 142,
+        "4": 137,
+        "5": 93,
+        "6": 116,
+        "7": 151,
+        "8": 116,
+        "9": 118
+      },
+      "locomo_retries": {},
+      "lme_lines": 102,
+      "lme_interrupts": []
+    },
+    "ledger-2b-bf16": {
+      "status": "ok",
+      "started": "2026-12-16T18:00:54+0800",
+      "finished": "2026-12-16T18:38:58+0800",
+      "gpu_before": "964 MiB, 0 %",
+      "locomo_hits": {
+        "0": 95,
+        "1": 55,
+        "2": 112,
+        "3": 122,
+        "4": 124,
+        "5": 76,
+        "6": 103,
+        "7": 134,
+        "8": 100,
+        "9": 97
+      },
+      "locomo_retries": {},
+      "lme_lines": 102,
+      "lme_interrupts": []
+    },
+    "ledger-2b-int8": {
+      "status": "ok",
+      "started": "2026-12-16T18:38:58+0800",
+      "finished": "2026-12-16T19:25:13+0800",
+      "gpu_before": "975 MiB, 0 %",
+      "locomo_hits": {
+        "0": 96,
+        "1": 55,
+        "2": 113,
+        "3": 123,
+        "4": 125,
+        "5": 76,
+        "6": 104,
+        "7": 135,
+        "8": 100,
+        "9": 97
+      },
+      "locomo_retries": {},
+      "lme_lines": 102,
+      "lme_interrupts": []
+    }
+  }
+}

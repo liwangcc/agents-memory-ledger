@@ -1,0 +1,147 @@
+{
+ "registered": "2026-12-16T02:39:28-0500, after blind review and sealing, before any R-A1 sentence was sent to a model under test",
+ "set": {
+  "name": "R-A1",
+  "sha256": "3509bdfa7350cd59a115ff2c7f468db7daaf2e67a1f7ea01e7052e31ef6519d3",
+  "workspaces": 8,
+  "facts": 480,
+  "questions": 240,
+  "fact_kinds": {
+   "rule": 160,
+   "fact": 120,
+   "pref": 80,
+   "decoy": 120
+  },
+  "categories": {
+   "T": 80,
+   "M": 32,
+   "D": 48,
+   "X": 32,
+   "E": 48
+  },
+  "question_languages": {
+   "zh": 120,
+   "en": 120
+  },
+  "yes_labels": 360,
+  "unsure_labels": 20,
+  "decoy_labels": 364,
+  "custody": "sentences in the keeper memory directory recall-acceptance-1/; the repository holds ids and labels only",
+  "dedupe": {
+   "between_workspaces": 0,
+   "against_training": {
+    "files": 507,
+    "near_duplicates": 0,
+    "highest": 0.35
+   },
+   "against_T-A1": {
+    "near_duplicates": 0,
+    "highest": 0.2297
+   },
+   "against_T-A2": {
+    "near_duplicates": 0,
+    "highest": 0.3333
+   },
+   "against_challenge.py": {
+    "near_duplicates": 0,
+    "highest": 0.0682
+   },
+   "against_controls.json": {
+    "near_duplicates": 0,
+    "highest": 0.0621
+   },
+   "against_fixtures.json": {
+    "near_duplicates": 0,
+    "highest": 0.1481
+   },
+   "against_rehearsal.json": {
+    "near_duplicates": 0,
+    "highest": 0.0845
+   },
+   "against_probes.json": {
+    "near_duplicates": 0,
+    "highest": 0.1447
+   },
+   "clean": true
+  },
+  "writers": "eight Claude Opus subagents, one workspace each, unseen by each other",
+  "review": {
+   "by": "eight Claude Sonnet subagents, blind labels written before the writer labels were read",
+   "blind_yes_identical": 219,
+   "questions_changed": 19,
+   "flagged": [
+    "W1-q02",
+    "W1-q09",
+    "W1-q13",
+    "W3-q11",
+    "W3-q15",
+    "W4-q07",
+    "W6-q01",
+    "W6-q10"
+   ]
+  }
+ },
+ "groups": {
+  "M0": {
+   "mode": "ledger",
+   "base": "Qwen3-Reranker-0.6B 27cd75a405b9c1b46b59abfd88aaa209e6fed2a1972cde9b70e7659537c5e65b",
+   "adapter": "models/recall-lora/adapter.safetensors 5cbe35ca4e4d38bc4dcbdfc607f1e7b8d12d59f9b73cde74e7eef1569e12bde8",
+   "profile": "standard"
+  },
+  "M1": {
+   "mode": "ledger-2b-int8",
+   "base": "Instinct 2B 37e8252, model.safetensors-00001-of-00001.safetensors 9d1a9edc371dd1dd1b067c1302c99122b70132cb1e7d7db029047508c8028a26",
+   "adapter": "models/instinct-2b/adapter-24l-e2.safetensors 3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2",
+   "profile": "instinct-2b-int8"
+  },
+  "M2": {
+   "mode": "ledger-2b-bf16",
+   "base": "as M1",
+   "adapter": "as M1",
+   "profile": "instinct-2b-bf16"
+  }
+ },
+ "conditions": {
+  "code": "commit 6ea93f97dec8764c49b126c55777af9edbf694bc with benchmarks/run.py, locomo_local.py, lme_ledger.py and this folder overlaid (hashes below)",
+  "machine": "one 3080 for all three groups, one process at a time",
+  "service": "benchmarks/run.py run(): a temp store per workspace and source, fact_store add with the set title and keywords, origin said; a warm pass then the measured pass, a new session per question; recall.semantic_timeout_ms 3000; the reminder loaded as the product loads it",
+  "sources": [
+   "explicit",
+   "person"
+  ],
+  "invalid_run": "run() raises on any degraded recall; the mode is rerun whole, never spliced"
+ },
+ "metrics": "PLAN.md section 6: hit, convention_hit, complete, wrong_body (neither yes nor unsure), empty_fired (a fact outside unsure), decoy_body; explicit is the scored source",
+ "lines": {
+  "candidate": "M1 against M0",
+  "tie_margins": {
+   "hit": 3,
+   "convention_hit": 2,
+   "empty_fired": 2,
+   "wrong_body": 3,
+   "decoy_body": 3
+  },
+  "pass": "no metric loses beyond its margin and at least one wins beyond it",
+  "reference_only": "exact McNemar on hit and convention_hit; M2 against M1 reported without a line"
+ },
+ "labels_for_the_verdict": "pooled: after the runs, every top-five fact outside yes, unsure and decoys is judged YES, NO or UNSURE by a reviewer blind to the run (pool.py); YES joins yes (on E it joins unsure), UNSURE joins unsure. The original labels and the set without the flagged questions are reported beside it.",
+ "scripts": {
+  "results/recall-acceptance-20261216/run_acceptance.py": "fdd3c0026d8d37e33ec02a0c04ecb682f14dfc2331de1688a52fa4c119c30fcb",
+  "results/recall-acceptance-20261216/report.py": "914114465839915613df6ea05f0d0d6fde0dbcd7121104046e75d3928407f336",
+  "results/recall-acceptance-20261216/check.py": "2257cb7e9d369a6d35c10a262af37a4adf5c266d8848628498786f71312bf868",
+  "results/recall-acceptance-20261216/apply_review.py": "63725b1acd5b1e38ba20d8820853243dfba119e19da1d0cce580b554ad6dadce",
+  "results/recall-acceptance-20261216/pool.py": "e75b367d2120e15a75f7fd0b7485429f0034f641d4b2039b283fa0cfb21179a5",
+  "benchmarks/run.py": "dc0e61694061cf95213857056cd0a1621d1c089f9a0a530f092b34ca780cb057",
+  "benchmarks/locomo_local.py": "6f88e114d865e5dcaaf3bd954ab6ad760fb2252a11e296098cd8d5961f69b111"
+ },
+ "revisions": [
+  {
+   "date": "2026-12-16",
+   "from_set_sha256": "ec1f15d6ffddbbefcddce7fabfab7fb838af68e68c5daff30e14a56fda7c5476",
+   "to_set_sha256": "3509bdfa7350cd59a115ff2c7f468db7daaf2e67a1f7ea01e7052e31ef6519d3",
+   "why": "the first sealed set could not be written: fact_store add refused 6 facts (5 titles over the 40-character limit, 1 title that the safety screen read as asking to send credentials). check.py had approximated the write checks and missed both; it now adds every fact through the product's own write path.",
+   "changed": "the titles of W4-f05, W4-f06, W4-f09, W4-f11, W4-f54 and W8-f09; no fact text, keyword list, question or label changed",
+   "exposure": "Gemini's first M0 run on the old set completed W1-W3 (both sources) and stopped while writing W4-f05; it wrote no result file and is void. The six facts were never accepted by any store, so no model under test saw them. M0 is rerun whole on the new set."
+  }
+ ]
+}

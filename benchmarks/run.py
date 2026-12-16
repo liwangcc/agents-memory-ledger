@@ -80,7 +80,8 @@ def _windows_gpu_dedicated_mib(pids: set[int]) -> float | None:
 
 def run(data: Path, fixture: dict, repeats: int, *, semantic_python: Path | None = None,
         embedding_model: Path | None = None, reranker_model: Path | None = None,
-        reranker_adapter: Path | None = None, reminder_adapter: Path | None = None) -> dict:
+        reranker_adapter: Path | None = None, reminder_adapter: Path | None = None,
+        reranker_profile: str | None = None, reminder_model: Path | None = None) -> dict:
     import psutil
 
     env = {key: value for key, value in os.environ.items() if not key.upper().startswith('AGENTS_MEMORY_LEDGER_')}
@@ -103,6 +104,10 @@ def run(data: Path, fixture: dict, repeats: int, *, semantic_python: Path | None
             updates['models.reranker.adapter'] = str(reranker_adapter.expanduser().resolve())
         if reminder_adapter:
             updates['models.reminder.adapter'] = str(reminder_adapter.expanduser().resolve())
+        if reranker_profile:
+            updates['models.reranker.profile'] = reranker_profile
+        if reminder_model:
+            updates['models.reminder.model'] = str(reminder_model.expanduser().resolve())
     (data / 'memory.toml').write_text(settings.changed(cfg, updates), encoding='utf-8')
     started = time.perf_counter()
     with subprocess.Popen([sys.executable, '-m', 'agents_memory_ledger', 'service', 'run', '--data-dir', str(data)],
@@ -198,6 +203,7 @@ def run(data: Path, fixture: dict, repeats: int, *, semantic_python: Path | None
                     'device': sem_info.get('device'),
                     'judge_loaded': bool(sem_info.get('judge_loaded')),
                     'reminder_loaded': bool(sem_info.get('reminder_loaded')),
+                    'judge_profile': sem_info.get('judge_profile'),
                 }
             return result
         finally:

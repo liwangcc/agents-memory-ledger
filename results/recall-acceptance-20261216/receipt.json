@@ -1,0 +1,52 @@
+{
+  "task": "recall-acceptance-20261216",
+  "machine": {
+    "os": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "hostname": "DESKTOP-885LLFB",
+    "gpu": "NVIDIA GeForce RTX 3080, 10240 MiB, 610.88",
+    "python": "3.12.3",
+    "torch": "2.9.1+cu128",
+    "cuda": "12.8",
+    "transformers": "5.24.0",
+    "sentence_transformers": "5.5.0",
+    "peft": "0.18.1"
+  },
+  "commit": "6ea93f97dec8764c49b126c55777af9edbf694bc",
+  "script_sha256": {
+    "results/recall-acceptance-20261216/run_acceptance.py": "fdd3c0026d8d37e33ec02a0c04ecb682f14dfc2331de1688a52fa4c119c30fcb",
+    "results/recall-acceptance-20261216/report.py": "914114465839915613df6ea05f0d0d6fde0dbcd7121104046e75d3928407f336",
+    "results/recall-acceptance-20261216/check.py": "2257cb7e9d369a6d35c10a262af37a4adf5c266d8848628498786f71312bf868",
+    "results/recall-acceptance-20261216/apply_review.py": "63725b1acd5b1e38ba20d8820853243dfba119e19da1d0cce580b554ad6dadce",
+    "results/recall-acceptance-20261216/pool.py": "e75b367d2120e15a75f7fd0b7485429f0034f641d4b2039b283fa0cfb21179a5",
+    "benchmarks/run.py": "dc0e61694061cf95213857056cd0a1621d1c089f9a0a530f092b34ca780cb057",
+    "benchmarks/locomo_local.py": "6f88e114d865e5dcaaf3bd954ab6ad760fb2252a11e296098cd8d5961f69b111"
+  },
+  "set_sha256": "3509bdfa7350cd59a115ff2c7f468db7daaf2e67a1f7ea01e7052e31ef6519d3",
+  "modes": {
+    "ledger": {
+      "status": "ok",
+      "started": "2026-12-16T17:03:03+0800",
+      "finished": "2026-12-16T17:08:27+0800",
+      "gpu_before": "3293 MiB, 1 %",
+      "attempts": 1,
+      "reruns": []
+    },
+    "ledger-2b-bf16": {
+      "status": "ok",
+      "started": "2026-12-16T17:08:27+0800",
+      "finished": "2026-12-16T17:17:25+0800",
+      "gpu_before": "3283 MiB, 2 %",
+      "attempts": 1,
+      "reruns": []
+    },
+    "ledger-2b-int8": {
+      "status": "ok",
+      "started": "2026-12-16T17:17:26+0800",
+      "finished": "2026-12-16T17:28:00+0800",
+      "gpu_before": "775 MiB, 0 %",
+      "attempts": 1,
+      "reruns": []
+    }
+  },
+  "ra1_copy_deleted": "R-A1.json copy on 3080 (/home/l1360/ra1-secret-tmp-20261216/R-A1.json) deleted at 2026-12-16T17:28:00+0800 and verified absent."
+}

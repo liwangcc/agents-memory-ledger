@@ -27,21 +27,38 @@
 
 ### 1. 公开记忆全量横评（LoCoMo 10 段 + LongMemEval-S）与 120K 真实大代码抗毒化实战
 
-为了检验离线本地记忆在**公开标准题集**与**真实大型代码库重压**下的真实表现，我们在同一台 RTX 4060 Laptop（8 GB 显存）和同一 **DeepSeek** 读者下完成了两套独立全量评测：
+为了检验离线本地记忆在**公开标准题集**与**真实大型代码库重压**下的真实表现，我们用全本地的记忆方案和 **DeepSeek** 读者完成了两套独立全量评测：
 
 #### A. 公开对话记忆全量横评：LoCoMo 全 10 段（1,986 题）+ LongMemEval-S（102 题）
 
-统一带日期文本、同一 DeepSeek 读者（`temperature=0`）、每题最多 5 条正文，对比 5 套全本地记忆方案（完整方法、逐题 CSV 与 12,666 份去重回执见 [`results/full-local/README.md`](results/full-local/README.md) · [`metrics.md`](results/full-local/metrics.md)）：
+统一带日期文本，所有行用同一个读者（`deepseek-v4.1-flash-1214`，`temperature=0`），每题最多 5 条正文。Ledger 三档召回在同一台 RTX 3080、同一份提交上检索，对手用 12 月 12 日存档的检索结果。对手每题都放满 5 条；Ledger 的闸门没把握时少放或不放，所以 Ledger 两种放法都列出：默认闸门，以及像对手一样放满 5 条（先放 Ledger 自己挑的，空位用存档的 BGE-M3 余弦前五补满）。完整方法、回执与复算见 [`results/cross-local-2b-20261216/README.md`](results/cross-local-2b-20261216/README.md)。
 
-| 本地记忆方案（LoCoMo 全 10 段 / 1,986 题） | 命中 (/1,527) | 找齐 (/1,527) | **证据精确率** | 上游可答题 F1 | 词级 F1 | 对抗拒答 (/446) | 平均正文 Tokens | LongMemEval-S 更新判对 (/72) / 拒答静默 (/30) / 正文 Tok |
-|---|---:|---:|---:|---:|---:|---:|---:|---|
-| **Ledger 完整双 LoRA** | 1,168 | 960 | **28.54%（第一，新增 9 段 9/9 全胜）** | **38.97** *(94.5% 最优)* | 41.15 | 422 | **186.0（-43%）** | 53/72 · **12/30 零注入静默** · **228.6 tok** |
-| Hindsight-local (`hs-rerank-1`) | **1,265** | **1,050** | 19.29% | **41.24** | **44.81** | 420 | 326.5 | **58/72** · 0/30 *(30/30 塞满 5 条)* · 399.3 tok |
-| Mem0-plus (`fastembed+BM25+spaCy`) | 1,158 | 948 | 17.17% | 37.09 | 41.17 | **426** | 300.9 | **58/72** · 0/30 *(30/30 塞满 5 条)* · 404.9 tok |
-| Mem0 / 裸 BGE-M3 Top-5 | 1,112 | 902 | 16.23% | 35.44 | 39.16 | 420 | 252.7 | 56/72 · 0/30 *(30/30 塞满 5 条)* · 401.0 tok |
-| Claude-Mem 本地 | 926 | 768 | 12.97% | 31.75 | 34.99 | 425 | 279.3 | 56/72 · 0/30 *(30/30 塞满 5 条)* · 374.8 tok |
+| 本地记忆方案 | 放法 | LoCoMo 词级 F1 | 证据进正文 (/1,527) | 证据占正文 tokens | 每道证据题噪声 tokens | 平均正文 Tokens | 对抗拒答 (/446) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| **Ledger 2B INT8** | 放满 5 条 | 44.08 | 1,242 | 24.03% | 205.7 | 262.0 | 426 |
+| **Ledger 2B BF16** | 放满 5 条 | 44.02 | 1,240 | 24.00% | 205.6 | 261.8 | 427 |
+| **Ledger 0.6B** | 放满 5 条 | 43.63 | 1,258 | 22.97% | 221.1 | 282.2 | 429 |
+| Hindsight-local (`hs-rerank-1`) | 每题 5 条 | 43.40 | 1,265 | 20.61% | 261.7 | 326.5 | 426 |
+| Mem0-plus (`fastembed+BM25+spaCy`) | 每题 5 条 | 40.67 | 1,158 | 19.95% | 244.1 | 300.9 | 431 |
+| Mem0 / BGE-M3 Top-5 | 每题 5 条 | 39.44 | 1,112 | 21.74% | 203.7 | 252.7 | 425 |
+| Claude-Mem | 每题 5 条 | 34.51 | 926 | 16.55% | 234.1 | 279.3 | 432 |
+| **Ledger 0.6B** | 默认闸门 | 41.06 | 1,169 | 31.80% | 129.2 | 185.9 | 434 |
+| **Ledger 2B BF16** | 默认闸门 | 39.54 | 1,018 | 57.04% | 39.0 | 78.3 | 423 |
+| **Ledger 2B INT8** | 默认闸门 | 39.66 | 1,024 | 56.65% | 40.1 | 79.9 | 423 |
 
-- **以 57% 的上下文 Token 拿回 ~94.5% 最优答题水平**：在新增 9 段未见过的长对话中，Ledger 每一段的证据精确率均排第一（`28.54%` vs `12.97%–19.29%`），上游 F1 正面领先 `Mem0-plus`（+1.88）、`Mem0`（+3.53）、`Claude-Mem`（+7.22）；短板集中在时间定位、多跳找齐与未配对旧状态覆盖（见 [`results/full-local/README.md`](results/full-local/README.md) 诚实复盘）。
+| LongMemEval-S（102 题），默认放法 | 更新判对 (/72) | 拒答判对 (/30) | 拒答题零注入 (/30) |
+|---|---:|---:|---:|
+| **Ledger 0.6B** | 49 | 29 | 12 |
+| **Ledger 2B BF16** | 49 | 29 | 23 |
+| **Ledger 2B INT8** | 48 | 29 | 23 |
+| Hindsight-local | 53 | 30 | 0 |
+| Mem0-plus | 54 | 29 | 0 |
+| Mem0 | 54 | 30 | 0 |
+| Claude-Mem | 54 | 29 | 0 |
+
+- 词级 F1 是 1,540 道可答题的平均分（0–100）。证据占比和噪声按 tokens 在 1,527 道证据题上算，噪声指不是标注证据的正文。按条数算，Hindsight-local 的证据占比是 19.29%，放满的 Ledger 是 18.6% 到 18.9%。
+- 正文为空时读者一律拒答，所以在这张榜上，闸门省下的 tokens 会换成 F1 的损失。放满 5 条的几行是 Ledger 去掉闸门后的挑选；空位按 BGE-M3 的顺序补，是离线对照，不是产品里的一种模式。LongMemEval-S 没做补满。
+- 上一轮（12 月 12 日，读者快照 `1017` 已下线，含上游 F1 和逐题 CSV）见 [`results/full-local/README.md`](results/full-local/README.md)。两轮数字不能直接比：新读者在每一行都拒答得更多。
 
 #### B. 120K 真实大型代码库抗毒化实战（30 题 × 5 组 = 150 次 DeepSeek `xhigh` 实跑）
 
@@ -60,50 +77,7 @@
 
 ---
 
-### 2. 100 题外部三方同题对比：Ledger vs 上游 Holographic vs Obsidian（Hermes CLI）
-
-![Agents' Memory Ledger vs 上游 Holographic v0.30.1 vs Obsidian MOC 实测对比](docs/images/benchmark-comparison.zh-CN.svg)
-
-在**完全相同**的 100% 虚构 30 事实 / 100 题双语与干扰题集上实测（[`benchmarks/synthetic-semantic.json`](benchmarks/synthetic-semantic.json)：30 条虚构工程规范、60 道正例含具名提问与无词面重合的跨语改写提问、40 道负例含共享技术词的通用 CS 干扰题；Windows + RTX 4060 Laptop GPU）：
-
-- **上游 Holographic `v0.30.1`**（[`benchmarks/run_holographic.py`](benchmarks/run_holographic.py)）：未修改的上游原版引擎（`76689f95`），分别测**开启原生 `embeddings: on`＋z-score 向量离群门（`z_bar(N, margin=1.0)`，使用完全相同的本地 `bge-m3`）**以及纯词法基线。
-- **Obsidian 知识库 + 常驻 MOC 图谱**（[`benchmarks/run_obsidian.py`](benchmarks/run_obsidian.py)）：按 X（Karpathy LLM Wiki）、YouTube（MOC + `CLAUDE.md`）、抖音/B站主流教程搭建——两个分类 Markdown 目录（`notes/engineering/`、`notes/operations/`，共 30 篇带 YAML frontmatter 和 `[[双链]]` 的笔记）+ 常驻目录图谱 `index.md`（每轮固定 ~826 tokens），由 **Hermes CLI**（`deepseek-v4.1-flash-1017`，`--reasoning none`，`--ignore-rules -t file` 完全隔离运行）按需调用文件工具查阅。
-
-| 方案（同一批 30 事实 / 100 题） | 召回率 Hit@5 (/60) | 条目精确率 / SNR | Token 有效信号比 *(目标正文 / 记忆总开销)* | 负例误召回 (/40) | 检索延迟 (P50 / P95) | 记忆相关 Token 开销 / 题 | 额外工具调用 | 本地内存 / 显存 |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **Ledger 完整双 LoRA 栈（`bge-m3` + 底座 + `recall-lora` + `keep-lora`）** | **60 / 60 (100.0%)** | **88.2% (7.50 : 1)** | **50.0%** *(1,444 / 2,888)* | **8 / 40** *(32/40 注入 0 tok)* | **140.8 / 165.8 ms** | **~29 tokens** | **0** | 264 MiB / 2.37 GiB |
-| Ledger（仅 `bge-m3` 向量） | 57 / 60 (95.0%) | 72.2% (2.59 : 1) | 41.4% | 18 / 40 | 52.4 / 71.8 ms | ~33 tokens | **0** | 205 MiB / 1.21 GiB |
-| Ledger（纯词法降级） | 42 / 60 (70.0%) | 68.9% (2.21 : 1) | 39.6% | 15 / 40 | 24.6 / 29.9 ms | ~26 tokens | **0** | 98 MiB / 0 |
-| 上游 Holographic `v0.30.1` + **`bge-m3` 向量离群门** *（同关键词）* | 49 / 60 (81.7%) | 70.0% (2.33 : 1) | 40.1% | 17 / 40 | 29.6 / 50.0 ms *（进程内＋本地 HTTP）* | ~29 tokens | **0** | ~1.2 GiB 显存 |
-| 上游 Holographic `v0.30.1` + **`bge-m3` 向量离群门** *（无关键词）* | 49 / 60 (81.7%) | 72.1% (2.58 : 1) | 41.3% | 15 / 40 | 30.3 / 54.0 ms *（进程内＋本地 HTTP）* | ~29 tokens | **0** | ~1.2 GiB 显存 |
-| 上游 Holographic `v0.30.1` *（纯词法，同关键词）* | 42 / 60 (70.0%) | 68.9% (2.21 : 1) | 39.6% | 15 / 40 | 3.7 / 5.8 ms *（进程内）* | ~26 tokens | **0** | 进程内 |
-| Obsidian 目录＋常驻 MOC *（Hermes CLI，`deepseek-v4.1-flash-1017`）* | 59 / 60 (98.3%) | 98.3% *（仅计读文件；**另常驻注入 2,940 条无关目录项**）* | **0.34%** *（仅计常驻 MOC 也仅 1.7%）* | 1 / 40 读文件 *（**40/40** 全吃 826-tok 目录）* | **6,726 / 8,207 ms** *（读笔记时；全 100 题中位 5,759 ms）* | **+4,192 净增输入 tokens** *（826 常驻 MOC + 二次往返）* | **63 次** | 0 *（走云端模型）* |
-
-**三方实测揭示的真实差距：**
-- **对比上游 Holographic `v0.30.1`（即使开启同款 `bge-m3`＋原生向量离群门）**：开启离群门确实把上游召回从 `42/60`（70.0%）拉到 **`49/60`（81.7%）**，但跨语改写仍漏 11 题，且词法干扰误报未被精排拦住（非目标 21 条、负例误召回 `17/40`、SNR `2.33 : 1`）。用**同一个 `bge-m3` 模型**，Ledger 完整双 LoRA 栈把召回进一步提到 **60 / 60（100.0%，+18.3 个百分点）**、SNR 提升 **3.2 倍（`2.33 : 1 → 7.50 : 1`）**、非目标噪声再砍 **62%（`21 → 8`）** 且 60 道正例零误挂，代价仅是 141 ms 本地耗时与 2.37 GiB 显存（大批量压力峰值 **2.51 GiB**，见 [`results/round-v4.md`](results/round-v4.md)）。
-- **对比 Obsidian 目录＋常驻图谱（MOC）**：在只有 30 篇笔记的小库上，大模型直接扫整张 MOC 确实能拿到很高的读文件命中率（`59/60`），但**常驻目录本身就是每轮都在注入的固定噪声**，加上教程不提的延迟与 Token 账单：
-  - **常驻目录即噪声（Token 有效信号比仅 0.34%）**：100 题（包括全部 40 道闲聊/通用题）每轮都被硬塞全部 30 条目录项（**826 × 100 = 82,600 tokens**，累计 **2,940 条无关目录噪声**）；即使只算常驻 MOC 不算工具往返，有效目标正文占比也只有 **1.7%**；计入全部净增输入（419,228 tokens）后有效信号比仅 **0.34%**，而 Ledger 是 **50.0%**（**信噪密度高 ~147 倍**，且 32/40 负例注入为 0 tokens）；
-  - **检索慢 48 倍**：模型每次翻笔记要多走一轮工具往返，拿齐记忆的中位耗时 **6.73 秒（P95 8.21 秒）**，而 Ledger 只要 **0.14 秒**；
-  - **记忆 Token 消耗高 ~145 倍**：扣除 Hermes 空跑基线（4,458 输入 tokens）后，Obsidian 方案平均每题净增 **+4,192 输入 tokens**（100 题净增 **419,228 tokens**、总消耗 **881,896 tokens**），而 Ledger 100 题累计注入仅 **2,888 tokens（~29 tokens/题）**。即便在单轮固定前缀下 API 缓存能分摊一部分输入计费（本次测得 `cache_read = 834,944`），在真实多轮长对话里，每次多出一轮 `read_file` 往返仍会重复发送整段对话历史并叠加秒级等待；
-  - **规模一大线性膨胀**：涨到 300–1,000 篇时，常驻图谱本身就会膨胀到 **8,000–27,000 tokens/轮**，且没有跨 Agent 乐观锁（`rev`）、轮中更正广播与保存提醒门控；
-  - **拉取式（Pull）的测试上限偏差**：Obsidian 完全依赖模型**主动想起来去查**；在干净的单问测试里（无长代码/日志干扰、仅文件工具），`59/60` 测出的是它的**最好情况上限**——真实复杂开发任务上下文越长，模型越容易顾着改代码而直接忽略知识库；而 Ledger 与 Holographic 走的是对话前**确定性推送（Push）**，不依赖模型自觉。
-- 可复算原始回执：[Ledger 完整版](benchmarks/results/windows-semantic-bench-full.json) · [Ledger BGE-M3](benchmarks/results/windows-semantic-bench-embedding.json) · [Ledger 纯词法](benchmarks/results/windows-semantic-bench-lexical.json) · [Holographic 向量离群门（同词）](benchmarks/results/windows-semantic-bench-holographic-emb-kw.json) · [Holographic 向量离群门（无词）](benchmarks/results/windows-semantic-bench-holographic-emb-nokw.json) · [Holographic 纯词法](benchmarks/results/windows-semantic-bench-holographic-kw.json) · [Obsidian + Hermes CLI](benchmarks/results/windows-semantic-bench-obsidian-hermes.json)。
-
-### 3. 端到端真实任务实测（60 条记忆里埋 10 道拿不到必做错的工程任务）
-
-为了测真实干活而不是纯问答，我们在 **60 条虚构记忆**里埋入 10 条完全无法靠常识猜出的独特项目事实（测试端口 `55432`、背景色 `#1E1D1B`、备份桶 `archive-ro`、测试发信 `Mailpit:1025`、事故频道 `#inc-bridge`、死信队列 `dlq-urgent`、`UPDATE_GOLDEN=1`、周五 `16:00` 冻结、`Okabe-Ito` 调色板、`20` 分钟硬件密钥超时），让**同一个 Hermes CLI（`deepseek-v4.1-flash-1017`，`--reasoning none`）**带着三套配置完成 10 道真实配置/代码任务（[`benchmarks/real-tasks.json`](benchmarks/real-tasks.json)）：
-
-| 对照组（60 条背景记忆 / 10 道真实工程任务） | 任务通过率 | 记忆检索耗时 P50 | 整轮端到端耗时 P50 | 10 题总耗时 | 10 题总 Token | 平均 Token / 题 |
-|---|---:|---:|---:|---:|---:|---:|
-| 无记忆基线 | 1 / 10 (10%) | — | 5.51 s | 108.9 s | 44,673 | 4,467 |
-| **Ledger 完整双 LoRA（推送式）** | **10 / 10 (100%)** | **0.20 s** *(199 ms)* | **5.56 s** | **70.2 s** | **48,557** *(仅比无记忆多 8.7%)* | **4,856** |
-| Obsidian 60 篇目录＋MOC（拉取式） | 10 / 10 (100%) | **6.28 s** *(慢 31.5 倍)* | **8.62 s** *(慢 55%)* | 89.5 s | **124,760** *(多烧 2.57 倍)* | **12,476** |
-
-- 无记忆时模型做错 **9 / 10**（只能猜错或反问用户，仅蒙对 1 题 `Mailpit:1025`）；
-- **Ledger（推送式）** **10 / 10 全过**，整轮 P50 耗时 **5.56 秒**（几乎与无记忆的 5.51 秒持平），10 题总消耗仅 **48,557 tokens**（比无记忆只多 8.7%）；
-- **Obsidian 60 篇 MOC（拉取式）** 虽然也能拿到 10/10，但**仅 10 道任务就多烧了 +76,203 tokens（2.57 倍）**（60 篇常驻 MOC 每轮占 1,466 tokens + 11 次工具往返），记忆查找慢 **31.5 倍**（6.28 秒 vs 0.20 秒），整轮耗时慢 **55%**。原始回执：[`benchmarks/results/windows-real-tasks-comparison.json`](benchmarks/results/windows-real-tasks-comparison.json) · 运行脚本：[`benchmarks/run_real_tasks.py`](benchmarks/run_real_tasks.py)。
-
-### 4. 随仓自带的提醒微调权重（`keep-lora`）留出集实测
+### 2. 随仓自带的提醒微调权重（`keep-lora`）留出集实测
 
 [`models/keep-lora`](models/keep-lora/README.zh-CN.md) 与召回精排共用同一个 `Qwen3-Reranker-0.6B` 底座（底座只加载一次，CUDA 上单句约 50 ms），自动判断用户这句话是否值得长期保存并提醒模型：
 
@@ -115,21 +89,6 @@
 | **K-A6**（每句都含触发词） | **自带 `keep-lora`（0.6B，本地 CUDA）** | **49 / 50** | **2 / 50** |
 
 完整训练与历次验收记录见 [`docs/TRAINING-RESULTS.md`](docs/TRAINING-RESULTS.md)。
-
-### 5. 大规模留出集与 618 题同题对照（`recall-lora`）
-
-- **360 行留出集 `J-H`（165 可答题 + 195 负例）：** 采用现行 `KEEP=0.20` 门槛后，命中保持 **147 / 165（89.1%）** 且 **0 目标丢失**（退出全文的 4 条全部保留在指针行），同时把可答题错误全文压降 **72%（`97 → 27`）**、噪声行压降 **62%（`81 → 31`）**（[`benchmarks/results/keep-threshold-J-H.json`](benchmarks/results/keep-threshold-J-H.json)）。
-- **CUDA 受控 2-hop 关联召回（`TWO_HOP_STRICT=3.0`，零重训复用 `recall-lora`）：** 在上述 100 题双语基准（`60/60`，非目标 `8`，SNR `7.50`）与 258 题多语密集库 `J-dev`（199 事实库，非目标 `16`，负例 `11/123`，SNR `4.96`）上均实现 **0 噪声回退**（裸二跳在 `J-dev` 产生的 167 条噪声全部被拦截）；在 46 事实 / 44 题合成 2-hop 链式基准（含共享同桥接实体的强干扰项）上，跨事实双跳全拿齐率从 **8 / 18（44.4%）** 提升至 **16 / 18（88.9%）**，同实体干扰误召回 **0 / 18**、负例新增 **0**。
-- **618 行前身同题对照（300 道有标准答案）：** 对比当时 Holographic v0.31.4（带同一套关键词，只计全文展示）：
-
-| 前身实验臂 | 命中@5 | 展示全文 | 其中非目标 | 噪声行 | 混淆行 |
-|---|---:|---:|---:|---:|---:|
-| Holographic 原版，不带关键词 | 206 / 300（68.7%） | 1,139 | 915 | 142 | 45 |
-| Holographic 原版，带关键词（公平基线） | 244 / 300（81.3%） | 1,273 | 1,004 | 155 | 52 |
-| 前身日常版，原版 Qwen3-Reranker-0.6B 复核 | 273 / 300（91.0%） | 822 | 524 | 129 | 31 |
-| 前身日常版，`recall-lora` + 重拟合系数 | **276 / 300（92.0%）** | **673** | **365（-63.6%）** | **122** | **31** |
-
-`recall-lora` 在 27 个自写合成库（23,328 对）上训练、3 个留出库（2,592 对）上评测，留出 AUC **0.9919 → 0.9976**；不重拟合系数、仅换权重为 **272/300**、非目标 **263**。此表为前身检索实验，不能直接等同于模型最终回答正确率。[完整评测说明与复算入口](benchmarks/README.md) · [原始回执](https://github.com/liwangcc/hermes-optimization/blob/9305d5112f2b461d1a4704db269a670638a56924/memory/recall-race/finetune/receipts/subset-618.txt)。
 
 ---
 
@@ -224,7 +183,7 @@ agents-memory-ledger setup `
 <details>
 <summary><strong>降级方案：纯词法模式（不装模型 / 无显卡，不推荐日常主力使用）</strong></summary>
 
-不依赖 PyTorch 和模型下载（仅占 ~98 MiB 内存），但会漏掉 30% 的跨语/改写提问且非目标噪声高出 2.4 倍（上文实测 `42/60`、19 条噪声 vs 完整版 `60/60`、8 条噪声），仅适合快速冒烟或极低配环境：
+不依赖 PyTorch 和模型下载（仅占 ~98 MiB 内存），但没有语义召回，跨语和改写的提问会漏，仅适合快速冒烟或极低配环境：
 
 ```powershell
 agents-memory-ledger setup

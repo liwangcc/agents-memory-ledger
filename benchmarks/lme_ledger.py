@@ -11,6 +11,7 @@ import time
 from pathlib import Path
 
 from lme_cases import cases, run_cases
+from locomo_local import JUDGES, judge
 from run import _free_port
 
 from agents_memory_ledger import config, sidecar
@@ -96,7 +97,8 @@ def revision_control(items):
     print(len(tests), tests[:2])
 
 
-def replay(items, models):
+def replay(items, models, mode, out):
+    setup = judge(mode, models)
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         cfg = config.load(root, {})
@@ -107,10 +109,13 @@ def replay(items, models):
             "models.embedding.model": str(models / "bge-m3"),
             "models.embedding.command": [sys.executable, "-I", "-B", "-u", "{server}"],
             "models.reranker.enabled": True,
-            "models.reranker.model": str(models / "Qwen3-Reranker-0.6B"),
-            "models.reranker.adapter": str(Path("models/recall-lora/adapter.safetensors").resolve()),
-            "models.reminder.adapter": str(Path("models/keep-lora").resolve()),
+            "models.reranker.model": str(setup["reranker_model"].resolve()),
+            "models.reranker.adapter": str(setup["reranker_adapter"].resolve()),
+            "models.reranker.profile": setup["reranker_profile"],
+            "models.reminder.adapter": str(setup["reminder_adapter"].resolve()),
         }
+        if setup["reminder_model"]:
+            updates["models.reminder.model"] = str(setup["reminder_model"].resolve())
         (root / "memory.toml").write_text(config.changed(cfg, updates), encoding="utf8")
         cfg = config.load(root, {})
         settings = config.engine_settings(cfg)
@@ -129,6 +134,7 @@ def replay(items, models):
                     raise RuntimeError("sidecar startup failed")
                 if state.get("judge") and state.get("store_id") == store:
                     assert state["keep"] and state["device"] == "cuda"
+                    assert state.get("judge_profile", "standard") == setup["reranker_profile"], state
                     print("ready", state["device"], "reranker and reminder loaded", flush=True)
                     break
                 time.sleep(0.5)
@@ -165,7 +171,7 @@ def replay(items, models):
                 finally:
                     mem.close()
 
-            run_cases(items, OUTPUT / "lme-ledger.jsonl", retrieve)
+            run_cases(items, out, retrieve)
         finally:
             sidecar.stop(process)
 
@@ -175,10 +181,12 @@ if __name__ == "__main__":
     p.add_argument("action", choices=("build", "replay", "revision"))
     p.add_argument("--models", type=Path)
     p.add_argument("--limit", type=int)
+    p.add_argument("--mode", choices=sorted(JUDGES), default="ledger")
+    p.add_argument("--out", type=Path, default=OUTPUT / "lme-ledger.jsonl", help="replay resumes an existing file")
     args = p.parse_args()
     items = cases(T / "longmemeval_s_cleaned.json")[: args.limit]
     if args.action == "replay":
-        replay(items, args.models)
+        replay(items, args.models, args.mode, args.out)
     elif args.action == "revision":
         revision_control(items)
     else:

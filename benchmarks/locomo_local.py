@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 import re
 import sqlite3
 import sys
@@ -12,6 +13,22 @@ from pathlib import Path
 
 from run import run
 from run_holographic import run_holographic
+
+# Ledger modes: recall adapter and reranker profile. The 2B modes read the Instinct 2B base from AML_BENCH_INSTINCT.
+JUDGES = {
+    "ledger": ("models/recall-lora/adapter.safetensors", "standard"),
+    "ledger-2b-int8": ("models/instinct-2b/adapter-24l-e2.safetensors", "instinct-2b-int8"),
+    "ledger-2b-bf16": ("models/instinct-2b/adapter-24l-e2.safetensors", "instinct-2b-bf16"),
+}
+
+
+def judge(mode, models):
+    """A Ledger mode's reranker settings as run()'s keyword arguments; 2B keeps the 0.6B base for the reminder."""
+    adapter, profile = JUDGES[mode]
+    small = models / "Qwen3-Reranker-0.6B"
+    base = small if profile == "standard" else Path(os.environ["AML_BENCH_INSTINCT"])
+    return dict(reranker_model=base, reranker_adapter=Path(adapter), reranker_profile=profile,
+                reminder_adapter=Path("models/keep-lora"), reminder_model=None if profile == "standard" else small)
 
 
 def prepare(sample, raw=False):
@@ -54,7 +71,8 @@ def prepare(sample, raw=False):
 
 
 def search(mode, fixture, models):
-    if mode == "ledger":
+    if mode in JUDGES:
+        setup = judge(mode, models)
         with tempfile.TemporaryDirectory() as tmp:
             receipt = run(
                 Path(tmp),
@@ -62,12 +80,11 @@ def search(mode, fixture, models):
                 1,
                 semantic_python=Path(sys.executable),
                 embedding_model=models / "bge-m3",
-                reranker_model=models / "Qwen3-Reranker-0.6B",
-                reranker_adapter=Path("models/recall-lora/adapter.safetensors"),
-                reminder_adapter=Path("models/keep-lora"),
+                **setup,
             )
             print(receipt["semantic"])
             assert receipt["semantic"]["judge_loaded"]
+            assert receipt["semantic"]["judge_profile"] == setup["reranker_profile"], receipt["semantic"]
             return receipt["rows"]
     if mode == "holo":
         return run_holographic(fixture, with_keywords=False, embedding_model=models / "bge-m3")[0]
