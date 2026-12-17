@@ -24,7 +24,7 @@ def configured(tmp_path, **overrides):
         "models.embedding.mode": "local", "models.embedding.command": ["python", "{server}"],
         "models.reranker.enabled": True, "models.reranker.profile": "instinct-2b-int8",
         "models.reranker.model": "large", "models.reranker.adapter": "recall.safetensors",
-        "models.reminder.model": "small", "models.reminder.adapter": "keep",
+        "models.reminder.enabled": True, "models.reminder.model": "small", "models.reminder.adapter": "keep",
     }
     filename = tmp_path / config.FILE
     filename.write_text(config.changed(config.load(tmp_path, {}), {**settings, **overrides}), encoding="utf-8")

@@ -6,7 +6,7 @@ Windows 是目前完整验证过的宿主平台；Ubuntu（WSL）验证过安装
 
 - Python 3.11 或更新（[python.org](https://www.python.org/downloads/)）。
 - 能访问 PyPI，用来下载依赖：`numpy`、`snowballstemmer`，以及 MCP 适配器用的 `mcp`。
-- **强烈建议开启语义＋双 LoRA 完整版**：准备一个装了 `torch`、`transformers`、`safetensors`、`sentence-transformers` 的模型 Python 环境，并下载 `BAAI/bge-m3` 与固定版本 `Qwen/Qwen3-Reranker-0.6B`（两份 9 MB LoRA 已随本仓库提供，**无需安装 `peft`**）。整套在 Windows CUDA 上仅占约 **264 MiB 内存 + 2.4–2.5 GiB 专用显存**（RTX 3060 / 4 GB 显存即可运行）。不配模型也可退回纯词法，但换说法/跨语查询会漏召回且噪声明显更高。详见 [README.zh-CN.md](../README.zh-CN.md#安装推荐完整语义＋双-lora-版) 与 [USER-GUIDE.md](USER-GUIDE.md#语义召回)。
+- **强烈建议开启语义＋双 LoRA 完整版**：准备一个装了 `torch`、`transformers`、`safetensors`、`sentence-transformers` 的模型 Python 环境，并下载 `BAAI/bge-m3`、固定版本 `Qwen/Qwen3-Reranker-0.6B`，RTX 30 系及更新的 N 卡再下固定版本 Instinct 2B 底座 `srpone/zoowork-instinct-reranker-2b`（LoRA 已随本仓库提供，**无需安装 `peft`**）。默认的 2B INT8 档在 4060 Laptop 上显存峰值约 **3.1 GiB**；更老的 N 卡用 0.6B 档，约 **264 MiB 内存 + 2.4–2.5 GiB 专用显存**。不配模型也可退回纯词法，但换说法/跨语查询会漏召回且噪声明显更高。详见 [README.zh-CN.md](../README.zh-CN.md#安装推荐完整语义＋双-lora-版) 与 [USER-GUIDE.md](USER-GUIDE.md#语义召回)。
 
 ## Windows
 
@@ -38,7 +38,17 @@ powershell -ExecutionPolicy Bypass -File installers\windows\install.ps1 -Source 
 装完**新开一个终端**，然后：
 
 ```powershell
-# 推荐（NVIDIA CUDA 显卡 ≥4 GB）：一条命令开启完整语义＋双 LoRA（召回精排 + 保存提醒）
+# 推荐（RTX 30 系及更新，显存 ≥4 GB）：一条命令开启完整语义＋双 LoRA（2B INT8 召回精排 + 0.6B 保存提醒）
+agents-memory-ledger setup `
+  --semantic-python C:\Example\ModelEnv\Scripts\python.exe `
+  --embedding-model C:\Example\Models\bge-m3 `
+  --reranker-profile instinct-2b-int8 `
+  --reranker-model C:\Example\Models\instinct-base `
+  --reranker-adapter .\models\instinct-2b\adapter-24l-e2.safetensors `
+  --reminder-model C:\Example\Models\qwen3-base `
+  --reminder-adapter .\models\keep-lora
+
+# 更老的 N 卡（算力 < 8.0，不支持原生 BF16）：0.6B 双 LoRA
 agents-memory-ledger setup `
   --semantic-python C:\Example\ModelEnv\Scripts\python.exe `
   --embedding-model C:\Example\Models\bge-m3 `
@@ -55,7 +65,7 @@ agents-memory-ledger setup
 # 从现有 Hermes 档案迁移事实库和设置（可与上面语义参数一起传）
 agents-memory-ledger setup --from-hermes C:\Example\HermesProfile
 
-# 验收：确认 semantic.enabled=true、state=ready、judge_loaded=true（CUDA 另有 reminder_loaded=true）
+# 验收：确认 semantic.enabled=true、state=ready、judge_loaded=true（2B 档另有 judge_profile=instinct-2b-int8；保存提醒暂时默认关闭，reminder_loaded=false 属正常）
 agents-memory-ledger status
 agents-memory-ledger doctor
 agents-memory-ledger recall "一句你会对 Agent 说的话"

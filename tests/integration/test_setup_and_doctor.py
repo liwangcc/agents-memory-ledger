@@ -488,3 +488,27 @@ def test_setup_writes_dual_lora_adapters_in_one_shot(tmp_path, homes, stand_in):
         assert written["reminder"]["adapter"] == str(keep_dir.resolve())
     finally:
         client.stop(data)
+
+
+def test_setup_writes_the_instinct_profile(tmp_path, homes, stand_in):
+    """--reranker-profile instinct-2b-int8 writes the profile, the reminder's own Qwen3 base and a 3-second wait;
+    an Instinct reminder adapter without that base is refused before anything is written."""
+    command, model = stand_in
+    adapter = tmp_path / "adapter-24l-e2.safetensors"
+    adapter.write_bytes(b"fake-instinct-lora")
+    keep_dir = tmp_path / "keep-lora"
+    keep_dir.mkdir()
+    (keep_dir / "adapter_model.safetensors").write_bytes(b"fake-keep-lora")
+    data = tmp_path / "instinct"
+
+    with pytest.raises(ValueError, match="--reminder-model"):
+        firstrun._semantic_on(data, command, model, model, reranker_adapter=adapter, reminder_adapter=keep_dir,
+                              reranker_profile="instinct-2b-int8")
+    assert settings.load(data, {}).values["models"]["reranker"]["enabled"] is False
+
+    firstrun._semantic_on(data, command, model, model, reranker_adapter=adapter, reminder_adapter=keep_dir,
+                          reranker_profile="instinct-2b-int8", reminder_model=model)
+    values = settings.load(data, {}).values
+    assert values["models"]["reranker"]["profile"] == "instinct-2b-int8"
+    assert values["models"]["reminder"]["model"] == str(model.resolve())
+    assert values["recall"]["semantic_timeout_ms"] == 3000

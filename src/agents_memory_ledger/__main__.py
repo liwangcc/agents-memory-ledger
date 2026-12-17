@@ -168,8 +168,10 @@ def _setup(options):
     from .adapters import install
 
     codex_home, hermes_home = _homes(options)
-    if (options.embedding_model or options.reranker_model or options.reranker_adapter or options.reminder_adapter) and not options.semantic_python:
-        raise ValueError("--embedding-model, --reranker-model, --reranker-adapter and --reminder-adapter go with --semantic-python")
+    if (options.embedding_model or options.reranker_model or options.reranker_adapter or options.reminder_adapter
+            or options.reminder_model or options.reranker_profile != "standard") and not options.semantic_python:
+        raise ValueError("--embedding-model, --reranker-model, --reranker-adapter, --reranker-profile, --reminder-model "
+                         "and --reminder-adapter go with --semantic-python")
     if options.reranker_adapter and not options.reranker_model:
         raise ValueError("--reranker-adapter goes with --reranker-model (the official Qwen3-Reranker-0.6B base)")
     if options.reminder_adapter and not (options.reranker_model and options.reranker_adapter):
@@ -182,7 +184,8 @@ def _setup(options):
                           zcode_config=install.zcode_config(_dir(options)), claude_home=install.claude_home(_dir(options), options.claude_home),
                           write_test=not options.no_write_test, sidecar_command=command,
                           embedding_model=options.embedding_model, reranker_model=options.reranker_model,
-                          reranker_adapter=options.reranker_adapter, reminder_adapter=options.reminder_adapter)
+                          reranker_adapter=options.reranker_adapter, reminder_adapter=options.reminder_adapter,
+                          reranker_profile=options.reranker_profile, reminder_model=options.reminder_model)
     # the store and the adapters are set up either way; the semantic recall that was asked for is not
     return report, PROBLEMS if report["models"].get("sidecar", {}).get("problem") else 0
 
@@ -261,6 +264,12 @@ def main(argv: list[str] | None = None) -> int:
                          help="bundled recall LoRA file (models/recall-lora/adapter.safetensors) on the official base")
     command.add_argument("--reminder-adapter", type=Path, metavar="DIR",
                          help="bundled reminder LoRA directory (models/keep-lora), sharing the official base on CUDA")
+    command.add_argument("--reranker-profile", default="standard",
+                         choices=("standard", "instinct-2b-int8", "instinct-2b-bf16"),
+                         help="standard: --reranker-model is the Qwen3-Reranker-0.6B base; instinct-2b-*: it is the "
+                              "pinned Instinct 2B base, with models/instinct-2b/adapter-24l-e2.safetensors")
+    command.add_argument("--reminder-model", type=Path, metavar="DIR",
+                         help="with an Instinct profile: the Qwen3-Reranker-0.6B base that --reminder-adapter rides")
     command.set_defaults(run=_setup)
     command = commands.add_parser("migrate", parents=[where], help="copy an existing store into the data directory")
     command.add_argument("source", nargs="?", type=Path, help="the store file (not needed with --from-hermes)")

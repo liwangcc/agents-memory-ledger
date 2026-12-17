@@ -44,7 +44,8 @@ DEFAULTS: dict = {
                              "idle_unload_seconds": 60},
                "reranker": {"enabled": False, "model": "", "adapter": "", "cpu_strategy": "reduced",
                             "profile": "standard"},
-               "reminder": {"enabled": True, "adapter": "", "model": ""},
+               # shortcut: off by default while false reminders are investigated (2026-12-17); True again once fixed
+               "reminder": {"enabled": False, "adapter": "", "model": ""},
                "decision": {"url": "", "model": "", "key_env": "AGENTS_MEMORY_LEDGER_DECISION_KEY",
                             "threshold": 0.4}},
     "lifecycle": {"start_on_client_connect": True, "idle_seconds": 60, "heartbeat_seconds": 10,

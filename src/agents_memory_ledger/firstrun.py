@@ -76,14 +76,24 @@ def _round_trip(data_dir: Path, write: bool, hold=None) -> dict:
 
 
 def _semantic_on(data_dir: Path, command: list, embedding_model, reranker_model,
-                 reranker_adapter=None, reminder_adapter=None) -> None:
+                 reranker_adapter=None, reminder_adapter=None, reranker_profile="standard", reminder_model=None) -> None:
     """Write the settings that make the service run a sidecar. Nothing is written when a model or adapter is not there."""
     updates = {"models.embedding.mode": "local", "models.embedding.command": command}
     if embedding_model:
         updates["models.embedding.model"] = str(Path(embedding_model).expanduser().resolve())
     if reranker_model:
-        updates.update({"models.reranker.enabled": True,
+        updates.update({"models.reranker.enabled": True, "models.reranker.profile": reranker_profile,
                         "models.reranker.model": str(Path(reranker_model).expanduser().resolve())})
+    if reranker_profile != "standard":
+        if not (reranker_model and reranker_adapter):
+            raise ValueError(f"--reranker-profile {reranker_profile} needs --reranker-model (the Instinct 2B base) "
+                             "and --reranker-adapter (models/instinct-2b/adapter-24l-e2.safetensors)")
+        if reminder_adapter and not reminder_model:
+            raise ValueError("With Instinct 2B, --reminder-adapter needs --reminder-model (the Qwen3-Reranker-0.6B base)")
+        # the wait models/instinct-2b/README.md sets: a long query and twelve long facts took 2.55 s on a 4060 Laptop
+        updates["recall.semantic_timeout_ms"] = max(3000, settings.load(data_dir).values["recall"]["semantic_timeout_ms"])
+    if reminder_model:
+        updates["models.reminder.model"] = str(Path(reminder_model).expanduser().resolve())
     if reranker_adapter:
         if not reranker_model:
             raise ValueError("--reranker-adapter goes with --reranker-model (the official Qwen3-Reranker-0.6B base)")
@@ -100,7 +110,8 @@ def _semantic_on(data_dir: Path, command: list, embedding_model, reranker_model,
         updates["models.reminder.adapter"] = str(reminder_path)
     config = settings.load(data_dir)
     models = [updates.get("models.embedding.model") or config.file(config.values["models"]["embedding"]["model"]),
-              *([updates["models.reranker.model"]] if reranker_model else [])]
+              *([updates["models.reranker.model"]] if reranker_model else []),
+              *([updates["models.reminder.model"]] if reminder_model else [])]
     for model in models:
         if not (Path(model) / "config.json").is_file():
             raise ValueError(f"{model} is not a downloaded model directory (it has no config.json): name it with "
@@ -155,6 +166,7 @@ def run(data_dir: Path, *, source: Path | None = None, from_hermes: Path | None 
         hermes_home: Path, agents: bool = True, write_test: bool = True, sidecar_command: list | None = None,
         embedding_model: Path | None = None, reranker_model: Path | None = None,
         reranker_adapter: Path | None = None, reminder_adapter: Path | None = None, sidecar_wait: float = 180.0,
+        reranker_profile: str = "standard", reminder_model: Path | None = None,
         opencode_home: Path | None = None, dsh_home: Path | None = None, zcode_config: Path | None = None,
         claude_home: Path | None = None) -> dict:
     """*opencode_home*, *dsh_home*, *zcode_config*: where to look for OpenCode, DeepSeek Harness and ZCode; None looks
@@ -181,7 +193,8 @@ def run(data_dir: Path, *, source: Path | None = None, from_hermes: Path | None 
         config.path.write_text(settings.default_text(), encoding="utf-8")
     if sidecar_command:
         _semantic_on(data_dir, sidecar_command, embedding_model, reranker_model,
-                     reranker_adapter=reranker_adapter, reminder_adapter=reminder_adapter)
+                     reranker_adapter=reranker_adapter, reminder_adapter=reminder_adapter,
+                     reranker_profile=reranker_profile, reminder_model=reminder_model)
     config = settings.load(data_dir)
     report["settings"] = {"file": str(config.path), "warnings": config.warnings}
     report["gpu"] = _gpu()
@@ -194,10 +207,11 @@ def run(data_dir: Path, *, source: Path | None = None, from_hermes: Path | None 
                           "Until one answers, recall is lexical.")
     elif embedding["mode"] != "local":
         next_steps.append("Recall is currently lexical-only (misses paraphrases and cross-lingual queries). For the full "
-                          "semantic + dual-LoRA stack (~2.5 GiB VRAM on GPU; or BGE-M3 only on CPU): "
+                          "semantic stack (Instinct 2B INT8 on a BF16 CUDA GPU, ~3.1 GiB VRAM; or BGE-M3 only on CPU): "
                           "agents-memory-ledger setup --semantic-python <Python with torch, transformers, safetensors, "
-                          "sentence-transformers> --embedding-model <bge-m3 dir> [--reranker-model <qwen3-base dir> "
-                          "--reranker-adapter <models/recall-lora/adapter.safetensors> "
+                          "sentence-transformers> --embedding-model <bge-m3 dir> [--reranker-profile instinct-2b-int8 "
+                          "--reranker-model <instinct-base dir> --reranker-adapter "
+                          "<models/instinct-2b/adapter-24l-e2.safetensors> --reminder-model <qwen3-base dir> "
                           "--reminder-adapter <models/keep-lora>] (see README.md).")
     report["agents"] = {}
     homes = {"codex": codex_home, "hermes": hermes_home, "opencode": opencode_home, "dsh": dsh_home,

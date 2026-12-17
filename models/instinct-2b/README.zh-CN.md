@@ -1,6 +1,6 @@
 # Instinct 2B 召回适配器
 
-这是可选的 CUDA 精排配置。仓库提供第二轮的 24 层和四层 LoRA，已有安装默认继续使用 `standard`。精排读取的最近候选仍为 5 条，查询上限仍为 500 字。推送门槛、指针和双跳规则保持原样。
+新装时，RTX 30 系及更新、显存 ≥4 GB 的 N 卡默认用这里的 24 层 LoRA 和 `instinct-2b-int8` 档（`install.ps1 -Full` 自动选，`-Standard` 改回 0.6B）。仓库另提供四层 LoRA。已有安装不会自动切换，重跑 `install.ps1 -Full` 或按下文手动修改。精排读取的最近候选仍为 5 条，查询上限仍为 500 字。推送门槛、指针和双跳规则保持原样。
 
 ## 使用方法
 
@@ -30,7 +30,7 @@ model = ""
 adapter = ""
 ```
 
-`models.reminder.enabled = false` 关闭所有自动保存提醒，包括决策模型、提醒适配器、语义规则库和关键词触发。自动召回和手动存取仍可用。省略此开关时默认开启提醒。要重新启用旧提醒模型，将开关改为 `true`，并把 `model` 和 `adapter` 分别指向 Qwen3 底座和 `models/keep-lora` 目录。
+`models.reminder.enabled = false` 关闭所有自动保存提醒，包括决策模型、提醒适配器、语义规则库和关键词触发。自动召回和手动存取仍可用。省略此开关时提醒关闭（误提醒排查期间的临时默认）。要重新启用旧提醒模型，将开关改为 `true`，并把 `model` 和 `adapter` 分别指向 Qwen3 底座和 `models/keep-lora` 目录。
 
 - 整个服务可用约 6 GiB 显存时，可将 `profile` 改为 `instinct-2b-bf16`，每批最多 12 对。
 - 4 GiB 显卡优先尝试 `instinct-2b-int8`，每批最多 4 对。按输出通道量化权重，激活仍为 BF16。两档都把词嵌入表保留在系统内存，只计算 no 和 yes 两个输出。长输入会缩小批次。

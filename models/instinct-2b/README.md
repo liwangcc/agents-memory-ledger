@@ -1,6 +1,6 @@
 # Instinct 2B recall adapter
 
-This optional CUDA profile supports both the 24-layer and four-layer recall adapters. Existing installations continue using `standard`. The default display thresholds, five nearest CUDA candidates, two-hop checks and 500-character query limit stay in effect.
+New installs on RTX 30-series or newer NVIDIA GPUs with 4 GB or more use the 24-layer adapter with the `instinct-2b-int8` profile by default (`install.ps1 -Full` picks it; `-Standard` keeps the 0.6B). The four-layer adapter is also bundled. Existing installations do not switch on their own: rerun `install.ps1 -Full` or edit the settings as below. The default display thresholds, five nearest CUDA candidates, two-hop checks and 500-character query limit stay in effect.
 
 ## Install and enable
 
@@ -30,7 +30,7 @@ model = ""
 adapter = ""
 ```
 
-`models.reminder.enabled = false` disables saving prompts from the decision model, reminder adapter, semantic library and word list. Automatic recall and manual memory tools remain available. Omitting the switch keeps reminders enabled. To restore the reminder model, set `enabled = true` in that section and point `model` at the Qwen3 base and `adapter` at the `models/keep-lora` directory.
+`models.reminder.enabled = false` disables saving prompts from the decision model, reminder adapter, semantic library and word list. Automatic recall and manual memory tools remain available. Omitting the switch leaves reminders off (a temporary default while false reminders are investigated). To restore the reminder model, set `enabled = true` in that section and point `model` at the Qwen3 base and `adapter` at the `models/keep-lora` directory.
 
 Use `instinct-2b-bf16` for a service memory budget around 6 GiB. The INT8 profile targets 4 GiB cards. It uses per-output-channel weight quantization, BF16 activations and up to four pairs per batch. BF16 uses up to twelve pairs. Both keep vocabulary tables in host RAM and compute only two output logits. Very long pairs can reduce the batch size. A 500-character query over 12 long candidates took 2.55 seconds on the 4060 Laptop in a stress test. The example increases the wait in this installation only.
 

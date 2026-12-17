@@ -529,6 +529,7 @@ def test_the_hermes_plugin_recalls_nothing_for_a_turn_hermes_or_a_bot_opened(dat
 
 
 def test_hermes_prefetch_delivers_saving_reminders_with_or_without_recalled_facts(data, tmp_path, monkeypatch):
+    monkeypatch.setenv("AGENTS_MEMORY_LEDGER__MODELS__REMINDER__ENABLED", "true")
     _, provider = _hermes_plugin(tmp_path, monkeypatch, "plugin")
     provider.initialize("chat", platform="desktop")
     cue = "[Memory] Saving reminder for the current user message."

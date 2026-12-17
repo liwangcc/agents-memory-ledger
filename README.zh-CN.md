@@ -4,7 +4,7 @@
 
 **给 AI 编码助手用的本机长期记忆：记得你说过的，不拿过时的规则坑你，换个 Agent 也认得你，而且每轮只递上真正用得上的那几条。**
 
-常见做法要么把越写越长的 `MEMORY.md` / `CLAUDE.md`、整个 Markdown 笔记库塞进每轮上下文，要么不管有没有用，都塞最像的 5 条。Ledger 把精炼、带版本号的事实存在本机一个 SQLite 账本里；每轮对话前，由本地小侧车（**BGE-M3** + 共用同一个 **Qwen3-Reranker-0.6B** 底座的两个随仓 9 MB LoRA，分别负责**召回精排**与**保存提醒**）判断哪些事实值得交给模型，一条都不值得时就保持安静。
+常见做法要么把越写越长的 `MEMORY.md` / `CLAUDE.md`、整个 Markdown 笔记库塞进每轮上下文，要么不管有没有用，都塞最像的 5 条。Ledger 把精炼、带版本号的事实存在本机一个 SQLite 账本里；每轮对话前，由本地小侧车（**BGE-M3** + 带随仓 LoRA 的 **Instinct 2B INT8**（召回精排）和 **Qwen3-Reranker-0.6B**（保存提醒））判断哪些事实值得交给模型，一条都不值得时就保持安静。
 
 [一键完整安装（`-Full`）](#安装推荐完整语义＋双-lora-版) · [公开横评与 120K 真代码实战](#实测对比与资源占用) · [客户端兼容表（7 家 Agent）](#客户端兼容表) · [下载源码 ZIP](https://github.com/liwangcc/agents-memory-ledger/archive/refs/heads/main.zip)
 
@@ -18,8 +18,8 @@
 
 推送式记忆每一轮都要占上下文，而被召回的偏偏是「看起来相关」的那些，最容易把模型带偏。在 LoCoMo 全 10 段上（所有方案用同一个读者，噪声按 tokens 计）：
 
-- 默认版带进来的非证据内容只有对手的 **49%–63%**（每道证据题 129 tokens，对手 204–262）；可选的 2B 档只有 **15%–19%**（39 tokens）。
-- 没把握就不说话。LongMemEval-S 里本该拒答的 30 题，Ledger 有 **12 题一条都没注入**（2B 档 23 题）；对手 30 题全都塞满 5 条。
+- 默认的 2B 档带进来的非证据内容只有对手的 **15%–20%**（每道证据题 40 tokens，对手 204–262）；0.6B 档是 **49%–63%**（129 tokens）。
+- 没把握就不说话。LongMemEval-S 里本该拒答的 30 题，Ledger 有 **23 题一条都没注入**（0.6B 档 12 题）；对手 30 题全都塞满 5 条。
 
 ### 不坑你
 
@@ -31,11 +31,11 @@
 
 - **跨对话、跨语言**：告诉 Claude Code「这个项目的回归测试要用独立数据库」，下次新开对话聊测试，哪怕换了说法、换了语言，它在第一句回答前就已经想起这条规则。
 - **跨 Agent**：**Codex、Claude Code、Hermes、Antigravity、OpenCode、DeepSeek Harness、ZCode** 共用同一个本机服务与事实库。在 Hermes 里改了截止日期，Codex 下次工具返回时就收到更正；拿旧版本回写会被乐观锁（`rev`）拦下。
-- **跨硬件，全程本机**：无独显走 BGE-M3 纯 CPU 语义召回；4 GB 以上 N 卡跑完整双 LoRA 版（约 264 MiB 内存 + 2.4–2.5 GiB 显存）；另有可选的 [Instinct 2B 档](models/instinct-2b/README.md)，INT8 面向 4 GiB 显卡，BF16 约需 6 GiB。
+- **跨硬件，全程本机**：无独显走 BGE-M3 纯 CPU 语义召回；RTX 30 系及更新、4 GB 以上的 N 卡默认跑 [Instinct 2B INT8](models/instinct-2b/README.zh-CN.md) 精排 + 0.6B 提醒（4060 Laptop 实测显存峰值约 3.1 GiB）；更老的 N 卡跑 0.6B 双 LoRA 版（约 2.4–2.5 GiB 显存）；BF16 档约需 6 GiB。
 
 ### 取舍，说在前面
 
-Ledger 宁可少说，也不说错。在只算答对率、塞满就占便宜的公开问答榜上，这会少几分：默认版 LoCoMo 词级 F1 41.06，Hindsight-local 43.40。放开到和对手一样每题 5 条时，Ledger 是 43.6–44.1，与最强的对手同一档；在所有每题给 5 条的方案里，递出去的内容证据占比仍然最高（正文 tokens 的 23%–24%，对手 17%–22%）。[完整数据表](#实测对比与资源占用)。
+Ledger 宁可少说，也不说错。在只算答对率、塞满就占便宜的公开问答榜上，这会少几分：默认的 2B 档 LoCoMo 词级 F1 39.66（0.6B 档 41.06），Hindsight-local 43.40。放开到和对手一样每题 5 条时，Ledger 是 43.6–44.1，与最强的对手同一档；在所有每题给 5 条的方案里，递出去的内容证据占比仍然最高（正文 tokens 的 23%–24%，对手 17%–22%）。[完整数据表](#实测对比与资源占用)。
 
 ### 「模型够强，让它自己分辨就行」？
 
@@ -99,7 +99,7 @@ Ledger 宁可少说，也不说错。在只算答对率、塞满就占便宜的�
 
 ### 2. 随仓自带的提醒微调权重（`keep-lora`）留出集实测
 
-[`models/keep-lora`](models/keep-lora/README.zh-CN.md) 与召回精排共用同一个 `Qwen3-Reranker-0.6B` 底座（底座只加载一次，CUDA 上单句约 50 ms），自动判断用户这句话是否值得长期保存并提醒模型：
+[`models/keep-lora`](models/keep-lora/README.zh-CN.md) 跑在 `Qwen3-Reranker-0.6B` 底座上（0.6B 档与召回精排共用这份底座；默认的 2B 档单独加载它。CUDA 上单句约 50 ms），自动判断用户这句话是否值得长期保存并提醒模型。**保存提醒目前有误提醒问题，暂时默认关闭**（`install.ps1 -Full` 也会关掉已有安装的提醒）；要试用可运行 `agents-memory-ledger config --set models.reminder.enabled true` 后重启服务。下表是此前的验收数字：
 
 | 留出验收集（各 100 句，50 句该存 + 50 句普通） | 方案 | 提醒命中（/50） | 误提醒（/50） |
 |---|---|---:|---:|
@@ -117,11 +117,12 @@ Ledger 宁可少说，也不说错。在只算答对率、塞满就占便宜的�
 > [!IMPORTANT]
 > **给自动帮用户安装的 AI Agent（Claude Code / Codex / Antigravity / Hermes / Cursor 等）的硬要求：**
 > **除非用户明确要求纯词法模式，否则不要停在无模型的 `agents-memory-ledger setup`！**
-> 1. 先检查硬件（`nvidia-smi` 看是否有 ≥4 GB 显存的 NVIDIA 显卡；完整版仅需 ~2.4–2.6 GiB 显存）。
-> 2. **有 CUDA 显卡**：必须按下面步骤安装完整版（`bge-m3` + 固定版 `Qwen3-Reranker-0.6B` 底座 + 仓库自带的 `models/recall-lora/adapter.safetensors` + `models/keep-lora`）。
+> 1. 先检查硬件：`nvidia-smi --query-gpu=compute_cap,memory.total --format=csv` 看显卡算力和显存。
+> 2. **有 CUDA 显卡，算力 ≥ 8.0（RTX 30 系及更新）且显存 ≥ 4 GB**：必须按下面步骤安装默认完整版（`bge-m3` + 固定版 Instinct 2B 底座 `srpone/zoowork-instinct-reranker-2b` + 仓库自带的 `models/instinct-2b/adapter-24l-e2.safetensors`，档位 `instinct-2b-int8`；提醒用固定版 `Qwen3-Reranker-0.6B` 底座 + `models/keep-lora`）。PyTorch 装 cu128 版。
+>    **算力 < 8.0 的老 N 卡**（不支持原生 BF16）：装 0.6B 完整版（`bge-m3` + `Qwen3-Reranker-0.6B` + `models/recall-lora/adapter.safetensors` + `models/keep-lora`）。
 > 3. **无 CUDA（纯 CPU / Apple Silicon）**：至少安装 `bge-m3` 语义检索（不传 `--reranker-model`；Apple Silicon 可设环境变量 `SEMANTIC_DEVICE=mps`）。
 > 4. **汇报“安装成功”前的必做验收**：运行 `agents-memory-ledger status` 和 `agents-memory-ledger doctor`：
->    - CUDA 完整版必须确认：`semantic.enabled == true`、`semantic.state == "ready"`、`semantic.judge_loaded == true`、`semantic.reminder_loaded == true`。
+>    - CUDA 完整版必须确认：`semantic.enabled == true`、`semantic.state == "ready"`、`semantic.judge_loaded == true`；2B 档另须 `semantic.judge_profile == "instinct-2b-int8"`。保存提醒暂时默认关闭，`semantic.reminder_loaded == false` 属正常。
 >    - 无 CUDA 语义版必须确认：`semantic.enabled == true`、`semantic.state == "ready"`。
 >    - 若 `semantic.enabled == false`，**禁止**向用户汇报完整安装成功，须明确说明当前仅为**纯词法降级模式**以及缺少哪一步。
 
@@ -129,14 +130,15 @@ Ledger 宁可少说，也不说错。在只算答对率、塞满就占便宜的�
 
 | 你的设备 | 推荐档位 | 典型召回耗时 | 内存 / 显存 |
 |---|---|---|---|
-| **NVIDIA 显卡（≥4 GB 显存，如 3060 / 4060 / 笔记本独显）** | **完整双 LoRA 版**：`bge-m3` + `Qwen3-Reranker-0.6B` + `recall-lora` + `keep-lora` | ~140–300 ms | ~264 MiB 内存 + ~2.4–2.5 GiB 显存 |
+| **NVIDIA RTX 30 系及更新（≥4 GB 显存，如 3060 / 4060 / 笔记本独显）** | **默认完整版**：`bge-m3` + Instinct 2B INT8 + `adapter-24l-e2` 召回；`Qwen3-Reranker-0.6B` + `keep-lora` 提醒 | 4060 Laptop p50 ~0.6 s，p95 ~0.9 s | 4060 Laptop 显存峰值 ~3.1 GiB |
+| **更老的 NVIDIA 显卡（GTX 16 / RTX 20 系等，≥4 GB）** | **0.6B 双 LoRA 版**：`bge-m3` + `Qwen3-Reranker-0.6B` + `recall-lora` + `keep-lora` | ~140–300 ms | ~264 MiB 内存 + ~2.4–2.5 GiB 显存 |
 | **纯 CPU / 核显（无 CUDA）** | **语义向量版**：仅装 `bge-m3`（CPU 上不要开精排） | ~0.4–2.5 s（`setup` 自动测速校准） | ~200 MiB–2 GiB 内存 |
 | **Apple Silicon（MPS）** | `bge-m3`（设 `SEMANTIC_DEVICE=mps`；macOS 全链路待补验收） | ~0.2–0.3 s（前身 M 系列回执） | 统一内存 |
 | **无模型降级版** | 纯词法（换说法/跨语会大量漏召回） | ~15 ms | ~90 MiB 内存 |
 
 ### Windows PowerShell 一键完整安装（推荐）
 
-需要 **Python 3.11+**。克隆仓库或解压源码 ZIP 后，直接运行 **`install.ps1 -Full`**——脚本会自动安装 Ledger CLI、检测 CUDA/CPU、建独立 `model-venv`、装匹配 PyTorch 与依赖、下载 `BAAI/bge-m3`（CUDA 机器同时下固定版本 `Qwen3-Reranker-0.6B`）、把随仓自带的两份 LoRA 拷贝到 `%LOCALAPPDATA%\AgentsMemoryLedger\models`（删源码目录也不影响运行），最后自动执行 `setup` 与状态验收：
+需要 **Python 3.11+**。克隆仓库或解压源码 ZIP 后，直接运行 **`install.ps1 -Full`**——脚本会自动安装 Ledger CLI、检测 CUDA/CPU、建独立 `model-venv`、装匹配 PyTorch 与依赖、下载 `BAAI/bge-m3`（RTX 30 系及更新再下固定版 Instinct 2B 和 `Qwen3-Reranker-0.6B`，更老的 N 卡只下 0.6B；加 `-Standard` 可强制用 0.6B）、把随仓自带的 LoRA 拷贝到 `%LOCALAPPDATA%\AgentsMemoryLedger\models`（删源码目录也不影响运行），最后自动执行 `setup` 与状态验收：
 
 ```powershell
 git clone https://github.com/liwangcc/agents-memory-ledger.git
@@ -164,25 +166,38 @@ powershell -ExecutionPolicy Bypass -File installers/windows/install.ps1
 
 **第 2 步：建模型环境并下载开源底座**
 
-两份微调权重（`models/recall-lora/adapter.safetensors` 和 `models/keep-lora/`，各约 9 MB）已随仓自带，**无需安装 `peft`**：
+微调权重（`models/instinct-2b/adapter-24l-e2.safetensors`、`models/recall-lora/adapter.safetensors` 和 `models/keep-lora/`）已随仓自带，**无需安装 `peft`**：
 
 ```powershell
 python -m venv .model-venv
 .\.model-venv\Scripts\python -m pip install --upgrade pip
-# 有 NVIDIA 显卡（CUDA 12.x）：
-.\.model-venv\Scripts\python -m pip install torch --index-url https://download.pytorch.org/whl/cu124
+# RTX 30 系及更新（2B 档实测用 cu128）：
+.\.model-venv\Scripts\python -m pip install torch --index-url https://download.pytorch.org/whl/cu128
+# （更老的 N 卡改为 cu124）
 # （纯 CPU 改为：.\.model-venv\Scripts\python -m pip install torch）
 .\.model-venv\Scripts\python -m pip install transformers safetensors sentence-transformers huggingface_hub
 
 # 国内网络可先设镜像：$env:HF_ENDPOINT = "https://hf-mirror.com"
 .\.model-venv\Scripts\hf download BAAI/bge-m3 --local-dir .\models\bge-m3
 .\.model-venv\Scripts\hf download Qwen/Qwen3-Reranker-0.6B --revision e61197ed45024b0ed8a2d74b80b4d909f1255473 --local-dir .\models\qwen3-base
+# RTX 30 系及更新再下 2B 底座：
+.\.model-venv\Scripts\hf download srpone/zoowork-instinct-reranker-2b --revision 37e8252adbae8b5c3cf41d8195a031f5d2da0398 --local-dir .\models\instinct-base
 ```
 
 **第 3 步：一条命令初始化、挂载双 LoRA 并接入客户端**
 
 ```powershell
-# 有 NVIDIA CUDA 显卡（推荐完整版）：
+# RTX 30 系及更新（默认完整版，2B INT8）：
+agents-memory-ledger setup `
+  --semantic-python (Resolve-Path .\.model-venv\Scripts\python.exe).Path `
+  --embedding-model (Resolve-Path .\models\bge-m3).Path `
+  --reranker-profile instinct-2b-int8 `
+  --reranker-model (Resolve-Path .\models\instinct-base).Path `
+  --reranker-adapter (Resolve-Path .\models\instinct-2b\adapter-24l-e2.safetensors).Path `
+  --reminder-model (Resolve-Path .\models\qwen3-base).Path `
+  --reminder-adapter (Resolve-Path .\models\keep-lora).Path
+
+# 更老的 N 卡（0.6B 双 LoRA 版）：
 agents-memory-ledger setup `
   --semantic-python (Resolve-Path .\.model-venv\Scripts\python.exe).Path `
   --embedding-model (Resolve-Path .\models\bge-m3).Path `
@@ -196,7 +211,7 @@ agents-memory-ledger setup `
   --embedding-model (Resolve-Path .\models\bge-m3).Path
 ```
 
-运行 `agents-memory-ledger status` 与 `agents-memory-ledger doctor`，确认 `"enabled": true`、`"state": "ready"`、`"judge_loaded": true`（CUDA 另有 `"reminder_loaded": true`）。
+运行 `agents-memory-ledger status` 与 `agents-memory-ledger doctor`，确认 `"enabled": true`、`"state": "ready"`、`"judge_loaded": true`（2B 档另有 `"judge_profile": "instinct-2b-int8"`；保存提醒暂时默认关闭，`"reminder_loaded": false` 属正常）。
 
 </details>
 

@@ -450,7 +450,7 @@ def test_the_reminder_adapter_rides_the_rerankers_base_on_cuda(data, tmp_path, m
 
     managed(data, reranker=True)
     with (data / "memory.toml").open("a", encoding="utf-8") as file:  # [models.reranker] is its last table
-        file.write('adapter = "models/recall.safetensors"\n\n[models.reminder]\nadapter = "models/keep-lora"\n')
+        file.write('adapter = "models/recall.safetensors"\n\n[models.reminder]\nenabled = true\nadapter = "models/keep-lora"\n')
     (data / "models" / "recall.safetensors").touch()
     (data / "models" / "keep-lora").mkdir()
     seen = tmp_path / "seen.json"

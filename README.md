@@ -4,7 +4,7 @@
 
 **Local long-term memory for AI coding agents: it remembers what you told it, doesn't feed your agents outdated rules, follows you from one agent to the next — and hands over only the few facts that actually matter.**
 
-Most setups either paste an ever-growing `MEMORY.md` / `CLAUDE.md` or a whole Markdown vault into every prompt, or retrieve the five nearest notes whether they help or not. Ledger keeps curated, versioned facts in one local SQLite store. Before each turn, a small local sidecar (**BGE-M3** + one shared **Qwen3-Reranker-0.6B** base running two bundled 9 MB LoRAs, one for recall and one for save reminders) decides which facts are worth the model's attention — and says nothing when none are.
+Most setups either paste an ever-growing `MEMORY.md` / `CLAUDE.md` or a whole Markdown vault into every prompt, or retrieve the five nearest notes whether they help or not. Ledger keeps curated, versioned facts in one local SQLite store. Before each turn, a small local sidecar (**BGE-M3** + **Instinct 2B INT8** for recall and **Qwen3-Reranker-0.6B** for save reminders, each with a bundled LoRA) decides which facts are worth the model's attention — and says nothing when none are.
 
 [Recommended Full Install (`-Full`)](#install-recommended-full-semantic--dual-lora) · [Public Benchmarks & 120K Code Stress Test](#benchmarks--resource-footprint) · [Client Support (7 Agents)](#client-support) · [Try It in a Fresh Chat](#try-it-in-a-fresh-chat) · [Download ZIP](https://github.com/liwangcc/agents-memory-ledger/archive/refs/heads/main.zip)
 
@@ -18,8 +18,8 @@ Most setups either paste an ever-growing `MEMORY.md` / `CLAUDE.md` or a whole Ma
 
 Pushed memory is paid for on every turn, and what gets recalled is, by construction, whatever *looks* relevant: the most convincing kind of distraction. On the full 10-conversation LoCoMo, with one reader for every stack and noise counted in tokens:
 
-- Default Ledger carries **49%–63%** of the peers' non-evidence text (129 tokens per evidence question vs 204–262); the optional 2B profile carries **15%–19%** (39 tokens).
-- When it isn't sure, it stays quiet. On the 30 LongMemEval-S questions that should be refused, Ledger injected **nothing at all on 12** (2B profile: 23). Every peer sent five facts on all 30.
+- Default Ledger (2B profile) carries **15%–20%** of the peers' non-evidence text (40 tokens per evidence question vs 204–262); the 0.6B profile carries **49%–63%** (129 tokens).
+- When it isn't sure, it stays quiet. On the 30 LongMemEval-S questions that should be refused, Ledger injected **nothing at all on 23** (0.6B profile: 12). Every peer sent five facts on all 30.
 
 ### It doesn't poison the code
 
@@ -31,11 +31,11 @@ When a rule changes, Ledger edits the fact in place and keeps its version histor
 
 - **Across chats and languages:** tell Claude Code that regression tests need a separate database, and in a fresh chat about testing — phrased differently, even in another language — Ledger recalls that rule before the first answer.
 - **Across agents:** Codex, Claude Code, Hermes, Antigravity, OpenCode, DeepSeek Harness and ZCode share one local service and store. Change a deadline in Hermes and Codex gets the correction on its next tool return; stale writes are rejected by optimistic locking (`rev`).
-- **Across hardware, fully local:** CPU-only semantic recall with BGE-M3; the standard dual-LoRA stack on any NVIDIA GPU with 4 GB or more (~264 MiB RAM + ~2.4–2.5 GiB VRAM); optional [Instinct 2B profiles](models/instinct-2b/README.md), INT8 aimed at 4 GiB cards and BF16 at about 6 GiB.
+- **Across hardware, fully local:** CPU-only semantic recall with BGE-M3; [Instinct 2B INT8](models/instinct-2b/README.md) recall + 0.6B reminder by default on RTX 30-series or newer NVIDIA GPUs with 4 GB or more (~3.1 GiB peak VRAM measured on a 4060 Laptop); the 0.6B dual-LoRA stack on older NVIDIA GPUs (~2.4–2.5 GiB VRAM); BF16 at about 6 GiB.
 
 ### The trade-off, stated up front
 
-Ledger would rather say less than say something wrong. On answer-only leaderboards, where filling every slot pays, that costs a few points: default Ledger scores 41.06 word F1 on LoCoMo, Hindsight-local 43.40. Filled to the same five facts as the peers, Ledger scores 43.6–44.1, in the same band as the strongest peer, and still sends the highest share of evidence of any stack that sends five (23%–24% of body tokens vs 17%–22%). [Full tables](#benchmarks--resource-footprint).
+Ledger would rather say less than say something wrong. On answer-only leaderboards, where filling every slot pays, that costs a few points: default Ledger (2B profile) scores 39.66 word F1 on LoCoMo (0.6B profile 41.06), Hindsight-local 43.40. Filled to the same five facts as the peers, Ledger scores 43.6–44.1, in the same band as the strongest peer, and still sends the highest share of evidence of any stack that sends five (23%–24% of body tokens vs 17%–22%). [Full tables](#benchmarks--resource-footprint).
 
 ### "Won't stronger models just sort it out?"
 
@@ -99,7 +99,7 @@ Clean single-turn chat benchmarks rarely penalize stuffing 5 noisy facts into ev
 
 ### 2. Bundled `keep-lora` (save-reminder LoRA) on unseen holdout sets
 
-[`models/keep-lora`](models/keep-lora/) shares the same `Qwen3-Reranker-0.6B` base (loaded once on CUDA, ~50 ms/message) to decide whether a user message states something worth saving:
+[`models/keep-lora`](models/keep-lora/) runs on the `Qwen3-Reranker-0.6B` base (shared with recall in the 0.6B profile, loaded on its own beside the default 2B profile; ~50 ms/message on CUDA) to decide whether a user message states something worth saving. **Save reminders are temporarily off by default while false reminders are investigated** (`install.ps1 -Full` also turns them off in existing installs); to try them, run `agents-memory-ledger config --set models.reminder.enabled true` and restart the service. Earlier acceptance numbers:
 
 | Benchmark (100 unseen messages: 50 to keep, 50 ordinary) | Method | Reminded on keep (/50) | False reminders (/50) |
 |---|---|---:|---:|
@@ -117,11 +117,12 @@ Full training & acceptance logs: [`docs/TRAINING-RESULTS.md`](docs/TRAINING-RESU
 > [!IMPORTANT]
 > **Instructions for AI Agents installing Ledger for a user:**
 > Do **not** stop after lexical-only `agents-memory-ledger setup` unless the user explicitly asks for lexical-only mode.
-> 1. Check whether the machine has an NVIDIA CUDA GPU (`nvidia-smi`, ≥4 GB VRAM covers the full stack at ~2.4–2.6 GiB peak).
-> 2. **CUDA GPU available:** install the **full stack** below (`bge-m3` + pinned `Qwen3-Reranker-0.6B` + bundled `models/recall-lora/adapter.safetensors` + bundled `models/keep-lora`).
+> 1. Check the GPU: `nvidia-smi --query-gpu=compute_cap,memory.total --format=csv` gives its compute capability and VRAM.
+> 2. **CUDA GPU with compute capability ≥ 8.0 (RTX 30-series or newer) and ≥ 4 GB VRAM:** install the **default full stack** below (`bge-m3` + pinned Instinct 2B base `srpone/zoowork-instinct-reranker-2b` + bundled `models/instinct-2b/adapter-24l-e2.safetensors`, profile `instinct-2b-int8`; the reminder uses pinned `Qwen3-Reranker-0.6B` + bundled `models/keep-lora`). Install the cu128 PyTorch build.
+>    **Older NVIDIA GPU (compute capability < 8.0, no native BF16):** install the 0.6B stack (`bge-m3` + `Qwen3-Reranker-0.6B` + `models/recall-lora/adapter.safetensors` + `models/keep-lora`).
 > 3. **CPU-only / Apple Silicon (no CUDA):** install **`bge-m3` semantic retrieval** (`--semantic-python` + `--embedding-model`, without `--reranker-model`; on Apple Silicon set `SEMANTIC_DEVICE=mps`).
 > 4. **Mandatory verification before reporting success:** run `agents-memory-ledger status` and `agents-memory-ledger doctor`.
->    - Full CUDA install is complete only when `semantic.enabled == true`, `semantic.state == "ready"`, `semantic.judge_loaded == true`, and `semantic.reminder_loaded == true`.
+>    - Full CUDA install is complete only when `semantic.enabled == true`, `semantic.state == "ready"`, and `semantic.judge_loaded == true`; the 2B profile also needs `semantic.judge_profile == "instinct-2b-int8"`. Save reminders are temporarily off by default, so `semantic.reminder_loaded == false` is expected.
 >    - CPU/MPS semantic install is complete only when `semantic.enabled == true` and `semantic.state == "ready"`.
 >    - If `semantic.enabled == false`, explicitly tell the user Ledger is running in **lexical-only fallback mode**, not full mode.
 
@@ -129,14 +130,15 @@ Full training & acceptance logs: [`docs/TRAINING-RESULTS.md`](docs/TRAINING-RESU
 
 | Hardware | Recommended stack | Typical recall latency | RAM / VRAM |
 |---|---|---|---|
-| **NVIDIA GPU (≥4 GB VRAM, e.g. RTX 3060 / 4060 / laptop GPU)** | **Full stack**: `bge-m3` + `Qwen3-Reranker-0.6B` + `recall-lora` + `keep-lora` | ~140–300 ms | ~264 MiB RAM + ~2.4–2.5 GiB VRAM |
+| **NVIDIA RTX 30-series or newer (≥4 GB VRAM, e.g. RTX 3060 / 4060 / laptop GPU)** | **Default full stack**: `bge-m3` + Instinct 2B INT8 + `adapter-24l-e2` for recall; `Qwen3-Reranker-0.6B` + `keep-lora` for reminders | 4060 Laptop p50 ~0.6 s, p95 ~0.9 s | ~3.1 GiB peak VRAM on a 4060 Laptop |
+| **Older NVIDIA GPU (GTX 16 / RTX 20-series, ≥4 GB)** | **0.6B stack**: `bge-m3` + `Qwen3-Reranker-0.6B` + `recall-lora` + `keep-lora` | ~140–300 ms | ~264 MiB RAM + ~2.4–2.5 GiB VRAM |
 | **CPU-only or integrated GPU (no CUDA)** | **Semantic embedding**: `bge-m3` (skip reranker on CPU) | ~0.4–2.5 s (auto-calibrated by `setup`) | ~200 MiB–2 GiB RAM |
 | **Apple Silicon (MPS)** | `bge-m3` (+ optional reranker with `SEMANTIC_DEVICE=mps`; macOS full verification pending) | ~0.2–0.3 s (predecessor M-series receipt) | Unified memory |
 | **No-model fallback** | Lexical-only (skips paraphrases & cross-lingual recall) | ~15 ms | ~90 MiB RAM |
 
 ### One-command full install on Windows PowerShell (recommended)
 
-Requires **Python 3.11+**. Clone or extract the ZIP, then run **`install.ps1 -Full`**. It installs the Ledger CLI, detects CUDA vs. CPU, creates a dedicated `model-venv`, installs PyTorch + runtime packages, downloads `BAAI/bge-m3` (+ pinned `Qwen3-Reranker-0.6B` on CUDA), copies the bundled dual LoRAs into `%LOCALAPPDATA%\AgentsMemoryLedger\models`, runs `setup`, and verifies `status`:
+Requires **Python 3.11+**. Clone or extract the ZIP, then run **`install.ps1 -Full`**. It installs the Ledger CLI, detects CUDA vs. CPU, creates a dedicated `model-venv`, installs PyTorch + runtime packages, downloads `BAAI/bge-m3` (+ pinned Instinct 2B and `Qwen3-Reranker-0.6B` on RTX 30-series or newer, only the 0.6B on older NVIDIA GPUs; `-Standard` forces the 0.6B), copies the bundled LoRAs into `%LOCALAPPDATA%\AgentsMemoryLedger\models`, runs `setup`, and verifies `status`:
 
 ```powershell
 git clone https://github.com/liwangcc/agents-memory-ledger.git
@@ -163,25 +165,38 @@ Open a new terminal and `cd` back into `agents-memory-ledger`.
 
 **Step 2: Create the model Python environment & download base models**
 
-Both LoRA weights (`models/recall-lora/adapter.safetensors` and `models/keep-lora/`) are bundled in this repository (9 MB each; `peft` is **not** required):
+The LoRA weights (`models/instinct-2b/adapter-24l-e2.safetensors`, `models/recall-lora/adapter.safetensors` and `models/keep-lora/`) are bundled in this repository (`peft` is **not** required):
 
 ```powershell
 python -m venv .model-venv
 .\.model-venv\Scripts\python -m pip install --upgrade pip
-# NVIDIA GPU (CUDA 12.x):
-.\.model-venv\Scripts\python -m pip install torch --index-url https://download.pytorch.org/whl/cu124
+# RTX 30-series or newer (the 2B profile was measured on cu128):
+.\.model-venv\Scripts\python -m pip install torch --index-url https://download.pytorch.org/whl/cu128
+# (Older NVIDIA GPUs: cu124)
 # (Or CPU-only: .\.model-venv\Scripts\python -m pip install torch)
 .\.model-venv\Scripts\python -m pip install transformers safetensors sentence-transformers huggingface_hub
 
 # Mainland China mirror if needed: $env:HF_ENDPOINT = "https://hf-mirror.com"
 .\.model-venv\Scripts\hf download BAAI/bge-m3 --local-dir .\models\bge-m3
 .\.model-venv\Scripts\hf download Qwen/Qwen3-Reranker-0.6B --revision e61197ed45024b0ed8a2d74b80b4d909f1255473 --local-dir .\models\qwen3-base
+# RTX 30-series or newer, also the 2B base:
+.\.model-venv\Scripts\hf download srpone/zoowork-instinct-reranker-2b --revision 37e8252adbae8b5c3cf41d8195a031f5d2da0398 --local-dir .\models\instinct-base
 ```
 
 **Step 3: Initialize Ledger + full dual-LoRA stack + agent adapters**
 
 ```powershell
-# With NVIDIA CUDA GPU (recommended full stack):
+# RTX 30-series or newer (default full stack, 2B INT8):
+agents-memory-ledger setup `
+  --semantic-python (Resolve-Path .\.model-venv\Scripts\python.exe).Path `
+  --embedding-model (Resolve-Path .\models\bge-m3).Path `
+  --reranker-profile instinct-2b-int8 `
+  --reranker-model (Resolve-Path .\models\instinct-base).Path `
+  --reranker-adapter (Resolve-Path .\models\instinct-2b\adapter-24l-e2.safetensors).Path `
+  --reminder-model (Resolve-Path .\models\qwen3-base).Path `
+  --reminder-adapter (Resolve-Path .\models\keep-lora).Path
+
+# Older NVIDIA GPU (0.6B dual-LoRA stack):
 agents-memory-ledger setup `
   --semantic-python (Resolve-Path .\.model-venv\Scripts\python.exe).Path `
   --embedding-model (Resolve-Path .\models\bge-m3).Path `
@@ -195,7 +210,7 @@ agents-memory-ledger setup `
   --embedding-model (Resolve-Path .\models\bge-m3).Path
 ```
 
-Verify with `agents-memory-ledger status` and `agents-memory-ledger doctor` (`"enabled": true`, `"state": "ready"`, `"judge_loaded": true`, and on CUDA `"reminder_loaded": true`).
+Verify with `agents-memory-ledger status` and `agents-memory-ledger doctor` (`"enabled": true`, `"state": "ready"`, and `"judge_loaded": true`; with the 2B profile `"judge_profile": "instinct-2b-int8"`; save reminders are temporarily off, so `"reminder_loaded": false` is expected).
 
 </details>
 
