@@ -34,7 +34,11 @@ def test_windows_token_file_does_not_inherit(tmp_path):
         dacl = descriptor[descriptor.index("D:"):]
         assert dacl.startswith("D:P"), dacl  # protected: nothing is inherited later either
         entries = re.findall(r"\(([^)]*)\)", dacl)
-        assert sorted(e.rsplit(";", 1)[1] for e in entries) == sorted([lifecycle.user_sid(), "SY", "BA"]), dacl
+        sid = lifecycle.user_sid()
+        # Windows SDDL abbreviates the built-in local Administrator (RID 500, e.g. runneradmin on CI) to "LA".
+        allowed_user = {"LA", sid} if re.fullmatch(r"S-1-5-21-\d+-\d+-\d+-500", sid) else {sid}
+        principals = sorted(e.rsplit(";", 1)[1] for e in entries)
+        assert any(principals == sorted([user, "SY", "BA"]) for user in allowed_user), dacl
         assert all(e.split(";")[:3] == ["A", "", "FA"] for e in entries), dacl  # allow, not inherited, full
 
 

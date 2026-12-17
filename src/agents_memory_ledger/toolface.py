@@ -25,7 +25,11 @@ _REFERENCE = (
     "For something put off for later, save what it is and what is left. End the fact when it is done.\n"
     "Keywords help find the fact and are stored separately from its text. Among them, name 2-3 tasks where the "
     "fact applies, as the user would ask for them: for 'Commit messages are written in English', 'commit this "
-    "change' and 'open a pull request'. A message about such a task rarely holds the fact's own words.\n"
+    "change' and 'open a pull request'. A message about such a task rarely holds the fact's own words. Favor the "
+    "user's own phrasing and habits for triggering this fact (in their language), rather than stiff technical "
+    "descriptions or error codes they wouldn't say. Avoid bare words with another common meaning (e.g. 'token' as "
+    "auth vs. LLM token). Each keyword is at most 40 characters (longer is rejected); at most 12 are kept including "
+    "title (extras are reported in keywords_dropped).\n"
     "• forget {fact_id, expect} — deleted for good, history included · forget_many {fact_ids, expect}.\n"
     "• history {fact_id} — the fact's past versions · revert {fact_id, expect} — undo its last change, correction "
     "or end.\n"
@@ -39,7 +43,8 @@ _REFERENCE = (
     "• standing {content} adds a line shown at the start of every session, with the user's approval. Use their "
     "words for a rule or preference that applies across their work or a statement of who they are.\n"
     "• get {fact_ids} reads facts by ID and returns their rev. Use list to browse.\n"
-    "• change {fact_id, content, expect} records a new state. Give the full replacement text.\n"
+    "• change {fact_id, content, expect} records a new state. Give the full replacement text; resend keywords if "
+    "they still apply.\n"
     "• correct {fact_id, content, expect} fixes a mistake. Give the full replacement text.\n"
     "• end {fact_id, expect} marks the fact as no longer true.\n"
     "• update {fact_id, keywords / title / file, expect} edits metadata or the attachment pointer.\n"
@@ -52,15 +57,15 @@ FEEDBACK = ("Rate a recalled fact by what the user says of it: confirmed when th
             "is outdated, which they are asked to approve.")
 # A few words for each argument the tool takes
 _BRIEF = {
-    "content": "Required for add, change, correct: the full fact, at most 500 characters. Standing: one line. Alias, "
-               "rename: the other name.",
+    "content": "Required for add/change/correct: one full fact, at most 500 characters. Standing: one line. "
+               "Alias/rename: other name.",
     "query": "Required for search: terms, synonyms, translations. For help: a topic.",
-    "title": "Required for add. Up to 40 characters.",
+    "title": "Required for add: short label (<=40 chars; 1st of 12 keywords).",
     "origin": "said: the user said it; confirmed: they agreed; inferred: your own conclusion.",
     # the tasks: on a real store a message about a task found its fact 8 times in 45, with such phrases 14
-    # (docs/TRAINING-RESULTS.md, 2026-12-11); the engine drops a keyword over 40 characters
-    "keywords": "3-8 terms absent from the fact, each up to 40 characters: synonyms, translations, and 2-3 tasks "
-                "where it applies.",
+    # (docs/TRAINING-RESULTS.md, 2026-12-11); core._too_long rejects keywords over 40 characters
+    "keywords": "3-8 phrases not in text (<=40 chars each): 2-3 tasks where it applies; match user's habits, "
+                "not stiff jargon or ambiguous words.",
     "entities": "Who or what it is about; needed for one-word names.",
     "entity": "Name or alias.",
     "fact_id": "The fact for change, correct, update, end, forget, history, revert; for merge, the one kept.",

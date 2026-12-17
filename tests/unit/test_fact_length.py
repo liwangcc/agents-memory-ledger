@@ -31,3 +31,25 @@ def test_a_fact_text_over_500_characters_is_refused_and_nothing_is_written(memor
         "content": spaced, "origin": "said"}).get("status") == "added"
     store = next(t for t in memory.tool_schemas() if t["name"] == "fact_store")
     assert "at most 500 characters" in store["parameters"]["properties"]["content"]["description"]
+
+
+def test_a_keyword_over_40_characters_is_refused_and_nothing_is_written(memory):
+    umbrella = memory.ids[0]
+    too_long = "k" * 41
+    for action, extra in (
+        ("add", {"title": "Kettle shelf", "content": "Kettle stays on the top shelf.", "origin": "said"}),
+        ("change", {"fact_id": umbrella, "content": "The blue umbrella is beside the gate.", "expect": versions(memory, umbrella)}),
+        ("correct", {"fact_id": umbrella, "content": "The blue umbrella is beside the gate.", "expect": versions(memory, umbrella)}),
+        ("update", {"fact_id": umbrella, "expect": versions(memory, umbrella)}),
+    ):
+        for bad in (["ok", too_long], f"ok, {too_long}"):
+            args = {"action": action, **extra, "keywords": bad}
+            assert memory.preview("fact_store", args)["action"] == "invalid", args
+            res = memory.call("fact_store", args)
+            assert res.get("code") == "invalid" and "at most 40 characters" in res["error"] and "#2 (41)" in res["error"], res
+            assert too_long[:10] not in res["error"]  # unscreened rejected text is never echoed
+    assert memory.lock_counts["writes"] == 0
+    exact = " " + "k" * 20 + "   " + "k" * 19 + " ;"  # 40 after collapsing whitespace and stripping
+    res = memory.call("fact_store", {"action": "add", "title": "Kettle shelf",
+        "content": "Kettle stays on the top shelf.", "origin": "said", "keywords": ["ok", exact]})
+    assert res.get("status") == "added" and ("k" * 20 + " " + "k" * 19) in res["keywords"], res

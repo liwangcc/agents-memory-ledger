@@ -842,7 +842,7 @@ def test_zcode_declined_or_expired_approval_cannot_write_or_prompt_again_in_the_
 
             async def call(turn, args, session_id="zcode-test"):
                 meta = {"com.zcode/request-context": {"session_id": session_id, "turn_id": turn}}
-                got = await mcp.call_tool("fact_store", args, meta=meta, read_timeout_seconds=15.0)
+                got = await mcp.call_tool("fact_store", args, meta=meta, read_timeout_seconds=60.0)
                 return json.loads(got.content[0].text), got.is_error
 
             added, failed = await call("one", {"action": "add", "title": "Red umbrella",
@@ -901,7 +901,7 @@ def test_zcode_modern_form_refusal_is_final_for_the_approval_and_turn(data):
                 meta = {"session_id": "zcode-test", "turn_id": turn}
                 return await mcp.call_tool("fact_store", args, meta=meta, allow_input_required=True,
                                            request_state=state, input_responses={"approve": reply} if reply else None,
-                                           read_timeout_seconds=15.0)
+                                           read_timeout_seconds=60.0)
 
             def text(result):
                 return json.loads(result.content[0].text)

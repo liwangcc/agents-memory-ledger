@@ -583,15 +583,28 @@ class Memory:
 
     def _too_long(self, name: str, args: dict) -> dict | None:
         """The refusal of a fact text longer than recall shows whole (counted as recall lays it out, its whitespace
-        runs as one space), or None. Only new text: a fact already longer is kept as it is until it is rewritten."""
-        content = args.get("content")
-        if name != "fact_store" or args.get("action") not in ("add", "change", "correct") or not isinstance(content, str):
+        runs as one space) or a keyword longer than the engine keeps, or None. Only new text: a fact already longer
+        is kept as it is until it is rewritten."""
+        if name != "fact_store":
             return None
-        length, most = len(" ".join(content.split())), self._engine.FACT_CHARS
-        if length <= most:
-            return None
-        return _refused("invalid", f"Nothing was written: the fact is {length} characters; at most {most}, so that "
-                                   f"recall shows it whole. {toolface.LONGER}")
+        action, content = args.get("action"), args.get("content")
+        if action in ("add", "change", "correct") and isinstance(content, str):
+            length, most = len(" ".join(content.split())), self._engine.FACT_CHARS
+            if length > most:
+                return _refused("invalid", f"Nothing was written: the fact is {length} characters; at most {most}, so that "
+                                           f"recall shows it whole. {toolface.LONGER}")
+        keywords = args.get("keywords")
+        if action in ("add", "change", "correct", "update") and isinstance(keywords, (list, str)):
+            items = keywords if isinstance(keywords, list) else keywords.split(",")
+            over = [(pos, len(w)) for pos, item in enumerate(items, 1) if isinstance(item, str)
+                    and len(w := " ".join(item.split()).strip(" ,;")) > titles.CHARS]
+            if over:
+                # Never echo a rejected keyword's text: keywords too long to keep were never screened.
+                sample = ", ".join(f"#{pos} ({length})" for pos, length in over[:3])
+                more = f" and {len(over) - 3} more" if len(over) > 3 else ""
+                return _refused("invalid", f"Nothing was written: each keyword is at most {titles.CHARS} characters "
+                                           f"({sample}{more}). Shorten them and send again.")
+        return None
 
     def _misfit(self, name: str, args: dict) -> dict | None:
         """The refusal of a call that asks of a document, a title or the standing memory what cannot be done, or
