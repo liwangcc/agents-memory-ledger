@@ -116,7 +116,7 @@ Ledger 宁可少说，也不说错。在只算答对率、塞满就占便宜的�
 | Mem0 / Zep | 9 / 9 | 0 | 0.055 / 0.062 | 0 | — |
 
 - Ledger 两档在 13 个系统里都排第二，仅次于出题方自己的 Tenure；题目按 Tenure 的记忆模型设计，它的满分不宜和别家直接比。
-- 别家的数字取自该仓库提交的基线报告；Ledger 是本机在 RTX 4060 Laptop 上实测，同一配置跑两遍逐题结果相同，**不是官方榜单成绩**（已准备提交）。Ledger 失分主要是漏给（0.6B 漏 26 条、多给 16 条），以及没有范围（scope）和记忆类型这两个概念。接法、核对过程和局限见 [`results/precisionmembench-20261217/README.md`](results/precisionmembench-20261217/README.md)。
+- 别家的数字取自该仓库提交的基线报告；Ledger 是本机在 RTX 4060 Laptop 上实测，同一配置跑两遍逐题结果相同，**不是官方榜单成绩**（[已提交 PR #23](https://github.com/tenurehq/precisionMemBench/pull/23)）。Ledger 失分主要是漏给（0.6B 漏 26 条、多给 16 条），以及没有范围（scope）和记忆类型这两个概念。接法、核对过程和局限见 [`results/precisionmembench-20261217/README.md`](results/precisionmembench-20261217/README.md)。
 - 在这套全英文、别名题较多的题上，0.6B 档每项都比 2B 档好，且快约 3.5 倍；2B 档的优势在中英混合的 R-A1 验收集上（错误全文和空题误发更少）。
 
 ---

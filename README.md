@@ -116,7 +116,7 @@ Clean single-turn chat benchmarks rarely penalize stuffing 5 noisy facts into ev
 | Mem0 / Zep | 9 / 9 | 0 | 0.055 / 0.062 | 0 | — |
 
 - Both Ledger profiles place second of 13 systems, behind only Tenure, whose author wrote the benchmark around Tenure's own memory model; its perfect score is not a like-for-like comparison.
-- Peer numbers are the baseline reports committed in the benchmark repository. Ledger's were measured locally on an RTX 4060 Laptop, and a repeat run returned identical results case by case. **These are not official leaderboard scores** (a submission is being prepared). Ledger's misses are mostly omissions (0.6B: 26 missing, 16 extra), plus the benchmark's scope and memory-type concepts, which Ledger does not have. Method, checks and limits: [`results/precisionmembench-20261217/README.md`](results/precisionmembench-20261217/README.md).
+- Peer numbers are the baseline reports committed in the benchmark repository. Ledger's were measured locally on an RTX 4060 Laptop, and a repeat run returned identical results case by case. **These are not official leaderboard scores** ([submission PR #23](https://github.com/tenurehq/precisionMemBench/pull/23)). Ledger's misses are mostly omissions (0.6B: 26 missing, 16 extra), plus the benchmark's scope and memory-type concepts, which Ledger does not have. Method, checks and limits: [`results/precisionmembench-20261217/README.md`](results/precisionmembench-20261217/README.md).
 - On this all-English, alias-heavy set the 0.6B profile beats 2B on every measure and is about 3.5× faster; 2B's edge is on the mixed Chinese/English R-A1 acceptance set (fewer wrong bodies and empty-query misfires).
 
 ---
