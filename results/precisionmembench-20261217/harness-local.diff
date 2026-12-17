@@ -1,0 +1,39 @@
+diff --git a/providers.config.json b/providers.config.json
+index 7ea1d49..80a3a6d 100644
+--- a/providers.config.json
++++ b/providers.config.json
+@@ -77,5 +77,13 @@
+     "seedDelayMs": 2000,
+     "beliefToText": "canonical_name_aliases",
+     "supportsUpdate": false
++  },
++  "ledger": {
++    "envVar": "LEDGER_URL",
++    "defaultUrl": "http://localhost:8090",
++    "seedDelayMs": 100,
++    "beliefToText": "canonical_name_aliases",
++    "supportsUpdate": false,
++    "waitAfterSeed": true
+   }
+ }
+diff --git a/src/adapters/baseAdapter.ts b/src/adapters/baseAdapter.ts
+index 74a4f30..7152ebb 100644
+--- a/src/adapters/baseAdapter.ts
++++ b/src/adapters/baseAdapter.ts
+@@ -18,6 +18,7 @@
+ 
+ import { readFileSync } from "node:fs";
+ import { resolve } from "node:path";
++import { fileURLToPath } from "node:url";
+ import type { Belief } from "../types/belief.js";
+ 
+ interface ProviderConfigJson {
+@@ -31,7 +32,7 @@ interface ProviderConfigJson {
+ }
+ 
+ const CONFIG_PATH = resolve(
+-  new URL(".", import.meta.url).pathname,
++  fileURLToPath(new URL(".", import.meta.url)),
+   "../../providers.config.json",
+ );
+ 

@@ -16,7 +16,11 @@ Most setups either paste an ever-growing `MEMORY.md` / `CLAUDE.md` or a whole Ma
 
 ### It doesn't clutter the context
 
-Pushed memory is paid for on every turn, and what gets recalled is, by construction, whatever *looks* relevant: the most convincing kind of distraction. On the full 10-conversation LoCoMo, with one reader for every stack and noise counted in tokens:
+Pushed memory is paid for on every turn, and what gets recalled is, by construction, whatever *looks* relevant: the most convincing kind of distraction.
+
+- On the third-party retrieval precision benchmark [PrecisionMemBench](#2-third-party-retrieval-precision-precisionmembench) (one irrelevant extra memory fails a case), Ledger places second of 13 systems: **54/77** single-turn and **5/12** session (0.6B profile; the default 2B profile 50/77 and 4/12), behind only the benchmark author's own system. Hindsight scores 11/77, Mem0 and Zep 9/77, all three 0 on session turns. Over the 77 cases Hindsight returned **1,013** memories it should not have; Ledger 16. (Measured locally, not official leaderboard scores.)
+
+On the full 10-conversation LoCoMo, with one reader for every stack and noise counted in tokens:
 
 - Default Ledger (2B profile) carries **15%–20%** of the peers' non-evidence text (40 tokens per evidence question vs 204–262); the 0.6B profile carries **49%–63%** (129 tokens).
 - When it isn't sure, it stays quiet. On the 30 LongMemEval-S questions that should be refused, Ledger injected **nothing at all on 23** (0.6B profile: 12). Every peer sent five facts on all 30.
@@ -97,7 +101,27 @@ Clean single-turn chat benchmarks rarely penalize stuffing 5 noisy facts into ev
 
 ---
 
-### 2. Bundled `keep-lora` (save-reminder LoRA) on unseen holdout sets
+### 2. Third-party retrieval precision: PrecisionMemBench
+
+[PrecisionMemBench](https://github.com/tenurehq/precisionmembench) ([paper](https://arxiv.org/abs/2605.11325), MIT) scores only which memories a system returns: a case passes only with exactly the allowed set, so one irrelevant extra, or one missing memory, fails it. No answering model is involved, so it measures how precise the delivered context is. 77 single-turn cases, plus 12 session turns that test whether drifting conversation drags noise in.
+
+| System | Single-turn passed (/77) | Active retrieval passes | Mean precision | Session (/12) | Extras returned over 77 cases |
+|---|---:|---:|---:|---:|---:|
+| Tenure (benchmark author) | 77 | 43 | 1.000 | 12 | 0 |
+| **Ledger 0.6B** | **54** | **28** | **0.625** | **5** | **16** |
+| **Ledger 2B INT8 (default)** | **50** | **26** | **0.549** | **4** | **15** |
+| open-knowledge-format | 36 | 18 | 0.469 | 2 | 96 |
+| yourmemory | 21 | 0 | 0.169 | 0 | — |
+| Hindsight | 11 | 0 | 0.066 | 0 | 1,013 |
+| Mem0 / Zep | 9 / 9 | 0 | 0.055 / 0.062 | 0 | — |
+
+- Both Ledger profiles place second of 13 systems, behind only Tenure, whose author wrote the benchmark around Tenure's own memory model; its perfect score is not a like-for-like comparison.
+- Peer numbers are the baseline reports committed in the benchmark repository. Ledger's were measured locally on an RTX 4060 Laptop, and a repeat run returned identical results case by case. **These are not official leaderboard scores** (a submission is being prepared). Ledger's misses are mostly omissions (0.6B: 26 missing, 16 extra), plus the benchmark's scope and memory-type concepts, which Ledger does not have. Method, checks and limits: [`results/precisionmembench-20261217/README.md`](results/precisionmembench-20261217/README.md).
+- On this all-English, alias-heavy set the 0.6B profile beats 2B on every measure and is about 3.5× faster; 2B's edge is on the mixed Chinese/English R-A1 acceptance set (fewer wrong bodies and empty-query misfires).
+
+---
+
+### 3. Bundled `keep-lora` (save-reminder LoRA) on unseen holdout sets
 
 [`models/keep-lora`](models/keep-lora/) runs on the `Qwen3-Reranker-0.6B` base (shared with recall in the 0.6B profile, loaded on its own beside the default 2B profile; ~50 ms/message on CUDA) to decide whether a user message states something worth saving. **Save reminders are temporarily off by default while false reminders are investigated** (`install.ps1 -Full` also turns them off in existing installs); to try them, run `agents-memory-ledger config --set models.reminder.enabled true` and restart the service. Earlier acceptance numbers:
 

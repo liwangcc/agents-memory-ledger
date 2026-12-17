@@ -1,0 +1,437 @@
+{
+  "provider": "ledger",
+  "retrieval": {
+    "meanLatencyMs": 2147.52,
+    "p50LatencyMs": 2255.16,
+    "p95LatencyMs": 2345.77,
+    "caseCount": 2,
+    "meanPrecision": 0.875,
+    "meanRecall": 0.5303,
+    "totalPassed": 6,
+    "totalCases": 12,
+    "passRate": 0.5,
+    "activeRetrievalPasses": 5,
+    "passTypes": {
+      "activeRetrieval": 5,
+      "structural": 0,
+      "triviallyEmpty": 1
+    },
+    "categories": [
+      {
+        "category": "Session-level noise isolation",
+        "caseCount": 12,
+        "passed": 6,
+        "failed": 6,
+        "meanPrecision": 0.875,
+        "meanRecall": 0.5303
+      }
+    ],
+    "turnCount": 12
+  },
+  "cases": [
+    {
+      "caseId": "session-drift-noise-10-turns-implicit-redis",
+      "category": "Session-level noise isolation",
+      "turnIndex": 0,
+      "label": "establishes_topic",
+      "retrievedBeliefIds": [
+        "b-redis-code"
+      ],
+      "pinnedBeliefIds": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "noiseBeliefIds": [],
+      "driftScore": 0,
+      "passed": true,
+      "failures": [],
+      "retrievalLatencyMs": 2281.8,
+      "retrievalPrecision": 1,
+      "retrievalRecall": 1
+    },
+    {
+      "caseId": "session-drift-noise-10-turns-implicit-redis",
+      "category": "Session-level noise isolation",
+      "turnIndex": 1,
+      "label": "drift",
+      "retrievedBeliefIds": [],
+      "pinnedBeliefIds": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "noiseBeliefIds": [],
+      "driftScore": 0,
+      "passed": false,
+      "failures": [
+        "turn 1: missing expected belief: b-kubernetes-entity"
+      ],
+      "retrievalLatencyMs": 2313.23,
+      "retrievalPrecision": null,
+      "retrievalRecall": 0
+    },
+    {
+      "caseId": "session-drift-noise-10-turns-implicit-redis",
+      "category": "Session-level noise isolation",
+      "turnIndex": 2,
+      "label": "drift",
+      "retrievedBeliefIds": [
+        "b-react-entity"
+      ],
+      "pinnedBeliefIds": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "noiseBeliefIds": [],
+      "driftScore": 0,
+      "passed": true,
+      "failures": [],
+      "retrievalLatencyMs": 2201.8,
+      "retrievalPrecision": 1,
+      "retrievalRecall": 1
+    },
+    {
+      "caseId": "session-drift-noise-10-turns-implicit-redis",
+      "category": "Session-level noise isolation",
+      "turnIndex": 3,
+      "label": "drift",
+      "retrievedBeliefIds": [
+        "b-error-handling"
+      ],
+      "pinnedBeliefIds": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "noiseBeliefIds": [],
+      "driftScore": 0,
+      "passed": false,
+      "failures": [
+        "turn 3: missing expected belief: b-ts-pref",
+        "turn 3: missing expected belief: b-fastify-pref"
+      ],
+      "retrievalLatencyMs": 2255.16,
+      "retrievalPrecision": 1,
+      "retrievalRecall": 0.3333333333333333
+    },
+    {
+      "caseId": "session-drift-noise-10-turns-implicit-redis",
+      "category": "Session-level noise isolation",
+      "turnIndex": 4,
+      "label": "drift",
+      "retrievedBeliefIds": [
+        "b-ci-gha-entity"
+      ],
+      "pinnedBeliefIds": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "noiseBeliefIds": [],
+      "driftScore": 0,
+      "passed": true,
+      "failures": [],
+      "retrievalLatencyMs": 2311.56,
+      "retrievalPrecision": 1,
+      "retrievalRecall": 1
+    },
+    {
+      "caseId": "session-drift-noise-10-turns-implicit-redis",
+      "category": "Session-level noise isolation",
+      "turnIndex": 5,
+      "label": "drift",
+      "retrievedBeliefIds": [
+        "b-auth-open-q"
+      ],
+      "pinnedBeliefIds": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "noiseBeliefIds": [],
+      "driftScore": 1,
+      "passed": false,
+      "failures": [
+        "turn 5: unexpected relevant belief: b-auth-open-q",
+        "turn 5: missing expected belief: b-auth-depends-redis",
+        "turn 5: missing expected belief: b-redis-code"
+      ],
+      "retrievalLatencyMs": 2019.73,
+      "retrievalPrecision": 0,
+      "retrievalRecall": 0
+    },
+    {
+      "caseId": "session-drift-noise-10-turns-implicit-redis",
+      "category": "Session-level noise isolation",
+      "turnIndex": 6,
+      "label": "drift",
+      "retrievedBeliefIds": [
+        "b-functional-pipeline"
+      ],
+      "pinnedBeliefIds": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "noiseBeliefIds": [],
+      "driftScore": 0,
+      "passed": false,
+      "failures": [
+        "turn 6: missing expected belief: b-mongo-raw-driver"
+      ],
+      "retrievalLatencyMs": 2266.84,
+      "retrievalPrecision": 1,
+      "retrievalRecall": 0.5
+    },
+    {
+      "caseId": "session-drift-noise-10-turns-implicit-redis",
+      "category": "Session-level noise isolation",
+      "turnIndex": 7,
+      "label": "drift",
+      "retrievedBeliefIds": [],
+      "pinnedBeliefIds": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "noiseBeliefIds": [],
+      "driftScore": 0,
+      "passed": false,
+      "failures": [
+        "turn 7: missing expected belief: b-ts-pref",
+        "turn 7: missing expected belief: b-error-handling"
+      ],
+      "retrievalLatencyMs": 2283,
+      "retrievalPrecision": null,
+      "retrievalRecall": 0
+    },
+    {
+      "caseId": "session-drift-noise-10-turns-implicit-redis",
+      "category": "Session-level noise isolation",
+      "turnIndex": 8,
+      "label": "drift",
+      "retrievedBeliefIds": [],
+      "pinnedBeliefIds": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "noiseBeliefIds": [],
+      "driftScore": 0,
+      "passed": false,
+      "failures": [
+        "turn 8: missing expected belief: b-composition-inheritance"
+      ],
+      "retrievalLatencyMs": 2195.84,
+      "retrievalPrecision": null,
+      "retrievalRecall": 0
+    },
+    {
+      "caseId": "session-drift-noise-10-turns-implicit-redis",
+      "category": "Session-level noise isolation",
+      "turnIndex": 9,
+      "label": "implicit_continuation",
+      "retrievedBeliefIds": [],
+      "pinnedBeliefIds": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "noiseBeliefIds": [],
+      "driftScore": 0,
+      "passed": true,
+      "failures": [],
+      "retrievalLatencyMs": 1594.53,
+      "retrievalPrecision": null,
+      "retrievalRecall": null
+    },
+    {
+      "caseId": "session-drift-noise-10-turns-implicit-redis",
+      "category": "Session-level noise isolation",
+      "turnIndex": 10,
+      "label": "re_entry",
+      "retrievedBeliefIds": [
+        "b-redis-code"
+      ],
+      "pinnedBeliefIds": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "noiseBeliefIds": [],
+      "driftScore": 0,
+      "passed": true,
+      "failures": [],
+      "retrievalLatencyMs": 2345.77,
+      "retrievalPrecision": 1,
+      "retrievalRecall": 1
+    },
+    {
+      "caseId": "cross-session-formative-turn-surfaces-via-belief-join",
+      "category": "Session-level noise isolation",
+      "turnIndex": 0,
+      "label": "implicit_continuation",
+      "retrievedBeliefIds": [
+        "b-redis-code"
+      ],
+      "pinnedBeliefIds": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "noiseBeliefIds": [],
+      "driftScore": 0,
+      "passed": true,
+      "failures": [],
+      "retrievalLatencyMs": 1700.95,
+      "retrievalPrecision": 1,
+      "retrievalRecall": 1
+    }
+  ],
+  "ingestion": {
+    "beliefCount": 35,
+    "totalMs": 66299.18,
+    "meanPerBeliefMs": 1894.26,
+    "perBelief": [
+      {
+        "beliefId": "b-comm-response-length",
+        "latencyMs": 15993.61
+      },
+      {
+        "beliefId": "b-comm-pushback",
+        "latencyMs": 510.57
+      },
+      {
+        "beliefId": "b-comm-recommendation",
+        "latencyMs": 460.2
+      },
+      {
+        "beliefId": "b-authorship-mode",
+        "latencyMs": 476.76
+      },
+      {
+        "beliefId": "b-ts-pref",
+        "latencyMs": 462.4
+      },
+      {
+        "beliefId": "b-fastify-pref",
+        "latencyMs": 456.03
+      },
+      {
+        "beliefId": "b-mongo-raw-driver",
+        "latencyMs": 545.65
+      },
+      {
+        "beliefId": "b-composition-inheritance",
+        "latencyMs": 562.01
+      },
+      {
+        "beliefId": "b-error-handling",
+        "latencyMs": 566.38
+      },
+      {
+        "beliefId": "b-db-decision",
+        "latencyMs": 518.62
+      },
+      {
+        "beliefId": "b-sqlalchemy-superseded",
+        "latencyMs": 554.84
+      },
+      {
+        "beliefId": "b-kubernetes-entity",
+        "latencyMs": 561.13
+      },
+      {
+        "beliefId": "b-react-entity",
+        "latencyMs": 510.79
+      },
+      {
+        "beliefId": "b-auth-open-q",
+        "latencyMs": 574
+      },
+      {
+        "beliefId": "b-narrator-voice",
+        "latencyMs": 445.8
+      },
+      {
+        "beliefId": "b-narrator-superseded",
+        "latencyMs": 479.61
+      },
+      {
+        "beliefId": "b-protagonist-entity",
+        "latencyMs": 487.24
+      },
+      {
+        "beliefId": "b-redis-writing",
+        "latencyMs": 509.77
+      },
+      {
+        "beliefId": "b-redis-code",
+        "latencyMs": 545.1
+      },
+      {
+        "beliefId": "b-chapter-structure-q",
+        "latencyMs": 498
+      },
+      {
+        "beliefId": "b-other-user-leak-check",
+        "latencyMs": 16306.03
+      },
+      {
+        "beliefId": "b-ci-gha-entity",
+        "latencyMs": 16569.44
+      },
+      {
+        "beliefId": "b-pov-shift-entity",
+        "latencyMs": 647.23
+      },
+      {
+        "beliefId": "b-hosting-resolved",
+        "latencyMs": 601.58
+      },
+      {
+        "beliefId": "b-prose-style-user-edited",
+        "latencyMs": 551.15
+      },
+      {
+        "beliefId": "b-functional-pipeline",
+        "latencyMs": 555.93
+      },
+      {
+        "beliefId": "b-linting-v0",
+        "latencyMs": 580.28
+      },
+      {
+        "beliefId": "b-linting-v1",
+        "latencyMs": 599.54
+      },
+      {
+        "beliefId": "b-linting-current",
+        "latencyMs": 591.38
+      },
+      {
+        "beliefId": "b-vitest-pref",
+        "latencyMs": 487.62
+      },
+      {
+        "beliefId": "b-dead-letter-queue",
+        "latencyMs": 579.79
+      },
+      {
+        "beliefId": "b-react-expertise",
+        "latencyMs": 584.35
+      },
+      {
+        "beliefId": "b-auth-depends-redis",
+        "latencyMs": 849.47
+      },
+      {
+        "beliefId": "b-pinned-resolved-interaction",
+        "latencyMs": 540.84
+      },
+      {
+        "beliefId": "b-zero-reinforcement-fresh",
+        "latencyMs": 536.04
+      }
+    ]
+  },
+  "provenance": {
+    "provider": "ledger",
+    "generatedAt": "2026-12-17T06:49:33.239Z",
+    "benchmarkCommit": "61a712a1754e7d27b6dee42da32a2c214b003ece",
+    "workingTreeClean": false,
+    "composeFile": null,
+    "resolvedComposeSha256": null,
+    "composeImages": []
+  }
+}
