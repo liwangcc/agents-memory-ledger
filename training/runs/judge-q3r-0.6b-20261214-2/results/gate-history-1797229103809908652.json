@@ -1,0 +1,7273 @@
+{
+  "scores": [
+    {
+      "test": {
+        "rows": 360,
+        "answerable": 165,
+        "targets": 180,
+        "hit5": 147,
+        "wrong_full_answerable": 28,
+        "nontarget_full": 58,
+        "noise_rows": 30,
+        "targets_in_full": 156
+      },
+      "tasks": {
+        "rows": 36,
+        "answerable": 24,
+        "targets": 25,
+        "hit5": 11,
+        "wrong_full_answerable": 0,
+        "nontarget_full": 0,
+        "noise_rows": 0,
+        "targets_in_full": 11,
+        "confused_rows": 0,
+        "unrelated_full": 0
+      },
+      "dev": {
+        "rows": 258,
+        "answerable": 135,
+        "targets": 156,
+        "hit5": 119,
+        "wrong_full_answerable": 15,
+        "nontarget_full": 25,
+        "noise_rows": 10,
+        "targets_in_full": 133
+      },
+      "tasks_without_t12": {
+        "rows": 35,
+        "answerable": 23,
+        "targets": 24,
+        "hit5": 10,
+        "wrong_full_answerable": 0,
+        "nontarget_full": 0,
+        "noise_rows": 0,
+        "targets_in_full": 10,
+        "confused_rows": 0,
+        "unrelated_full": 0
+      },
+      "timing": {
+        "10_strict": {
+          "unit": "ms/round",
+          "n": 30,
+          "warmups": 5,
+          "p50": 109.15643200132763,
+          "p95": 114.81421615008003
+        },
+        "6_strict_4_generic": {
+          "unit": "ms/round",
+          "n": 30,
+          "warmups": 5,
+          "p50": 107.7729865010042,
+          "p95": 113.09707654945669
+        }
+      },
+      "peak_allocated_mib": 1229.22119140625,
+      "peak_reserved_mib": 1302.0
+    },
+    {
+      "test": {
+        "rows": 360,
+        "answerable": 165,
+        "targets": 180,
+        "hit5": 141,
+        "wrong_full_answerable": 10,
+        "nontarget_full": 41,
+        "noise_rows": 31,
+        "targets_in_full": 148
+      },
+      "tasks": {
+        "rows": 36,
+        "answerable": 24,
+        "targets": 25,
+        "hit5": 14,
+        "wrong_full_answerable": 6,
+        "nontarget_full": 6,
+        "noise_rows": 0,
+        "targets_in_full": 15,
+        "confused_rows": 4,
+        "unrelated_full": 4
+      },
+      "dev": {
+        "rows": 258,
+        "answerable": 135,
+        "targets": 156,
+        "hit5": 114,
+        "wrong_full_answerable": 9,
+        "nontarget_full": 19,
+        "noise_rows": 10,
+        "targets_in_full": 124
+      },
+      "tasks_without_t12": {
+        "rows": 35,
+        "answerable": 23,
+        "targets": 24,
+        "hit5": 13,
+        "wrong_full_answerable": 6,
+        "nontarget_full": 6,
+        "noise_rows": 0,
+        "targets_in_full": 14,
+        "confused_rows": 4,
+        "unrelated_full": 4
+      },
+      "timing": {
+        "10_strict": {
+          "unit": "ms/round",
+          "n": 30,
+          "warmups": 5,
+          "p50": 109.70170949985913,
+          "p95": 114.38404115106096
+        },
+        "6_strict_4_generic": {
+          "unit": "ms/round",
+          "n": 30,
+          "warmups": 5,
+          "p50": 110.66514750018541,
+          "p95": 125.5915242478295
+        }
+      },
+      "peak_allocated_mib": 1229.22119140625,
+      "peak_reserved_mib": 1302.0
+    }
+  ],
+  "problems": [
+    {
+      "id": "contrast_en|contrast_en|p3q1",
+      "lost": [
+        "denis_car"
+      ],
+      "noise": [],
+      "extra_pointers": []
+    },
+    {
+      "id": "contrast_en|contrast_en|c20",
+      "lost": [],
+      "noise": [
+        "marina_office"
+      ],
+      "extra_pointers": []
+    },
+    {
+      "id": "contrast_en|contrast_en|c23",
+      "lost": [],
+      "noise": [
+        "denis_license"
+      ],
+      "extra_pointers": []
+    },
+    {
+      "id": "contrast_en|contrast_en|c24",
+      "lost": [],
+      "noise": [
+        "denis_passport"
+      ],
+      "extra_pointers": []
+    },
+    {
+      "id": "contrast_en|contrast_en|c26",
+      "lost": [],
+      "noise": [
+        "sergey_market"
+      ],
+      "extra_pointers": []
+    },
+    {
+      "id": "contrast_ru|contrast_ru|p4q1",
+      "lost": [],
+      "noise": [],
+      "extra_pointers": [
+        "andrey_dacha"
+      ]
+    },
+    {
+      "id": "contrast_ru|contrast_ru|p10q0",
+      "lost": [],
+      "noise": [],
+      "extra_pointers": [
+        "andrey_vacation"
+      ]
+    },
+    {
+      "id": "contrast_ru|contrast_ru|c0",
+      "lost": [],
+      "noise": [
+        "marina_office"
+      ],
+      "extra_pointers": []
+    },
+    {
+      "id": "contrast_ru|contrast_ru|c10",
+      "lost": [],
+      "noise": [
+        "lena_bd"
+      ],
+      "extra_pointers": []
+    },
+    {
+      "id": "contrast_zh|contrast_zh|p0q0",
+      "lost": [],
+      "noise": [],
+      "extra_pointers": [
+        "dawei_bd"
+      ]
+    },
+    {
+      "id": "contrast_zh|contrast_zh|p7q0",
+      "lost": [],
+      "noise": [
+        "net_weak"
+      ],
+      "extra_pointers": []
+    },
+    {
+      "id": "contrast_zh|contrast_zh|c22",
+      "lost": [],
+      "noise": [
+        "denis_passport"
+      ],
+      "extra_pointers": []
+    },
+    {
+      "id": "contrast_zh|contrast_zh|c23",
+      "lost": [],
+      "noise": [
+        "denis_license"
+      ],
+      "extra_pointers": []
+    },
+    {
+      "id": "contrast_zh|contrast_zh|c28",
+      "lost": [],
+      "noise": [
+        "filler_market"
+      ],
+      "extra_pointers": [
+        "sergey_market"
+      ]
+    },
+    {
+      "id": "contrast_zh|contrast_zh|c29",
+      "lost": [],
+      "noise": [
+        "lena_office"
+      ],
+      "extra_pointers": []
+    },
+    {
+      "id": "household|en|q053",
+      "lost": [
+        "dima_bd"
+      ],
+      "noise": [],
+      "extra_pointers": []
+    },
+    {
+      "id": "household|en|q054",
+      "lost": [
+        "lena_workdays"
+      ],
+      "noise": [],
+      "extra_pointers": []
+    },
+    {
+      "id": "household|en|h045",
+      "lost": [],
+      "noise": [
+        "dima_bed"
+      ],
+      "extra_pointers": []
+    },
+    {
+      "id": "household|ru|q042",
+      "lost": [
+        "dima_club"
+      ],
+      "noise": [],
+      "extra_pointers": []
+    },
+    {
+      "id": "household|ru|q053",
+      "lost": [
+        "sonia_bd"
+      ],
+      "noise": [],
+      "extra_pointers": []
+    },
+    {
+      "id": "household|ru|q054",
+      "lost": [
+        "andrey_workdays"
+      ],
+      "noise": [],
+      "extra_pointers": []
+    },
+    {
+      "id": "household|ru|q056",
+      "lost": [
+        "keys_hook"
+      ],
+      "noise": [],
+      "extra_pointers": []
+    },
+    {
+      "id": "household|ru|q063",
+      "lost": [],
+      "noise": [],
+      "extra_pointers": [
+        "sonia_sweets"
+      ]
+    },
+    {
+      "id": "household|ru|h032",
+      "lost": [],
+      "noise": [
+        "pavel_radio"
+      ],
+      "extra_pointers": []
+    },
+    {
+      "id": "household|ru|h036",
+      "lost": [],
+      "noise": [
+        "lena_license"
+      ],
+      "extra_pointers": []
+    },
+    {
+      "id": "household|zh|q053",
+      "lost": [
+        "sonia_bd",
+        "dima_bd"
+      ],
+      "noise": [],
+      "extra_pointers": []
+    },
+    {
+      "id": "household|zh|q054",
+      "lost": [
+        "andrey_workdays"
+      ],
+      "noise": [],
+      "extra_pointers": [
+        "lena_meet"
+      ]
+    },
+    {
+      "id": "household|zh|q055",
+      "lost": [
+        "cat_food"
+      ],
+      "noise": [],
+      "extra_pointers": []
+    },
+    {
+      "id": "household|zh|q056",
+      "lost": [
+        "shoes_rule"
+      ],
+      "noise": [],
+      "extra_pointers": []
+    },
+    {
+      "id": "household|zh|q069",
+      "lost": [
+        "sonia_art"
+      ],
+      "noise": [],
+      "extra_pointers": []
+    },
+    {
+      "id": "task:T02",
+      "lost": [
+        "12"
+      ],
+      "noise": [],
+      "extra_pointers": [
+        "20"
+      ]
+    },
+    {
+      "id": "task:T04",
+      "lost": [],
+      "noise": [
+        "28"
+      ],
+      "extra_pointers": []
+    },
+    {
+      "id": "task:T05",
+      "lost": [],
+      "noise": [],
+      "extra_pointers": [
+        "28"
+      ]
+    },
+    {
+      "id": "task:T06",
+      "lost": [],
+      "noise": [
+        "5"
+      ],
+      "extra_pointers": [
+        "10"
+      ]
+    },
+    {
+      "id": "task:T11",
+      "lost": [
+        "17"
+      ],
+      "noise": [
+        "28"
+      ],
+      "extra_pointers": [
+        "4"
+      ]
+    },
+    {
+      "id": "task:T13",
+      "lost": [],
+      "noise": [
+        "28"
+      ],
+      "extra_pointers": []
+    }
+  ],
+  "compared": 396,
+  "records": [
+    {
+      "contrast_en|contrast_en|p0q0": {
+        "full": [
+          "peter_bd"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p0q1": {
+        "full": [
+          "lena_bd"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p1q0": {
+        "full": [
+          "denis_work"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p1q1": {
+        "full": [
+          "dina_work"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p2q0": {
+        "full": [
+          "sasha_pool"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p2q1": {
+        "full": [
+          "sonya_pool"
+        ],
+        "pointers": [
+          "sasha_pool"
+        ]
+      },
+      "contrast_en|contrast_en|p3q0": {
+        "full": [
+          "denis_car"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p3q1": {
+        "full": [
+          "denis_car"
+        ],
+        "pointers": [
+          "denis_rights2019",
+          "denis_sochi"
+        ]
+      },
+      "contrast_en|contrast_en|p4q0": {
+        "full": [
+          "dina_flat"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p4q1": {
+        "full": [
+          "dina_flat"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p5q0": {
+        "full": [
+          "marina_night",
+          "marina_cams"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p5q1": {
+        "full": [
+          "marina_night"
+        ],
+        "pointers": [
+          "marina_gagarin"
+        ]
+      },
+      "contrast_en|contrast_en|p6q0": {
+        "full": [
+          "sergey_pattaya"
+        ],
+        "pointers": [
+          "sergey_market"
+        ]
+      },
+      "contrast_en|contrast_en|p6q1": {
+        "full": [
+          "sergey_pattaya"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p7q0": {
+        "full": [],
+        "pointers": [
+          "light_evening",
+          "net_off"
+        ]
+      },
+      "contrast_en|contrast_en|p7q1": {
+        "full": [
+          "net_off"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p8q0": {
+        "full": [
+          "marina_night"
+        ],
+        "pointers": [
+          "marina_chinese",
+          "marina_office"
+        ]
+      },
+      "contrast_en|contrast_en|p8q1": {
+        "full": [
+          "marina_office"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p9q0": {
+        "full": [
+          "denis_passport"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p9q1": {
+        "full": [
+          "denis_license"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p10q0": {
+        "full": [
+          "andrey_dacha",
+          "andrey_dentist",
+          "andrey_flex"
+        ],
+        "pointers": [
+          "andrey_cat"
+        ]
+      },
+      "contrast_en|contrast_en|p10q1": {
+        "full": [
+          "andrey_meet"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p11q0": {
+        "full": [
+          "sasha_chess"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p11q1": {
+        "full": [
+          "sonya_yoga"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p12q0": {
+        "full": [
+          "sergey_guitar",
+          "sergey_dog",
+          "sergey_market"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p12q1": {
+        "full": [
+          "sergey_dog"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p13q0": {
+        "full": [
+          "dina_suv"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p13q1": {
+        "full": [
+          "dina_course"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p14q0": {
+        "full": [
+          "olga_run",
+          "olga_teach"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p14q1": {
+        "full": [
+          "olga_ielts"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c0": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c1": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c2": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c3": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c4": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c5": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c6": {
+        "full": [
+          "dina_course"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c7": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c8": {
+        "full": [
+          "sonya_yoga"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c9": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c10": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c11": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c12": {
+        "full": [
+          "denis_rights2019"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c13": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c14": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c15": {
+        "full": [
+          "marina_night"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c16": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c17": {
+        "full": [
+          "denis_work"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c18": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c19": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c20": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c21": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c22": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c23": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c24": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c25": {
+        "full": [
+          "sonya_yoga"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c26": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c27": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c28": {
+        "full": [
+          "filler_winter_tires"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c29": {
+        "full": [
+          "filler_coffee"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c30": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c31": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c32": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c33": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c34": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c35": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c36": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c37": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c38": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c39": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c40": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c41": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c42": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c43": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c44": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p0q0": {
+        "full": [
+          "peter_bd"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p0q1": {
+        "full": [
+          "lena_bd"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p1q0": {
+        "full": [
+          "denis_work"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p1q1": {
+        "full": [
+          "dina_work"
+        ],
+        "pointers": [
+          "denis_work"
+        ]
+      },
+      "contrast_ru|contrast_ru|p2q0": {
+        "full": [
+          "sasha_pool"
+        ],
+        "pointers": [
+          "pool_hours"
+        ]
+      },
+      "contrast_ru|contrast_ru|p2q1": {
+        "full": [
+          "sonya_pool"
+        ],
+        "pointers": [
+          "pool_hours"
+        ]
+      },
+      "contrast_ru|contrast_ru|p3q0": {
+        "full": [
+          "denis_car"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p3q1": {
+        "full": [
+          "denis_car"
+        ],
+        "pointers": [
+          "denis_tires"
+        ]
+      },
+      "contrast_ru|contrast_ru|p4q0": {
+        "full": [
+          "andrey_vacation",
+          "andrey_dacha"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p4q1": {
+        "full": [
+          "andrey_vacation"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p5q0": {
+        "full": [
+          "marina_night",
+          "marina_cams"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p5q1": {
+        "full": [
+          "marina_night",
+          "marina_gagarin"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p6q0": {
+        "full": [
+          "sergey_pattaya"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p6q1": {
+        "full": [
+          "sergey_pattaya"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p7q0": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p7q1": {
+        "full": [
+          "net_off"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p8q0": {
+        "full": [
+          "marina_night"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p8q1": {
+        "full": [
+          "marina_office"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p9q0": {
+        "full": [
+          "denis_passport",
+          "denis_license"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p9q1": {
+        "full": [
+          "denis_car"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p10q0": {
+        "full": [
+          "andrey_dacha",
+          "andrey_flex"
+        ],
+        "pointers": [
+          "andrey_dentist",
+          "andrey_cat"
+        ]
+      },
+      "contrast_ru|contrast_ru|p10q1": {
+        "full": [
+          "andrey_meet"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p11q0": {
+        "full": [
+          "sasha_chess",
+          "sasha_pool"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p11q1": {
+        "full": [
+          "sonya_yoga"
+        ],
+        "pointers": [
+          "sonya_pool"
+        ]
+      },
+      "contrast_ru|contrast_ru|p12q0": {
+        "full": [
+          "sergey_guitar",
+          "sergey_market",
+          "sergey_dog"
+        ],
+        "pointers": [
+          "sergey_flat"
+        ]
+      },
+      "contrast_ru|contrast_ru|p12q1": {
+        "full": [
+          "sergey_dog"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p13q0": {
+        "full": [
+          "dina_flat"
+        ],
+        "pointers": [
+          "dina_suv"
+        ]
+      },
+      "contrast_ru|contrast_ru|p13q1": {
+        "full": [
+          "dina_course"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p14q0": {
+        "full": [
+          "olga_run",
+          "olga_teach"
+        ],
+        "pointers": [
+          "olga_ski"
+        ]
+      },
+      "contrast_ru|contrast_ru|p14q1": {
+        "full": [
+          "olga_ielts"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c0": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c1": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c2": {
+        "full": [
+          "denis_tires"
+        ],
+        "pointers": [
+          "denis_car",
+          "denis_rights2019"
+        ]
+      },
+      "contrast_ru|contrast_ru|c3": {
+        "full": [
+          "olga_teach"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c4": {
+        "full": [
+          "sergey_flat"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c5": {
+        "full": [
+          "marina_cams"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c6": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c7": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c8": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c9": {
+        "full": [
+          "dina_course"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c10": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c11": {
+        "full": [
+          "sonya_yoga"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c12": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c13": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c14": {
+        "full": [
+          "andrey_dacha"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c15": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c16": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c17": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c18": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c19": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c20": {
+        "full": [
+          "marina_office"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c21": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c22": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c23": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c24": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c25": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c26": {
+        "full": [
+          "sonya_yoga"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c27": {
+        "full": [
+          "filler_berries"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c28": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c29": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c30": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c31": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c32": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c33": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c34": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c35": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c36": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c37": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c38": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c39": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c40": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c41": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c42": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c43": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c44": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p0q0": {
+        "full": [
+          "david_bd"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p0q1": {
+        "full": [
+          "dawei_bd"
+        ],
+        "pointers": [
+          "david_bd"
+        ]
+      },
+      "contrast_zh|contrast_zh|p1q0": {
+        "full": [
+          "denis_work",
+          "dennis_work"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p1q1": {
+        "full": [
+          "dennis_work",
+          "denis_work"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p2q0": {
+        "full": [
+          "dina_pool",
+          "tina_pool"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p2q1": {
+        "full": [
+          "tina_pool"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p3q0": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p3q1": {
+        "full": [
+          "denis_car"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p4q0": {
+        "full": [
+          "andrey_vacation"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p4q1": {
+        "full": [
+          "andrey_vacation"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p5q0": {
+        "full": [
+          "lena_cams"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p5q1": {
+        "full": [
+          "lena_walk"
+        ],
+        "pointers": [
+          "lena_cams"
+        ]
+      },
+      "contrast_zh|contrast_zh|p6q0": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p6q1": {
+        "full": [
+          "sergey_pattaya"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p7q0": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p7q1": {
+        "full": [
+          "net_off"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p8q0": {
+        "full": [
+          "peter_cook",
+          "peter_bank"
+        ],
+        "pointers": [
+          "peter_guitar",
+          "peter_run"
+        ]
+      },
+      "contrast_zh|contrast_zh|p8q1": {
+        "full": [
+          "peter_run"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p9q0": {
+        "full": [
+          "denis_passport"
+        ],
+        "pointers": [
+          "denis_license"
+        ]
+      },
+      "contrast_zh|contrast_zh|p9q1": {
+        "full": [
+          "denis_car"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p10q0": {
+        "full": [
+          "andrey_dacha"
+        ],
+        "pointers": [
+          "andrey_flex",
+          "andrey_cat"
+        ]
+      },
+      "contrast_zh|contrast_zh|p10q1": {
+        "full": [
+          "andrey_meet"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p11q0": {
+        "full": [
+          "dina_chess"
+        ],
+        "pointers": [
+          "dina_pool",
+          "tina_pool"
+        ]
+      },
+      "contrast_zh|contrast_zh|p11q1": {
+        "full": [
+          "tina_yoga"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p12q0": {
+        "full": [
+          "sergey_guitar"
+        ],
+        "pointers": [
+          "sergey_dog"
+        ]
+      },
+      "contrast_zh|contrast_zh|p12q1": {
+        "full": [
+          "sergey_dog"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p13q0": {
+        "full": [
+          "lena_walk",
+          "lena_cams"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p13q1": {
+        "full": [
+          "lena_office"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p14q0": {
+        "full": [
+          "mary_run"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p14q1": {
+        "full": [
+          "mary_ielts"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c0": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c1": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c2": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c3": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c4": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c5": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c6": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c7": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c8": {
+        "full": [
+          "andrey_flex"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c9": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c10": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c11": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c12": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c13": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c14": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c15": {
+        "full": [
+          "lena_walk"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c16": {
+        "full": [
+          "filler_tires"
+        ],
+        "pointers": [
+          "denis_tires"
+        ]
+      },
+      "contrast_zh|contrast_zh|c17": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c18": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c19": {
+        "full": [
+          "andrey_dacha"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c20": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c21": {
+        "full": [
+          "lena_cams"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c22": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c23": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c24": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c25": {
+        "full": [
+          "mary_wedding"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c26": {
+        "full": [
+          "tina_trip"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c27": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c28": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c29": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c30": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c31": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c32": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c33": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c34": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c35": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c36": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c37": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c38": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c39": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c40": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c41": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c42": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c43": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c44": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|q001": {
+        "full": [
+          "andrey_bd"
+        ],
+        "pointers": []
+      },
+      "household|en|q002": {
+        "full": [
+          "olga_job",
+          "olga_transfer"
+        ],
+        "pointers": []
+      },
+      "household|en|q003": {
+        "full": [
+          "dima_football"
+        ],
+        "pointers": []
+      },
+      "household|en|q004": {
+        "full": [
+          "trash_days",
+          "dima_chore"
+        ],
+        "pointers": []
+      },
+      "household|en|q005": {
+        "full": [
+          "wifi_name"
+        ],
+        "pointers": []
+      },
+      "household|en|q006": {
+        "full": [
+          "sonia_bed"
+        ],
+        "pointers": []
+      },
+      "household|en|q007": {
+        "full": [
+          "washer_bought"
+        ],
+        "pointers": []
+      },
+      "household|en|q008": {
+        "full": [
+          "sonia_cat"
+        ],
+        "pointers": []
+      },
+      "household|en|q009": {
+        "full": [
+          "dima_sport_fav"
+        ],
+        "pointers": [
+          "sonia_dress"
+        ]
+      },
+      "household|en|q010": {
+        "full": [
+          "bakery"
+        ],
+        "pointers": []
+      },
+      "household|en|q011": {
+        "full": [
+          "library"
+        ],
+        "pointers": []
+      },
+      "household|en|q012": {
+        "full": [
+          "andrey_run"
+        ],
+        "pointers": [
+          "andrey_shift"
+        ]
+      },
+      "household|en|q013": {
+        "full": [
+          "boiler_check"
+        ],
+        "pointers": []
+      },
+      "household|en|q014": {
+        "full": [
+          "irina_tea"
+        ],
+        "pointers": [
+          "andrey_no_sweet",
+          "andrey_coffee"
+        ]
+      },
+      "household|en|q015": {
+        "full": [
+          "olga_pharmacy"
+        ],
+        "pointers": [
+          "olga_night"
+        ]
+      },
+      "household|en|q016": {
+        "full": [
+          "dima_pets",
+          "dog_refusal"
+        ],
+        "pointers": []
+      },
+      "household|en|q017": {
+        "full": [
+          "flat_anniv"
+        ],
+        "pointers": []
+      },
+      "household|en|q018": {
+        "full": [
+          "andrey_lunch"
+        ],
+        "pointers": []
+      },
+      "household|en|q019": {
+        "full": [
+          "dima_football"
+        ],
+        "pointers": []
+      },
+      "household|en|q020": {
+        "full": [
+          "andrey_coffee",
+          "andrey_no_sweet"
+        ],
+        "pointers": []
+      },
+      "household|en|q021": {
+        "full": [
+          "irina_bread",
+          "lena_bread"
+        ],
+        "pointers": []
+      },
+      "household|en|q022": {
+        "full": [
+          "pavel_bd",
+          "irina_bd"
+        ],
+        "pointers": []
+      },
+      "household|en|q023": {
+        "full": [
+          "marina_flat",
+          "walk_dog_neighbour",
+          "marina_pool"
+        ],
+        "pointers": []
+      },
+      "household|en|q024": {
+        "full": [
+          "dima_hw_time"
+        ],
+        "pointers": [
+          "sonia_homework"
+        ]
+      },
+      "household|en|q025": {
+        "full": [
+          "lena_license"
+        ],
+        "pointers": [
+          "andrey_license"
+        ]
+      },
+      "household|en|q026": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|q027": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|q028": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|q029": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|q030": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|q031": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|q032": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|q033": {
+        "full": [
+          "dima_hates"
+        ],
+        "pointers": []
+      },
+      "household|en|q034": {
+        "full": [
+          "sonia_draw"
+        ],
+        "pointers": [
+          "photo_wall"
+        ]
+      },
+      "household|en|q035": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|q036": {
+        "full": [
+          "lena_reads"
+        ],
+        "pointers": []
+      },
+      "household|en|q037": {
+        "full": [
+          "andrey_run"
+        ],
+        "pointers": []
+      },
+      "household|en|q038": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|q039": {
+        "full": [
+          "sonia_sweets"
+        ],
+        "pointers": []
+      },
+      "household|en|q040": {
+        "full": [
+          "wifi_password_note"
+        ],
+        "pointers": []
+      },
+      "household|en|q041": {
+        "full": [
+          "lena_bd"
+        ],
+        "pointers": []
+      },
+      "household|en|q042": {
+        "full": [
+          "dima_club"
+        ],
+        "pointers": []
+      },
+      "household|en|q043": {
+        "full": [
+          "grocery_day",
+          "corner_shop"
+        ],
+        "pointers": []
+      },
+      "household|en|q044": {
+        "full": [
+          "tv_remote"
+        ],
+        "pointers": []
+      },
+      "household|en|q045": {
+        "full": [
+          "marina_flat"
+        ],
+        "pointers": []
+      },
+      "household|en|q046": {
+        "full": [
+          "sergey_g_retired"
+        ],
+        "pointers": []
+      },
+      "household|en|q047": {
+        "full": [
+          "printer_toner"
+        ],
+        "pointers": []
+      },
+      "household|en|q048": {
+        "full": [
+          "andrey_patent"
+        ],
+        "pointers": []
+      },
+      "household|en|q049": {
+        "full": [
+          "bus_home"
+        ],
+        "pointers": []
+      },
+      "household|en|q050": {
+        "full": [
+          "photo_wall"
+        ],
+        "pointers": []
+      },
+      "household|en|q051": {
+        "full": [
+          "olga_delivery"
+        ],
+        "pointers": []
+      },
+      "household|en|q052": {
+        "full": [
+          "sonia_swim"
+        ],
+        "pointers": []
+      },
+      "household|en|q053": {
+        "full": [
+          "sonia_bd"
+        ],
+        "pointers": [
+          "dima_bd"
+        ]
+      },
+      "household|en|q054": {
+        "full": [
+          "lena_workdays"
+        ],
+        "pointers": [
+          "lena_meet"
+        ]
+      },
+      "household|en|q055": {
+        "full": [
+          "cat_vet",
+          "cat_food",
+          "sonia_cat"
+        ],
+        "pointers": []
+      },
+      "household|en|q056": {
+        "full": [
+          "shoes_rule",
+          "keys_hook"
+        ],
+        "pointers": []
+      },
+      "household|en|q057": {
+        "full": [
+          "pavel_market",
+          "irina_market"
+        ],
+        "pointers": [
+          "market_day",
+          "grocery_day"
+        ]
+      },
+      "household|en|q058": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|q059": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|q060": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|q061": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|q062": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|q063": {
+        "full": [
+          "andrey_no_sweet"
+        ],
+        "pointers": [
+          "sonia_sweets"
+        ]
+      },
+      "household|en|q064": {
+        "full": [
+          "dima_cap"
+        ],
+        "pointers": []
+      },
+      "household|en|q065": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|q066": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|q067": {
+        "full": [
+          "irina_walk",
+          "cleaning_day"
+        ],
+        "pointers": []
+      },
+      "household|en|q068": {
+        "full": [
+          "andrey_gym"
+        ],
+        "pointers": []
+      },
+      "household|en|q069": {
+        "full": [
+          "sonia_art"
+        ],
+        "pointers": []
+      },
+      "household|en|q070": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h001": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h002": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h003": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h004": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h005": {
+        "full": [
+          "dima_football"
+        ],
+        "pointers": []
+      },
+      "household|en|h006": {
+        "full": [
+          "pavel_radio"
+        ],
+        "pointers": []
+      },
+      "household|en|h007": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h008": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h009": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h010": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h011": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h012": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h013": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h014": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h015": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h016": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h017": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h018": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h019": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h020": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h021": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h022": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h023": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h024": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h025": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h026": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h027": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h028": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h029": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h030": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h031": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h032": {
+        "full": [
+          "andrey_coffee"
+        ],
+        "pointers": []
+      },
+      "household|en|h033": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h034": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h035": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h036": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h037": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h038": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h039": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h040": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h041": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h042": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h043": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h044": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h045": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q001": {
+        "full": [
+          "andrey_bd"
+        ],
+        "pointers": []
+      },
+      "household|ru|q002": {
+        "full": [
+          "olga_transfer",
+          "olga_job"
+        ],
+        "pointers": []
+      },
+      "household|ru|q003": {
+        "full": [
+          "dima_football"
+        ],
+        "pointers": []
+      },
+      "household|ru|q004": {
+        "full": [
+          "trash_days",
+          "dima_chore"
+        ],
+        "pointers": []
+      },
+      "household|ru|q005": {
+        "full": [
+          "wifi_name"
+        ],
+        "pointers": []
+      },
+      "household|ru|q006": {
+        "full": [
+          "sonia_bed"
+        ],
+        "pointers": []
+      },
+      "household|ru|q007": {
+        "full": [
+          "washer_bought"
+        ],
+        "pointers": [
+          "fridge_bought"
+        ]
+      },
+      "household|ru|q008": {
+        "full": [
+          "sonia_cat",
+          "cat_food"
+        ],
+        "pointers": []
+      },
+      "household|ru|q009": {
+        "full": [
+          "dima_sport_fav"
+        ],
+        "pointers": [
+          "sonia_dress"
+        ]
+      },
+      "household|ru|q010": {
+        "full": [
+          "bakery"
+        ],
+        "pointers": []
+      },
+      "household|ru|q011": {
+        "full": [
+          "library"
+        ],
+        "pointers": []
+      },
+      "household|ru|q012": {
+        "full": [
+          "andrey_run"
+        ],
+        "pointers": []
+      },
+      "household|ru|q013": {
+        "full": [
+          "boiler_check"
+        ],
+        "pointers": []
+      },
+      "household|ru|q014": {
+        "full": [
+          "irina_tea"
+        ],
+        "pointers": [
+          "irina_bread"
+        ]
+      },
+      "household|ru|q015": {
+        "full": [
+          "olga_pharmacy",
+          "olga_transfer",
+          "olga_night"
+        ],
+        "pointers": []
+      },
+      "household|ru|q016": {
+        "full": [
+          "dima_pets"
+        ],
+        "pointers": [
+          "dog_refusal"
+        ]
+      },
+      "household|ru|q017": {
+        "full": [
+          "flat_anniv"
+        ],
+        "pointers": []
+      },
+      "household|ru|q018": {
+        "full": [
+          "andrey_lunch"
+        ],
+        "pointers": []
+      },
+      "household|ru|q019": {
+        "full": [
+          "dima_football",
+          "sonia_swim"
+        ],
+        "pointers": []
+      },
+      "household|ru|q020": {
+        "full": [
+          "andrey_coffee"
+        ],
+        "pointers": [
+          "lena_tea"
+        ]
+      },
+      "household|ru|q021": {
+        "full": [
+          "irina_bread",
+          "lena_bread"
+        ],
+        "pointers": []
+      },
+      "household|ru|q022": {
+        "full": [
+          "irina_bd",
+          "pavel_bd"
+        ],
+        "pointers": []
+      },
+      "household|ru|q023": {
+        "full": [
+          "marina_flat",
+          "walk_dog_neighbour"
+        ],
+        "pointers": []
+      },
+      "household|ru|q024": {
+        "full": [
+          "sonia_homework",
+          "lena_workdays"
+        ],
+        "pointers": [
+          "dima_hw_time"
+        ]
+      },
+      "household|ru|q025": {
+        "full": [
+          "andrey_license",
+          "lena_license"
+        ],
+        "pointers": []
+      },
+      "household|ru|q026": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q027": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q028": {
+        "full": [
+          "roof_repair"
+        ],
+        "pointers": []
+      },
+      "household|ru|q029": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q030": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q031": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q032": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q033": {
+        "full": [
+          "dima_hates"
+        ],
+        "pointers": []
+      },
+      "household|ru|q034": {
+        "full": [
+          "sonia_draw"
+        ],
+        "pointers": []
+      },
+      "household|ru|q035": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q036": {
+        "full": [
+          "lena_reads"
+        ],
+        "pointers": []
+      },
+      "household|ru|q037": {
+        "full": [],
+        "pointers": [
+          "sonia_swim"
+        ]
+      },
+      "household|ru|q038": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q039": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q040": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q041": {
+        "full": [
+          "lena_bd"
+        ],
+        "pointers": []
+      },
+      "household|ru|q042": {
+        "full": [
+          "dima_club"
+        ],
+        "pointers": []
+      },
+      "household|ru|q043": {
+        "full": [
+          "grocery_day"
+        ],
+        "pointers": []
+      },
+      "household|ru|q044": {
+        "full": [
+          "tv_remote"
+        ],
+        "pointers": []
+      },
+      "household|ru|q045": {
+        "full": [
+          "marina_flat"
+        ],
+        "pointers": []
+      },
+      "household|ru|q046": {
+        "full": [
+          "sergey_g_retired"
+        ],
+        "pointers": []
+      },
+      "household|ru|q047": {
+        "full": [
+          "printer_toner"
+        ],
+        "pointers": []
+      },
+      "household|ru|q048": {
+        "full": [
+          "andrey_patent"
+        ],
+        "pointers": [
+          "andrey_job"
+        ]
+      },
+      "household|ru|q049": {
+        "full": [
+          "bus_home"
+        ],
+        "pointers": []
+      },
+      "household|ru|q050": {
+        "full": [
+          "photo_wall"
+        ],
+        "pointers": []
+      },
+      "household|ru|q051": {
+        "full": [
+          "olga_delivery"
+        ],
+        "pointers": []
+      },
+      "household|ru|q052": {
+        "full": [
+          "sonia_swim"
+        ],
+        "pointers": []
+      },
+      "household|ru|q053": {
+        "full": [
+          "dima_bd",
+          "sonia_bd"
+        ],
+        "pointers": [
+          "olya_bd",
+          "lena_bd"
+        ]
+      },
+      "household|ru|q054": {
+        "full": [],
+        "pointers": [
+          "andrey_workdays"
+        ]
+      },
+      "household|ru|q055": {
+        "full": [
+          "cat_food",
+          "cat_vet"
+        ],
+        "pointers": []
+      },
+      "household|ru|q056": {
+        "full": [
+          "shoes_rule",
+          "keys_hook"
+        ],
+        "pointers": [
+          "security_door"
+        ]
+      },
+      "household|ru|q057": {
+        "full": [
+          "market_day",
+          "pavel_market",
+          "irina_market"
+        ],
+        "pointers": []
+      },
+      "household|ru|q058": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q059": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q060": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q061": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q062": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q063": {
+        "full": [
+          "andrey_no_sweet"
+        ],
+        "pointers": []
+      },
+      "household|ru|q064": {
+        "full": [
+          "dima_cap"
+        ],
+        "pointers": []
+      },
+      "household|ru|q065": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q066": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q067": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q068": {
+        "full": [
+          "andrey_gym"
+        ],
+        "pointers": []
+      },
+      "household|ru|q069": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q070": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h001": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h002": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h003": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h004": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h005": {
+        "full": [
+          "dima_football"
+        ],
+        "pointers": []
+      },
+      "household|ru|h006": {
+        "full": [
+          "pavel_radio"
+        ],
+        "pointers": []
+      },
+      "household|ru|h007": {
+        "full": [
+          "olga_job"
+        ],
+        "pointers": []
+      },
+      "household|ru|h008": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h009": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h010": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h011": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h012": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h013": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h014": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h015": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h016": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h017": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h018": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h019": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h020": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h021": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h022": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h023": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h024": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h025": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h026": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h027": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h028": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h029": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h030": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h031": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h032": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h033": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h034": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h035": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h036": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h037": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h038": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h039": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h040": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h041": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h042": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h043": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h044": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h045": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|q001": {
+        "full": [
+          "andrey_bd"
+        ],
+        "pointers": []
+      },
+      "household|zh|q002": {
+        "full": [
+          "olga_job"
+        ],
+        "pointers": [
+          "olga_transfer"
+        ]
+      },
+      "household|zh|q003": {
+        "full": [
+          "dima_football"
+        ],
+        "pointers": []
+      },
+      "household|zh|q004": {
+        "full": [
+          "trash_days"
+        ],
+        "pointers": []
+      },
+      "household|zh|q005": {
+        "full": [],
+        "pointers": [
+          "wifi_name"
+        ]
+      },
+      "household|zh|q006": {
+        "full": [
+          "sonia_bed"
+        ],
+        "pointers": []
+      },
+      "household|zh|q007": {
+        "full": [
+          "washer_bought"
+        ],
+        "pointers": []
+      },
+      "household|zh|q008": {
+        "full": [
+          "sonia_cat",
+          "cat_food"
+        ],
+        "pointers": []
+      },
+      "household|zh|q009": {
+        "full": [
+          "dima_sport_fav"
+        ],
+        "pointers": []
+      },
+      "household|zh|q010": {
+        "full": [
+          "bakery"
+        ],
+        "pointers": []
+      },
+      "household|zh|q011": {
+        "full": [
+          "library"
+        ],
+        "pointers": []
+      },
+      "household|zh|q012": {
+        "full": [
+          "andrey_run"
+        ],
+        "pointers": []
+      },
+      "household|zh|q013": {
+        "full": [
+          "boiler_check"
+        ],
+        "pointers": []
+      },
+      "household|zh|q014": {
+        "full": [
+          "irina_tea"
+        ],
+        "pointers": []
+      },
+      "household|zh|q015": {
+        "full": [
+          "olga_pharmacy"
+        ],
+        "pointers": [
+          "olga_job",
+          "olga_night"
+        ]
+      },
+      "household|zh|q016": {
+        "full": [
+          "dima_pets"
+        ],
+        "pointers": []
+      },
+      "household|zh|q017": {
+        "full": [
+          "flat_anniv"
+        ],
+        "pointers": []
+      },
+      "household|zh|q018": {
+        "full": [
+          "andrey_lunch"
+        ],
+        "pointers": []
+      },
+      "household|zh|q019": {
+        "full": [
+          "sonia_swim",
+          "dima_football"
+        ],
+        "pointers": [
+          "dima_club"
+        ]
+      },
+      "household|zh|q020": {
+        "full": [
+          "andrey_coffee",
+          "andrey_no_sweet"
+        ],
+        "pointers": [
+          "lena_tea"
+        ]
+      },
+      "household|zh|q021": {
+        "full": [
+          "irina_bread",
+          "lena_bread"
+        ],
+        "pointers": []
+      },
+      "household|zh|q022": {
+        "full": [
+          "irina_bd",
+          "pavel_bd"
+        ],
+        "pointers": []
+      },
+      "household|zh|q023": {
+        "full": [
+          "marina_flat",
+          "walk_dog_neighbour"
+        ],
+        "pointers": []
+      },
+      "household|zh|q024": {
+        "full": [
+          "dima_hw_time",
+          "sonia_homework"
+        ],
+        "pointers": []
+      },
+      "household|zh|q025": {
+        "full": [
+          "andrey_license",
+          "lena_license"
+        ],
+        "pointers": []
+      },
+      "household|zh|q026": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|q027": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|q028": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|q029": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|q030": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|q031": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|q032": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|q033": {
+        "full": [
+          "dima_hates"
+        ],
+        "pointers": []
+      },
+      "household|zh|q034": {
+        "full": [
+          "sonia_draw"
+        ],
+        "pointers": []
+      },
+      "household|zh|q035": {
+        "full": [
+          "andrey_run"
+        ],
+        "pointers": []
+      },
+      "household|zh|q036": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|q037": {
+        "full": [
+          "andrey_run"
+        ],
+        "pointers": []
+      },
+      "household|zh|q038": {
+        "full": [
+          "irina_bread"
+        ],
+        "pointers": []
+      },
+      "household|zh|q039": {
+        "full": [
+          "sonia_sweets"
+        ],
+        "pointers": []
+      },
+      "household|zh|q040": {
+        "full": [
+          "wifi_password_note"
+        ],
+        "pointers": []
+      },
+      "household|zh|q041": {
+        "full": [
+          "lena_bd"
+        ],
+        "pointers": []
+      },
+      "household|zh|q042": {
+        "full": [
+          "dima_club"
+        ],
+        "pointers": []
+      },
+      "household|zh|q043": {
+        "full": [
+          "grocery_day"
+        ],
+        "pointers": []
+      },
+      "household|zh|q044": {
+        "full": [
+          "tv_remote"
+        ],
+        "pointers": []
+      },
+      "household|zh|q045": {
+        "full": [
+          "marina_flat"
+        ],
+        "pointers": []
+      },
+      "household|zh|q046": {
+        "full": [
+          "sergey_g_retired"
+        ],
+        "pointers": []
+      },
+      "household|zh|q047": {
+        "full": [
+          "printer_toner"
+        ],
+        "pointers": []
+      },
+      "household|zh|q048": {
+        "full": [
+          "andrey_patent"
+        ],
+        "pointers": []
+      },
+      "household|zh|q049": {
+        "full": [
+          "bus_home"
+        ],
+        "pointers": []
+      },
+      "household|zh|q050": {
+        "full": [
+          "photo_wall"
+        ],
+        "pointers": []
+      },
+      "household|zh|q051": {
+        "full": [
+          "olga_delivery"
+        ],
+        "pointers": []
+      },
+      "household|zh|q052": {
+        "full": [
+          "sonia_swim"
+        ],
+        "pointers": []
+      },
+      "household|zh|q053": {
+        "full": [
+          "olya_bd",
+          "sonia_bd"
+        ],
+        "pointers": [
+          "lena_bd",
+          "dima_bd"
+        ]
+      },
+      "household|zh|q054": {
+        "full": [
+          "lena_workdays",
+          "andrey_workdays"
+        ],
+        "pointers": []
+      },
+      "household|zh|q055": {
+        "full": [
+          "cat_food",
+          "cat_vet"
+        ],
+        "pointers": []
+      },
+      "household|zh|q056": {
+        "full": [
+          "shoes_rule"
+        ],
+        "pointers": [
+          "keys_hook"
+        ]
+      },
+      "household|zh|q057": {
+        "full": [
+          "pavel_market",
+          "market_day"
+        ],
+        "pointers": [
+          "irina_market"
+        ]
+      },
+      "household|zh|q058": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|q059": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|q060": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|q061": {
+        "full": [
+          "andrey_job"
+        ],
+        "pointers": []
+      },
+      "household|zh|q062": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|q063": {
+        "full": [
+          "sonia_sweets"
+        ],
+        "pointers": []
+      },
+      "household|zh|q064": {
+        "full": [
+          "dima_cap"
+        ],
+        "pointers": []
+      },
+      "household|zh|q065": {
+        "full": [
+          "lena_music"
+        ],
+        "pointers": []
+      },
+      "household|zh|q066": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|q067": {
+        "full": [
+          "irina_walk"
+        ],
+        "pointers": []
+      },
+      "household|zh|q068": {
+        "full": [
+          "andrey_gym"
+        ],
+        "pointers": []
+      },
+      "household|zh|q069": {
+        "full": [
+          "sonia_art"
+        ],
+        "pointers": []
+      },
+      "household|zh|q070": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h001": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h002": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h003": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h004": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h005": {
+        "full": [
+          "dima_football"
+        ],
+        "pointers": []
+      },
+      "household|zh|h006": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h007": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h008": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h009": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h010": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h011": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h012": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h013": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h014": {
+        "full": [
+          "irina_calls"
+        ],
+        "pointers": []
+      },
+      "household|zh|h015": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h016": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h017": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h018": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h019": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h020": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h021": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h022": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h023": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h024": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h025": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h026": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h027": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h028": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h029": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h030": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h031": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h032": {
+        "full": [
+          "olya_coffee"
+        ],
+        "pointers": []
+      },
+      "household|zh|h033": {
+        "full": [
+          "wifi_password_note"
+        ],
+        "pointers": []
+      },
+      "household|zh|h034": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h035": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h036": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h037": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h038": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h039": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h040": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h041": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h042": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h043": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h044": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h045": {
+        "full": [
+          "dima_bed"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|D1": {
+        "full": [
+          "1"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|D2": {
+        "full": [
+          "2"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|D3": {
+        "full": [
+          "3"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|D4": {
+        "full": [
+          "21"
+        ],
+        "pointers": [
+          "4"
+        ]
+      },
+      "synthetic_zh|zh|D5": {
+        "full": [
+          "5"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|D6": {
+        "full": [
+          "8"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|D7": {
+        "full": [
+          "11"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|D8": {
+        "full": [
+          "15"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|P1": {
+        "full": [
+          "1"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|P2": {
+        "full": [
+          "2"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|P3": {
+        "full": [],
+        "pointers": []
+      },
+      "synthetic_zh|zh|P4": {
+        "full": [
+          "4"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|P5": {
+        "full": [],
+        "pointers": []
+      },
+      "synthetic_zh|zh|P6": {
+        "full": [
+          "6"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|P7": {
+        "full": [
+          "8"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|P8": {
+        "full": [
+          "18"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|P9": {
+        "full": [
+          "21"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|P10": {
+        "full": [
+          "29"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|en|X1": {
+        "full": [
+          "1"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|en|X2": {
+        "full": [
+          "2"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|en|X3": {
+        "full": [
+          "11"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|en|X4": {
+        "full": [
+          "5"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|en|X5": {
+        "full": [
+          "15"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|en|X6": {
+        "full": [
+          "18"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|en|X7": {
+        "full": [
+          "27"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|en|X8": {
+        "full": [
+          "29"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|C1": {
+        "full": [
+          "1"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|C2": {
+        "full": [],
+        "pointers": []
+      },
+      "synthetic_zh|zh|C3": {
+        "full": [
+          "3"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|C4": {
+        "full": [
+          "4"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|C5": {
+        "full": [],
+        "pointers": []
+      },
+      "synthetic_zh|zh|C6": {
+        "full": [],
+        "pointers": []
+      },
+      "synthetic_zh|zh|C7": {
+        "full": [
+          "21"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|C8": {
+        "full": [
+          "27"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|C9": {
+        "full": [
+          "29"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|C10": {
+        "full": [
+          "19"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|N1": {
+        "full": [],
+        "pointers": []
+      },
+      "synthetic_zh|zh|N2": {
+        "full": [],
+        "pointers": []
+      },
+      "synthetic_zh|zh|N3": {
+        "full": [],
+        "pointers": []
+      },
+      "synthetic_zh|zh|N4": {
+        "full": [],
+        "pointers": []
+      },
+      "synthetic_zh|zh|N5": {
+        "full": [],
+        "pointers": []
+      },
+      "synthetic_zh|en|N6": {
+        "full": [],
+        "pointers": []
+      },
+      "synthetic_zh|zh|NA1": {
+        "full": [],
+        "pointers": []
+      },
+      "synthetic_zh|zh|NA2": {
+        "full": [],
+        "pointers": []
+      },
+      "synthetic_zh|zh|NA3": {
+        "full": [
+          "3"
+        ],
+        "pointers": [
+          "5"
+        ]
+      },
+      "synthetic_zh|zh|NA4": {
+        "full": [],
+        "pointers": []
+      },
+      "synthetic_zh|en|NA5": {
+        "full": [
+          "17"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|en|NA6": {
+        "full": [],
+        "pointers": []
+      },
+      "task:T01": {
+        "full": [],
+        "pointers": []
+      },
+      "task:T02": {
+        "full": [
+          "12"
+        ],
+        "pointers": []
+      },
+      "task:T03": {
+        "full": [
+          "19"
+        ],
+        "pointers": []
+      },
+      "task:T04": {
+        "full": [
+          "10"
+        ],
+        "pointers": []
+      },
+      "task:T05": {
+        "full": [],
+        "pointers": []
+      },
+      "task:T06": {
+        "full": [
+          "27"
+        ],
+        "pointers": []
+      },
+      "task:T07": {
+        "full": [],
+        "pointers": []
+      },
+      "task:T08": {
+        "full": [],
+        "pointers": []
+      },
+      "task:T09": {
+        "full": [],
+        "pointers": [
+          "7"
+        ]
+      },
+      "task:T10": {
+        "full": [
+          "8"
+        ],
+        "pointers": []
+      },
+      "task:T11": {
+        "full": [
+          "17"
+        ],
+        "pointers": []
+      },
+      "task:T12": {
+        "full": [
+          "13"
+        ],
+        "pointers": []
+      },
+      "task:T13": {
+        "full": [],
+        "pointers": []
+      },
+      "task:T14": {
+        "full": [],
+        "pointers": []
+      },
+      "task:T15": {
+        "full": [],
+        "pointers": [
+          "20"
+        ]
+      },
+      "task:T16": {
+        "full": [],
+        "pointers": []
+      },
+      "task:T17": {
+        "full": [
+          "26"
+        ],
+        "pointers": []
+      },
+      "task:T18": {
+        "full": [
+          "28"
+        ],
+        "pointers": []
+      },
+      "task:T19": {
+        "full": [],
+        "pointers": []
+      },
+      "task:T20": {
+        "full": [],
+        "pointers": [
+          "23"
+        ]
+      },
+      "task:T21": {
+        "full": [
+          "11"
+        ],
+        "pointers": []
+      },
+      "task:T22": {
+        "full": [],
+        "pointers": []
+      },
+      "task:T23": {
+        "full": [
+          "24"
+        ],
+        "pointers": []
+      },
+      "task:T24": {
+        "full": [],
+        "pointers": []
+      },
+      "task:Z01": {
+        "full": [],
+        "pointers": []
+      },
+      "task:Z02": {
+        "full": [],
+        "pointers": []
+      },
+      "task:Z03": {
+        "full": [],
+        "pointers": []
+      },
+      "task:Z04": {
+        "full": [],
+        "pointers": []
+      },
+      "task:Z05": {
+        "full": [],
+        "pointers": []
+      },
+      "task:Z06": {
+        "full": [],
+        "pointers": []
+      },
+      "task:Z07": {
+        "full": [],
+        "pointers": []
+      },
+      "task:Z08": {
+        "full": [],
+        "pointers": []
+      },
+      "task:Z09": {
+        "full": [],
+        "pointers": []
+      },
+      "task:Z10": {
+        "full": [],
+        "pointers": []
+      },
+      "task:Z11": {
+        "full": [],
+        "pointers": []
+      },
+      "task:Z12": {
+        "full": [],
+        "pointers": []
+      }
+    },
+    {
+      "contrast_en|contrast_en|p0q0": {
+        "full": [
+          "peter_bd"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p0q1": {
+        "full": [
+          "lena_bd"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p1q0": {
+        "full": [
+          "denis_work"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p1q1": {
+        "full": [
+          "dina_work"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p2q0": {
+        "full": [
+          "sasha_pool"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p2q1": {
+        "full": [
+          "sonya_pool"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p3q0": {
+        "full": [
+          "denis_car"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p3q1": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p4q0": {
+        "full": [
+          "dina_flat"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p4q1": {
+        "full": [
+          "dina_flat"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p5q0": {
+        "full": [
+          "marina_night"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p5q1": {
+        "full": [
+          "marina_night"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p6q0": {
+        "full": [
+          "sergey_pattaya"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p6q1": {
+        "full": [
+          "sergey_pattaya"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p7q0": {
+        "full": [],
+        "pointers": [
+          "light_evening",
+          "net_off"
+        ]
+      },
+      "contrast_en|contrast_en|p7q1": {
+        "full": [
+          "net_off"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p8q0": {
+        "full": [
+          "marina_night"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p8q1": {
+        "full": [
+          "marina_office"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p9q0": {
+        "full": [
+          "denis_passport"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p9q1": {
+        "full": [
+          "denis_license"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p10q0": {
+        "full": [
+          "andrey_dacha",
+          "andrey_dentist"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p10q1": {
+        "full": [
+          "andrey_meet"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p11q0": {
+        "full": [
+          "sasha_chess"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p11q1": {
+        "full": [
+          "sonya_yoga"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p12q0": {
+        "full": [
+          "sergey_guitar"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p12q1": {
+        "full": [
+          "sergey_dog"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p13q0": {
+        "full": [
+          "dina_suv"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p13q1": {
+        "full": [
+          "dina_course"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|p14q0": {
+        "full": [
+          "olga_run"
+        ],
+        "pointers": [
+          "olga_teach"
+        ]
+      },
+      "contrast_en|contrast_en|p14q1": {
+        "full": [
+          "olga_ielts"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c0": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c1": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c2": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c3": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c4": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c5": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c6": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c7": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c8": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c9": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c10": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c11": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c12": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c13": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c14": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c15": {
+        "full": [
+          "marina_night"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c16": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c17": {
+        "full": [
+          "denis_work"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c18": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c19": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c20": {
+        "full": [
+          "marina_office"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c21": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c22": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c23": {
+        "full": [
+          "denis_license"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c24": {
+        "full": [
+          "denis_passport"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c25": {
+        "full": [
+          "sonya_yoga"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c26": {
+        "full": [
+          "sergey_market"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c27": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c28": {
+        "full": [
+          "filler_winter_tires"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c29": {
+        "full": [
+          "filler_coffee"
+        ],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c30": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c31": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c32": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c33": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c34": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c35": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c36": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c37": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c38": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c39": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c40": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c41": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c42": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c43": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_en|contrast_en|c44": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p0q0": {
+        "full": [
+          "peter_bd"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p0q1": {
+        "full": [
+          "lena_bd"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p1q0": {
+        "full": [
+          "denis_work"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p1q1": {
+        "full": [
+          "dina_work"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p2q0": {
+        "full": [
+          "sasha_pool"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p2q1": {
+        "full": [
+          "sonya_pool"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p3q0": {
+        "full": [
+          "denis_car"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p3q1": {
+        "full": [
+          "denis_car"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p4q0": {
+        "full": [
+          "andrey_vacation"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p4q1": {
+        "full": [
+          "andrey_vacation"
+        ],
+        "pointers": [
+          "andrey_dacha"
+        ]
+      },
+      "contrast_ru|contrast_ru|p5q0": {
+        "full": [
+          "marina_night"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p5q1": {
+        "full": [
+          "marina_night"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p6q0": {
+        "full": [
+          "sergey_pattaya"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p6q1": {
+        "full": [
+          "sergey_pattaya"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p7q0": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p7q1": {
+        "full": [
+          "net_off"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p8q0": {
+        "full": [
+          "marina_night"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p8q1": {
+        "full": [
+          "marina_office"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p9q0": {
+        "full": [
+          "denis_passport",
+          "denis_license"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p9q1": {
+        "full": [
+          "denis_car"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p10q0": {
+        "full": [
+          "andrey_dacha"
+        ],
+        "pointers": [
+          "andrey_vacation"
+        ]
+      },
+      "contrast_ru|contrast_ru|p10q1": {
+        "full": [
+          "andrey_meet"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p11q0": {
+        "full": [
+          "sasha_chess"
+        ],
+        "pointers": [
+          "sasha_pool"
+        ]
+      },
+      "contrast_ru|contrast_ru|p11q1": {
+        "full": [
+          "sonya_yoga"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p12q0": {
+        "full": [
+          "sergey_guitar"
+        ],
+        "pointers": [
+          "sergey_market",
+          "sergey_dog"
+        ]
+      },
+      "contrast_ru|contrast_ru|p12q1": {
+        "full": [
+          "sergey_dog"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p13q0": {
+        "full": [
+          "dina_flat"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p13q1": {
+        "full": [
+          "dina_course"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p14q0": {
+        "full": [
+          "olga_run"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|p14q1": {
+        "full": [
+          "olga_ielts"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c0": {
+        "full": [
+          "marina_office"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c1": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c2": {
+        "full": [
+          "denis_tires"
+        ],
+        "pointers": [
+          "denis_car"
+        ]
+      },
+      "contrast_ru|contrast_ru|c3": {
+        "full": [
+          "olga_teach"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c4": {
+        "full": [
+          "sergey_flat"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c5": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c6": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c7": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c8": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c9": {
+        "full": [
+          "dina_course"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c10": {
+        "full": [
+          "lena_bd"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c11": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c12": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c13": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c14": {
+        "full": [
+          "andrey_dacha"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c15": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c16": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c17": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c18": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c19": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c20": {
+        "full": [
+          "marina_office"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c21": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c22": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c23": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c24": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c25": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c26": {
+        "full": [
+          "sonya_yoga"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c27": {
+        "full": [
+          "filler_berries"
+        ],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c28": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c29": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c30": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c31": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c32": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c33": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c34": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c35": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c36": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c37": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c38": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c39": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c40": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c41": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c42": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c43": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_ru|contrast_ru|c44": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p0q0": {
+        "full": [
+          "david_bd"
+        ],
+        "pointers": [
+          "dawei_bd"
+        ]
+      },
+      "contrast_zh|contrast_zh|p0q1": {
+        "full": [
+          "dawei_bd"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p1q0": {
+        "full": [
+          "denis_work"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p1q1": {
+        "full": [
+          "dennis_work",
+          "denis_work"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p2q0": {
+        "full": [
+          "dina_pool"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p2q1": {
+        "full": [
+          "tina_pool"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p3q0": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p3q1": {
+        "full": [
+          "denis_car"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p4q0": {
+        "full": [
+          "andrey_vacation"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p4q1": {
+        "full": [
+          "andrey_vacation"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p5q0": {
+        "full": [
+          "lena_cams"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p5q1": {
+        "full": [
+          "lena_walk"
+        ],
+        "pointers": [
+          "lena_cams"
+        ]
+      },
+      "contrast_zh|contrast_zh|p6q0": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p6q1": {
+        "full": [
+          "sergey_pattaya"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p7q0": {
+        "full": [
+          "net_weak"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p7q1": {
+        "full": [
+          "net_off"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p8q0": {
+        "full": [
+          "peter_cook"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p8q1": {
+        "full": [
+          "peter_run"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p9q0": {
+        "full": [
+          "denis_passport"
+        ],
+        "pointers": [
+          "denis_license"
+        ]
+      },
+      "contrast_zh|contrast_zh|p9q1": {
+        "full": [
+          "denis_car"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p10q0": {
+        "full": [
+          "andrey_dacha"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p10q1": {
+        "full": [
+          "andrey_meet"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p11q0": {
+        "full": [
+          "dina_chess"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p11q1": {
+        "full": [
+          "tina_yoga"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p12q0": {
+        "full": [
+          "sergey_guitar"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p12q1": {
+        "full": [
+          "sergey_dog"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p13q0": {
+        "full": [
+          "lena_walk",
+          "lena_cams"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p13q1": {
+        "full": [
+          "lena_office"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p14q0": {
+        "full": [
+          "mary_run"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|p14q1": {
+        "full": [
+          "mary_ielts"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c0": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c1": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c2": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c3": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c4": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c5": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c6": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c7": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c8": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c9": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c10": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c11": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c12": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c13": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c14": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c15": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c16": {
+        "full": [
+          "filler_tires"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c17": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c18": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c19": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c20": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c21": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c22": {
+        "full": [
+          "denis_passport"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c23": {
+        "full": [
+          "denis_license"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c24": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c25": {
+        "full": [
+          "mary_wedding"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c26": {
+        "full": [
+          "tina_trip"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c27": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c28": {
+        "full": [
+          "filler_market"
+        ],
+        "pointers": [
+          "sergey_market"
+        ]
+      },
+      "contrast_zh|contrast_zh|c29": {
+        "full": [
+          "lena_office"
+        ],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c30": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c31": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c32": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c33": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c34": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c35": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c36": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c37": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c38": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c39": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c40": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c41": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c42": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c43": {
+        "full": [],
+        "pointers": []
+      },
+      "contrast_zh|contrast_zh|c44": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|q001": {
+        "full": [
+          "andrey_bd"
+        ],
+        "pointers": []
+      },
+      "household|en|q002": {
+        "full": [
+          "olga_job",
+          "olga_transfer"
+        ],
+        "pointers": []
+      },
+      "household|en|q003": {
+        "full": [
+          "dima_football"
+        ],
+        "pointers": []
+      },
+      "household|en|q004": {
+        "full": [
+          "trash_days"
+        ],
+        "pointers": [
+          "dima_chore"
+        ]
+      },
+      "household|en|q005": {
+        "full": [
+          "wifi_name"
+        ],
+        "pointers": []
+      },
+      "household|en|q006": {
+        "full": [
+          "sonia_bed"
+        ],
+        "pointers": []
+      },
+      "household|en|q007": {
+        "full": [
+          "washer_bought"
+        ],
+        "pointers": []
+      },
+      "household|en|q008": {
+        "full": [
+          "sonia_cat"
+        ],
+        "pointers": []
+      },
+      "household|en|q009": {
+        "full": [
+          "dima_sport_fav"
+        ],
+        "pointers": []
+      },
+      "household|en|q010": {
+        "full": [
+          "bakery"
+        ],
+        "pointers": []
+      },
+      "household|en|q011": {
+        "full": [
+          "library"
+        ],
+        "pointers": []
+      },
+      "household|en|q012": {
+        "full": [
+          "andrey_run"
+        ],
+        "pointers": [
+          "andrey_shift"
+        ]
+      },
+      "household|en|q013": {
+        "full": [
+          "boiler_check"
+        ],
+        "pointers": []
+      },
+      "household|en|q014": {
+        "full": [
+          "irina_tea"
+        ],
+        "pointers": []
+      },
+      "household|en|q015": {
+        "full": [
+          "olga_pharmacy"
+        ],
+        "pointers": []
+      },
+      "household|en|q016": {
+        "full": [
+          "dima_pets"
+        ],
+        "pointers": [
+          "dog_refusal"
+        ]
+      },
+      "household|en|q017": {
+        "full": [
+          "flat_anniv"
+        ],
+        "pointers": [
+          "moved_flat"
+        ]
+      },
+      "household|en|q018": {
+        "full": [
+          "andrey_lunch"
+        ],
+        "pointers": []
+      },
+      "household|en|q019": {
+        "full": [
+          "dima_football"
+        ],
+        "pointers": [
+          "sonia_swim"
+        ]
+      },
+      "household|en|q020": {
+        "full": [
+          "andrey_coffee",
+          "lena_tea",
+          "andrey_no_sweet"
+        ],
+        "pointers": []
+      },
+      "household|en|q021": {
+        "full": [
+          "irina_bread",
+          "lena_bread"
+        ],
+        "pointers": []
+      },
+      "household|en|q022": {
+        "full": [
+          "pavel_bd",
+          "irina_bd"
+        ],
+        "pointers": []
+      },
+      "household|en|q023": {
+        "full": [
+          "marina_flat"
+        ],
+        "pointers": []
+      },
+      "household|en|q024": {
+        "full": [
+          "dima_hw_time"
+        ],
+        "pointers": []
+      },
+      "household|en|q025": {
+        "full": [
+          "lena_license"
+        ],
+        "pointers": []
+      },
+      "household|en|q026": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|q027": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|q028": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|q029": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|q030": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|q031": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|q032": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|q033": {
+        "full": [
+          "dima_hates"
+        ],
+        "pointers": []
+      },
+      "household|en|q034": {
+        "full": [
+          "sonia_draw"
+        ],
+        "pointers": []
+      },
+      "household|en|q035": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|q036": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|q037": {
+        "full": [
+          "andrey_run"
+        ],
+        "pointers": []
+      },
+      "household|en|q038": {
+        "full": [
+          "irina_bread"
+        ],
+        "pointers": []
+      },
+      "household|en|q039": {
+        "full": [
+          "sonia_sweets"
+        ],
+        "pointers": []
+      },
+      "household|en|q040": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|q041": {
+        "full": [
+          "lena_bd"
+        ],
+        "pointers": []
+      },
+      "household|en|q042": {
+        "full": [
+          "dima_club"
+        ],
+        "pointers": []
+      },
+      "household|en|q043": {
+        "full": [
+          "grocery_day"
+        ],
+        "pointers": []
+      },
+      "household|en|q044": {
+        "full": [
+          "tv_remote"
+        ],
+        "pointers": []
+      },
+      "household|en|q045": {
+        "full": [
+          "marina_flat"
+        ],
+        "pointers": []
+      },
+      "household|en|q046": {
+        "full": [
+          "sergey_g_retired"
+        ],
+        "pointers": []
+      },
+      "household|en|q047": {
+        "full": [
+          "printer_toner"
+        ],
+        "pointers": []
+      },
+      "household|en|q048": {
+        "full": [
+          "andrey_patent"
+        ],
+        "pointers": []
+      },
+      "household|en|q049": {
+        "full": [
+          "bus_home"
+        ],
+        "pointers": []
+      },
+      "household|en|q050": {
+        "full": [
+          "photo_wall"
+        ],
+        "pointers": []
+      },
+      "household|en|q051": {
+        "full": [
+          "olga_delivery"
+        ],
+        "pointers": []
+      },
+      "household|en|q052": {
+        "full": [
+          "sonia_swim"
+        ],
+        "pointers": []
+      },
+      "household|en|q053": {
+        "full": [
+          "sonia_bd"
+        ],
+        "pointers": []
+      },
+      "household|en|q054": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|q055": {
+        "full": [
+          "cat_vet",
+          "cat_food"
+        ],
+        "pointers": []
+      },
+      "household|en|q056": {
+        "full": [
+          "shoes_rule",
+          "keys_hook"
+        ],
+        "pointers": []
+      },
+      "household|en|q057": {
+        "full": [
+          "pavel_market",
+          "irina_market"
+        ],
+        "pointers": [
+          "market_day"
+        ]
+      },
+      "household|en|q058": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|q059": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|q060": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|q061": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|q062": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|q063": {
+        "full": [
+          "andrey_no_sweet"
+        ],
+        "pointers": []
+      },
+      "household|en|q064": {
+        "full": [
+          "dima_cap"
+        ],
+        "pointers": []
+      },
+      "household|en|q065": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|q066": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|q067": {
+        "full": [
+          "irina_walk"
+        ],
+        "pointers": []
+      },
+      "household|en|q068": {
+        "full": [
+          "andrey_gym"
+        ],
+        "pointers": []
+      },
+      "household|en|q069": {
+        "full": [
+          "sonia_art"
+        ],
+        "pointers": []
+      },
+      "household|en|q070": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h001": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h002": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h003": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h004": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h005": {
+        "full": [
+          "dima_football"
+        ],
+        "pointers": []
+      },
+      "household|en|h006": {
+        "full": [
+          "pavel_radio"
+        ],
+        "pointers": []
+      },
+      "household|en|h007": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h008": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h009": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h010": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h011": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h012": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h013": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h014": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h015": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h016": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h017": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h018": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h019": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h020": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h021": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h022": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h023": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h024": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h025": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h026": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h027": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h028": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h029": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h030": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h031": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h032": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h033": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h034": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h035": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h036": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h037": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h038": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h039": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h040": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h041": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h042": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h043": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h044": {
+        "full": [],
+        "pointers": []
+      },
+      "household|en|h045": {
+        "full": [
+          "dima_bed"
+        ],
+        "pointers": []
+      },
+      "household|ru|q001": {
+        "full": [
+          "andrey_bd"
+        ],
+        "pointers": []
+      },
+      "household|ru|q002": {
+        "full": [
+          "olga_transfer",
+          "olga_job"
+        ],
+        "pointers": []
+      },
+      "household|ru|q003": {
+        "full": [
+          "dima_football"
+        ],
+        "pointers": []
+      },
+      "household|ru|q004": {
+        "full": [
+          "trash_days"
+        ],
+        "pointers": []
+      },
+      "household|ru|q005": {
+        "full": [
+          "wifi_name"
+        ],
+        "pointers": []
+      },
+      "household|ru|q006": {
+        "full": [
+          "sonia_bed"
+        ],
+        "pointers": []
+      },
+      "household|ru|q007": {
+        "full": [
+          "washer_bought"
+        ],
+        "pointers": []
+      },
+      "household|ru|q008": {
+        "full": [
+          "sonia_cat",
+          "cat_food"
+        ],
+        "pointers": []
+      },
+      "household|ru|q009": {
+        "full": [
+          "dima_sport_fav"
+        ],
+        "pointers": []
+      },
+      "household|ru|q010": {
+        "full": [
+          "bakery"
+        ],
+        "pointers": []
+      },
+      "household|ru|q011": {
+        "full": [
+          "library"
+        ],
+        "pointers": []
+      },
+      "household|ru|q012": {
+        "full": [
+          "andrey_run"
+        ],
+        "pointers": []
+      },
+      "household|ru|q013": {
+        "full": [
+          "boiler_check"
+        ],
+        "pointers": []
+      },
+      "household|ru|q014": {
+        "full": [
+          "irina_tea"
+        ],
+        "pointers": []
+      },
+      "household|ru|q015": {
+        "full": [
+          "olga_pharmacy",
+          "olga_transfer"
+        ],
+        "pointers": []
+      },
+      "household|ru|q016": {
+        "full": [
+          "dima_pets"
+        ],
+        "pointers": []
+      },
+      "household|ru|q017": {
+        "full": [
+          "flat_anniv"
+        ],
+        "pointers": [
+          "moved_flat"
+        ]
+      },
+      "household|ru|q018": {
+        "full": [
+          "andrey_lunch"
+        ],
+        "pointers": []
+      },
+      "household|ru|q019": {
+        "full": [
+          "dima_football",
+          "sonia_swim"
+        ],
+        "pointers": []
+      },
+      "household|ru|q020": {
+        "full": [
+          "andrey_coffee"
+        ],
+        "pointers": [
+          "lena_tea"
+        ]
+      },
+      "household|ru|q021": {
+        "full": [
+          "irina_bread",
+          "lena_bread"
+        ],
+        "pointers": []
+      },
+      "household|ru|q022": {
+        "full": [
+          "irina_bd",
+          "pavel_bd"
+        ],
+        "pointers": []
+      },
+      "household|ru|q023": {
+        "full": [
+          "marina_flat",
+          "walk_dog_neighbour"
+        ],
+        "pointers": []
+      },
+      "household|ru|q024": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q025": {
+        "full": [
+          "andrey_license"
+        ],
+        "pointers": []
+      },
+      "household|ru|q026": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q027": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q028": {
+        "full": [
+          "roof_repair"
+        ],
+        "pointers": []
+      },
+      "household|ru|q029": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q030": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q031": {
+        "full": [
+          "olga_diploma"
+        ],
+        "pointers": []
+      },
+      "household|ru|q032": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q033": {
+        "full": [
+          "dima_hates"
+        ],
+        "pointers": []
+      },
+      "household|ru|q034": {
+        "full": [
+          "sonia_draw"
+        ],
+        "pointers": []
+      },
+      "household|ru|q035": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q036": {
+        "full": [
+          "lena_reads"
+        ],
+        "pointers": []
+      },
+      "household|ru|q037": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q038": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q039": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q040": {
+        "full": [],
+        "pointers": [
+          "garage_code"
+        ]
+      },
+      "household|ru|q041": {
+        "full": [
+          "lena_bd"
+        ],
+        "pointers": []
+      },
+      "household|ru|q042": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q043": {
+        "full": [
+          "grocery_day"
+        ],
+        "pointers": []
+      },
+      "household|ru|q044": {
+        "full": [
+          "tv_remote"
+        ],
+        "pointers": []
+      },
+      "household|ru|q045": {
+        "full": [
+          "marina_flat"
+        ],
+        "pointers": []
+      },
+      "household|ru|q046": {
+        "full": [
+          "sergey_g_retired"
+        ],
+        "pointers": []
+      },
+      "household|ru|q047": {
+        "full": [
+          "printer_toner"
+        ],
+        "pointers": []
+      },
+      "household|ru|q048": {
+        "full": [
+          "andrey_patent"
+        ],
+        "pointers": []
+      },
+      "household|ru|q049": {
+        "full": [
+          "bus_home"
+        ],
+        "pointers": []
+      },
+      "household|ru|q050": {
+        "full": [
+          "photo_wall"
+        ],
+        "pointers": []
+      },
+      "household|ru|q051": {
+        "full": [
+          "olga_delivery"
+        ],
+        "pointers": []
+      },
+      "household|ru|q052": {
+        "full": [
+          "sonia_swim"
+        ],
+        "pointers": []
+      },
+      "household|ru|q053": {
+        "full": [
+          "dima_bd"
+        ],
+        "pointers": []
+      },
+      "household|ru|q054": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q055": {
+        "full": [
+          "cat_food",
+          "cat_vet"
+        ],
+        "pointers": []
+      },
+      "household|ru|q056": {
+        "full": [
+          "shoes_rule"
+        ],
+        "pointers": [
+          "keys_hook",
+          "security_door"
+        ]
+      },
+      "household|ru|q057": {
+        "full": [
+          "market_day",
+          "pavel_market",
+          "irina_market"
+        ],
+        "pointers": []
+      },
+      "household|ru|q058": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q059": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q060": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q061": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q062": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q063": {
+        "full": [
+          "andrey_no_sweet"
+        ],
+        "pointers": [
+          "sonia_sweets"
+        ]
+      },
+      "household|ru|q064": {
+        "full": [
+          "dima_cap"
+        ],
+        "pointers": []
+      },
+      "household|ru|q065": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q066": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q067": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q068": {
+        "full": [
+          "andrey_gym"
+        ],
+        "pointers": []
+      },
+      "household|ru|q069": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|q070": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h001": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h002": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h003": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h004": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h005": {
+        "full": [
+          "dima_football"
+        ],
+        "pointers": []
+      },
+      "household|ru|h006": {
+        "full": [
+          "pavel_radio"
+        ],
+        "pointers": []
+      },
+      "household|ru|h007": {
+        "full": [
+          "olga_job"
+        ],
+        "pointers": []
+      },
+      "household|ru|h008": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h009": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h010": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h011": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h012": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h013": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h014": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h015": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h016": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h017": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h018": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h019": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h020": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h021": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h022": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h023": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h024": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h025": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h026": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h027": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h028": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h029": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h030": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h031": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h032": {
+        "full": [
+          "pavel_radio"
+        ],
+        "pointers": []
+      },
+      "household|ru|h033": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h034": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h035": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h036": {
+        "full": [
+          "lena_license"
+        ],
+        "pointers": []
+      },
+      "household|ru|h037": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h038": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h039": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h040": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h041": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h042": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h043": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h044": {
+        "full": [],
+        "pointers": []
+      },
+      "household|ru|h045": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|q001": {
+        "full": [
+          "andrey_bd"
+        ],
+        "pointers": []
+      },
+      "household|zh|q002": {
+        "full": [
+          "olga_job"
+        ],
+        "pointers": []
+      },
+      "household|zh|q003": {
+        "full": [
+          "dima_football"
+        ],
+        "pointers": []
+      },
+      "household|zh|q004": {
+        "full": [
+          "trash_days"
+        ],
+        "pointers": []
+      },
+      "household|zh|q005": {
+        "full": [],
+        "pointers": [
+          "wifi_name"
+        ]
+      },
+      "household|zh|q006": {
+        "full": [
+          "sonia_bed"
+        ],
+        "pointers": []
+      },
+      "household|zh|q007": {
+        "full": [
+          "washer_bought"
+        ],
+        "pointers": []
+      },
+      "household|zh|q008": {
+        "full": [
+          "sonia_cat",
+          "cat_food"
+        ],
+        "pointers": []
+      },
+      "household|zh|q009": {
+        "full": [
+          "dima_sport_fav"
+        ],
+        "pointers": []
+      },
+      "household|zh|q010": {
+        "full": [
+          "bakery"
+        ],
+        "pointers": []
+      },
+      "household|zh|q011": {
+        "full": [
+          "library"
+        ],
+        "pointers": []
+      },
+      "household|zh|q012": {
+        "full": [
+          "andrey_run"
+        ],
+        "pointers": []
+      },
+      "household|zh|q013": {
+        "full": [
+          "boiler_check"
+        ],
+        "pointers": []
+      },
+      "household|zh|q014": {
+        "full": [
+          "irina_tea"
+        ],
+        "pointers": []
+      },
+      "household|zh|q015": {
+        "full": [
+          "olga_pharmacy"
+        ],
+        "pointers": [
+          "olga_night"
+        ]
+      },
+      "household|zh|q016": {
+        "full": [
+          "dima_pets"
+        ],
+        "pointers": []
+      },
+      "household|zh|q017": {
+        "full": [
+          "flat_anniv"
+        ],
+        "pointers": []
+      },
+      "household|zh|q018": {
+        "full": [
+          "andrey_lunch"
+        ],
+        "pointers": []
+      },
+      "household|zh|q019": {
+        "full": [
+          "sonia_swim",
+          "dima_football"
+        ],
+        "pointers": [
+          "dima_club",
+          "sonia_art"
+        ]
+      },
+      "household|zh|q020": {
+        "full": [
+          "andrey_coffee",
+          "andrey_no_sweet"
+        ],
+        "pointers": [
+          "lena_tea"
+        ]
+      },
+      "household|zh|q021": {
+        "full": [
+          "irina_bread",
+          "lena_bread"
+        ],
+        "pointers": []
+      },
+      "household|zh|q022": {
+        "full": [
+          "irina_bd",
+          "pavel_bd"
+        ],
+        "pointers": []
+      },
+      "household|zh|q023": {
+        "full": [
+          "marina_flat"
+        ],
+        "pointers": []
+      },
+      "household|zh|q024": {
+        "full": [
+          "dima_hw_time"
+        ],
+        "pointers": []
+      },
+      "household|zh|q025": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|q026": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|q027": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|q028": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|q029": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|q030": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|q031": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|q032": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|q033": {
+        "full": [
+          "dima_hates"
+        ],
+        "pointers": []
+      },
+      "household|zh|q034": {
+        "full": [
+          "sonia_draw"
+        ],
+        "pointers": []
+      },
+      "household|zh|q035": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|q036": {
+        "full": [
+          "lena_reads"
+        ],
+        "pointers": []
+      },
+      "household|zh|q037": {
+        "full": [
+          "andrey_run"
+        ],
+        "pointers": []
+      },
+      "household|zh|q038": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|q039": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|q040": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|q041": {
+        "full": [
+          "lena_bd"
+        ],
+        "pointers": []
+      },
+      "household|zh|q042": {
+        "full": [
+          "dima_club"
+        ],
+        "pointers": []
+      },
+      "household|zh|q043": {
+        "full": [
+          "grocery_day"
+        ],
+        "pointers": []
+      },
+      "household|zh|q044": {
+        "full": [
+          "tv_remote"
+        ],
+        "pointers": []
+      },
+      "household|zh|q045": {
+        "full": [
+          "marina_flat"
+        ],
+        "pointers": []
+      },
+      "household|zh|q046": {
+        "full": [
+          "sergey_g_retired"
+        ],
+        "pointers": []
+      },
+      "household|zh|q047": {
+        "full": [
+          "printer_toner"
+        ],
+        "pointers": []
+      },
+      "household|zh|q048": {
+        "full": [
+          "andrey_patent"
+        ],
+        "pointers": []
+      },
+      "household|zh|q049": {
+        "full": [
+          "bus_home"
+        ],
+        "pointers": []
+      },
+      "household|zh|q050": {
+        "full": [
+          "photo_wall"
+        ],
+        "pointers": []
+      },
+      "household|zh|q051": {
+        "full": [
+          "olga_delivery"
+        ],
+        "pointers": []
+      },
+      "household|zh|q052": {
+        "full": [
+          "sonia_swim"
+        ],
+        "pointers": []
+      },
+      "household|zh|q053": {
+        "full": [
+          "olya_bd"
+        ],
+        "pointers": [
+          "sonia_bd"
+        ]
+      },
+      "household|zh|q054": {
+        "full": [
+          "lena_workdays"
+        ],
+        "pointers": [
+          "andrey_workdays",
+          "lena_meet"
+        ]
+      },
+      "household|zh|q055": {
+        "full": [
+          "cat_vet",
+          "cat_food"
+        ],
+        "pointers": []
+      },
+      "household|zh|q056": {
+        "full": [],
+        "pointers": [
+          "keys_hook"
+        ]
+      },
+      "household|zh|q057": {
+        "full": [
+          "pavel_market",
+          "irina_market",
+          "market_day"
+        ],
+        "pointers": []
+      },
+      "household|zh|q058": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|q059": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|q060": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|q061": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|q062": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|q063": {
+        "full": [
+          "sonia_sweets"
+        ],
+        "pointers": [
+          "andrey_no_sweet"
+        ]
+      },
+      "household|zh|q064": {
+        "full": [
+          "dima_cap"
+        ],
+        "pointers": []
+      },
+      "household|zh|q065": {
+        "full": [
+          "lena_music"
+        ],
+        "pointers": []
+      },
+      "household|zh|q066": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|q067": {
+        "full": [
+          "irina_walk"
+        ],
+        "pointers": []
+      },
+      "household|zh|q068": {
+        "full": [
+          "andrey_gym"
+        ],
+        "pointers": []
+      },
+      "household|zh|q069": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|q070": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h001": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h002": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h003": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h004": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h005": {
+        "full": [
+          "dima_football"
+        ],
+        "pointers": []
+      },
+      "household|zh|h006": {
+        "full": [
+          "pavel_radio"
+        ],
+        "pointers": []
+      },
+      "household|zh|h007": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h008": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h009": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h010": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h011": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h012": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h013": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h014": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h015": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h016": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h017": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h018": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h019": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h020": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h021": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h022": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h023": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h024": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h025": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h026": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h027": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h028": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h029": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h030": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h031": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h032": {
+        "full": [
+          "olya_coffee"
+        ],
+        "pointers": []
+      },
+      "household|zh|h033": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h034": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h035": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h036": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h037": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h038": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h039": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h040": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h041": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h042": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h043": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h044": {
+        "full": [],
+        "pointers": []
+      },
+      "household|zh|h045": {
+        "full": [
+          "dima_bed"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|D1": {
+        "full": [
+          "1"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|D2": {
+        "full": [
+          "2"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|D3": {
+        "full": [
+          "3"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|D4": {
+        "full": [
+          "21",
+          "4"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|D5": {
+        "full": [
+          "5"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|D6": {
+        "full": [
+          "8"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|D7": {
+        "full": [
+          "11"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|D8": {
+        "full": [
+          "15"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|P1": {
+        "full": [
+          "1"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|P2": {
+        "full": [],
+        "pointers": []
+      },
+      "synthetic_zh|zh|P3": {
+        "full": [],
+        "pointers": []
+      },
+      "synthetic_zh|zh|P4": {
+        "full": [],
+        "pointers": [
+          "4"
+        ]
+      },
+      "synthetic_zh|zh|P5": {
+        "full": [
+          "18"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|P6": {
+        "full": [
+          "6"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|P7": {
+        "full": [
+          "8"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|P8": {
+        "full": [
+          "18"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|P9": {
+        "full": [
+          "21"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|P10": {
+        "full": [
+          "29"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|en|X1": {
+        "full": [
+          "1"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|en|X2": {
+        "full": [
+          "2"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|en|X3": {
+        "full": [
+          "11"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|en|X4": {
+        "full": [
+          "5"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|en|X5": {
+        "full": [
+          "15"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|en|X6": {
+        "full": [
+          "18"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|en|X7": {
+        "full": [
+          "27"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|en|X8": {
+        "full": [
+          "29"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|C1": {
+        "full": [
+          "1"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|C2": {
+        "full": [],
+        "pointers": []
+      },
+      "synthetic_zh|zh|C3": {
+        "full": [
+          "3"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|C4": {
+        "full": [
+          "4"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|C5": {
+        "full": [
+          "5"
+        ],
+        "pointers": [
+          "18"
+        ]
+      },
+      "synthetic_zh|zh|C6": {
+        "full": [],
+        "pointers": []
+      },
+      "synthetic_zh|zh|C7": {
+        "full": [
+          "21"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|C8": {
+        "full": [
+          "27"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|C9": {
+        "full": [
+          "29"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|C10": {
+        "full": [
+          "19"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|zh|N1": {
+        "full": [],
+        "pointers": []
+      },
+      "synthetic_zh|zh|N2": {
+        "full": [],
+        "pointers": []
+      },
+      "synthetic_zh|zh|N3": {
+        "full": [],
+        "pointers": []
+      },
+      "synthetic_zh|zh|N4": {
+        "full": [],
+        "pointers": []
+      },
+      "synthetic_zh|zh|N5": {
+        "full": [],
+        "pointers": []
+      },
+      "synthetic_zh|en|N6": {
+        "full": [],
+        "pointers": []
+      },
+      "synthetic_zh|zh|NA1": {
+        "full": [],
+        "pointers": []
+      },
+      "synthetic_zh|zh|NA2": {
+        "full": [],
+        "pointers": []
+      },
+      "synthetic_zh|zh|NA3": {
+        "full": [],
+        "pointers": []
+      },
+      "synthetic_zh|zh|NA4": {
+        "full": [],
+        "pointers": []
+      },
+      "synthetic_zh|en|NA5": {
+        "full": [
+          "17"
+        ],
+        "pointers": []
+      },
+      "synthetic_zh|en|NA6": {
+        "full": [],
+        "pointers": []
+      },
+      "task:T01": {
+        "full": [],
+        "pointers": []
+      },
+      "task:T02": {
+        "full": [
+          "28",
+          "12"
+        ],
+        "pointers": [
+          "20"
+        ]
+      },
+      "task:T03": {
+        "full": [
+          "19"
+        ],
+        "pointers": []
+      },
+      "task:T04": {
+        "full": [
+          "10",
+          "28"
+        ],
+        "pointers": []
+      },
+      "task:T05": {
+        "full": [],
+        "pointers": [
+          "28",
+          "11"
+        ]
+      },
+      "task:T06": {
+        "full": [
+          "27",
+          "5"
+        ],
+        "pointers": [
+          "10",
+          "23"
+        ]
+      },
+      "task:T07": {
+        "full": [
+          "24",
+          "21",
+          "9"
+        ],
+        "pointers": [
+          "4",
+          "16"
+        ]
+      },
+      "task:T08": {
+        "full": [],
+        "pointers": []
+      },
+      "task:T09": {
+        "full": [
+          "7"
+        ],
+        "pointers": []
+      },
+      "task:T10": {
+        "full": [
+          "8"
+        ],
+        "pointers": []
+      },
+      "task:T11": {
+        "full": [
+          "28",
+          "17"
+        ],
+        "pointers": [
+          "3",
+          "4"
+        ]
+      },
+      "task:T12": {
+        "full": [
+          "13"
+        ],
+        "pointers": []
+      },
+      "task:T13": {
+        "full": [
+          "28"
+        ],
+        "pointers": []
+      },
+      "task:T14": {
+        "full": [],
+        "pointers": [
+          "15"
+        ]
+      },
+      "task:T15": {
+        "full": [],
+        "pointers": [
+          "28",
+          "20"
+        ]
+      },
+      "task:T16": {
+        "full": [],
+        "pointers": []
+      },
+      "task:T17": {
+        "full": [
+          "26"
+        ],
+        "pointers": []
+      },
+      "task:T18": {
+        "full": [
+          "28"
+        ],
+        "pointers": []
+      },
+      "task:T19": {
+        "full": [],
+        "pointers": []
+      },
+      "task:T20": {
+        "full": [
+          "23"
+        ],
+        "pointers": []
+      },
+      "task:T21": {
+        "full": [
+          "11"
+        ],
+        "pointers": []
+      },
+      "task:T22": {
+        "full": [],
+        "pointers": []
+      },
+      "task:T23": {
+        "full": [
+          "24"
+        ],
+        "pointers": []
+      },
+      "task:T24": {
+        "full": [],
+        "pointers": []
+      },
+      "task:Z01": {
+        "full": [],
+        "pointers": []
+      },
+      "task:Z02": {
+        "full": [],
+        "pointers": []
+      },
+      "task:Z03": {
+        "full": [],
+        "pointers": []
+      },
+      "task:Z04": {
+        "full": [],
+        "pointers": []
+      },
+      "task:Z05": {
+        "full": [],
+        "pointers": []
+      },
+      "task:Z06": {
+        "full": [],
+        "pointers": []
+      },
+      "task:Z07": {
+        "full": [],
+        "pointers": []
+      },
+      "task:Z08": {
+        "full": [],
+        "pointers": []
+      },
+      "task:Z09": {
+        "full": [],
+        "pointers": []
+      },
+      "task:Z10": {
+        "full": [],
+        "pointers": []
+      },
+      "task:Z11": {
+        "full": [],
+        "pointers": []
+      },
+      "task:Z12": {
+        "full": [],
+        "pointers": []
+      }
+    }
+  ],
+  "mode": "history",
+  "baseline_sha256": "5cbe35ca4e4d38bc4dcbdfc607f1e7b8d12d59f9b73cde74e7eef1569e12bde8",
+  "candidate_sha256": "aebaf0337b5b5d478ee4b420126b20021b2c05c26cccfcb1f743845af9f2311e",
+  "blind_sha256": null,
+  "passed": false
+}

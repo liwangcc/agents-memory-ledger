@@ -1,0 +1,83 @@
+{
+  "authors": {
+    "gemini": {
+      "counts": {
+        "NO": 1030,
+        "YES": 470,
+        "aggregate": 26,
+        "combine": 33,
+        "comparison": 27,
+        "constraints": 28,
+        "en_to_zh_NO": 104,
+        "en_to_zh_YES": 58,
+        "facts": 350,
+        "multi": 125,
+        "pairs": 1500,
+        "queries": 430,
+        "scenarios": 100,
+        "shape_3x4": 45,
+        "shape_3x5": 20,
+        "shape_4x4": 15,
+        "shape_4x6": 5,
+        "shape_5x4": 15,
+        "single": 202,
+        "zero": 103,
+        "zh_to_en_NO": 117,
+        "zh_to_en_YES": 56
+      },
+      "sha256": "aa2b2686418f0938ec2527c720a7fe95801162f04790ce3e89a56be471382d54"
+    },
+    "gpt": {
+      "counts": {
+        "NO": 1006,
+        "YES": 494,
+        "aggregate": 28,
+        "combine": 31,
+        "comparison": 40,
+        "constraints": 31,
+        "en_to_zh_NO": 159,
+        "en_to_zh_YES": 74,
+        "facts": 350,
+        "multi": 156,
+        "pairs": 1500,
+        "queries": 430,
+        "scenarios": 100,
+        "shape_3x4": 45,
+        "shape_3x5": 20,
+        "shape_4x4": 15,
+        "shape_4x6": 5,
+        "shape_5x4": 15,
+        "single": 173,
+        "zero": 101,
+        "zh_to_en_NO": 152,
+        "zh_to_en_YES": 73
+      },
+      "sha256": "a76079763ef3d2c5c0abe5a2b61de7708d52916e884a0cfd96c6d1ea9040663c"
+    }
+  },
+  "new_reviews": {
+    "gpt": [
+      "review-03/gpt/review.jsonl",
+      "03dbddb70c376041fb13833d816ace3291f4002e1ae8c9a658bbbcf4a7344501"
+    ]
+  },
+  "packets": {
+    "gemini": {
+      "author": "gpt",
+      "count": 1500,
+      "map_sha256": "1f7d30462f3c9c585c69ceb77388fb118d2ca2bcf5371def9a42af40df423312",
+      "packet_sha256": "c86601ffe1ae4b0d9369bb9f086b826c4816cfdcc66ec5ea0a5ff2c641e63329"
+    },
+    "gpt": {
+      "author": "gemini",
+      "count": 1500,
+      "map_sha256": "a9a24b1b769d8db89407767c9aaf480019d7f59f8123ad23ae05002d54491d7b",
+      "packet_sha256": "f5a1f6a39abdc89b12e6321af4a5ae3b38b3c072c7b530bac80dad25c85b5e26"
+    }
+  },
+  "revision": [
+    "review-03/private/revision.json",
+    "af922586dc642b5e7da67fdea4ebe653e0f565f3469e508653cae242e5667a54"
+  ],
+  "seed": 2
+}

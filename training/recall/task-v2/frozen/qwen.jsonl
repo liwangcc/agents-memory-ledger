@@ -1,0 +1,1000 @@
+{"id": "Q0001", "kind": "task", "family": "egret-pr-merge", "fact": "白鹭团队的 PR 必须有两名 reviewer 批准才能合入主干。", "yes": "这个修复缓存击穿的 PR 能合 main 了吗？", "no": "统计白鹭团队这个迭代开的 PR 数"}
+{"id": "Q0002", "kind": "task", "family": "startrack-active-def", "fact": "星轨看板里的『活跃用户』只算当天有下单行为的账号。", "yes": "星轨看板昨天的活跃用户数是多少？", "no": "把星轨看板的活跃用户曲线改成按周展示"}
+{"id": "Q0003", "kind": "task", "family": "spruce-db-window", "fact": "云杉平台的数据库变更只能在周三凌晨两点到四点做。", "yes": "云杉平台订单库加索引这事今晚能安排吗？", "no": "云杉平台上周三凌晨那次变更是谁值守的？"}
+{"id": "Q0004", "kind": "task", "family": "hengyuan-three-quotes", "fact": "恒远采购超过五万元的设备必须附三家供应商报价单。", "yes": "帮我走一下六万二的检测仪器采购流程", "no": "恒远去年买检测仪器总共花了多少钱，拉个数"}
+{"id": "Q0005", "kind": "task", "family": "southwh-cutoff", "fact": "南仓发同城的包裹截单时间是下午三点。", "yes": "这单同城件现在两点四十，还能赶今天发吗", "no": "南仓今天同城件的收单量统计给我"}
+{"id": "Q0006", "kind": "task", "family": "pl-round-hundred", "fact": "月度损益表里的金额一律四舍五入到百元。", "yes": "这份十一月损益草稿填完交给我行吗？", "no": "十一月损益表里管理费用那行是谁填的？"}
+{"id": "Q0007", "kind": "task", "family": "fengqiao-jp-title", "fact": "枫桥跨境日本站的产品标题里不能出现『最安値』这类绝对化用语。", "yes": "给这款保温杯写个日本站标题", "no": "枫桥日本站上周保温杯的销量拉一下"}
+{"id": "Q0008", "kind": "task", "family": "bigroom-booking", "fact": "行政订大会议室必须提前一天在系统里登记用途。", "yes": "明天下午两点订大会议室开评审会，来得及吗？", "no": "大会议室的投影仪上次维修是什么时候？"}
+{"id": "Q0009", "kind": "task", "family": "refund-cap-50", "fact": "客服一线只能批五十元以内的退款，超过要转主管。", "yes": "这位客人要退八十九块，能直接批吗？", "no": "昨天一线处理的退款笔数汇总给我"}
+{"id": "Q0010", "kind": "task", "family": "attr-window-7d", "fact": "渠道分析里的转化归因窗口是点击后七天。", "yes": "上周信息流广告带来的转化数怎么算？", "no": "信息流广告的素材点击率怎么导出？"}
+{"id": "Q0011", "kind": "task", "family": "bluebay-weekly", "fact": "给甲方蓝湾的项目周报必须在周五中午前发出。", "yes": "蓝湾这周的周报你来出，周五前要，重点写风险，别贴大段日志。", "no": "蓝湾项目上周的周报甲方回复了没，查一下"}
+{"id": "Q0012", "kind": "task", "family": "spacing-4x", "fact": "设计系统的间距 token 只允许用 4 的倍数。", "yes": "这个设置页的卡片间距太挤了，怎么调？", "no": "设计系统里现在一共有多少个颜色 token？"}
+{"id": "Q0013", "kind": "task", "family": "hotfix-branch-name", "fact": "hotfix 分支命名必须是 hotfix-工单号，不能带日期。", "yes": "线上支付回调挂了，拉个修复分支出来", "no": "上周合并的 hotfix 分支数一下有几个"}
+{"id": "Q0014", "kind": "task", "family": "event-retention-90", "fact": "埋点明细表只保留九十天，超期自动清理。", "yes": "去年双十一那天的点击明细还能查到吗？", "no": "帮我盯一下埋点明细表今天的分区产出"}
+{"id": "Q0015", "kind": "task", "family": "vm-cost-tag", "fact": "所有新建云主机必须打上成本中心标签才能开机。", "yes": "给压测环境开三台 8 核的机器", "no": "现在跑着的 8 核云主机有多少台，列个清单"}
+{"id": "Q0016", "kind": "task", "family": "mingze-net60", "fact": "和铭泽五金的合同一律是月结六十天，不接受预付款。", "yes": "铭泽这批螺丝的付款申请怎么提？", "no": "铭泽五金这个月送了几次货？"}
+{"id": "Q0017", "kind": "task", "family": "cherry-precool", "fact": "生鲜拣货区的周转筐必须先用冰袋预冷才能装货。", "yes": "这筐车厘子马上要出库，安排一下", "no": "拣货区今天用的周转筐数量报一下"}
+{"id": "Q0018", "kind": "task", "family": "team-building-code", "fact": "团建费用在报销系统里要挂『员工活动』科目，不能挂办公费。", "yes": "部门上周轰趴的发票能报销吗？", "no": "办公费科目这个月还剩多少额度？"}
+{"id": "Q0019", "kind": "task", "family": "na-main-image", "fact": "北美站主图必须是纯白底，不能带水印。", "yes": "这款台灯的主图帮我换一张", "no": "北美站台灯类目现在的均价拉一下"}
+{"id": "Q0020", "kind": "task", "family": "seal-approval", "fact": "用公章必须先在 OA 里走完用印审批。", "yes": "这份合作协议今天盖章寄出去行不行？", "no": "公章上次外带是什么时候的事？"}
+{"id": "Q0021", "kind": "task", "family": "escalate-10min", "fact": "提到『要投诉到消协』的会话必须十分钟内升级给值班经理。", "yes": "这个客人说要走消协，该怎么接？", "no": "今天升级给值班经理的会话数统计下"}
+{"id": "Q0022", "kind": "task", "family": "ab-naming-rule", "fact": "AB 实验命名格式是『业务线-假设-日期』，缺一项不给开流量。", "yes": "购物车改价实验的实验位怎么建？", "no": "现在在跑的实验里哪个提升最大？"}
+{"id": "Q0023", "kind": "task", "family": "milestone-accept", "fact": "里程碑验收必须附上测试报告和甲方签字的确认单。", "yes": "二期里程碑这周申请验收，材料你准备，测试报告要最新的，别用上周那版。", "no": "一期验收那天的会议纪要有没有存档，查下"}
+{"id": "Q0024", "kind": "task", "family": "handoff-latest-lib", "fact": "交付给前端的标注稿必须用最新组件库版本，旧版标注一律退回。", "yes": "这个活动页的标注稿能发前端了吗？", "no": "前端这周提了多少个标注问题？"}
+{"id": "Q0025", "kind": "task", "family": "oncall-handover-list", "fact": "值班交接必须在群里发交接清单，口头交接不算数。", "yes": "今晚你接老值的班，他那边还有两个告警没关", "no": "上周值班群里的告警条数汇总一下"}
+{"id": "Q0026", "kind": "task", "family": "backfill-30d", "fact": "补数据只能补最近三十天，更早的要走归档申请。", "yes": "三十五天前那批订单数据还能补吗？", "no": "补数据任务一般跑多久？"}
+{"id": "Q0027", "kind": "task", "family": "p1-phone-call", "fact": "P1 告警必须电话通知值班，只发群消息算未响应。", "yes": "刚才支付网关 P1 告警了，通知一下相关人", "no": "昨晚群里的告警消息条数数一下"}
+{"id": "Q0028", "kind": "task", "family": "vendor-onboard-check", "fact": "新供应商入库前必须完成资质审查和实地考察。", "yes": "这家新纸箱厂进供应商库该怎么推进？", "no": "现在供应商库里一共有多少家纸箱厂？"}
+{"id": "Q0029", "kind": "task", "family": "fragile-red-label", "fact": "易碎件外箱必须贴红色易碎标，贴错按差错考核。", "yes": "这批玻璃杯打包发货，你来盯", "no": "今天打包用的胶带卷数报一下"}
+{"id": "Q0030", "kind": "task", "family": "close-bank-recon", "fact": "每月结账前必须先核对银行流水和账面余额。", "yes": "这个月的账现在能结吗？", "no": "上个月结账用了几天？"}
+{"id": "Q0031", "kind": "task", "family": "eu-review-24h", "fact": "欧洲站的差评必须在二十四小时内回复。", "yes": "这条德国站的一星评价帮我处理下", "no": "欧洲站这个月的差评条数拉个清单"}
+{"id": "Q0032", "kind": "task", "family": "visitor-badge", "fact": "外部访客进办公区必须提前报备并领取临时工牌。", "yes": "明天上午两位供应商来洽谈，怎么安排？", "no": "上个月一共接待了多少批访客？"}
+{"id": "Q0033", "kind": "task", "family": "vip-30s", "fact": "黑金会员的咨询必须三十秒内接起，超时自动升级。", "yes": "这位黑金会员进线了，接一下", "no": "黑金会员这个月的续费人数拉个表"}
+{"id": "Q0034", "kind": "task", "family": "cohort-first-order", "fact": "留存分析里的新用户按首次下单日算，不是注册日。", "yes": "上周新用户的次日留存怎么算？", "no": "上周注册的新用户一共有多少？"}
+{"id": "Q0035", "kind": "task", "family": "change-order-required", "fact": "范围变更必须走变更单，口头答应甲方不算数。", "yes": "甲方刚说想加个导出功能，你处理下", "no": "这个项目提过的变更单数量数一下"}
+{"id": "Q0036", "kind": "task", "family": "contrast-45", "fact": "所有正文文字对比度必须达到 4.5:1，浅灰字一律打回。", "yes": "这版落地页的文案配色怎么过一遍？", "no": "落地页这周的跳出率是多少？"}
+{"id": "Q0037", "kind": "task", "family": "flag-canary-first", "fact": "新功能上线必须先挂开关灰度，不允许直接全量。", "yes": "新的推荐算法今天上线，你来发布", "no": "现在线上挂的功能开关数量列一下"}
+{"id": "Q0038", "kind": "task", "family": "pii-mask-phone", "fact": "用户手机号入仓前必须脱敏，明文一律拦截。", "yes": "这份客服导出的 CSV 能接入数仓吗？", "no": "数仓里现在有多少张用户相关的表？"}
+{"id": "Q0039", "kind": "task", "family": "offsite-backup", "fact": "核心库备份必须异地存一份，只留本地不算完成。", "yes": "给核心交易库配一下备份策略", "no": "昨晚的备份任务跑成功没，查下状态"}
+{"id": "Q0040", "kind": "task", "family": "po-budget-code", "fact": "采购申请必须填预算编码，缺编码财务直接退单。", "yes": "这批办公椅的采购申请怎么提？", "no": "办公椅现在的库存还有多少把？"}
+{"id": "Q0041", "kind": "task", "family": "pallet-wrap-3", "fact": "出库托盘必须缠膜三圈以上，散托一律不准装车。", "yes": "这托饮料安排装车发走", "no": "今天出的货托数统计给我"}
+{"id": "Q0042", "kind": "task", "family": "invoice-title-check", "fact": "报销发票必须抬头税号齐全，个人抬头的发票不收。", "yes": "这张打车发票能走报销吗？", "no": "这个月打车费一共报了多少？"}
+{"id": "Q0043", "kind": "task", "family": "sea-pricing-30", "fact": "东南亚站定价必须在成本上加百分之三十毛利，再换算当地币。", "yes": "这款手机壳在泰国站定个价", "no": "泰国站手机壳类目销量前十拉个榜"}
+{"id": "Q0044", "kind": "task", "family": "policy-doc-name", "fact": "制度文件命名必须是『编号-名称-版本』，旧命名一律归档退回。", "yes": "新版考勤制度怎么发布到知识库？", "no": "知识库里现在一共有多少份制度文件？"}
+{"id": "Q0045", "kind": "task", "family": "macro-no-eta", "fact": "客服快捷回复不得承诺具体到货日期，只能给区间。", "yes": "客人问什么时候到货，该怎么回？", "no": "快捷回复库这个月的新增条数数一下"}
+{"id": "Q0046", "kind": "task", "family": "sig-95-report", "fact": "实验结论必须达到百分之九十五置信度才能写进周报。", "yes": "这个按钮颜色实验的结果能写进本周周报吗？", "no": "本周周报里一共引用了几个实验？"}
+{"id": "Q0047", "kind": "task", "family": "demo-staging-only", "fact": "给甲方演示必须用预发环境，禁止连生产库。", "yes": "下午给甲方演示新功能，环境你准备", "no": "预发环境昨晚有没有人部署过，查下记录"}
+{"id": "Q0048", "kind": "task", "family": "icon-grid-24", "fact": "图标必须画在 24 乘 24 的网格里，出血一律不收。", "yes": "这组设置图标怎么验收？", "no": "设置页现在一共有多少个图标？"}
+{"id": "Q0049", "kind": "task", "family": "dep-security-scan", "fact": "引入新依赖必须过安全扫描，高危漏洞直接否决。", "yes": "这个 JSON 解析库加到项目里吧", "no": "项目依赖的第三方库数量列个清单"}
+{"id": "Q0050", "kind": "task", "family": "daily-etl-7am", "fact": "日报 ETL 必须在早上七点前跑完，失败要立刻重跑。", "yes": "今天的日报数据该怎么盯？", "no": "日报 ETL 昨晚跑了多长时间？"}
+{"id": "Q0051", "kind": "task", "family": "freeze-window-25", "fact": "封网期是每月二十五号到次月五号，期间只允许发 P0 修复。", "yes": "今天二十八号，运营想上活动页，能发吗", "no": "上个月封网期发版次数统计下"}
+{"id": "Q0052", "kind": "task", "family": "gmv-paid-caliber", "fact": "经营看板的 GMV 按支付口径算，未付款订单不计入。", "yes": "上周经营看板的 GMV 怎么拉？", "no": "上周未付款订单现在系统里还有多少？"}
+{"id": "Q0053", "kind": "task", "family": "data-region-hz", "fact": "用户数据只能存在杭州 region，海外区域一律禁止。", "yes": "给用户头像新建一个存储桶", "no": "杭州 region 上个月的存储费用拉个账单"}
+{"id": "Q0054", "kind": "task", "family": "it-accept-cosign", "fact": "设备到货验收要用部门和 IT 双方会签。", "yes": "今天到的十台笔记本怎么验收？", "no": "IT 报一下上个月验收了多少台笔记本"}
+{"id": "Q0055", "kind": "task", "family": "heavy-debang", "fact": "超过二十公斤的件必须走德邦，普通快递不收。", "yes": "这箱二十五公斤的器械今天发走，约个取件", "no": "上个月超二十公斤的件发了多少单，报个数"}
+{"id": "Q0056", "kind": "task", "family": "gm-approve-10k", "fact": "单笔超过一万元的支出要总经理批，部门主管只能批一万以内。", "yes": "这笔一万二的团建费用该怎么提交审批？", "no": "部门主管上个月批了多少笔一万以内的支出？"}
+{"id": "Q0057", "kind": "task", "family": "eu-ioss-required", "fact": "发欧盟的包裹必须填 IOSS 号，不然客户会被收税。", "yes": "这单发法国的包裹把报关信息填了", "no": "上个月发欧盟的订单量统计一下"}
+{"id": "Q0058", "kind": "task", "family": "corp-travel-platform", "fact": "出差订酒店必须走差旅平台，自行预订的发票不给报。", "yes": "下周去上海出差，会展中心附近的酒店怎么订？", "no": "把上季度出差住宿费用拉个明细"}
+{"id": "Q0059", "kind": "task", "family": "comp-cap-20", "fact": "客服补偿优惠券单张最高二十元，超过要主管审批。", "yes": "这位客人包裹延误五天，给个补偿方案", "no": "上周补偿券发放张数汇总给我"}
+{"id": "Q0060", "kind": "task", "family": "dashboard-8am", "fact": "经营看板每天早上八点刷新一次，盘中数据不是实时的。", "yes": "现在经营看板上的收入数是最新的吗？", "no": "经营看板的查看权限都有谁？"}
+{"id": "Q0061", "kind": "task", "family": "risk-24h-escalate", "fact": "高风险必须二十四小时内上报指导委员会，不能等周会。", "yes": "供应商刚说核心件要晚两周，你处理下", "no": "风险登记册里的高风险条数数一下"}
+{"id": "Q0062", "kind": "task", "family": "interview-consent", "fact": "用户访谈必须先签知情同意书才能录音。", "yes": "周四三场用户访谈全程录音，该怎么安排？", "no": "上个月一共访谈了多少人？"}
+{"id": "Q0063", "kind": "task", "family": "coverage-70-gate", "fact": "单测覆盖率低于百分之七十，CI 不让合并。", "yes": "这个重构 PR 覆盖率现在六十五，能合吗", "no": "仓库现在的平均覆盖率拉一下"}
+{"id": "Q0064", "kind": "task", "family": "orders-table-review", "fact": "订单宽表的口径变更要数据治理组评审，不能自己改。", "yes": "订单宽表的退款字段改成净额该怎么走？", "no": "订单宽表现在有多少个下游任务？"}
+{"id": "Q0065", "kind": "task", "family": "cert-rotate-30d", "fact": "HTTPS 证书到期前三十天必须轮换，系统会提醒。", "yes": "官网域名的证书下个月到期，处理一下", "no": "证书管理列表里的域名数量列个清单"}
+{"id": "Q0066", "kind": "task", "family": "print-frame-vendor", "fact": "印刷品必须走年度框架供应商，不允许临时外采。", "yes": "下周展会五百本产品手册怎么印？", "no": "去年印刷一共花了多少钱？"}
+{"id": "Q0067", "kind": "task", "family": "cycle-count-fri", "fact": "循环盘点每周五做，高值品每周盘，普通品每月盘。", "yes": "安排这周的循环盘点，高值品别漏", "no": "上周五盘点的差异率拉一下"}
+{"id": "Q0068", "kind": "task", "family": "consolidate-cny", "fact": "集团合并报表以人民币为记账本位币，境外子公司按月末汇率折算。", "yes": "新加坡子公司的报表怎么并进集团报表？", "no": "新加坡子公司上月收入按当地币是多少？"}
+{"id": "Q0069", "kind": "task", "family": "us-return-30d", "fact": "美国站支持三十天无理由退货，退货运费由买家承担。", "yes": "美国客户要退二十天前买的毛衣，处理下", "no": "美国站上个月的退货率拉个数"}
+{"id": "Q0070", "kind": "task", "family": "asset-laptop-register", "fact": "领用笔记本要在资产系统登记，离职必须归还。", "yes": "给下周一入职的新人配笔记本该怎么走？", "no": "资产系统里现在登记了多少台笔记本？"}
+{"id": "Q0071", "kind": "task", "family": "phone-first", "fact": "电话渠道优先于在线客服，两者同时进线先接电话。", "yes": "电话和在线客服同时进线，先接哪个", "no": "今天在线客服的进线会话数统计下"}
+{"id": "Q0072", "kind": "task", "family": "forecast-5pct-repeat", "fact": "下季度销售预测按百分之五的复购率做，别用行业均值。", "yes": "下季度的销售预测怎么做？", "no": "行业平均复购率一般是多少？"}
+{"id": "Q0073", "kind": "task", "family": "handover-docs", "fact": "项目交接必须带运维手册和账号清单，缺一项不算交接完成。", "yes": "小程序项目交接给客户运维，材料你准备", "no": "客户运维那边的负责人是谁，查一下"}
+{"id": "Q0074", "kind": "task", "family": "copy-nin-tone", "fact": "产品文案用『您』，禁止用『亲』和网络流行语。", "yes": "订单页的空状态文案怎么写？", "no": "产品现在一共有多少个页面？"}
+{"id": "Q0075", "kind": "task", "family": "api-backcompat-2", "fact": "对外 API 要保持两个版本的向后兼容，不能直接删旧字段。", "yes": "把用户接口里废弃的 user_id 字段删掉", "no": "现在对外的 API 数量列个清单"}
+{"id": "Q0076", "kind": "task", "family": "pk-dup-1e4", "fact": "主键重复率超过万分之一，任务判失败并阻断下游。", "yes": "今天用户表主键重复率万分之二，能放行吗？", "no": "用户表今天一共有多少条记录？"}
+{"id": "Q0077", "kind": "task", "family": "patch-48h-critical", "fact": "安全补丁发布后七天内必须打，严重的四十八小时内。", "yes": "昨天曝了个严重的 OpenSSL 漏洞，打补丁", "no": "上个月打的补丁数量统计一下"}
+{"id": "Q0078", "kind": "task", "family": "warranty-1yr-onsite", "fact": "设备合同必须带至少一年上门保修条款。", "yes": "这批服务器的合同该怎么起草？", "no": "把现在还在保修期内的服务器列个清单"}
+{"id": "Q0079", "kind": "task", "family": "slotting-fast-near", "fact": "高频 SKU 要放在靠近打包台的拣货区，滞销品放高层货架。", "yes": "这个新品预测会爆，安排个库位", "no": "拣货区现在的 SKU 数量数一下"}
+{"id": "Q0080", "kind": "task", "family": "weekly-bank-recon", "fact": "银行账户每周对账，差异要在三天内查清。", "yes": "这周的银行流水怎么对？", "no": "公司一共有多少个银行账户？"}
+{"id": "Q0081", "kind": "task", "family": "es-local-keywords", "fact": "listing 关键词要用当地语言，不能直接塞机翻英文。", "yes": "优化这款产品在西班牙站的搜索关键词", "no": "这款产品西班牙站的搜索量拉一下"}
+{"id": "Q0082", "kind": "task", "family": "announce-email-only", "fact": "全员通知必须走官方邮件组，群消息不算正式通知。", "yes": "下周一搬工位的事怎么通知全员？", "no": "官方邮件组里现在有多少人？"}
+{"id": "Q0083", "kind": "task", "family": "qc-interrupt-fail", "fact": "质检打断客户说话要扣分，打断两次判不合格。", "yes": "把这通录音调出来做质检", "no": "本周质检抽检的通数报一下"}
+{"id": "Q0084", "kind": "task", "family": "hv-5000-90d", "fact": "高价值客户定义是近九十天累计消费满五千。", "yes": "高价值客户名单怎么拉来做精准营销？", "no": "近九十天有过购买的客户有多少？"}
+{"id": "Q0085", "kind": "task", "family": "status-red-7d", "fact": "项目状态报告里红色代表延误超一周，黄色是一周以内。", "yes": "支付模块现在延误十天，状态标什么色", "no": "项目状态报告里的模块数量列一下"}
+{"id": "Q0086", "kind": "task", "family": "hifi-usability", "fact": "可用性测试必须用高保真原型，线框图不行。", "yes": "下周可用性测试的原型怎么准备？", "no": "下周可用性测试约了多少人？"}
+{"id": "Q0087", "kind": "task", "family": "commit-type-prefix", "fact": "commit 信息必须带 feat/fix 这类类型前缀，不然 hook 拒绝。", "yes": "把这个 bug 修复提交一下", "no": "本周仓库的 commit 数量统计下"}
+{"id": "Q0088", "kind": "task", "family": "pii-table-approval", "fact": "查身份证号表要安全审批，普通分析师没权限。", "yes": "我想查实名表核对用户身份，该怎么申请？", "no": "这个月有多少人查过实名表？"}
+{"id": "Q0089", "kind": "task", "family": "disk-80-expand", "fact": "磁盘使用率超百分之八十就要发起扩容，不能等满。", "yes": "日志盘现在八十五了，处理下", "no": "日志盘的总容量是多大，查一下"}
+{"id": "Q0090", "kind": "task", "family": "import-3c-manual", "fact": "进口设备要提前备好 3C 认证和中文说明书。", "yes": "这批进口检测仪器怎么清关？", "no": "上一批进口设备清关用了多久？"}
+{"id": "Q0091", "kind": "task", "family": "return-inspect-48h", "fact": "退货入库后四十八小时内要质检，合格的重新上架。", "yes": "今天到仓一批退货，安排一下", "no": "上个月收的退货数量汇总一下"}
+{"id": "Q0092", "kind": "task", "family": "budget-unified-template", "fact": "预算申报必须用财务统一模板，自制表格退回。", "yes": "明年的部门预算怎么报？", "no": "去年部门预算执行率是多少？"}
+{"id": "Q0093", "kind": "task", "family": "bf-price-lock-7d", "fact": "黑五价格要提前七天锁定，期间不允许改价。", "yes": "给这款产品定黑五价", "no": "去年黑五的销售额拉个数"}
+{"id": "Q0094", "kind": "task", "family": "onboarding-day1", "fact": "新人入职当天必须完成 IT 账号开通和安全培训。", "yes": "下周一三个新人入职，该怎么安排？", "no": "上个月一共入职了多少人？"}
+{"id": "Q0095", "kind": "task", "family": "tag-two-level", "fact": "工单标签必须用二级分类，不允许自由文本标签。", "yes": "给这张物流延误工单打标签", "no": "现在没打标签的工单数量数一下"}
+{"id": "Q0096", "kind": "task", "family": "linear-attribution", "fact": "多触点归因用线性模型，不允许用末次点击。", "yes": "上月各渠道对转化的贡献怎么算？", "no": "上月一共投了多少个渠道？"}
+{"id": "Q0097", "kind": "task", "family": "biweekly-demo", "fact": "每两周给客户做一次 demo，取消要提前三天说。", "yes": "这周五的 demo 能取消吗", "no": "上次 demo 演示了什么，查下记录"}
+{"id": "Q0098", "kind": "task", "family": "reuse-components", "fact": "新页面优先复用现有组件，新建组件要过设计评审。", "yes": "新的优惠券页面时间紧，该怎么搭？", "no": "组件库里现在有多少个组件？"}
+{"id": "Q0099", "kind": "task", "family": "staging-masked-data", "fact": "预发环境必须用脱敏数据，禁止直接同步生产数据。", "yes": "把最新数据同步到预发做测试", "no": "预发环境上次部署是什么时候，查一下"}
+{"id": "Q0100", "kind": "task", "family": "lineage-tag-required", "fact": "核心表必须挂血缘标签，没挂的不允许上生产调度。", "yes": "这张新汇总表放到每日调度里该怎么走？", "no": "现在生产调度里有多少张核心表？"}
+{"id": "Q0101", "kind": "task", "family": "payment-codeowners", "fact": "支付模块的 codeowners 是阿权和小满，PR 要他俩都过才行。", "yes": "这个支付退款的 PR 该找谁 review？", "no": "支付模块现在有多少行代码？"}
+{"id": "Q0102", "kind": "task", "family": "log-dt-partition", "fact": "日志表分区字段是 dt，格式 yyyymmdd，用 event_time 查不到分区。", "yes": "查一下三月一号的访问日志", "no": "看下日志表现在占多大存储"}
+{"id": "Q0103", "kind": "task", "family": "hostname-prod-prefix", "fact": "生产主机名必须以 prod- 开头，测试的用 test-，不能混。", "yes": "这台新生产机器的主机名该怎么起？", "no": "现在一共有多少台生产机器？"}
+{"id": "Q0104", "kind": "task", "family": "no-split-po", "fact": "禁止把一笔采购拆成多单规避审批，审计会专门查。", "yes": "这九万的设备拆成两个四万五的单子行吗", "no": "把上个月超五万的采购单拉出来"}
+{"id": "Q0105", "kind": "task", "family": "wave-3times", "fact": "波次拣货每天九点、十三点、十七点三次，波次外的订单等下一波。", "yes": "这单十四点才进来，最早什么时候能拣", "no": "今天一共拣了多少单？"}
+{"id": "Q0106", "kind": "task", "family": "petty-cash-2000", "fact": "备用金上限两千，超过必须走银行转账。", "yes": "买三千五的办公用品能用备用金吗", "no": "查下备用金现在还剩多少"}
+{"id": "Q0107", "kind": "task", "family": "glossary-lanting", "fact": "品牌名『岚汀』统一译作 Lanting，不能拆成 Lan Ting。", "yes": "这个产品详情页翻成英文，品牌名要怎么处理？", "no": "英文站现在上架了多少款产品？"}
+{"id": "Q0108", "kind": "task", "family": "training-room-no-projector", "fact": "培训室只有白板没有投影，演示要自带笔记本。", "yes": "明天新人培训把培训室布置一下", "no": "确认下培训室的容纳人数"}
+{"id": "Q0109", "kind": "task", "family": "refund-3-5days", "fact": "退款原路退回，信用卡退款要三到五个工作日到账。", "yes": "客人问信用卡退款几天到账，怎么答", "no": "今天一共退了多少笔款？"}
+{"id": "Q0110", "kind": "task", "family": "funnel-cart-detail", "fact": "转化漏斗的『加购』只算商详页点击，收藏夹加购不算。", "yes": "算一下上周加购到支付的转化率", "no": "统计上周收藏夹功能的使用人数"}
+{"id": "Q0111", "kind": "task", "family": "minutes-24h-owner", "fact": "会议纪要要在二十四小时内发全体参会人，行动项必须有负责人和期限。", "yes": "今早需求评审的纪要现在能发吗？", "no": "今早需求评审都有谁参加？"}
+{"id": "Q0112", "kind": "task", "family": "darkmode-required", "fact": "所有新页面必须支持深色模式，只交浅色过不了验收。", "yes": "会员中心这个页面的设计交付一下", "no": "拉一下会员中心页面的点击率"}
+{"id": "Q0113", "kind": "task", "family": "rollback-stable-image", "fact": "回滚必须用上一个稳定镜像，禁止现场重新构建。", "yes": "新版本出问题了，回滚用哪个镜像？", "no": "上次发布的版本号是多少？"}
+{"id": "Q0114", "kind": "task", "family": "sample-1pct", "fact": "数据质量抽检固定抽百分之一，别自己改比例。", "yes": "这批数据跑个质量抽检", "no": "数一下这批数据的总条数"}
+{"id": "Q0115", "kind": "task", "family": "iam-readonly-default", "fact": "服务账号默认只给读权限，写权限要单独审批。", "yes": "给报表服务开读库账号，要不要走审批？", "no": "现在一共有多少个服务账号？"}
+{"id": "Q0116", "kind": "task", "family": "packaging-sample-first", "fact": "批量包材必须先确认样品再量产。", "yes": "订一万个定制纸箱", "no": "汇总上个月用的纸箱数量"}
+{"id": "Q0117", "kind": "task", "family": "coldchain-temp-logger", "fact": "冷链运输必须放温度记录仪，到货导出数据。", "yes": "这批疫苗走冷链，需要放什么设备？", "no": "上个月发了多少冷链单？"}
+{"id": "Q0118", "kind": "task", "family": "accrual-basis", "fact": "费用按权责发生制，本月该付的没付也要计入本月。", "yes": "把本月没开票的水电费预提了", "no": "查上个月水电费实际付了多少"}
+{"id": "Q0119", "kind": "task", "family": "uk-size-chart", "fact": "服装 listing 必须附当地尺码表，不能直接用国内码。", "yes": "这款连衣裙上英国站，尺码表怎么弄？", "no": "英国站连衣裙的退货率是多少？"}
+{"id": "Q0120", "kind": "task", "family": "corp-mailbox-only", "fact": "对外邮件必须用公司统一邮箱，禁止个人邮箱发业务。", "yes": "把这份报价单发给客户", "no": "统计上个月对外发的邮件数"}
+{"id": "Q0121", "kind": "task", "family": "first-response-60s", "fact": "在线客服首响必须六十秒内，超时影响绩效。", "yes": "客人刚进线问发货，第一句回什么？", "no": "今天客服平均响应时长是多少？"}
+{"id": "Q0122", "kind": "task", "family": "aov-exclude-10k", "fact": "算客单价时要剔除超过一万的异常大单。", "yes": "算一下上周的客单价", "no": "数一下上周一万以上的订单"}
+{"id": "Q0123", "kind": "task", "family": "baseline-frozen", "fact": "需求基线评审后就冻结，新需求排下个迭代。", "yes": "客户想加个深色模式，能塞进这个迭代吗", "no": "这个迭代一共有多少需求？"}
+{"id": "Q0124", "kind": "task", "family": "list-three-states", "fact": "所有列表页必须设计加载、空、错误三种状态，缺一不算完成。", "yes": "搜索结果页设计一下", "no": "拉搜索功能每天的搜索次数"}
+{"id": "Q0125", "kind": "task", "family": "prod-log-info", "fact": "生产日志统一 INFO 级别，禁止开 DEBUG。", "yes": "生产日志能开 DEBUG 排查问题吗？", "no": "生产今天产生了多少条日志？"}
+{"id": "Q0126", "kind": "task", "family": "tz-utc8", "fact": "数仓所有时间戳统一东八区，别混 UTC。", "yes": "把这批海外订单时间戳入库", "no": "统计昨天的海外订单量"}
+{"id": "Q0127", "kind": "task", "family": "snapshot-before-change", "fact": "改配置前必须先打快照，没快照不许动手。", "yes": "调这台机器的安全组规则，要先做什么？", "no": "这台机器现在有几个快照？"}
+{"id": "Q0128", "kind": "task", "family": "conflict-declare", "fact": "采购员跟供应商有亲属关系必须申报利益冲突。", "yes": "我表哥在这家供应商上班，这单我还能经手吗", "no": "列一下这个采购员手上的供应商"}
+{"id": "Q0129", "kind": "task", "family": "address-call-first", "fact": "地址不完整的订单必须电话确认后再发，禁止直接发。", "yes": "这单只有区没有门牌号，能直接发吗？", "no": "今天地址不全的订单有多少？"}
+{"id": "Q0130", "kind": "task", "family": "no-duplicate-invoice", "fact": "付款前要查发票是否重复，同一发票号只能付一次。", "yes": "把这张发票付了", "no": "汇总这个月付的发票张数"}
+{"id": "Q0131", "kind": "task", "family": "battery-special-channel", "fact": "内置电池的产品必须走特货物流渠道，普通空运不收。", "yes": "这款蓝牙音箱发美国，走什么渠道？", "no": "美国站蓝牙音箱的销量是多少？"}
+{"id": "Q0132", "kind": "task", "family": "contract-fireproof", "fact": "合同原件必须归档到防火柜，扫描件不算归档。", "yes": "把这份签好的合同归档", "no": "盘点档案室现在的合同份数"}
+{"id": "Q0133", "kind": "task", "family": "no-unapproved-promise", "fact": "客服不得承诺还没批下来的赔偿金额，只能说升级处理。", "yes": "客人追问到底赔多少，怎么回", "no": "现在有多少赔偿单还在审批？"}
+{"id": "Q0134", "kind": "task", "family": "retention-d7-d30", "fact": "留存口径固定看次七和次三十，别的天数不报。", "yes": "出一份本月新用户留存报告", "no": "统计本月新用户总数"}
+{"id": "Q0135", "kind": "task", "family": "critical-no-delay", "fact": "关键路径上的任务不能延期，非关键的最多浮动三天。", "yes": "这个任务在关键路径上，能延两天吗", "no": "关键路径上现在有几个任务？"}
+{"id": "Q0136", "kind": "task", "family": "font-license-list", "fact": "商用字体必须用已购授权清单里的，免费字体不能乱用。", "yes": "给海报选个字体", "no": "列一下字体库现在的字体款数"}
+{"id": "Q0137", "kind": "task", "family": "secret-in-vault", "fact": "密钥必须放密钥管理服务，禁止硬编码在代码里。", "yes": "这个第三方 API key 能写进配置吗？", "no": "项目现在用了多少个第三方 API？"}
+{"id": "Q0138", "kind": "task", "family": "null-amount-zero", "fact": "金额字段为空按零处理，不能把整行丢掉。", "yes": "清洗这批金额缺失的订单数据", "no": "数这批订单数据金额缺失的行数"}
+{"id": "Q0139", "kind": "task", "family": "egress-internal-first", "fact": "跨 region 流量收费，大批量传输尽量走内网端点。", "yes": "这一 TB 数据从杭州传北京，走什么链路？", "no": "上个月跨 region 流量花了多少？"}
+{"id": "Q0140", "kind": "task", "family": "urgent-2quotes", "fact": "紧急采购也要至少两家报价，不能因为急就跳过。", "yes": "这个件急着用，直接找一家买行吗", "no": "统计上个月的紧急采购单数"}
+{"id": "Q0141", "kind": "task", "family": "stack-5layers", "fact": "纸箱堆码最多五层，超高会压坏。", "yes": "这批纸箱入库，最多堆几层？", "no": "仓库现在有多少纸箱？"}
+{"id": "Q0142", "kind": "task", "family": "vat-special-invoice", "fact": "公司是一般纳税人，采购尽量要增值税专票抵扣。", "yes": "买这批电脑要开什么发票", "no": "查上个月买电脑的花费"}
+{"id": "Q0143", "kind": "task", "family": "no-cashback-review", "fact": "禁止用返现诱导好评，违规会被平台封店。", "yes": "包裹里的好评邀请卡，能写返现吗？", "no": "店铺这个月来了多少条评价？"}
+{"id": "Q0144", "kind": "task", "family": "visitor-plate-1day", "fact": "访客车辆要提前一天登记车牌，不然进不了园区。", "yes": "明天客户开车来，安排下车位", "no": "数一下园区的车位总数"}
+{"id": "Q0145", "kind": "task", "family": "warm-transfer", "fact": "转接必须先跟下一位客服说明问题，禁止冷转。", "yes": "这个客户转售后组，转之前要做什么？", "no": "今天一共转接了多少次？"}
+{"id": "Q0146", "kind": "task", "family": "split-by-userid", "fact": "实验分流按用户 ID 哈希，不能按会话分。", "yes": "给这个实验配一下分流", "no": "看下这个实验现在的流量"}
+{"id": "Q0147", "kind": "task", "family": "written-signoff", "fact": "需求确认要甲方书面回复，口头说不算。", "yes": "甲方口头说需求没问题，能开工吗", "no": "上次需求确认是什么时候？"}
+{"id": "Q0148", "kind": "task", "family": "touch-44pt", "fact": "移动端按钮可点区域至少 44pt，小了过不了。", "yes": "这个移动端页面的按钮审一下", "no": "数这个移动端页面的按钮"}
+{"id": "Q0149", "kind": "task", "family": "db-migration-only", "fact": "数据库变更必须走 migration 脚本，禁止手动改生产表。", "yes": "给生产用户表加字段，走什么流程？", "no": "用户表现在有几个字段？"}
+{"id": "Q0150", "kind": "task", "family": "etl-idempotent", "fact": "ETL 任务必须幂等，重跑不能产生重复数据。", "yes": "写这个同步任务", "no": "查这个同步任务跑过几次"}
+{"id": "Q0151", "kind": "task", "family": "lockfile-commit", "fact": "lockfile 必须随 PR 一起提交，缺 lockfile 的 CI 直接失败。", "yes": "这个依赖升级的 PR 能提交吗？", "no": "这个月升级了多少个依赖？"}
+{"id": "Q0152", "kind": "task", "family": "refund-rate-owner", "fact": "退款率指标的口径归财务组管，分析师不能自己定。", "yes": "我想把退款率改成按退款金额算", "no": "拉上个月的退款率"}
+{"id": "Q0153", "kind": "task", "family": "maintain-72h-notice", "fact": "计划内维护必须提前七十二小时通知客户。", "yes": "下周二给这个集群安排维护，要提前多久通知？", "no": "上个月维护了几次？"}
+{"id": "Q0154", "kind": "task", "family": "sole-source-justify", "fact": "单一来源采购要附唯一性论证并经采购总监批。", "yes": "这个软件只有一家卖，走单一来源", "no": "数去年的单一来源采购单"}
+{"id": "Q0155", "kind": "task", "family": "hazmat-separate", "fact": "危险品必须放专用仓，不能和普通货混存。", "yes": "这批酒精消毒液入库该放哪？", "no": "仓库现在有多少普通货？"}
+{"id": "Q0156", "kind": "task", "family": "writeoff-cfo", "fact": "坏账核销要 CFO 批，财务经理不能自己定。", "yes": "把这笔逾期两年的应收核销了", "no": "查应收账款现在的余额"}
+{"id": "Q0157", "kind": "task", "family": "declare-real-value", "fact": "申报价值必须按实际成交价，禁止低报。", "yes": "这单报关单的申报价值怎么填？", "no": "上个月平均清关时长是多少？"}
+{"id": "Q0158", "kind": "task", "family": "bizcard-template", "fact": "名片印制必须用统一模板，不能自己改排版。", "yes": "给新销售印两盒名片", "no": "统计上季度印的名片盒数"}
+{"id": "Q0159", "kind": "task", "family": "close-customer-confirm", "fact": "工单要客户确认解决才能关，禁止单方面关闭。", "yes": "这个工单处理完了，能直接关吗？", "no": "今天关了多少工单？"}
+{"id": "Q0160", "kind": "task", "family": "board-report-core", "fact": "给董事会的月报只放核心指标，明细放附录。", "yes": "出一份本月的董事会月报", "no": "查下董事会的召开时间"}
+{"id": "Q0161", "kind": "task", "family": "resource-lock-pmo", "fact": "核心开发一旦锁定项目就不能中途抽走，借调要 PMO 批。", "yes": "能把 A 项目的后端主力借过来两周吗？", "no": "A 项目现在有几个开发？"}
+{"id": "Q0162", "kind": "task", "family": "brand-color-exact", "fact": "品牌主色是 #2B5CE6，不允许用近似色。", "yes": "给这个活动页选个主色", "no": "数现在的活动页数量"}
+{"id": "Q0163", "kind": "task", "family": "ext-call-timeout", "fact": "外部调用必须设超时和重试，禁止裸调。", "yes": "写这个调支付网关的接口，要设什么参数？", "no": "支付网关的成功率是多少？"}
+{"id": "Q0164", "kind": "task", "family": "catalog-register-owner", "fact": "新表必须在数据目录登记 owner，没登记的会被定期清理。", "yes": "建一张新的临时分析表", "no": "列数据目录里现在的表"}
+{"id": "Q0165", "kind": "task", "family": "autoscale-stateless", "fact": "自动扩缩容只适用于无状态服务，有状态的禁止进伸缩组。", "yes": "有状态的会话服务能进自动伸缩组吗？", "no": "伸缩组现在有几个实例？"}
+{"id": "Q0166", "kind": "task", "family": "price-benchmark-10", "fact": "采购价要对标历史价格库，高出历史价百分之十要说明。", "yes": "这次报价比上次高一成五，能直接下单吗", "no": "查这个物料上次的采购价"}
+{"id": "Q0167", "kind": "task", "family": "pod-signature", "fact": "高值件派送必须要求签收，拍照妥投不算。", "yes": "这台笔记本发高值件，派送要注意什么？", "no": "上个月高值件有多少单？"}
+{"id": "Q0168", "kind": "task", "family": "intercompany-recon", "fact": "关联交易每月要对账，双方账面必须一致。", "yes": "跟子公司对一下本月的往来账", "no": "数一共有多少家子公司"}
+{"id": "Q0169", "kind": "task", "family": "holiday-auto-reply", "fact": "当地节假日客服用自动回复，人工响应时效暂停。", "yes": "明天法国放假，客服该怎么安排？", "no": "法国上个月来了多少单？"}
+{"id": "Q0170", "kind": "task", "family": "contract-seal-type", "fact": "合同签署用合同专用章，不能用公章代替。", "yes": "给这份销售合同盖章", "no": "盘点公司一共有几枚章"}
+{"id": "Q0171", "kind": "task", "family": "safety-10min", "fact": "涉及人身安全的工单必须十分钟内升级安全组。", "yes": "客户说产品起火伤人了，该怎么处理？", "no": "上个月安全类工单有几起？"}
+{"id": "Q0172", "kind": "task", "family": "min-sample-1000", "fact": "实验组样本不足一千不下结论，继续观察。", "yes": "这个实验组才八百人，能下结论吗", "no": "列现在的实验组"}
+{"id": "Q0173", "kind": "task", "family": "prefreeze-bugfix", "fact": "上线前一周是变更冻结期，只允许修 bug。", "yes": "下周三上线，今天能加个小功能吗？", "no": "上线日期定在几号？"}
+{"id": "Q0174", "kind": "task", "family": "flat-illustration", "fact": "插画用扁平风格，不允许用 3D 和写实。", "yes": "给引导页画个插画", "no": "数引导流程的页数"}
+{"id": "Q0175", "kind": "task", "family": "pr-max-400", "fact": "单个 PR 不要超过四百行，超了就拆。", "yes": "这个八百行的重构能直接提交吗？", "no": "这个月平均每个 PR 多少行？"}
+{"id": "Q0176", "kind": "task", "family": "report-sla-9am", "fact": "核心报表的数据时效是早上九点，延迟要上报。", "yes": "今天核心报表可能延迟，怎么办", "no": "查核心报表昨天几点出的"}
+{"id": "Q0177", "kind": "task", "family": "dr-different-city", "fact": "容灾必须异地部署，同城不算容灾。", "yes": "给核心系统配容灾，部署在哪？", "no": "去年容灾演练了几次？"}
+{"id": "Q0178", "kind": "task", "family": "green-cert-priority", "fact": "采购清单优先节能认证产品，非节能要说明。", "yes": "采购这批空调", "no": "统计去年空调采购的花费"}
+{"id": "Q0179", "kind": "task", "family": "fifo-outbound", "fact": "出库按先进先出，禁止跳批次拣货。", "yes": "这个 SKU 有好几个批次，拣哪个？", "no": "仓库现在有多少批次？"}
+{"id": "Q0180", "kind": "task", "family": "capex-5000", "fact": "超过五千且使用超一年的采购要资本化入固定资产，不能一次费用化。", "yes": "这台八千的打印机怎么入账", "no": "查上个月办公设备的花费"}
+{"id": "Q0181", "kind": "task", "family": "no-coupon-stack", "fact": "店铺券和平台券不能叠加，系统只取更低价。", "yes": "客人问两张券能不能一起用，怎么答？", "no": "这个月发了多少张券？"}
+{"id": "Q0182", "kind": "task", "family": "ot-meal-approval", "fact": "加班餐报销要有加班审批记录，没记录不给报。", "yes": "报销昨晚的加班餐", "no": "汇总上个月加班餐的花费"}
+{"id": "Q0183", "kind": "task", "family": "reply-customer-lang", "fact": "海外客服要用客户的语言回复，禁止用中文回。", "yes": "回复这位说西班牙语的客户，用什么语言？", "no": "说西班牙语的客户有多少？"}
+{"id": "Q0184", "kind": "task", "family": "dashboard-owner", "fact": "每个看板必须有明确 owner，无主的会被下线。", "yes": "发布这个新看板", "no": "数现在的看板数量"}
+{"id": "Q0185", "kind": "task", "family": "retro-3days", "fact": "复盘会在每个里程碑结束后三天内开，行动项进下个迭代。", "yes": "里程碑刚结束，复盘什么时候开？", "no": "上个项目一共有几个里程碑？"}
+{"id": "Q0186", "kind": "task", "family": "motion-200-300", "fact": "动效时长统一两百到三百毫秒，太长显得卡。", "yes": "给这个弹窗配个过渡动效", "no": "数页面上的弹窗"}
+{"id": "Q0187", "kind": "task", "family": "healthcheck-required", "fact": "服务必须暴露健康检查接口，没有的不能注册到网关。", "yes": "这个新服务能注册到网关吗？", "no": "网关现在注册了多少服务？"}
+{"id": "Q0188", "kind": "task", "family": "dedup-latest", "fact": "用户表按 user_id 去重，保留最新一条。", "yes": "把这两个用户数据源合并", "no": "统计两个用户数据源的总条数"}
+{"id": "Q0189", "kind": "task", "family": "cost-alert-5000", "fact": "单资源月成本超五千触发成本告警并通知 owner。", "yes": "这台机器本月成本已经六千了，怎么办？", "no": "上个月哪个资源成本最高？"}
+{"id": "Q0190", "kind": "task", "family": "late-penalty-clause", "fact": "合同必须带延迟交付违约金条款，口头承诺不行。", "yes": "签这份采购合同", "no": "汇总上个月签的合同份数"}
+{"id": "Q0191", "kind": "task", "family": "weight-5pct-hold", "fact": "出库包裹要称重复核，跟系统重量差超百分之五就拦截。", "yes": "这个包裹系统重两公斤实际两点三公斤，发吗？", "no": "今天发了多少包裹？"}
+{"id": "Q0192", "kind": "task", "family": "petty-replenish-500", "fact": "备用金低于五百就要申请补足，别等用完。", "yes": "备用金只剩三百了，怎么办", "no": "查上个月备用金用了多少"}
+{"id": "Q0193", "kind": "task", "family": "no-ip-infringement", "fact": "listing 图片不能含未授权卡通形象，侵权会被下架。", "yes": "给这款儿童玩具选主图，要注意什么？", "no": "儿童玩具的销量是多少？"}
+{"id": "Q0194", "kind": "task", "family": "invite-agenda", "fact": "会议邀请必须带议程和预读材料，没议程不开会。", "yes": "约一个跨部门对齐会", "no": "统计上周开的会数"}
+{"id": "Q0195", "kind": "task", "family": "repeat-7d-priority", "fact": "同一客户七天内重复同一问题标重复工单，优先处理。", "yes": "这位客户又来问同一笔退款，该怎么处理？", "no": "上个月重复工单有多少？"}
+{"id": "Q0196", "kind": "task", "family": "metric-dict-register", "fact": "新指标必须在指标字典登记，禁止私自定义。", "yes": "我想加个『有效激活』的新指标", "no": "列指标字典里现在的指标"}
+{"id": "Q0197", "kind": "task", "family": "pm-single-window", "fact": "跟甲方沟通一律走 PM 窗口，开发禁止私下联系甲方。", "yes": "开发想直接找甲方确认需求，行吗？", "no": "甲方的对接人是谁？"}
+{"id": "Q0198", "kind": "task", "family": "empty-state-action", "fact": "空状态必须有引导文案和操作按钮，不能留白。", "yes": "设计订单为空时的空状态", "no": "数还没有订单的用户"}
+{"id": "Q0199", "kind": "task", "family": "ci-cache-per-branch", "fact": "CI 缓存按分支隔离，禁止跨分支复用。", "yes": "给这个 feature 分支配 CI 缓存，能复用别的分支吗？", "no": "CI 平均跑多久？"}
+{"id": "Q0200", "kind": "task", "family": "cold-180d", "fact": "一百八十天没访问的数据自动转冷存储，查询要先恢复。", "yes": "查这张半年没动过的表", "no": "查冷存储现在的数据量"}
+{"id": "Q0201", "kind": "task", "family": "p0-retro-48h", "fact": "P0 事故后四十八小时内必须开无责复盘。", "yes": "昨天支付故障是 P0，接下来做什么？", "no": "昨天故障持续了多久？"}
+{"id": "Q0202", "kind": "task", "family": "metric-name-convention", "fact": "指标命名统一『业务过程_修饰词』，比如 pay_order_cnt。", "yes": "给这个支付订单数新指标起个名", "no": "统计昨天的支付订单量"}
+{"id": "Q0203", "kind": "task", "family": "bastion-only", "fact": "生产访问必须走堡垒机，禁止直连 SSH。", "yes": "登生产机器查问题该走什么通道？", "no": "生产机器一共有多少台？"}
+{"id": "Q0204", "kind": "task", "family": "freeze-consumables", "fact": "预算冻结期暂停新增采购，只能买耗材。", "yes": "现在预算冻结期，能买新服务器吗", "no": "查预算还剩多少"}
+{"id": "Q0205", "kind": "task", "family": "crossdock-24h", "fact": "越库货不入存储，二十四小时内分拣直发。", "yes": "这批越库货到了，该怎么安排？", "no": "上个月越库量有多少？"}
+{"id": "Q0206", "kind": "task", "family": "advance-clear-30d", "fact": "员工借款要在出差结束后三十天内核销，逾期从工资扣。", "yes": "有员工出差四十天了还没核销借款，怎么办？", "no": "查现在的借款总额"}
+{"id": "Q0207", "kind": "task", "family": "review-local-lang", "fact": "差评回复必须先翻成当地语言，禁止直接中文回。", "yes": "回复这条日语差评，用什么语言？", "no": "日本站这个月来了多少差评？"}
+{"id": "Q0208", "kind": "task", "family": "gift-register-200", "fact": "收受商务礼品要登记，超过两百元的必须上交。", "yes": "供应商送了个价值五百的礼品，怎么处理？", "no": "汇总去年登记的礼品数"}
+{"id": "Q0209", "kind": "task", "family": "refund-reason-required", "fact": "退款工单必须选原因分类，不能选『其他』。", "yes": "给这位客户建退款工单，原因分类怎么选？", "no": "今天退款工单有多少？"}
+{"id": "Q0210", "kind": "task", "family": "guardrail-crash-stop", "fact": "实验必须设护栏指标，崩溃率上升就自动停。", "yes": "上线这个首页改版实验", "no": "列现在在跑的实验"}
+{"id": "Q0211", "kind": "task", "family": "status-monday-evidence", "fact": "项目状态每周一更新，红黄绿必须有依据。", "yes": "本周项目状态该怎么更新？", "no": "上周项目状态是什么？"}
+{"id": "Q0212", "kind": "task", "family": "design-review-before-dev", "fact": "设计方案必须过评审才能进开发，禁止跳过评审开工。", "yes": "把这个设计方案直接给开发", "no": "数现在在评审的设计方案"}
+{"id": "Q0213", "kind": "task", "family": "no-force-push-main", "fact": "main 分支开了保护，禁止 force push。", "yes": "这个 main 分支能 force push 吗？", "no": "main 上有多少 commit？"}
+{"id": "Q0214", "kind": "task", "family": "realtime-5min", "fact": "实时看板数据延迟必须在五分钟内，超了算事故。", "yes": "实时看板现在延迟十分钟了，怎么办？", "no": "拉实时看板现在的数值"}
+{"id": "Q0215", "kind": "task", "family": "hardened-image-only", "fact": "生产必须用加固基线镜像，禁止自定义镜像。", "yes": "能用自定义镜像开台机器吗？", "no": "基线镜像一共有几个？"}
+{"id": "Q0216", "kind": "task", "family": "supplier-score-60", "fact": "供应商每季度评分，低于六十分淘汰。", "yes": "这家供应商这季度五十五分，怎么处理？", "no": "数供应商总家数"}
+{"id": "Q0217", "kind": "task", "family": "locked-stock-no-alloc", "fact": "锁定库存不能分配给新订单，要等解锁。", "yes": "这批锁定库存能分给新订单吗？", "no": "锁定库存有多少？"}
+{"id": "Q0218", "kind": "task", "family": "close-3rd", "fact": "月结截止每月三号，延期要 CFO 批。", "yes": "这个月结账能延到五号吗？", "no": "查上个月结账几号完成的"}
+{"id": "Q0219", "kind": "task", "family": "local-currency-display", "fact": "价格必须展示当地货币，禁止显示人民币。", "yes": "巴西站的价格展示该用什么货币？", "no": "巴西站的流量是多少？"}
+{"id": "Q0220", "kind": "task", "family": "confidential-core-only", "fact": "机密文档只允许核心成员查看，禁止开全员。", "yes": "把这个机密文档分享给全员", "no": "盘点机密文档的份数"}
+{"id": "Q0221", "kind": "task", "family": "send-csat", "fact": "会话结束必须发送满意度评价，不发影响指标。", "yes": "这个会话要结束了，接下来做什么？", "no": "今天满意度评分是多少？"}
+{"id": "Q0222", "kind": "task", "family": "week-mon-sun", "fact": "周报统一用自然周一到周日，别用滚动七天。", "yes": "出本周的周报数据", "no": "查上周周报什么时候发的"}
+{"id": "Q0223", "kind": "task", "family": "accept-item-demo", "fact": "验收必须按需求清单逐项演示，不能口头确认。", "yes": "这个迭代的验收该怎么安排？", "no": "这个迭代有多少需求？"}
+{"id": "Q0224", "kind": "task", "family": "responsive-3-breakpoints", "fact": "页面必须适配 375、768、1440 三个断点。", "yes": "交付这个页面的设计", "no": "拉这个页面的访问量"}
+{"id": "Q0225", "kind": "task", "family": "isolated-test-env", "fact": "集成测试必须跑在隔离环境，禁止共用测试库。", "yes": "这个集成测试该在哪跑？", "no": "集成测试用例有多少？"}
+{"id": "Q0226", "kind": "task", "family": "schema-add-only", "fact": "加字段可以，删字段和改字段类型必须评审。", "yes": "把这个字段从 int 改成 string", "no": "数这张表的字段"}
+{"id": "Q0227", "kind": "task", "family": "audit-log-180d", "fact": "审计日志保留一百八十天，禁止删除。", "yes": "九十天前的审计日志能删吗？", "no": "审计日志一共有多少条？"}
+{"id": "Q0228", "kind": "task", "family": "legal-review-100k", "fact": "超过十万的合同必须过法务审。", "yes": "签这份十五万的合同", "no": "统计上个月签的合同数"}
+{"id": "Q0229", "kind": "task", "family": "packing-list-required", "fact": "每箱必须附装箱单，缺单会导致收货差异。", "yes": "这批货打包发走，每箱要附什么？", "no": "今天发了多少箱？"}
+{"id": "Q0230", "kind": "task", "family": "cost-center-required", "fact": "每笔费用必须挂成本中心，没挂的退回。", "yes": "报销这笔费用", "no": "列成本中心"}
+{"id": "Q0231", "kind": "task", "family": "per-country-shipping", "fact": "运费模板按国家设置，不能用一套全球的。", "yes": "给这款产品配运费，模板怎么设？", "no": "这款产品发多少个国家？"}
+{"id": "Q0232", "kind": "task", "family": "asset-transfer-confirm", "fact": "资产调拨要双方确认，禁止单方面改。", "yes": "把这台笔记本调给另一个部门", "no": "汇总上个月调拨的资产数"}
+{"id": "Q0233", "kind": "task", "family": "vip-priority-queue", "fact": "VIP 客户进优先队列，不能排普通队。", "yes": "这位 VIP 客户在等，该怎么安排？", "no": "VIP 客户一共有多少？"}
+{"id": "Q0234", "kind": "task", "family": "funnel-5steps", "fact": "标准漏斗是曝光、点击、详情、加购、支付五步，别增减。", "yes": "出标准转化漏斗", "no": "统计上周曝光人数"}
+{"id": "Q0235", "kind": "task", "family": "risk-owner-plan", "fact": "每条风险必须有 owner 和应对方案，不允许无主风险。", "yes": "登记这条新风险，要填哪些信息？", "no": "现在有几条开放风险？"}
+{"id": "Q0236", "kind": "task", "family": "button-copy-6char", "fact": "按钮文案不超过六个字，超了放不下。", "yes": "给这个按钮写文案", "no": "数页面上的按钮"}
+{"id": "Q0237", "kind": "task", "family": "api-rate-limit", "fact": "对外 API 必须限流，禁止无限制。", "yes": "把这个 API 对外开放，要配什么？", "no": "这个 API 的 QPS 是多少？"}
+{"id": "Q0238", "kind": "task", "family": "backfill-notify", "fact": "补数据必须提前通知下游，禁止静默补。", "yes": "补这张表的数据", "no": "列这张表的下游"}
+{"id": "Q0239", "kind": "task", "family": "change-two-person", "fact": "生产变更要双人复核，禁止单人操作。", "yes": "执行这个生产变更，要几个人复核？", "no": "上个月生产变更有多少次？"}
+{"id": "Q0240", "kind": "task", "family": "three-way-match", "fact": "付款要订单、收货单、发票三单匹配。", "yes": "给这家供应商付这笔货款", "no": "数待付发票的张数"}
+{"id": "Q0241", "kind": "task", "family": "temp-zone-separate", "fact": "冷藏品放二到八度区，冷冻放零下十八度，别混。", "yes": "这批冷藏酸奶入库该放哪个区？", "no": "仓库冷藏品有多少？"}
+{"id": "Q0242", "kind": "task", "family": "budget-80-alert", "fact": "预算执行到百分之八十要提醒部门负责人。", "yes": "这个部门预算已经用了八十五，怎么办？", "no": "查这个部门的预算总额"}
+{"id": "Q0243", "kind": "task", "family": "amz-title-200", "fact": "亚马逊标题不超过两百字符，超了会被抑制。", "yes": "给这款产品写亚马逊标题，长度有限制吗？", "no": "这款产品的亚马逊排名是多少？"}
+{"id": "Q0244", "kind": "task", "family": "guest-wifi-only", "fact": "访客用 guest WiFi，禁止接内网。", "yes": "给来访客户配网络", "no": "统计 guest WiFi 的使用人数"}
+{"id": "Q0245", "kind": "task", "family": "escalate-no-skip", "fact": "升级逐级走客服、组长、主管，禁止越级。", "yes": "这个问题能直接升级给主管吗？", "no": "今天升级了多少次？"}
+{"id": "Q0246", "kind": "task", "family": "unit-yuan", "fact": "金额指标统一用元，不用万元，别混单位。", "yes": "出这个收入指标", "no": "拉上个月的收入"}
+{"id": "Q0247", "kind": "task", "family": "doc-version-required", "fact": "交付文档必须带版本号，不允许无版本草稿。", "yes": "交付这份需求文档，要带什么？", "no": "需求文档改过几版？"}
+{"id": "Q0248", "kind": "task", "family": "icon-linear-only", "fact": "图标用线性风格，禁止混用面性。", "yes": "画这组图标", "no": "数图标的总数"}
+{"id": "Q0249", "kind": "task", "family": "toggle-cleanup-30d", "fact": "全量的功能开关要在三十天内移除，不留死代码。", "yes": "这个功能全量四十天了，接下来做什么？", "no": "功能开关一共有多少个？"}
+{"id": "Q0250", "kind": "task", "family": "pii-plaintext-approval", "fact": "PII 字段默认脱敏，看明文要审批。", "yes": "看这个用户手机号的明文", "no": "统计这张表的用户数"}
+{"id": "Q0251", "kind": "task", "family": "framework-arch-review", "fact": "引入新框架要架构评审，不能个人拍板。", "yes": "给项目引入新 ORM 框架，要走什么流程？", "no": "项目现在用的什么 ORM？"}
+{"id": "Q0252", "kind": "task", "family": "external-metric-doublecheck", "fact": "对外披露的指标必须双人复核，单人出的数不行。", "yes": "把本月对外披露的经营数据发出去", "no": "拉上个月对外披露的数据"}
+{"id": "Q0253", "kind": "task", "family": "no-root-login", "fact": "禁止用 root 登录生产，要用普通账号加 sudo。", "yes": "能用 root 登生产改配置吗？", "no": "生产机器上有多少个账号？"}
+{"id": "Q0254", "kind": "task", "family": "deposit-max-30", "fact": "预付款比例不能超过三成，超了要特批。", "yes": "供应商要五成预付，能答应吗？", "no": "查这份合同的总金额"}
+{"id": "Q0255", "kind": "task", "family": "route-system-plan", "fact": "配送路线由系统规划，司机不能私自改。", "yes": "司机想改配送路线，行吗？", "no": "这条路线有几个站点？"}
+{"id": "Q0256", "kind": "task", "family": "entry-supporting-doc", "fact": "每笔分录必须附原始凭证，无凭证不入账。", "yes": "把这笔调整分录入账", "no": "统计这个月入的分录笔数"}
+{"id": "Q0257", "kind": "task", "family": "return-overseas-wh", "fact": "退货必须退到海外仓，不能直退国内地址。", "yes": "给客户的退货地址该给哪个？", "no": "上个月退货有多少？"}
+{"id": "Q0258", "kind": "task", "family": "room-cancel-2h", "fact": "会议室不用要提前两小时取消，爽约记名。", "yes": "明天的会不开了，把会议室释放", "no": "汇总上周会议室的使用次数"}
+{"id": "Q0259", "kind": "task", "family": "greeting-agent-id", "fact": "开场白必须报工号，不允许匿名回复。", "yes": "回复这位新进线的客户，开场要说什么？", "no": "今天进线会话有多少？"}
+{"id": "Q0260", "kind": "task", "family": "certified-mart-only", "fact": "报表必须用认证数据集市，禁止直查原始表。", "yes": "出这份销售报表", "no": "拉上个月的销售额"}
+{"id": "Q0261", "kind": "task", "family": "blocker-3d-escalate", "fact": "阻塞超过三天未解决必须升级到发起人。", "yes": "这个阻塞卡了五天了，怎么办？", "no": "现在有几个阻塞？"}
+{"id": "Q0262", "kind": "task", "family": "color-token-only", "fact": "颜色必须用 design token，禁止硬编码色值。", "yes": "给这个组件配颜色", "no": "数 design token 的总数"}
+{"id": "Q0263", "kind": "task", "family": "format-before-commit", "fact": "代码提交前必须过格式化，未格式化拒收。", "yes": "提交这段代码前要先做什么？", "no": "本周提交了多少行代码？"}
+{"id": "Q0264", "kind": "task", "family": "incremental-sync", "fact": "大表必须增量同步，禁止每次全量。", "yes": "同步这张上亿行的表", "no": "统计这张表的行数"}
+{"id": "Q0265", "kind": "task", "family": "no-public-db", "fact": "生产数据库禁止挂公网 IP。", "yes": "能给生产数据库配公网 IP 吗？", "no": "数据库一共有多少个？"}
+{"id": "Q0266", "kind": "task", "family": "sample-retain-6m", "fact": "采购样品必须留样至少六个月。", "yes": "处理这批采购样品", "no": "数样品的总数"}
+{"id": "Q0267", "kind": "task", "family": "heavy-bottom-light-top", "fact": "装车需要重不压轻，大件不能压小件。", "yes": "装这批混装货，顺序怎么排？", "no": "今天装了多少件货？"}
+{"id": "Q0268", "kind": "task", "family": "fx-hedge-1m", "fact": "外币应收超过一百万必须做套期保值。", "yes": "这笔两百万美元的应收怎么处理？", "no": "查现在的汇率"}
+{"id": "Q0269", "kind": "task", "family": "eu-ce-cert", "fact": "电子产品卖欧洲必须有 CE 认证，无证禁止上架。", "yes": "把这款蓝牙音箱上架欧洲站，要什么认证？", "no": "欧洲站蓝牙音箱销量多少？"}
+{"id": "Q0270", "kind": "task", "family": "badge-required", "fact": "员工进入办公区必须佩戴工牌，禁止尾随。", "yes": "新员工今天忘带工牌了，怎么办？", "no": "统计工牌发放数"}
+{"id": "Q0271", "kind": "task", "family": "hold-max-2min", "fact": "通话保持不超过两分钟，要定时回来安抚客户。", "yes": "把这个客户保持住去查资料，最长能保持多久？", "no": "今天平均保持时长多少？"}
+{"id": "Q0272", "kind": "task", "family": "report-conclusion-rec", "fact": "分析报告必须有结论和建议，不能只堆图表。", "yes": "出这份分析报告", "no": "数报告里的图表"}
+{"id": "Q0273", "kind": "task", "family": "kickoff-required", "fact": "项目必须开启动会对齐目标，不许直接开工。", "yes": "启动这个新项目，要先开什么会？", "no": "项目有几个人？"}
+{"id": "Q0274", "kind": "task", "family": "interactive-prototype", "fact": "设计交付必须带可交互原型链接，不能只给静态图。", "yes": "交付这个设计方案", "no": "数设计方案的页数"}
+{"id": "Q0275", "kind": "task", "family": "dep-upgrade-regression", "fact": "依赖升级必须过回归测试，禁止直接升。", "yes": "把这个依赖升到最新版，要先跑什么？", "no": "当前依赖是什么版本？"}
+{"id": "Q0276", "kind": "task", "family": "quality-before-publish", "fact": "数据上线前必须过质量校验，不合格不上。", "yes": "发布这批数据", "no": "统计这批数据的条数"}
+{"id": "Q0277", "kind": "task", "family": "least-privilege", "fact": "权限按最小化授予，禁止一刀切给管理员。", "yes": "能给这个账号开管理员吗？", "no": "账号一共有多少个？"}
+{"id": "Q0278", "kind": "task", "family": "approved-vendor-list", "fact": "采购必须从合格供应商名录选，名录外不采。", "yes": "从这家新供应商买东西", "no": "列名录里的供应商"}
+{"id": "Q0279", "kind": "task", "family": "accuracy-995-fullcount", "fact": "库存准确率要达百分之九十九点五，低于就全盘。", "yes": "这个月库存准确率九十九，怎么办？", "no": "库存总金额是多少？"}
+{"id": "Q0280", "kind": "task", "family": "expense-15d", "fact": "报销要在费用发生后十五天内提交，超期要说明。", "yes": "报销一笔二十天前的费用", "no": "汇总上个月的报销金额"}
+{"id": "Q0281", "kind": "task", "family": "video-max-60s", "fact": "主图视频不超过六十秒，超了不行。", "yes": "给这款产品传主图视频，时长有限制吗？", "no": "产品主图点击率多少？"}
+{"id": "Q0282", "kind": "task", "family": "doc-retain-3y", "fact": "行政文档保留三年，禁止提前销毁。", "yes": "销毁这批两年前的文档", "no": "数文档总数"}
+{"id": "Q0283", "kind": "task", "family": "callback-30min", "fact": "未接来电必须三十分钟内回拨。", "yes": "刚才有个未接来电，怎么办？", "no": "今天未接来电有多少？"}
+{"id": "Q0284", "kind": "task", "family": "exp-min-14d", "fact": "实验必须跑满十四天，禁止提前停。", "yes": "这个实验跑了十天显著了，能停吗？", "no": "查这个实验目前的样本量"}
+{"id": "Q0285", "kind": "task", "family": "milestone-review-gate", "fact": "里程碑必须过评审才能进下一阶段。", "yes": "这个里程碑完成了，能进下一阶段吗？", "no": "一共有几个里程碑？"}
+{"id": "Q0286", "kind": "task", "family": "img-alt-required", "fact": "图片必须有 alt 文本，支持读屏。", "yes": "交付这个图片多的页面", "no": "数页面上的图"}
+{"id": "Q0287", "kind": "task", "family": "api-doc-required", "fact": "对外 API 必须有文档，无文档不上线。", "yes": "发布这个对外 API，要带什么？", "no": "对外 API 一共有多少？"}
+{"id": "Q0288", "kind": "task", "family": "partition-prune-required", "fact": "查询必须带分区条件，禁止全表扫描。", "yes": "查这张大表", "no": "查这张表的大小"}
+{"id": "Q0289", "kind": "task", "family": "backup-restore-test", "fact": "备份必须每季度做恢复演练，没演练不算数。", "yes": "这季度备份做完了，接下来做什么？", "no": "备份一共有多少？"}
+{"id": "Q0290", "kind": "task", "family": "quote-valid-30d", "fact": "报价有效期三十天，过期要重新询价。", "yes": "用四十天前的报价下单", "no": "查报价金额"}
+{"id": "Q0291", "kind": "task", "family": "carrier-damage-1pct", "fact": "承运商每月考核，破损率超百分之一就换。", "yes": "这家承运商本月破损率一点五，怎么办？", "no": "承运商一共有几家？"}
+{"id": "Q0292", "kind": "task", "family": "revenue-control-transfer", "fact": "收入在控制权转移时确认，不是收到钱就确认。", "yes": "这笔订单什么时候确认收入？", "no": "查这笔订单收到的钱"}
+{"id": "Q0293", "kind": "task", "family": "local-payment-required", "fact": "必须支持当地支付方式，不能只收信用卡。", "yes": "给巴西站配支付，要支持什么方式？", "no": "巴西站转化率多少？"}
+{"id": "Q0294", "kind": "task", "family": "visitor-log-1y", "fact": "访客记录保留一年，禁止删除。", "yes": "删掉半年前的访客记录", "no": "统计上个月的访客数"}
+{"id": "Q0295", "kind": "task", "family": "kb-based-reply", "fact": "回复必须以知识库为准，禁止凭空编。", "yes": "回答这位客户的问题，依据什么？", "no": "知识库有多少条？"}
+{"id": "Q0296", "kind": "task", "family": "t1-data-only", "fact": "分析必须用 T+1 数据，不允许用当天实时。", "yes": "分析今天实时的用户行为", "no": "数昨天的用户"}
+{"id": "Q0297", "kind": "task", "family": "risk-weekly-review", "fact": "风险每周评审，关闭的归档。", "yes": "本周风险该怎么评审？", "no": "上个月关闭了多少风险？"}
+{"id": "Q0298", "kind": "task", "family": "component-pascalcase", "fact": "组件命名用大驼峰，不允许小写。", "yes": "给这个新组件命名", "no": "数组件总数"}
+{"id": "Q0299", "kind": "task", "family": "release-rollback-plan", "fact": "发布必须有回滚预案，没预案不发。", "yes": "发布这个版本，要准备什么？", "no": "这个版本有什么内容？"}
+{"id": "Q0300", "kind": "task", "family": "metric-lineage-traceable", "fact": "核心指标必须可追溯血缘，不可追溯不上。", "yes": "发布这个核心指标", "no": "拉这个指标的数值"}
+{"id": "Q0301", "kind": "generic", "family": "monorepo-frontend-only", "fact": "我们『monorepo』特指前端那个仓库，后端是独立多仓。", "yes": "这个新组件该加进 monorepo 的哪个仓库？", "no": "monorepo 和 multirepo 各有什么优缺点？"}
+{"id": "Q0302", "kind": "generic", "family": "datalake-bucket-only", "fact": "我们的『数据湖』专指那个对象存储桶，不含数仓。", "yes": "把原始日志进数据湖", "no": "讲讲数据湖和数据仓库的区别"}
+{"id": "Q0303", "kind": "generic", "family": "canary-5pct-2h", "fact": "我们说的『灰度』是先放百分之五流量观察两小时。", "yes": "给这个新版本开灰度，放多少流量观察多久？", "no": "灰度发布和蓝绿部署有什么区别？"}
+{"id": "Q0304", "kind": "generic", "family": "frame-price-only", "fact": "我们的『框架协议』只锁单价不锁数量，下单才定量。", "yes": "按框架协议下这批办公椅的单", "no": "对比下框架协议和单次合同"}
+{"id": "Q0305", "kind": "generic", "family": "frontwh-fresh-only", "fact": "我们的『前置仓』只放高频生鲜，不放百货。", "yes": "这批百货能进前置仓吗？", "no": "前置仓和中心仓的区别是什么？"}
+{"id": "Q0306", "kind": "generic", "family": "reversal-red-voucher", "fact": "我们财务的『冲销』必须红字凭证，不允许直接删原分录。", "yes": "冲销这笔错账", "no": "说说会计上冲销和更正的区别"}
+{"id": "Q0307", "kind": "generic", "family": "overseas-wh-uswest", "fact": "我们的『海外仓』指美西那个仓，欧洲另算。", "yes": "把货发海外仓，该发哪个仓？", "no": "海外仓和直邮各有什么利弊？"}
+{"id": "Q0308", "kind": "generic", "family": "seal-contract-only", "fact": "我们『用印』一律指合同章，公章另走流程。", "yes": "给这份文件用印", "no": "解释下合同章和公章的法律效力差异"}
+{"id": "Q0309", "kind": "generic", "family": "escalate-to-manager", "fact": "我们客服的『升级』指转值班经理，不是转技术。", "yes": "把这个会话升级，该转给谁？", "no": "客服升级和工单转派有什么区别？"}
+{"id": "Q0310", "kind": "generic", "family": "attribution-linear-default", "fact": "我们分析的『归因』默认线性模型，不是末次点击。", "yes": "给这批转化做归因", "no": "列一下常见的归因模型种类"}
+{"id": "Q0311", "kind": "generic", "family": "milestone-client-sign", "fact": "我们的『里程碑』以甲方签字为准，不是内部完成。", "yes": "这个里程碑算完成了吗？", "no": "项目管理里里程碑和阶段有什么区别？"}
+{"id": "Q0312", "kind": "generic", "family": "component-reviewed-only", "fact": "我们说的『组件』指设计系统里已评审的，自建的不算。", "yes": "这个页面用现成组件搭", "no": "讲讲组件化和模块化的区别"}
+{"id": "Q0313", "kind": "generic", "family": "refactor-no-behavior", "fact": "我们团队的『重构』不允许顺带改行为，只改结构。", "yes": "重构这个模块，能顺带改行为吗？", "no": "重构和重写的区别是什么？"}
+{"id": "Q0314", "kind": "generic", "family": "wide-table-orders", "fact": "我们的『宽表』特指订单那张，用户那张叫明细。", "yes": "查宽表里的退款字段", "no": "说说宽表和窄表的设计取舍"}
+{"id": "Q0315", "kind": "generic", "family": "circuit-50pct-1min", "fact": "我们配的『熔断』阈值是错误率百分之五十持续一分钟。", "yes": "给这个服务配熔断，阈值设多少？", "no": "熔断和降级有什么区别？"}
+{"id": "Q0316", "kind": "generic", "family": "compare-3-written", "fact": "我们『比价』必须三家以上书面报价，口头不算。", "yes": "给这批耗材比价", "no": "对比下比价采购和招标采购"}
+{"id": "Q0317", "kind": "generic", "family": "wave-by-carrier", "fact": "我们的『波次』按承运商分，不是按区域分。", "yes": "给今天的订单分波次，按什么分？", "no": "波次拣货和摘果拣货有什么不同？"}
+{"id": "Q0318", "kind": "generic", "family": "accrual-actual-incurred", "fact": "我们『计提』按当月实际发生，不按发票到票。", "yes": "计提本月租金", "no": "解释下计提和摊销的区别"}
+{"id": "Q0319", "kind": "generic", "family": "follow-sell-own-brand", "fact": "我们说的『跟卖』只跟自有品牌，禁止跟别人 listing。", "yes": "给这款产品建跟卖，能跟别人的 listing 吗？", "no": "跟卖和自建 listing 各有什么风险？"}
+{"id": "Q0320", "kind": "generic", "family": "archive-to-system", "fact": "我们行政『归档』指进档案系统，放共享盘不算。", "yes": "把这份通知归档", "no": "讲讲档案归档和备份的区别"}
+{"id": "Q0321", "kind": "generic", "family": "fcr-within-session", "fact": "我们『首解』指一通会话内解决，不含后续回访。", "yes": "本周首解率怎么算？", "no": "首解率和客户满意度有什么关系？"}
+{"id": "Q0322", "kind": "generic", "family": "retention-by-login", "fact": "我们『留存』按登录算，不是按下单算。", "yes": "算次日留存", "no": "说说留存和复购怎么区分"}
+{"id": "Q0323", "kind": "generic", "family": "change-scope-only", "fact": "我们『变更』只指范围变更，进度调整不算变更。", "yes": "这个调整要走变更吗？", "no": "项目变更和风险管理有什么关系？"}
+{"id": "Q0324", "kind": "generic", "family": "hifi-interactive", "fact": "我们『高保真』指可点击交互原型，不是静态视觉稿。", "yes": "出一版高保真", "no": "总结下高保真和低保真原型各适合什么阶段"}
+{"id": "Q0325", "kind": "generic", "family": "hotfix-to-main", "fact": "我们『热修』走 hotfix 分支直接合 main，不走 develop。", "yes": "给线上这个 bug 发热修，走哪个分支？", "no": "热修复和常规发布的区别？"}
+{"id": "Q0326", "kind": "generic", "family": "realtime-minute-level", "fact": "我们说的『实时』指分钟级，不是秒级。", "yes": "把这个指标做成实时", "no": "讲讲实时计算和离线计算的选型"}
+{"id": "Q0327", "kind": "generic", "family": "ha-cross-az", "fact": "我们『高可用』要求跨可用区，单可用区不算。", "yes": "把这个服务部署成高可用，要跨什么？", "no": "高可用和容灾有什么区别？"}
+{"id": "Q0328", "kind": "generic", "family": "central-annual-bid", "fact": "我们『集采』指年度集中招标，临时拼单不算。", "yes": "把这批需求报集采", "no": "对比下集采和分散采购的优劣"}
+{"id": "Q0329", "kind": "generic", "family": "delivered-signed", "fact": "我们『妥投』以客户签收为准，放驿站不算。", "yes": "妥投率怎么算？", "no": "妥投率和签收率是一回事吗？"}
+{"id": "Q0330", "kind": "generic", "family": "carryover-month-end", "fact": "我们『结转』在月末最后一天做，不是次月初。", "yes": "做本月损益结转", "no": "解释下结转和结账的区别"}
+{"id": "Q0331", "kind": "generic", "family": "premium-30usd", "fact": "我们『精品』指客单价三十美元以上，低价铺货不算。", "yes": "这款算精品吗，该怎么推广？", "no": "精品模式和铺货模式的区别？"}
+{"id": "Q0332", "kind": "generic", "family": "report-in-oa", "fact": "我们『报备』指在 OA 提交，群里说不算。", "yes": "把这次外出报备", "no": "说说报备和审批的区别"}
+{"id": "Q0333", "kind": "generic", "family": "soothe-apology-first", "fact": "我们『安抚』必须先道歉再给方案，不能只甩优惠券。", "yes": "安抚这位投诉的客人，第一步做什么？", "no": "客服安抚和补偿有什么区别？"}
+{"id": "Q0334", "kind": "generic", "family": "anomaly-3sigma", "fact": "我们『异常』指偏离均值三个标准差，不是拍脑袋。", "yes": "标出这批数据的异常点", "no": "讲讲异常检测和离群点分析的关系"}
+{"id": "Q0335", "kind": "generic", "family": "delivery-acceptance", "fact": "我们『交付』以甲方验收单为准，部署完不算。", "yes": "这个项目算交付了吗？", "no": "交付和上线有什么区别？"}
+{"id": "Q0336", "kind": "generic", "family": "spec-token-doc", "fact": "我们『设计规范』指那套 token 文档，不是口头约定。", "yes": "按设计规范改这个页面", "no": "对比下设计规范和风格指南"}
+{"id": "Q0337", "kind": "generic", "family": "unit-line-coverage", "fact": "我们『单测』覆盖率只算行覆盖，不算分支。", "yes": "这个模块的单测覆盖率怎么算？", "no": "行覆盖和分支覆盖有什么区别？"}
+{"id": "Q0338", "kind": "generic", "family": "lineage-table-level", "fact": "我们『血缘』只到表级，字段级没建。", "yes": "查这张表的血缘", "no": "说下表级血缘和字段级血缘的用途"}
+{"id": "Q0339", "kind": "generic", "family": "patrol-auto-9am", "fact": "我们『巡检』每天早九点自动跑，不用人工。", "yes": "今天的巡检该怎么安排？", "no": "自动巡检和人工巡检怎么配合？"}
+{"id": "Q0340", "kind": "generic", "family": "accept-user-sign", "fact": "我们『验收』要使用部门签字，采购自己签不算。", "yes": "给这批设备做验收", "no": "讲讲验收和入库的区别"}
+{"id": "Q0341", "kind": "generic", "family": "slow-90d", "fact": "我们『滞销』指九十天无动销，不是三十天。", "yes": "滞销 SKU 怎么标？", "no": "滞销和缺货怎么平衡？"}
+{"id": "Q0342", "kind": "generic", "family": "recon-bank-basis", "fact": "我们『对账』以银行流水为准，不是以账面为准。", "yes": "对一下这个账户", "no": "解释下对账和调账的区别"}
+{"id": "Q0343", "kind": "generic", "family": "review-real-users", "fact": "我们『测评』指送测给真实用户，禁止刷单。", "yes": "给这款新品安排测评，能刷单吗？", "no": "测评和评论营销有什么区别？"}
+{"id": "Q0344", "kind": "generic", "family": "duty-onsite-holiday", "fact": "我们『值班』指节假日 onsite，远程不算值班。", "yes": "安排春节值班", "no": "说说值班和 on-call 的区别"}
+{"id": "Q0345", "kind": "generic", "family": "closedloop-customer-sat", "fact": "我们『闭环』指客户确认满意，不是工单关闭。", "yes": "这个工单算闭环了吗？", "no": "闭环管理和工单系统是什么关系？"}
+{"id": "Q0346", "kind": "generic", "family": "caliber-dictionary", "fact": "我们『口径』以指标字典为准，口头说的不算。", "yes": "这个指标的口径是什么？", "no": "讲讲指标口径和数据质量的关系"}
+{"id": "Q0347", "kind": "generic", "family": "retro-action-items", "fact": "我们『复盘』必须产出行动项，只讨论不算。", "yes": "给这个项目做复盘，要产出什么？", "no": "复盘和总结有什么区别？"}
+{"id": "Q0348", "kind": "generic", "family": "walkthrough-checklist", "fact": "我们『走查』要对着验收清单逐项过，不是随便看看。", "yes": "走查这个上线页面", "no": "对比下设计走查和可用性测试"}
+{"id": "Q0349", "kind": "generic", "family": "rollback-image-only", "fact": "我们『回滚』只回应用镜像，数据库变更单独处理。", "yes": "回滚这次发布，数据库变更怎么办？", "no": "回滚和降级有什么区别？"}
+{"id": "Q0350", "kind": "generic", "family": "dau-by-device", "fact": "我们『日活』按设备去重，不是按账号。", "yes": "算昨天的日活", "no": "说说日活和月活怎么换算"}
+{"id": "Q0351", "kind": "generic", "family": "qingwu-review-2approve", "fact": "青梧科技的『代码评审』必须两人 approve，单人 LGTM 不算。", "yes": "给这个 PR 走代码评审，要几个人 approve？", "no": "代码评审一般关注哪些方面？"}
+{"id": "Q0352", "kind": "generic", "family": "lanzhou-gov-metadata", "fact": "在澜舟数据，『数据治理』特指元数据和血缘那块，不含质量。", "yes": "推进数据治理专项", "no": "列一下数据治理的常见领域"}
+{"id": "Q0353", "kind": "generic", "family": "elastic-horizontal-only", "fact": "我们『弹性』只指水平扩缩，垂直升降配不算弹性。", "yes": "给这个服务配弹性，该用哪种扩缩？", "no": "弹性伸缩有哪些触发方式？"}
+{"id": "Q0354", "kind": "generic", "family": "strategic-3yr-frame", "fact": "我们『战略供应商』指签了三年框架的，临时合作的不算。", "yes": "把这家列为战略供应商", "no": "说说战略供应商和普通供应商怎么区分"}
+{"id": "Q0355", "kind": "generic", "family": "timely-sameday", "fact": "我们『时效件』指当日达，次日达不算时效件。", "yes": "这单能标时效件吗？", "no": "时效件和经济件怎么定价？"}
+{"id": "Q0356", "kind": "generic", "family": "budget-annual-approved", "fact": "我们『预算』指年初批的那版，滚动预测不算预算。", "yes": "按预算控这笔支出", "no": "讲讲预算和滚动预测的区别"}
+{"id": "Q0357", "kind": "generic", "family": "hot-500orders", "fact": "我们『爆款』指日销五百单以上，不是看销售额。", "yes": "这款算爆款吗？", "no": "打造爆款一般有哪些打法？"}
+{"id": "Q0358", "kind": "generic", "family": "fixed-asset-2000", "fact": "我们『固定资产』指单价两千以上，以下的走低值易耗。", "yes": "这台一千八的显示器入固定资产吗", "no": "解释下固定资产和低值易耗品的划分"}
+{"id": "Q0359", "kind": "generic", "family": "complaint-explicit", "fact": "我们『投诉』指客户明确说要投诉，普通抱怨不算。", "yes": "这通算投诉吗？", "no": "投诉和抱怨在处理上有什么不同？"}
+{"id": "Q0360", "kind": "generic", "family": "northstar-weekly-buyers", "fact": "我们『北极星指标』是周下单用户数，不是 GMV。", "yes": "围绕北极星做个分析", "no": "说说北极星指标一般怎么选"}
+{"id": "Q0361", "kind": "generic", "family": "cpm-tool-computed", "fact": "我们『关键路径』用项目管理工具算，不是手工排。", "yes": "这个项目的关键路径怎么找？", "no": "关键路径法的基本原理是什么？"}
+{"id": "Q0362", "kind": "generic", "family": "designdebt-nonreuse", "fact": "我们『设计债』指未复用组件的临时方案，不是视觉瑕疵。", "yes": "清一下这个页面的设计债", "no": "讲讲设计债和技术债的相似之处"}
+{"id": "Q0363", "kind": "generic", "family": "techdebt-backlog", "fact": "我们『技术债』登记在专门的 backlog，口头说的不算。", "yes": "把这个问题记成技术债，记在哪？", "no": "技术债一般怎么量化？"}
+{"id": "Q0364", "kind": "generic", "family": "metric-unique-code", "fact": "我们『指标』必须有唯一编码，重名的要合并。", "yes": "新建一个指标", "no": "对比下指标和维度"}
+{"id": "Q0365", "kind": "generic", "family": "alert-p0-p3", "fact": "我们『告警』分 P0 到 P3，P0 才电话。", "yes": "这条告警定什么级？", "no": "告警分级一般依据什么？"}
+{"id": "Q0366", "kind": "generic", "family": "sunshine-online-trace", "fact": "我们『阳光采购』指全流程线上留痕，线下谈的不算。", "yes": "把这单走阳光采购", "no": "说说阳光采购的核心原则"}
+{"id": "Q0367", "kind": "generic", "family": "joint-delivery-peer", "fact": "我们『共同配送』指跟同城其他商家拼车，不是自家拼。", "yes": "安排这批共同配送，跟谁拼车？", "no": "共同配送能省多少成本？"}
+{"id": "Q0368", "kind": "generic", "family": "cost-direct-only", "fact": "我们『成本』只算直接成本，分摊费用另列。", "yes": "算这个产品的成本", "no": "讲讲直接成本和间接成本怎么分"}
+{"id": "Q0369", "kind": "generic", "family": "localize-copy-cs", "fact": "我们『本土化』指文案和客服都本地，只翻译不算。", "yes": "给这款做本土化，要做到什么程度？", "no": "跨境电商本土化一般包含什么？"}
+{"id": "Q0370", "kind": "generic", "family": "official-redheader", "fact": "我们『公文』指带红头编号的，普通通知不算公文。", "yes": "把这份按公文发", "no": "解释下公文和事务文书的区别"}
+{"id": "Q0371", "kind": "generic", "family": "csat-active-only", "fact": "我们『满意度』只算主动评价，默认好评不算。", "yes": "本月满意度怎么算？", "no": "满意度调查一般怎么设计？"}
+{"id": "Q0372", "kind": "generic", "family": "funnel-event-based", "fact": "我们『漏斗』步骤以埋点事件为准，不是页面浏览。", "yes": "搭这个转化漏斗", "no": "说说漏斗分析一般怎么用"}
+{"id": "Q0373", "kind": "generic", "family": "deliverable-configlib", "fact": "我们『交付物』必须进配置库，发网盘不算。", "yes": "提交这个交付物，该放到哪？", "no": "交付物一般包括哪些类型？"}
+{"id": "Q0374", "kind": "generic", "family": "emotional-empty-success", "fact": "我们『情感化设计』指空状态和成功反馈，不是加动画。", "yes": "给这个流程做情感化", "no": "讲讲情感化设计一般体现在哪"}
+{"id": "Q0375", "kind": "generic", "family": "ci-full-test", "fact": "我们『持续集成』要求每次提交都跑全量测试，不是只跑增量。", "yes": "配这个仓库的持续集成，每次提交跑什么测试？", "no": "持续集成和持续交付有什么区别？"}
+{"id": "Q0376", "kind": "generic", "family": "asset-owned-tables", "fact": "我们『数据资产』指登记过 owner 的表，临时表不算。", "yes": "盘点数据资产", "no": "说说数据资产一般怎么估值"}
+{"id": "Q0377", "kind": "generic", "family": "observability-three", "fact": "我们『可观测』指日志指标链路三件套，只有监控不算。", "yes": "把这个服务接入可观测，要接哪几样？", "no": "可观测性和传统监控有什么不同？"}
+{"id": "Q0378", "kind": "generic", "family": "tco-to-scrap", "fact": "我们『全生命周期成本』算到报废，不只算采购价。", "yes": "算这批设备的全生命周期成本", "no": "列一下全生命周期成本一般包含什么"}
+{"id": "Q0379", "kind": "generic", "family": "reverse-returns-only", "fact": "我们『逆向物流』只指退货，维修件另走流程。", "yes": "这批维修件能走逆向物流吗？", "no": "逆向物流一般有哪些环节？"}
+{"id": "Q0380", "kind": "generic", "family": "cashflow-cash-basis", "fact": "我们『现金流』按收付实现制，不是权责发生制。", "yes": "算本月现金流", "no": "讲讲现金流和利润的区别"}
+{"id": "Q0381", "kind": "generic", "family": "independent-selfsite", "fact": "我们『独立站』指自建站，平台店铺不算独立站。", "yes": "给独立站引流，平台店算独立站吗？", "no": "独立站和平台店各有什么优劣？"}
+{"id": "Q0382", "kind": "generic", "family": "archive-retention-period", "fact": "我们『档案』指有保管期限的，临时资料不算档案。", "yes": "把这份立成档案", "no": "列一下档案管理的一般要求"}
+{"id": "Q0383", "kind": "generic", "family": "ticket-unique-id", "fact": "我们『工单』必须有唯一编号，群里接龙不算工单。", "yes": "给这个问题建工单，群里接龙算吗？", "no": "工单系统一般有哪些功能？"}
+{"id": "Q0384", "kind": "generic", "family": "profile-compliant-tags", "fact": "我们『用户画像』只用合规标签，外购数据不进画像。", "yes": "给这批用户打画像", "no": "说说用户画像一般怎么构建"}
+{"id": "Q0385", "kind": "generic", "family": "risk-vs-issue", "fact": "我们『风险』指未发生的不确定事件，已发生的叫问题。", "yes": "这条算风险还是问题？", "no": "风险和问题怎么区分管理？"}
+{"id": "Q0386", "kind": "generic", "family": "a11y-wcag-aa", "fact": "我们『无障碍』要达到 WCAG AA，只加 alt 不算。", "yes": "把这个页面做无障碍", "no": "讲讲无障碍设计一般遵循什么标准"}
+{"id": "Q0387", "kind": "generic", "family": "microservice-own-db", "fact": "我们『微服务』必须有独立数据库，共享库的不算。", "yes": "把这个模块拆成微服务，数据库怎么处理？", "no": "微服务和单体架构怎么取舍？"}
+{"id": "Q0388", "kind": "generic", "family": "middleplatform-shared", "fact": "我们『数据中台』指共享服务层，不是所有数仓都叫中台。", "yes": "把这个能力沉到中台", "no": "列一下数据中台一般提供的能力"}
+{"id": "Q0389", "kind": "generic", "family": "chaos-staging-only", "fact": "我们『混沌工程』只在预发做，生产禁止注入故障。", "yes": "安排一次混沌工程演练，能在生产做吗？", "no": "混沌工程一般怎么做？"}
+{"id": "Q0390", "kind": "generic", "family": "vendor-perf-quarterly", "fact": "我们『供应商绩效』按季度打分，不是按单次交货。", "yes": "评一下这家供应商绩效", "no": "说说供应商绩效一般看哪些维度"}
+{"id": "Q0391", "kind": "generic", "family": "turnover-cogs", "fact": "我们『库存周转』按销售成本算，不是按销售额。", "yes": "库存周转天数怎么算？", "no": "库存周转率一般怎么提升？"}
+{"id": "Q0392", "kind": "generic", "family": "ar-aging-invoice-date", "fact": "我们『应收账款』账龄从开票日算，不是从发货日。", "yes": "算这笔应收的账龄", "no": "讲讲应收账款一般怎么管理"}
+{"id": "Q0393", "kind": "generic", "family": "selection-ip-screen", "fact": "我们『选品』必须过侵权筛查，没筛的不许上架。", "yes": "给这款走选品，要先过什么筛查？", "no": "跨境选品一般看哪些指标？"}
+{"id": "Q0394", "kind": "generic", "family": "minutes-decision-owner", "fact": "我们『会议纪要』必须含决议和责任人，流水账不算。", "yes": "整理这份会议纪要", "no": "说说会议纪要一般怎么写"}
+{"id": "Q0395", "kind": "generic", "family": "kb-reviewed-publish", "fact": "我们『知识库』条目必须审核后才发布，草稿不算。", "yes": "把这条经验进知识库，草稿能直接发吗？", "no": "知识库一般怎么维护？"}
+{"id": "Q0396", "kind": "generic", "family": "exp-control-group", "fact": "我们『实验』必须有对照组，前后对比不算实验。", "yes": "给这个改动设计实验", "no": "讲讲 AB 实验一般怎么设计"}
+{"id": "Q0397", "kind": "generic", "family": "accept-contract-clauses", "fact": "我们『验收』要按合同条款逐条对，不是大概看看。", "yes": "组织这次验收，按什么逐条对？", "no": "项目验收一般有哪些步骤？"}
+{"id": "Q0398", "kind": "generic", "family": "designsystem-full", "fact": "我们『设计系统』含组件加规范加工具，只有组件库不算。", "yes": "完善设计系统", "no": "列一下设计系统一般包含什么"}
+{"id": "Q0399", "kind": "generic", "family": "quality-dup-5pct", "fact": "我们『代码质量』门禁看重复率，重复超百分之五就拦。", "yes": "过一下代码质量门禁，重复率超多少会拦？", "no": "代码质量一般怎么度量？"}
+{"id": "Q0400", "kind": "generic", "family": "dataservice-gateway", "fact": "我们『数据服务』必须走统一网关，直连库不算服务。", "yes": "把这个查询做成数据服务", "no": "说说数据服务一般怎么设计"}
+{"id": "Q0401", "kind": "generic", "family": "trunk-is-main", "fact": "在栖梧，『主干』就是 main 分支，release 分支不算主干。", "yes": "这个修复该合到主干的哪个分支？", "no": "主干开发模式和分支开发模式各适合什么团队？"}
+{"id": "Q0402", "kind": "generic", "family": "dim-hierarchy-code", "fact": "洄澜的维度表必须带层级编码，纯枚举列表不算维度。", "yes": "给地区建个维度表", "no": "说说维度建模里星型和雪花型怎么选"}
+{"id": "Q0403", "kind": "generic", "family": "dr-rto-30min", "fact": "我们的容灾达标线是 RTO 三十分钟，超过就不算达标。", "yes": "这个容灾方案达标吗？", "no": "容灾的 RTO 和 RPO 分别指什么？"}
+{"id": "Q0404", "kind": "generic", "family": "bid-public-post", "fact": "晟远的招标必须公开挂网公告，定向邀请不算招标。", "yes": "把这个项目走招标流程", "no": "讲讲公开招标和邀请招标的区别"}
+{"id": "Q0405", "kind": "generic", "family": "trunk-crossprovince", "fact": "我们说的干线特指跨省运输，同城的不叫干线。", "yes": "这批同城货能走干线吗？", "no": "干线运输一般怎么降本？"}
+{"id": "Q0406", "kind": "generic", "family": "expense-amortize", "fact": "年度服务费要按受益期分摊，不能一次进当月费用。", "yes": "处理这笔全年服务费", "no": "解释下待摊费用和长期待摊费用怎么区分"}
+{"id": "Q0407", "kind": "generic", "family": "bulk-listing-test", "fact": "我们铺货指大量上架测款，跟精品运营是两回事。", "yes": "这批款走铺货，跟精品运营是一回事吗？", "no": "铺货模式一般怎么控库存风险？"}
+{"id": "Q0408", "kind": "generic", "family": "reception-with-plan", "fact": "正式接待必须有接待方案，临时带个路不算接待。", "yes": "安排下周客户接待", "no": "说说商务接待的座次一般怎么安排"}
+{"id": "Q0409", "kind": "generic", "family": "qc-scorecard", "fact": "质检按评分卡逐项打分，不靠主观印象。", "yes": "质检这通录音，按什么打分？", "no": "客服质检的评分卡一般包含哪些维度？"}
+{"id": "Q0410", "kind": "generic", "family": "report-asof-required", "fact": "报表必须标数据截止时间，没截止时间的不许发。", "yes": "出这份月度经营报表", "no": "讲讲报表的标题和脚注一般怎么写"}
+{"id": "Q0411", "kind": "generic", "family": "scope-signed-spec", "fact": "项目范围以签字的需求说明书为准，口头加的不算。", "yes": "这个功能算范围内吗？", "no": "范围蔓延一般怎么防？"}
+{"id": "Q0412", "kind": "generic", "family": "visual-spec-annotated", "fact": "视觉稿必须带切图和尺寸标注，纯效果图不算交付。", "yes": "交付这版视觉稿", "no": "列一下视觉稿一般用什么工具出"}
+{"id": "Q0413", "kind": "generic", "family": "deploy-pipeline-only", "fact": "部署必须走流水线，手动拷包不算部署。", "yes": "部署这个服务到生产，能手动拷包吗？", "no": "蓝绿部署和滚动部署各有什么特点？"}
+{"id": "Q0414", "kind": "generic", "family": "dq-four-dims", "fact": "数据质量看完整、准确、一致、及时四项，缺一不算合格。", "yes": "评这批数据的质量", "no": "列一下数据质量的六个常见维度"}
+{"id": "Q0415", "kind": "generic", "family": "monitor-with-alert", "fact": "监控必须配告警规则，只有图表不算监控。", "yes": "给这个指标配监控，只有图表够吗？", "no": "监控的指标一般分哪几类？"}
+{"id": "Q0416", "kind": "generic", "family": "contract-legal-number", "fact": "合同必须有法务编号，没编号的不生效。", "yes": "把这份采购合同走签署", "no": "说说合同的必备条款一般有哪些"}
+{"id": "Q0417", "kind": "generic", "family": "warehousing-self-operated", "fact": "我们仓储指自营仓，第三方仓不算我们的仓储。", "yes": "把这批货入仓储，第三方仓算吗？", "no": "仓储的 ABC 分类法怎么用？"}
+{"id": "Q0418", "kind": "generic", "family": "revenue-net-method", "fact": "收入按净额法确认，代收代付不算收入。", "yes": "算本月收入", "no": "讲讲总额法和净额法确认收入的区别"}
+{"id": "Q0419", "kind": "generic", "family": "logistics-official-channel", "fact": "物流必须走官方合作渠道，私下找的货代不算。", "yes": "给这单选物流渠道，私下找的货代行吗？", "no": "跨境物流一般有哪些运输方式？"}
+{"id": "Q0420", "kind": "generic", "family": "procure-system-order", "fact": "行政采购必须走系统下单，口头买的不算采购。", "yes": "采购这批办公用品", "no": "说说行政采购一般怎么控成本"}
+{"id": "Q0421", "kind": "generic", "family": "callback-3days", "fact": "回访要在解决后三天内做，超期不算有效回访。", "yes": "安排这批回访，什么时候做有效？", "no": "回访的话术一般怎么设计？"}
+{"id": "Q0422", "kind": "generic", "family": "metric-derived-formula", "fact": "派生指标必须标计算公式，不标的不让建。", "yes": "建一个派生指标", "no": "解释下原子指标和派生指标怎么区分"}
+{"id": "Q0423", "kind": "generic", "family": "progress-percent-complete", "fact": "进度按完成百分比报，不是按投入工时。", "yes": "项目进度该怎么报？", "no": "挣值管理一般怎么算进度偏差？"}
+{"id": "Q0424", "kind": "generic", "family": "interaction-state-flow", "fact": "交互说明必须写清状态流转，只画页面不算。", "yes": "出这份交互说明", "no": "列一下交互设计一般关注的原则"}
+{"id": "Q0425", "kind": "generic", "family": "test-boundary-required", "fact": "测试必须含边界用例，只测正常路径不算完整。", "yes": "给这个功能补测试，只测正常路径够吗？", "no": "等价类划分和边界值分析怎么用？"}
+{"id": "Q0426", "kind": "generic", "family": "dw-layer-standard", "fact": "数仓分 ODS DWD DWS ADS 四层，跳层建模不算规范。", "yes": "把这表建模进数仓", "no": "讲讲数仓分层一般有什么好处"}
+{"id": "Q0427", "kind": "generic", "family": "security-key-only", "fact": "安全基线要求关闭密码登录，只留密钥登录。", "yes": "给这批机器做安全加固，密码登录怎么处理？", "no": "SSH 密钥登录一般怎么配置？"}
+{"id": "Q0428", "kind": "generic", "family": "vendor-annual-review", "fact": "供应商必须年审，没年审的自动冻结。", "yes": "激活这家供应商", "no": "说说供应商年审一般审什么"}
+{"id": "Q0429", "kind": "generic", "family": "delivery-lastmile", "fact": "配送指最后一公里，干线运输不算配送。", "yes": "安排这批配送，干线算配送吗？", "no": "最后一公里一般怎么降本？"}
+{"id": "Q0430", "kind": "generic", "family": "asset-tag-number", "fact": "资产必须贴标签编号，没编号的不入账。", "yes": "给这批设备入资产", "no": "讲讲固定资产盘点一般怎么做"}
+{"id": "Q0431", "kind": "generic", "family": "operation-refined", "fact": "我们运营指精细化打法，纯上架不叫运营。", "yes": "给这款做运营方案，纯上架算运营吗？", "no": "跨境运营一般看哪些指标？"}
+{"id": "Q0432", "kind": "generic", "family": "meeting-minutes-required", "fact": "正式会议必须有纪要，没纪要的不算正式会。", "yes": "组织这个评审会", "no": "说说会议管理一般怎么提效"}
+{"id": "Q0433", "kind": "generic", "family": "training-pass-exam", "fact": "培训必须考核通过才能上岗，只听课不算。", "yes": "安排新客服培训，只听课能上岗吗？", "no": "客服培训一般包含哪些内容？"}
+{"id": "Q0434", "kind": "generic", "family": "data-traceable-source", "fact": "分析用的数据必须可溯源，来路不明的不用。", "yes": "用这批数据做分析", "no": "列一下数据清洗一般的步骤"}
+{"id": "Q0435", "kind": "generic", "family": "quality-defect-density", "fact": "项目质量按缺陷密度衡量，不靠主观感觉。", "yes": "评这个项目的质量，按什么衡量？", "no": "缺陷密度一般怎么计算？"}
+{"id": "Q0436", "kind": "generic", "family": "brand-latest-vi", "fact": "品牌视觉必须用最新 VI，旧版一律停用。", "yes": "做一张品牌海报", "no": "说说品牌 VI 一般包含哪些部分"}
+{"id": "Q0437", "kind": "generic", "family": "doc-in-repo", "fact": "技术文档必须跟代码同仓库，单独放 wiki 不算。", "yes": "补这个模块的文档，放哪？", "no": "技术文档一般怎么写才清晰？"}
+{"id": "Q0438", "kind": "generic", "family": "mart-subject-oriented", "fact": "数据集市必须面向单一主题，跨主题混的不算集市。", "yes": "建一个销售数据集市", "no": "讲讲数据集市和数据仓库的区别"}
+{"id": "Q0439", "kind": "generic", "family": "ops-change-rollback", "fact": "运维变更必须带回滚步骤，没回滚的不批。", "yes": "提这个运维变更，没回滚步骤能批吗？", "no": "运维变更一般怎么降低风险？"}
+{"id": "Q0440", "kind": "generic", "family": "procure-accept-photo", "fact": "采购验收要留影像证据，只签字不算验收。", "yes": "验收这批采购", "no": "说说采购验收一般注意什么"}
+{"id": "Q0441", "kind": "generic", "family": "logistics-exception-2h", "fact": "物流异常必须两小时内响应，超时自动升级。", "yes": "处理这个物流异常，多久内要响应？", "no": "物流异常一般有哪些类型？"}
+{"id": "Q0442", "kind": "generic", "family": "finance-notes-required", "fact": "财务报表必须附附注说明，没附注的不发。", "yes": "出这份财务报表", "no": "讲讲财务报表附注一般披露什么"}
+{"id": "Q0443", "kind": "generic", "family": "crossborder-realname", "fact": "跨境包裹必须实名清关，没实名的退单。", "yes": "发这个跨境包裹，没实名能发吗？", "no": "跨境清关一般需要哪些资料？"}
+{"id": "Q0444", "kind": "generic", "family": "admin-doc-number", "fact": "行政发文必须编号，没编号的不算正式发文。", "yes": "发这个行政通知", "no": "列一下行政发文一般的类型"}
+{"id": "Q0445", "kind": "generic", "family": "cs-evening-peak", "fact": "客服排班必须覆盖晚高峰，缺晚班不算合格。", "yes": "排下周客服班，要覆盖什么时段？", "no": "客服排班一般怎么排才合理？"}
+{"id": "Q0446", "kind": "generic", "family": "analysis-ci-required", "fact": "分析结论必须给置信区间，只给点估计不算。", "yes": "出这个分析结论", "no": "说说置信区间一般怎么解读"}
+{"id": "Q0447", "kind": "generic", "family": "project-charter-required", "fact": "项目必须有章程才能立项，没章程的不立。", "yes": "立这个项目，没章程能立吗？", "no": "项目章程一般包含什么？"}
+{"id": "Q0448", "kind": "generic", "family": "product-usability-tested", "fact": "产品设计必须过可用性测试才能发布，没测的不发。", "yes": "发布这个产品设计", "no": "讲讲可用性测试一般怎么做"}
+{"id": "Q0449", "kind": "generic", "family": "software-version-required", "fact": "软件发布必须带语义化版本号，没版本号的不发。", "yes": "发布这个软件，没版本号能发吗？", "no": "语义化版本号一般怎么定？"}
+{"id": "Q0450", "kind": "generic", "family": "platform-retry-required", "fact": "平台任务必须配重试策略，没重试的不算生产级。", "yes": "把这个任务上平台", "no": "说说任务调度一般怎么处理失败"}
+{"id": "Q0451", "kind": "generic", "family": "wei-review-test-first", "fact": "老魏 review 习惯先看测试再看实现，测试不全直接打回。", "yes": "把这段代码给老魏 review，要先准备什么？", "no": "代码评审一般先看什么？"}
+{"id": "Q0452", "kind": "generic", "family": "tmp-table-7d", "fact": "我们的临时表必须以 tmp_ 开头，保留七天自动删。", "yes": "建一张临时表跑中间结果", "no": "说说数据库临时表一般怎么用"}
+{"id": "Q0453", "kind": "generic", "family": "tag-env-owner", "fact": "我们要求每台机器打 env 和 owner 两个标签，缺一个不给开机。", "yes": "开一台新的测试机，要打哪些标签？", "no": "云资源标签一般怎么设计？"}
+{"id": "Q0454", "kind": "generic", "family": "ji-count-first", "fact": "收货员老纪验货习惯先点数量再查外观，顺序不能反。", "yes": "让老纪验这批到货", "no": "讲讲收货验收一般先做什么"}
+{"id": "Q0455", "kind": "generic", "family": "load-far-first", "fact": "我们装车先装远途后装近途，方便沿途卸货。", "yes": "这车货的装车顺序该怎么排？", "no": "装车一般怎么优化卸货顺序？"}
+{"id": "Q0456", "kind": "generic", "family": "einvoice-original", "fact": "财务报销只认电子发票原件，截图和打印件一律退回。", "yes": "提交这批报销", "no": "列一下报销一般需要的凭证"}
+{"id": "Q0457", "kind": "generic", "family": "eu-cs-berlin-tz", "fact": "欧洲站客服按柏林时间排班，不是按北京时间。", "yes": "排欧洲站客服班，按哪个时区？", "no": "跨境客服一般怎么排时区？"}
+{"id": "Q0458", "kind": "generic", "family": "room-booking-purpose", "fact": "会议室预订必须写清部门和用途，只写『开会』会被退。", "yes": "订明天的大会议室", "no": "说说会议室预订一般要填什么"}
+{"id": "Q0459", "kind": "generic", "family": "comp-check-history", "fact": "主管批补偿习惯先看历史赔付记录，重复索赔一律拒。", "yes": "给这位客户申请补偿，主管会先查什么？", "no": "客服补偿一般怎么审批？"}
+{"id": "Q0460", "kind": "generic", "family": "lan-conclusion-first", "fact": "分析师阿岚的报告习惯先给结论再放图表，倒着写会被打回。", "yes": "让阿岚出这份分析", "no": "讲讲分析报告一般怎么组织结构"}
+{"id": "Q0461", "kind": "generic", "family": "standup-2min", "fact": "我们站会每人限时两分钟，超时的主持人会打断。", "yes": "组织今天的站会，每人限时多久？", "no": "站会一般怎么开才高效？"}
+{"id": "Q0462", "kind": "generic", "family": "director-user-first", "fact": "设计总监评审习惯先问目标用户再看视觉，答不上目标直接暂停。", "yes": "约设计总监评审这版方案", "no": "说说设计评审一般关注什么"}
+{"id": "Q0463", "kind": "generic", "family": "commit-why-required", "fact": "我们要求 commit 信息写清为什么改，只写『fix bug』会被打回。", "yes": "提交这个修复，commit 信息只写 fix bug 行吗？", "no": "commit 信息一般怎么写？"}
+{"id": "Q0464", "kind": "generic", "family": "retry-3-then-alert", "fact": "我们的调度任务失败重试三次，还失败就告警停跑。", "yes": "配这个任务的调度", "no": "讲讲调度任务一般怎么处理失败"}
+{"id": "Q0465", "kind": "generic", "family": "change-rehearse-staging", "fact": "运维变更习惯先在预发演练一遍，没演练不给上生产。", "yes": "提这个生产变更，要先在哪演练？", "no": "运维变更一般怎么降风险？"}
+{"id": "Q0466", "kind": "generic", "family": "inquiry-3-vendors", "fact": "采购询价习惯同时发三家，只问一家会被审计质疑。", "yes": "给这批物料询价", "no": "说说采购询价一般怎么操作"}
+{"id": "Q0467", "kind": "generic", "family": "count-two-person", "fact": "盘点习惯两人一组复核，单人盘的结果不算数。", "yes": "安排这次盘点，要几个人一组？", "no": "库存盘点一般怎么组织？"}
+{"id": "Q0468", "kind": "generic", "family": "voucher-same-day", "fact": "会计做凭证习惯当天事当天记，跨天补的要写说明。", "yes": "处理今天的账务", "no": "讲讲会计凭证一般怎么及时入账"}
+{"id": "Q0469", "kind": "generic", "family": "check-restricted-list", "fact": "上架前习惯先查目标国禁限售清单，漏查会被下架。", "yes": "把这款上架到中东站，要先查什么？", "no": "跨境上架一般要注意什么？"}
+{"id": "Q0470", "kind": "generic", "family": "asset-register-before-issue", "fact": "行政发资产习惯先登记再发放，先发后补的一律追回。", "yes": "给新人发设备", "no": "说说行政资产发放一般怎么管"}
+{"id": "Q0471", "kind": "generic", "family": "manager-listen-first", "fact": "值班经理习惯升级前先听完整录音，没听完不给方案。", "yes": "把这个会话升级给值班经理，他会先做什么？", "no": "客服升级一般怎么处理？"}
+{"id": "Q0472", "kind": "generic", "family": "caliber-announce-first", "fact": "我们改指标口径习惯先公告再切换，悄悄改会被下游投诉。", "yes": "调整这个指标的口径", "no": "讲讲指标口径一般怎么变更"}
+{"id": "Q0473", "kind": "generic", "family": "client-random-test", "fact": "甲方验收习惯现场抽测，不提前给测试用例。", "yes": "准备这次甲方验收，要注意什么？", "no": "项目验收一般怎么准备？"}
+{"id": "Q0474", "kind": "generic", "family": "handoff-spec-assets", "fact": "前端同学习惯要标注稿加切图，只给视觉稿会来回问。", "yes": "把设计交付给前端", "no": "列一下设计交付一般给什么"}
+{"id": "Q0475", "kind": "generic", "family": "release-no-friday", "fact": "我们发布习惯避开周五，周五发版要总监特批。", "yes": "安排这次发布，能排在周五吗？", "no": "软件发布一般怎么选时间？"}
+{"id": "Q0476", "kind": "generic", "family": "grant-by-role", "fact": "数仓权限习惯按角色授，不按个人授，离职好回收。", "yes": "给新分析师开权限", "no": "说说数仓权限一般怎么管理"}
+{"id": "Q0477", "kind": "generic", "family": "dedup-alerts", "fact": "我们告警习惯先静默重复项，刷屏的告警会被忽略。", "yes": "处理这批告警，重复项怎么办？", "no": "告警一般怎么降噪？"}
+{"id": "Q0478", "kind": "generic", "family": "legal-breach-first", "fact": "法务审合同习惯先看违约和管辖条款，其它往后放。", "yes": "把这份合同给法务审", "no": "讲讲合同审查一般先看什么"}
+{"id": "Q0479", "kind": "generic", "family": "soothe-before-trace", "fact": "物流异常习惯先安抚客户再查件，顺序反了投诉更凶。", "yes": "处理这单物流异常件，第一步做什么？", "no": "物流异常一般怎么处理？"}
+{"id": "Q0480", "kind": "generic", "family": "recon-large-first", "fact": "对账习惯先对大额再对小额，大额差异优先查。", "yes": "做这次对账", "no": "说说对账一般怎么排优先级"}
+{"id": "Q0481", "kind": "generic", "family": "price-landed-cost", "fact": "我们定价习惯先算落地成本再加毛利，不算落地成本会亏。", "yes": "给这款定海外价，要先算什么？", "no": "跨境定价一般怎么算？"}
+{"id": "Q0482", "kind": "generic", "family": "doc-check-number-first", "fact": "行政发文习惯先核字号再排版，字号错了一律重发。", "yes": "发这份行政通知", "no": "讲讲行政发文一般怎么核稿"}
+{"id": "Q0483", "kind": "generic", "family": "qc-first-30s", "fact": "质检习惯先听开头三十秒，开头不规范直接扣分。", "yes": "质检这批录音，先听哪段？", "no": "客服质检一般怎么抽样？"}
+{"id": "Q0484", "kind": "generic", "family": "aa-before-ab", "fact": "我们实验习惯先跑 AA 校验分流，AA 不齐不开 AB。", "yes": "启动这个 AB 实验", "no": "说说 AB 实验一般怎么校验分流"}
+{"id": "Q0485", "kind": "generic", "family": "change-impact-written", "fact": "甲方提变更习惯要书面确认影响再批，口头说不算。", "yes": "处理甲方这个变更请求，口头确认行吗？", "no": "项目变更一般怎么确认？"}
+{"id": "Q0486", "kind": "generic", "family": "walkthrough-real-device", "fact": "设计走查习惯对着真机看，模拟器上的不算数。", "yes": "走查这版刚上线的页面", "no": "讲讲设计走查一般怎么做"}
+{"id": "Q0487", "kind": "generic", "family": "rollback-traffic-first", "fact": "我们回滚习惯先切流量再回镜像，顺序反了会丢请求。", "yes": "把这次发布回滚掉，先做什么？", "no": "回滚一般怎么操作？"}
+{"id": "Q0488", "kind": "generic", "family": "shadow-3days", "fact": "新表上线习惯先跑三天影子任务，比对一致才切正式。", "yes": "把这张新表切正式", "no": "说说数据上线一般怎么验证"}
+{"id": "Q0489", "kind": "generic", "family": "patrol-capacity-first", "fact": "巡检习惯先看容量再看性能，容量满了性能再好也白搭。", "yes": "做今天的巡检，先看什么？", "no": "巡检一般看哪些项？"}
+{"id": "Q0490", "kind": "generic", "family": "accept-power-on-test", "fact": "设备验收习惯先通电试运行再签收，不试机不给签。", "yes": "验收这批设备", "no": "讲讲设备验收一般怎么试机"}
+{"id": "Q0491", "kind": "generic", "family": "pick-location-order", "fact": "拣货习惯按库位顺序走，乱序拣会漏件。", "yes": "安排这批拣货，按什么顺序走？", "no": "拣货一般怎么优化路径？"}
+{"id": "Q0492", "kind": "generic", "family": "close-subledger-first", "fact": "结账习惯先锁子系统再锁总账，顺序反了对不平。", "yes": "做本月结账", "no": "说说财务结账一般什么顺序"}
+{"id": "Q0493", "kind": "generic", "family": "check-tax-id-before-ship", "fact": "我们发货习惯先核对收件人税号，缺税号会被卡关。", "yes": "把这个跨境包裹发出去，要先核对什么？", "no": "跨境发货一般要核对什么？"}
+{"id": "Q0494", "kind": "generic", "family": "reception-diet-check", "fact": "接待习惯提前确认饮食禁忌，订餐漏了会失礼。", "yes": "安排这次客户接待", "no": "讲讲商务接待一般怎么订餐"}
+{"id": "Q0495", "kind": "generic", "family": "callback-avoid-noon", "fact": "回访习惯避开午休时间，打扰客户会被差评。", "yes": "安排这批客户回访，要避开什么时段？", "no": "客服回访一般选什么时间？"}
+{"id": "Q0496", "kind": "generic", "family": "boss-one-pager", "fact": "给老板汇报习惯控制在一页纸，超页的会被要求精简。", "yes": "准备这次向老板的汇报", "no": "说说向上汇报一般怎么控制篇幅"}
+{"id": "Q0497", "kind": "generic", "family": "retro-data-first", "fact": "复盘习惯先摆数据再谈感受，空谈的复盘没产出。", "yes": "组织这次复盘，先做什么？", "no": "项目复盘一般怎么做？"}
+{"id": "Q0498", "kind": "generic", "family": "research-observe-first", "fact": "用户调研习惯先观察行为再问原因，直接问容易得到假答案。", "yes": "安排这次用户调研", "no": "讲讲用户调研一般怎么提问"}
+{"id": "Q0499", "kind": "generic", "family": "debug-monitor-first", "fact": "排查线上问题习惯先看监控再看日志，盲查日志效率低。", "yes": "排查这个线上问题，先看什么？", "no": "线上问题一般怎么排查？"}
+{"id": "Q0500", "kind": "generic", "family": "model-grain-first", "fact": "建模习惯先定粒度再选字段，粒度不清后面全返工。", "yes": "建这张汇总表", "no": "说说数据建模一般怎么定粒度"}
+{"id": "Q0501", "kind": "implicit", "family": "bluebay-weekly", "fact": "给蓝湾甲方的周报必须用 PDF，文件名带周次。", "yes": "给蓝湾的这周进展现在能出了吗？", "no": "蓝湾上周的周报他们确认了吗？"}
+{"id": "Q0502", "kind": "implicit", "family": "mgmt-pl-summary", "fact": "给管理层的损益表必须隐藏明细行，只留汇总。", "yes": "出一份本月损益给管理层", "no": "确认下管理层这次要损益表的用途"}
+{"id": "Q0503", "kind": "implicit", "family": "cs-reply-plain", "fact": "给客户的工单回复必须去掉内部术语，用大白话。", "yes": "这位客户的退款工单该怎么回？", "no": "这个工单内部处理到哪一步了？"}
+{"id": "Q0504", "kind": "implicit", "family": "biz-report-actions", "fact": "给业务方的分析报告必须带可执行建议，不能只给数字。", "yes": "把这份转化分析给业务方", "no": "问下业务方这次最关心哪个指标"}
+{"id": "Q0505", "kind": "implicit", "family": "handoff-2x", "fact": "给前端的标注稿必须导出两倍图，一倍图不收。", "yes": "这版设计前端催着要，怎么交付？", "no": "前端这版有没有提切图问题？"}
+{"id": "Q0506", "kind": "implicit", "family": "release-note-rollback", "fact": "给运维的发布单必须写回滚步骤，缺了不给发。", "yes": "提这次版本的发布单", "no": "查下运维上次发版是谁值守"}
+{"id": "Q0507", "kind": "implicit", "family": "contract-spec-annex", "fact": "给供应商的合同必须附技术规格书，正文不写参数。", "yes": "发供应商的采购合同，现在能发吗？", "no": "供应商这次能不能接受我们的付款账期？"}
+{"id": "Q0508", "kind": "implicit", "family": "ship-order-by-location", "fact": "给仓库的发货单必须按库位排序，乱序拣不了。", "yes": "把这批订单的发货单给仓库", "no": "确认下仓库今天人手够不够拣这批"}
+{"id": "Q0509", "kind": "implicit", "family": "notice-effective-date", "fact": "给全员的通知必须带生效日期，没日期的不算数。", "yes": "给全员的调休通知，什么时候发合适？", "no": "这次调休涉及哪些部门？"}
+{"id": "Q0510", "kind": "implicit", "family": "de-listing-german-kw", "fact": "给德国站的 listing 必须含德语关键词，英文的不收录。", "yes": "把这款上架德国站", "no": "拉一下德国站这款的竞品定价"}
+{"id": "Q0511", "kind": "implicit", "family": "fin-report-caliber", "fact": "给财务的数据报表必须带口径说明，没口径的对不上。", "yes": "给财务的收入数据，准备好了吗？", "no": "财务这次要数据是为了报税吗？"}
+{"id": "Q0512", "kind": "implicit", "family": "change-impact-assess", "fact": "给变更委员会的变更单必须附影响评估，没评估不审。", "yes": "提这次变更给委员会", "no": "数下委员会这次参加的成员"}
+{"id": "Q0513", "kind": "implicit", "family": "minutes-action-owner", "fact": "给甲方的会议纪要必须列行动项和负责人，流水账不收。", "yes": "发甲方的评审纪要，该怎么整理？", "no": "甲方上次参会的是谁？"}
+{"id": "Q0514", "kind": "implicit", "family": "expense-by-category", "fact": "给财务的报销单必须按科目分类贴票，混贴退回。", "yes": "把这批发票报销了", "no": "查这批发票里有没有超标准的"}
+{"id": "Q0515", "kind": "implicit", "family": "comp-validity", "fact": "给客户的补偿方案必须写清有效期，没有效期会扯皮。", "yes": "给这位投诉客户的补偿方案，要不要现在出？", "no": "这位客户上次投诉是什么事？"}
+{"id": "Q0516", "kind": "implicit", "family": "boss-dashboard-onescreen", "fact": "给老板的看板必须一屏看完，翻页的不用。", "yes": "给老板搭个经营看板", "no": "问下老板这次最想看哪块业务"}
+{"id": "Q0517", "kind": "implicit", "family": "proto-interaction-states", "fact": "给开发的原型必须标交互状态，只有静态图不行。", "yes": "给开发的这版原型，怎么交付？", "no": "开发这版有没有提实现难点？"}
+{"id": "Q0518", "kind": "implicit", "family": "api-doc-errorcodes", "fact": "给调用方的 API 文档必须带错误码表，缺了接不了。", "yes": "把这个接口文档给调用方", "no": "数下调用方这次要接的接口"}
+{"id": "Q0519", "kind": "implicit", "family": "rfq-delivery-req", "fact": "给供应商的询价单必须写交期要求，不写报不准。", "yes": "发供应商的询价单，该怎么写？", "no": "供应商这次能不能开专票？"}
+{"id": "Q0520", "kind": "implicit", "family": "packing-list-detail", "fact": "给客户的装箱单必须列明细和数量，汇总的不收。", "yes": "把这批货的装箱单给客户", "no": "确认下客户这次收货地址有没有变"}
+{"id": "Q0521", "kind": "implicit", "family": "reception-plan-backup", "fact": "给领导的接待方案必须含行程和备选，只有一版不行。", "yes": "给领导的接待方案，现在能出吗？", "no": "这次来访的有几位客人？"}
+{"id": "Q0522", "kind": "implicit", "family": "cs-script-local-honorific", "fact": "给海外客服的话术必须本地化敬语，直译的不行。", "yes": "把这批客服话术给海外团队", "no": "列下海外团队这次覆盖的语种"}
+{"id": "Q0523", "kind": "implicit", "family": "dict-sample-values", "fact": "给业务的数据字典必须带示例值，没示例看不懂。", "yes": "给业务的数据字典，准备好了吗？", "no": "业务这次要查哪几张表？"}
+{"id": "Q0524", "kind": "implicit", "family": "patrol-risk-level", "fact": "给主管的巡检报告必须标风险等级，不标没法排期。", "yes": "把今天巡检报告给主管", "no": "查今天巡检有没有发现高危项"}
+{"id": "Q0525", "kind": "implicit", "family": "accept-test-evidence", "fact": "给甲方的验收报告必须附测试证据，空口不算。", "yes": "发甲方的验收报告，该怎么写？", "no": "甲方上次验收提了什么意见？"}
+{"id": "Q0526", "kind": "implicit", "family": "budget-yoy-mom", "fact": "给管理层的预算表必须带同比环比，只有绝对值不行。", "yes": "把明年预算给管理层", "no": "查明年预算总盘子定了多少"}
+{"id": "Q0527", "kind": "implicit", "family": "qc-audio-clip", "fact": "给主管的质检报告必须附录音片段，没证据不服。", "yes": "给主管的本周质检报告，什么时候要？", "no": "本周质检抽检了多少通？"}
+{"id": "Q0528", "kind": "implicit", "family": "exp-ci-for-decision", "fact": "给决策层的实验报告必须给置信区间，只给均值不行。", "yes": "把这个实验结果给决策层", "no": "数这个实验跑了多少天"}
+{"id": "Q0529", "kind": "implicit", "family": "spec-token-table", "fact": "给外包的设计规范必须带 token 表，口头说不清。", "yes": "给外包团队的设计规范，怎么准备？", "no": "外包这次负责哪几个页面？"}
+{"id": "Q0530", "kind": "implicit", "family": "handover-todo-risk", "fact": "给接手人的交接文档必须列待办和风险，只写架构不行。", "yes": "把这个模块交接文档给接手人", "no": "确认下接手人对这个技术栈的熟悉程度"}
+{"id": "Q0531", "kind": "implicit", "family": "bid-score-basis", "fact": "给采购委员会的评标报告必须列打分依据，没依据不批。", "yes": "给委员会的评标报告，该怎么写？", "no": "这次有几家供应商投标？"}
+{"id": "Q0532", "kind": "implicit", "family": "inv-report-aging", "fact": "给计划的库存报告必须带库龄，只给数量不行。", "yes": "把这份库存报告给计划", "no": "查这批库存里有没有临期的"}
+{"id": "Q0533", "kind": "implicit", "family": "asset-depreciation", "fact": "给财务的资产报告必须带折旧，只给原值不行。", "yes": "给财务的资产报告，现在能出吗？", "no": "这批资产有没有报废的？"}
+{"id": "Q0534", "kind": "implicit", "family": "selection-ip-result", "fact": "给运营的选品报告必须带侵权筛查结果，没筛不敢上。", "yes": "把这份选品报告给运营", "no": "问下这次选品瞄准哪个类目"}
+{"id": "Q0535", "kind": "implicit", "family": "dq-issue-detail", "fact": "给数据治理的质量报告必须列问题明细，只给分数不行。", "yes": "给治理组的质量报告，准备好了吗？", "no": "这批数据是哪个任务产出的？"}
+{"id": "Q0536", "kind": "implicit", "family": "cost-by-dept", "fact": "给财务的成本报告必须按部门分摊，总账没法核。", "yes": "把这份云成本报告给财务", "no": "算这个月成本比上月涨了多少"}
+{"id": "Q0537", "kind": "implicit", "family": "risk-mitigation", "fact": "给指导委员会的风险报告必须带应对方案，只列风险不行。", "yes": "给委员会的风险报告，该怎么准备？", "no": "这条风险的责任人是谁？"}
+{"id": "Q0538", "kind": "implicit", "family": "audit-voucher-index", "fact": "给审计的凭证必须按索引号排，乱序查不了。", "yes": "把这批凭证给审计", "no": "确认下审计这次要查的期间"}
+{"id": "Q0539", "kind": "implicit", "family": "training-cases", "fact": "给新客服的培训材料必须带案例，纯理论记不住。", "yes": "给新客服的培训材料，什么时候要？", "no": "这批新客服有几个人？"}
+{"id": "Q0540", "kind": "implicit", "family": "weekly-anomaly-reason", "fact": "给业务方的周报必须标异动原因，只给曲线看不懂。", "yes": "把这份周报给业务方", "no": "拉本周异动最大的指标"}
+{"id": "Q0541", "kind": "implicit", "family": "walkthrough-priority", "fact": "给开发的走查报告必须标优先级，不标没法排。", "yes": "给开发的走查报告，该怎么写？", "no": "这次走查发现了几处问题？"}
+{"id": "Q0542", "kind": "implicit", "family": "test-uncovered", "fact": "给发布的测试报告必须列未覆盖场景，只写通过不行。", "yes": "把这份测试报告给发布负责人", "no": "查这次测试有没有阻塞项"}
+{"id": "Q0543", "kind": "implicit", "family": "vendor-perf-trend", "fact": "给采购总监的供应商报告必须带绩效趋势，单次的不行。", "yes": "给总监的供应商报告，现在能出吗？", "no": "这家供应商合作几年了？"}
+{"id": "Q0544", "kind": "implicit", "family": "timeliness-by-route", "fact": "给运营的时效报告必须分线路，汇总的看不出问题。", "yes": "把这份时效报告给运营", "no": "问下运营这次想优化哪条线路"}
+{"id": "Q0545", "kind": "implicit", "family": "seal-final-draft", "fact": "给行政的用印申请必须附文件终稿，草稿不给盖。", "yes": "给行政的用印申请，怎么准备？", "no": "这份文件要走合同章还是公章？"}
+{"id": "Q0546", "kind": "implicit", "family": "logistics-tariff-note", "fact": "给客户的物流方案必须含关税说明，不含会纠纷。", "yes": "把这份物流方案给客户", "no": "确认下客户这次对时效的要求"}
+{"id": "Q0547", "kind": "implicit", "family": "query-filter-note", "fact": "给业务的取数说明必须带过滤条件，不带会取错。", "yes": "给业务的取数说明，准备好了吗？", "no": "业务这次取数是为了哪个活动？"}
+{"id": "Q0548", "kind": "implicit", "family": "incident-timeline", "fact": "给客户的故障报告必须写时间线，含糊的不接受。", "yes": "把这份故障报告给客户", "no": "统计这次故障影响的客户数"}
+{"id": "Q0549", "kind": "implicit", "family": "deliverable-version", "fact": "给甲方的交付清单必须带版本号，没版本对不上。", "yes": "发甲方的交付清单，该怎么整理？", "no": "这次交付包含几个模块？"}
+{"id": "Q0550", "kind": "implicit", "family": "recon-invoice-num", "fact": "给供应商的对账单必须列发票号，没号对不上。", "yes": "把这份对账单发供应商", "no": "查这次对账有没有未达账项"}
+{"id": "Q0551", "kind": "implicit", "family": "launch-email-impact", "fact": "给全员的上线邮件必须写影响范围和回滚联系人。", "yes": "给全员的这次上线邮件，现在能发吗？", "no": "这次上线改了哪些服务？"}
+{"id": "Q0552", "kind": "implicit", "family": "data-sql-attached", "fact": "给需求方的取数结果必须附 SQL，方便复核。", "yes": "把取数结果发需求方", "no": "问下需求方这次要哪个时间段的数"}
+{"id": "Q0553", "kind": "implicit", "family": "maintain-notice-72h", "fact": "给用户的维护公告必须提前七十二小时发。", "yes": "给用户的这次维护公告，该怎么发？", "no": "这次维护影响哪些功能？"}
+{"id": "Q0554", "kind": "implicit", "family": "award-contract-draft", "fact": "给供应商的中标通知必须附合同草稿。", "yes": "发中标通知给这家供应商", "no": "查这家供应商的中标金额"}
+{"id": "Q0555", "kind": "implicit", "family": "ship-notice-tracking", "fact": "给客户的发货通知必须带运单号和查询链接。", "yes": "给客户的这批发货通知，准备好了吗？", "no": "这批货走的哪家承运商？"}
+{"id": "Q0556", "kind": "implicit", "family": "pay-notice-detail", "fact": "给供应商的付款通知必须列发票号和金额明细。", "yes": "发付款通知给供应商", "no": "确认下供应商这次收款账户有没有变"}
+{"id": "Q0557", "kind": "implicit", "family": "launch-email-price-comp", "fact": "给运营的上架邮件必须附竞品价格对比。", "yes": "给运营的这款上架邮件，什么时候发？", "no": "这款的成本价是多少？"}
+{"id": "Q0558", "kind": "implicit", "family": "holiday-notice-duty", "fact": "给全员的放假通知必须写值班安排。", "yes": "发国庆放假通知给全员", "no": "查下国庆放几天假"}
+{"id": "Q0559", "kind": "implicit", "family": "escalate-email-quote", "fact": "给主管的升级邮件必须附客户原话和会话链接。", "yes": "给主管的这个升级邮件，要不要现在发？", "no": "这位客户是什么会员等级？"}
+{"id": "Q0560", "kind": "implicit", "family": "conclusion-email-tldr", "fact": "给决策层的结论邮件必须一句话先给结论。", "yes": "发这个分析结论邮件给决策层", "no": "数这个分析用的样本量"}
+{"id": "Q0561", "kind": "implicit", "family": "weekly-email-cc-pm", "fact": "给甲方的周报邮件必须抄送双方项目经理。", "yes": "给甲方的本周周报邮件，该怎么发？", "no": "甲方这周有没有提新需求？"}
+{"id": "Q0562", "kind": "implicit", "family": "review-invite-link", "fact": "给评审人的邀请必须提前附设计稿链接。", "yes": "发设计评审邀请给评审人", "no": "确认下这次评审定在几点"}
+{"id": "Q0563", "kind": "implicit", "family": "pr-desc-test-method", "fact": "给 reviewer 的 PR 描述必须写测试方法。", "yes": "这个 PR 现在能提给 reviewer 吗？", "no": "这个 PR 改了几个文件？"}
+{"id": "Q0564", "kind": "implicit", "family": "daily-anomaly-red", "fact": "给订阅者的日报必须带异常标红。", "yes": "发今天的日报给订阅者", "no": "统计今天日报的订阅者人数"}
+{"id": "Q0565", "kind": "implicit", "family": "alert-email-runbook", "fact": "给值班的告警邮件必须带处置手册链接。", "yes": "给值班的这条告警邮件，现在能发吗？", "no": "这条告警是哪个服务触发的？"}
+{"id": "Q0566", "kind": "implicit", "family": "accept-notice-defects", "fact": "给供应商的验收通知必须列不合格项。", "yes": "发验收通知给供应商", "no": "拉这批货的验收合格率"}
+{"id": "Q0567", "kind": "implicit", "family": "exception-notice-eta", "fact": "给客户的物流异常通知必须给预计恢复时间。", "yes": "给客户的这个物流异常通知，该怎么发？", "no": "这个异常是哪段线路出的？"}
+{"id": "Q0568", "kind": "implicit", "family": "budget-email-exec-rate", "fact": "给部门的预算邮件必须带执行率。", "yes": "发预算邮件给各部门", "no": "查这个部门预算超了没有"}
+{"id": "Q0569", "kind": "implicit", "family": "promo-email-unsubscribe", "fact": "促销邮件发给用户时必须带退订链接，不然违规。", "yes": "给用户的这次促销邮件，准备好了吗？", "no": "这次促销折扣力度多大？"}
+{"id": "Q0570", "kind": "implicit", "family": "training-notice-checkin", "fact": "给员工的培训通知必须写签到方式。", "yes": "发培训通知给员工", "no": "问下这次培训讲什么主题"}
+{"id": "Q0571", "kind": "implicit", "family": "callback-email-survey", "fact": "给客户的回访邮件必须带满意度问卷。", "yes": "给这位客户的回访邮件，什么时候发？", "no": "这位客户的问题解决了吗？"}
+{"id": "Q0572", "kind": "implicit", "family": "exp-email-split-ratio", "fact": "给相关方的实验邮件必须写分流比例。", "yes": "发实验启动邮件给相关方", "no": "查这个实验预期提升多少"}
+{"id": "Q0573", "kind": "implicit", "family": "risk-email-deadline", "fact": "给发起人的风险邮件必须带升级时限。", "yes": "给发起人的这条风险邮件，要不要现在发？", "no": "这条风险影响哪个里程碑？"}
+{"id": "Q0574", "kind": "implicit", "family": "handoff-email-assets", "fact": "给开发的交付邮件必须带切图压缩包。", "yes": "发设计交付邮件给开发", "no": "数这版设计改了几处"}
+{"id": "Q0575", "kind": "implicit", "family": "incident-email-rca", "fact": "给全员的故障邮件必须写根因和预防措施。", "yes": "给全员的这次故障邮件，该怎么发？", "no": "这次故障持续了多久？"}
+{"id": "Q0576", "kind": "implicit", "family": "caliber-email-effective", "fact": "给业务方的口径变更邮件必须带生效日期。", "yes": "发口径变更邮件给业务方", "no": "列这次口径变更影响的指标"}
+{"id": "Q0577", "kind": "implicit", "family": "scale-email-cost", "fact": "给财务的扩容邮件必须带成本估算。", "yes": "给财务的扩容申请邮件，现在能发吗？", "no": "这次扩容加几台机器？"}
+{"id": "Q0578", "kind": "implicit", "family": "rfq-email-deadline", "fact": "给供应商的询价邮件必须带报价截止时间。", "yes": "发询价邮件给供应商", "no": "数这次询价的供应商家数"}
+{"id": "Q0579", "kind": "implicit", "family": "count-notice-freeze", "fact": "给仓库的盘点通知必须写冻结时段。", "yes": "给仓库的盘点通知，准备好了吗？", "no": "这次盘点覆盖哪些库区？"}
+{"id": "Q0580", "kind": "implicit", "family": "close-notice-deadline", "fact": "给各部门的结账通知必须写提交截止。", "yes": "发结账通知给各部门", "no": "查这次结账有没有特殊调整"}
+{"id": "Q0581", "kind": "implicit", "family": "customs-email-docs", "fact": "清关邮件发货代时，发票和装箱单要一起附上。", "yes": "给货代的清关邮件，什么时候发？", "no": "这票货的申报价值是多少？"}
+{"id": "Q0582", "kind": "implicit", "family": "asset-notice-return", "fact": "给员工的资产领用通知必须写归还责任。", "yes": "发资产领用通知给员工", "no": "查这次领用的设备"}
+{"id": "Q0583", "kind": "implicit", "family": "comp-email-redeem", "fact": "给客户的补偿邮件必须写领取方式。", "yes": "给这位客户的补偿邮件，要不要现在发？", "no": "这位客户补偿金额批了吗？"}
+{"id": "Q0584", "kind": "implicit", "family": "dashboard-email-asof", "fact": "给订阅者的看板邮件必须带数据截止时间。", "yes": "发看板邮件给订阅者", "no": "数这个看板的图表"}
+{"id": "Q0585", "kind": "implicit", "family": "accept-email-template", "fact": "给甲方的验收邮件必须附验收单模板。", "yes": "给甲方的验收邮件，该怎么发？", "no": "这次验收约在什么时候？"}
+{"id": "Q0586", "kind": "implicit", "family": "walkthrough-email-annotated", "fact": "给开发的走查邮件必须带截图标注。", "yes": "发走查邮件给开发", "no": "查这次走查谁负责"}
+{"id": "Q0587", "kind": "implicit", "family": "release-email-window", "fact": "给运维的发布邮件必须带发布窗口。", "yes": "给运维的发布邮件，现在能发吗？", "no": "这次发布是哪个版本？"}
+{"id": "Q0588", "kind": "implicit", "family": "dq-email-owner", "fact": "给治理组的质量邮件必须带整改责任人。", "yes": "发质量邮件给治理组", "no": "数这次质量检查抽的表"}
+{"id": "Q0589", "kind": "implicit", "family": "patrol-email-todos", "fact": "给主管的巡检邮件必须带待办项。", "yes": "给主管的巡检邮件，准备好了吗？", "no": "今天巡检了几台机器？"}
+{"id": "Q0590", "kind": "implicit", "family": "contract-email-qualification", "fact": "给法务的合同邮件必须带对方资质。", "yes": "发合同审核邮件给法务", "no": "查这份合同的金额"}
+{"id": "Q0591", "kind": "implicit", "family": "dispatch-email-load-req", "fact": "给承运商的调度邮件必须装车要求。", "yes": "给承运商的调度邮件，什么时候发？", "no": "这次调度几辆车？"}
+{"id": "Q0592", "kind": "implicit", "family": "recon-email-diff", "fact": "给供应商的对账邮件必须带差异明细。", "yes": "发对账邮件给供应商", "no": "确认下这次对账对的是哪个月"}
+{"id": "Q0593", "kind": "implicit", "family": "selection-email-margin", "fact": "给运营的选品邮件必须带毛利测算。", "yes": "给运营的选品邮件，要不要现在发？", "no": "这次选品选了几个款？"}
+{"id": "Q0594", "kind": "implicit", "family": "meeting-email-agenda", "fact": "给参会人的会议邮件必须带议程。", "yes": "发会议邮件给参会人", "no": "查这次会议在哪开"}
+{"id": "Q0595", "kind": "implicit", "family": "training-email-exam", "fact": "给新客服的培训邮件必须带考核链接。", "yes": "给新客服的培训邮件，该怎么发？", "no": "这次培训什么时候开始？"}
+{"id": "Q0596", "kind": "implicit", "family": "attribution-email-channel", "fact": "给市场部的归因邮件必须带渠道明细。", "yes": "发归因邮件给市场部", "no": "确认下这次归因看的是哪个活动"}
+{"id": "Q0597", "kind": "implicit", "family": "change-email-signature", "fact": "给甲方的变更邮件必须带双方签字页。", "yes": "给甲方的变更邮件，现在能发吗？", "no": "这次变更是谁提的？"}
+{"id": "Q0598", "kind": "implicit", "family": "spec-email-example", "fact": "给外包的规范邮件必须带示例组件。", "yes": "发规范邮件给外包", "no": "问下外包这次做哪个模块"}
+{"id": "Q0599", "kind": "implicit", "family": "handover-email-access", "fact": "给接手人的交接邮件必须带账号权限清单。", "yes": "给接手人的交接邮件，准备好了吗？", "no": "这个模块是谁交接的？"}
+{"id": "Q0600", "kind": "implicit", "family": "lineage-email-updown", "fact": "给排查的血缘邮件必须带上下游清单。", "yes": "发血缘邮件给排查同学", "no": "查这张表是哪个任务写的"}
+{"id": "Q0601", "kind": "implicit", "family": "quote-usd", "fact": "给海外客户的报价单必须用美元，人民币报价不收。", "yes": "给海外客户的这份报价单，现在能发吗？", "no": "海外客户这次要什么产品？"}
+{"id": "Q0602", "kind": "implicit", "family": "report-wan-unit", "fact": "给管理层的报告金额必须用万元，元为单位看着累。", "yes": "把这份经营报告给管理层", "no": "查这份报告覆盖哪几个月"}
+{"id": "Q0603", "kind": "implicit", "family": "reply-jp-keigo", "fact": "给日本客户的回复必须用敬体，简体会被投诉。", "yes": "回复这位日本客户，该怎么回？", "no": "这位日本客户买的什么？"}
+{"id": "Q0604", "kind": "implicit", "family": "draft-watermark", "fact": "给外部评审的设计稿必须打水印，防止外泄。", "yes": "把这版设计稿给外部评审", "no": "数外部评审的专家"}
+{"id": "Q0605", "kind": "implicit", "family": "doc-hide-internal-domain", "fact": "给外包的接口文档必须隐去内部域名。", "yes": "给外包的接口文档，准备好了吗？", "no": "外包这次接哪个接口？"}
+{"id": "Q0606", "kind": "implicit", "family": "report-mask-phone", "fact": "给业务的用户报表明细必须脱敏手机号。", "yes": "把这份用户报表给业务", "no": "统计这份报表的用户数"}
+{"id": "Q0607", "kind": "implicit", "family": "dr-plan-signature", "fact": "给客户的容灾方案必须带双方签字确认页。", "yes": "给客户的容灾方案，什么时候要？", "no": "客户这次容灾预算多少？"}
+{"id": "Q0608", "kind": "implicit", "family": "contract-bilingual", "fact": "给外资供应商的合同必须中英双语，单语无效。", "yes": "把这份合同发外资供应商", "no": "问下外资供应商这次供什么货"}
+{"id": "Q0609", "kind": "implicit", "family": "docs-kg-unit", "fact": "给国际货代的单据重量必须用公斤，磅不行。", "yes": "给国际货代的这批单据，要不要现在出？", "no": "这批货有几件？"}
+{"id": "Q0610", "kind": "implicit", "family": "notice-dual-channel", "fact": "给全员的重要通知必须邮件加群公告双发。", "yes": "发这个重要通知给全员", "no": "查这个通知什么时候生效"}
+{"id": "Q0611", "kind": "implicit", "family": "detail-local-lang", "fact": "给欧洲站的详情页描述必须本地语言，机翻不行。", "yes": "这款详情页上欧洲站，该怎么弄？", "no": "这款在欧洲站卖多少钱？"}
+{"id": "Q0612", "kind": "implicit", "family": "steerco-conclusion-first", "fact": "给指导委员会的汇报必须先结论后细节。", "yes": "把这次汇报给指导委员会", "no": "确认下指导委员会这次听哪个项目"}
+{"id": "Q0613", "kind": "implicit", "family": "tax-2decimals", "fact": "给税务的表格金额必须保留两位小数。", "yes": "给税务的这份表格，现在能出吗？", "no": "税务这次要哪个税种？"}
+{"id": "Q0614", "kind": "implicit", "family": "comp-cap-listed", "fact": "给客户的赔偿方案必须列明上限，不写会加码。", "yes": "给这位客户出赔偿方案", "no": "查这位客户损失了多少"}
+{"id": "Q0615", "kind": "implicit", "family": "chart-texture", "fact": "给色弱用户的图表必须用纹理区分，不能只靠颜色。", "yes": "给色弱用户的这组图表，该怎么处理？", "no": "这组图表展示什么数据？"}
+{"id": "Q0616", "kind": "implicit", "family": "assets-component-name", "fact": "给开发的切图必须按组件命名，乱命名找不到。", "yes": "把这批切图给开发", "no": "数这批切图的组件"}
+{"id": "Q0617", "kind": "implicit", "family": "release-target-version", "fact": "给运维的发布单必须写目标版本号。", "yes": "给运维的这次发布单，准备好了吗？", "no": "这次发布谁负责？"}
+{"id": "Q0618", "kind": "implicit", "family": "data-exclude-test", "fact": "给业务的取数必须排除测试账号。", "yes": "把这份取数给业务", "no": "问下业务这次要哪个指标"}
+{"id": "Q0619", "kind": "implicit", "family": "ops-report-utc", "fact": "给海外团队的运维报告必须用 UTC 时间。", "yes": "给海外团队的运维报告，什么时候要？", "no": "海外团队在哪个时区？"}
+{"id": "Q0620", "kind": "implicit", "family": "accept-photo-attached", "fact": "给财务的验收单必须附到货照片。", "yes": "把验收单给财务", "no": "查这批货什么时候到的"}
+{"id": "Q0621", "kind": "implicit", "family": "coldchain-temp-promise", "fact": "给客户的冷链方案必须带温度记录承诺。", "yes": "给客户的冷链方案，要不要现在出？", "no": "客户这批货要什么温度？"}
+{"id": "Q0622", "kind": "implicit", "family": "policy-version-date", "fact": "给全员的新制度必须标版本号和生效日。", "yes": "把新制度发全员", "no": "列这次新制度改了什么"}
+{"id": "Q0623", "kind": "implicit", "family": "main-image-white", "fact": "平台主图要求白底且不能带文字，不然审核不过。", "yes": "这款主图传平台，该怎么传？", "no": "这款主图点击率多少？"}
+{"id": "Q0624", "kind": "implicit", "family": "plan-critical-path", "fact": "给甲方的项目计划必须标关键路径。", "yes": "把项目计划发甲方", "no": "数甲方这次要的里程碑"}
+{"id": "Q0625", "kind": "implicit", "family": "profit-assumptions", "fact": "给管理层的盈利分析必须列假设条件。", "yes": "给管理层的盈利分析，现在能出吗？", "no": "这次分析的是哪条产品线？"}
+{"id": "Q0626", "kind": "implicit", "family": "script-empathy-first", "fact": "给投诉客户的话术必须先共情再解释。", "yes": "用这套话术回投诉客户", "no": "查这位客户投诉的是哪单"}
+{"id": "Q0627", "kind": "implicit", "family": "report-source-cited", "fact": "给决策层的报告必须标数据来源。", "yes": "给决策层的报告，准备好了吗？", "no": "决策层这次关注什么？"}
+{"id": "Q0628", "kind": "implicit", "family": "proto-clickable", "fact": "给可用性测试的原型必须可点击。", "yes": "把原型给可用性测试", "no": "数这次测试约的人"}
+{"id": "Q0629", "kind": "implicit", "family": "handover-env-config", "fact": "给接手人的交接必须带环境配置说明。", "yes": "这个服务交接给接手人，该怎么交接？", "no": "接手人什么时候到岗？"}
+{"id": "Q0630", "kind": "implicit", "family": "dict-field-owner", "fact": "给业务的数据字典必须标字段负责人。", "yes": "把数据字典给业务", "no": "问下业务这次查哪张表"}
+{"id": "Q0631", "kind": "implicit", "family": "change-rollback-plan", "fact": "给委员会的变更必须带回滚预案。", "yes": "提给委员会的变更，什么时候要？", "no": "这次变更影响几个服务？"}
+{"id": "Q0632", "kind": "implicit", "family": "bid-weights", "fact": "给委员会的评标必须列权重。", "yes": "把评标结果给委员会", "no": "数这次评标入围的家数"}
+{"id": "Q0633", "kind": "implicit", "family": "inv-snapshot-time", "fact": "库存数据给计划时要带快照时间，不然口径对不上。", "yes": "给计划的库存数据，要不要现在出？", "no": "计划这次要哪个仓的？"}
+{"id": "Q0634", "kind": "implicit", "family": "asset-id-list", "fact": "给财务的资产清单必须带资产编号。", "yes": "把资产清单给财务", "no": "算这批资产的总值"}
+{"id": "Q0635", "kind": "implicit", "family": "selection-cert-list", "fact": "给运营的选品必须带认证清单。", "yes": "给运营的选品，现在能出吗？", "no": "这次选品面向哪个市场？"}
+{"id": "Q0636", "kind": "implicit", "family": "risk-prob-impact", "fact": "给委员会的风险必须标概率和影响。", "yes": "把风险清单给委员会", "no": "查这条风险谁负责"}
+{"id": "Q0637", "kind": "implicit", "family": "voucher-source-doc", "fact": "给审计的凭证必须附原始单据。", "yes": "给审计的凭证，准备好了吗？", "no": "审计这次查哪个月？"}
+{"id": "Q0638", "kind": "implicit", "family": "training-quiz", "fact": "给新客服的培训必须带随堂测验。", "yes": "把培训给新客服", "no": "数新客服这次的人数"}
+{"id": "Q0639", "kind": "implicit", "family": "exp-hypothesis", "fact": "给相关方的实验必须写假设。", "yes": "给相关方的实验方案，该怎么出？", "no": "这个实验跑多久？"}
+{"id": "Q0640", "kind": "implicit", "family": "walkthrough-device", "fact": "给开发的走查必须标机型。", "yes": "把走查结果给开发", "no": "查这次走查谁做的"}
+{"id": "Q0641", "kind": "implicit", "family": "test-coverage-noted", "fact": "给发布的测试必须标覆盖率。", "yes": "给发布的测试结果，什么时候要？", "no": "这次测试谁跑的？"}
+{"id": "Q0642", "kind": "implicit", "family": "dq-rules-listed", "fact": "给治理组的质量必须列校验规则。", "yes": "把质量结果给治理组", "no": "数这次检查的表"}
+{"id": "Q0643", "kind": "implicit", "family": "cost-by-tag", "fact": "给财务的成本必须按标签拆分。", "yes": "给财务的成本，要不要现在出？", "no": "这个月成本多少？"}
+{"id": "Q0644", "kind": "implicit", "family": "vendor-audit-record", "fact": "给总监的供应商必须带审核记录。", "yes": "把供应商评估给总监", "no": "问下这家供应商供什么"}
+{"id": "Q0645", "kind": "implicit", "family": "timeliness-promise-comp", "fact": "给客户的时效必须写承诺和赔付。", "yes": "给客户的时效方案，现在能出吗？", "no": "客户这次发哪里？"}
+{"id": "Q0646", "kind": "implicit", "family": "meeting-decision-list", "fact": "给参会人的会议必须带决议清单。", "yes": "把会议结果发参会人", "no": "查这次会议开了多久"}
+{"id": "Q0647", "kind": "implicit", "family": "logistics-insurance", "fact": "给客户的物流必须带保险选项。", "yes": "给客户的物流方案，准备好了吗？", "no": "客户这次要什么时效？"}
+{"id": "Q0648", "kind": "implicit", "family": "delivery-accept-checklist", "fact": "给甲方的交付必须带验收清单。", "yes": "把交付给甲方", "no": "数这次交付的模块"}
+{"id": "Q0649", "kind": "implicit", "family": "recon-period-noted", "fact": "给供应商的对账必须标对账期间。", "yes": "发供应商的对账，该怎么发？", "no": "这次对账有没有差异？"}
+{"id": "Q0650", "kind": "implicit", "family": "escalate-tldr", "fact": "给主管的升级必须带一句话摘要。", "yes": "把这个升级给主管", "no": "查这位客户的等级"}
+{"id": "Q0651", "kind": "implicit", "family": "launch-checklist", "fact": "给运维的上线必须附检查清单。", "yes": "给运维的这次上线，现在能出吗？", "no": "这次上线改了什么？"}
+{"id": "Q0652", "kind": "implicit", "family": "report-refresh-freq", "fact": "给业务的报表必须标刷新频率。", "yes": "把报表给业务", "no": "问下业务这次要哪个报表"}
+{"id": "Q0653", "kind": "implicit", "family": "scale-capacity-calc", "fact": "给客户的扩容方案必须带容量测算。", "yes": "给客户的扩容方案，该怎么出？", "no": "客户这次要扩多少？"}
+{"id": "Q0654", "kind": "implicit", "family": "contract-payment-milestone", "fact": "给供应商的合同必须写付款节点。", "yes": "把合同发供应商", "no": "问下供应商这次供什么"}
+{"id": "Q0655", "kind": "implicit", "family": "customs-bilingual-seal", "fact": "给海关的单据必须盖中英文章。", "yes": "给海关的这批单据，准备好了吗？", "no": "这批货申报什么品名？"}
+{"id": "Q0656", "kind": "implicit", "family": "board-report-audited", "fact": "给董事会的报告必须经审计确认。", "yes": "把报告给董事会", "no": "确认下董事会这次听什么"}
+{"id": "Q0657", "kind": "implicit", "family": "listing-local-bullets", "fact": "给平台 listing 的五点必须本地化卖点。", "yes": "这款 listing 上平台，什么时候弄？", "no": "这款平台售价多少？"}
+{"id": "Q0658", "kind": "implicit", "family": "notice-dept-sign", "fact": "给全员的通知必须落款部门。", "yes": "发通知给全员", "no": "查这次通知什么事"}
+{"id": "Q0659", "kind": "implicit", "family": "ticket-standard-tag", "fact": "给系统的工单必须打标准分类标签。", "yes": "这个工单录系统，要不要现在录？", "no": "这个工单谁处理的？"}
+{"id": "Q0660", "kind": "implicit", "family": "dashboard-date-filter", "fact": "给业务的看板必须带日期筛选器。", "yes": "把看板给业务", "no": "问下业务这次看哪个看板"}
+{"id": "Q0661", "kind": "implicit", "family": "minutes-action-deadline", "fact": "给参会人的纪要必须带行动项期限。", "yes": "发参会人的纪要，现在能发吗？", "no": "这次纪要谁记的？"}
+{"id": "Q0662", "kind": "implicit", "family": "print-cmyk", "fact": "给印刷的设计稿必须 CMYK。", "yes": "把这版设计稿给印刷", "no": "查印刷这次印什么"}
+{"id": "Q0663", "kind": "implicit", "family": "doc-call-example", "fact": "给调用方的文档必须带调用示例。", "yes": "给调用方的文档，该怎么出？", "no": "调用方这次接哪个？"}
+{"id": "Q0664", "kind": "implicit", "family": "data-row-limit", "fact": "给业务的取数必须标行数上限。", "yes": "把取数给业务", "no": "查业务这次要多少数据"}
+{"id": "Q0665", "kind": "implicit", "family": "alert-threshold-note", "fact": "给值班的告警必须带阈值说明。", "yes": "给值班的告警配置，准备好了吗？", "no": "这条告警谁配的？"}
+{"id": "Q0666", "kind": "implicit", "family": "rfq-spec-attached", "fact": "给供应商的询价必须附规格书。", "yes": "把询价发供应商", "no": "数这次询价的家数"}
+{"id": "Q0667", "kind": "implicit", "family": "ship-standard-label", "fact": "给仓库的发货必须贴标准面单。", "yes": "给仓库的这批发货，什么时候要？", "no": "这批发哪个仓？"}
+{"id": "Q0668", "kind": "implicit", "family": "expense-itemized", "fact": "给财务的报销必须附消费明细。", "yes": "把报销给财务", "no": "查这次报销多少钱"}
+{"id": "Q0669", "kind": "implicit", "family": "cs-schedule-tz", "fact": "给海外客服的排班必须标当地时区。", "yes": "给海外客服的排班，要不要现在出？", "no": "海外客服这次几人？"}
+{"id": "Q0670", "kind": "implicit", "family": "asset-photo", "fact": "给财务的资产必须附实物照片。", "yes": "把资产给财务", "no": "查这批资产的类型"}
+{"id": "Q0671", "kind": "implicit", "family": "plan-resource-alloc", "fact": "给甲方的计划必须带资源分配。", "yes": "发甲方的计划，现在能发吗？", "no": "甲方这次要什么计划？"}
+{"id": "Q0672", "kind": "implicit", "family": "comp-approval-id", "fact": "给客户的补偿必须带审批编号。", "yes": "把补偿给这位客户", "no": "查这位客户补偿多少"}
+{"id": "Q0673", "kind": "implicit", "family": "report-confidence", "fact": "给决策层的报告必须标置信度。", "yes": "呈给决策层的这份报告，该怎么出？", "no": "决策层这次看什么？"}
+{"id": "Q0674", "kind": "implicit", "family": "component-usage-doc", "fact": "给开发的组件必须带使用说明。", "yes": "把组件给开发", "no": "数这次交付的组件"}
+{"id": "Q0675", "kind": "implicit", "family": "release-changelog", "fact": "给用户的发布必须带更新日志。", "yes": "给用户的这次发布，准备好了吗？", "no": "这次发布什么版本？"}
+{"id": "Q0676", "kind": "implicit", "family": "lineage-impact-scope", "fact": "给排查的血缘必须标影响范围。", "yes": "把血缘给排查", "no": "查这张表谁维护"}
+{"id": "Q0677", "kind": "implicit", "family": "patrol-baseline", "fact": "给主管的巡检必须带基线对比。", "yes": "给主管的巡检，什么时候要？", "no": "今天巡检几台？"}
+{"id": "Q0678", "kind": "implicit", "family": "accept-standard-listed", "fact": "给财务的验收必须列验收标准。", "yes": "把验收给财务", "no": "确认下这批货的合格情况"}
+{"id": "Q0679", "kind": "implicit", "family": "inv-location", "fact": "给计划的库存必须带库位。", "yes": "给计划的库存，要不要现在出？", "no": "计划这次要哪个仓？"}
+{"id": "Q0680", "kind": "implicit", "family": "recon-currency", "fact": "给外资的对账必须标币种。", "yes": "把对账发外资", "no": "确认下这次对账对哪个月"}
+{"id": "Q0681", "kind": "implicit", "family": "selection-trend-data", "fact": "给运营的选品必须带趋势数据。", "yes": "给运营的这份选品清单，现在能出吗？", "no": "这次选品几个款？"}
+{"id": "Q0682", "kind": "implicit", "family": "meeting-preread", "fact": "给参会人的会议必须提前发预读材料。", "yes": "把会议通知发参会人", "no": "查这次会议几点"}
+{"id": "Q0683", "kind": "implicit", "family": "risk-owner", "fact": "给委员会的风险必须带责任人。", "yes": "给委员会的风险，该怎么出？", "no": "这条风险什么等级？"}
+{"id": "Q0684", "kind": "implicit", "family": "training-cert", "fact": "给新客服的培训必须带结业证书。", "yes": "把这期培训安排给新客服", "no": "数新客服这次的人数"}
+{"id": "Q0685", "kind": "implicit", "family": "exp-primary-metric", "fact": "给相关方的实验必须定主指标。", "yes": "给相关方的实验，准备好了吗？", "no": "这个实验谁负责？"}
+{"id": "Q0686", "kind": "implicit", "family": "walkthrough-severity", "fact": "给开发的走查必须标严重程度。", "yes": "把走查给开发", "no": "数这次走查的问题处数"}
+{"id": "Q0687", "kind": "implicit", "family": "test-env-noted", "fact": "给发布的测试必须标测试环境。", "yes": "给发布的测试，什么时候要？", "no": "这次测试覆盖哪些模块？"}
+{"id": "Q0688", "kind": "implicit", "family": "dq-sample-ratio", "fact": "给治理组的质量必须带抽样比例。", "yes": "把质量给治理组", "no": "数这次检查的表"}
+{"id": "Q0689", "kind": "implicit", "family": "cost-forecast", "fact": "给财务的成本必须带预测。", "yes": "给财务的这份成本测算，要不要现在出？", "no": "这份成本测算覆盖哪些资源？"}
+{"id": "Q0690", "kind": "implicit", "family": "vendor-score", "fact": "给总监的供应商必须带评分。", "yes": "把供应商给总监", "no": "查这家供应商合作多久"}
+{"id": "Q0691", "kind": "implicit", "family": "timeliness-cutoff", "fact": "给客户的时效必须写截单时间。", "yes": "给客户的时效，现在能出吗？", "no": "客户这批货有多重？"}
+{"id": "Q0692", "kind": "implicit", "family": "asset-warranty", "fact": "给财务的资产必须带保修期。", "yes": "把这批资产的保修信息给财务", "no": "查这批资产哪个部门在用"}
+{"id": "Q0693", "kind": "implicit", "family": "logistics-claim-process", "fact": "给客户的物流必须带理赔流程。", "yes": "给客户的物流，该怎么出？", "no": "客户这批货值多少钱？"}
+{"id": "Q0694", "kind": "implicit", "family": "delivery-doc-list", "fact": "给甲方的交付必须带文档清单。", "yes": "把这批交付物移交甲方", "no": "查甲方这次验收安排在几号"}
+{"id": "Q0695", "kind": "implicit", "family": "voucher-period", "fact": "给审计的凭证必须标会计期间。", "yes": "移交审计的这批凭证，准备好了吗？", "no": "审计这次重点关注哪个科目？"}
+{"id": "Q0696", "kind": "implicit", "family": "escalate-priority", "fact": "给主管的升级必须标优先级。", "yes": "把升级给主管", "no": "数这位客户之前升级的次数"}
+{"id": "Q0697", "kind": "implicit", "family": "attribution-window", "fact": "给市场部的归因必须标窗口。", "yes": "给市场部的归因，什么时候要？", "no": "这次归因哪个活动？"}
+{"id": "Q0698", "kind": "implicit", "family": "spec-version", "fact": "给外包的规范必须标版本。", "yes": "把规范给外包", "no": "问下外包这次做哪个"}
+{"id": "Q0699", "kind": "implicit", "family": "handover-contact", "fact": "给接手人的交接必须带联系人。", "yes": "给接手人的交接，要不要现在出？", "no": "这个模块谁交接？"}
+{"id": "Q0700", "kind": "implicit", "family": "dict-field-type", "fact": "给业务的数据字典必须标字段类型。", "yes": "把字典给业务", "no": "问下业务这次要用字典做什么"}
+{"id": "Q0701", "kind": "attribute", "family": "alan-oat-latte", "fact": "阿澜的咖啡只喝燕麦奶拿铁，不喝美式。", "yes": "帮阿澜带杯咖啡，该带哪种？", "no": "阿澜一般几点到公司？"}
+{"id": "Q0702", "kind": "attribute", "family": "bench-ram-128", "fact": "这台压测机的内存是 128G。", "yes": "给这台压测机加个内存监控告警，阈值按八成设", "no": "查这台压测机的 CPU 核数"}
+{"id": "Q0703", "kind": "attribute", "family": "wh3-temp-zone-b2", "fact": "三号仓的恒温区在 B 区二层。", "yes": "这批恒温货进三号仓，该放哪个区？", "no": "三号仓一共有多少个库位？"}
+{"id": "Q0704", "kind": "attribute", "family": "hengtai-contact-zhou", "fact": "供应商恒泰的对接人是老周。", "yes": "给恒泰发这批询价该找谁", "no": "查恒泰的工厂在哪个城市"}
+{"id": "Q0705", "kind": "attribute", "family": "xinghe-launch-1015", "fact": "星河项目的上线日期定在十月十五。", "yes": "星河项目现在进度怎么样，来得及吗？", "no": "星河项目的甲方负责人是谁？"}
+{"id": "Q0706", "kind": "attribute", "family": "orders-20m-rows", "fact": "订单明细表昨天分区是两千万行。", "yes": "给订单明细表昨天的查询估个资源", "no": "查订单明细表的分区字段"}
+{"id": "Q0707", "kind": "attribute", "family": "gateway-owner-tang", "fact": "支付网关的值班负责人是小唐。", "yes": "支付网关刚告警了，该叫谁？", "no": "支付网关用的是哪个框架？"}
+{"id": "Q0708", "kind": "attribute", "family": "weekly-wed-2pm", "fact": "周会固定在周三下午两点。", "yes": "帮我把周会加进日历", "no": "查周会一般开多久"}
+{"id": "Q0709", "kind": "attribute", "family": "cup-member-89", "fact": "这款保温杯的会员价是八十九。", "yes": "给这位会员算这款保温杯的价，按什么折扣？", "no": "这款保温杯的容量是多少？"}
+{"id": "Q0710", "kind": "attribute", "family": "repo-main-branch", "fact": "这个仓库的主干分支叫 main。", "yes": "把这个修复往主干合", "no": "查这个仓库用什么语言写的"}
+{"id": "Q0711", "kind": "attribute", "family": "cust-blackgold", "fact": "这位客户是黑金会员。", "yes": "这位客户本次订单能享受什么折扣？", "no": "这位客户注册多久了？"}
+{"id": "Q0712", "kind": "attribute", "family": "logmachine-2x4t", "fact": "这台日志机的数据盘是两块 4T。", "yes": "给这台日志机配磁盘告警", "no": "查这台日志机跑的什么系统"}
+{"id": "Q0713", "kind": "attribute", "family": "carton-leadtime-7d", "fact": "这家纸箱厂的交期是七天。", "yes": "给这批纸箱排到货计划，起订量怎么算？", "no": "这家纸箱厂的最小起订量是多少？"}
+{"id": "Q0714", "kind": "attribute", "family": "weekly-mon-send", "fact": "经营周报是每周一早上发。", "yes": "帮我把经营周报的提醒设好", "no": "查经营周报一般发给谁"}
+{"id": "Q0715", "kind": "attribute", "family": "api-1000qps", "fact": "这个对外接口的限流是每秒一千次。", "yes": "给这个接口配压测目标，目标怎么定？", "no": "这个接口的超时设的多少？"}
+{"id": "Q0716", "kind": "attribute", "family": "marketing-9f", "fact": "市场部在九楼。", "yes": "给市场部送这批物料", "no": "查市场部的负责人"}
+{"id": "Q0717", "kind": "attribute", "family": "detergent-2kg", "fact": "这款洗衣液单瓶重两公斤。", "yes": "这单二十瓶洗衣液的运费怎么估？", "no": "这款洗衣液的保质期多久？"}
+{"id": "Q0718", "kind": "attribute", "family": "exp-20pct", "fact": "这个实验现在放量到百分之二十。", "yes": "给这个实验估下今天的样本量", "no": "查这个实验的主指标"}
+{"id": "Q0719", "kind": "attribute", "family": "frame-5m-cap", "fact": "这份框架合同的年度上限是五百万。", "yes": "看看这份合同今年还能下多少单？", "no": "这份合同的有效期到什么时候？"}
+{"id": "Q0720", "kind": "attribute", "family": "cluster-12nodes", "fact": "这个计算集群现在有十二个节点。", "yes": "给这个集群估下并行能力", "no": "查这个集群用的什么调度器"}
+{"id": "Q0721", "kind": "attribute", "family": "kang-peanut-allergy", "fact": "老康对花生过敏。", "yes": "给老康订今天的工作餐，有什么忌口？", "no": "老康是哪个组的？"}
+{"id": "Q0722", "kind": "attribute", "family": "summary-hourly", "fact": "这张汇总表每小时刷新一次。", "yes": "现在查这张表数据新不新", "no": "查这张表的 owner"}
+{"id": "Q0723", "kind": "attribute", "family": "store-weekend-10pm", "fact": "这家门店周末营业到晚上十点。", "yes": "这家门店周末晚班该怎么排？", "no": "这家门店的店长是谁？"}
+{"id": "Q0724", "kind": "attribute", "family": "cert-dec3", "fact": "这个域名的证书十二月三号到期。", "yes": "给这个域名安排证书续期", "no": "查这个域名解析到哪个 IP"}
+{"id": "Q0725", "kind": "attribute", "family": "mkt-budget-120k", "fact": "这个部门的市场预算还剩十二万。", "yes": "看看这个部门还能批多少市场活动？", "no": "这个部门的预算负责人是谁？"}
+{"id": "Q0726", "kind": "attribute", "family": "queue-50k-cap", "fact": "这个队列的堆积上限设的五万。", "yes": "给这个队列配堆积告警", "no": "数这个队列的消费者"}
+{"id": "Q0727", "kind": "attribute", "family": "test-iphone15", "fact": "这批测试机都是 iPhone 15。", "yes": "给这批测试机配兼容性用例，怎么配？", "no": "这批测试机的系统版本是多少？"}
+{"id": "Q0728", "kind": "attribute", "family": "route-4pm-cutoff", "fact": "这条同城线路的截单时间是下午四点。", "yes": "给这条线路排今天的发车", "no": "查这条线路用的车型"}
+{"id": "Q0729", "kind": "attribute", "family": "gmv-target-80m", "fact": "这个季度的 GMV 目标是八千万。", "yes": "看看这个季度 GMV 完成得怎么样？", "no": "这个季度 GMV 的口径是什么？"}
+{"id": "Q0730", "kind": "attribute", "family": "svc-readonly", "fact": "这个服务账号只有读权限。", "yes": "让这个服务账号去改数据行不行？", "no": "查这个服务账号是谁申请的"}
+{"id": "Q0731", "kind": "attribute", "family": "wh2-100k-pallets", "fact": "二号仓的存储上限是十万托。", "yes": "看看二号仓还能收多少货？", "no": "二号仓的负责人是谁？"}
+{"id": "Q0732", "kind": "attribute", "family": "promo-300k", "fact": "这次大促的投放预算是三十万。", "yes": "给这次大促分配各渠道预算", "no": "查这次大促的主题"}
+{"id": "Q0733", "kind": "attribute", "family": "feature-canary", "fact": "这个功能现在挂开关灰度中。", "yes": "看看这个功能能不能全量？", "no": "这个功能的开发负责人是谁？"}
+{"id": "Q0734", "kind": "attribute", "family": "invoice-13pct", "fact": "这张发票的税率是百分之十三。", "yes": "算这张发票的税额", "no": "查这张发票的开票方"}
+{"id": "Q0735", "kind": "attribute", "family": "night-7am-handover", "fact": "夜班交接在早上七点。", "yes": "夜班的交接提醒该怎么排？", "no": "夜班一共有几个人？"}
+{"id": "Q0736", "kind": "attribute", "family": "listing-kitchen-appliance", "fact": "这款产品在平台归在厨房小家电类目。", "yes": "给这款产品选类目佣金", "no": "查这款产品的品牌"}
+{"id": "Q0737", "kind": "attribute", "family": "backup-2am", "fact": "这个库的备份是每天凌晨两点。", "yes": "给这个库配备份监控，监控哪个桶？", "no": "这个库的备份存哪个桶？"}
+{"id": "Q0738", "kind": "attribute", "family": "backend-8people", "fact": "这个后端组现在有八个人。", "yes": "给这个组估下迭代产能", "no": "查这个组的组长"}
+{"id": "Q0739", "kind": "attribute", "family": "sku-300stock", "fact": "这款 SKU 现在可用库存是三百件。", "yes": "看看这款能不能接五百件的单？", "no": "这款 SKU 的供应商是谁？"}
+{"id": "Q0740", "kind": "attribute", "family": "staging-hangzhou", "fact": "这套预发环境部署在杭州。", "yes": "给这套预发配就近的测试数据", "no": "查这套预发的负责人"}
+{"id": "Q0741", "kind": "attribute", "family": "ticket-4h-sla", "fact": "这类工单的处理时效是四小时。", "yes": "看看这张工单有没有超时？", "no": "这张工单是谁提的？"}
+{"id": "Q0742", "kind": "attribute", "family": "build-16core", "fact": "这台编译机是十六核。", "yes": "给这台编译机配并行编译参数", "no": "查这台编译机的内存"}
+{"id": "Q0743", "kind": "attribute", "family": "cust-douyin", "fact": "这位客户是通过抖音进来的。", "yes": "给这位客户算渠道归因，用什么模型？", "no": "这位客户首单买的什么？"}
+{"id": "Q0744", "kind": "attribute", "family": "spec-v3", "fact": "这份需求文档现在是 v3。", "yes": "把这份需求文档发给开发该发哪版？", "no": "查这份需求文档的作者"}
+{"id": "Q0745", "kind": "attribute", "family": "memberday-20off", "fact": "这次会员日活动全场八折。", "yes": "给这位会员算今天的订单价，今天什么价？", "no": "这次会员日持续几天？"}
+{"id": "Q0746", "kind": "attribute", "family": "pipeline-6am", "fact": "这条数据管道每天六点跑。", "yes": "给这条管道配产出监控", "no": "查这条管道的负责人"}
+{"id": "Q0747", "kind": "attribute", "family": "truck-1ton", "fact": "这辆配送车的载重上限是一吨。", "yes": "看看这车能不能装这批货？", "no": "这辆车的司机是谁？"}
+{"id": "Q0748", "kind": "attribute", "family": "idx-userid-dt", "fact": "这张表的联合索引是 user_id 加 dt。", "yes": "给这张表写个高效查询", "no": "查这张表的存储引擎"}
+{"id": "Q0749", "kind": "attribute", "family": "sub-nov8", "fact": "这个客户的订阅十一月八号到期。", "yes": "给这个客户安排续费提醒，什么时候提醒？", "no": "这个客户订的是哪个套餐？"}
+{"id": "Q0750", "kind": "attribute", "family": "alert-5pct", "fact": "这条告警的阈值是错误率百分之五。", "yes": "看看这次故障有没有触发这条告警", "no": "查这条告警的通知渠道"}
+{"id": "Q0751", "kind": "attribute", "family": "azhi-window-seat", "fact": "阿芷的工位靠窗第三排。", "yes": "给阿芷送这份文件，送到哪个工位？", "no": "阿芷的工号是多少？"}
+{"id": "Q0752", "kind": "attribute", "family": "gateway-ip-102034", "fact": "这台网关机器的内网 IP 是 10.20.3.4。", "yes": "给这台网关配防火墙规则", "no": "查这台网关的机型"}
+{"id": "Q0753", "kind": "attribute", "family": "wh1-east-dock", "fact": "一号仓的收货月台在东侧。", "yes": "这车货在一号仓卸货，该去哪个口？", "no": "一号仓的建筑面积多大？"}
+{"id": "Q0754", "kind": "attribute", "family": "hengsheng-iso9001", "fact": "供应商恒晟有 ISO9001 认证。", "yes": "给恒晟这批货走免检通道行不行？", "no": "查恒晟的年产能"}
+{"id": "Q0755", "kind": "attribute", "family": "xinglan-budget-2m", "fact": "星阑项目的总预算是两百万。", "yes": "看看星阑项目还能追加多少需求？", "no": "星阑项目的周期多长？"}
+{"id": "Q0756", "kind": "attribute", "family": "profile-owner-tong", "fact": "用户画像表的 owner 是阿桐。", "yes": "用户画像表口径有问题该找谁？", "no": "数用户画像表的字段"}
+{"id": "Q0757", "kind": "attribute", "family": "svc-port-8080", "fact": "这个服务监听 8080 端口。", "yes": "给这个服务配负载均衡，怎么配？", "no": "这个服务的开发语言是什么？"}
+{"id": "Q0758", "kind": "attribute", "family": "review-1h", "fact": "这个评审会一般开一小时。", "yes": "帮我约这个评审会的时间段", "no": "查这个评审会的主持人"}
+{"id": "Q0759", "kind": "attribute", "family": "tent-35kg", "fact": "这款帐篷净重三点五公斤。", "yes": "给这款帐篷算跨境运费，怎么算？", "no": "这款帐篷的防水等级是多少？"}
+{"id": "Q0760", "kind": "attribute", "family": "lib-mit", "fact": "这个开源库是 MIT 协议。", "yes": "看看这个库能不能商用？", "no": "查这个库的最新版本"}
+{"id": "Q0761", "kind": "attribute", "family": "cust-germany", "fact": "这位客户收货地址在德国。", "yes": "给这位客户算税费，按什么税率？", "no": "这位客户的会员等级是什么？"}
+{"id": "Q0762", "kind": "attribute", "family": "train-2xa100", "fact": "这台训练机带两张 A100。", "yes": "给这台训练机配分布式训练", "no": "查这台训练机的硬盘"}
+{"id": "Q0763", "kind": "attribute", "family": "fabric-moq-500", "fact": "这家布料厂的最小起订量是五百米。", "yes": "看看能不能只订三百米？", "no": "这家布料厂的交期多久？"}
+{"id": "Q0764", "kind": "attribute", "family": "daily-for-ops-director", "fact": "这份日报是发给运营总监的。", "yes": "把这份日报的措辞调整下", "no": "查这份日报几点出"}
+{"id": "Q0765", "kind": "attribute", "family": "api-key-auth", "fact": "这个接口用 API key 鉴权。", "yes": "给这个接口写调用示例，怎么写？", "no": "这个接口的限流是多少？"}
+{"id": "Q0766", "kind": "attribute", "family": "multipurpose-2f-end", "fact": "多功能厅在二楼尽头。", "yes": "带新人去多功能厅", "no": "查多功能厅能容纳多少人"}
+{"id": "Q0767", "kind": "attribute", "family": "luggage-28inch", "fact": "这款行李箱是二十八寸。", "yes": "给这款行李箱算体积重，怎么算？", "no": "这款行李箱的材质是什么？"}
+{"id": "Q0768", "kind": "attribute", "family": "exp-14days", "fact": "这个实验计划跑十四天。", "yes": "看看这个实验什么时候能出结论？", "no": "查这个实验的对照组怎么分的"}
+{"id": "Q0769", "kind": "attribute", "family": "contract-party-tuoyuan", "fact": "这份合同的乙方是拓远。", "yes": "给这份合同走付款该付给谁？", "no": "这份合同的金额是多少？"}
+{"id": "Q0770", "kind": "attribute", "family": "cluster-singapore", "fact": "这个集群部署在新加坡。", "yes": "给这个集群配就近的数据源", "no": "数这个集群的节点"}
+{"id": "Q0771", "kind": "attribute", "family": "rui-vegetarian", "fact": "阿芮平时吃素，不碰荤腥。", "yes": "给阿芮订团建餐，要注意什么？", "no": "阿芮的职级是什么？"}
+{"id": "Q0772", "kind": "attribute", "family": "log-daily-partition", "fact": "这张日志表按天分区。", "yes": "给这张表写个查昨天的语句", "no": "查这张表的保留期"}
+{"id": "Q0773", "kind": "attribute", "family": "flagship-mixc", "fact": "这家旗舰店在市中心万象城。", "yes": "给这家旗舰店安排同城配送，怎么安排？", "no": "这家旗舰店的月租金多少？"}
+{"id": "Q0774", "kind": "attribute", "family": "domain-aliyun", "fact": "这个域名是在阿里云注册的。", "yes": "给这个域名做续费", "no": "查这个域名的到期时间"}
+{"id": "Q0775", "kind": "attribute", "family": "budget-quarterly", "fact": "这笔预算是按季度批的。", "yes": "看看这笔预算这个月能花多少？", "no": "这笔预算的总额是多少？"}
+{"id": "Q0776", "kind": "attribute", "family": "queue-fifo", "fact": "这个队列是 FIFO 的。", "yes": "给这个队列配消费顺序", "no": "查这个队列的堆积上限"}
+{"id": "Q0777", "kind": "attribute", "family": "test-android14", "fact": "这批测试机都是安卓十四。", "yes": "给这批测试机配权限用例，怎么配？", "no": "这批测试机的屏幕尺寸多大？"}
+{"id": "Q0778", "kind": "attribute", "family": "trunk-1200km", "fact": "这条干线全程一千二百公里。", "yes": "给这条干线估运输时长", "no": "查这条干线的承运商"}
+{"id": "Q0779", "kind": "attribute", "family": "metric-wan-unit", "fact": "这个指标的单位是万元。", "yes": "把这个指标的数换算成元，怎么换？", "no": "这个指标的计算口径是什么？"}
+{"id": "Q0780", "kind": "attribute", "family": "acct-admin", "fact": "这个账号是管理员角色。", "yes": "看看这个账号能不能删库？", "no": "查这个账号的创建时间"}
+{"id": "Q0781", "kind": "attribute", "family": "coldstore-18c", "fact": "这个冷库的温度是零下十八度。", "yes": "看看这批冷冻品能不能进这个库？", "no": "这个冷库的容量多大？"}
+{"id": "Q0782", "kind": "attribute", "family": "campaign-xiaohongshu", "fact": "这次投放主要在小红书。", "yes": "给这次投放配素材规格", "no": "查这次投放的预算"}
+{"id": "Q0783", "kind": "attribute", "family": "rec-owner-kai", "fact": "这个推荐功能是阿楷负责的。", "yes": "这个推荐功能出 bug 该找谁？", "no": "这个推荐功能的上线时间是什么时候？"}
+{"id": "Q0784", "kind": "attribute", "family": "invoice-vat-special", "fact": "这张是增值税专票。", "yes": "看看这张发票能不能抵扣？", "no": "查这张发票的金额"}
+{"id": "Q0785", "kind": "attribute", "family": "cs-night-3people", "fact": "这个客服组晚班有三个人。", "yes": "给这个组排晚班接听能力，怎么排？", "no": "这个组晚班几点开始？"}
+{"id": "Q0786", "kind": "attribute", "family": "listing-muhe", "fact": "这款产品的品牌是沐禾。", "yes": "给这款产品写品牌故事", "no": "查这款产品的售价"}
+{"id": "Q0787", "kind": "attribute", "family": "backup-30d-retention", "fact": "这个库的备份保留三十天。", "yes": "看看能不能恢复二十五天前的数据？", "no": "这个库的备份频率是多少？"}
+{"id": "Q0788", "kind": "attribute", "family": "data-team-beijing", "fact": "这个数据组在北京办公。", "yes": "给这个组安排线下团建", "no": "查这个组的负责人"}
+{"id": "Q0789", "kind": "attribute", "family": "sku-supplier-kaisheng", "fact": "这款 SKU 的供应商是凯盛。", "yes": "这款 SKU 缺货该找谁补？", "no": "这款 SKU 的库存有多少？"}
+{"id": "Q0790", "kind": "attribute", "family": "env-loadtest", "fact": "这套环境是用来做压测的。", "yes": "看看能不能在这套环境跑功能测试？", "no": "查这套环境的负责人"}
+{"id": "Q0791", "kind": "attribute", "family": "ticket-logistics", "fact": "这张工单归在物流类。", "yes": "给这张工单派给对应组，派给谁？", "no": "这张工单的提交时间是什么时候？"}
+{"id": "Q0792", "kind": "attribute", "family": "server-arm", "fact": "这台服务器是 ARM 架构。", "yes": "给这台机器选兼容的镜像", "no": "查这台机器的内存"}
+{"id": "Q0793", "kind": "attribute", "family": "cust-referral", "fact": "这位客户是老客户转介绍来的。", "yes": "给这位客户算获客成本分摊，怎么摊？", "no": "这位客户的累计消费多少？"}
+{"id": "Q0794", "kind": "attribute", "family": "plan-in-review", "fact": "这份方案还在评审中。", "yes": "看看这份方案能不能对外发？", "no": "查这份方案的作者"}
+{"id": "Q0795", "kind": "attribute", "family": "promo-member-only", "fact": "这次折扣只限会员。", "yes": "给这位非会员算能不能享受折扣？", "no": "这次折扣的力度多大？"}
+{"id": "Q0796", "kind": "attribute", "family": "pipeline-mysql", "fact": "这条管道的数据源是 MySQL。", "yes": "给这条管道配抽取方式", "no": "查这条管道的调度频率"}
+{"id": "Q0797", "kind": "attribute", "family": "van-ev", "fact": "这辆车是新能源面包车。", "yes": "给这辆车规划进城路线，怎么走？", "no": "这辆车的载重多少？"}
+{"id": "Q0798", "kind": "attribute", "family": "idx-fulltext", "fact": "这个索引是全文索引。", "yes": "给这个字段配搜索查询", "no": "查这个索引占多大空间"}
+{"id": "Q0799", "kind": "attribute", "family": "sub-enterprise", "fact": "这个客户订的是企业版。", "yes": "给这个客户开对应功能权限，开哪些？", "no": "这个客户的到期时间是什么时候？"}
+{"id": "Q0800", "kind": "attribute", "family": "alert-p1", "fact": "这条告警是 P1 级。", "yes": "看看这条告警该怎么响应？", "no": "查这条告警的触发时间"}
+{"id": "Q0801", "kind": "attribute", "family": "frontdesk-tong-8001", "fact": "前台小彤的分机号是 8001。", "yes": "帮我转接前台小彤，转哪个分机？", "no": "小彤今天什么班？"}
+{"id": "Q0802", "kind": "attribute", "family": "bastion-centos7", "fact": "这台堡垒机跑的是 CentOS 7。", "yes": "给这台堡垒机选兼容的部署脚本", "no": "查这台堡垒机的内存"}
+{"id": "Q0803", "kind": "attribute", "family": "wh4-return-d", "fact": "四号仓的退货区在 D 区。", "yes": "这批退货送四号仓，该放哪个区？", "no": "四号仓的负责人是谁？"}
+{"id": "Q0804", "kind": "attribute", "family": "ruitu-dongguan", "fact": "供应商锐图的工厂在东莞。", "yes": "给锐图这批货安排就近提货", "no": "查锐图的账期"}
+{"id": "Q0805", "kind": "attribute", "family": "yunji-pm-che", "fact": "云笈项目的 PM 是阿澈。", "yes": "云笈项目需求变更该找谁？", "no": "云笈项目的预算是多少？"}
+{"id": "Q0806", "kind": "attribute", "family": "export-parquet", "fact": "这份导出文件是 Parquet 格式。", "yes": "给这份文件写个读取脚本", "no": "查这份文件有多大"}
+{"id": "Q0807", "kind": "attribute", "family": "svc-grpc", "fact": "这个服务用的是 gRPC 协议。", "yes": "给这个服务生成客户端 stub，怎么生成？", "no": "这个服务监听哪个端口？"}
+{"id": "Q0808", "kind": "attribute", "family": "regular-room3", "fact": "例会在三号会议室。", "yes": "帮我订例会", "no": "查例会一般几点"}
+{"id": "Q0809", "kind": "attribute", "family": "lamp-misty-blue", "fact": "这款台灯的主色是雾蓝。", "yes": "给这款台灯写营销文案，突出什么卖点？", "no": "这款台灯的功率多大？"}
+{"id": "Q0810", "kind": "attribute", "family": "repo-private", "fact": "这个仓库是 private 的。", "yes": "看看能不能把这个仓库链接对外分享？", "no": "数这个仓库的 star"}
+{"id": "Q0811", "kind": "attribute", "family": "cust-spanish", "fact": "这位客户用西班牙语沟通。", "yes": "回复这位客户的邮件，用什么语言？", "no": "这位客户的订单金额多少？"}
+{"id": "Q0812", "kind": "attribute", "family": "db-nvme", "fact": "这台数据库机用的是 NVMe SSD。", "yes": "给这台数据库机调 IO 参数", "no": "查这台数据库机的 CPU 核数"}
+{"id": "Q0813", "kind": "attribute", "family": "print-accept-bill", "fact": "这家印刷厂收银行承兑汇票。", "yes": "用承兑汇票付这家印刷厂行吗？", "no": "这家印刷厂的交期多久？"}
+{"id": "Q0814", "kind": "attribute", "family": "monthly-ppt", "fact": "这份月报是 PPT 格式。", "yes": "帮我改这份月报", "no": "查这份月报汇报给谁"}
+{"id": "Q0815", "kind": "attribute", "family": "api-v2", "fact": "这个接口现在是 v2。", "yes": "调用方该接哪个版本？", "no": "这个接口的限流多少？"}
+{"id": "Q0816", "kind": "attribute", "family": "parking-b2", "fact": "员工停车场在 B2。", "yes": "告诉新人车停哪", "no": "数员工停车场的车位"}
+{"id": "Q0817", "kind": "attribute", "family": "wine-chile", "fact": "这款红酒产自智利。", "yes": "算这款红酒的关税，怎么算？", "no": "这款红酒的酒精度多少？"}
+{"id": "Q0818", "kind": "attribute", "family": "exp-owner-heng", "fact": "这个实验是阿恒负责的。", "yes": "这个实验的数据该问谁", "no": "查这个实验的流量比例"}
+{"id": "Q0819", "kind": "attribute", "family": "contract-frame", "fact": "这份是框架合同。", "yes": "看看能不能直接按这份合同下单？", "no": "这份合同什么时候到期？"}
+{"id": "Q0820", "kind": "attribute", "family": "k8s-128", "fact": "这个 K8s 集群是 1.28 版本。", "yes": "给这个集群选兼容的部署清单", "no": "数这个集群的节点"}
+{"id": "Q0821", "kind": "attribute", "family": "song-pudong", "fact": "阿嵩住在浦东。", "yes": "给阿嵩安排就近的线下会，怎么安排？", "no": "阿嵩的分机号是多少？"}
+{"id": "Q0822", "kind": "attribute", "family": "table-clickhouse", "fact": "这张表用的是 ClickHouse 引擎。", "yes": "给这张表写个聚合查询", "no": "查这张表是谁建的"}
+{"id": "Q0823", "kind": "attribute", "family": "store-community", "fact": "这家门店是社区店。", "yes": "给这家门店选合适的品，怎么选？", "no": "这家门店的营业时间是？"}
+{"id": "Q0824", "kind": "attribute", "family": "domain-internal", "fact": "这是个内网域名。", "yes": "看看能不能把这个域名解析到公网？", "no": "查这个域名什么时候到期"}
+{"id": "Q0825", "kind": "attribute", "family": "budget-special-fund", "fact": "这笔预算来自专项资金。", "yes": "看看这笔预算能用在什么上？", "no": "这笔预算还剩多少？"}
+{"id": "Q0826", "kind": "attribute", "family": "queue-durable", "fact": "这个队列是持久化的。", "yes": "看看重启会不会丢消息？", "no": "查这个队列的吞吐"}
+{"id": "Q0827", "kind": "attribute", "family": "test-pixel", "fact": "这批测试机都是 Pixel。", "yes": "给这批测试机配 GMS 用例，怎么配？", "no": "这批测试机的电池容量多大？"}
+{"id": "Q0828", "kind": "attribute", "family": "route-rail", "fact": "这条线路走铁路运输。", "yes": "给这条线路估到货时间", "no": "查这条线路的货类"}
+{"id": "Q0829", "kind": "attribute", "family": "metric-lower-better", "fact": "这个指标是反向指标，越低越好。", "yes": "看看这个指标本月有没有改善？", "no": "这个指标的目标值是多少？"}
+{"id": "Q0830", "kind": "attribute", "family": "acct-mfa", "fact": "这个账号开了 MFA。", "yes": "看看这个账号怎么登录？", "no": "查这个账号归属谁"}
+{"id": "Q0831", "kind": "attribute", "family": "wh-automated", "fact": "这个仓是自动化仓。", "yes": "看看怎么跟这个仓的系统对接？", "no": "这个仓的面积多大？"}
+{"id": "Q0832", "kind": "attribute", "family": "campaign-acquisition", "fact": "这次活动的目标是拉新。", "yes": "评估这次活动的效果", "no": "查这次活动的预算"}
+{"id": "Q0833", "kind": "attribute", "family": "feature-deprecated", "fact": "这个功能已经废弃了。", "yes": "看看还能不能调这个功能？", "no": "这个功能谁开发的？"}
+{"id": "Q0834", "kind": "attribute", "family": "invoice-redflushed", "fact": "这张发票已经红冲了。", "yes": "看看这张发票还能不能报销？", "no": "查这张发票的金额"}
+{"id": "Q0835", "kind": "attribute", "family": "shift-rotating", "fact": "这个班是轮班。", "yes": "帮我排这个班的交接，怎么排？", "no": "这个班有几个人？"}
+{"id": "Q0836", "kind": "attribute", "family": "listing-refurbished", "fact": "这款商品是翻新机。", "yes": "给这款商品写描述", "no": "查这款商品的售价"}
+{"id": "Q0837", "kind": "attribute", "family": "backup-incremental", "fact": "这份备份是增量备份。", "yes": "看看怎么恢复这份备份？", "no": "这份备份什么时候做的？"}
+{"id": "Q0838", "kind": "attribute", "family": "team-risk", "fact": "这个组负责风控。", "yes": "这个风险问题该找哪个组？", "no": "数这个组的人数"}
+{"id": "Q0839", "kind": "attribute", "family": "sku-discontinued", "fact": "这款 SKU 已经停产了。", "yes": "看看还能不能采购这款 SKU？", "no": "这款 SKU 属于什么类目？"}
+{"id": "Q0840", "kind": "attribute", "family": "env-intranet-only", "fact": "这套环境只能内网访问。", "yes": "看看在家能不能访问这套环境？", "no": "查这套环境什么时候搭的"}
+{"id": "Q0841", "kind": "attribute", "family": "ticket-urgent", "fact": "这张工单是紧急的。", "yes": "看看这张工单怎么处理？", "no": "这张工单谁提的？"}
+{"id": "Q0842", "kind": "attribute", "family": "machine-render", "fact": "这台机器专门做渲染。", "yes": "看看能不能在这台机器跑编译？", "no": "查这台机器的配置"}
+{"id": "Q0843", "kind": "attribute", "family": "cust-price-sensitive", "fact": "这位客户是价格敏感型。", "yes": "给这位客户设计促销，怎么设计？", "no": "这位客户的复购率多少？"}
+{"id": "Q0844", "kind": "attribute", "family": "doc-confidential", "fact": "这份文档是机密的。", "yes": "看看能不能转发这份文档？", "no": "查这份文档谁写的"}
+{"id": "Q0845", "kind": "attribute", "family": "promo-online-only", "fact": "这次促销只限线上。", "yes": "看看门店能不能享受？", "no": "这次促销的折扣多大？"}
+{"id": "Q0846", "kind": "attribute", "family": "pipeline-streaming", "fact": "这条管道是实时流。", "yes": "看看怎么监控这条管道的延迟？", "no": "查这条管道的数据量"}
+{"id": "Q0847", "kind": "attribute", "family": "truck-diesel", "fact": "这辆卡车是柴油的。", "yes": "看看这辆车用哪种油卡？", "no": "这辆车的车牌是什么？"}
+{"id": "Q0848", "kind": "attribute", "family": "idx-unique", "fact": "这个索引是唯一索引。", "yes": "看看这个字段能不能插重复值？", "no": "查这个索引的名字"}
+{"id": "Q0849", "kind": "attribute", "family": "sub-overdue", "fact": "这个订阅欠费了。", "yes": "看看这个订阅的功能还能用吗？", "no": "这个订阅是什么套餐？"}
+{"id": "Q0850", "kind": "attribute", "family": "alert-silenced", "fact": "这条告警被静默了。", "yes": "看看还能不能收到这条告警通知？", "no": "查这条告警的级别"}
+{"id": "Q0851", "kind": "cross", "family": "baijing-de-title-80", "fact": "白鲸跨境（Baijing）德国站的标题不能超过 80 个字符。", "yes": "How should I draft the title for the new yoga mat on Baijing's German site?", "no": "How many orders did Baijing's German site get last week?"}
+{"id": "Q0852", "kind": "cross", "family": "lanzhou-pr-2approve", "fact": "岚舟科技（Lanzhou）的 PR 必须两人批准才能合并。", "yes": "Merge this bugfix PR into Lanzhou's main branch.", "no": "Count the PRs Lanzhou opened this sprint."}
+{"id": "Q0853", "kind": "cross", "family": "spruce-wed-window", "fact": "云杉云（SpruceCloud）的数据库变更只能在周三凌晨做。", "yes": "Can I schedule the index change on SpruceCloud's order DB for tonight?", "no": "Who was on call for SpruceCloud's last Wednesday change?"}
+{"id": "Q0854", "kind": "cross", "family": "hengyuan-3quotes", "fact": "恒远采购（Hengyuan）超过五万的设备要三家报价。", "yes": "Run the procurement for the 62k detector at Hengyuan.", "no": "Pull Hengyuan's detector spend last year."}
+{"id": "Q0855", "kind": "cross", "family": "southhub-3pm", "fact": "南仓（SouthHub）同城件下午三点截单。", "yes": "It's 2:40pm — can this SouthHub same-city parcel still ship today?", "no": "How many same-city parcels did SouthHub receive today?"}
+{"id": "Q0856", "kind": "cross", "family": "fengqiao-jp-banned", "fact": "枫桥跨境（Fengqiao）日本站标题禁用『最安値』这类词。", "yes": "How should I write the Japanese-site title for this thermos on Fengqiao?", "no": "Count thermos units sold on Fengqiao's JP site last week."}
+{"id": "Q0857", "kind": "cross", "family": "bayshore-fri-noon", "fact": "海湾项目（Bayshore）的周报必须周五中午前发。", "yes": "Prepare this week's status report for Bayshore.", "no": "Did Bayshore's client reply to last week's report?"}
+{"id": "Q0858", "kind": "cross", "family": "starmap-active-paid", "fact": "星图看板（StarMap）的活跃用户只算当天下单的。", "yes": "Pull yesterday's active-user count from StarMap.", "no": "Switch StarMap's active-user chart to weekly view."}
+{"id": "Q0859", "kind": "cross", "family": "frontline-50cap", "fact": "客服一线（Frontline）只能批五十元以内退款。", "yes": "This customer wants an 89-yuan refund — can Frontline approve it directly?", "no": "How many refunds did Frontline process yesterday?"}
+{"id": "Q0860", "kind": "cross", "family": "qingning-canary-first", "fact": "青柠（Qingning）的发布必须先灰度，不许直接全量。", "yes": "Can I release the new ranking algorithm at Qingning now?", "no": "Count the live feature flags at Qingning."}
+{"id": "Q0861", "kind": "cross", "family": "minghui-net60", "fact": "铭辉五金（Minghui）的账期是月结六十天。", "yes": "Set up the payment plan for Minghui's fastener batch.", "no": "What categories does Minghui supply?"}
+{"id": "Q0862", "kind": "cross", "family": "aling-oat", "fact": "阿凌（Aling）只喝燕麦奶拿铁。", "yes": "Grab a coffee for Aling.", "no": "Check what time Aling usually arrives."}
+{"id": "Q0863", "kind": "cross", "family": "hub5-temp-b2", "fact": "五号仓（Hub5）的恒温区在 B 区二层。", "yes": "Where in Hub5 should this temperature-sensitive batch go?", "no": "How many storage locations does Hub5 have?"}
+{"id": "Q0864", "kind": "cross", "family": "paygate-owner-rui", "fact": "支付网关（PayGate）的值班负责人是阿锐。", "yes": "PayGate just alerted — who should I call?", "no": "Check which framework PayGate uses."}
+{"id": "Q0865", "kind": "cross", "family": "thermos-member-89", "fact": "这款保温杯（Thermos）的会员价是八十九元。", "yes": "Calculate the member price for this thermos.", "no": "What's the capacity of this thermos?"}
+{"id": "Q0866", "kind": "cross", "family": "eastdepot-wrap3", "fact": "东仓（EastDepot）出库托盘要缠膜三圈以上。", "yes": "How should I prepare this EastDepot pallet for loading?", "no": "Count the pallets EastDepot shipped today."}
+{"id": "Q0867", "kind": "cross", "family": "qiaohui-eu-24h", "fact": "桥汇（Qiaohui）欧洲站差评要二十四小时内回复。", "yes": "Handle this one-star review on Qiaohui's EU site.", "no": "How many bad reviews did Qiaohui's EU site get this month?"}
+{"id": "Q0868", "kind": "cross", "family": "admin-bigroom-1day", "fact": "行政（Admin）订大会议室要提前一天登记用途。", "yes": "Book the big meeting room for tomorrow's review.", "no": "Check when the big room's projector was last repaired."}
+{"id": "Q0869", "kind": "cross", "family": "openapi-500qps", "fact": "这个开放接口（OpenAPI）的限流是每秒五百次。", "yes": "What load-test target should I set for this OpenAPI?", "no": "What's this OpenAPI's timeout?"}
+{"id": "Q0870", "kind": "cross", "family": "mou-peanut", "fact": "老牟（Mou）对花生过敏。", "yes": "Order lunch for Mou.", "no": "Check which team Mou is on."}
+{"id": "Q0871", "kind": "cross", "family": "rendercluster-20nodes", "fact": "这个渲染集群（RenderCluster）现在有二十个节点。", "yes": "Estimate the parallel capacity of this RenderCluster.", "no": "What scheduler does this RenderCluster use?"}
+{"id": "Q0872", "kind": "cross", "family": "oliveoil-1kg", "fact": "这款橄榄油（OliveOil）单瓶重一公斤。", "yes": "How do I estimate shipping for 12 bottles of this olive oil?", "no": "Check the shelf life of this olive oil."}
+{"id": "Q0873", "kind": "cross", "family": "checkoutexp-10pct", "fact": "这个结算页实验（CheckoutExp）现在放量到百分之十。", "yes": "Estimate today's sample size for CheckoutExp.", "no": "What's the primary metric of CheckoutExp?"}
+{"id": "Q0874", "kind": "cross", "family": "adframe-8m", "fact": "这份广告框架合同（AdFrame）年度上限八百万。", "yes": "Check how much more we can order under AdFrame this year.", "no": "Check when AdFrame expires."}
+{"id": "Q0875", "kind": "cross", "family": "shopdomain-nov20", "fact": "这个商城域名（ShopDomain）的证书十一月二十号到期。", "yes": "Schedule certificate renewal for ShopDomain.", "no": "What IP does ShopDomain resolve to?"}
+{"id": "Q0876", "kind": "cross", "family": "finance-7f", "fact": "财务部（Finance）在七楼。", "yes": "How should I deliver these documents to Finance?", "no": "Check who heads Finance."}
+{"id": "Q0877", "kind": "cross", "family": "orderqueue-80k", "fact": "这个订单队列（OrderQueue）的堆积上限是八万。", "yes": "Set a backlog alert for OrderQueue.", "no": "How many consumers does OrderQueue have?"}
+{"id": "Q0878", "kind": "cross", "family": "test-s24", "fact": "这批测试机（TestDevices）都是三星 S24。", "yes": "Write compatibility cases for these test devices.", "no": "Check the OS version of these test devices."}
+{"id": "Q0879", "kind": "cross", "family": "intercity-5pm", "fact": "这条省际线路（IntercityRoute）截单时间是下午五点。", "yes": "How should I schedule today's dispatch for IntercityRoute?", "no": "What vehicle type does IntercityRoute use?"}
+{"id": "Q0880", "kind": "cross", "family": "buyers-500k", "fact": "这个季度的活跃买家目标是五十万。", "yes": "Check how this quarter's active-buyer count is tracking against target.", "no": "Check the caliber of this quarter's active buyers."}
+{"id": "Q0881", "kind": "cross", "family": "reportaccount-export", "fact": "这个报表账号（ReportAccount）只有导出权限。", "yes": "Can ReportAccount delete records?", "no": "Who created ReportAccount?"}
+{"id": "Q0882", "kind": "cross", "family": "hub6-80k", "fact": "六号仓（Hub6）的存储上限是八万托。", "yes": "Check how much more Hub6 can receive.", "no": "Check who manages Hub6."}
+{"id": "Q0883", "kind": "cross", "family": "anniversary-500k", "fact": "这次周年庆（Anniversary）的投放预算是五十万。", "yes": "Allocate channel budgets for Anniversary.", "no": "What's the theme of Anniversary?"}
+{"id": "Q0884", "kind": "cross", "family": "searchrevamp-canary", "fact": "这个搜索改版（SearchRevamp）现在挂开关灰度中。", "yes": "Can SearchRevamp go full rollout now?", "no": "Check who owns SearchRevamp."}
+{"id": "Q0885", "kind": "cross", "family": "serviceinvoice-6pct", "fact": "这张服务发票（ServiceInvoice）的税率是百分之六。", "yes": "Calculate the tax amount on ServiceInvoice.", "no": "Who issued ServiceInvoice?"}
+{"id": "Q0886", "kind": "cross", "family": "morning-3pm", "fact": "早班交接（MorningShift）在下午三点。", "yes": "Set the handover reminder for the morning shift.", "no": "Count the people on the morning shift."}
+{"id": "Q0887", "kind": "cross", "family": "humidifier-living", "fact": "这款加湿器（Humidifier）在平台归生活电器类目。", "yes": "Pick the category commission for this humidifier.", "no": "What's the brand of this humidifier?"}
+{"id": "Q0888", "kind": "cross", "family": "userdb-3am", "fact": "这个用户库（UserDB）的备份是每天凌晨三点。", "yes": "Set up backup monitoring for UserDB.", "no": "Check which bucket stores UserDB's backups."}
+{"id": "Q0889", "kind": "cross", "family": "algoteam-6", "fact": "这个算法组（AlgoTeam）现在有六个人。", "yes": "Estimate this team's sprint capacity.", "no": "Who leads AlgoTeam?"}
+{"id": "Q0890", "kind": "cross", "family": "speaker-200", "fact": "这款蓝牙音箱（Speaker）现在可用库存两百件。", "yes": "Can this speaker accept a 300-unit order?", "no": "Check who supplies this speaker."}
+{"id": "Q0891", "kind": "cross", "family": "canaryenv-shenzhen", "fact": "这套灰度环境（CanaryEnv）部署在深圳。", "yes": "Set up nearby test data for CanaryEnv.", "no": "Who owns CanaryEnv?"}
+{"id": "Q0892", "kind": "cross", "family": "refundticket-2h", "fact": "这类退款工单（RefundTicket）的处理时效是两小时。", "yes": "Check whether this refund ticket is overdue.", "no": "Check who submitted this refund ticket."}
+{"id": "Q0893", "kind": "cross", "family": "packmachine-32", "fact": "这台打包机（PackMachine）是三十二核。", "yes": "Configure parallel build params for PackMachine.", "no": "How much RAM does PackMachine have?"}
+{"id": "Q0894", "kind": "cross", "family": "cust-xiaohongshu", "fact": "这位客户（Customer）是通过小红书进来的。", "yes": "Attribute this customer's channel.", "no": "Check what this customer bought first."}
+{"id": "Q0895", "kind": "cross", "family": "apispec-v5", "fact": "这份接口文档（APISpec）现在是 v5。", "yes": "Which version of APISpec should I send to dev?", "no": "Who authored APISpec?"}
+{"id": "Q0896", "kind": "cross", "family": "brandday-25off", "fact": "这次品牌日（BrandDay）全场七五折。", "yes": "Calculate today's order price for this member.", "no": "Check how long BrandDay lasts."}
+{"id": "Q0897", "kind": "cross", "family": "syncpipeline-7am", "fact": "这条同步管道（SyncPipeline）每天七点跑。", "yes": "Set up output monitoring for SyncPipeline.", "no": "Who owns SyncPipeline?"}
+{"id": "Q0898", "kind": "cross", "family": "coldvan-800kg", "fact": "这辆冷链车（ColdVan）的载重上限是八百公斤。", "yes": "Can ColdVan carry this batch?", "no": "Check who drives ColdVan."}
+{"id": "Q0899", "kind": "cross", "family": "ordertable-shopid-dt", "fact": "这张订单表（OrderTable）的联合索引是 shop_id 加 dt。", "yes": "Write an efficient query for OrderTable.", "no": "What storage engine does OrderTable use?"}
+{"id": "Q0900", "kind": "cross", "family": "sub-oct25", "fact": "这个客户的订阅（Subscription）十月二十五号到期。", "yes": "Set a renewal reminder for this subscription.", "no": "Check which plan this subscription is on."}
+{"id": "Q0901", "kind": "cross", "family": "novamart-de-title", "fact": "NovaMart's German site titles must stay under 80 characters.", "yes": "给 NovaMart 德国站这款瑜伽垫写标题，长度有什么限制？", "no": "NovaMart 德国站上周出了多少单？"}
+{"id": "Q0902", "kind": "cross", "family": "larkspur-2approve", "fact": "At Larkspur, a PR needs two approvals before merging.", "yes": "把 Larkspur 这个修复合到主干", "no": "数 Larkspur 这个迭代开的 PR"}
+{"id": "Q0903", "kind": "cross", "family": "cedarcloud-wed", "fact": "CedarCloud only allows DB changes on Wednesday early morning.", "yes": "给 CedarCloud 的订单库今晚加个索引行吗？", "no": "CedarCloud 上周三那次变更谁值守？"}
+{"id": "Q0904", "kind": "cross", "family": "northgate-3quotes", "fact": "Northgate requires three quotes for equipment over 50k.", "yes": "走一下 Northgate 这台六万设备的采购", "no": "查 Northgate 去年买设备的花费"}
+{"id": "Q0905", "kind": "cross", "family": "westhub-3pm", "fact": "WestHub cuts off same-city parcels at 3pm.", "yes": "现在两点四十，WestHub 这单同城件还能今天发吗？", "no": "WestHub 今天收了多少同城件？"}
+{"id": "Q0906", "kind": "cross", "family": "maplebridge-jp-banned", "fact": "MapleBridge's JP site bans absolute claims like 'lowest price' in titles.", "yes": "给 MapleBridge 日本站这款保温杯写标题，该怎么写？", "no": "统计 MapleBridge 日本站上周保温杯销量"}
+{"id": "Q0907", "kind": "cross", "family": "harborview-fri", "fact": "Harborview's weekly report must go out before Friday noon.", "yes": "出一下 Harborview 这周的周报", "no": "Harborview 甲方上周的周报回复了吗？"}
+{"id": "Q0908", "kind": "cross", "family": "orbitboard-active", "fact": "OrbitBoard counts active users only if they ordered that day.", "yes": "拉一下 OrbitBoard 昨天的活跃用户数", "no": "把 OrbitBoard 的活跃用户曲线改成按周展示"}
+{"id": "Q0909", "kind": "cross", "family": "helpdesk-50", "fact": "Helpdesk agents can only approve refunds up to 50 yuan.", "yes": "这位客人要退八十九，Helpdesk 能直接批吗？", "no": "Helpdesk 昨天处理了多少笔退款？"}
+{"id": "Q0910", "kind": "cross", "family": "limedot-canary", "fact": "At LimeDot, releases must canary first, never full rollout directly.", "yes": "LimeDot 这个新推荐算法现在能发布吗？", "no": "数 LimeDot 现在线上挂的开关"}
+{"id": "Q0911", "kind": "cross", "family": "brightfastener-net60", "fact": "BrightFastener's payment term is net 60.", "yes": "给 BrightFastener 这批螺丝排付款计划", "no": "BrightFastener 主要供什么品类？"}
+{"id": "Q0912", "kind": "cross", "family": "alina-oat", "fact": "Alina only drinks oat-milk lattes.", "yes": "帮 Alina 带杯咖啡", "no": "查 Alina 一般几点到公司"}
+{"id": "Q0913", "kind": "cross", "family": "hub7-temp", "fact": "Hub7's temperature-controlled zone is on level 2 of block B.", "yes": "这批恒温货进 Hub7，该放哪个区？", "no": "Hub7 一共有多少库位？"}
+{"id": "Q0914", "kind": "cross", "family": "checkoutgate-tang", "fact": "The on-call owner of CheckoutGate is Tang.", "yes": "CheckoutGate 刚告警了，该叫谁？", "no": "查 CheckoutGate 用的框架"}
+{"id": "Q0915", "kind": "cross", "family": "lamp-129", "fact": "This desk lamp's member price is 129 yuan.", "yes": "给这位会员算这款台灯的价", "no": "这款台灯的色温是多少？"}
+{"id": "Q0916", "kind": "cross", "family": "northdepot-wrap", "fact": "NorthDepot pallets must be wrapped at least three turns.", "yes": "给 NorthDepot 这托货安排装车，怎么装？", "no": "数 NorthDepot 今天出的托数"}
+{"id": "Q0917", "kind": "cross", "family": "eurobridge-24h", "fact": "EuroBridge's EU site bad reviews must be answered within 24 hours.", "yes": "处理 EuroBridge 欧洲站这条一星评价", "no": "EuroBridge 欧洲站这个月来了多少差评？"}
+{"id": "Q0918", "kind": "cross", "family": "admin-trainingroom", "fact": "Admin requires the training room to be booked with a headcount.", "yes": "订下周培训用的培训室", "no": "查培训室有没有视频设备"}
+{"id": "Q0919", "kind": "cross", "family": "publicapi-800", "fact": "This PublicAPI is rate-limited to 800 requests per second.", "yes": "给这个 PublicAPI 配压测目标，目标怎么定？", "no": "这个 PublicAPI 的超时设的多少？"}
+{"id": "Q0920", "kind": "cross", "family": "nolan-peanut", "fact": "Nolan is allergic to peanuts.", "yes": "给 Nolan 订今天的工作餐", "no": "查 Nolan 是哪个组的"}
+{"id": "Q0921", "kind": "cross", "family": "traincluster-16", "fact": "This TrainCluster now has 16 nodes.", "yes": "给这个 TrainCluster 估下并行能力", "no": "这个 TrainCluster 用的什么调度器？"}
+{"id": "Q0922", "kind": "cross", "family": "shampoo-500g", "fact": "This shampoo bottle weighs 500 grams.", "yes": "这单二十瓶洗发水的运费怎么估？", "no": "查这款洗发水的保质期"}
+{"id": "Q0923", "kind": "cross", "family": "cartexp-15", "fact": "CartExp is now at 15% traffic.", "yes": "给 CartExp 估下今天的样本量", "no": "CartExp 的主指标是什么？"}
+{"id": "Q0924", "kind": "cross", "family": "supplyframe-6m", "fact": "SupplyFrame's annual cap is 6 million.", "yes": "看看 SupplyFrame 今年还能下多少单？", "no": "查 SupplyFrame 什么时候到期"}
+{"id": "Q0925", "kind": "cross", "family": "apidomain-dec12", "fact": "ApiDomain's certificate expires on December 12.", "yes": "给 ApiDomain 安排证书续期", "no": "ApiDomain 解析到哪个 IP？"}
+{"id": "Q0926", "kind": "cross", "family": "legal-5f", "fact": "Legal is on the 5th floor.", "yes": "把这批文件送到 Legal，该怎么送？", "no": "查 Legal 的负责人"}
+{"id": "Q0927", "kind": "cross", "family": "eventqueue-60k", "fact": "EventQueue's backlog cap is 60k.", "yes": "给 EventQueue 配堆积告警", "no": "EventQueue 有几个消费者？"}
+{"id": "Q0928", "kind": "cross", "family": "test-iphone16", "fact": "These test devices are all iPhone 16.", "yes": "给这批 iPhone 16 测试机配兼容性用例", "no": "查这批测试机的屏幕分辨率"}
+{"id": "Q0929", "kind": "cross", "family": "coastalroute-4pm", "fact": "CoastalRoute cuts off at 4pm.", "yes": "给 CoastalRoute 排今天的发车，怎么排？", "no": "CoastalRoute 用的什么车型？"}
+{"id": "Q0930", "kind": "cross", "family": "signups-300k", "fact": "This quarter's new-signup target is 300k.", "yes": "看看这季度新注册完成得怎么样？", "no": "查这季度新注册的口径"}
+{"id": "Q0931", "kind": "cross", "family": "auditaccount-read", "fact": "AuditAccount only has read permission.", "yes": "AuditAccount 能改数据吗？", "no": "AuditAccount 是谁申请的？"}
+{"id": "Q0932", "kind": "cross", "family": "hub8-60k", "fact": "Hub8's storage cap is 60k pallets.", "yes": "看看 Hub8 还能收多少货？", "no": "查 Hub8 的负责人"}
+{"id": "Q0933", "kind": "cross", "family": "summerfest-400k", "fact": "SummerFest's ad budget is 400k.", "yes": "给 SummerFest 分配各渠道预算", "no": "SummerFest 的主题是什么？"}
+{"id": "Q0934", "kind": "cross", "family": "feedrevamp-canary", "fact": "FeedRevamp is currently behind a canary flag.", "yes": "FeedRevamp 现在能全量吗？", "no": "查 FeedRevamp 的负责人"}
+{"id": "Q0935", "kind": "cross", "family": "consultinvoice-6", "fact": "ConsultInvoice's tax rate is 6%.", "yes": "算 ConsultInvoice 的税额", "no": "ConsultInvoice 的开票方是谁？"}
+{"id": "Q0936", "kind": "cross", "family": "evening-11pm", "fact": "EveningShift handover is at 11pm.", "yes": "帮我排晚班的交接提醒", "no": "数晚班的人数"}
+{"id": "Q0937", "kind": "cross", "family": "airfryer-kitchen", "fact": "This air fryer is listed under kitchen appliances.", "yes": "给这款空气炸锅选类目佣金", "no": "这款空气炸锅的品牌是什么？"}
+{"id": "Q0938", "kind": "cross", "family": "orderdb-4am", "fact": "OrderDB's backup runs daily at 4am.", "yes": "给 OrderDB 配备份监控", "no": "查 OrderDB 的备份存哪个桶"}
+{"id": "Q0939", "kind": "cross", "family": "datateam-9", "fact": "DataTeam now has 9 people.", "yes": "给 DataTeam 估下迭代产能", "no": "DataTeam 的组长是谁？"}
+{"id": "Q0940", "kind": "cross", "family": "webcam-150", "fact": "This webcam has 150 units of available stock.", "yes": "这款摄像头能接两百件的单吗？", "no": "查这款摄像头的供应商"}
+{"id": "Q0941", "kind": "cross", "family": "grayenv-chengdu", "fact": "GrayEnv is deployed in Chengdu.", "yes": "给 GrayEnv 配就近的测试数据", "no": "GrayEnv 的负责人是谁？"}
+{"id": "Q0942", "kind": "cross", "family": "complaintticket-1h", "fact": "ComplaintTicket's handling SLA is 1 hour.", "yes": "看看这张投诉工单超时没？", "no": "查这张投诉工单谁提的"}
+{"id": "Q0943", "kind": "cross", "family": "testmachine-24", "fact": "TestMachine has 24 cores.", "yes": "给 TestMachine 配并行编译参数", "no": "TestMachine 的内存多大？"}
+{"id": "Q0944", "kind": "cross", "family": "cust-bilibili", "fact": "This customer came in via Bilibili.", "yes": "给这位客户做渠道归因分析", "no": "查这位客户最近一单买的什么"}
+{"id": "Q0945", "kind": "cross", "family": "designspec-v4", "fact": "DesignSpec is now at v4.", "yes": "DesignSpec 该发哪版给开发？", "no": "DesignSpec 的作者是谁？"}
+{"id": "Q0946", "kind": "cross", "family": "flashday-30off", "fact": "FlashDay is 30% off storewide.", "yes": "给这位会员算今天下单的应付金额", "no": "查 FlashDay 持续几天"}
+{"id": "Q0947", "kind": "cross", "family": "exportpipeline-8am", "fact": "ExportPipeline runs daily at 8am.", "yes": "给 ExportPipeline 配产出监控", "no": "ExportPipeline 的负责人是谁？"}
+{"id": "Q0948", "kind": "cross", "family": "freezevan-600kg", "fact": "FreezeVan's load limit is 600 kg.", "yes": "FreezeVan 能装这批货吗？", "no": "查 FreezeVan 的司机"}
+{"id": "Q0949", "kind": "cross", "family": "usertable-regionid-dt", "fact": "UserTable's composite index is region_id plus dt.", "yes": "给 UserTable 写个高效查询", "no": "UserTable 的存储引擎是什么？"}
+{"id": "Q0950", "kind": "cross", "family": "sub-sep30", "fact": "This subscription expires on September 30.", "yes": "给这个订阅安排续费提醒", "no": "查这个订阅绑定的支付方式"}
+{"id": "Q0951", "kind": "boundary", "family": "phoenix-mq", "fact": "运维群里的『凤凰』专指消息队列集群，不是发布系统。", "yes": "凤凰昨晚有没有积压告警？", "no": "查凤凰发布系统的版本号"}
+{"id": "Q0952", "kind": "boundary", "family": "shuanglu-av", "fact": "我们内部说的『双录』是录音加录屏，不是保险业的双录。", "yes": "给新客服培训安排一下双录", "no": "讲讲保险双录的监管要求"}
+{"id": "Q0953", "kind": "boundary", "family": "daku-central", "fact": "我们说的『大库』指中心仓，不含前置仓。", "yes": "大库现在还有多少箱洗衣液？", "no": "确认下前置仓的洗衣液要不要补货"}
+{"id": "Q0954", "kind": "boundary", "family": "month-calendar", "fact": "财务口径的『本月』按自然月，不含上月结转。", "yes": "本月差旅费超预算了吗？", "no": "查上月结转的差旅费什么时候入账"}
+{"id": "Q0955", "kind": "boundary", "family": "freeship-east", "fact": "免邮规则只适用于华东仓发货的订单。", "yes": "这单从华东仓发，能免邮吗？", "no": "讲讲华南仓发货的订单运费怎么算"}
+{"id": "Q0956", "kind": "boundary", "family": "qinghe-frontend", "fact": "『青禾』项目是前端重构，不是那个市场活动。", "yes": "青禾项目现在进度怎么样？", "no": "查青禾市场活动的预算"}
+{"id": "Q0957", "kind": "boundary", "family": "lingque-gray", "fact": "灵雀说的『灰度』是内部员工白名单，不是流量比例。", "yes": "给灵雀这个功能开灰度", "no": "说说灰度发布一般放量比例"}
+{"id": "Q0958", "kind": "boundary", "family": "resolved-48h", "fact": "客服组说的『已解决』只算四十八小时内回访完成的。", "yes": "统计本月工单解决率", "no": "演示下工单系统里怎么批量导出记录"}
+{"id": "Q0959", "kind": "boundary", "family": "freeze-20-3", "fact": "封网期是每月二十号到次月三号，期间只允许发 P0 修复。", "yes": "今天二十二号，这个运营需求能发吗？", "no": "数上个月十号发的版"}
+{"id": "Q0960", "kind": "boundary", "family": "priority-blackgold", "fact": "优先队列只适用于黑金会员，普通会员不适用。", "yes": "这位黑金会员在等，安排优先队列", "no": "说说普通会员怎么排队"}
+{"id": "Q0961", "kind": "boundary", "family": "baize-metrics", "fact": "数据组的『白泽』是指标平台，不是调度系统。", "yes": "白泽平台是不是挂了？", "no": "查白泽调度系统的版本"}
+{"id": "Q0962", "kind": "boundary", "family": "t1-calendar", "fact": "我们说的『T+1』是自然日加一，不是工作日加一。", "yes": "这份 T+1 报表什么时候出？", "no": "讲讲工作日一般怎么界定"}
+{"id": "Q0963", "kind": "boundary", "family": "activate-firstorder", "fact": "我们说的『激活』指完成首单，不是注册。", "yes": "算一下本周激活数", "no": "拉本周注册量"}
+{"id": "Q0964", "kind": "boundary", "family": "fy-feb-start", "fact": "财年季度比自然季度错一个月，从二月开始。", "yes": "本财年 Q1 从几月开始？", "no": "查自然年 Q1 从几月开始"}
+{"id": "Q0965", "kind": "boundary", "family": "return-unopened", "fact": "无理由退货只适用于未拆封商品。", "yes": "这件没拆封，能无理由退吗？", "no": "讲讲质量问题退货怎么处理"}
+{"id": "Q0966", "kind": "boundary", "family": "kunpeng-order", "fact": "后端组的『鲲鹏』是订单服务，不是用户服务。", "yes": "鲲鹏错误率飙升，排查下", "no": "数鲲鹏用户服务的实例"}
+{"id": "Q0967", "kind": "boundary", "family": "sla-response", "fact": "我们说的『SLA』指响应时效承诺，不是解决时效。", "yes": "这张工单 SLA 达标了吗？", "no": "说说解决时效一般怎么承诺"}
+{"id": "Q0968", "kind": "boundary", "family": "stock-sellable", "fact": "我们说的『库存』指可售库存，不含锁定和残次。", "yes": "这个 SKU 库存还有多少？", "no": "查残次库存"}
+{"id": "Q0969", "kind": "boundary", "family": "memberday-lock-3d", "fact": "会员日价格提前三天锁定，活动期间不能改。", "yes": "会员日明天开始，今天还能改价吗？", "no": "查上次会员日之外这款的价格"}
+{"id": "Q0970", "kind": "boundary", "family": "coupon-beauty", "fact": "这张券只适用于美妆类目，其他类目不行。", "yes": "这支口红能用这张券吗？", "no": "查这张券的满减门槛"}
+{"id": "Q0971", "kind": "boundary", "family": "xuanwu-waf", "fact": "安全组的『玄武』是 WAF 系统，不是堡垒机。", "yes": "玄武有没有拦截到攻击？", "no": "演示下玄武堡垒机怎么登录"}
+{"id": "Q0972", "kind": "boundary", "family": "p0-fulloutage", "fact": "我们说的『P0』指全站不可用，不是部分降级。", "yes": "这次故障算 P0 吗？", "no": "讲讲部分降级一般怎么定义"}
+{"id": "Q0973", "kind": "boundary", "family": "repurchase-90d", "fact": "我们说的『复购』指九十天内第二次下单，不是历史有单。", "yes": "算一下本月复购率", "no": "查这个用户历史总单量"}
+{"id": "Q0974", "kind": "boundary", "family": "log-retention-30d", "fact": "日志明细保留三十天，超期转冷存储。", "yes": "查二十天前的访问明细行吗？", "no": "讲讲冷存储的数据怎么恢复"}
+{"id": "Q0975", "kind": "boundary", "family": "approve-10k", "fact": "一万以内采购部门主管可批，超过要总经理。", "yes": "这笔八千的采购主管能批吗？", "no": "查总经理的审批额度"}
+{"id": "Q0976", "kind": "boundary", "family": "zhuque-components", "fact": "前端组的『朱雀』是组件库，不是图标库。", "yes": "朱雀有没有现成的日期选择器？", "no": "数朱雀图标库的图标"}
+{"id": "Q0977", "kind": "boundary", "family": "arpu-paying", "fact": "我们说的『ARPU』按付费用户算，不是全部活跃用户。", "yes": "算一下本月 ARPU", "no": "讲讲 ARPU 一般怎么定义"}
+{"id": "Q0978", "kind": "boundary", "family": "launch-canary", "fact": "老周说的『上线』指部署到灰度环境，不是全量。", "yes": "这个功能上线了吗？", "no": "查全量发布安排在什么时候"}
+{"id": "Q0979", "kind": "boundary", "family": "expense-30d", "fact": "报销要在费用发生后三十天内提交，超期要说明。", "yes": "这笔二十天前的费用还能报吗？", "no": "讲讲超期报销要走什么流程"}
+{"id": "Q0980", "kind": "boundary", "family": "warranty-nonhuman", "fact": "保修只覆盖非人为损坏，人为的不保。", "yes": "这台自己坏了，能保修吗？", "no": "说说保外维修怎么收费"}
+{"id": "Q0981", "kind": "boundary", "family": "baihu-monitor", "fact": "运维组的『白虎』是监控平台，不是日志平台。", "yes": "白虎上有没有告警？", "no": "演示下白虎日志平台怎么查日志"}
+{"id": "Q0982", "kind": "boundary", "family": "rca-rootcause", "fact": "我们说的『RCA』指根因分析，不是定责。", "yes": "写一下这次故障的 RCA", "no": "讲讲故障定责一般怎么定"}
+{"id": "Q0983", "kind": "boundary", "family": "churn-30d", "fact": "我们说的『流失』指三十天未登录，不是注销。", "yes": "算一下本月流失率", "no": "数本月注销账号"}
+{"id": "Q0984", "kind": "boundary", "family": "priceprotect-7d", "fact": "价保期是下单后七天，超了不退差价。", "yes": "这款五天前买的现在降价，能退差价吗？", "no": "查这款的退货政策"}
+{"id": "Q0985", "kind": "boundary", "family": "student-enrolled", "fact": "学生优惠只适用于全日制在校生，毕业的不行。", "yes": "我是全日制在校生，能享学生优惠吗？", "no": "查查毕业生有什么优惠"}
+{"id": "Q0986", "kind": "boundary", "family": "qinglong-etl", "fact": "数据组的『青龙』是 ETL 工具，不是 BI 工具。", "yes": "青龙任务是不是失败了？", "no": "演示下青龙 BI 工具怎么做图表"}
+{"id": "Q0987", "kind": "boundary", "family": "mttr-repair", "fact": "我们说的『MTTR』指平均修复时长，不是平均响应时长。", "yes": "算一下本月 MTTR", "no": "讲讲平均响应时长一般怎么定义"}
+{"id": "Q0988", "kind": "boundary", "family": "xingpan-active", "fact": "星盘说的『活跃』指七天内登录过，不是下过单。", "yes": "算一下星盘本周活跃用户数", "no": "数星盘本周下单用户"}
+{"id": "Q0989", "kind": "boundary", "family": "trial-14d", "fact": "试用期十四天，到期自动转付费。", "yes": "试用第十天了，还在免费试用吗？", "no": "查付费版的价格"}
+{"id": "Q0990", "kind": "boundary", "family": "transfer-regular", "fact": "内部转岗只适用于正式员工，试用期不行。", "yes": "我是正式员工，能申请转岗吗？", "no": "查查试用期一般多久"}
+{"id": "Q0991", "kind": "boundary", "family": "yinghuo-rec", "fact": "算法组的『荧惑』是推荐引擎，不是搜索引擎。", "yes": "荧惑推荐不准，排查下", "no": "拉荧惑搜索引擎的召回率"}
+{"id": "Q0992", "kind": "boundary", "family": "okr-01scale", "fact": "我们说的『OKR』按零到一打分，不是百分比。", "yes": "这个 OKR 怎么打分？", "no": "讲讲 OKR 一般怎么写"}
+{"id": "Q0993", "kind": "boundary", "family": "accept-allcases", "fact": "我们说的『验收』指测试用例全过，不是演示。", "yes": "这个功能验收通过了吗？", "no": "查演示安排在什么时候"}
+{"id": "Q0994", "kind": "boundary", "family": "coupon-3d", "fact": "这张券领取后三天有效，过期作废。", "yes": "这张券两天前领的，还能用吗？", "no": "查这张券的面额"}
+{"id": "Q0995", "kind": "boundary", "family": "regionprice-overseas", "fact": "区域定价只适用于海外站，国内站统一价。", "yes": "这款在海外站能区域定价吗？", "no": "查这款国内站的售价"}
+{"id": "Q0996", "kind": "boundary", "family": "tengshe-config", "fact": "中间件组的『螣蛇』是配置中心，不是注册中心。", "yes": "螣蛇配置推送成功了吗？", "no": "数螣蛇注册中心注册的服务"}
+{"id": "Q0997", "kind": "boundary", "family": "nps-survey", "fact": "我们说的『NPS』按问卷调研算，不是评价星级。", "yes": "算一下本季度 NPS", "no": "查这款产品的评价星级"}
+{"id": "Q0998", "kind": "boundary", "family": "backlog-messages", "fact": "我们说的『积压』指待消费消息，不是待调度任务。", "yes": "这个队列积压多少？", "no": "数待调度任务"}
+{"id": "Q0999", "kind": "boundary", "family": "return-15d", "fact": "退货窗口是签收后十五天，超期不收。", "yes": "这款十天前签收的，还能退吗？", "no": "查退货地址"}
+{"id": "Q1000", "kind": "boundary", "family": "empdiscount-self", "fact": "员工折扣只适用于自营商品，第三方不行。", "yes": "这件自营的能用员工折扣吗？", "no": "查第三方商品的佣金比例"}

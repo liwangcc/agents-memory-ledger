@@ -1,0 +1,563 @@
+{
+  "decision_sha256": "e583165bb615d6398aa90b3d688fd273b1a4017065f55e050896ddf47eb1ee4c",
+  "dev_sha256": {
+    "J": "28ce96426e1c66564d037ef559a3dbbc902f4ec4ca969d9df52351f838d5ae1b",
+    "S": "a3ce251d6ce127ddf3c71a37a4b6de68e25168b0ffd49a66f8cb95fa7a252118"
+  },
+  "frozen_utc": "2026-12-19T02:43:27.882401+00:00",
+  "models": {
+    "instinct-2b-bf16": {
+      "cuts": {
+        "budget": 0.7,
+        "original": 0.2,
+        "primary": 0.5,
+        "recall_floor": 0.16
+      },
+      "model": {
+        "path": "training/runs/judge-instinct-2b-20261218-1/epoch-3/instinct.safetensors",
+        "selection": {
+          "dev_sha256": "859f6a03da4993cfebc1ff78cfb71a9d8aa420d594e3c8330e39cb8524e17ae8",
+          "epoch": 3,
+          "epochs": [
+            {
+              "epoch": 1,
+              "files": {
+                "adapter_config.json": "7156d5d3221bb1967a0f19e1909df2a6c3cf44ec161d06997beb53d1f7aa216a",
+                "adapter_model.safetensors": "446d5dd2455468f4bab9404d73bf5f5eac2ec83ddb1cf499e3f81b7c2566c6a7",
+                "instinct.safetensors": "aa33d0921e644e95a9e23564305a8518e4a8e75c97f60553b19b5820d3ced312",
+                "internal.json": "43700347db06423d68f571166bec96f806b13dd6f71b2067213e6b3a22e70fc0"
+              },
+              "stats": {
+                "added": {
+                  "loss": 0.34943980866277147,
+                  "missed": 0,
+                  "n": 121,
+                  "wrong": 16,
+                  "yes": 65
+                },
+                "all": {
+                  "loss": 0.10577890647088707,
+                  "missed": 2,
+                  "n": 3339,
+                  "wrong": 152,
+                  "yes": 439
+                },
+                "history": {
+                  "loss": 0.04448317749468242,
+                  "missed": 2,
+                  "n": 2592,
+                  "wrong": 42,
+                  "yes": 87
+                },
+                "scene": {
+                  "loss": 0.5184717822209645,
+                  "missed": 0,
+                  "n": 286,
+                  "wrong": 74,
+                  "yes": 97
+                },
+                "task": {
+                  "loss": 0.13920654728436446,
+                  "missed": 0,
+                  "n": 340,
+                  "wrong": 20,
+                  "yes": 190
+                }
+              }
+            },
+            {
+              "epoch": 2,
+              "files": {
+                "adapter_config.json": "7156d5d3221bb1967a0f19e1909df2a6c3cf44ec161d06997beb53d1f7aa216a",
+                "adapter_model.safetensors": "9d22a01807efe64399922664cc46ea374461ce29331b1d4c8492ae1131f36e80",
+                "instinct.safetensors": "6484741d0832777231aef8074b57e1ac85a2acb3326df8d3c6d89f0b03c0fe7d",
+                "internal.json": "48de01fcec9ed3275f59439e1465a67518438db30493efc3fba56c3b0f461c2c"
+              },
+              "stats": {
+                "added": {
+                  "loss": 0.21758220130344555,
+                  "missed": 0,
+                  "n": 121,
+                  "wrong": 6,
+                  "yes": 65
+                },
+                "all": {
+                  "loss": 0.10394899561044069,
+                  "missed": 9,
+                  "n": 3339,
+                  "wrong": 59,
+                  "yes": 439
+                },
+                "history": {
+                  "loss": 0.044445368987738064,
+                  "missed": 4,
+                  "n": 2592,
+                  "wrong": 18,
+                  "yes": 87
+                },
+                "scene": {
+                  "loss": 0.5459081662146291,
+                  "missed": 1,
+                  "n": 286,
+                  "wrong": 27,
+                  "yes": 97
+                },
+                "task": {
+                  "loss": 0.14537093538806928,
+                  "missed": 4,
+                  "n": 340,
+                  "wrong": 8,
+                  "yes": 190
+                }
+              }
+            },
+            {
+              "epoch": 3,
+              "files": {
+                "adapter_config.json": "7156d5d3221bb1967a0f19e1909df2a6c3cf44ec161d06997beb53d1f7aa216a",
+                "adapter_model.safetensors": "26083bd0f8e3ec94e07bef8862af6051a34adf1e715ad4d877077c3f192f1c0f",
+                "instinct.safetensors": "db39cba3acb750d7c20de26e97455668d32105022afe242c70142392b902e01e",
+                "internal.json": "2282e786963bb847ee9ac13c382e1e9a75e6438f3678af2ab2cd4ecc5de28c05"
+              },
+              "stats": {
+                "added": {
+                  "loss": 0.05945444757491313,
+                  "missed": 3,
+                  "n": 121,
+                  "wrong": 0,
+                  "yes": 65
+                },
+                "all": {
+                  "loss": 0.05702076866953609,
+                  "missed": 12,
+                  "n": 3339,
+                  "wrong": 46,
+                  "yes": 439
+                },
+                "history": {
+                  "loss": 0.04024290063179322,
+                  "missed": 2,
+                  "n": 2592,
+                  "wrong": 29,
+                  "yes": 87
+                },
+                "scene": {
+                  "loss": 0.20115108602125628,
+                  "missed": 2,
+                  "n": 286,
+                  "wrong": 13,
+                  "yes": 97
+                },
+                "task": {
+                  "loss": 0.0628222040921447,
+                  "missed": 5,
+                  "n": 340,
+                  "wrong": 4,
+                  "yes": 190
+                }
+              }
+            }
+          ],
+          "manifest_sha256": "508831e2c10b162068efe300b1c524d795e285eb9665d3c04ffc06e5ee5c3611",
+          "run": "judge-instinct-2b-20261218-1"
+        },
+        "sha256": "db39cba3acb750d7c20de26e97455668d32105022afe242c70142392b902e01e"
+      }
+    },
+    "instinct-2b-int8": {
+      "cuts": {
+        "budget": 0.75,
+        "original": 0.2,
+        "primary": 0.55,
+        "recall_floor": 0.2
+      },
+      "model": {
+        "path": "training/runs/judge-instinct-2b-20261218-1/epoch-3/instinct.safetensors",
+        "selection": {
+          "dev_sha256": "859f6a03da4993cfebc1ff78cfb71a9d8aa420d594e3c8330e39cb8524e17ae8",
+          "epoch": 3,
+          "epochs": [
+            {
+              "epoch": 1,
+              "files": {
+                "adapter_config.json": "7156d5d3221bb1967a0f19e1909df2a6c3cf44ec161d06997beb53d1f7aa216a",
+                "adapter_model.safetensors": "446d5dd2455468f4bab9404d73bf5f5eac2ec83ddb1cf499e3f81b7c2566c6a7",
+                "instinct.safetensors": "aa33d0921e644e95a9e23564305a8518e4a8e75c97f60553b19b5820d3ced312",
+                "internal.json": "43700347db06423d68f571166bec96f806b13dd6f71b2067213e6b3a22e70fc0"
+              },
+              "stats": {
+                "added": {
+                  "loss": 0.34943980866277147,
+                  "missed": 0,
+                  "n": 121,
+                  "wrong": 16,
+                  "yes": 65
+                },
+                "all": {
+                  "loss": 0.10577890647088707,
+                  "missed": 2,
+                  "n": 3339,
+                  "wrong": 152,
+                  "yes": 439
+                },
+                "history": {
+                  "loss": 0.04448317749468242,
+                  "missed": 2,
+                  "n": 2592,
+                  "wrong": 42,
+                  "yes": 87
+                },
+                "scene": {
+                  "loss": 0.5184717822209645,
+                  "missed": 0,
+                  "n": 286,
+                  "wrong": 74,
+                  "yes": 97
+                },
+                "task": {
+                  "loss": 0.13920654728436446,
+                  "missed": 0,
+                  "n": 340,
+                  "wrong": 20,
+                  "yes": 190
+                }
+              }
+            },
+            {
+              "epoch": 2,
+              "files": {
+                "adapter_config.json": "7156d5d3221bb1967a0f19e1909df2a6c3cf44ec161d06997beb53d1f7aa216a",
+                "adapter_model.safetensors": "9d22a01807efe64399922664cc46ea374461ce29331b1d4c8492ae1131f36e80",
+                "instinct.safetensors": "6484741d0832777231aef8074b57e1ac85a2acb3326df8d3c6d89f0b03c0fe7d",
+                "internal.json": "48de01fcec9ed3275f59439e1465a67518438db30493efc3fba56c3b0f461c2c"
+              },
+              "stats": {
+                "added": {
+                  "loss": 0.21758220130344555,
+                  "missed": 0,
+                  "n": 121,
+                  "wrong": 6,
+                  "yes": 65
+                },
+                "all": {
+                  "loss": 0.10394899561044069,
+                  "missed": 9,
+                  "n": 3339,
+                  "wrong": 59,
+                  "yes": 439
+                },
+                "history": {
+                  "loss": 0.044445368987738064,
+                  "missed": 4,
+                  "n": 2592,
+                  "wrong": 18,
+                  "yes": 87
+                },
+                "scene": {
+                  "loss": 0.5459081662146291,
+                  "missed": 1,
+                  "n": 286,
+                  "wrong": 27,
+                  "yes": 97
+                },
+                "task": {
+                  "loss": 0.14537093538806928,
+                  "missed": 4,
+                  "n": 340,
+                  "wrong": 8,
+                  "yes": 190
+                }
+              }
+            },
+            {
+              "epoch": 3,
+              "files": {
+                "adapter_config.json": "7156d5d3221bb1967a0f19e1909df2a6c3cf44ec161d06997beb53d1f7aa216a",
+                "adapter_model.safetensors": "26083bd0f8e3ec94e07bef8862af6051a34adf1e715ad4d877077c3f192f1c0f",
+                "instinct.safetensors": "db39cba3acb750d7c20de26e97455668d32105022afe242c70142392b902e01e",
+                "internal.json": "2282e786963bb847ee9ac13c382e1e9a75e6438f3678af2ab2cd4ecc5de28c05"
+              },
+              "stats": {
+                "added": {
+                  "loss": 0.05945444757491313,
+                  "missed": 3,
+                  "n": 121,
+                  "wrong": 0,
+                  "yes": 65
+                },
+                "all": {
+                  "loss": 0.05702076866953609,
+                  "missed": 12,
+                  "n": 3339,
+                  "wrong": 46,
+                  "yes": 439
+                },
+                "history": {
+                  "loss": 0.04024290063179322,
+                  "missed": 2,
+                  "n": 2592,
+                  "wrong": 29,
+                  "yes": 87
+                },
+                "scene": {
+                  "loss": 0.20115108602125628,
+                  "missed": 2,
+                  "n": 286,
+                  "wrong": 13,
+                  "yes": 97
+                },
+                "task": {
+                  "loss": 0.0628222040921447,
+                  "missed": 5,
+                  "n": 340,
+                  "wrong": 4,
+                  "yes": 190
+                }
+              }
+            }
+          ],
+          "manifest_sha256": "508831e2c10b162068efe300b1c524d795e285eb9665d3c04ffc06e5ee5c3611",
+          "run": "judge-instinct-2b-20261218-1"
+        },
+        "sha256": "db39cba3acb750d7c20de26e97455668d32105022afe242c70142392b902e01e"
+      }
+    },
+    "old-instinct-2b-bf16": {
+      "cuts": {
+        "original": 0.2
+      },
+      "model": {
+        "path": "models/instinct-2b/adapter-24l-e2.safetensors",
+        "selection": null,
+        "sha256": "3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2"
+      }
+    },
+    "old-instinct-2b-int8": {
+      "cuts": {
+        "original": 0.2
+      },
+      "model": {
+        "path": "models/instinct-2b/adapter-24l-e2.safetensors",
+        "selection": null,
+        "sha256": "3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2"
+      }
+    },
+    "old-standard": {
+      "cuts": {
+        "original": 0.2
+      },
+      "model": {
+        "path": "models/recall-lora/adapter.safetensors",
+        "selection": null,
+        "sha256": "5cbe35ca4e4d38bc4dcbdfc607f1e7b8d12d59f9b73cde74e7eef1569e12bde8"
+      }
+    },
+    "standard": {
+      "cuts": {
+        "budget": 0.25,
+        "original": 0.2,
+        "primary": 0.05,
+        "recall_floor": 0.02
+      },
+      "model": {
+        "path": "training/runs/judge-q3r-0.6b-20261218-1/epoch-3/adapter_model.safetensors",
+        "selection": {
+          "dev_sha256": "53189b9881bdb3a166ac956f55d27f06df288110572012ccd231165c77af1921",
+          "epoch": 3,
+          "epochs": [
+            {
+              "epoch": 1,
+              "files": {
+                "adapter_config.json": "caab6e93b12b5ec014de5d958c68dbeac2042ce3043cca941e43410340c1dc3d",
+                "adapter_model.safetensors": "06f91c0a7ba75a5d40408e75aba12963ff8edf533c63711ef59d522f420dd2c5",
+                "internal.json": "0005ab7faa5d1e442cc0681c5521481324213aaed09d8ae83baafa11faf3013e"
+              },
+              "stats": {
+                "added": {
+                  "loss": 0.3241465091480787,
+                  "missed": 2,
+                  "n": 121,
+                  "wrong": 16,
+                  "yes": 65
+                },
+                "all": {
+                  "loss": 0.0820893931325323,
+                  "missed": 19,
+                  "n": 3339,
+                  "wrong": 89,
+                  "yes": 439
+                },
+                "history": {
+                  "loss": 0.02158792928936074,
+                  "missed": 8,
+                  "n": 2592,
+                  "wrong": 12,
+                  "yes": 87
+                },
+                "scene": {
+                  "loss": 0.36831466497625065,
+                  "missed": 1,
+                  "n": 286,
+                  "wrong": 42,
+                  "yes": 97
+                },
+                "task": {
+                  "loss": 0.21641426223934437,
+                  "missed": 8,
+                  "n": 340,
+                  "wrong": 19,
+                  "yes": 190
+                }
+              }
+            },
+            {
+              "epoch": 2,
+              "files": {
+                "adapter_config.json": "caab6e93b12b5ec014de5d958c68dbeac2042ce3043cca941e43410340c1dc3d",
+                "adapter_model.safetensors": "45f7fc0acf61848087bdcaa12833fb17a2ff0256d1dd4d0cf9cdf7e4019bbb95",
+                "internal.json": "1f360c50e4d90a040838027d2baa2ce3ff752a3a30ceb94f465cb1251835d0b7"
+              },
+              "stats": {
+                "added": {
+                  "loss": 0.22779202373583785,
+                  "missed": 8,
+                  "n": 121,
+                  "wrong": 2,
+                  "yes": 65
+                },
+                "all": {
+                  "loss": 0.07961962823596354,
+                  "missed": 39,
+                  "n": 3339,
+                  "wrong": 44,
+                  "yes": 439
+                },
+                "history": {
+                  "loss": 0.02243923596688874,
+                  "missed": 12,
+                  "n": 2592,
+                  "wrong": 7,
+                  "yes": 87
+                },
+                "scene": {
+                  "loss": 0.40049900986150366,
+                  "missed": 2,
+                  "n": 286,
+                  "wrong": 30,
+                  "yes": 97
+                },
+                "task": {
+                  "loss": 0.1928879040037652,
+                  "missed": 17,
+                  "n": 340,
+                  "wrong": 5,
+                  "yes": 190
+                }
+              }
+            },
+            {
+              "epoch": 3,
+              "files": {
+                "adapter_config.json": "caab6e93b12b5ec014de5d958c68dbeac2042ce3043cca941e43410340c1dc3d",
+                "adapter_model.safetensors": "53e70963711ddb679c20f45237bbbbe7419def57bbf5fee1f59448be04c22228",
+                "internal.json": "3a1e85691c9ffe8019cd8bcdad3938b015581d9d59570d4ca12960a57706a82d"
+              },
+              "stats": {
+                "added": {
+                  "loss": 0.2891983198162851,
+                  "missed": 11,
+                  "n": 121,
+                  "wrong": 2,
+                  "yes": 65
+                },
+                "all": {
+                  "loss": 0.07276081071425816,
+                  "missed": 65,
+                  "n": 3339,
+                  "wrong": 16,
+                  "yes": 439
+                },
+                "history": {
+                  "loss": 0.0288787104067561,
+                  "missed": 19,
+                  "n": 2592,
+                  "wrong": 5,
+                  "yes": 87
+                },
+                "scene": {
+                  "loss": 0.20349025119892336,
+                  "missed": 11,
+                  "n": 286,
+                  "wrong": 8,
+                  "yes": 97
+                },
+                "task": {
+                  "loss": 0.2203044737056872,
+                  "missed": 24,
+                  "n": 340,
+                  "wrong": 1,
+                  "yes": 190
+                }
+              }
+            }
+          ],
+          "manifest_sha256": "df029403075d9a8f2dface7bb98422d16e19e5a02142977689af44624b70d47c",
+          "run": "judge-q3r-0.6b-20261218-1"
+        },
+        "sha256": "53e70963711ddb679c20f45237bbbbe7419def57bbf5fee1f59448be04c22228"
+      }
+    }
+  },
+  "policy_sha256": "09b7f26c4b203ddfd9f7bbfea40c37aabf42342f959ce389170bbf071cb8a742",
+  "profiles": {
+    "instinct-2b-bf16": {
+      "calibration_sha256": "8925b6a797ca9a759af770afd4dbd759e3552768cf91501633b87d39f503a04f",
+      "cuts": {
+        "budget": 0.7,
+        "original": 0.2,
+        "primary": 0.5,
+        "recall_floor": 0.16
+      },
+      "epoch": 3,
+      "input_sha256": {
+        "instinct-2b-bf16": "eb71a0fb05217a41dd0aa98e35a18f9830cb21f296739829e774e1982affc895",
+        "old-instinct-2b-bf16": "739dcf954974cdca2fad6f262201b26caf505702b8117f543d53cfe01d8ce8db"
+      },
+      "matched": false,
+      "within_budget": false
+    },
+    "instinct-2b-int8": {
+      "calibration_sha256": "096f4ec620ca9e2ba5288209ce8398b0a8af4190b8d50f1232bd77b8300e1546",
+      "cuts": {
+        "budget": 0.75,
+        "original": 0.2,
+        "primary": 0.55,
+        "recall_floor": 0.2
+      },
+      "epoch": 3,
+      "input_sha256": {
+        "instinct-2b-int8": "dcb12fffc1dfdabf0eedf1033130952a91772742545ba52cfa22223ce0cbb722",
+        "old-instinct-2b-int8": "3141d21d44219acb0e9a71ed03502bf3b75b2edc484333a827f453cb1542a051"
+      },
+      "matched": false,
+      "within_budget": false
+    },
+    "standard": {
+      "calibration_sha256": "08707f5f2e11dbefd9520b66fc5e72790e42dba7aaadbb637dbc2da4abb0f829",
+      "cuts": {
+        "budget": 0.25,
+        "original": 0.2,
+        "primary": 0.05,
+        "recall_floor": 0.02
+      },
+      "epoch": 3,
+      "input_sha256": {
+        "old-standard": "dd7e2094591da256e438aa66c6a0005cf5c55b41e3c5c7656a7f8b2a80be87d2",
+        "standard": "37387185eabac028f662f9f8fb472d7d5f2dfe4ef7b465140641964ffa85bd8c"
+      },
+      "matched": false,
+      "within_budget": false
+    }
+  },
+  "scoring_sha256": "6ee1a90952dbd5d42b3d612e2ba233e6f4a32a8b97c7ed20b36e8a771d5bded5"
+}

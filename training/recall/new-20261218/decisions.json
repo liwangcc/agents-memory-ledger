@@ -1,0 +1,7 @@
+{
+ "note": "2026-12-18 label decisions after cross-checking (crosscheck.py) and the user's review of every dropped pair. Ids only; the pairs themselves come from the writer files in this folder.",
+ "files": ["gpt.jsonl", "qwen.jsonl", "gpt-2.jsonl"],
+ "flip_no_to_yes": ["Q008/no", "Q018/no", "Q022/no", "Q034/no", "Q036/no", "G042/no", "G070/no", "G084/no", "G393/no"],
+ "kept_as_written_after_checker_dropped": ["Q096/bridge", "G116/no", "G217/no", "G387/no"],
+ "everything_else": "as written"
+}

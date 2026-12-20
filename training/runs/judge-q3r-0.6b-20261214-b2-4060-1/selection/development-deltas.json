@@ -1,0 +1,827 @@
+{
+  "b1_sha256": "967ba03ffdc920301fbf2441a67e4c05e4e1f46e35704620677946525fa2ab3a",
+  "diagnosis_sha256": "8eec9c76a43b6458ad23d1e7eda35451d7709c3e492f8a3fb9e83d45aef5094a",
+  "epochs": [
+    {
+      "epoch": 1,
+      "internal2932_diffs": [
+        {
+          "internal": -7.875,
+          "key": "task-v2/Q0993/no",
+          "position": 2930,
+          "selection": -7.75
+        },
+        {
+          "internal": -4.375,
+          "key": "task-v2/Q0996/no",
+          "position": 2932,
+          "selection": -4.25
+        }
+      ],
+      "jdev_comparisons": {
+        "higher": 1425,
+        "lower": 17,
+        "tie": 1
+      },
+      "lost_vs_live": [
+        {
+          "addable": true,
+          "also_lost_in_b1": true,
+          "base": true,
+          "cos": 0.5314559936523438,
+          "key": "household|en|q023",
+          "location": "pointer",
+          "negatives": 8,
+          "negatives_higher": 1,
+          "negatives_tied": 0,
+          "p": 0.10251382949094046,
+          "rank": 2,
+          "reason": "below_threshold",
+          "strict": -1.0,
+          "target": "walk_dog_neighbour",
+          "words": true
+        },
+        {
+          "addable": true,
+          "also_lost_in_b1": true,
+          "base": false,
+          "cos": 0.5556864738464355,
+          "key": "household|en|q040",
+          "location": "absent",
+          "negatives": 9,
+          "negatives_higher": 0,
+          "negatives_tied": 0,
+          "p": 0.13172981161597544,
+          "rank": 1,
+          "reason": "below_threshold",
+          "strict": -3.75,
+          "target": "wifi_password_note",
+          "words": false
+        },
+        {
+          "addable": true,
+          "also_lost_in_b1": true,
+          "base": true,
+          "cos": 0.624881386756897,
+          "key": "household|ru|q024",
+          "location": "pointer",
+          "negatives": 8,
+          "negatives_higher": 0,
+          "negatives_tied": 0,
+          "p": 0.17499601707757323,
+          "rank": 3,
+          "reason": "below_threshold",
+          "strict": 0.125,
+          "target": "sonia_homework",
+          "words": true
+        },
+        {
+          "addable": true,
+          "also_lost_in_b1": true,
+          "base": true,
+          "cos": 0.560136079788208,
+          "key": "household|ru|q025",
+          "location": "pointer",
+          "negatives": 8,
+          "negatives_higher": 0,
+          "negatives_tied": 0,
+          "p": 0.10901666141983571,
+          "rank": 2,
+          "reason": "below_threshold",
+          "strict": -0.875,
+          "target": "lena_license",
+          "words": true
+        },
+        {
+          "addable": true,
+          "also_lost_in_b1": false,
+          "base": false,
+          "cos": 0.5706397294998169,
+          "key": "household|zh|q040",
+          "location": "absent",
+          "negatives": 9,
+          "negatives_higher": 0,
+          "negatives_tied": 0,
+          "p": 0.18647188644921533,
+          "rank": 1,
+          "reason": "below_threshold",
+          "strict": -3.0,
+          "target": "wifi_password_note",
+          "words": false
+        },
+        {
+          "addable": true,
+          "also_lost_in_b1": true,
+          "base": true,
+          "cos": 0.4913156032562256,
+          "key": "synthetic_zh|zh|P4",
+          "location": "absent",
+          "negatives": 9,
+          "negatives_higher": 0,
+          "negatives_tied": 0,
+          "p": 0.08502705473309422,
+          "rank": 6,
+          "reason": "below_threshold",
+          "strict": -1.375,
+          "target": "4",
+          "words": true
+        },
+        {
+          "addable": true,
+          "also_lost_in_b1": true,
+          "base": false,
+          "cos": 0.5550415515899658,
+          "key": "synthetic_zh|zh|P7",
+          "location": "absent",
+          "negatives": 9,
+          "negatives_higher": 0,
+          "negatives_tied": 0,
+          "p": 0.16649838918102094,
+          "rank": 1,
+          "reason": "below_threshold",
+          "strict": -3.25,
+          "target": "8",
+          "words": false
+        }
+      ],
+      "reference100_diffs": [
+        {
+          "internal": -3.625,
+          "key": "lib_10/4/a1",
+          "position": 97,
+          "selection": -3.5
+        },
+        {
+          "internal": -5.5,
+          "key": "lib_10/4/a4",
+          "position": 100,
+          "selection": -5.625
+        }
+      ],
+      "scene_delta": {
+        "g-002": {
+          "exact": 1,
+          "noise": -3,
+          "targets": 0
+        },
+        "g-003": {
+          "exact": 1,
+          "noise": -1,
+          "targets": 0
+        },
+        "g-005": {
+          "exact": 0,
+          "noise": 0,
+          "targets": 0
+        },
+        "g-020": {
+          "exact": 0,
+          "noise": -1,
+          "targets": 1
+        },
+        "g-033": {
+          "exact": 2,
+          "noise": -3,
+          "targets": 0
+        },
+        "g-047": {
+          "exact": 0,
+          "noise": -1,
+          "targets": 0
+        },
+        "g-056": {
+          "exact": 4,
+          "noise": -4,
+          "targets": 0
+        },
+        "g-061": {
+          "exact": 0,
+          "noise": -3,
+          "targets": 0
+        },
+        "g-067": {
+          "exact": 4,
+          "noise": -7,
+          "targets": 0
+        },
+        "g-083": {
+          "exact": 0,
+          "noise": -1,
+          "targets": 0
+        },
+        "m-005": {
+          "exact": 1,
+          "noise": -2,
+          "targets": 0
+        },
+        "m-022": {
+          "exact": 2,
+          "noise": -2,
+          "targets": 0
+        },
+        "m-033": {
+          "exact": 2,
+          "noise": -2,
+          "targets": 0
+        },
+        "m-047": {
+          "exact": 2,
+          "noise": -2,
+          "targets": 0
+        },
+        "m-085": {
+          "exact": 0,
+          "noise": 0,
+          "targets": 0
+        },
+        "m-086": {
+          "exact": 2,
+          "noise": -2,
+          "targets": 0
+        },
+        "m-091": {
+          "exact": 0,
+          "noise": 0,
+          "targets": 0
+        },
+        "m-093": {
+          "exact": 0,
+          "noise": 0,
+          "targets": 0
+        },
+        "m-094": {
+          "exact": 1,
+          "noise": -1,
+          "targets": 0
+        },
+        "m-097": {
+          "exact": 1,
+          "noise": -1,
+          "targets": 0
+        }
+      }
+    },
+    {
+      "epoch": 2,
+      "internal2932_diffs": [
+        {
+          "internal": 5.125,
+          "key": "task-v2/Q0993/yes",
+          "position": 2929,
+          "selection": 5.25
+        },
+        {
+          "internal": -12.5,
+          "key": "task-v2/Q0993/no",
+          "position": 2930,
+          "selection": -12.625
+        }
+      ],
+      "jdev_comparisons": {
+        "higher": 1413,
+        "lower": 28,
+        "tie": 2
+      },
+      "lost_vs_live": [
+        {
+          "addable": true,
+          "also_lost_in_b1": true,
+          "base": true,
+          "cos": 0.5314559936523438,
+          "key": "household|en|q023",
+          "location": "pointer",
+          "negatives": 8,
+          "negatives_higher": 1,
+          "negatives_tied": 0,
+          "p": 0.156015996178466,
+          "rank": 2,
+          "reason": "below_threshold",
+          "strict": -0.125,
+          "target": "walk_dog_neighbour",
+          "words": true
+        },
+        {
+          "addable": true,
+          "also_lost_in_b1": true,
+          "base": false,
+          "cos": 0.5252216458320618,
+          "key": "household|en|q036",
+          "location": "absent",
+          "negatives": 9,
+          "negatives_higher": 0,
+          "negatives_tied": 0,
+          "p": 0.10986947880918947,
+          "rank": 1,
+          "reason": "below_threshold",
+          "strict": -4.125,
+          "target": "lena_reads",
+          "words": false
+        },
+        {
+          "addable": true,
+          "also_lost_in_b1": false,
+          "base": false,
+          "cos": 0.6378512382507324,
+          "key": "household|en|q037",
+          "location": "absent",
+          "negatives": 9,
+          "negatives_higher": 0,
+          "negatives_tied": 0,
+          "p": 0.19713069612851028,
+          "rank": 1,
+          "reason": "below_threshold",
+          "strict": -2.875,
+          "target": "andrey_run",
+          "words": false
+        },
+        {
+          "addable": true,
+          "also_lost_in_b1": true,
+          "base": false,
+          "cos": 0.5556864738464355,
+          "key": "household|en|q040",
+          "location": "absent",
+          "negatives": 9,
+          "negatives_higher": 2,
+          "negatives_tied": 0,
+          "p": 0.016519602503296676,
+          "rank": 1,
+          "reason": "below_threshold",
+          "strict": -7.75,
+          "target": "wifi_password_note",
+          "words": false
+        },
+        {
+          "addable": false,
+          "also_lost_in_b1": true,
+          "base": true,
+          "cos": 0.5969793200492859,
+          "key": "household|ru|q019",
+          "location": "pointer",
+          "negatives": 11,
+          "negatives_higher": 0,
+          "negatives_tied": 0,
+          "p": 0.13874833535945139,
+          "rank": 2,
+          "reason": "below_threshold",
+          "strict": -0.375,
+          "target": "sonia_swim",
+          "words": true
+        },
+        {
+          "addable": true,
+          "also_lost_in_b1": false,
+          "base": true,
+          "cos": 0.560136079788208,
+          "key": "household|ru|q025",
+          "location": "absent",
+          "negatives": 8,
+          "negatives_higher": 0,
+          "negatives_tied": 0,
+          "p": 0.08502705473309422,
+          "rank": 2,
+          "reason": "below_threshold",
+          "strict": -1.375,
+          "target": "lena_license",
+          "words": true
+        },
+        {
+          "addable": true,
+          "also_lost_in_b1": false,
+          "base": true,
+          "cos": 0.6297125220298767,
+          "key": "household|zh|q022",
+          "location": "pointer",
+          "negatives": 9,
+          "negatives_higher": 0,
+          "negatives_tied": 0,
+          "p": 0.10901666141983571,
+          "rank": 2,
+          "reason": "below_threshold",
+          "strict": -0.875,
+          "target": "pavel_bd",
+          "words": true
+        },
+        {
+          "addable": true,
+          "also_lost_in_b1": false,
+          "base": true,
+          "cos": 0.6787942051887512,
+          "key": "household|zh|q025",
+          "location": "absent",
+          "negatives": 8,
+          "negatives_higher": 0,
+          "negatives_tied": 0,
+          "p": 0.09778999881824471,
+          "rank": 1,
+          "reason": "below_threshold",
+          "strict": -5.375,
+          "target": "andrey_license",
+          "words": true
+        },
+        {
+          "addable": true,
+          "also_lost_in_b1": false,
+          "base": true,
+          "cos": 0.6637836694717407,
+          "key": "household|zh|q025",
+          "location": "absent",
+          "negatives": 8,
+          "negatives_higher": 0,
+          "negatives_tied": 0,
+          "p": 0.054302627566822775,
+          "rank": 2,
+          "reason": "below_threshold",
+          "strict": -2.25,
+          "target": "lena_license",
+          "words": true
+        },
+        {
+          "addable": true,
+          "also_lost_in_b1": true,
+          "base": false,
+          "cos": 0.4926134943962097,
+          "key": "household|zh|q033",
+          "location": "absent",
+          "negatives": 9,
+          "negatives_higher": 0,
+          "negatives_tied": 0,
+          "p": 0.08571025882583737,
+          "rank": 1,
+          "reason": "below_threshold",
+          "strict": -4.625,
+          "target": "dima_hates",
+          "words": false
+        },
+        {
+          "addable": true,
+          "also_lost_in_b1": true,
+          "base": false,
+          "cos": 0.5404858589172363,
+          "key": "household|zh|q038",
+          "location": "absent",
+          "negatives": 9,
+          "negatives_higher": 0,
+          "negatives_tied": 0,
+          "p": 0.13979724502482238,
+          "rank": 1,
+          "reason": "below_threshold",
+          "strict": -3.625,
+          "target": "irina_bread",
+          "words": false
+        },
+        {
+          "addable": true,
+          "also_lost_in_b1": true,
+          "base": false,
+          "cos": 0.5706397294998169,
+          "key": "household|zh|q040",
+          "location": "absent",
+          "negatives": 9,
+          "negatives_higher": 2,
+          "negatives_tied": 0,
+          "p": 0.008373288823469832,
+          "rank": 1,
+          "reason": "below_threshold",
+          "strict": -9.0,
+          "target": "wifi_password_note",
+          "words": false
+        },
+        {
+          "addable": true,
+          "also_lost_in_b1": true,
+          "base": true,
+          "cos": 0.4913156032562256,
+          "key": "synthetic_zh|zh|P4",
+          "location": "pointer",
+          "negatives": 9,
+          "negatives_higher": 0,
+          "negatives_tied": 0,
+          "p": 0.17499601707757323,
+          "rank": 6,
+          "reason": "below_threshold",
+          "strict": 0.125,
+          "target": "4",
+          "words": true
+        },
+        {
+          "addable": true,
+          "also_lost_in_b1": true,
+          "base": false,
+          "cos": 0.5550415515899658,
+          "key": "synthetic_zh|zh|P7",
+          "location": "absent",
+          "negatives": 9,
+          "negatives_higher": 1,
+          "negatives_tied": 0,
+          "p": 0.1167781947450505,
+          "rank": 1,
+          "reason": "below_threshold",
+          "strict": -4.0,
+          "target": "8",
+          "words": false
+        },
+        {
+          "addable": true,
+          "also_lost_in_b1": false,
+          "base": false,
+          "cos": 0.5243164896965027,
+          "key": "synthetic_zh|zh|P10",
+          "location": "absent",
+          "negatives": 9,
+          "negatives_higher": 0,
+          "negatives_tied": 0,
+          "p": 0.16649838918102094,
+          "rank": 1,
+          "reason": "below_threshold",
+          "strict": -3.25,
+          "target": "29",
+          "words": false
+        }
+      ],
+      "reference100_diffs": [
+        {
+          "internal": -6.75,
+          "key": "lib_10/4/a1",
+          "position": 97,
+          "selection": -6.875
+        },
+        {
+          "internal": -6.125,
+          "key": "lib_10/4/a2",
+          "position": 98,
+          "selection": -6.0
+        },
+        {
+          "internal": -15.625,
+          "key": "lib_10/4/a3",
+          "position": 99,
+          "selection": -15.75
+        },
+        {
+          "internal": -10.5,
+          "key": "lib_10/4/a4",
+          "position": 100,
+          "selection": -10.75
+        }
+      ],
+      "scene_delta": {
+        "g-002": {
+          "exact": 2,
+          "noise": -4,
+          "targets": 0
+        },
+        "g-003": {
+          "exact": 1,
+          "noise": -1,
+          "targets": 0
+        },
+        "g-005": {
+          "exact": 2,
+          "noise": -2,
+          "targets": 0
+        },
+        "g-020": {
+          "exact": 1,
+          "noise": -2,
+          "targets": 0
+        },
+        "g-033": {
+          "exact": 2,
+          "noise": -3,
+          "targets": 0
+        },
+        "g-047": {
+          "exact": 0,
+          "noise": -1,
+          "targets": 0
+        },
+        "g-056": {
+          "exact": 3,
+          "noise": -4,
+          "targets": -1
+        },
+        "g-061": {
+          "exact": 0,
+          "noise": -3,
+          "targets": 0
+        },
+        "g-067": {
+          "exact": 5,
+          "noise": -8,
+          "targets": 0
+        },
+        "g-083": {
+          "exact": 1,
+          "noise": -3,
+          "targets": 0
+        },
+        "m-005": {
+          "exact": 1,
+          "noise": -2,
+          "targets": 0
+        },
+        "m-022": {
+          "exact": 2,
+          "noise": -2,
+          "targets": 0
+        },
+        "m-033": {
+          "exact": 2,
+          "noise": -2,
+          "targets": 0
+        },
+        "m-047": {
+          "exact": 2,
+          "noise": -2,
+          "targets": 0
+        },
+        "m-085": {
+          "exact": 3,
+          "noise": -3,
+          "targets": 0
+        },
+        "m-086": {
+          "exact": 3,
+          "noise": -3,
+          "targets": 0
+        },
+        "m-091": {
+          "exact": 0,
+          "noise": 0,
+          "targets": 0
+        },
+        "m-093": {
+          "exact": 0,
+          "noise": 0,
+          "targets": 0
+        },
+        "m-094": {
+          "exact": 1,
+          "noise": -1,
+          "targets": 0
+        },
+        "m-097": {
+          "exact": 2,
+          "noise": -2,
+          "targets": 0
+        }
+      }
+    },
+    {
+      "epoch": 3,
+      "internal2932_diffs": [
+        {
+          "internal": -7.25,
+          "key": "task-v2/Q0993/no",
+          "position": 2930,
+          "selection": -7.125
+        },
+        {
+          "internal": 1.0,
+          "key": "task-v2/Q0996/yes",
+          "position": 2931,
+          "selection": 0.875
+        },
+        {
+          "internal": -4.0,
+          "key": "task-v2/Q0996/no",
+          "position": 2932,
+          "selection": -4.125
+        }
+      ],
+      "jdev_comparisons": {
+        "higher": 1429,
+        "lower": 14
+      },
+      "lost_vs_live": [],
+      "reference100_diffs": [
+        {
+          "internal": 0.75,
+          "key": "lib_10/4/a1",
+          "position": 97,
+          "selection": 0.625
+        },
+        {
+          "internal": 0.25,
+          "key": "lib_10/4/a2",
+          "position": 98,
+          "selection": 0.0
+        },
+        {
+          "internal": -3.5,
+          "key": "lib_10/4/a4",
+          "position": 100,
+          "selection": -3.625
+        }
+      ],
+      "scene_delta": {
+        "g-002": {
+          "exact": 1,
+          "noise": -3,
+          "targets": 0
+        },
+        "g-003": {
+          "exact": 1,
+          "noise": -1,
+          "targets": 0
+        },
+        "g-005": {
+          "exact": 2,
+          "noise": -2,
+          "targets": 0
+        },
+        "g-020": {
+          "exact": 0,
+          "noise": 0,
+          "targets": 1
+        },
+        "g-033": {
+          "exact": 2,
+          "noise": -3,
+          "targets": 0
+        },
+        "g-047": {
+          "exact": 0,
+          "noise": 0,
+          "targets": 0
+        },
+        "g-056": {
+          "exact": 3,
+          "noise": -3,
+          "targets": 0
+        },
+        "g-061": {
+          "exact": 0,
+          "noise": -2,
+          "targets": 0
+        },
+        "g-067": {
+          "exact": 4,
+          "noise": -6,
+          "targets": 0
+        },
+        "g-083": {
+          "exact": 1,
+          "noise": -3,
+          "targets": 0
+        },
+        "m-005": {
+          "exact": 1,
+          "noise": -1,
+          "targets": 1
+        },
+        "m-022": {
+          "exact": 1,
+          "noise": -1,
+          "targets": 0
+        },
+        "m-033": {
+          "exact": 2,
+          "noise": -2,
+          "targets": 0
+        },
+        "m-047": {
+          "exact": 2,
+          "noise": -2,
+          "targets": 0
+        },
+        "m-085": {
+          "exact": 1,
+          "noise": -1,
+          "targets": 0
+        },
+        "m-086": {
+          "exact": 3,
+          "noise": -3,
+          "targets": 0
+        },
+        "m-091": {
+          "exact": 0,
+          "noise": 0,
+          "targets": 0
+        },
+        "m-093": {
+          "exact": 0,
+          "noise": 0,
+          "targets": 0
+        },
+        "m-094": {
+          "exact": 1,
+          "noise": -1,
+          "targets": 0
+        },
+        "m-097": {
+          "exact": 1,
+          "noise": -1,
+          "targets": 0
+        }
+      }
+    }
+  ],
+  "live_jdev_comparisons": {
+    "higher": 1416,
+    "lower": 26,
+    "tie": 1
+  }
+}

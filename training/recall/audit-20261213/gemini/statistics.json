@@ -1,0 +1,2032 @@
+{
+  "independent_sha256": "6d59b63b5ddd2e512a229cec3a1d121702f1d518ce575759c46a1d3d272817c7",
+  "scope": {
+    "libraries": 27,
+    "messages": 971,
+    "pairs": 23304
+  },
+  "overall_confusion": {
+    "orig_YES__rev_YES": 777,
+    "orig_NO__rev_NO": 22338,
+    "orig_NO__rev_UNCERTAIN": 99,
+    "orig_NO__rev_YES": 84,
+    "orig_YES__rev_NO": 3,
+    "orig_YES__rev_UNCERTAIN": 3
+  },
+  "totals": {
+    "orig_yes": 783,
+    "orig_no": 22521,
+    "rev_yes": 861,
+    "rev_no": 22341,
+    "rev_uncertain": 102,
+    "orig_pos_ratio": 0.0336,
+    "rev_pos_ratio": 0.03695,
+    "total_disagreements_including_uncertain": 189,
+    "strict_disagreements_yes_no_only": 87,
+    "orig_no_rev_yes": 84,
+    "orig_yes_rev_no": 3,
+    "orig_no_rev_uncertain": 99,
+    "orig_yes_rev_uncertain": 3
+  },
+  "by_original_kind": {
+    "d": {
+      "messages": 270,
+      "total_pairs": 6480,
+      "orig_yes_pairs": 270,
+      "confusion": {
+        "orig_YES__rev_YES": 270,
+        "orig_NO__rev_NO": 6204,
+        "orig_NO__rev_YES": 4,
+        "orig_NO__rev_UNCERTAIN": 2
+      },
+      "orig_target_count_dist": {
+        "1": 270
+      },
+      "rev_target_count_dist": {
+        "1": 266,
+        "2": 4
+      }
+    },
+    "i": {
+      "messages": 108,
+      "total_pairs": 2592,
+      "orig_yes_pairs": 108,
+      "confusion": {
+        "orig_NO__rev_NO": 2460,
+        "orig_YES__rev_YES": 108,
+        "orig_NO__rev_UNCERTAIN": 17,
+        "orig_NO__rev_YES": 7
+      },
+      "orig_target_count_dist": {
+        "1": 108
+      },
+      "rev_target_count_dist": {
+        "1": 102,
+        "2": 5,
+        "3": 1
+      }
+    },
+    "m": {
+      "messages": 108,
+      "total_pairs": 2592,
+      "orig_yes_pairs": 218,
+      "confusion": {
+        "orig_YES__rev_YES": 215,
+        "orig_NO__rev_NO": 2353,
+        "orig_NO__rev_YES": 11,
+        "orig_NO__rev_UNCERTAIN": 10,
+        "orig_YES__rev_NO": 2,
+        "orig_YES__rev_UNCERTAIN": 1
+      },
+      "orig_target_count_dist": {
+        "2": 106,
+        "3": 2
+      },
+      "rev_target_count_dist": {
+        "1": 2,
+        "2": 94,
+        "3": 12
+      }
+    },
+    "s": {
+      "messages": 162,
+      "total_pairs": 3888,
+      "orig_yes_pairs": 0,
+      "confusion": {
+        "orig_NO__rev_NO": 3888
+      },
+      "orig_target_count_dist": {
+        "0": 162
+      },
+      "rev_target_count_dist": {
+        "0": 162
+      }
+    },
+    "t": {
+      "messages": 161,
+      "total_pairs": 3864,
+      "orig_yes_pairs": 187,
+      "confusion": {
+        "orig_NO__rev_NO": 3546,
+        "orig_NO__rev_UNCERTAIN": 69,
+        "orig_YES__rev_YES": 184,
+        "orig_NO__rev_YES": 62,
+        "orig_YES__rev_NO": 1,
+        "orig_YES__rev_UNCERTAIN": 2
+      },
+      "orig_target_count_dist": {
+        "1": 135,
+        "2": 26
+      },
+      "rev_target_count_dist": {
+        "1": 99,
+        "2": 44,
+        "3": 14,
+        "4": 3,
+        "5": 1
+      }
+    },
+    "u": {
+      "messages": 162,
+      "total_pairs": 3888,
+      "orig_yes_pairs": 0,
+      "confusion": {
+        "orig_NO__rev_NO": 3887,
+        "orig_NO__rev_UNCERTAIN": 1
+      },
+      "orig_target_count_dist": {
+        "0": 162
+      },
+      "rev_target_count_dist": {
+        "0": 162
+      }
+    }
+  },
+  "by_language": {
+    "de": {
+      "libraries": 1,
+      "messages": 36,
+      "orig_yes_pairs": 28,
+      "rev_yes_pairs": 32,
+      "confusion": {
+        "orig_YES__rev_YES": 28,
+        "orig_NO__rev_NO": 829,
+        "orig_NO__rev_YES": 4,
+        "orig_NO__rev_UNCERTAIN": 3
+      }
+    },
+    "en": {
+      "libraries": 6,
+      "messages": 216,
+      "orig_yes_pairs": 174,
+      "rev_yes_pairs": 186,
+      "confusion": {
+        "orig_YES__rev_YES": 171,
+        "orig_NO__rev_NO": 4979,
+        "orig_NO__rev_UNCERTAIN": 16,
+        "orig_NO__rev_YES": 15,
+        "orig_YES__rev_NO": 1,
+        "orig_YES__rev_UNCERTAIN": 2
+      }
+    },
+    "ja": {
+      "libraries": 1,
+      "messages": 36,
+      "orig_yes_pairs": 30,
+      "rev_yes_pairs": 32,
+      "confusion": {
+        "orig_YES__rev_YES": 30,
+        "orig_NO__rev_NO": 830,
+        "orig_NO__rev_UNCERTAIN": 2,
+        "orig_NO__rev_YES": 2
+      }
+    },
+    "ru": {
+      "libraries": 1,
+      "messages": 36,
+      "orig_yes_pairs": 29,
+      "rev_yes_pairs": 30,
+      "confusion": {
+        "orig_YES__rev_YES": 29,
+        "orig_NO__rev_NO": 832,
+        "orig_NO__rev_YES": 1,
+        "orig_NO__rev_UNCERTAIN": 2
+      }
+    },
+    "zh": {
+      "libraries": 18,
+      "messages": 647,
+      "orig_yes_pairs": 522,
+      "rev_yes_pairs": 581,
+      "confusion": {
+        "orig_YES__rev_YES": 519,
+        "orig_NO__rev_NO": 14868,
+        "orig_NO__rev_UNCERTAIN": 76,
+        "orig_NO__rev_YES": 62,
+        "orig_YES__rev_NO": 2,
+        "orig_YES__rev_UNCERTAIN": 1
+      }
+    }
+  },
+  "by_library": {
+    "lib_01": {
+      "orig_YES__rev_YES": 30,
+      "orig_NO__rev_NO": 830,
+      "orig_NO__rev_UNCERTAIN": 3,
+      "orig_NO__rev_YES": 1
+    },
+    "lib_02": {
+      "orig_YES__rev_YES": 30,
+      "orig_NO__rev_NO": 830,
+      "orig_NO__rev_YES": 3,
+      "orig_NO__rev_UNCERTAIN": 1
+    },
+    "lib_03": {
+      "orig_YES__rev_YES": 30,
+      "orig_NO__rev_NO": 823,
+      "orig_NO__rev_YES": 8,
+      "orig_NO__rev_UNCERTAIN": 3
+    },
+    "lib_04": {
+      "orig_YES__rev_YES": 29,
+      "orig_NO__rev_NO": 828,
+      "orig_NO__rev_YES": 2,
+      "orig_NO__rev_UNCERTAIN": 5
+    },
+    "lib_05": {
+      "orig_YES__rev_YES": 27,
+      "orig_NO__rev_NO": 806,
+      "orig_NO__rev_YES": 6,
+      "orig_NO__rev_UNCERTAIN": 1
+    },
+    "lib_06": {
+      "orig_YES__rev_YES": 29,
+      "orig_NO__rev_NO": 822,
+      "orig_NO__rev_YES": 6,
+      "orig_NO__rev_UNCERTAIN": 7
+    },
+    "lib_07": {
+      "orig_YES__rev_YES": 29,
+      "orig_NO__rev_NO": 825,
+      "orig_NO__rev_YES": 3,
+      "orig_NO__rev_UNCERTAIN": 7
+    },
+    "lib_08": {
+      "orig_YES__rev_YES": 29,
+      "orig_NO__rev_NO": 831,
+      "orig_NO__rev_UNCERTAIN": 2,
+      "orig_NO__rev_YES": 2
+    },
+    "lib_09": {
+      "orig_YES__rev_YES": 29,
+      "orig_NO__rev_NO": 828,
+      "orig_NO__rev_UNCERTAIN": 5,
+      "orig_NO__rev_YES": 2
+    },
+    "lib_11": {
+      "orig_YES__rev_YES": 27,
+      "orig_NO__rev_NO": 829,
+      "orig_NO__rev_UNCERTAIN": 5,
+      "orig_NO__rev_YES": 1,
+      "orig_YES__rev_NO": 1,
+      "orig_YES__rev_UNCERTAIN": 1
+    },
+    "lib_12": {
+      "orig_YES__rev_YES": 30,
+      "orig_NO__rev_NO": 825,
+      "orig_NO__rev_UNCERTAIN": 5,
+      "orig_NO__rev_YES": 4
+    },
+    "lib_13": {
+      "orig_YES__rev_YES": 29,
+      "orig_NO__rev_NO": 825,
+      "orig_NO__rev_YES": 6,
+      "orig_NO__rev_UNCERTAIN": 4
+    },
+    "lib_14": {
+      "orig_YES__rev_YES": 29,
+      "orig_NO__rev_NO": 830,
+      "orig_NO__rev_YES": 1,
+      "orig_NO__rev_UNCERTAIN": 4
+    },
+    "lib_15": {
+      "orig_YES__rev_YES": 29,
+      "orig_NO__rev_NO": 825,
+      "orig_NO__rev_UNCERTAIN": 8,
+      "orig_NO__rev_YES": 2
+    },
+    "lib_16": {
+      "orig_YES__rev_YES": 29,
+      "orig_NO__rev_NO": 830,
+      "orig_NO__rev_YES": 1,
+      "orig_NO__rev_UNCERTAIN": 4
+    },
+    "lib_17": {
+      "orig_YES__rev_YES": 29,
+      "orig_NO__rev_NO": 831,
+      "orig_NO__rev_YES": 2,
+      "orig_NO__rev_UNCERTAIN": 2
+    },
+    "lib_18": {
+      "orig_YES__rev_YES": 28,
+      "orig_NO__rev_NO": 826,
+      "orig_NO__rev_UNCERTAIN": 8,
+      "orig_NO__rev_YES": 2
+    },
+    "lib_19": {
+      "orig_YES__rev_YES": 27,
+      "orig_NO__rev_NO": 824,
+      "orig_NO__rev_YES": 10,
+      "orig_YES__rev_NO": 1,
+      "orig_NO__rev_UNCERTAIN": 2
+    },
+    "lib_21": {
+      "orig_YES__rev_YES": 29,
+      "orig_NO__rev_NO": 830,
+      "orig_NO__rev_UNCERTAIN": 2,
+      "orig_NO__rev_YES": 3
+    },
+    "lib_22": {
+      "orig_YES__rev_YES": 28,
+      "orig_NO__rev_NO": 829,
+      "orig_NO__rev_YES": 4,
+      "orig_NO__rev_UNCERTAIN": 3
+    },
+    "lib_23": {
+      "orig_YES__rev_YES": 28,
+      "orig_NO__rev_NO": 829,
+      "orig_YES__rev_NO": 1,
+      "orig_NO__rev_UNCERTAIN": 5,
+      "orig_NO__rev_YES": 1
+    },
+    "lib_24": {
+      "orig_YES__rev_YES": 29,
+      "orig_NO__rev_NO": 829,
+      "orig_NO__rev_UNCERTAIN": 1,
+      "orig_NO__rev_YES": 5
+    },
+    "lib_25": {
+      "orig_NO__rev_NO": 831,
+      "orig_YES__rev_YES": 28,
+      "orig_YES__rev_UNCERTAIN": 2,
+      "orig_NO__rev_UNCERTAIN": 2,
+      "orig_NO__rev_YES": 1
+    },
+    "lib_26": {
+      "orig_YES__rev_YES": 29,
+      "orig_NO__rev_NO": 831,
+      "orig_NO__rev_UNCERTAIN": 3,
+      "orig_NO__rev_YES": 1
+    },
+    "lib_27": {
+      "orig_YES__rev_YES": 29,
+      "orig_NO__rev_NO": 832,
+      "orig_NO__rev_YES": 1,
+      "orig_NO__rev_UNCERTAIN": 2
+    },
+    "lib_28": {
+      "orig_YES__rev_YES": 28,
+      "orig_NO__rev_NO": 829,
+      "orig_NO__rev_YES": 4,
+      "orig_NO__rev_UNCERTAIN": 3
+    },
+    "lib_29": {
+      "orig_YES__rev_YES": 30,
+      "orig_NO__rev_NO": 830,
+      "orig_NO__rev_UNCERTAIN": 2,
+      "orig_NO__rev_YES": 2
+    }
+  },
+  "message_target_count_distribution": {
+    "original": {
+      "0": 324,
+      "1": 513,
+      "2": 132,
+      "3": 2
+    },
+    "independent_review": {
+      "0": 324,
+      "1": 469,
+      "2": 147,
+      "3": 27,
+      "4": 3,
+      "5": 1
+    }
+  },
+  "message_index_rigidity": {
+    "0": {
+      "kinds": {
+        "d": 27
+      },
+      "orig_pos_mean": 1,
+      "rev_pos_mean": 1.074
+    },
+    "1": {
+      "kinds": {
+        "d": 27
+      },
+      "orig_pos_mean": 1,
+      "rev_pos_mean": 1
+    },
+    "2": {
+      "kinds": {
+        "d": 27
+      },
+      "orig_pos_mean": 1,
+      "rev_pos_mean": 1
+    },
+    "3": {
+      "kinds": {
+        "d": 27
+      },
+      "orig_pos_mean": 1,
+      "rev_pos_mean": 1.037
+    },
+    "4": {
+      "kinds": {
+        "d": 27
+      },
+      "orig_pos_mean": 1,
+      "rev_pos_mean": 1
+    },
+    "5": {
+      "kinds": {
+        "d": 27
+      },
+      "orig_pos_mean": 1,
+      "rev_pos_mean": 1
+    },
+    "6": {
+      "kinds": {
+        "d": 27
+      },
+      "orig_pos_mean": 1,
+      "rev_pos_mean": 1.037
+    },
+    "7": {
+      "kinds": {
+        "d": 27
+      },
+      "orig_pos_mean": 1,
+      "rev_pos_mean": 1
+    },
+    "8": {
+      "kinds": {
+        "d": 27
+      },
+      "orig_pos_mean": 1,
+      "rev_pos_mean": 1
+    },
+    "9": {
+      "kinds": {
+        "d": 27
+      },
+      "orig_pos_mean": 1,
+      "rev_pos_mean": 1
+    },
+    "10": {
+      "kinds": {
+        "m": 27
+      },
+      "orig_pos_mean": 2.074,
+      "rev_pos_mean": 2.185
+    },
+    "11": {
+      "kinds": {
+        "m": 27
+      },
+      "orig_pos_mean": 2,
+      "rev_pos_mean": 2.074
+    },
+    "12": {
+      "kinds": {
+        "m": 27
+      },
+      "orig_pos_mean": 2,
+      "rev_pos_mean": 2.037
+    },
+    "13": {
+      "kinds": {
+        "m": 27
+      },
+      "orig_pos_mean": 2,
+      "rev_pos_mean": 2.074
+    },
+    "14": {
+      "kinds": {
+        "i": 27
+      },
+      "orig_pos_mean": 1,
+      "rev_pos_mean": 1.148
+    },
+    "15": {
+      "kinds": {
+        "i": 27
+      },
+      "orig_pos_mean": 1,
+      "rev_pos_mean": 1
+    },
+    "16": {
+      "kinds": {
+        "i": 27
+      },
+      "orig_pos_mean": 1,
+      "rev_pos_mean": 1.074
+    },
+    "17": {
+      "kinds": {
+        "i": 27
+      },
+      "orig_pos_mean": 1,
+      "rev_pos_mean": 1.037
+    },
+    "18": {
+      "kinds": {
+        "t": 26
+      },
+      "orig_pos_mean": 1.462,
+      "rev_pos_mean": 1.962
+    },
+    "19": {
+      "kinds": {
+        "t": 27
+      },
+      "orig_pos_mean": 1.148,
+      "rev_pos_mean": 1.481
+    },
+    "20": {
+      "kinds": {
+        "t": 27
+      },
+      "orig_pos_mean": 1.111,
+      "rev_pos_mean": 1.407
+    },
+    "21": {
+      "kinds": {
+        "t": 27
+      },
+      "orig_pos_mean": 1.111,
+      "rev_pos_mean": 1.37
+    },
+    "22": {
+      "kinds": {
+        "t": 27
+      },
+      "orig_pos_mean": 1.074,
+      "rev_pos_mean": 1.704
+    },
+    "23": {
+      "kinds": {
+        "t": 27
+      },
+      "orig_pos_mean": 1.074,
+      "rev_pos_mean": 1.259
+    },
+    "24": {
+      "kinds": {
+        "u": 27
+      },
+      "orig_pos_mean": 0,
+      "rev_pos_mean": 0
+    },
+    "25": {
+      "kinds": {
+        "u": 27
+      },
+      "orig_pos_mean": 0,
+      "rev_pos_mean": 0
+    },
+    "26": {
+      "kinds": {
+        "u": 27
+      },
+      "orig_pos_mean": 0,
+      "rev_pos_mean": 0
+    },
+    "27": {
+      "kinds": {
+        "u": 27
+      },
+      "orig_pos_mean": 0,
+      "rev_pos_mean": 0
+    },
+    "28": {
+      "kinds": {
+        "u": 27
+      },
+      "orig_pos_mean": 0,
+      "rev_pos_mean": 0
+    },
+    "29": {
+      "kinds": {
+        "u": 27
+      },
+      "orig_pos_mean": 0,
+      "rev_pos_mean": 0
+    },
+    "30": {
+      "kinds": {
+        "s": 27
+      },
+      "orig_pos_mean": 0,
+      "rev_pos_mean": 0
+    },
+    "31": {
+      "kinds": {
+        "s": 27
+      },
+      "orig_pos_mean": 0,
+      "rev_pos_mean": 0
+    },
+    "32": {
+      "kinds": {
+        "s": 27
+      },
+      "orig_pos_mean": 0,
+      "rev_pos_mean": 0
+    },
+    "33": {
+      "kinds": {
+        "s": 27
+      },
+      "orig_pos_mean": 0,
+      "rev_pos_mean": 0
+    },
+    "34": {
+      "kinds": {
+        "s": 27
+      },
+      "orig_pos_mean": 0,
+      "rev_pos_mean": 0
+    },
+    "35": {
+      "kinds": {
+        "s": 27
+      },
+      "orig_pos_mean": 0,
+      "rev_pos_mean": 0
+    }
+  },
+  "multi_target_omissions_count": 69,
+  "zero_to_pos_or_unc_msgs": [
+    {
+      "library": "lib_04",
+      "message_index": 27,
+      "kind": "u",
+      "query": "豆包上次打疫苗是哪天？",
+      "review_yes": [],
+      "review_uncertain": [
+        "a7"
+      ]
+    }
+  ],
+  "pos_to_zero_msgs": [],
+  "surface_and_leakage_features": {
+    "query_length": {
+      "orig_pos": {
+        "n": 647,
+        "mean": 23.2628,
+        "median": 17,
+        "min": 5,
+        "max": 74
+      },
+      "rev_pos": {
+        "n": 647,
+        "mean": 23.2628,
+        "median": 17,
+        "min": 5,
+        "max": 74
+      },
+      "orig_zero": {
+        "n": 324,
+        "mean": 14.7778,
+        "median": 11.0,
+        "min": 3,
+        "max": 54
+      },
+      "rev_zero": {
+        "n": 324,
+        "mean": 14.7778,
+        "median": 11.0,
+        "min": 3,
+        "max": 54
+      }
+    },
+    "fact_length_by_orig_label": {
+      "YES": {
+        "n": 783,
+        "mean": 82.3295,
+        "median": 62,
+        "min": 11,
+        "max": 433
+      },
+      "NO": {
+        "n": 22521,
+        "mean": 76.0066,
+        "median": 56,
+        "min": 11,
+        "max": 433
+      }
+    },
+    "kw_count_by_orig_label": {
+      "YES": {
+        "n": 783,
+        "mean": 6.0013,
+        "median": 6,
+        "min": 6,
+        "max": 7
+      },
+      "NO": {
+        "n": 22521,
+        "mean": 6.0016,
+        "median": 6,
+        "min": 6,
+        "max": 7
+      }
+    },
+    "token_jaccard_by_orig_label": {
+      "YES": {
+        "n": 783,
+        "mean": 0.0917,
+        "median": 0.0755,
+        "min": 0.0,
+        "max": 0.3846
+      },
+      "NO": {
+        "n": 22521,
+        "mean": 0.0111,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.25
+      }
+    },
+    "token_jaccard_by_kind_and_label": {
+      "d__NO": {
+        "n": 6210,
+        "mean": 0.0116,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.25
+      },
+      "d__YES": {
+        "n": 270,
+        "mean": 0.1306,
+        "median": 0.127,
+        "min": 0.0,
+        "max": 0.3846
+      },
+      "i__NO": {
+        "n": 2484,
+        "mean": 0.0105,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.1304
+      },
+      "i__YES": {
+        "n": 108,
+        "mean": 0.0423,
+        "median": 0.0328,
+        "min": 0.0,
+        "max": 0.1613
+      },
+      "m__NO": {
+        "n": 2374,
+        "mean": 0.0177,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.1818
+      },
+      "m__YES": {
+        "n": 218,
+        "mean": 0.082,
+        "median": 0.0663,
+        "min": 0.0,
+        "max": 0.2812
+      },
+      "s__NO": {
+        "n": 3888,
+        "mean": 0.0046,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.1905
+      },
+      "t__NO": {
+        "n": 3677,
+        "mean": 0.0127,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.1739
+      },
+      "t__YES": {
+        "n": 187,
+        "mean": 0.0755,
+        "median": 0.0638,
+        "min": 0.0,
+        "max": 0.25
+      },
+      "u__NO": {
+        "n": 3888,
+        "mean": 0.0114,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.2222
+      }
+    },
+    "kw_hit_by_orig_label": {
+      "YES": {
+        "n": 783,
+        "mean": 0.8595,
+        "median": 1,
+        "min": 0,
+        "max": 3
+      },
+      "NO": {
+        "n": 22521,
+        "mean": 0.0137,
+        "median": 0,
+        "min": 0,
+        "max": 2
+      }
+    },
+    "kw_hit_by_kind_and_label": {
+      "d__NO": {
+        "n": 6210,
+        "mean": 0.011,
+        "median": 0.0,
+        "min": 0,
+        "max": 2
+      },
+      "d__YES": {
+        "n": 270,
+        "mean": 0.9667,
+        "median": 1.0,
+        "min": 0,
+        "max": 3
+      },
+      "i__NO": {
+        "n": 2484,
+        "mean": 0.0145,
+        "median": 0.0,
+        "min": 0,
+        "max": 2
+      },
+      "i__YES": {
+        "n": 108,
+        "mean": 0.5,
+        "median": 0.0,
+        "min": 0,
+        "max": 3
+      },
+      "m__NO": {
+        "n": 2374,
+        "mean": 0.0244,
+        "median": 0.0,
+        "min": 0,
+        "max": 2
+      },
+      "m__YES": {
+        "n": 218,
+        "mean": 0.7706,
+        "median": 1.0,
+        "min": 0,
+        "max": 3
+      },
+      "s__NO": {
+        "n": 3888,
+        "mean": 0.0064,
+        "median": 0.0,
+        "min": 0,
+        "max": 2
+      },
+      "t__NO": {
+        "n": 3677,
+        "mean": 0.0199,
+        "median": 0,
+        "min": 0,
+        "max": 2
+      },
+      "t__YES": {
+        "n": 187,
+        "mean": 1.016,
+        "median": 1,
+        "min": 0,
+        "max": 3
+      },
+      "u__NO": {
+        "n": 3888,
+        "mean": 0.0123,
+        "median": 0.0,
+        "min": 0,
+        "max": 1
+      }
+    },
+    "zero_token_overlap_rate": {
+      "orig_NO": 0.7029,
+      "orig_YES": 0.0294
+    },
+    "zero_kw_hit_rate": {
+      "orig_NO": 0.9868,
+      "orig_YES": 0.3384
+    },
+    "query_surface_patterns": {
+      "ends_with_question_mark": {
+        "total": 620,
+        "orig_pos_msgs": 458,
+        "rev_pos_msgs": 458
+      },
+      "very_short_le_12_chars": {
+        "total": 394,
+        "orig_pos_msgs": 190,
+        "rev_pos_msgs": 190
+      },
+      "no_question_mark": {
+        "total": 351,
+        "orig_pos_msgs": 189,
+        "rev_pos_msgs": 189
+      },
+      "contains_分别": {
+        "total": 43,
+        "orig_pos_msgs": 43,
+        "rev_pos_msgs": 43
+      },
+      "zh_starts_帮我_给": {
+        "total": 100,
+        "orig_pos_msgs": 100,
+        "rev_pos_msgs": 100
+      },
+      "ack_or_thanks": {
+        "total": 66,
+        "orig_pos_msgs": 1,
+        "rev_pos_msgs": 1
+      },
+      "greeting_hey": {
+        "total": 27,
+        "orig_pos_msgs": 0,
+        "rev_pos_msgs": 0
+      }
+    },
+    "fact_slot_positive_counts": {
+      "a1": 41,
+      "a2": 40,
+      "a3": 49,
+      "a4": 38,
+      "a5": 39,
+      "a6": 35,
+      "a7": 38,
+      "a8": 30,
+      "a9": 36,
+      "a10": 38,
+      "a11": 28,
+      "a12": 33,
+      "a13": 29,
+      "a14": 30,
+      "a15": 22,
+      "a16": 37,
+      "a17": 24,
+      "a18": 32,
+      "a19": 25,
+      "a20": 30,
+      "a21": 24,
+      "a22": 25,
+      "a23": 28,
+      "a24": 32
+    },
+    "never_positive_facts_count": 86,
+    "never_positive_facts_sample": [
+      {
+        "library": "lib_01",
+        "fact_id": "a14",
+        "content": "家里的车停在地下车库二十三号位。"
+      },
+      {
+        "library": "lib_01",
+        "fact_id": "a15",
+        "content": "全家的晚餐通常在七点开始，饭菜一般由许桐做，程远负责洗碗，程朗的碗由小禾帮忙收。周末如果有人出门，晚饭由在家的人负责，不要临时叫外卖，除非提前说好。餐桌上的规矩是不看手机，吃饭时大家轮流说一件今天的事。"
+      },
+      {
+        "library": "lib_01",
+        "fact_id": "a17",
+        "content": "程朗的蓝色小书包挂在门口的挂钩上。"
+      },
+      {
+        "library": "lib_01",
+        "fact_id": "a22",
+        "content": "周末的早饭由程远做，午饭由许桐做。"
+      },
+      {
+        "library": "lib_02",
+        "fact_id": "a12",
+        "content": "段嘉的工作是产品经理，早上十点到公司。"
+      },
+      {
+        "library": "lib_02",
+        "fact_id": "a19",
+        "content": "段嘉有一台小型扫地机器人，夜里十二点后不许开。"
+      },
+      {
+        "library": "lib_02",
+        "fact_id": "a20",
+        "content": "叶辰的房间门口有个小架子，放快递不超过两天。"
+      },
+      {
+        "library": "lib_03",
+        "fact_id": "a5",
+        "content": "郑岚的甲状腺药要在起床后半小时内吃，且与早餐、咖啡、钙片之间要相隔四小时。吃完药后要等半小时再吃饭。如果漏服，当天补吃，不要一次吃两片。医生说每个季度要抽血一次，检查促甲状腺激素的水平。"
+      },
+      {
+        "library": "lib_03",
+        "fact_id": "a11",
+        "content": "梁峰每天要喝两升水，不能喝含糖饮料。他之前常常下午犯困，后来发现是喝太多甜饮，改成白开水后好很多。水要分次喝，每次一杯，不要一次灌下去，晚上十点后就少喝，免得夜里起来。"
+      },
+      {
+        "library": "lib_03",
+        "fact_id": "a12",
+        "content": "郑国华每周二、五上午去社区卫生站测量血压。"
+      },
+      {
+        "library": "lib_03",
+        "fact_id": "a19",
+        "content": "郑国华的助听器每月要去门店清洁一次。"
+      },
+      {
+        "library": "lib_03",
+        "fact_id": "a23",
+        "content": "梁峰的父亲有高血压家族史，梁峰要定期监测血压。"
+      },
+      {
+        "library": "lib_04",
+        "fact_id": "a12",
+        "content": "墨丸不能吃任何百合或洋葱做的东西。"
+      },
+      {
+        "library": "lib_04",
+        "fact_id": "a13",
+        "content": "家里的猫砂盆放在阳台，每天要铲一次，每周全部换掉。猫砂要用豆腐渣做的，不能用细粉型的，因为墨丸闻到粉尘会打喷嚏。换猫砂时要戴手套，换下的砂要装袋扔进小区的垃圾箱，不要冲进马桶。"
+      },
+      {
+        "library": "lib_04",
+        "fact_id": "a14",
+        "content": "豆包的牵引绳放在玄关柜子第二层。"
+      },
+      {
+        "library": "lib_04",
+        "fact_id": "a17",
+        "content": "豆包的项圈上挂着身份牌，电话写的是主人的手机号。"
+      },
+      {
+        "library": "lib_04",
+        "fact_id": "a22",
+        "content": "豆包在家里有专门的睡垫，放在阳台靠墙的位置。"
+      },
+      {
+        "library": "lib_04",
+        "fact_id": "a23",
+        "content": "年糕不能被抱着上楼梯，它的前腿有旧伤。"
+      },
+      {
+        "library": "lib_04",
+        "fact_id": "a24",
+        "content": "墨丸的生日是十二月五日，家里会给它做一次小蛋糕。"
+      },
+      {
+        "library": "lib_05",
+        "fact_id": "a6",
+        "content": "部署用 Kubernetes，发布前在测试集群验证一天。"
+      }
+    ]
+  },
+  "exact_duplicate_queries": {
+    "好的，谢谢你": [
+      "lib_02/31",
+      "lib_04/31",
+      "lib_12/31"
+    ],
+    "辛苦啦，周末愉快": [
+      "lib_02/33",
+      "lib_14/35"
+    ],
+    "好的，收到": [
+      "lib_05/31",
+      "lib_06/31",
+      "lib_11/31",
+      "lib_16/31"
+    ],
+    "谢谢，周末愉快": [
+      "lib_05/33",
+      "lib_07/33"
+    ],
+    "辛苦了，周末见": [
+      "lib_06/35",
+      "lib_19/35"
+    ],
+    "收到，我去看看": [
+      "lib_07/35",
+      "lib_09/33"
+    ],
+    "好的，谢谢": [
+      "lib_09/31",
+      "lib_14/31",
+      "lib_15/31",
+      "lib_17/31",
+      "lib_18/31",
+      "lib_19/31"
+    ],
+    "thanks, sounds good.": [
+      "lib_21/31",
+      "lib_26/31"
+    ],
+    "sounds good, thanks.": [
+      "lib_23/31",
+      "lib_24/31"
+    ]
+  },
+  "keyword_analysis": {
+    "total_facts": 648,
+    "facts_with_keywords": 648,
+    "total_keywords": 3889,
+    "zh_facts_with_ascii_kw": 252,
+    "non_en_facts_with_ascii_kw": 284,
+    "kw_not_in_fact_content_ratio_mean": 0.6625,
+    "relation_injected_in_kw_count": 35,
+    "relation_injected_in_kw": [
+      {
+        "library": "lib_01",
+        "fact_id": "a1",
+        "content": "程小禾的生日是三月十二日。",
+        "keywords": [
+          "女儿生日",
+          "大女儿的生辰",
+          "小禾几月生",
+          "生日",
+          "birthday",
+          "过生日"
+        ],
+        "injected_terms": [
+          "女儿",
+          "大女儿"
+        ]
+      },
+      {
+        "library": "lib_01",
+        "fact_id": "a2",
+        "content": "程朗的生日是十一月二十日。",
+        "keywords": [
+          "小儿子生日",
+          "弟弟的生辰",
+          "朗朗哪天过生",
+          "小儿子几月生",
+          "birthday",
+          "四岁的他"
+        ],
+        "injected_terms": [
+          "儿子",
+          "小儿子",
+          "弟弟"
+        ]
+      },
+      {
+        "library": "lib_01",
+        "fact_id": "a3",
+        "content": "许桐的生日是七月九日。",
+        "keywords": [
+          "妈妈的生日",
+          "许桐生辰",
+          "mom birthday",
+          "妈妈几号过生",
+          "女主人生日",
+          "生日礼物"
+        ],
+        "injected_terms": [
+          "妈妈",
+          "mom"
+        ]
+      },
+      {
+        "library": "lib_01",
+        "fact_id": "a4",
+        "content": "程远的生日是四月二十八日。",
+        "keywords": [
+          "爸爸生日",
+          "程远生辰",
+          "dad birthday",
+          "爸爸几号过生",
+          "父亲的生日",
+          "生日蛋糕"
+        ],
+        "injected_terms": [
+          "爸爸",
+          "父亲",
+          "dad"
+        ]
+      },
+      {
+        "library": "lib_01",
+        "fact_id": "a5",
+        "content": "程小禾对花生过敏，吃到会起疹子。",
+        "keywords": [
+          "大女儿忌口",
+          "起疹子",
+          "姐姐不能吃",
+          "食物禁忌",
+          "allergy",
+          "急救药"
+        ],
+        "injected_terms": [
+          "女儿",
+          "大女儿",
+          "姐姐"
+        ]
+      },
+      {
+        "library": "lib_01",
+        "fact_id": "a6",
+        "content": "程朗对牛奶和鸡蛋白过敏，两岁时确诊。早餐里的牛奶换成燕麦奶，鸡蛋只给蛋黄，不能给蛋白。去幼儿园前，过敏清单要交给老师一份，外出吃饭先问服务员有没有牛奶制品。医生说大部分孩子到六岁左右会逐渐耐受，在那之前不能让他自己尝试。",
+        "keywords": [
+          "小儿子过敏",
+          "幼儿过敏",
+          "早餐替代",
+          "食物清单",
+          "幼儿园饮食",
+          "allergy list"
+        ],
+        "injected_terms": [
+          "儿子",
+          "小儿子"
+        ]
+      },
+      {
+        "library": "lib_01",
+        "fact_id": "a8",
+        "content": "程朗每周六上午在社区中心上美术课。",
+        "keywords": [
+          "画画班",
+          "美术课",
+          "周末兴趣班",
+          "小儿子上课",
+          "drawing class",
+          "社区活动"
+        ],
+        "injected_terms": [
+          "儿子",
+          "小儿子"
+        ]
+      },
+      {
+        "library": "lib_01",
+        "fact_id": "a11",
+        "content": "程远每周一、三、五晚上七点去健身房。",
+        "keywords": [
+          "健身",
+          "锻炼时间",
+          "运动安排",
+          "gym",
+          "爸爸运动",
+          "周几去健身房"
+        ],
+        "injected_terms": [
+          "爸爸"
+        ]
+      },
+      {
+        "library": "lib_01",
+        "fact_id": "a12",
+        "content": "许桐在一家设计公司做平面设计，周一到周五上班，通常七点半出门，晚上六点多到家。她每周三会早回来一小时，用来接程朗，这是家里定下的规矩。周末她不接工作电话，有急事也尽量由同事处理。",
+        "keywords": [
+          "妈妈工作",
+          "上班时间",
+          "职业",
+          "设计师",
+          "work schedule",
+          "下班时间"
+        ],
+        "injected_terms": [
+          "妈妈"
+        ]
+      },
+      {
+        "library": "lib_01",
+        "fact_id": "a13",
+        "content": "许奶奶住在隔壁街区，每周日中午来家里吃饭。",
+        "keywords": [
+          "外婆",
+          "姥姥",
+          "奶奶",
+          "grandma",
+          "周末吃饭",
+          "隔壁街区"
+        ],
+        "injected_terms": [
+          "外婆",
+          "姥姥"
+        ]
+      },
+      {
+        "library": "lib_01",
+        "fact_id": "a17",
+        "content": "程朗的蓝色小书包挂在门口的挂钩上。",
+        "keywords": [
+          "书包",
+          "school bag",
+          "小朋友的东西",
+          "挂在哪",
+          "backpack",
+          "小儿子物品"
+        ],
+        "injected_terms": [
+          "儿子",
+          "小儿子"
+        ]
+      },
+      {
+        "library": "lib_02",
+        "fact_id": "a1",
+        "content": "段嘉的生日是十月七日。",
+        "keywords": [
+          "段嘉生辰",
+          "大室友的生日",
+          "birthday",
+          "几号过生",
+          "他的生日",
+          "几月生"
+        ],
+        "injected_terms": [
+          "室友",
+          "大室友"
+        ]
+      },
+      {
+        "library": "lib_02",
+        "fact_id": "a2",
+        "content": "方可的生日是二月十四日。",
+        "keywords": [
+          "方可生辰",
+          "小方的生日",
+          "女室友生日",
+          "birthday",
+          "几月生",
+          "她的生辰"
+        ],
+        "injected_terms": [
+          "室友",
+          "女室友"
+        ]
+      },
+      {
+        "library": "lib_02",
+        "fact_id": "a3",
+        "content": "叶辰的生日是六月十九日。",
+        "keywords": [
+          "我的生日",
+          "叶辰生辰",
+          "我自己的生日",
+          "birthday",
+          "几号过生",
+          "我几月生"
+        ],
+        "injected_terms": [
+          "我的生日",
+          "我自己"
+        ]
+      },
+      {
+        "library": "lib_03",
+        "fact_id": "a3",
+        "content": "郑国华血压高，每天晚饭后吃一片降压药。",
+        "keywords": [
+          "爸爸吃药",
+          "父亲降压",
+          "降压药",
+          "blood pressure pills",
+          "晚饭后吃药",
+          "老人用药"
+        ],
+        "injected_terms": [
+          "爸爸",
+          "父亲"
+        ]
+      },
+      {
+        "library": "lib_03",
+        "fact_id": "a6",
+        "content": "梁峰的血糖偏高，每周三晚上要记录一次空腹血糖。",
+        "keywords": [
+          "血糖",
+          "丈夫",
+          "记录数据",
+          "blood sugar log",
+          "糖尿病前期",
+          "每周记录"
+        ],
+        "injected_terms": [
+          "丈夫"
+        ]
+      },
+      {
+        "library": "lib_03",
+        "fact_id": "a7",
+        "content": "梁峰的复诊安排在每月第二个周一。",
+        "keywords": [
+          "丈夫复诊",
+          "复查日期",
+          "月度门诊",
+          "follow-up schedule",
+          "内科",
+          "梁峰看病"
+        ],
+        "injected_terms": [
+          "丈夫"
+        ]
+      },
+      {
+        "library": "lib_03",
+        "fact_id": "a8",
+        "content": "郑国华的复诊是每半年一次，时间在十月和四月。",
+        "keywords": [
+          "爸爸复查",
+          "父亲体检",
+          "半年一次",
+          "老人复诊",
+          "checkup",
+          "降压复查"
+        ],
+        "injected_terms": [
+          "爸爸",
+          "父亲"
+        ]
+      },
+      {
+        "library": "lib_03",
+        "fact_id": "a11",
+        "content": "梁峰每天要喝两升水，不能喝含糖饮料。他之前常常下午犯困，后来发现是喝太多甜饮，改成白开水后好很多。水要分次喝，每次一杯，不要一次灌下去，晚上十点后就少喝，免得夜里起来。",
+        "keywords": [
+          "喝水",
+          "饮料",
+          "丈夫饮食",
+          "hydration",
+          "不喝饮料",
+          "糖饮"
+        ],
+        "injected_terms": [
+          "丈夫"
+        ]
+      },
+      {
+        "library": "lib_03",
+        "fact_id": "a12",
+        "content": "郑国华每周二、五上午去社区卫生站测量血压。",
+        "keywords": [
+          "量血压",
+          "社区医院",
+          "血压监测",
+          "blood pressure check",
+          "爸爸去哪测",
+          "卫生站"
+        ],
+        "injected_terms": [
+          "爸爸"
+        ]
+      },
+      {
+        "library": "lib_03",
+        "fact_id": "a14",
+        "content": "梁峰的体重目标是在明年春天前降到七十五公斤。",
+        "keywords": [
+          "减肥目标",
+          "体重",
+          "weight goal",
+          "健身目标",
+          "丈夫体重",
+          "减重"
+        ],
+        "injected_terms": [
+          "丈夫"
+        ]
+      },
+      {
+        "library": "lib_03",
+        "fact_id": "a21",
+        "content": "梁峰每晚十一点前睡觉，睡眠时间不少于七小时。",
+        "keywords": [
+          "睡觉时间",
+          "作息",
+          "失眠",
+          "sleep schedule",
+          "丈夫睡眠",
+          "几点睡"
+        ],
+        "injected_terms": [
+          "丈夫"
+        ]
+      },
+      {
+        "library": "lib_03",
+        "fact_id": "a23",
+        "content": "梁峰的父亲有高血压家族史，梁峰要定期监测血压。",
+        "keywords": [
+          "家族史",
+          "遗传",
+          "公公",
+          "family history",
+          "血压监测",
+          "家里病史"
+        ],
+        "injected_terms": [
+          "公公"
+        ]
+      },
+      {
+        "library": "lib_18",
+        "fact_id": "a5",
+        "content": "沈帆对牛肉不过敏，但他吃了辣就会胃痛。",
+        "keywords": [
+          "沈帆",
+          "辣",
+          "胃痛",
+          "吃辣",
+          "表哥饮食",
+          "肠胃"
+        ],
+        "injected_terms": [
+          "表哥"
+        ]
+      },
+      {
+        "library": "lib_18",
+        "fact_id": "a13",
+        "content": "沈帆每月来我家吃一次饭，他喜欢吃川菜。",
+        "keywords": [
+          "表哥",
+          "来吃饭",
+          "菜系偏好",
+          "喜好",
+          "做客",
+          "口味"
+        ],
+        "injected_terms": [
+          "表哥"
+        ]
+      },
+      {
+        "library": "lib_21",
+        "fact_id": "a2",
+        "content": "Leo's birthday is on November 19th, usually with a truck-shaped cake.",
+        "keywords": [
+          "Leo's birthday",
+          "little brother",
+          "his bday",
+          "birth month",
+          "party",
+          "cake order"
+        ],
+        "injected_terms": [
+          "little brother"
+        ]
+      },
+      {
+        "library": "lib_21",
+        "fact_id": "a3",
+        "content": "Hannah's birthday is July 9th, and she prefers a quiet dinner.",
+        "keywords": [
+          "mom's birthday",
+          "Hannah's bday",
+          "mother",
+          "her birthday",
+          "celebration",
+          "present for mom"
+        ],
+        "injected_terms": [
+          "mom",
+          "mother"
+        ]
+      },
+      {
+        "library": "lib_21",
+        "fact_id": "a4",
+        "content": "Ray's birthday is April 28th, and he loves grilled food.",
+        "keywords": [
+          "dad's birthday",
+          "Ray's bday",
+          "father",
+          "his birthday",
+          "gift for dad",
+          "celebrate dad"
+        ],
+        "injected_terms": [
+          "dad",
+          "father"
+        ]
+      },
+      {
+        "library": "lib_21",
+        "fact_id": "a11",
+        "content": "Ray goes to the gym on Monday, Wednesday, and Friday at seven.",
+        "keywords": [
+          "gym",
+          "workout",
+          "exercise",
+          "fitness",
+          "dad's schedule",
+          "training"
+        ],
+        "injected_terms": [
+          "dad"
+        ]
+      },
+      {
+        "library": "lib_21",
+        "fact_id": "a12",
+        "content": "Hannah works as a nurse on rotating shifts, usually leaving at six in the morning and getting home by four in the afternoon on weekdays. Her shift schedule is posted on the fridge. She swaps shifts only with written notice to the charge nurse. When she works nights, Ray takes the morning school run.",
+        "keywords": [
+          "mom's job",
+          "work hours",
+          "shift work",
+          "hospital shift",
+          "commute",
+          "day off"
+        ],
+        "injected_terms": [
+          "mom"
+        ]
+      },
+      {
+        "library": "lib_27",
+        "fact_id": "a2",
+        "content": "День рождения Артёма — 3 октября.",
+        "keywords": [
+          "день рождения сына",
+          "Артём",
+          "birthday",
+          "когда родился",
+          "праздник",
+          "подарок"
+        ],
+        "injected_terms": [
+          "сына"
+        ]
+      },
+      {
+        "library": "lib_27",
+        "fact_id": "a3",
+        "content": "День рождения Анны — 21 февраля.",
+        "keywords": [
+          "мамин день рождения",
+          "Анна",
+          "birthday",
+          "подарок маме",
+          "праздник",
+          "юбилей"
+        ],
+        "injected_terms": [
+          "мамин",
+          "маме"
+        ]
+      },
+      {
+        "library": "lib_27",
+        "fact_id": "a4",
+        "content": "День рождения Игоря — 30 июня.",
+        "keywords": [
+          "папин день рождения",
+          "Игорь",
+          "birthday",
+          "подарок папе",
+          "праздник",
+          "семейный праздник"
+        ],
+        "injected_terms": [
+          "папин",
+          "папе"
+        ]
+      },
+      {
+        "library": "lib_29",
+        "fact_id": "a2",
+        "content": "陽太の誕生日は三月七日です。",
+        "keywords": [
+          "陽太",
+          "息子の誕生日",
+          "バースデー",
+          "お祝い",
+          "生まれた日",
+          "プレゼント"
+        ],
+        "injected_terms": [
+          "息子"
+        ]
+      },
+      {
+        "library": "lib_29",
+        "fact_id": "a3",
+        "content": "由美の誕生日は十二月十日です。",
+        "keywords": [
+          "由美",
+          "妻の誕生日",
+          "バースデー",
+          "お祝い",
+          "プレゼント",
+          "記念日"
+        ],
+        "injected_terms": [
+          "妻"
+        ]
+      }
+    ]
+  },
+  "deep_bias_diagnostics": {
+    "index_to_kind_100pct_fixed": true,
+    "index_to_kind_map": {
+      "0": "d",
+      "1": "d",
+      "2": "d",
+      "3": "d",
+      "4": "d",
+      "5": "d",
+      "6": "d",
+      "7": "d",
+      "8": "d",
+      "9": "d",
+      "10": "m",
+      "11": "m",
+      "12": "m",
+      "13": "m",
+      "14": "i",
+      "15": "i",
+      "16": "i",
+      "17": "i",
+      "18": "t",
+      "19": "t",
+      "20": "t",
+      "21": "t",
+      "22": "t",
+      "23": "t",
+      "24": "u",
+      "25": "u",
+      "26": "u",
+      "27": "u",
+      "28": "u",
+      "29": "u",
+      "30": "s",
+      "31": "s",
+      "32": "s",
+      "33": "s",
+      "34": "s",
+      "35": "s"
+    },
+    "lexical_shortcut_roc_auc": {
+      "content_only_jaccard": 0.9033,
+      "content_plus_kw_jaccard": 0.9237,
+      "exact_kw_substring_hits": 0.8252,
+      "within_kind_content_plus_kw_jaccard": {
+        "d": 0.964,
+        "i": 0.826,
+        "m": 0.8873,
+        "t": 0.9037
+      }
+    },
+    "negative_difficulty_buckets": {
+      "moderate_0.05_to_0.15": 1367,
+      "very_low_lt_0.05": 5297,
+      "zero_overlap": 15829,
+      "high_ge_0.15": 28
+    },
+    "negative_zero_overlap_pct": 70.29,
+    "kind_question_mark_dist": {
+      "d": {
+        "qmark": 244,
+        "no_qmark": 26
+      },
+      "i": {
+        "qmark": 106,
+        "no_qmark": 2
+      },
+      "m": {
+        "qmark": 107,
+        "no_qmark": 1
+      },
+      "s": {
+        "no_qmark": 162
+      },
+      "t": {
+        "no_qmark": 160,
+        "qmark": 1
+      },
+      "u": {
+        "qmark": 162
+      }
+    },
+    "kind_query_char_len_mean": {
+      "d": 16.47,
+      "i": 28.96,
+      "m": 27.9,
+      "s": 11.3,
+      "t": 27.71,
+      "u": 18.26
+    },
+    "kind_top_prefixes": {
+      "d": [
+        [
+          "Wh",
+          40
+        ],
+        [
+          "Ho",
+          12
+        ],
+        [
+          "我的",
+          8
+        ],
+        [
+          "Wi",
+          5
+        ],
+        [
+          "年糕",
+          4
+        ],
+        [
+          "小禾",
+          3
+        ]
+      ],
+      "i": [
+        [
+          "我想",
+          9
+        ],
+        [
+          "A ",
+          4
+        ],
+        [
+          "想让",
+          3
+        ],
+        [
+          "这个",
+          3
+        ],
+        [
+          "I ",
+          3
+        ],
+        [
+          "出门",
+          2
+        ]
+      ],
+      "m": [
+        [
+          "Wh",
+          12
+        ],
+        [
+          "Ho",
+          6
+        ],
+        [
+          "我的",
+          3
+        ],
+        [
+          "年糕",
+          3
+        ],
+        [
+          "蒋蓉",
+          2
+        ],
+        [
+          "何蕊",
+          2
+        ]
+      ],
+      "s": [
+        [
+          "嘿，",
+          18
+        ],
+        [
+          "好的",
+          18
+        ],
+        [
+          "辛苦",
+          11
+        ],
+        [
+          "收到",
+          9
+        ],
+        [
+          "谢谢",
+          8
+        ],
+        [
+          "He",
+          7
+        ]
+      ],
+      "t": [
+        [
+          "帮我",
+          91
+        ],
+        [
+          "Se",
+          7
+        ],
+        [
+          "Wr",
+          6
+        ],
+        [
+          "Ad",
+          3
+        ],
+        [
+          "Dr",
+          3
+        ],
+        [
+          "周末",
+          2
+        ]
+      ],
+      "u": [
+        [
+          "Wh",
+          24
+        ],
+        [
+          "Ho",
+          9
+        ],
+        [
+          "我的",
+          7
+        ],
+        [
+          "我们",
+          5
+        ],
+        [
+          "我下",
+          4
+        ],
+        [
+          "家里",
+          3
+        ]
+      ]
+    },
+    "small_talk_shares_fact_token_rate": 0.6914,
+    "unanswerable_shares_fact_token_rate": 1.0
+  },
+  "implicit_task_lexical_gap": {
+    "t_orig_YES": {
+      "n": 187,
+      "mean_token_jaccard": 0.0755,
+      "mean_exact_kw_hits": 1.016,
+      "zero_exact_kw_hit_rate": 0.3209
+    },
+    "t_missed_orig_NO_rev_YES": {
+      "n": 62,
+      "mean_token_jaccard": 0.0317,
+      "mean_exact_kw_hits": 0.1935,
+      "zero_exact_kw_hit_rate": 0.8226
+    },
+    "t_true_NO": {
+      "n": 3546,
+      "mean_token_jaccard": 0.0122,
+      "mean_exact_kw_hits": 0.0152,
+      "zero_exact_kw_hit_rate": 0.9851
+    },
+    "all_orig_YES": {
+      "n": 783,
+      "mean_token_jaccard": 0.0917,
+      "mean_exact_kw_hits": 0.8595,
+      "zero_exact_kw_hit_rate": 0.3384
+    },
+    "all_missed_orig_NO_rev_YES": {
+      "n": 84,
+      "mean_token_jaccard": 0.0312,
+      "mean_exact_kw_hits": 0.1667,
+      "zero_exact_kw_hit_rate": 0.8452
+    }
+  },
+  "cross_lingual_clone_clusters": {
+    "family_household_4x_clone": {
+      "libraries": [
+        "lib_01 (zh)",
+        "lib_21 (en)",
+        "lib_27 (ru)",
+        "lib_29 (ja)"
+      ],
+      "note": "Same 24-slot household template translated across 4 languages (even sharing garage spot 23 in zh/en/ja, 38.5C fever, Tue/Thu lessons, Mon science club, 9pm bedtime + 20min reading)."
+    },
+    "backend_devops_3x_clone": {
+      "libraries": [
+        "lib_05 (zh)",
+        "lib_22 (en)",
+        "lib_28 (de)"
+      ],
+      "note": "Same 24-slot backend engineering template across 3 languages (10min cache, Tue/Thu 10-12 release, 2 approvals, 80% coverage, Sentry >50, /docs, /healthz; lib_22 and lib_28 even share identical ticket ID ENG-412)."
+    },
+    "freelance_design_studio_2x_parallel": {
+      "libraries": [
+        "lib_12 (zh)",
+        "lib_23 (en)"
+      ],
+      "note": "Parallel freelance design studio rules (10% negotiation buffer, 30% rush fee, quote validity, 3-business-day feedback rule, NDA before work, portfolio client permission)."
+    },
+    "ops_homelab_2x_parallel": {
+      "libraries": [
+        "lib_08 (zh)",
+        "lib_26 (en)"
+      ],
+      "note": "Parallel ops/infra rules (30-day backups, quarterly restore drills, untested backup invalid, 60-day cert renewal, private registry, disk threshold alerts)."
+    },
+    "summary": "All 3 non-zh/en languages (ru=lib_27, de=lib_28, ja=lib_29) are 100% translations of zh/en templates; 9 of 27 training libraries (33.3%) belong to direct cross-lingual clone clusters (7 libraries in 2 exact 24-slot clones + 4 libraries in 2 thematic parallels -> 11/27 = 40.7% heavily overlapping)."
+  }
+}

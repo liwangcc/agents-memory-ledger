@@ -1,0 +1,44 @@
+{
+ "standard": "labeling-standard-20261214 + addendum-20261218",
+ "rule": "writer YES kept unless NO; NO kept only on NO",
+ "checkers": {
+  "gpt": {
+   "exam_right": 30,
+   "exam_misses_by_batch": {},
+   "batches_to_redo": []
+  },
+  "qwen": {
+   "exam_right": 29,
+   "exam_misses_by_batch": {
+    "4": 1
+   },
+   "batches_to_redo": []
+  }
+ },
+ "strata": {
+  "generic/train/no": {
+   "n": 342,
+   "kept_gpt": 188,
+   "kept_qwen": 183,
+   "kept_both": 177
+  },
+  "generic/dev/no": {
+   "n": 45,
+   "kept_gpt": 25,
+   "kept_qwen": 23,
+   "kept_both": 23
+  },
+  "generic/train/yes": {
+   "n": 64,
+   "kept_gpt": 64,
+   "kept_qwen": 64,
+   "kept_both": 64
+  }
+ },
+ "both": {
+  "n": 451,
+  "kept_both": 264,
+  "dropped_both": 168,
+  "same_verdict": 432
+ }
+}

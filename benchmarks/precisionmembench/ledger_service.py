@@ -7,8 +7,9 @@ Environment: LEDGER_PMB_MODE (a key of benchmarks/locomo_local.JUDGES, default l
 (a directory holding bge-m3 and Qwen3-Reranker-0.6B), AML_BENCH_INSTINCT (the Instinct 2B base, for the 2B modes),
 LEDGER_PMB_PYTHON (a Python with torch for the sidecar), LEDGER_PMB_ROOT (where the stores go), LEDGER_PMB_PORT
 (default 8090) and LEDGER_PMB_HOST (default 127.0.0.1), LEDGER_PMB_WAIT_MS (recall.semantic_timeout_ms, default 3000;
-at most 7000), LEDGER_PMB_SOURCE (person: the recall pushed before a turn, the default; explicit: a recall asked for).
-Run from the repository root with PYTHONPATH=src;benchmarks.
+at most 7000), LEDGER_PMB_SOURCE (person: the recall pushed before a turn, the default; explicit: a recall asked for),
+LEDGER_PMB_KEYWORDS (optional: a JSON file mapping beliefId to the keywords an agent wrote from the memory text alone,
+as at save time; unset, facts are added without keywords). Run from the repository root with PYTHONPATH=src;benchmarks.
 
 /search returns what Ledger's own recall shows in full for the query, in its order: no threshold, ranking or limit
 of the wrapper's own beyond the harness's `limit`. Pointer lines (ids without text) are not results. `scope` is not
@@ -34,6 +35,8 @@ from run import _free_port
 MODE = os.environ.get("LEDGER_PMB_MODE", "ledger-2b-int8")
 SOURCE = os.environ.get("LEDGER_PMB_SOURCE", "person")
 ROOT = Path(os.environ["LEDGER_PMB_ROOT"])
+KEYWORDS = json.loads(Path(os.environ["LEDGER_PMB_KEYWORDS"]).read_text("utf-8")) if os.environ.get(
+    "LEDGER_PMB_KEYWORDS") else {}
 
 
 def title_of(text: str) -> str:
@@ -117,8 +120,11 @@ class Stores:
     def add(self, user: str, text: str, belief: str):
         with self.lock:
             service = self._open(user)
-            status, out = client.call(service, "POST", "/v1/tools/call", {"tool": "fact_store", "args": {
-                "action": "add", "title": title_of(text), "content": text, "origin": "said"}}, instance="pmb")
+            args = {"action": "add", "title": title_of(text), "content": text, "origin": "said"}
+            if KEYWORDS:
+                args["keywords"] = KEYWORDS[belief]  # a belief the writer never saw is an error, not a silent gap
+            status, out = client.call(service, "POST", "/v1/tools/call", {"tool": "fact_store", "args": args},
+                                      instance="pmb")
             result = out.get("result", {})
             if status != 200 or result.get("status") not in ("added", "exists"):
                 raise RuntimeError(f"add failed for {belief}: {status} {out}")

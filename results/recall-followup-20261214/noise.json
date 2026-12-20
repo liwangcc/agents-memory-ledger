@@ -1,0 +1,115 @@
+{
+  "jdev": {
+    "counts": {
+      "before": 25,
+      "after": 26,
+      "shared": 20,
+      "removed": 5,
+      "added": 6,
+      "new_empty": 3,
+      "repaired_empty": 2,
+      "new_closest": 3,
+      "new_negative_score": 3,
+      "new_zh": 3,
+      "new_on_empty": 3
+    },
+    "metrics": {
+      "live": {
+        "rows": 258,
+        "positive": 135,
+        "multi": 21,
+        "H": 119,
+        "W": 25,
+        "E": 216,
+        "Zany": 10,
+        "wrong_pointer": 16,
+        "M": 14,
+        "Z": 10,
+        "U": 133
+      },
+      "half": {
+        "rows": 258,
+        "positive": 135,
+        "multi": 21,
+        "H": 120,
+        "W": 26,
+        "E": 213,
+        "Zany": 11,
+        "wrong_pointer": 18,
+        "M": 15,
+        "Z": 11,
+        "U": 135
+      },
+      "mean": {
+        "rows": 258,
+        "positive": 135,
+        "multi": 21,
+        "H": 120,
+        "W": 23,
+        "E": 217,
+        "Zany": 9,
+        "wrong_pointer": 13,
+        "M": 16,
+        "Z": 9,
+        "U": 136
+      }
+    }
+  },
+  "sdev": {
+    "counts": {
+      "before": 72,
+      "after": 27,
+      "shared": 26,
+      "removed": 46,
+      "added": 1,
+      "new_empty": 0,
+      "repaired_empty": 6,
+      "new_closest": 0,
+      "new_negative_score": 0,
+      "new_zh": 1,
+      "new_on_empty": 0
+    },
+    "metrics": {
+      "live": {
+        "rows": 88,
+        "positive": 68,
+        "multi": 29,
+        "H": 68,
+        "W": 72,
+        "E": 32,
+        "Zany": 15,
+        "wrong_pointer": 22,
+        "M": 27,
+        "Z": 15,
+        "U": 95
+      },
+      "half": {
+        "rows": 88,
+        "positive": 68,
+        "multi": 29,
+        "H": 68,
+        "W": 27,
+        "E": 63,
+        "Zany": 9,
+        "wrong_pointer": 11,
+        "M": 27,
+        "Z": 9,
+        "U": 95
+      },
+      "mean": {
+        "rows": 88,
+        "positive": 68,
+        "multi": 29,
+        "H": 68,
+        "W": 39,
+        "E": 55,
+        "Zany": 12,
+        "wrong_pointer": 25,
+        "M": 28,
+        "Z": 12,
+        "U": 96
+      }
+    }
+  },
+  "mean_old_loss": 0.015812014478345036
+}

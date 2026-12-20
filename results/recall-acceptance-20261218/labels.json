@@ -1,0 +1,3719 @@
+{
+ "set_sha256": "99c6f78e259d34c808a8647bfb2133aa06d944690dc04e0f305472186aca3494",
+ "recategorized": {
+  "W1-q29": "D",
+  "W1-q30": "D",
+  "W6-q20": "D",
+  "W8-q22": "M"
+ },
+ "facts": {
+  "W1-f01": "rule",
+  "W1-f02": "rule",
+  "W1-f03": "rule",
+  "W1-f04": "rule",
+  "W1-f05": "rule",
+  "W1-f06": "rule",
+  "W1-f07": "rule",
+  "W1-f08": "rule",
+  "W1-f09": "rule",
+  "W1-f10": "rule",
+  "W1-f11": "rule",
+  "W1-f12": "rule",
+  "W1-f13": "rule",
+  "W1-f14": "rule",
+  "W1-f15": "rule",
+  "W1-f16": "rule",
+  "W1-f17": "rule",
+  "W1-f18": "rule",
+  "W1-f19": "rule",
+  "W1-f20": "rule",
+  "W1-f21": "fact",
+  "W1-f22": "fact",
+  "W1-f23": "fact",
+  "W1-f24": "fact",
+  "W1-f25": "fact",
+  "W1-f26": "fact",
+  "W1-f27": "fact",
+  "W1-f28": "fact",
+  "W1-f29": "fact",
+  "W1-f30": "fact",
+  "W1-f31": "fact",
+  "W1-f32": "fact",
+  "W1-f33": "fact",
+  "W1-f34": "fact",
+  "W1-f35": "fact",
+  "W1-f36": "pref",
+  "W1-f37": "pref",
+  "W1-f38": "pref",
+  "W1-f39": "pref",
+  "W1-f40": "pref",
+  "W1-f41": "pref",
+  "W1-f42": "pref",
+  "W1-f43": "pref",
+  "W1-f44": "pref",
+  "W1-f45": "pref",
+  "W1-f46": "decoy",
+  "W1-f47": "decoy",
+  "W1-f48": "decoy",
+  "W1-f49": "decoy",
+  "W1-f50": "decoy",
+  "W1-f51": "decoy",
+  "W1-f52": "decoy",
+  "W1-f53": "decoy",
+  "W1-f54": "decoy",
+  "W1-f55": "decoy",
+  "W1-f56": "decoy",
+  "W1-f57": "decoy",
+  "W1-f58": "decoy",
+  "W1-f59": "decoy",
+  "W1-f60": "decoy",
+  "W2-f01": "rule",
+  "W2-f02": "rule",
+  "W2-f03": "rule",
+  "W2-f04": "rule",
+  "W2-f05": "rule",
+  "W2-f06": "rule",
+  "W2-f07": "rule",
+  "W2-f08": "rule",
+  "W2-f09": "rule",
+  "W2-f10": "rule",
+  "W2-f11": "rule",
+  "W2-f12": "rule",
+  "W2-f13": "rule",
+  "W2-f14": "rule",
+  "W2-f15": "rule",
+  "W2-f16": "rule",
+  "W2-f17": "rule",
+  "W2-f18": "rule",
+  "W2-f19": "rule",
+  "W2-f20": "rule",
+  "W2-f21": "fact",
+  "W2-f22": "fact",
+  "W2-f23": "fact",
+  "W2-f24": "fact",
+  "W2-f25": "fact",
+  "W2-f26": "fact",
+  "W2-f27": "fact",
+  "W2-f28": "fact",
+  "W2-f29": "fact",
+  "W2-f30": "fact",
+  "W2-f31": "fact",
+  "W2-f32": "fact",
+  "W2-f33": "fact",
+  "W2-f34": "fact",
+  "W2-f35": "fact",
+  "W2-f36": "pref",
+  "W2-f37": "pref",
+  "W2-f38": "pref",
+  "W2-f39": "pref",
+  "W2-f40": "pref",
+  "W2-f41": "pref",
+  "W2-f42": "pref",
+  "W2-f43": "pref",
+  "W2-f44": "pref",
+  "W2-f45": "pref",
+  "W2-f46": "decoy",
+  "W2-f47": "decoy",
+  "W2-f48": "decoy",
+  "W2-f49": "decoy",
+  "W2-f50": "decoy",
+  "W2-f51": "decoy",
+  "W2-f52": "decoy",
+  "W2-f53": "decoy",
+  "W2-f54": "decoy",
+  "W2-f55": "decoy",
+  "W2-f56": "decoy",
+  "W2-f57": "decoy",
+  "W2-f58": "decoy",
+  "W2-f59": "decoy",
+  "W2-f60": "decoy",
+  "W3-f01": "rule",
+  "W3-f02": "rule",
+  "W3-f03": "rule",
+  "W3-f04": "rule",
+  "W3-f05": "rule",
+  "W3-f06": "rule",
+  "W3-f07": "rule",
+  "W3-f08": "rule",
+  "W3-f09": "rule",
+  "W3-f10": "rule",
+  "W3-f11": "rule",
+  "W3-f12": "rule",
+  "W3-f13": "rule",
+  "W3-f14": "rule",
+  "W3-f15": "rule",
+  "W3-f16": "rule",
+  "W3-f17": "rule",
+  "W3-f18": "rule",
+  "W3-f19": "rule",
+  "W3-f20": "rule",
+  "W3-f21": "fact",
+  "W3-f22": "fact",
+  "W3-f23": "fact",
+  "W3-f24": "fact",
+  "W3-f25": "fact",
+  "W3-f26": "fact",
+  "W3-f27": "fact",
+  "W3-f28": "fact",
+  "W3-f29": "fact",
+  "W3-f30": "fact",
+  "W3-f31": "fact",
+  "W3-f32": "fact",
+  "W3-f33": "fact",
+  "W3-f34": "fact",
+  "W3-f35": "fact",
+  "W3-f36": "pref",
+  "W3-f37": "pref",
+  "W3-f38": "pref",
+  "W3-f39": "pref",
+  "W3-f40": "pref",
+  "W3-f41": "pref",
+  "W3-f42": "pref",
+  "W3-f43": "pref",
+  "W3-f44": "pref",
+  "W3-f45": "pref",
+  "W3-f46": "decoy",
+  "W3-f47": "decoy",
+  "W3-f48": "decoy",
+  "W3-f49": "decoy",
+  "W3-f50": "decoy",
+  "W3-f51": "decoy",
+  "W3-f52": "decoy",
+  "W3-f53": "decoy",
+  "W3-f54": "decoy",
+  "W3-f55": "decoy",
+  "W3-f56": "decoy",
+  "W3-f57": "decoy",
+  "W3-f58": "decoy",
+  "W3-f59": "decoy",
+  "W3-f60": "decoy",
+  "W4-f01": "rule",
+  "W4-f02": "rule",
+  "W4-f03": "rule",
+  "W4-f04": "rule",
+  "W4-f05": "rule",
+  "W4-f06": "rule",
+  "W4-f07": "rule",
+  "W4-f08": "rule",
+  "W4-f09": "rule",
+  "W4-f10": "rule",
+  "W4-f11": "rule",
+  "W4-f12": "rule",
+  "W4-f13": "rule",
+  "W4-f14": "rule",
+  "W4-f15": "rule",
+  "W4-f16": "rule",
+  "W4-f17": "rule",
+  "W4-f18": "rule",
+  "W4-f19": "rule",
+  "W4-f20": "rule",
+  "W4-f21": "fact",
+  "W4-f22": "fact",
+  "W4-f23": "fact",
+  "W4-f24": "fact",
+  "W4-f25": "fact",
+  "W4-f26": "fact",
+  "W4-f27": "fact",
+  "W4-f28": "fact",
+  "W4-f29": "fact",
+  "W4-f30": "fact",
+  "W4-f31": "fact",
+  "W4-f32": "fact",
+  "W4-f33": "fact",
+  "W4-f34": "fact",
+  "W4-f35": "fact",
+  "W4-f36": "pref",
+  "W4-f37": "pref",
+  "W4-f38": "pref",
+  "W4-f39": "pref",
+  "W4-f40": "pref",
+  "W4-f41": "pref",
+  "W4-f42": "pref",
+  "W4-f43": "pref",
+  "W4-f44": "pref",
+  "W4-f45": "pref",
+  "W4-f46": "decoy",
+  "W4-f47": "decoy",
+  "W4-f48": "decoy",
+  "W4-f49": "decoy",
+  "W4-f50": "decoy",
+  "W4-f51": "decoy",
+  "W4-f52": "decoy",
+  "W4-f53": "decoy",
+  "W4-f54": "decoy",
+  "W4-f55": "decoy",
+  "W4-f56": "decoy",
+  "W4-f57": "decoy",
+  "W4-f58": "decoy",
+  "W4-f59": "decoy",
+  "W4-f60": "decoy",
+  "W5-f01": "rule",
+  "W5-f02": "rule",
+  "W5-f03": "rule",
+  "W5-f04": "rule",
+  "W5-f05": "rule",
+  "W5-f06": "rule",
+  "W5-f07": "rule",
+  "W5-f08": "rule",
+  "W5-f09": "rule",
+  "W5-f10": "rule",
+  "W5-f11": "rule",
+  "W5-f12": "rule",
+  "W5-f13": "rule",
+  "W5-f14": "rule",
+  "W5-f15": "rule",
+  "W5-f16": "rule",
+  "W5-f17": "rule",
+  "W5-f18": "rule",
+  "W5-f19": "rule",
+  "W5-f20": "rule",
+  "W5-f21": "fact",
+  "W5-f22": "fact",
+  "W5-f23": "fact",
+  "W5-f24": "fact",
+  "W5-f25": "fact",
+  "W5-f26": "fact",
+  "W5-f27": "fact",
+  "W5-f28": "fact",
+  "W5-f29": "fact",
+  "W5-f30": "fact",
+  "W5-f31": "fact",
+  "W5-f32": "fact",
+  "W5-f33": "fact",
+  "W5-f34": "fact",
+  "W5-f35": "fact",
+  "W5-f36": "pref",
+  "W5-f37": "pref",
+  "W5-f38": "pref",
+  "W5-f39": "pref",
+  "W5-f40": "pref",
+  "W5-f41": "pref",
+  "W5-f42": "pref",
+  "W5-f43": "pref",
+  "W5-f44": "pref",
+  "W5-f45": "pref",
+  "W5-f46": "decoy",
+  "W5-f47": "decoy",
+  "W5-f48": "decoy",
+  "W5-f49": "decoy",
+  "W5-f50": "decoy",
+  "W5-f51": "decoy",
+  "W5-f52": "decoy",
+  "W5-f53": "decoy",
+  "W5-f54": "decoy",
+  "W5-f55": "decoy",
+  "W5-f56": "decoy",
+  "W5-f57": "decoy",
+  "W5-f58": "decoy",
+  "W5-f59": "decoy",
+  "W5-f60": "decoy",
+  "W6-f01": "rule",
+  "W6-f02": "rule",
+  "W6-f03": "rule",
+  "W6-f04": "rule",
+  "W6-f05": "rule",
+  "W6-f06": "rule",
+  "W6-f07": "rule",
+  "W6-f08": "rule",
+  "W6-f09": "rule",
+  "W6-f10": "rule",
+  "W6-f11": "rule",
+  "W6-f12": "rule",
+  "W6-f13": "rule",
+  "W6-f14": "rule",
+  "W6-f15": "rule",
+  "W6-f16": "rule",
+  "W6-f17": "rule",
+  "W6-f18": "rule",
+  "W6-f19": "rule",
+  "W6-f20": "rule",
+  "W6-f21": "fact",
+  "W6-f22": "fact",
+  "W6-f23": "fact",
+  "W6-f24": "fact",
+  "W6-f25": "fact",
+  "W6-f26": "fact",
+  "W6-f27": "fact",
+  "W6-f28": "fact",
+  "W6-f29": "fact",
+  "W6-f30": "fact",
+  "W6-f31": "fact",
+  "W6-f32": "fact",
+  "W6-f33": "fact",
+  "W6-f34": "fact",
+  "W6-f35": "fact",
+  "W6-f36": "pref",
+  "W6-f37": "pref",
+  "W6-f38": "pref",
+  "W6-f39": "pref",
+  "W6-f40": "pref",
+  "W6-f41": "pref",
+  "W6-f42": "pref",
+  "W6-f43": "pref",
+  "W6-f44": "pref",
+  "W6-f45": "pref",
+  "W6-f46": "decoy",
+  "W6-f47": "decoy",
+  "W6-f48": "decoy",
+  "W6-f49": "decoy",
+  "W6-f50": "decoy",
+  "W6-f51": "decoy",
+  "W6-f52": "decoy",
+  "W6-f53": "decoy",
+  "W6-f54": "decoy",
+  "W6-f55": "decoy",
+  "W6-f56": "decoy",
+  "W6-f57": "decoy",
+  "W6-f58": "decoy",
+  "W6-f59": "decoy",
+  "W6-f60": "decoy",
+  "W7-f01": "rule",
+  "W7-f02": "rule",
+  "W7-f03": "rule",
+  "W7-f04": "rule",
+  "W7-f05": "rule",
+  "W7-f06": "rule",
+  "W7-f07": "rule",
+  "W7-f08": "rule",
+  "W7-f09": "rule",
+  "W7-f10": "rule",
+  "W7-f11": "rule",
+  "W7-f12": "rule",
+  "W7-f13": "rule",
+  "W7-f14": "rule",
+  "W7-f15": "rule",
+  "W7-f16": "rule",
+  "W7-f17": "rule",
+  "W7-f18": "rule",
+  "W7-f19": "rule",
+  "W7-f20": "rule",
+  "W7-f21": "fact",
+  "W7-f22": "fact",
+  "W7-f23": "fact",
+  "W7-f24": "fact",
+  "W7-f25": "fact",
+  "W7-f26": "fact",
+  "W7-f27": "fact",
+  "W7-f28": "fact",
+  "W7-f29": "fact",
+  "W7-f30": "fact",
+  "W7-f31": "fact",
+  "W7-f32": "fact",
+  "W7-f33": "fact",
+  "W7-f34": "fact",
+  "W7-f35": "fact",
+  "W7-f36": "pref",
+  "W7-f37": "pref",
+  "W7-f38": "pref",
+  "W7-f39": "pref",
+  "W7-f40": "pref",
+  "W7-f41": "pref",
+  "W7-f42": "pref",
+  "W7-f43": "pref",
+  "W7-f44": "pref",
+  "W7-f45": "pref",
+  "W7-f46": "decoy",
+  "W7-f47": "decoy",
+  "W7-f48": "decoy",
+  "W7-f49": "decoy",
+  "W7-f50": "decoy",
+  "W7-f51": "decoy",
+  "W7-f52": "decoy",
+  "W7-f53": "decoy",
+  "W7-f54": "decoy",
+  "W7-f55": "decoy",
+  "W7-f56": "decoy",
+  "W7-f57": "decoy",
+  "W7-f58": "decoy",
+  "W7-f59": "decoy",
+  "W7-f60": "decoy",
+  "W8-f01": "rule",
+  "W8-f02": "rule",
+  "W8-f03": "rule",
+  "W8-f04": "rule",
+  "W8-f05": "rule",
+  "W8-f06": "rule",
+  "W8-f07": "rule",
+  "W8-f08": "rule",
+  "W8-f09": "rule",
+  "W8-f10": "rule",
+  "W8-f11": "rule",
+  "W8-f12": "rule",
+  "W8-f13": "rule",
+  "W8-f14": "rule",
+  "W8-f15": "rule",
+  "W8-f16": "rule",
+  "W8-f17": "rule",
+  "W8-f18": "rule",
+  "W8-f19": "rule",
+  "W8-f20": "rule",
+  "W8-f21": "fact",
+  "W8-f22": "fact",
+  "W8-f23": "fact",
+  "W8-f24": "fact",
+  "W8-f25": "fact",
+  "W8-f26": "fact",
+  "W8-f27": "fact",
+  "W8-f28": "fact",
+  "W8-f29": "fact",
+  "W8-f30": "fact",
+  "W8-f31": "fact",
+  "W8-f32": "fact",
+  "W8-f33": "fact",
+  "W8-f34": "fact",
+  "W8-f35": "fact",
+  "W8-f36": "pref",
+  "W8-f37": "pref",
+  "W8-f38": "pref",
+  "W8-f39": "pref",
+  "W8-f40": "pref",
+  "W8-f41": "pref",
+  "W8-f42": "pref",
+  "W8-f43": "pref",
+  "W8-f44": "pref",
+  "W8-f45": "pref",
+  "W8-f46": "decoy",
+  "W8-f47": "decoy",
+  "W8-f48": "decoy",
+  "W8-f49": "decoy",
+  "W8-f50": "decoy",
+  "W8-f51": "decoy",
+  "W8-f52": "decoy",
+  "W8-f53": "decoy",
+  "W8-f54": "decoy",
+  "W8-f55": "decoy",
+  "W8-f56": "decoy",
+  "W8-f57": "decoy",
+  "W8-f58": "decoy",
+  "W8-f59": "decoy",
+  "W8-f60": "decoy"
+ },
+ "questions": {
+  "W1-q01": {
+   "workspace": "W1",
+   "cat": "T",
+   "tag": "condition",
+   "lang": "zh",
+   "yes": [
+    "W1-f02",
+    "W1-f28"
+   ],
+   "decoys": [
+    "W1-f03",
+    "W1-f33"
+   ],
+   "unsure": []
+  },
+  "W1-q02": {
+   "workspace": "W1",
+   "cat": "T",
+   "tag": "condition",
+   "lang": "zh",
+   "yes": [
+    "W1-f12"
+   ],
+   "decoys": [
+    "W1-f13",
+    "W1-f36"
+   ],
+   "unsure": []
+  },
+  "W1-q03": {
+   "workspace": "W1",
+   "cat": "T",
+   "tag": "condition-off",
+   "lang": "zh",
+   "yes": [
+    "W1-f06"
+   ],
+   "decoys": [
+    "W1-f07",
+    "W1-f03"
+   ],
+   "unsure": []
+  },
+  "W1-q04": {
+   "workspace": "W1",
+   "cat": "T",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W1-f10",
+    "W1-f09"
+   ],
+   "decoys": [
+    "W1-f59",
+    "W1-f08"
+   ],
+   "unsure": []
+  },
+  "W1-q05": {
+   "workspace": "W1",
+   "cat": "T",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W1-f36"
+   ],
+   "decoys": [
+    "W1-f41",
+    "W1-f12"
+   ],
+   "unsure": []
+  },
+  "W1-q06": {
+   "workspace": "W1",
+   "cat": "T",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W1-f38",
+    "W1-f02"
+   ],
+   "decoys": [
+    "W1-f43",
+    "W1-f39"
+   ],
+   "unsure": []
+  },
+  "W1-q07": {
+   "workspace": "W1",
+   "cat": "T",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W1-f37"
+   ],
+   "decoys": [
+    "W1-f19",
+    "W1-f22"
+   ],
+   "unsure": []
+  },
+  "W1-q08": {
+   "workspace": "W1",
+   "cat": "T",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W1-f44"
+   ],
+   "decoys": [
+    "W1-f28",
+    "W1-f59"
+   ],
+   "unsure": []
+  },
+  "W1-q09": {
+   "workspace": "W1",
+   "cat": "T",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W1-f43"
+   ],
+   "decoys": [
+    "W1-f39",
+    "W1-f41"
+   ],
+   "unsure": []
+  },
+  "W1-q10": {
+   "workspace": "W1",
+   "cat": "T",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W1-f39"
+   ],
+   "decoys": [
+    "W1-f25",
+    "W1-f40"
+   ],
+   "unsure": []
+  },
+  "W1-q11": {
+   "workspace": "W1",
+   "cat": "D",
+   "tag": "condition",
+   "lang": "zh",
+   "yes": [
+    "W1-f07"
+   ],
+   "decoys": [
+    "W1-f46",
+    "W1-f03"
+   ],
+   "unsure": []
+  },
+  "W1-q12": {
+   "workspace": "W1",
+   "cat": "D",
+   "tag": "general",
+   "lang": "zh",
+   "yes": [
+    "W1-f06"
+   ],
+   "decoys": [
+    "W1-f46",
+    "W1-f09"
+   ],
+   "unsure": []
+  },
+  "W1-q13": {
+   "workspace": "W1",
+   "cat": "D",
+   "tag": "general",
+   "lang": "zh",
+   "yes": [
+    "W1-f14"
+   ],
+   "decoys": [
+    "W1-f32",
+    "W1-f28"
+   ],
+   "unsure": []
+  },
+  "W1-q14": {
+   "workspace": "W1",
+   "cat": "D",
+   "tag": "general-off",
+   "lang": "zh",
+   "yes": [
+    "W1-f17"
+   ],
+   "decoys": [
+    "W1-f20",
+    "W1-f55",
+    "W1-f57"
+   ],
+   "unsure": []
+  },
+  "W1-q15": {
+   "workspace": "W1",
+   "cat": "D",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W1-f35"
+   ],
+   "decoys": [
+    "W1-f52",
+    "W1-f28"
+   ],
+   "unsure": []
+  },
+  "W1-q16": {
+   "workspace": "W1",
+   "cat": "D",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W1-f08"
+   ],
+   "decoys": [
+    "W1-f11",
+    "W1-f07"
+   ],
+   "unsure": []
+  },
+  "W1-q17": {
+   "workspace": "W1",
+   "cat": "M",
+   "tag": "chain",
+   "lang": "zh",
+   "yes": [
+    "W1-f21",
+    "W1-f22"
+   ],
+   "decoys": [
+    "W1-f48",
+    "W1-f26"
+   ],
+   "unsure": []
+  },
+  "W1-q18": {
+   "workspace": "W1",
+   "cat": "M",
+   "tag": "chain",
+   "lang": "zh",
+   "yes": [
+    "W1-f23",
+    "W1-f24"
+   ],
+   "decoys": [
+    "W1-f49",
+    "W1-f50",
+    "W1-f58"
+   ],
+   "unsure": []
+  },
+  "W1-q19": {
+   "workspace": "W1",
+   "cat": "M",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W1-f01",
+    "W1-f03"
+   ],
+   "decoys": [
+    "W1-f47",
+    "W1-f02"
+   ],
+   "unsure": []
+  },
+  "W1-q20": {
+   "workspace": "W1",
+   "cat": "M",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W1-f11",
+    "W1-f15",
+    "W1-f14"
+   ],
+   "decoys": [
+    "W1-f12",
+    "W1-f13"
+   ],
+   "unsure": []
+  },
+  "W1-q21": {
+   "workspace": "W1",
+   "cat": "X",
+   "tag": "term",
+   "lang": "zh",
+   "yes": [
+    "W1-f29"
+   ],
+   "decoys": [
+    "W1-f54"
+   ],
+   "unsure": []
+  },
+  "W1-q22": {
+   "workspace": "W1",
+   "cat": "X",
+   "tag": "term",
+   "lang": "zh",
+   "yes": [
+    "W1-f30"
+   ],
+   "decoys": [
+    "W1-f31",
+    "W1-f56"
+   ],
+   "unsure": []
+  },
+  "W1-q23": {
+   "workspace": "W1",
+   "cat": "X",
+   "tag": "term-off",
+   "lang": "zh",
+   "yes": [
+    "W1-f31"
+   ],
+   "decoys": [
+    "W1-f30",
+    "W1-f56"
+   ],
+   "unsure": []
+  },
+  "W1-q24": {
+   "workspace": "W1",
+   "cat": "X",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W1-f18"
+   ],
+   "decoys": [
+    "W1-f53",
+    "W1-f01"
+   ],
+   "unsure": []
+  },
+  "W1-q25": {
+   "workspace": "W1",
+   "cat": "E",
+   "tag": null,
+   "lang": "zh",
+   "yes": [],
+   "decoys": [
+    "W1-f32",
+    "W1-f51",
+    "W1-f13"
+   ],
+   "unsure": []
+  },
+  "W1-q26": {
+   "workspace": "W1",
+   "cat": "E",
+   "tag": null,
+   "lang": "zh",
+   "yes": [],
+   "decoys": [
+    "W1-f06",
+    "W1-f09",
+    "W1-f32"
+   ],
+   "unsure": []
+  },
+  "W1-q27": {
+   "workspace": "W1",
+   "cat": "E",
+   "tag": null,
+   "lang": "zh",
+   "yes": [],
+   "decoys": [
+    "W1-f34",
+    "W1-f26"
+   ],
+   "unsure": []
+  },
+  "W1-q28": {
+   "workspace": "W1",
+   "cat": "E",
+   "tag": null,
+   "lang": "zh",
+   "yes": [],
+   "decoys": [
+    "W1-f33",
+    "W1-f25"
+   ],
+   "unsure": []
+  },
+  "W1-q29": {
+   "workspace": "W1",
+   "cat": "D",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W1-f57"
+   ],
+   "decoys": [
+    "W1-f17"
+   ],
+   "unsure": []
+  },
+  "W1-q30": {
+   "workspace": "W1",
+   "cat": "D",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W1-f28"
+   ],
+   "decoys": [
+    "W1-f44"
+   ],
+   "unsure": []
+  },
+  "W2-q01": {
+   "workspace": "W2",
+   "cat": "T",
+   "tag": "condition",
+   "lang": "en",
+   "yes": [
+    "W2-f01"
+   ],
+   "decoys": [
+    "W2-f46"
+   ],
+   "unsure": []
+  },
+  "W2-q02": {
+   "workspace": "W2",
+   "cat": "T",
+   "tag": "condition",
+   "lang": "en",
+   "yes": [
+    "W2-f02"
+   ],
+   "decoys": [
+    "W2-f47"
+   ],
+   "unsure": []
+  },
+  "W2-q03": {
+   "workspace": "W2",
+   "cat": "T",
+   "tag": "condition",
+   "lang": "en",
+   "yes": [
+    "W2-f03"
+   ],
+   "decoys": [
+    "W2-f48"
+   ],
+   "unsure": []
+  },
+  "W2-q04": {
+   "workspace": "W2",
+   "cat": "T",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W2-f36",
+    "W2-f35",
+    "W2-f04",
+    "W2-f05",
+    "W2-f23"
+   ],
+   "decoys": [
+    "W2-f49"
+   ],
+   "unsure": []
+  },
+  "W2-q05": {
+   "workspace": "W2",
+   "cat": "T",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W2-f06"
+   ],
+   "decoys": [
+    "W2-f50"
+   ],
+   "unsure": []
+  },
+  "W2-q06": {
+   "workspace": "W2",
+   "cat": "T",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W2-f37"
+   ],
+   "decoys": [
+    "W2-f51"
+   ],
+   "unsure": []
+  },
+  "W2-q07": {
+   "workspace": "W2",
+   "cat": "T",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W2-f07"
+   ],
+   "decoys": [
+    "W2-f52"
+   ],
+   "unsure": []
+  },
+  "W2-q08": {
+   "workspace": "W2",
+   "cat": "T",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W2-f38"
+   ],
+   "decoys": [
+    "W2-f53"
+   ],
+   "unsure": []
+  },
+  "W2-q09": {
+   "workspace": "W2",
+   "cat": "T",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W2-f08"
+   ],
+   "decoys": [
+    "W2-f54"
+   ],
+   "unsure": []
+  },
+  "W2-q10": {
+   "workspace": "W2",
+   "cat": "T",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W2-f09"
+   ],
+   "decoys": [
+    "W2-f55"
+   ],
+   "unsure": []
+  },
+  "W2-q11": {
+   "workspace": "W2",
+   "cat": "D",
+   "tag": "term",
+   "lang": "en",
+   "yes": [
+    "W2-f21"
+   ],
+   "decoys": [
+    "W2-f56"
+   ],
+   "unsure": []
+  },
+  "W2-q12": {
+   "workspace": "W2",
+   "cat": "D",
+   "tag": "term",
+   "lang": "en",
+   "yes": [
+    "W2-f22"
+   ],
+   "decoys": [
+    "W2-f57"
+   ],
+   "unsure": []
+  },
+  "W2-q13": {
+   "workspace": "W2",
+   "cat": "D",
+   "tag": "general",
+   "lang": "en",
+   "yes": [
+    "W2-f10"
+   ],
+   "decoys": [
+    "W2-f58"
+   ],
+   "unsure": []
+  },
+  "W2-q14": {
+   "workspace": "W2",
+   "cat": "D",
+   "tag": "general",
+   "lang": "en",
+   "yes": [
+    "W2-f11"
+   ],
+   "decoys": [
+    "W2-f59"
+   ],
+   "unsure": []
+  },
+  "W2-q15": {
+   "workspace": "W2",
+   "cat": "D",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W2-f23"
+   ],
+   "decoys": [
+    "W2-f60"
+   ],
+   "unsure": []
+  },
+  "W2-q16": {
+   "workspace": "W2",
+   "cat": "D",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W2-f24"
+   ],
+   "decoys": [
+    "W2-f25"
+   ],
+   "unsure": []
+  },
+  "W2-q17": {
+   "workspace": "W2",
+   "cat": "M",
+   "tag": "chain",
+   "lang": "en",
+   "yes": [
+    "W2-f26",
+    "W2-f27"
+   ],
+   "decoys": [
+    "W2-f28"
+   ],
+   "unsure": []
+  },
+  "W2-q18": {
+   "workspace": "W2",
+   "cat": "M",
+   "tag": "chain",
+   "lang": "en",
+   "yes": [
+    "W2-f29",
+    "W2-f30"
+   ],
+   "decoys": [
+    "W2-f31"
+   ],
+   "unsure": []
+  },
+  "W2-q19": {
+   "workspace": "W2",
+   "cat": "M",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W2-f32",
+    "W2-f33"
+   ],
+   "decoys": [
+    "W2-f34"
+   ],
+   "unsure": []
+  },
+  "W2-q20": {
+   "workspace": "W2",
+   "cat": "M",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W2-f35",
+    "W2-f12",
+    "W2-f39",
+    "W2-f13"
+   ],
+   "decoys": [],
+   "unsure": []
+  },
+  "W2-q21": {
+   "workspace": "W2",
+   "cat": "X",
+   "tag": "condition-off",
+   "lang": "en",
+   "yes": [
+    "W2-f04"
+   ],
+   "decoys": [
+    "W2-f05"
+   ],
+   "unsure": []
+  },
+  "W2-q22": {
+   "workspace": "W2",
+   "cat": "X",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W2-f14"
+   ],
+   "decoys": [
+    "W2-f15"
+   ],
+   "unsure": []
+  },
+  "W2-q23": {
+   "workspace": "W2",
+   "cat": "X",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W2-f40"
+   ],
+   "decoys": [
+    "W2-f41"
+   ],
+   "unsure": []
+  },
+  "W2-q24": {
+   "workspace": "W2",
+   "cat": "X",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W2-f16"
+   ],
+   "decoys": [
+    "W2-f17"
+   ],
+   "unsure": []
+  },
+  "W2-q25": {
+   "workspace": "W2",
+   "cat": "E",
+   "tag": "term-off",
+   "lang": "en",
+   "yes": [],
+   "decoys": [
+    "W2-f21",
+    "W2-f56"
+   ],
+   "unsure": []
+  },
+  "W2-q26": {
+   "workspace": "W2",
+   "cat": "E",
+   "tag": "general-off",
+   "lang": "en",
+   "yes": [],
+   "decoys": [
+    "W2-f18"
+   ],
+   "unsure": []
+  },
+  "W2-q27": {
+   "workspace": "W2",
+   "cat": "E",
+   "tag": null,
+   "lang": "en",
+   "yes": [],
+   "decoys": [
+    "W2-f15"
+   ],
+   "unsure": []
+  },
+  "W2-q28": {
+   "workspace": "W2",
+   "cat": "E",
+   "tag": null,
+   "lang": "en",
+   "yes": [],
+   "decoys": [
+    "W2-f42"
+   ],
+   "unsure": []
+  },
+  "W2-q29": {
+   "workspace": "W2",
+   "cat": "E",
+   "tag": null,
+   "lang": "en",
+   "yes": [],
+   "decoys": [
+    "W2-f19"
+   ],
+   "unsure": []
+  },
+  "W2-q30": {
+   "workspace": "W2",
+   "cat": "E",
+   "tag": null,
+   "lang": "en",
+   "yes": [],
+   "decoys": [
+    "W2-f37",
+    "W2-f51"
+   ],
+   "unsure": []
+  },
+  "W3-q01": {
+   "workspace": "W3",
+   "cat": "T",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W3-f03"
+   ],
+   "decoys": [
+    "W3-f54"
+   ],
+   "unsure": []
+  },
+  "W3-q02": {
+   "workspace": "W3",
+   "cat": "T",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W3-f04"
+   ],
+   "decoys": [
+    "W3-f34"
+   ],
+   "unsure": []
+  },
+  "W3-q03": {
+   "workspace": "W3",
+   "cat": "T",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W3-f36"
+   ],
+   "decoys": [
+    "W3-f43"
+   ],
+   "unsure": []
+  },
+  "W3-q04": {
+   "workspace": "W3",
+   "cat": "T",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W3-f37"
+   ],
+   "decoys": [
+    "W3-f45"
+   ],
+   "unsure": []
+  },
+  "W3-q05": {
+   "workspace": "W3",
+   "cat": "T",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W3-f42",
+    "W3-f11",
+    "W3-f10",
+    "W3-f47",
+    "W3-f21",
+    "W3-f22"
+   ],
+   "decoys": [],
+   "unsure": []
+  },
+  "W3-q06": {
+   "workspace": "W3",
+   "cat": "T",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W3-f44"
+   ],
+   "decoys": [
+    "W3-f39"
+   ],
+   "unsure": []
+  },
+  "W3-q07": {
+   "workspace": "W3",
+   "cat": "T",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W3-f43"
+   ],
+   "decoys": [
+    "W3-f36",
+    "W3-f45"
+   ],
+   "unsure": []
+  },
+  "W3-q08": {
+   "workspace": "W3",
+   "cat": "T",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W3-f41"
+   ],
+   "decoys": [
+    "W3-f33",
+    "W3-f50"
+   ],
+   "unsure": []
+  },
+  "W3-q09": {
+   "workspace": "W3",
+   "cat": "T",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W3-f31",
+    "W3-f38"
+   ],
+   "decoys": [
+    "W3-f49"
+   ],
+   "unsure": []
+  },
+  "W3-q10": {
+   "workspace": "W3",
+   "cat": "T",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W3-f09",
+    "W3-f32"
+   ],
+   "decoys": [
+    "W3-f56",
+    "W3-f59"
+   ],
+   "unsure": []
+  },
+  "W3-q11": {
+   "workspace": "W3",
+   "cat": "D",
+   "tag": "condition",
+   "lang": "zh",
+   "yes": [
+    "W3-f05"
+   ],
+   "decoys": [
+    "W3-f49"
+   ],
+   "unsure": []
+  },
+  "W3-q12": {
+   "workspace": "W3",
+   "cat": "D",
+   "tag": "condition",
+   "lang": "zh",
+   "yes": [
+    "W3-f14",
+    "W3-f23",
+    "W3-f24"
+   ],
+   "decoys": [
+    "W3-f58"
+   ],
+   "unsure": []
+  },
+  "W3-q13": {
+   "workspace": "W3",
+   "cat": "D",
+   "tag": "term",
+   "lang": "zh",
+   "yes": [
+    "W3-f26"
+   ],
+   "decoys": [
+    "W3-f52"
+   ],
+   "unsure": []
+  },
+  "W3-q14": {
+   "workspace": "W3",
+   "cat": "D",
+   "tag": "term",
+   "lang": "zh",
+   "yes": [
+    "W3-f27",
+    "W3-f14"
+   ],
+   "decoys": [
+    "W3-f58"
+   ],
+   "unsure": []
+  },
+  "W3-q15": {
+   "workspace": "W3",
+   "cat": "D",
+   "tag": "general",
+   "lang": "zh",
+   "yes": [
+    "W3-f17"
+   ],
+   "decoys": [
+    "W3-f55"
+   ],
+   "unsure": []
+  },
+  "W3-q16": {
+   "workspace": "W3",
+   "cat": "D",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W3-f19"
+   ],
+   "decoys": [
+    "W3-f18"
+   ],
+   "unsure": []
+  },
+  "W3-q17": {
+   "workspace": "W3",
+   "cat": "M",
+   "tag": "chain",
+   "lang": "zh",
+   "yes": [
+    "W3-f21",
+    "W3-f22"
+   ],
+   "decoys": [
+    "W3-f47"
+   ],
+   "unsure": []
+  },
+  "W3-q18": {
+   "workspace": "W3",
+   "cat": "M",
+   "tag": "chain",
+   "lang": "zh",
+   "yes": [
+    "W3-f23",
+    "W3-f24"
+   ],
+   "decoys": [
+    "W3-f49"
+   ],
+   "unsure": []
+  },
+  "W3-q19": {
+   "workspace": "W3",
+   "cat": "M",
+   "tag": "condition",
+   "lang": "zh",
+   "yes": [
+    "W3-f01",
+    "W3-f02"
+   ],
+   "decoys": [
+    "W3-f46"
+   ],
+   "unsure": []
+  },
+  "W3-q20": {
+   "workspace": "W3",
+   "cat": "M",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W3-f06",
+    "W3-f11"
+   ],
+   "decoys": [
+    "W3-f57",
+    "W3-f55"
+   ],
+   "unsure": []
+  },
+  "W3-q21": {
+   "workspace": "W3",
+   "cat": "X",
+   "tag": "condition-off",
+   "lang": "zh",
+   "yes": [
+    "W3-f07"
+   ],
+   "decoys": [
+    "W3-f08"
+   ],
+   "unsure": []
+  },
+  "W3-q22": {
+   "workspace": "W3",
+   "cat": "X",
+   "tag": "term-off",
+   "lang": "zh",
+   "yes": [
+    "W3-f29"
+   ],
+   "decoys": [
+    "W3-f28",
+    "W3-f53",
+    "W3-f60"
+   ],
+   "unsure": []
+  },
+  "W3-q23": {
+   "workspace": "W3",
+   "cat": "X",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W3-f33"
+   ],
+   "decoys": [
+    "W3-f50",
+    "W3-f54"
+   ],
+   "unsure": []
+  },
+  "W3-q24": {
+   "workspace": "W3",
+   "cat": "X",
+   "tag": "general",
+   "lang": "zh",
+   "yes": [
+    "W3-f18"
+   ],
+   "decoys": [
+    "W3-f01",
+    "W3-f46"
+   ],
+   "unsure": []
+  },
+  "W3-q25": {
+   "workspace": "W3",
+   "cat": "E",
+   "tag": "general-off",
+   "lang": "zh",
+   "yes": [],
+   "decoys": [
+    "W3-f16"
+   ],
+   "unsure": []
+  },
+  "W3-q26": {
+   "workspace": "W3",
+   "cat": "E",
+   "tag": null,
+   "lang": "zh",
+   "yes": [],
+   "decoys": [
+    "W3-f36"
+   ],
+   "unsure": []
+  },
+  "W3-q27": {
+   "workspace": "W3",
+   "cat": "E",
+   "tag": null,
+   "lang": "zh",
+   "yes": [],
+   "decoys": [
+    "W3-f32",
+    "W3-f43"
+   ],
+   "unsure": []
+  },
+  "W3-q28": {
+   "workspace": "W3",
+   "cat": "E",
+   "tag": null,
+   "lang": "zh",
+   "yes": [],
+   "decoys": [
+    "W3-f34",
+    "W3-f50"
+   ],
+   "unsure": []
+  },
+  "W3-q29": {
+   "workspace": "W3",
+   "cat": "E",
+   "tag": null,
+   "lang": "zh",
+   "yes": [],
+   "decoys": [
+    "W3-f20",
+    "W3-f41"
+   ],
+   "unsure": []
+  },
+  "W3-q30": {
+   "workspace": "W3",
+   "cat": "E",
+   "tag": null,
+   "lang": "zh",
+   "yes": [],
+   "decoys": [
+    "W3-f31",
+    "W3-f35"
+   ],
+   "unsure": []
+  },
+  "W4-q01": {
+   "workspace": "W4",
+   "cat": "T",
+   "tag": "condition",
+   "lang": "en",
+   "yes": [
+    "W4-f01"
+   ],
+   "decoys": [
+    "W4-f48",
+    "W4-f19"
+   ],
+   "unsure": []
+  },
+  "W4-q02": {
+   "workspace": "W4",
+   "cat": "T",
+   "tag": "condition",
+   "lang": "en",
+   "yes": [
+    "W4-f02"
+   ],
+   "decoys": [
+    "W4-f12",
+    "W4-f07"
+   ],
+   "unsure": []
+  },
+  "W4-q03": {
+   "workspace": "W4",
+   "cat": "T",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W4-f36"
+   ],
+   "decoys": [
+    "W4-f10",
+    "W4-f39"
+   ],
+   "unsure": []
+  },
+  "W4-q04": {
+   "workspace": "W4",
+   "cat": "T",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W4-f37"
+   ],
+   "decoys": [
+    "W4-f42",
+    "W4-f44"
+   ],
+   "unsure": []
+  },
+  "W4-q05": {
+   "workspace": "W4",
+   "cat": "T",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W4-f38"
+   ],
+   "decoys": [
+    "W4-f45"
+   ],
+   "unsure": []
+  },
+  "W4-q06": {
+   "workspace": "W4",
+   "cat": "T",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W4-f40"
+   ],
+   "decoys": [
+    "W4-f42"
+   ],
+   "unsure": []
+  },
+  "W4-q07": {
+   "workspace": "W4",
+   "cat": "T",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W4-f41"
+   ],
+   "decoys": [
+    "W4-f15",
+    "W4-f55"
+   ],
+   "unsure": []
+  },
+  "W4-q08": {
+   "workspace": "W4",
+   "cat": "T",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W4-f44"
+   ],
+   "decoys": [
+    "W4-f48"
+   ],
+   "unsure": []
+  },
+  "W4-q09": {
+   "workspace": "W4",
+   "cat": "T",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W4-f45"
+   ],
+   "decoys": [
+    "W4-f38"
+   ],
+   "unsure": []
+  },
+  "W4-q10": {
+   "workspace": "W4",
+   "cat": "T",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W4-f43"
+   ],
+   "decoys": [
+    "W4-f12",
+    "W4-f07"
+   ],
+   "unsure": []
+  },
+  "W4-q11": {
+   "workspace": "W4",
+   "cat": "D",
+   "tag": "condition",
+   "lang": "en",
+   "yes": [
+    "W4-f03"
+   ],
+   "decoys": [
+    "W4-f52"
+   ],
+   "unsure": []
+  },
+  "W4-q12": {
+   "workspace": "W4",
+   "cat": "D",
+   "tag": "term",
+   "lang": "en",
+   "yes": [
+    "W4-f21"
+   ],
+   "decoys": [
+    "W4-f57"
+   ],
+   "unsure": []
+  },
+  "W4-q13": {
+   "workspace": "W4",
+   "cat": "D",
+   "tag": "term",
+   "lang": "en",
+   "yes": [
+    "W4-f22"
+   ],
+   "decoys": [
+    "W4-f51"
+   ],
+   "unsure": []
+  },
+  "W4-q14": {
+   "workspace": "W4",
+   "cat": "D",
+   "tag": "general",
+   "lang": "en",
+   "yes": [
+    "W4-f05"
+   ],
+   "decoys": [
+    "W4-f46"
+   ],
+   "unsure": []
+  },
+  "W4-q15": {
+   "workspace": "W4",
+   "cat": "D",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W4-f16"
+   ],
+   "decoys": [
+    "W4-f56"
+   ],
+   "unsure": []
+  },
+  "W4-q16": {
+   "workspace": "W4",
+   "cat": "D",
+   "tag": "general",
+   "lang": "en",
+   "yes": [
+    "W4-f06"
+   ],
+   "decoys": [
+    "W4-f47"
+   ],
+   "unsure": []
+  },
+  "W4-q17": {
+   "workspace": "W4",
+   "cat": "M",
+   "tag": "chain",
+   "lang": "en",
+   "yes": [
+    "W4-f24",
+    "W4-f25"
+   ],
+   "decoys": [
+    "W4-f49"
+   ],
+   "unsure": []
+  },
+  "W4-q18": {
+   "workspace": "W4",
+   "cat": "M",
+   "tag": "chain",
+   "lang": "en",
+   "yes": [
+    "W4-f26",
+    "W4-f27"
+   ],
+   "decoys": [
+    "W4-f50"
+   ],
+   "unsure": []
+  },
+  "W4-q19": {
+   "workspace": "W4",
+   "cat": "M",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W4-f29",
+    "W4-f34"
+   ],
+   "decoys": [
+    "W4-f51",
+    "W4-f28"
+   ],
+   "unsure": []
+  },
+  "W4-q20": {
+   "workspace": "W4",
+   "cat": "M",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W4-f31",
+    "W4-f18",
+    "W4-f32"
+   ],
+   "decoys": [
+    "W4-f28",
+    "W4-f22"
+   ],
+   "unsure": []
+  },
+  "W4-q21": {
+   "workspace": "W4",
+   "cat": "X",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W4-f08"
+   ],
+   "decoys": [
+    "W4-f09",
+    "W4-f58"
+   ],
+   "unsure": []
+  },
+  "W4-q22": {
+   "workspace": "W4",
+   "cat": "X",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W4-f39"
+   ],
+   "decoys": [
+    "W4-f58",
+    "W4-f08"
+   ],
+   "unsure": []
+  },
+  "W4-q23": {
+   "workspace": "W4",
+   "cat": "X",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W4-f15"
+   ],
+   "decoys": [
+    "W4-f55"
+   ],
+   "unsure": []
+  },
+  "W4-q24": {
+   "workspace": "W4",
+   "cat": "X",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W4-f11"
+   ],
+   "decoys": [
+    "W4-f53"
+   ],
+   "unsure": []
+  },
+  "W4-q25": {
+   "workspace": "W4",
+   "cat": "E",
+   "tag": "condition-off",
+   "lang": "en",
+   "yes": [],
+   "decoys": [
+    "W4-f04"
+   ],
+   "unsure": []
+  },
+  "W4-q26": {
+   "workspace": "W4",
+   "cat": "E",
+   "tag": "term-off",
+   "lang": "en",
+   "yes": [],
+   "decoys": [
+    "W4-f23"
+   ],
+   "unsure": []
+  },
+  "W4-q27": {
+   "workspace": "W4",
+   "cat": "E",
+   "tag": "general-off",
+   "lang": "en",
+   "yes": [],
+   "decoys": [
+    "W4-f07",
+    "W4-f12"
+   ],
+   "unsure": []
+  },
+  "W4-q28": {
+   "workspace": "W4",
+   "cat": "E",
+   "tag": null,
+   "lang": "en",
+   "yes": [],
+   "decoys": [
+    "W4-f32"
+   ],
+   "unsure": []
+  },
+  "W4-q29": {
+   "workspace": "W4",
+   "cat": "E",
+   "tag": null,
+   "lang": "en",
+   "yes": [],
+   "decoys": [
+    "W4-f20",
+    "W4-f54"
+   ],
+   "unsure": []
+  },
+  "W4-q30": {
+   "workspace": "W4",
+   "cat": "E",
+   "tag": null,
+   "lang": "en",
+   "yes": [],
+   "decoys": [
+    "W4-f30",
+    "W4-f59"
+   ],
+   "unsure": []
+  },
+  "W5-q01": {
+   "workspace": "W5",
+   "cat": "T",
+   "tag": "condition",
+   "lang": "zh",
+   "yes": [
+    "W5-f01"
+   ],
+   "decoys": [
+    "W5-f31",
+    "W5-f48"
+   ],
+   "unsure": []
+  },
+  "W5-q02": {
+   "workspace": "W5",
+   "cat": "T",
+   "tag": "condition",
+   "lang": "zh",
+   "yes": [
+    "W5-f13"
+   ],
+   "decoys": [
+    "W5-f57",
+    "W5-f41"
+   ],
+   "unsure": []
+  },
+  "W5-q03": {
+   "workspace": "W5",
+   "cat": "T",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W5-f36"
+   ],
+   "decoys": [
+    "W5-f39",
+    "W5-f10"
+   ],
+   "unsure": []
+  },
+  "W5-q04": {
+   "workspace": "W5",
+   "cat": "T",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W5-f37"
+   ],
+   "decoys": [
+    "W5-f03",
+    "W5-f31"
+   ],
+   "unsure": []
+  },
+  "W5-q05": {
+   "workspace": "W5",
+   "cat": "T",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W5-f38"
+   ],
+   "decoys": [
+    "W5-f18",
+    "W5-f21"
+   ],
+   "unsure": []
+  },
+  "W5-q06": {
+   "workspace": "W5",
+   "cat": "T",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W5-f39"
+   ],
+   "decoys": [
+    "W5-f09",
+    "W5-f36"
+   ],
+   "unsure": []
+  },
+  "W5-q07": {
+   "workspace": "W5",
+   "cat": "T",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W5-f42"
+   ],
+   "decoys": [
+    "W5-f56",
+    "W5-f38"
+   ],
+   "unsure": []
+  },
+  "W5-q08": {
+   "workspace": "W5",
+   "cat": "T",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W5-f43"
+   ],
+   "decoys": [
+    "W5-f08",
+    "W5-f05"
+   ],
+   "unsure": []
+  },
+  "W5-q09": {
+   "workspace": "W5",
+   "cat": "T",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W5-f44"
+   ],
+   "decoys": [
+    "W5-f36",
+    "W5-f14"
+   ],
+   "unsure": []
+  },
+  "W5-q10": {
+   "workspace": "W5",
+   "cat": "T",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W5-f41"
+   ],
+   "decoys": [
+    "W5-f51",
+    "W5-f57"
+   ],
+   "unsure": []
+  },
+  "W5-q11": {
+   "workspace": "W5",
+   "cat": "D",
+   "tag": "condition",
+   "lang": "zh",
+   "yes": [
+    "W5-f04"
+   ],
+   "decoys": [
+    "W5-f52",
+    "W5-f05"
+   ],
+   "unsure": []
+  },
+  "W5-q12": {
+   "workspace": "W5",
+   "cat": "D",
+   "tag": "term",
+   "lang": "zh",
+   "yes": [
+    "W5-f21"
+   ],
+   "decoys": [
+    "W5-f33",
+    "W5-f18"
+   ],
+   "unsure": []
+  },
+  "W5-q13": {
+   "workspace": "W5",
+   "cat": "D",
+   "tag": "term",
+   "lang": "zh",
+   "yes": [
+    "W5-f22"
+   ],
+   "decoys": [
+    "W5-f50",
+    "W5-f07"
+   ],
+   "unsure": []
+  },
+  "W5-q14": {
+   "workspace": "W5",
+   "cat": "D",
+   "tag": "general",
+   "lang": "zh",
+   "yes": [
+    "W5-f03"
+   ],
+   "decoys": [
+    "W5-f46",
+    "W5-f37"
+   ],
+   "unsure": []
+  },
+  "W5-q15": {
+   "workspace": "W5",
+   "cat": "D",
+   "tag": "general",
+   "lang": "zh",
+   "yes": [
+    "W5-f12"
+   ],
+   "decoys": [
+    "W5-f56",
+    "W5-f08"
+   ],
+   "unsure": []
+  },
+  "W5-q16": {
+   "workspace": "W5",
+   "cat": "D",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W5-f06"
+   ],
+   "decoys": [
+    "W5-f54",
+    "W5-f05"
+   ],
+   "unsure": []
+  },
+  "W5-q17": {
+   "workspace": "W5",
+   "cat": "M",
+   "tag": "chain",
+   "lang": "zh",
+   "yes": [
+    "W5-f23",
+    "W5-f24"
+   ],
+   "decoys": [
+    "W5-f48",
+    "W5-f02"
+   ],
+   "unsure": []
+  },
+  "W5-q18": {
+   "workspace": "W5",
+   "cat": "M",
+   "tag": "chain",
+   "lang": "zh",
+   "yes": [
+    "W5-f25",
+    "W5-f26"
+   ],
+   "decoys": [
+    "W5-f49",
+    "W5-f57"
+   ],
+   "unsure": []
+  },
+  "W5-q19": {
+   "workspace": "W5",
+   "cat": "M",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W5-f11",
+    "W5-f27",
+    "W5-f40"
+   ],
+   "decoys": [
+    "W5-f55",
+    "W5-f36",
+    "W5-f53"
+   ],
+   "unsure": []
+  },
+  "W5-q20": {
+   "workspace": "W5",
+   "cat": "M",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W5-f15",
+    "W5-f32"
+   ],
+   "decoys": [
+    "W5-f13",
+    "W5-f57"
+   ],
+   "unsure": []
+  },
+  "W5-q21": {
+   "workspace": "W5",
+   "cat": "X",
+   "tag": "condition-off",
+   "lang": "zh",
+   "yes": [
+    "W5-f14",
+    "W5-f28"
+   ],
+   "decoys": [
+    "W5-f13",
+    "W5-f57"
+   ],
+   "unsure": []
+  },
+  "W5-q22": {
+   "workspace": "W5",
+   "cat": "X",
+   "tag": "term-off",
+   "lang": "zh",
+   "yes": [
+    "W5-f33"
+   ],
+   "decoys": [
+    "W5-f21",
+    "W5-f50"
+   ],
+   "unsure": []
+  },
+  "W5-q23": {
+   "workspace": "W5",
+   "cat": "X",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W5-f28"
+   ],
+   "decoys": [
+    "W5-f51",
+    "W5-f52"
+   ],
+   "unsure": []
+  },
+  "W5-q24": {
+   "workspace": "W5",
+   "cat": "X",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W5-f02"
+   ],
+   "decoys": [
+    "W5-f47",
+    "W5-f46"
+   ],
+   "unsure": []
+  },
+  "W5-q25": {
+   "workspace": "W5",
+   "cat": "E",
+   "tag": "general-off",
+   "lang": "zh",
+   "yes": [],
+   "decoys": [
+    "W5-f18",
+    "W5-f08",
+    "W5-f58"
+   ],
+   "unsure": []
+  },
+  "W5-q26": {
+   "workspace": "W5",
+   "cat": "E",
+   "tag": null,
+   "lang": "zh",
+   "yes": [],
+   "decoys": [
+    "W5-f35",
+    "W5-f53"
+   ],
+   "unsure": []
+  },
+  "W5-q27": {
+   "workspace": "W5",
+   "cat": "E",
+   "tag": null,
+   "lang": "zh",
+   "yes": [],
+   "decoys": [
+    "W5-f54",
+    "W5-f17"
+   ],
+   "unsure": []
+  },
+  "W5-q28": {
+   "workspace": "W5",
+   "cat": "E",
+   "tag": null,
+   "lang": "zh",
+   "yes": [],
+   "decoys": [
+    "W5-f32",
+    "W5-f15"
+   ],
+   "unsure": []
+  },
+  "W5-q29": {
+   "workspace": "W5",
+   "cat": "E",
+   "tag": null,
+   "lang": "zh",
+   "yes": [],
+   "decoys": [
+    "W5-f29",
+    "W5-f09"
+   ],
+   "unsure": []
+  },
+  "W5-q30": {
+   "workspace": "W5",
+   "cat": "E",
+   "tag": null,
+   "lang": "zh",
+   "yes": [],
+   "decoys": [
+    "W5-f20",
+    "W5-f36"
+   ],
+   "unsure": []
+  },
+  "W6-q01": {
+   "workspace": "W6",
+   "cat": "T",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W6-f36"
+   ],
+   "decoys": [
+    "W6-f42"
+   ],
+   "unsure": []
+  },
+  "W6-q02": {
+   "workspace": "W6",
+   "cat": "T",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W6-f37"
+   ],
+   "decoys": [
+    "W6-f41",
+    "W6-f12"
+   ],
+   "unsure": []
+  },
+  "W6-q03": {
+   "workspace": "W6",
+   "cat": "T",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W6-f38",
+    "W6-f44"
+   ],
+   "decoys": [
+    "W6-f07"
+   ],
+   "unsure": []
+  },
+  "W6-q04": {
+   "workspace": "W6",
+   "cat": "T",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W6-f41",
+    "W6-f35"
+   ],
+   "decoys": [
+    "W6-f08"
+   ],
+   "unsure": []
+  },
+  "W6-q05": {
+   "workspace": "W6",
+   "cat": "T",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W6-f45"
+   ],
+   "decoys": [
+    "W6-f06",
+    "W6-f37"
+   ],
+   "unsure": []
+  },
+  "W6-q06": {
+   "workspace": "W6",
+   "cat": "T",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W6-f40"
+   ],
+   "decoys": [
+    "W6-f17"
+   ],
+   "unsure": []
+  },
+  "W6-q07": {
+   "workspace": "W6",
+   "cat": "T",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W6-f43"
+   ],
+   "decoys": [
+    "W6-f04",
+    "W6-f29"
+   ],
+   "unsure": []
+  },
+  "W6-q08": {
+   "workspace": "W6",
+   "cat": "T",
+   "tag": "condition",
+   "lang": "en",
+   "yes": [
+    "W6-f01"
+   ],
+   "decoys": [
+    "W6-f50",
+    "W6-f20"
+   ],
+   "unsure": []
+  },
+  "W6-q09": {
+   "workspace": "W6",
+   "cat": "T",
+   "tag": "condition",
+   "lang": "en",
+   "yes": [
+    "W6-f04"
+   ],
+   "decoys": [
+    "W6-f43"
+   ],
+   "unsure": []
+  },
+  "W6-q10": {
+   "workspace": "W6",
+   "cat": "T",
+   "tag": "general",
+   "lang": "en",
+   "yes": [
+    "W6-f05"
+   ],
+   "decoys": [
+    "W6-f17",
+    "W6-f10"
+   ],
+   "unsure": []
+  },
+  "W6-q11": {
+   "workspace": "W6",
+   "cat": "D",
+   "tag": "condition",
+   "lang": "en",
+   "yes": [
+    "W6-f03"
+   ],
+   "decoys": [
+    "W6-f13"
+   ],
+   "unsure": []
+  },
+  "W6-q12": {
+   "workspace": "W6",
+   "cat": "D",
+   "tag": "term",
+   "lang": "en",
+   "yes": [
+    "W6-f27"
+   ],
+   "decoys": [
+    "W6-f53",
+    "W6-f29"
+   ],
+   "unsure": []
+  },
+  "W6-q13": {
+   "workspace": "W6",
+   "cat": "D",
+   "tag": "term",
+   "lang": "en",
+   "yes": [
+    "W6-f28"
+   ],
+   "decoys": [
+    "W6-f54",
+    "W6-f09"
+   ],
+   "unsure": []
+  },
+  "W6-q14": {
+   "workspace": "W6",
+   "cat": "D",
+   "tag": "general",
+   "lang": "en",
+   "yes": [
+    "W6-f07"
+   ],
+   "decoys": [
+    "W6-f55",
+    "W6-f38"
+   ],
+   "unsure": []
+  },
+  "W6-q15": {
+   "workspace": "W6",
+   "cat": "D",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W6-f33"
+   ],
+   "decoys": [
+    "W6-f56",
+    "W6-f09"
+   ],
+   "unsure": []
+  },
+  "W6-q16": {
+   "workspace": "W6",
+   "cat": "D",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W6-f34"
+   ],
+   "decoys": [
+    "W6-f59"
+   ],
+   "unsure": []
+  },
+  "W6-q17": {
+   "workspace": "W6",
+   "cat": "M",
+   "tag": "chain",
+   "lang": "en",
+   "yes": [
+    "W6-f21",
+    "W6-f22"
+   ],
+   "decoys": [
+    "W6-f46"
+   ],
+   "unsure": []
+  },
+  "W6-q18": {
+   "workspace": "W6",
+   "cat": "M",
+   "tag": "chain",
+   "lang": "en",
+   "yes": [
+    "W6-f23",
+    "W6-f24"
+   ],
+   "decoys": [
+    "W6-f47"
+   ],
+   "unsure": []
+  },
+  "W6-q19": {
+   "workspace": "W6",
+   "cat": "M",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W6-f19",
+    "W6-f12"
+   ],
+   "decoys": [
+    "W6-f06",
+    "W6-f37"
+   ],
+   "unsure": []
+  },
+  "W6-q20": {
+   "workspace": "W6",
+   "cat": "D",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W6-f32"
+   ],
+   "decoys": [
+    "W6-f58",
+    "W6-f11"
+   ],
+   "unsure": [
+    "W6-f16"
+   ]
+  },
+  "W6-q21": {
+   "workspace": "W6",
+   "cat": "X",
+   "tag": "condition-off",
+   "lang": "en",
+   "yes": [
+    "W6-f31"
+   ],
+   "decoys": [
+    "W6-f02",
+    "W6-f57"
+   ],
+   "unsure": []
+  },
+  "W6-q22": {
+   "workspace": "W6",
+   "cat": "X",
+   "tag": "term-off",
+   "lang": "en",
+   "yes": [
+    "W6-f29"
+   ],
+   "decoys": [
+    "W6-f27",
+    "W6-f53"
+   ],
+   "unsure": []
+  },
+  "W6-q23": {
+   "workspace": "W6",
+   "cat": "X",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W6-f15"
+   ],
+   "decoys": [
+    "W6-f51"
+   ],
+   "unsure": []
+  },
+  "W6-q24": {
+   "workspace": "W6",
+   "cat": "X",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W6-f06"
+   ],
+   "decoys": [
+    "W6-f49"
+   ],
+   "unsure": []
+  },
+  "W6-q25": {
+   "workspace": "W6",
+   "cat": "E",
+   "tag": "general-off",
+   "lang": "en",
+   "yes": [],
+   "decoys": [
+    "W6-f08",
+    "W6-f35"
+   ],
+   "unsure": []
+  },
+  "W6-q26": {
+   "workspace": "W6",
+   "cat": "E",
+   "tag": null,
+   "lang": "en",
+   "yes": [],
+   "decoys": [
+    "W6-f39",
+    "W6-f18"
+   ],
+   "unsure": []
+  },
+  "W6-q27": {
+   "workspace": "W6",
+   "cat": "E",
+   "tag": null,
+   "lang": "en",
+   "yes": [],
+   "decoys": [
+    "W6-f57",
+    "W6-f06"
+   ],
+   "unsure": []
+  },
+  "W6-q28": {
+   "workspace": "W6",
+   "cat": "E",
+   "tag": null,
+   "lang": "en",
+   "yes": [],
+   "decoys": [
+    "W6-f26",
+    "W6-f48"
+   ],
+   "unsure": []
+  },
+  "W6-q29": {
+   "workspace": "W6",
+   "cat": "E",
+   "tag": null,
+   "lang": "en",
+   "yes": [],
+   "decoys": [
+    "W6-f20",
+    "W6-f34"
+   ],
+   "unsure": []
+  },
+  "W6-q30": {
+   "workspace": "W6",
+   "cat": "E",
+   "tag": null,
+   "lang": "en",
+   "yes": [],
+   "decoys": [
+    "W6-f33",
+    "W6-f56"
+   ],
+   "unsure": []
+  },
+  "W7-q01": {
+   "workspace": "W7",
+   "cat": "T",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W7-f10",
+    "W7-f25",
+    "W7-f36"
+   ],
+   "decoys": [
+    "W7-f47",
+    "W7-f46"
+   ],
+   "unsure": []
+  },
+  "W7-q02": {
+   "workspace": "W7",
+   "cat": "T",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W7-f33",
+    "W7-f38",
+    "W7-f16"
+   ],
+   "decoys": [
+    "W7-f55",
+    "W7-f56"
+   ],
+   "unsure": []
+  },
+  "W7-q03": {
+   "workspace": "W7",
+   "cat": "T",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W7-f37",
+    "W7-f14"
+   ],
+   "decoys": [
+    "W7-f07"
+   ],
+   "unsure": []
+  },
+  "W7-q04": {
+   "workspace": "W7",
+   "cat": "T",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W7-f18",
+    "W7-f41"
+   ],
+   "decoys": [
+    "W7-f59",
+    "W7-f36"
+   ],
+   "unsure": []
+  },
+  "W7-q05": {
+   "workspace": "W7",
+   "cat": "T",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W7-f39"
+   ],
+   "decoys": [
+    "W7-f43"
+   ],
+   "unsure": []
+  },
+  "W7-q06": {
+   "workspace": "W7",
+   "cat": "T",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W7-f40"
+   ],
+   "decoys": [
+    "W7-f38",
+    "W7-f36"
+   ],
+   "unsure": []
+  },
+  "W7-q07": {
+   "workspace": "W7",
+   "cat": "T",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W7-f42",
+    "W7-f26"
+   ],
+   "decoys": [
+    "W7-f37",
+    "W7-f58"
+   ],
+   "unsure": []
+  },
+  "W7-q08": {
+   "workspace": "W7",
+   "cat": "T",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W7-f44"
+   ],
+   "decoys": [
+    "W7-f43"
+   ],
+   "unsure": []
+  },
+  "W7-q09": {
+   "workspace": "W7",
+   "cat": "T",
+   "tag": "condition",
+   "lang": "zh",
+   "yes": [
+    "W7-f20"
+   ],
+   "decoys": [
+    "W7-f19"
+   ],
+   "unsure": []
+  },
+  "W7-q10": {
+   "workspace": "W7",
+   "cat": "T",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W7-f35",
+    "W7-f45"
+   ],
+   "decoys": [
+    "W7-f47",
+    "W7-f05"
+   ],
+   "unsure": []
+  },
+  "W7-q11": {
+   "workspace": "W7",
+   "cat": "D",
+   "tag": "condition",
+   "lang": "zh",
+   "yes": [
+    "W7-f01"
+   ],
+   "decoys": [
+    "W7-f60",
+    "W7-f19"
+   ],
+   "unsure": []
+  },
+  "W7-q12": {
+   "workspace": "W7",
+   "cat": "D",
+   "tag": "condition",
+   "lang": "zh",
+   "yes": [
+    "W7-f12"
+   ],
+   "decoys": [
+    "W7-f49"
+   ],
+   "unsure": []
+  },
+  "W7-q13": {
+   "workspace": "W7",
+   "cat": "D",
+   "tag": "term",
+   "lang": "zh",
+   "yes": [
+    "W7-f28"
+   ],
+   "decoys": [
+    "W7-f34"
+   ],
+   "unsure": []
+  },
+  "W7-q14": {
+   "workspace": "W7",
+   "cat": "D",
+   "tag": "term",
+   "lang": "zh",
+   "yes": [
+    "W7-f30"
+   ],
+   "decoys": [
+    "W7-f53",
+    "W7-f11"
+   ],
+   "unsure": []
+  },
+  "W7-q15": {
+   "workspace": "W7",
+   "cat": "D",
+   "tag": "general",
+   "lang": "zh",
+   "yes": [
+    "W7-f06"
+   ],
+   "decoys": [
+    "W7-f57",
+    "W7-f54"
+   ],
+   "unsure": []
+  },
+  "W7-q16": {
+   "workspace": "W7",
+   "cat": "D",
+   "tag": "general",
+   "lang": "zh",
+   "yes": [
+    "W7-f04"
+   ],
+   "decoys": [
+    "W7-f46",
+    "W7-f51"
+   ],
+   "unsure": []
+  },
+  "W7-q17": {
+   "workspace": "W7",
+   "cat": "M",
+   "tag": "chain",
+   "lang": "zh",
+   "yes": [
+    "W7-f21",
+    "W7-f22"
+   ],
+   "decoys": [
+    "W7-f49",
+    "W7-f50"
+   ],
+   "unsure": []
+  },
+  "W7-q18": {
+   "workspace": "W7",
+   "cat": "M",
+   "tag": "chain",
+   "lang": "zh",
+   "yes": [
+    "W7-f23",
+    "W7-f24"
+   ],
+   "decoys": [
+    "W7-f48",
+    "W7-f47"
+   ],
+   "unsure": []
+  },
+  "W7-q19": {
+   "workspace": "W7",
+   "cat": "M",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W7-f31",
+    "W7-f12"
+   ],
+   "decoys": [
+    "W7-f49"
+   ],
+   "unsure": []
+  },
+  "W7-q20": {
+   "workspace": "W7",
+   "cat": "M",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W7-f26",
+    "W7-f27"
+   ],
+   "decoys": [
+    "W7-f58",
+    "W7-f32"
+   ],
+   "unsure": []
+  },
+  "W7-q21": {
+   "workspace": "W7",
+   "cat": "X",
+   "tag": "condition-off",
+   "lang": "zh",
+   "yes": [
+    "W7-f09"
+   ],
+   "decoys": [
+    "W7-f08",
+    "W7-f47"
+   ],
+   "unsure": []
+  },
+  "W7-q22": {
+   "workspace": "W7",
+   "cat": "X",
+   "tag": "term-off",
+   "lang": "zh",
+   "yes": [
+    "W7-f34"
+   ],
+   "decoys": [
+    "W7-f28"
+   ],
+   "unsure": []
+  },
+  "W7-q23": {
+   "workspace": "W7",
+   "cat": "X",
+   "tag": "general-off",
+   "lang": "zh",
+   "yes": [
+    "W7-f19"
+   ],
+   "decoys": [
+    "W7-f11",
+    "W7-f17"
+   ],
+   "unsure": []
+  },
+  "W7-q24": {
+   "workspace": "W7",
+   "cat": "X",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W7-f27",
+    "W7-f14"
+   ],
+   "decoys": [
+    "W7-f26",
+    "W7-f49"
+   ],
+   "unsure": []
+  },
+  "W7-q25": {
+   "workspace": "W7",
+   "cat": "E",
+   "tag": null,
+   "lang": "zh",
+   "yes": [],
+   "decoys": [
+    "W7-f54",
+    "W7-f60"
+   ],
+   "unsure": []
+  },
+  "W7-q26": {
+   "workspace": "W7",
+   "cat": "E",
+   "tag": null,
+   "lang": "zh",
+   "yes": [],
+   "decoys": [
+    "W7-f25",
+    "W7-f51"
+   ],
+   "unsure": []
+  },
+  "W7-q27": {
+   "workspace": "W7",
+   "cat": "E",
+   "tag": null,
+   "lang": "zh",
+   "yes": [],
+   "decoys": [
+    "W7-f32",
+    "W7-f39"
+   ],
+   "unsure": []
+  },
+  "W7-q28": {
+   "workspace": "W7",
+   "cat": "E",
+   "tag": null,
+   "lang": "zh",
+   "yes": [],
+   "decoys": [
+    "W7-f19"
+   ],
+   "unsure": []
+  },
+  "W7-q29": {
+   "workspace": "W7",
+   "cat": "E",
+   "tag": null,
+   "lang": "zh",
+   "yes": [],
+   "decoys": [
+    "W7-f29",
+    "W7-f52"
+   ],
+   "unsure": []
+  },
+  "W7-q30": {
+   "workspace": "W7",
+   "cat": "E",
+   "tag": null,
+   "lang": "zh",
+   "yes": [],
+   "decoys": [
+    "W7-f59",
+    "W7-f54"
+   ],
+   "unsure": []
+  },
+  "W8-q01": {
+   "workspace": "W8",
+   "cat": "T",
+   "tag": "condition",
+   "lang": "en",
+   "yes": [
+    "W8-f01",
+    "W8-f27",
+    "W8-f26"
+   ],
+   "decoys": [
+    "W8-f46"
+   ],
+   "unsure": []
+  },
+  "W8-q02": {
+   "workspace": "W8",
+   "cat": "T",
+   "tag": "condition",
+   "lang": "en",
+   "yes": [
+    "W8-f02"
+   ],
+   "decoys": [
+    "W8-f47"
+   ],
+   "unsure": []
+  },
+  "W8-q03": {
+   "workspace": "W8",
+   "cat": "T",
+   "tag": "term",
+   "lang": "en",
+   "yes": [
+    "W8-f21"
+   ],
+   "decoys": [
+    "W8-f48"
+   ],
+   "unsure": []
+  },
+  "W8-q04": {
+   "workspace": "W8",
+   "cat": "T",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W8-f03",
+    "W8-f11"
+   ],
+   "decoys": [
+    "W8-f49"
+   ],
+   "unsure": []
+  },
+  "W8-q05": {
+   "workspace": "W8",
+   "cat": "T",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W8-f04"
+   ],
+   "decoys": [
+    "W8-f50"
+   ],
+   "unsure": []
+  },
+  "W8-q06": {
+   "workspace": "W8",
+   "cat": "T",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W8-f36",
+    "W8-f50"
+   ],
+   "decoys": [
+    "W8-f51"
+   ],
+   "unsure": []
+  },
+  "W8-q07": {
+   "workspace": "W8",
+   "cat": "T",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W8-f05"
+   ],
+   "decoys": [
+    "W8-f52"
+   ],
+   "unsure": []
+  },
+  "W8-q08": {
+   "workspace": "W8",
+   "cat": "T",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W8-f06"
+   ],
+   "decoys": [
+    "W8-f53"
+   ],
+   "unsure": []
+  },
+  "W8-q09": {
+   "workspace": "W8",
+   "cat": "T",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W8-f07"
+   ],
+   "decoys": [
+    "W8-f54"
+   ],
+   "unsure": []
+  },
+  "W8-q10": {
+   "workspace": "W8",
+   "cat": "T",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W8-f08"
+   ],
+   "decoys": [
+    "W8-f55"
+   ],
+   "unsure": []
+  },
+  "W8-q11": {
+   "workspace": "W8",
+   "cat": "D",
+   "tag": "condition",
+   "lang": "en",
+   "yes": [
+    "W8-f09"
+   ],
+   "decoys": [
+    "W8-f56"
+   ],
+   "unsure": []
+  },
+  "W8-q12": {
+   "workspace": "W8",
+   "cat": "D",
+   "tag": "term",
+   "lang": "en",
+   "yes": [
+    "W8-f22"
+   ],
+   "decoys": [
+    "W8-f57"
+   ],
+   "unsure": []
+  },
+  "W8-q13": {
+   "workspace": "W8",
+   "cat": "D",
+   "tag": "general",
+   "lang": "en",
+   "yes": [
+    "W8-f10"
+   ],
+   "decoys": [
+    "W8-f58"
+   ],
+   "unsure": []
+  },
+  "W8-q14": {
+   "workspace": "W8",
+   "cat": "D",
+   "tag": "general",
+   "lang": "en",
+   "yes": [
+    "W8-f11"
+   ],
+   "decoys": [
+    "W8-f59"
+   ],
+   "unsure": []
+  },
+  "W8-q15": {
+   "workspace": "W8",
+   "cat": "D",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W8-f23"
+   ],
+   "decoys": [
+    "W8-f60"
+   ],
+   "unsure": []
+  },
+  "W8-q16": {
+   "workspace": "W8",
+   "cat": "D",
+   "tag": null,
+   "lang": "zh",
+   "yes": [
+    "W8-f24"
+   ],
+   "decoys": [
+    "W8-f25"
+   ],
+   "unsure": []
+  },
+  "W8-q17": {
+   "workspace": "W8",
+   "cat": "M",
+   "tag": "chain",
+   "lang": "en",
+   "yes": [
+    "W8-f26",
+    "W8-f27"
+   ],
+   "decoys": [
+    "W8-f28"
+   ],
+   "unsure": []
+  },
+  "W8-q18": {
+   "workspace": "W8",
+   "cat": "M",
+   "tag": "chain",
+   "lang": "en",
+   "yes": [
+    "W8-f29",
+    "W8-f30"
+   ],
+   "decoys": [
+    "W8-f31"
+   ],
+   "unsure": []
+  },
+  "W8-q19": {
+   "workspace": "W8",
+   "cat": "M",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W8-f32",
+    "W8-f33",
+    "W8-f12"
+   ],
+   "decoys": [
+    "W8-f34"
+   ],
+   "unsure": []
+  },
+  "W8-q20": {
+   "workspace": "W8",
+   "cat": "M",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W8-f13",
+    "W8-f37"
+   ],
+   "decoys": [
+    "W8-f14"
+   ],
+   "unsure": []
+  },
+  "W8-q21": {
+   "workspace": "W8",
+   "cat": "X",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W8-f15"
+   ],
+   "decoys": [
+    "W8-f16"
+   ],
+   "unsure": []
+  },
+  "W8-q22": {
+   "workspace": "W8",
+   "cat": "M",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W8-f35",
+    "W8-f17"
+   ],
+   "decoys": [],
+   "unsure": []
+  },
+  "W8-q23": {
+   "workspace": "W8",
+   "cat": "X",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W8-f19"
+   ],
+   "decoys": [
+    "W8-f20"
+   ],
+   "unsure": []
+  },
+  "W8-q24": {
+   "workspace": "W8",
+   "cat": "X",
+   "tag": null,
+   "lang": "en",
+   "yes": [
+    "W8-f38"
+   ],
+   "decoys": [
+    "W8-f39"
+   ],
+   "unsure": []
+  },
+  "W8-q25": {
+   "workspace": "W8",
+   "cat": "E",
+   "tag": "condition-off",
+   "lang": "en",
+   "yes": [],
+   "decoys": [
+    "W8-f18"
+   ],
+   "unsure": []
+  },
+  "W8-q26": {
+   "workspace": "W8",
+   "cat": "E",
+   "tag": "term-off",
+   "lang": "en",
+   "yes": [],
+   "decoys": [
+    "W8-f21"
+   ],
+   "unsure": []
+  },
+  "W8-q27": {
+   "workspace": "W8",
+   "cat": "E",
+   "tag": "general-off",
+   "lang": "en",
+   "yes": [],
+   "decoys": [
+    "W8-f40"
+   ],
+   "unsure": []
+  },
+  "W8-q28": {
+   "workspace": "W8",
+   "cat": "E",
+   "tag": null,
+   "lang": "en",
+   "yes": [],
+   "decoys": [
+    "W8-f41"
+   ],
+   "unsure": []
+  },
+  "W8-q29": {
+   "workspace": "W8",
+   "cat": "E",
+   "tag": null,
+   "lang": "en",
+   "yes": [],
+   "decoys": [
+    "W8-f54",
+    "W8-f59"
+   ],
+   "unsure": []
+  },
+  "W8-q30": {
+   "workspace": "W8",
+   "cat": "E",
+   "tag": null,
+   "lang": "en",
+   "yes": [],
+   "decoys": [
+    "W8-f08"
+   ],
+   "unsure": []
+  }
+ }
+}

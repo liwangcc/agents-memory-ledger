@@ -1,0 +1,174 @@
+{
+  "arm": "full",
+  "docs_sha256": "b945371798a0655cbd5137785045a47f255db6818cb149c8375ce86d5a72766b",
+  "frozen_sha256": "0c368aec8a252e527c92e63e6a90c70eab5ab7f198459a093b5b300cbc25af55",
+  "inputs_sha256": "2d956b2c27e32a77e0852f6c8f22a3f1ce34480b268987ab0d37d1614c19617e",
+  "metrics": {
+    "all": 10,
+    "answerable": 10,
+    "bodies": 10,
+    "empty": 2,
+    "exact": 12,
+    "extra": 0,
+    "extra_answerable": 0,
+    "found": 10,
+    "hit": 10,
+    "multi": 0,
+    "multi_all": 0,
+    "n": 12,
+    "noise_rows": 0,
+    "off_target_pointers": 1,
+    "pointers": 1,
+    "targets": 10
+  },
+  "model_sha256": "db39cba3acb750d7c20de26e97455668d32105022afe242c70142392b902e01e",
+  "profile": "instinct-2b-int8",
+  "rows": {
+    "q01": {
+      "pointers": [],
+      "shown": [
+        "garden"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "q02": {
+      "pointers": [],
+      "shown": [
+        "robot"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "q03": {
+      "pointers": [],
+      "shown": [
+        "geometry"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "q04": {
+      "pointers": [],
+      "shown": [
+        "museum"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "q05": {
+      "pointers": [],
+      "shown": [
+        "lab-report"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "q06": {
+      "pointers": [],
+      "shown": [
+        "lab-report"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "q07": {
+      "pointers": [
+        "herbs"
+      ],
+      "shown": [
+        "garden"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "q08": {
+      "pointers": [],
+      "shown": [
+        "language"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "q09": {
+      "pointers": [],
+      "shown": [
+        "fiction"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "q10": {
+      "pointers": [],
+      "shown": [
+        "herbs"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "q11": {
+      "pointers": [],
+      "shown": [],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "q12": {
+      "pointers": [],
+      "shown": [],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    }
+  },
+  "script_sha256": "c1fbfccf111c566027c93ee0e35752b92caebf1285ae921dac7fdce02b005f72",
+  "source_sha256": "3cefc4abacdcb93439568eb151c337c070e908382f856f4ace5ff2f44be7df29",
+  "suite": "synthetic",
+  "threshold": 0.55
+}

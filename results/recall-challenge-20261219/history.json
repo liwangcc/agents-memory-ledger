@@ -1,0 +1,78 @@
+{
+  "frozen_sha256": "ff02eef8f0c02d52f8205ee5f03eb1058212e28114811131f6dcfa5f5d7f1ad6",
+  "historical_sha256": "8ba19e683988f295e6c11fdd1a28ea4fb30cad60f32a306deab9417e15a146d6",
+  "metrics": {
+    "challenge": {
+      "tasks": {
+        "answerable": 24,
+        "confused_rows": 20,
+        "hit5": 18,
+        "noise_rows": 0,
+        "nontarget_full": 45,
+        "rows": 36,
+        "targets": 25,
+        "targets_in_full": 19,
+        "unrelated_full": 32,
+        "wrong_full_answerable": 45
+      },
+      "test": {
+        "answerable": 165,
+        "hit5": 156,
+        "noise_rows": 26,
+        "nontarget_full": 442,
+        "rows": 360,
+        "targets": 180,
+        "targets_in_full": 168,
+        "wrong_full_answerable": 363
+      },
+      "without_T12": {
+        "answerable": 23,
+        "confused_rows": 19,
+        "hit5": 17,
+        "noise_rows": 0,
+        "nontarget_full": 43,
+        "rows": 35,
+        "targets": 24,
+        "targets_in_full": 18,
+        "unrelated_full": 30,
+        "wrong_full_answerable": 43
+      }
+    },
+    "daily": {
+      "tasks": {
+        "answerable": 24,
+        "confused_rows": 3,
+        "hit5": 16,
+        "noise_rows": 0,
+        "nontarget_full": 9,
+        "rows": 36,
+        "targets": 25,
+        "targets_in_full": 17,
+        "unrelated_full": 3,
+        "wrong_full_answerable": 9
+      },
+      "test": {
+        "answerable": 165,
+        "hit5": 151,
+        "noise_rows": 14,
+        "nontarget_full": 38,
+        "rows": 360,
+        "targets": 180,
+        "targets_in_full": 162,
+        "wrong_full_answerable": 24
+      },
+      "without_T12": {
+        "answerable": 23,
+        "confused_rows": 3,
+        "hit5": 15,
+        "noise_rows": 0,
+        "nontarget_full": 9,
+        "rows": 35,
+        "targets": 24,
+        "targets_in_full": 16,
+        "unrelated_full": 3,
+        "wrong_full_answerable": 9
+      }
+    }
+  }
+}

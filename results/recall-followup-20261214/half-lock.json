@@ -1,0 +1,140 @@
+{
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "files": {
+    "control.py": "0e42f1ccbf93b44bdfbbdbc35d25675c422570fa50816c06b2ffb1d473a00f5d",
+    "derive.py": "0e481fdfbc5a00a432f2f00c542a7cb8f4936de3ce54f2eeae69f8028aef6b38",
+    "half.py": "fd11504cb1ed1735003494870469cba1eab942894b0bff8d84348d7bc9834852",
+    "run.sh": "7b0123d5a0ad8d235f3ad69ede707e40446bf6ae9c99d8dc3e52b5c94f0cd384"
+  },
+  "hyperparameters": {
+    "alpha": 16,
+    "dropout": 0,
+    "effective_batch": 16,
+    "epochs": 3,
+    "grad_accum": 1,
+    "init": "fresh",
+    "judge_training_readings": [
+      "strict"
+    ],
+    "loss": "full_vocabulary_CE",
+    "lr": 0.0001,
+    "max_tokens": 512,
+    "micro_batch": 16,
+    "optimizer": "AdamW",
+    "precision": "bf16",
+    "rank": 16,
+    "schedule": "constant",
+    "shuffle_seed": 0,
+    "target_modules": [
+      "q_proj",
+      "v_proj"
+    ],
+    "total_steps": 5490,
+    "weight_decay": 0
+  },
+  "inputs": {
+    "counts": {
+      "dev": 3218,
+      "train": 29265
+    },
+    "encoded_rows_sha256": {
+      "dev": "165741d257eebd1480e20c8af59b48594c79fdeede0ab25848571790ec17e6e7",
+      "train": "bb3a8956454ea0373ed4c1a15e5badc15a0596611ed4e3c815c2da64b8b5f806"
+    },
+    "registration": {
+      "b1": {
+        "batch_id_sha256": [
+          "5302d811f125c8a1e05ca1e32f4622fc00b98271a35e21333103a5f20518b886",
+          "df1187a7eeb8fa220fc547f0a43766a2ce42d98165a36a2c18b45d23ea3a2542",
+          "3dde4812a2ed5ade2857530bec6318c117ee3c7bef978ccad24b9c00649d453e"
+        ],
+        "counts": {
+          "dev": {
+            "judge": 2932
+          },
+          "train": {
+            "judge": 26551
+          }
+        },
+        "encoded_rows_sha256": {
+          "dev": "d0a62efef3a28c8b5888e85089a26694522925fe7512d0ca8f5bd5818bf1ba15",
+          "train": "39cca47f97958332fdee03488f0e6e7994b9c0ca01e32f64c81c0dd0b1ac26ce"
+        },
+        "keyword_sha256": "c7dd3cb1fcbc6e207dee5a51a22cf8298281ed1a9ec1ec75e83e28d78364e67d",
+        "max_overlay_tokens": 208,
+        "split_sha256": "05b1342a565f36f223c64af3b054c860a6e2b00434900dc4d586cba49dc4c5f6",
+        "truncated": {
+          "judge": 0
+        }
+      },
+      "encoding": {
+        "count": 3000,
+        "maximum": 290,
+        "sha256": "089e371acde3ad144adf9adfa7a22402335073b41d731002c104778388500e48"
+      },
+      "pairs_sha256": "b4d74213ff4101369db7a71aba995890a7223e7ff3823c0b6176f9b957f681c2",
+      "seal": "c481d769f3d4c6cdd135e3913ab2437dcfacab24bebd4955c873d4effa0096cf"
+    },
+    "schedule": [
+      {
+        "longest_new_segment": 752,
+        "sha256": "d3d0614a071ff6fdd570ecbadcc32373ff5e49b872c452d642ff3e385bcaa09d",
+        "steps": 1830
+      },
+      {
+        "longest_new_segment": 592,
+        "sha256": "4936ee04989347427a7af7a4c6b99ca9cfa11bcdb72b11822b43e4c626aa20b0",
+        "steps": 1830
+      },
+      {
+        "longest_new_segment": 944,
+        "sha256": "01fecc5f72ba244b2bedee716e013335d176180cd20a3f8ad699d40d218a3aca",
+        "steps": 1830
+      }
+    ],
+    "seed": 0
+  },
+  "live_j": {
+    "E": 216,
+    "H": 119,
+    "M": 14,
+    "U": 133,
+    "W": 25,
+    "Z": 10,
+    "multi": 21,
+    "positive": 135,
+    "rows": 258,
+    "wrong_pointer": 16
+  },
+  "live_s": {
+    "E": 32,
+    "H": 68,
+    "M": 27,
+    "W": 72,
+    "multi": 29,
+    "positive": 68,
+    "rows": 88
+  },
+  "parent": "0743acc9b83b43604656afaa6dafd29cd1430b02f90b1932a7e2de93ccaaae53",
+  "policy": {
+    "contrast": "diagnostic",
+    "j_wrong_max": 25,
+    "old_loss_max": 0.022136876917047195,
+    "s_wrong_max": "LIVE",
+    "score": "(J.E + J.M + S.E + S.M) / 4",
+    "ties": [
+      "H",
+      "-W",
+      "-L",
+      "-epoch"
+    ]
+  },
+  "reference": "d28a2020a1bf7d114147f81f9c925910e6c065d9378976b9384dd411e8478413",
+  "scope": "Only development data. Use existing B2 filters, selection and tie breaks. No release.",
+  "seed": 0,
+  "versions": {
+    "peft": "0.22.0",
+    "torch": "2.15.0",
+    "transformers": "5.24.0"
+  }
+}

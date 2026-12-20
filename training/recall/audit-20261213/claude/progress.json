@@ -1,0 +1,241 @@
+{
+ "auditor": "Claude",
+ "status": "complete",
+ "scope": {
+  "libraries": 27,
+  "excluded_dev_libraries": [
+   "lib_10",
+   "lib_20",
+   "lib_30"
+  ],
+  "excluded_messages": [
+   {
+    "library": "lib_05",
+    "message_index": 18,
+    "pairs": 24
+   }
+  ],
+  "messages": 971,
+  "pairs": 23304,
+  "not_audited": [
+   "task-v2 新增数据",
+   "J-H、J-T 等验收题目",
+   "模型分数"
+  ]
+ },
+ "stages": [
+  {
+   "stage": "原始文件哈希核对",
+   "done": true,
+   "detail": "30 个库文件全部与 manifest 一致，见 sha256-check.json"
+  },
+  {
+   "stage": "隐藏标签的审计材料",
+   "done": true,
+   "detail": "blind/ 下每库一个文件，消息已打乱，不含类别和答案"
+  },
+  {
+   "stage": "逐对独立语义审计",
+   "done": true,
+   "messages_reviewed": 971,
+   "pairs_reviewed": 23304,
+   "coverage": 1.0
+  },
+  {
+   "stage": "冻结独立判断",
+   "done": true,
+   "sha256": "469c4dbe918aaeca7a6dcb2d2cb01524a2cbd30d10aa23b550c554a83cc87bae",
+   "frozen_at": "2026-12-13 23:57 本机时间",
+   "detail": "冻结后未改动 independent.jsonl"
+  },
+  {
+   "stage": "与原始标签比较",
+   "done": true,
+   "detail": "disagreements.jsonl 共 200 对；adjudication.json 是看到原标后的复核意见"
+  },
+  {
+   "stage": "结构与训练偏差统计",
+   "done": true,
+   "detail": "statistics.json"
+  },
+  {
+   "stage": "报告",
+   "done": true,
+   "detail": "report.md，全部争议对见 appendix-disagreements.md"
+  }
+ ],
+ "blind_review": {
+  "yes": 800,
+  "uncertain": 161,
+  "per_library": {
+   "lib_01": {
+    "messages": 36,
+    "pairs": 864,
+    "yes": 31,
+    "uncertain": 3
+   },
+   "lib_02": {
+    "messages": 36,
+    "pairs": 864,
+    "yes": 31,
+    "uncertain": 5
+   },
+   "lib_03": {
+    "messages": 36,
+    "pairs": 864,
+    "yes": 34,
+    "uncertain": 7
+   },
+   "lib_04": {
+    "messages": 36,
+    "pairs": 864,
+    "yes": 30,
+    "uncertain": 4
+   },
+   "lib_05": {
+    "messages": 35,
+    "pairs": 840,
+    "yes": 28,
+    "uncertain": 8
+   },
+   "lib_06": {
+    "messages": 36,
+    "pairs": 864,
+    "yes": 30,
+    "uncertain": 9
+   },
+   "lib_07": {
+    "messages": 36,
+    "pairs": 864,
+    "yes": 30,
+    "uncertain": 4
+   },
+   "lib_08": {
+    "messages": 36,
+    "pairs": 864,
+    "yes": 29,
+    "uncertain": 4
+   },
+   "lib_09": {
+    "messages": 36,
+    "pairs": 864,
+    "yes": 30,
+    "uncertain": 4
+   },
+   "lib_11": {
+    "messages": 36,
+    "pairs": 864,
+    "yes": 28,
+    "uncertain": 5
+   },
+   "lib_12": {
+    "messages": 36,
+    "pairs": 864,
+    "yes": 30,
+    "uncertain": 7
+   },
+   "lib_13": {
+    "messages": 36,
+    "pairs": 864,
+    "yes": 33,
+    "uncertain": 6
+   },
+   "lib_14": {
+    "messages": 36,
+    "pairs": 864,
+    "yes": 30,
+    "uncertain": 6
+   },
+   "lib_15": {
+    "messages": 36,
+    "pairs": 864,
+    "yes": 28,
+    "uncertain": 8
+   },
+   "lib_16": {
+    "messages": 36,
+    "pairs": 864,
+    "yes": 29,
+    "uncertain": 3
+   },
+   "lib_17": {
+    "messages": 36,
+    "pairs": 864,
+    "yes": 28,
+    "uncertain": 4
+   },
+   "lib_18": {
+    "messages": 36,
+    "pairs": 864,
+    "yes": 29,
+    "uncertain": 9
+   },
+   "lib_19": {
+    "messages": 36,
+    "pairs": 864,
+    "yes": 34,
+    "uncertain": 5
+   },
+   "lib_21": {
+    "messages": 36,
+    "pairs": 864,
+    "yes": 30,
+    "uncertain": 3
+   },
+   "lib_22": {
+    "messages": 36,
+    "pairs": 864,
+    "yes": 28,
+    "uncertain": 11
+   },
+   "lib_23": {
+    "messages": 36,
+    "pairs": 864,
+    "yes": 28,
+    "uncertain": 5
+   },
+   "lib_24": {
+    "messages": 36,
+    "pairs": 864,
+    "yes": 30,
+    "uncertain": 6
+   },
+   "lib_25": {
+    "messages": 36,
+    "pairs": 864,
+    "yes": 26,
+    "uncertain": 9
+   },
+   "lib_26": {
+    "messages": 36,
+    "pairs": 864,
+    "yes": 28,
+    "uncertain": 10
+   },
+   "lib_27": {
+    "messages": 36,
+    "pairs": 864,
+    "yes": 30,
+    "uncertain": 2
+   },
+   "lib_28": {
+    "messages": 36,
+    "pairs": 864,
+    "yes": 28,
+    "uncertain": 10
+   },
+   "lib_29": {
+    "messages": 36,
+    "pairs": 864,
+    "yes": 30,
+    "uncertain": 4
+   }
+  }
+ },
+ "unfinished": [
+  "没有运行模型：所有关于模型行为的判断都是从数据推断的，报告里已标为“合理怀疑”或“需要实验”",
+  "词面重合只是推理时候选集的近似，没有用真实嵌入模型重算最近邻",
+  "关键词里“正文没有的信息”只列了盲审时记下的和脚本能找出的，不是穷尽清单",
+  "单人审计：161 对 UNCERTAIN 和 24 对有倾向性的争议需要另一位审计者或用户裁决"
+ ]
+}

@@ -1,0 +1,13 @@
+{
+  "scope": "Development-only diagnostic. No weight or service replacement. No formal holdouts.",
+  "training": "Same 29265 rows in the three frozen B2 schedules, AdamW, 0.0001, batch 16, seed 0, last four MLP blocks with gate/up/down LoRA rank and alpha 16. Binary yes/no cross entropy.",
+  "primary_epoch": 2,
+  "comparison": "Show every epoch. Fixed epoch 2 matches the earlier one-layer diagnostic. Keep original old-loss threshold 0.022136876917047195, J unrelated bodies <=25, S <=72. Also compare J disturbed empty queries against 10.",
+  "calibration": "Five grouped folds on J. Translations of the same bank/question ID stay together. Calibrate J only and report transfer to the 88 S queries. Any setting fitted and scored on all J is in-sample.",
+  "calibration_script": "7b9a311abfd23dd317fa5fdf4f7b10c634955ec56e30dd776865825cd0ac6d03",
+  "external": "Reuse previously measured 398 LongMemEval-S questions, same BM25 top 20, each model epoch 2. Compare rank one, any and all in five. Do not refit. This set has been seen in an earlier comparison.",
+  "external_inputs": "18ae1cbfdbbf8878c9069a9235921af108f6524add23129a77233756be215d28",
+  "external_labels": "be924e2e44e81e054e900bd50f4c4c999d9eff5ade4a11eb34a0d94cdcb809ed",
+  "fitting_script": "17119c97b6c69cf582fdeb235865b7190496d7206d030afa579784f19800db03",
+  "deployment": "Test 2B BF16 and W8A16 with BGE-M3 and original 0.6B keep adapter. Include allocator peaks and check if a 4 GiB GPU is plausible with room for the desktop. Not a 4 GiB physical test."
+}

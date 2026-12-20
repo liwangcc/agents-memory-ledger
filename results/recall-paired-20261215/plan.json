@@ -1,0 +1,51 @@
+{
+  "task": "Instinct recall, full-depth MLP adapters. Development only. Default service unchanged.",
+  "gpu": {
+    "2b": "RTX 3080",
+    "08": "RTX 4060"
+  },
+  "lr": 5e-05,
+  "optimizer": "fused AdamW",
+  "weight_decay": 0,
+  "seed": 0,
+  "precision": "Frozen BF16 base and projections, FP32 LoRA tensors, no quantization in training",
+  "layers": 24,
+  "rank": 16,
+  "alpha": 16,
+  "projections": [
+    "gate_proj",
+    "up_proj",
+    "down_proj"
+  ],
+  "words": [
+    2083,
+    9405
+  ],
+  "train": "cfd951d89b14c348e3723ab643c7292dce8ccff7d210fa239611726b0bf2ec9d",
+  "samples": 29265,
+  "positive": 3345,
+  "batch": 16,
+  "epochs": 3,
+  "steps_per_epoch": 1830,
+  "save_steps": [
+    915,
+    1830
+  ],
+  "objective": "Mean cross entropy of final no/yes logits. Frozen row order, no prefix cache.",
+  "primary_epoch": 2,
+  "comparison": "Report all checkpoints at original thresholds. Secondary analyses are exploratory. Reuse 398 questions at epoch 2. No holdouts.",
+  "control": "Four-layer 2B e2 and previous full-depth 2B at 1e-4. Record hardware and runtime differences.",
+  "gates": {
+    "old_ce": 0.022136876917047195,
+    "j_noise": 25,
+    "s_noise": 72,
+    "j_empty_reference": 10
+  },
+  "deployment": "RTX 4060 native Windows, 2B e2 symmetric INT8 per output with BF16 activations. Isolated HTTP service, BGE-M3 and original reminder.",
+  "support": {
+    "prefix.py": "fc7eec85b1d5409c69d9e7cf295b566c4ed791a075c6c099180aa8e37a3fdf16",
+    "fit.py": "17119c97b6c69cf582fdeb235865b7190496d7206d030afa579784f19800db03",
+    "run.sh": "c4ed4454b79cb9e0353abe47c76d388f07b66ff2b59b7f862e594a4f7a0cc4c9",
+    "val.py": "aacdbb3ceb920c0a749f380abf861f618088e90e9b7e7cdd92ee063053d048cd"
+  }
+}

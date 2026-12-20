@@ -1,0 +1,116 @@
+{
+  "live": {
+    "positive": {
+      "count": 87,
+      "mean": 0.3616069973894668,
+      "contribution": 0.012137271903118677,
+      "errors": 10
+    },
+    "negative": {
+      "count": 2505,
+      "mean": 0.006168361001692521,
+      "contribution": 0.005961321106959786,
+      "errors": 8
+    },
+    "lost": 0,
+    "gained": 0,
+    "ranked_above_all": 0,
+    "pointers": 0,
+    "also_lost_by_B2": 0
+  },
+  "B2-2": {
+    "positive": {
+      "count": 87,
+      "mean": 0.592999673018498,
+      "contribution": 0.019903924210111622,
+      "errors": 13
+    },
+    "negative": {
+      "count": 2505,
+      "mean": 0.0048674730394060615,
+      "contribution": 0.004704097208222293,
+      "errors": 5
+    },
+    "lost": 15,
+    "gained": 6,
+    "ranked_above_all": 11,
+    "pointers": 4,
+    "also_lost_by_B2": 15
+  },
+  "3080-16": {
+    "positive": {
+      "count": 87,
+      "mean": 0.4301892346882833,
+      "contribution": 0.014439221997639138,
+      "errors": 15
+    },
+    "negative": {
+      "count": 2505,
+      "mean": 0.010693541939323278,
+      "contribution": 0.010334615184415438,
+      "errors": 9
+    },
+    "lost": 11,
+    "gained": 9,
+    "ranked_above_all": 10,
+    "pointers": 7,
+    "also_lost_by_B2": 6
+  },
+  "3080-8": {
+    "positive": {
+      "count": 87,
+      "mean": 0.41072975555700275,
+      "contribution": 0.013786068184204954,
+      "errors": 15
+    },
+    "negative": {
+      "count": 2505,
+      "mean": 0.011131253992938957,
+      "contribution": 0.010757635514009293,
+      "errors": 9
+    },
+    "lost": 10,
+    "gained": 9,
+    "ranked_above_all": 9,
+    "pointers": 5,
+    "also_lost_by_B2": 5
+  },
+  "3080-4": {
+    "positive": {
+      "count": 87,
+      "mean": 0.577744366670783,
+      "contribution": 0.019391882677607303,
+      "errors": 17
+    },
+    "negative": {
+      "count": 2505,
+      "mean": 0.009216544295421117,
+      "contribution": 0.00890719269291277,
+      "errors": 6
+    },
+    "lost": 12,
+    "gained": 8,
+    "ranked_above_all": 10,
+    "pointers": 7,
+    "also_lost_by_B2": 6
+  },
+  "4060-8": {
+    "positive": {
+      "count": 87,
+      "mean": 0.4078351963912559,
+      "contribution": 0.013688912841836137,
+      "errors": 15
+    },
+    "negative": {
+      "count": 2505,
+      "mean": 0.011176716578542785,
+      "contribution": 0.010801572156346325,
+      "errors": 9
+    },
+    "lost": 9,
+    "gained": 9,
+    "ranked_above_all": 8,
+    "pointers": 5,
+    "also_lost_by_B2": 5
+  }
+}

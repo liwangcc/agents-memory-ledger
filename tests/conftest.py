@@ -1,5 +1,6 @@
 """The suite runs with Hermes unimportable, whatever the interpreter has installed, on synthetic facts in
 temporary directories, and never reaches the port a daily semantic sidecar listens on."""
+from pathlib import Path
 import socket
 import sys
 
@@ -26,6 +27,22 @@ FACTS = [
     ("The copper telescope is in the cedar cabinet.", ["telescope"]),
     ("周五的例会改到下午三点，在二楼会议室。", ["例会"]),
 ]
+
+
+# These replay a training run against the development set kept on the training machine (ignored by git) and
+# the byte hashes locked there, so a fresh clone skips them.
+_JDEV = Path(__file__).resolve().parents[1] / "benchmarks/results/scenario-v1/b1/jdev.json"
+_LOCAL = {"test_replay_live_matrix_on_both_axes", "test_grouped_folds_and_reference",
+          "test_budget_never_calls_lost_coverage_a_quiet_match", "test_local_runner_does_not_rebind_the_official_run",
+          "test_changed_profile_is_rejected", "test_seed_and_lock_preflight",
+          "test_sealed_keyword_training_and_fixture_sources"}
+
+
+def pytest_collection_modifyitems(items):
+    if not _JDEV.exists():
+        for item in items:
+            if item.originalname in _LOCAL:
+                item.add_marker(pytest.mark.skip(reason="needs the training machine's benchmarks/results"))
 
 
 @pytest.fixture(autouse=True)

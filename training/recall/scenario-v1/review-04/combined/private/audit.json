@@ -1,0 +1,83 @@
+{
+  "authors": {
+    "gemini": {
+      "counts": {
+        "NO": 1033,
+        "YES": 467,
+        "aggregate": 27,
+        "combine": 33,
+        "comparison": 27,
+        "constraints": 28,
+        "en_to_zh_NO": 104,
+        "en_to_zh_YES": 58,
+        "facts": 350,
+        "multi": 120,
+        "pairs": 1500,
+        "queries": 430,
+        "scenarios": 100,
+        "shape_3x4": 45,
+        "shape_3x5": 20,
+        "shape_4x4": 15,
+        "shape_4x6": 5,
+        "shape_5x4": 15,
+        "single": 208,
+        "zero": 102,
+        "zh_to_en_NO": 119,
+        "zh_to_en_YES": 54
+      },
+      "sha256": "2dd81851160579e50a13e16cf20c39e9161acc6c0efdce1358f5500c14dcea79"
+    },
+    "gpt": {
+      "counts": {
+        "NO": 1006,
+        "YES": 494,
+        "aggregate": 28,
+        "combine": 31,
+        "comparison": 40,
+        "constraints": 31,
+        "en_to_zh_NO": 159,
+        "en_to_zh_YES": 74,
+        "facts": 350,
+        "multi": 156,
+        "pairs": 1500,
+        "queries": 430,
+        "scenarios": 100,
+        "shape_3x4": 45,
+        "shape_3x5": 20,
+        "shape_4x4": 15,
+        "shape_4x6": 5,
+        "shape_5x4": 15,
+        "single": 173,
+        "zero": 101,
+        "zh_to_en_NO": 152,
+        "zh_to_en_YES": 73
+      },
+      "sha256": "a76079763ef3d2c5c0abe5a2b61de7708d52916e884a0cfd96c6d1ea9040663c"
+    }
+  },
+  "new_reviews": {
+    "gpt": [
+      "review-04/gpt/review.jsonl",
+      "742454008078da5ec03049cb7801507a052b78a16998e8b86126ff64a8418df8"
+    ]
+  },
+  "packets": {
+    "gemini": {
+      "author": "gpt",
+      "count": 1500,
+      "map_sha256": "1f7d30462f3c9c585c69ceb77388fb118d2ca2bcf5371def9a42af40df423312",
+      "packet_sha256": "c86601ffe1ae4b0d9369bb9f086b826c4816cfdcc66ec5ea0a5ff2c641e63329"
+    },
+    "gpt": {
+      "author": "gemini",
+      "count": 1500,
+      "map_sha256": "7cda4c23bc60696036250380704573dfe581ec6aa5fceea2493574b090daed76",
+      "packet_sha256": "afe0e7e07e62cc25dcd71f7117a22b4e351111bb40d4773d75cec11c9a1d25d7"
+    }
+  },
+  "revision": [
+    "review-04/private/revision.json",
+    "51b223e751197dc64e2be571f7b0681bf3ba37c994e8e55804fb3b68fccc11b4"
+  ],
+  "seed": 3
+}

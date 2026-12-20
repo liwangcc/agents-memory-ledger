@@ -1,0 +1,4790 @@
+{
+  "embedding": {
+    "1_Pooling/config.json": "e54c164a07274f2eb45bb724f54a79d1efcc90c41573887cd9a29aeee0597352",
+    "config.json": "26159e7ad065073448460117eb24b7a4572f6f4e78eadff65dc0a11c052449fa",
+    "config_sentence_transformers.json": "1eef72430e7194a1e59680e635aed81ffa083f05668dbc5bb1c56c04c0999c38",
+    "modules.json": "84e40c8e006c9b1d6c122e02cba9b02458120b5fb0c87b746c41e0207cf642cf",
+    "pytorch_model.bin": "b5e0ce3470abf5ef3831aa1bd5553b486803e83251590ab7ff35a117cf6aad38",
+    "sentence_bert_config.json": "eb9b44b13c0f52a3b3685c3b1cbdea1ba8b04bea123b98f61610048940776eb1",
+    "sentencepiece.bpe.model": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865",
+    "special_tokens_map.json": "8c785abebea9ae3257b61681b4e6fd8365ceafde980c21970d001e834cf10835",
+    "tokenizer.json": "21106b6d7dab2952c1d496fb21d5dc9db75c28ed361a05f5020bbba27810dd08",
+    "tokenizer_config.json": "a62b2b6784f990259fddef5f16388693a8043be4f69179e6a5257eeb3f9abac4"
+  },
+  "evaluation_seed": 0,
+  "features": [
+    {
+      "ask": true,
+      "base": [
+        "f4",
+        "f3"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.5613836050033569,
+          "doc": "银杏社区书屋周日下午班（13:30–17:00）由何岚负责阅览区巡检和绘本整理。\nKeywords: 银杏社区书屋周日下午班值守, 周日下午班, 阅览区巡检, 绘本整理排班, 何岚值班, 书屋午后班",
+          "key": "f4",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.595291256904602,
+          "doc": "银杏社区书屋周日上午早班（9:00–12:00）由周宁负责前台借还。\nKeywords: 银杏社区书屋周日早班值守, 周日早班志愿者, 前台借还排班, 周宁值班, 书屋上午班, 周末早班表",
+          "key": "f3",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.5470098257064819,
+          "doc": "银杏社区书屋周六全天由赵越负责新书编目与上架。\nKeywords: 银杏社区书屋周六新书上架值守, 周六志愿排班, 新书编目, 图书上架, 赵越值班, 周末编目员",
+          "key": "f2",
+          "rank": 2,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.5441681742668152,
+          "doc": "银杏社区书屋在法定节假日闭馆，所有常规志愿排班自动取消，不另行补班。\nKeywords: 银杏社区书屋法定节假日闭馆规则, 节假日闭馆, 排班自动取消, 假期不补班, 法定假日安排, 书屋休馆通知",
+          "key": "f1",
+          "rank": 3,
+          "words": false
+        }
+      ],
+      "key": "m-005/q1",
+      "q": "银杏社区书屋每位读者一次最多能借几本绘本？",
+      "targets": []
+    },
+    {
+      "ask": true,
+      "base": [
+        "f3",
+        "f1"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.730852484703064,
+          "doc": "银杏社区书屋周日上午早班（9:00–12:00）由周宁负责前台借还。\nKeywords: 银杏社区书屋周日早班值守, 周日早班志愿者, 前台借还排班, 周宁值班, 书屋上午班, 周末早班表",
+          "key": "f3",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6435542106628418,
+          "doc": "银杏社区书屋在法定节假日闭馆，所有常规志愿排班自动取消，不另行补班。\nKeywords: 银杏社区书屋法定节假日闭馆规则, 节假日闭馆, 排班自动取消, 假期不补班, 法定假日安排, 书屋休馆通知",
+          "key": "f1",
+          "rank": 3,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.7121570110321045,
+          "doc": "银杏社区书屋周六全天由赵越负责新书编目与上架。\nKeywords: 银杏社区书屋周六新书上架值守, 周六志愿排班, 新书编目, 图书上架, 赵越值班, 周末编目员",
+          "key": "f2",
+          "rank": 1,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.6960952281951904,
+          "doc": "银杏社区书屋周日下午班（13:30–17:00）由何岚负责阅览区巡检和绘本整理。\nKeywords: 银杏社区书屋周日下午班值守, 周日下午班, 阅览区巡检, 绘本整理排班, 何岚值班, 书屋午后班",
+          "key": "f4",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "m-005/q2",
+      "q": "把银杏社区书屋这个普通非节假日周日的所有值班志愿者和时段列给我。",
+      "targets": [
+        "f3",
+        "f4"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f2",
+        "f3",
+        "f4"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7701886892318726,
+          "doc": "银杏社区书屋周六全天由赵越负责新书编目与上架。\nKeywords: 银杏社区书屋周六新书上架值守, 周六志愿排班, 新书编目, 图书上架, 赵越值班, 周末编目员",
+          "key": "f2",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6614969968795776,
+          "doc": "银杏社区书屋周日上午早班（9:00–12:00）由周宁负责前台借还。\nKeywords: 银杏社区书屋周日早班值守, 周日早班志愿者, 前台借还排班, 周宁值班, 书屋上午班, 周末早班表",
+          "key": "f3",
+          "rank": 2,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6750844120979309,
+          "doc": "银杏社区书屋周日下午班（13:30–17:00）由何岚负责阅览区巡检和绘本整理。\nKeywords: 银杏社区书屋周日下午班值守, 周日下午班, 阅览区巡检, 绘本整理排班, 何岚值班, 书屋午后班",
+          "key": "f4",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.5948419570922852,
+          "doc": "银杏社区书屋在法定节假日闭馆，所有常规志愿排班自动取消，不另行补班。\nKeywords: 银杏社区书屋法定节假日闭馆规则, 节假日闭馆, 排班自动取消, 假期不补班, 法定假日安排, 书屋休馆通知",
+          "key": "f1",
+          "rank": 3,
+          "words": false
+        }
+      ],
+      "key": "m-005/q3",
+      "q": "这周六（普通周末）谁在银杏社区书屋负责给新到的书贴标上架？",
+      "targets": [
+        "f2"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.6874634027481079,
+          "doc": "银杏社区书屋在法定节假日闭馆，所有常规志愿排班自动取消，不另行补班。\nKeywords: 银杏社区书屋法定节假日闭馆规则, 节假日闭馆, 排班自动取消, 假期不补班, 法定假日安排, 书屋休馆通知",
+          "key": "f1",
+          "rank": 0,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.657298743724823,
+          "doc": "银杏社区书屋周日上午早班（9:00–12:00）由周宁负责前台借还。\nKeywords: 银杏社区书屋周日早班值守, 周日早班志愿者, 前台借还排班, 周宁值班, 书屋上午班, 周末早班表",
+          "key": "f3",
+          "rank": 1,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.6562648415565491,
+          "doc": "银杏社区书屋周日下午班（13:30–17:00）由何岚负责阅览区巡检和绘本整理。\nKeywords: 银杏社区书屋周日下午班值守, 周日下午班, 阅览区巡检, 绘本整理排班, 何岚值班, 书屋午后班",
+          "key": "f4",
+          "rank": 2,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.6193029880523682,
+          "doc": "银杏社区书屋周六全天由赵越负责新书编目与上架。\nKeywords: 银杏社区书屋周六新书上架值守, 周六志愿排班, 新书编目, 图书上架, 赵越值班, 周末编目员",
+          "key": "f2",
+          "rank": 3,
+          "words": false
+        }
+      ],
+      "key": "m-005/q4",
+      "q": "下周日正好撞上国庆放假，银杏社区书屋那天还要按点去帮忙看馆吗？",
+      "targets": [
+        "f1"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f3",
+        "f1",
+        "f2"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.5288232564926147,
+          "doc": "午夜电台室含赞助商口播的正片单集，必须在开头 30 秒内与节目简介栏同时标明合作方全称。\nKeywords: 午夜电台室赞助口播标注要求, 赞助商口播规范, 开头30秒标注, 节目简介栏合作方, 商业合作披露, 单集赞助说明",
+          "key": "f3",
+          "rank": 2,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.5656529664993286,
+          "doc": "午夜电台室正片上传到各平台前，须由主编复听确认无敏感错别字并勾选发布清单，清单留存团队盘不对外展示。\nKeywords: 午夜电台室上线前主编复听把关, 上传平台前复听, 主编审听把关, 发布清单勾选, 敏感词核对, 上线前流程",
+          "key": "f1",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.5929194688796997,
+          "doc": "午夜电台室所有正片单集导出成片时，响度必须统一校准至 -16 LUFS，且格式为 44.1kHz 立体声 MP3。\nKeywords: 午夜电台室正片音频导出参数, 播客响度标准, -16LUFS校准, 44.1kHz立体声MP3, 正片导出规范, 后期音频格式",
+          "key": "f2",
+          "rank": 0,
+          "words": true
+        }
+      ],
+      "key": "m-022/q1",
+      "q": "午夜电台室的录音棚用的是哪款电容麦克风？",
+      "targets": []
+    },
+    {
+      "ask": true,
+      "base": [
+        "f2",
+        "f3"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7230774164199829,
+          "doc": "午夜电台室所有正片单集导出成片时，响度必须统一校准至 -16 LUFS，且格式为 44.1kHz 立体声 MP3。\nKeywords: 午夜电台室正片音频导出参数, 播客响度标准, -16LUFS校准, 44.1kHz立体声MP3, 正片导出规范, 后期音频格式",
+          "key": "f2",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6444091796875,
+          "doc": "午夜电台室含赞助商口播的正片单集，必须在开头 30 秒内与节目简介栏同时标明合作方全称。\nKeywords: 午夜电台室赞助口播标注要求, 赞助商口播规范, 开头30秒标注, 节目简介栏合作方, 商业合作披露, 单集赞助说明",
+          "key": "f3",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6154189109802246,
+          "doc": "午夜电台室正片上传到各平台前，须由主编复听确认无敏感错别字并勾选发布清单，清单留存团队盘不对外展示。\nKeywords: 午夜电台室上线前主编复听把关, 上传平台前复听, 主编审听把关, 发布清单勾选, 敏感词核对, 上线前流程",
+          "key": "f1",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "m-022/q2",
+      "q": "这期午夜电台室正片没有接任何商业赞助，导出音频成片时响度和格式要怎么设？",
+      "targets": [
+        "f2"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f3",
+        "f2"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7579699158668518,
+          "doc": "午夜电台室含赞助商口播的正片单集，必须在开头 30 秒内与节目简介栏同时标明合作方全称。\nKeywords: 午夜电台室赞助口播标注要求, 赞助商口播规范, 开头30秒标注, 节目简介栏合作方, 商业合作披露, 单集赞助说明",
+          "key": "f3",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6896947026252747,
+          "doc": "午夜电台室所有正片单集导出成片时，响度必须统一校准至 -16 LUFS，且格式为 44.1kHz 立体声 MP3。\nKeywords: 午夜电台室正片音频导出参数, 播客响度标准, -16LUFS校准, 44.1kHz立体声MP3, 正片导出规范, 后期音频格式",
+          "key": "f2",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6653752326965332,
+          "doc": "午夜电台室正片上传到各平台前，须由主编复听确认无敏感错别字并勾选发布清单，清单留存团队盘不对外展示。\nKeywords: 午夜电台室上线前主编复听把关, 上传平台前复听, 主编审听把关, 发布清单勾选, 敏感词核对, 上线前流程",
+          "key": "f1",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "m-022/q3",
+      "q": "这期午夜电台室正片接了赞助商口播，我正在做后期导出成片和写节目简介，必须满足哪些硬性要求？",
+      "targets": [
+        "f3",
+        "f2"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f1",
+        "f2"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7447515726089478,
+          "doc": "午夜电台室正片上传到各平台前，须由主编复听确认无敏感错别字并勾选发布清单，清单留存团队盘不对外展示。\nKeywords: 午夜电台室上线前主编复听把关, 上传平台前复听, 主编审听把关, 发布清单勾选, 敏感词核对, 上线前流程",
+          "key": "f1",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6432960033416748,
+          "doc": "午夜电台室所有正片单集导出成片时，响度必须统一校准至 -16 LUFS，且格式为 44.1kHz 立体声 MP3。\nKeywords: 午夜电台室正片音频导出参数, 播客响度标准, -16LUFS校准, 44.1kHz立体声MP3, 正片导出规范, 后期音频格式",
+          "key": "f2",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.5708596110343933,
+          "doc": "午夜电台室含赞助商口播的正片单集，必须在开头 30 秒内与节目简介栏同时标明合作方全称。\nKeywords: 午夜电台室赞助口播标注要求, 赞助商口播规范, 开头30秒标注, 节目简介栏合作方, 商业合作披露, 单集赞助说明",
+          "key": "f3",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "m-022/q4",
+      "q": "午夜电台室这期成品音频和简介全都弄妥了，准备传到各大收听平台前还要走哪一道把关？",
+      "targets": [
+        "f1"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f1",
+        "f2",
+        "f3"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.5862938761711121,
+          "doc": "Maple Street Co-op distributes its Tuesday produce boxes from 4:00 PM to 6:30 PM at the side alley loading door.\nKeywords: Maple Street Co-op Tuesday box pickup, Tuesday produce box, Maple Street Co-op, 4 to 6:30 pickup, side alley loading door, weekday farm share",
+          "key": "f1",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.5826976299285889,
+          "doc": "Maple Street Co-op distributes its Thursday produce boxes from 5:00 PM to 7:30 PM at the main storefront counter.\nKeywords: Maple Street Co-op Thursday box pickup, Thursday produce box, 5 to 7:30 pickup, main storefront counter, co-op farm box, Thursday share hours",
+          "key": "f2",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.5583034753799438,
+          "doc": "Every Maple Street Co-op produce box uses a reusable plastic crate with a $5 deposit that is refunded only when the rinsed crate is returned intact.\nKeywords: Maple Street Co-op crate return deposit, reusable plastic crate, $5 crate deposit, rinsed crate return, co-op deposit refund, box container policy",
+          "key": "f3",
+          "rank": 2,
+          "words": true
+        }
+      ],
+      "key": "m-033/q1",
+      "q": "Can I swap out bell peppers for extra carrots in my Maple Street Co-op produce box?",
+      "targets": []
+    },
+    {
+      "ask": true,
+      "base": [
+        "f3",
+        "f2",
+        "f1"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7886307239532471,
+          "doc": "Every Maple Street Co-op produce box uses a reusable plastic crate with a $5 deposit that is refunded only when the rinsed crate is returned intact.\nKeywords: Maple Street Co-op crate return deposit, reusable plastic crate, $5 crate deposit, rinsed crate return, co-op deposit refund, box container policy",
+          "key": "f3",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.5312696099281311,
+          "doc": "Maple Street Co-op distributes its Thursday produce boxes from 5:00 PM to 7:30 PM at the main storefront counter.\nKeywords: Maple Street Co-op Thursday box pickup, Thursday produce box, 5 to 7:30 pickup, main storefront counter, co-op farm box, Thursday share hours",
+          "key": "f2",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.501730740070343,
+          "doc": "Maple Street Co-op distributes its Tuesday produce boxes from 4:00 PM to 6:30 PM at the side alley loading door.\nKeywords: Maple Street Co-op Tuesday box pickup, Tuesday produce box, Maple Street Co-op, 4 to 6:30 pickup, side alley loading door, weekday farm share",
+          "key": "f1",
+          "rank": 2,
+          "words": true
+        }
+      ],
+      "key": "m-033/q2",
+      "q": "What do I need to do with my empty Maple Street Co-op produce crate to get my $5 deposit back?",
+      "targets": [
+        "f3"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f2",
+        "f3",
+        "f1"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7649425864219666,
+          "doc": "Maple Street Co-op distributes its Thursday produce boxes from 5:00 PM to 7:30 PM at the main storefront counter.\nKeywords: Maple Street Co-op Thursday box pickup, Thursday produce box, 5 to 7:30 pickup, main storefront counter, co-op farm box, Thursday share hours",
+          "key": "f2",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": false,
+          "cos": 0.583866536617279,
+          "doc": "Every Maple Street Co-op produce box uses a reusable plastic crate with a $5 deposit that is refunded only when the rinsed crate is returned intact.\nKeywords: Maple Street Co-op crate return deposit, reusable plastic crate, $5 crate deposit, rinsed crate return, co-op deposit refund, box container policy",
+          "key": "f3",
+          "rank": 2,
+          "words": true
+        },
+        {
+          "addable": false,
+          "cos": 0.7118736505508423,
+          "doc": "Maple Street Co-op distributes its Tuesday produce boxes from 4:00 PM to 6:30 PM at the side alley loading door.\nKeywords: Maple Street Co-op Tuesday box pickup, Tuesday produce box, Maple Street Co-op, 4 to 6:30 pickup, side alley loading door, weekday farm share",
+          "key": "f1",
+          "rank": 1,
+          "words": true
+        }
+      ],
+      "key": "m-033/q3",
+      "q": "Where and when can I pick up a Thursday produce box at Maple Street Co-op?",
+      "targets": [
+        "f2"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f1",
+        "f2",
+        "f3"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7053073644638062,
+          "doc": "Maple Street Co-op distributes its Tuesday produce boxes from 4:00 PM to 6:30 PM at the side alley loading door.\nKeywords: Maple Street Co-op Tuesday box pickup, Tuesday produce box, Maple Street Co-op, 4 to 6:30 pickup, side alley loading door, weekday farm share",
+          "key": "f1",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.7098785638809204,
+          "doc": "Maple Street Co-op distributes its Thursday produce boxes from 5:00 PM to 7:30 PM at the main storefront counter.\nKeywords: Maple Street Co-op Thursday box pickup, Thursday produce box, 5 to 7:30 pickup, main storefront counter, co-op farm box, Thursday share hours",
+          "key": "f2",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.5827913284301758,
+          "doc": "Every Maple Street Co-op produce box uses a reusable plastic crate with a $5 deposit that is refunded only when the rinsed crate is returned intact.\nKeywords: Maple Street Co-op crate return deposit, reusable plastic crate, $5 crate deposit, rinsed crate return, co-op deposit refund, box container policy",
+          "key": "f3",
+          "rank": 2,
+          "words": true
+        }
+      ],
+      "key": "m-033/q4",
+      "q": "Could you give me both weekday pickup windows and exact pickup spots for Maple Street Co-op produce boxes?",
+      "targets": [
+        "f1",
+        "f2"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f4"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.8039081692695618,
+          "doc": "星辰会议设备 S1 一体机售价 4800 元，支持 4K 广角摄像头与 6 米拾音，适合 8 人以下小型会议室。\nKeywords: 星辰会议设备S1一体机规格与标价, S1一体机4800元, 4K广角摄像头, 6米拾音范围, 小型会议室终端, 8人以下会议机",
+          "key": "f4",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.735409140586853,
+          "doc": "星辰会议设备采购满 5 台可享企业批量 9 折优惠，单次采购不足 5 台按官网标价结算。\nKeywords: 星辰会议设备企业批量采购折扣门槛, 满5台享9折, 企业批量采购价, 不足5台按标价, 会议终端团购折扣, 批量下单优惠",
+          "key": "f2",
+          "rank": 1,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.7114428281784058,
+          "doc": "星辰会议设备 M2 套装售价 11800 元，含双光学变焦镜头与两个扩展级联麦克风，适合 15 至 30 人中大型会议室。\nKeywords: 星辰会议设备M2套装规格与标价, M2套装11800元, 双光学变焦镜头, 级联扩展麦克风, 中大型会议室, 15至30人会议机",
+          "key": "f1",
+          "rank": 2,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.6118970513343811,
+          "doc": "星辰会议设备全系主机均自带两年免费硬件换新质保，但人为进水或私自拆机不在免费换新范围内。\nKeywords: 星辰会议设备两年换新质保例外条款, 两年免费换新, 人为进水不保, 私自拆机除外, 硬件售后质保, 主机保修范围",
+          "key": "f3",
+          "rank": 3,
+          "words": false
+        }
+      ],
+      "key": "m-047/q1",
+      "q": "我们公司打算一次买 6 台星辰会议设备 S1 一体机，打完折后总共要付多少钱？",
+      "targets": [
+        "f4",
+        "f2"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f1",
+        "f4"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.801722526550293,
+          "doc": "星辰会议设备 M2 套装售价 11800 元，含双光学变焦镜头与两个扩展级联麦克风，适合 15 至 30 人中大型会议室。\nKeywords: 星辰会议设备M2套装规格与标价, M2套装11800元, 双光学变焦镜头, 级联扩展麦克风, 中大型会议室, 15至30人会议机",
+          "key": "f1",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.7890996336936951,
+          "doc": "星辰会议设备 S1 一体机售价 4800 元，支持 4K 广角摄像头与 6 米拾音，适合 8 人以下小型会议室。\nKeywords: 星辰会议设备S1一体机规格与标价, S1一体机4800元, 4K广角摄像头, 6米拾音范围, 小型会议室终端, 8人以下会议机",
+          "key": "f4",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6205727458000183,
+          "doc": "星辰会议设备采购满 5 台可享企业批量 9 折优惠，单次采购不足 5 台按官网标价结算。\nKeywords: 星辰会议设备企业批量采购折扣门槛, 满5台享9折, 企业批量采购价, 不足5台按标价, 会议终端团购折扣, 批量下单优惠",
+          "key": "f2",
+          "rank": 2,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.5947703123092651,
+          "doc": "星辰会议设备全系主机均自带两年免费硬件换新质保，但人为进水或私自拆机不在免费换新范围内。\nKeywords: 星辰会议设备两年换新质保例外条款, 两年免费换新, 人为进水不保, 私自拆机除外, 硬件售后质保, 主机保修范围",
+          "key": "f3",
+          "rank": 3,
+          "words": false
+        }
+      ],
+      "key": "m-047/q2",
+      "q": "帮我比较星辰会议设备 S1 一体机和 M2 套装的标价、拾音拍摄配置以及分别适合多大规格的会议室。",
+      "targets": [
+        "f1",
+        "f4"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f1"
+      ],
+      "docs": [
+        {
+          "addable": false,
+          "cos": 0.6434959173202515,
+          "doc": "星辰会议设备 M2 套装售价 11800 元，含双光学变焦镜头与两个扩展级联麦克风，适合 15 至 30 人中大型会议室。\nKeywords: 星辰会议设备M2套装规格与标价, M2套装11800元, 双光学变焦镜头, 级联扩展麦克风, 中大型会议室, 15至30人会议机",
+          "key": "f1",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": false,
+          "cos": 0.5819865465164185,
+          "doc": "星辰会议设备全系主机均自带两年免费硬件换新质保，但人为进水或私自拆机不在免费换新范围内。\nKeywords: 星辰会议设备两年换新质保例外条款, 两年免费换新, 人为进水不保, 私自拆机除外, 硬件售后质保, 主机保修范围",
+          "key": "f3",
+          "rank": 1,
+          "words": false
+        },
+        {
+          "addable": false,
+          "cos": 0.5662795305252075,
+          "doc": "星辰会议设备 S1 一体机售价 4800 元，支持 4K 广角摄像头与 6 米拾音，适合 8 人以下小型会议室。\nKeywords: 星辰会议设备S1一体机规格与标价, S1一体机4800元, 4K广角摄像头, 6米拾音范围, 小型会议室终端, 8人以下会议机",
+          "key": "f4",
+          "rank": 2,
+          "words": false
+        },
+        {
+          "addable": false,
+          "cos": 0.5389378070831299,
+          "doc": "星辰会议设备采购满 5 台可享企业批量 9 折优惠，单次采购不足 5 台按官网标价结算。\nKeywords: 星辰会议设备企业批量采购折扣门槛, 满5台享9折, 企业批量采购价, 不足5台按标价, 会议终端团购折扣, 批量下单优惠",
+          "key": "f2",
+          "rank": 3,
+          "words": false
+        }
+      ],
+      "key": "m-047/q3",
+      "q": "星辰会议设备 M2 套装是否原生兼容 Linux 桌面端投屏？",
+      "targets": []
+    },
+    {
+      "ask": true,
+      "base": [
+        "f1"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.5968685150146484,
+          "doc": "星辰会议设备 M2 套装售价 11800 元，含双光学变焦镜头与两个扩展级联麦克风，适合 15 至 30 人中大型会议室。\nKeywords: 星辰会议设备M2套装规格与标价, M2套装11800元, 双光学变焦镜头, 级联扩展麦克风, 中大型会议室, 15至30人会议机",
+          "key": "f1",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.7928588390350342,
+          "doc": "星辰会议设备全系主机均自带两年免费硬件换新质保，但人为进水或私自拆机不在免费换新范围内。\nKeywords: 星辰会议设备两年换新质保例外条款, 两年免费换新, 人为进水不保, 私自拆机除外, 硬件售后质保, 主机保修范围",
+          "key": "f3",
+          "rank": 0,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.5220692157745361,
+          "doc": "星辰会议设备采购满 5 台可享企业批量 9 折优惠，单次采购不足 5 台按官网标价结算。\nKeywords: 星辰会议设备企业批量采购折扣门槛, 满5台享9折, 企业批量采购价, 不足5台按标价, 会议终端团购折扣, 批量下单优惠",
+          "key": "f2",
+          "rank": 2,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.5095034241676331,
+          "doc": "星辰会议设备 S1 一体机售价 4800 元，支持 4K 广角摄像头与 6 米拾音，适合 8 人以下小型会议室。\nKeywords: 星辰会议设备S1一体机规格与标价, S1一体机4800元, 4K广角摄像头, 6米拾音范围, 小型会议室终端, 8人以下会议机",
+          "key": "f4",
+          "rank": 3,
+          "words": false
+        }
+      ],
+      "key": "m-047/q4",
+      "q": "一台买来才一年的星辰会议设备 M2 主机不小心泼进了咖啡，能走两年免费硬件换新质保吗？",
+      "targets": [
+        "f3"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f1",
+        "f3"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7378922700881958,
+          "doc": "衡平法律驿站公益咨询仅提供口头法律意见与文书模板指引，不代写起诉状，也不代理出庭诉讼。\nKeywords: 衡平法律驿站公益服务边界说明, 仅口头法律意见, 不代写起诉状, 不代理出庭诉讼, 文书模板指引, 公益法律服务边界",
+          "key": "f1",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6305937767028809,
+          "doc": "衡平法律驿站每周五下午 14:00–16:30 由婚姻家事专长律师苏洁坐班，解答房产继承与抚养权咨询。\nKeywords: 衡平法律驿站周五婚姻家事公益坐班, 周五下午婚姻家事, 苏洁律师坐班, 房产继承咨询, 抚养权法律解答, 家事纠纷公益",
+          "key": "f3",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.619093656539917,
+          "doc": "衡平法律驿站每周三上午 09:00–11:30 由劳动法专长律师周明坐班，解答欠薪与解除合同咨询。\nKeywords: 衡平法律驿站周三劳动法公益坐班, 周三上午劳动法, 周明律师坐班, 欠薪裁员咨询, 解除劳动合同, 劳动纠纷公益",
+          "key": "f2",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "m-085/q1",
+      "q": "我可以直接让衡平法律驿站的公益律师帮我把民事起诉状写好并代表我去法院开庭吗？",
+      "targets": [
+        "f1"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f3",
+        "f2"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7432252764701843,
+          "doc": "衡平法律驿站每周五下午 14:00–16:30 由婚姻家事专长律师苏洁坐班，解答房产继承与抚养权咨询。\nKeywords: 衡平法律驿站周五婚姻家事公益坐班, 周五下午婚姻家事, 苏洁律师坐班, 房产继承咨询, 抚养权法律解答, 家事纠纷公益",
+          "key": "f3",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.7069624066352844,
+          "doc": "衡平法律驿站每周三上午 09:00–11:30 由劳动法专长律师周明坐班，解答欠薪与解除合同咨询。\nKeywords: 衡平法律驿站周三劳动法公益坐班, 周三上午劳动法, 周明律师坐班, 欠薪裁员咨询, 解除劳动合同, 劳动纠纷公益",
+          "key": "f2",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.5890215635299683,
+          "doc": "衡平法律驿站公益咨询仅提供口头法律意见与文书模板指引，不代写起诉状，也不代理出庭诉讼。\nKeywords: 衡平法律驿站公益服务边界说明, 仅口头法律意见, 不代写起诉状, 不代理出庭诉讼, 文书模板指引, 公益法律服务边界",
+          "key": "f1",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "m-085/q2",
+      "q": "把衡平法律驿站每周坐班律师的姓名、值班时段和擅长领域全部列给我。",
+      "targets": [
+        "f3",
+        "f2"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f1",
+        "f3",
+        "f2"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.6808358430862427,
+          "doc": "衡平法律驿站公益咨询仅提供口头法律意见与文书模板指引，不代写起诉状，也不代理出庭诉讼。\nKeywords: 衡平法律驿站公益服务边界说明, 仅口头法律意见, 不代写起诉状, 不代理出庭诉讼, 文书模板指引, 公益法律服务边界",
+          "key": "f1",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6407819986343384,
+          "doc": "衡平法律驿站每周五下午 14:00–16:30 由婚姻家事专长律师苏洁坐班，解答房产继承与抚养权咨询。\nKeywords: 衡平法律驿站周五婚姻家事公益坐班, 周五下午婚姻家事, 苏洁律师坐班, 房产继承咨询, 抚养权法律解答, 家事纠纷公益",
+          "key": "f3",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6246901154518127,
+          "doc": "衡平法律驿站每周三上午 09:00–11:30 由劳动法专长律师周明坐班，解答欠薪与解除合同咨询。\nKeywords: 衡平法律驿站周三劳动法公益坐班, 周三上午劳动法, 周明律师坐班, 欠薪裁员咨询, 解除劳动合同, 劳动纠纷公益",
+          "key": "f2",
+          "rank": 2,
+          "words": true
+        }
+      ],
+      "key": "m-085/q3",
+      "q": "去衡平法律驿站做免费咨询需要提前在公众号抢预约号吗？",
+      "targets": []
+    },
+    {
+      "ask": true,
+      "base": [
+        "f2"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7262998223304749,
+          "doc": "衡平法律驿站每周三上午 09:00–11:30 由劳动法专长律师周明坐班，解答欠薪与解除合同咨询。\nKeywords: 衡平法律驿站周三劳动法公益坐班, 周三上午劳动法, 周明律师坐班, 欠薪裁员咨询, 解除劳动合同, 劳动纠纷公益",
+          "key": "f2",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6296616792678833,
+          "doc": "衡平法律驿站公益咨询仅提供口头法律意见与文书模板指引，不代写起诉状，也不代理出庭诉讼。\nKeywords: 衡平法律驿站公益服务边界说明, 仅口头法律意见, 不代写起诉状, 不代理出庭诉讼, 文书模板指引, 公益法律服务边界",
+          "key": "f1",
+          "rank": 1,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.6212392449378967,
+          "doc": "衡平法律驿站每周五下午 14:00–16:30 由婚姻家事专长律师苏洁坐班，解答房产继承与抚养权咨询。\nKeywords: 衡平法律驿站周五婚姻家事公益坐班, 周五下午婚姻家事, 苏洁律师坐班, 房产继承咨询, 抚养权法律解答, 家事纠纷公益",
+          "key": "f3",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "m-085/q4",
+      "q": "我遇到了公司恶意裁员不给经济补偿金的问题，周几去衡平法律驿站找哪位律师咨询？",
+      "targets": [
+        "f2"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f3",
+        "f2"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.8089298009872437,
+          "doc": "衡平法律驿站每周五下午 14:00–16:30 由婚姻家事专长律师苏洁坐班，解答房产继承与抚养权咨询。\nKeywords: 衡平法律驿站周五婚姻家事公益坐班, 周五下午婚姻家事, 苏洁律师坐班, 房产继承咨询, 抚养权法律解答, 家事纠纷公益",
+          "key": "f3",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6392141580581665,
+          "doc": "衡平法律驿站每周三上午 09:00–11:30 由劳动法专长律师周明坐班，解答欠薪与解除合同咨询。\nKeywords: 衡平法律驿站周三劳动法公益坐班, 周三上午劳动法, 周明律师坐班, 欠薪裁员咨询, 解除劳动合同, 劳动纠纷公益",
+          "key": "f2",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.5987120866775513,
+          "doc": "衡平法律驿站公益咨询仅提供口头法律意见与文书模板指引，不代写起诉状，也不代理出庭诉讼。\nKeywords: 衡平法律驿站公益服务边界说明, 仅口头法律意见, 不代写起诉状, 不代理出庭诉讼, 文书模板指引, 公益法律服务边界",
+          "key": "f1",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "m-085/q5",
+      "q": "想问老人去世后房产继承分配的问题，衡平法律驿站哪天有对口律师坐班？",
+      "targets": [
+        "f3"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f3"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7151199579238892,
+          "doc": "ZipLoop Carshare (捷环共享车) Occasional Plan has a $0 monthly fee and charges $13 per hour plus $0.35 per mile, with fuel included.\nKeywords: ZipLoop Occasional Plan rates and fuel, 捷环随用随付方案, 0月费13美元每小时, 每英里0.35美元, 含油费共享车, Occasional Plan rate",
+          "key": "f3",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6833081245422363,
+          "doc": "ZipLoop Carshare (捷环共享车) Commuter Plan costs $25 per month and charges $9 per hour with the first 150 miles per trip free, fuel included.\nKeywords: ZipLoop Commuter Plan rates and miles, 捷环通勤月卡25美元, 每小时9美元, 单次前150英里免费, Commuter Plan miles, 含油费月卡",
+          "key": "f1",
+          "rank": 1,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.6223026514053345,
+          "doc": "Returning a ZipLoop Carshare (捷环共享车) vehicle more than 15 minutes late incurs a $35 late fee even if no other member booked the next slot.\nKeywords: ZipLoop late return fee after 15 minutes, 晚还超15分钟罚款, 35美元逾期还车费, 无下家预约也扣费, late return penalty, 捷环共享车超时",
+          "key": "f2",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "m-086/q1",
+      "q": "捷环共享车随用随付方案租车时，油费需要自己另外掏钱加吗？",
+      "targets": [
+        "f3"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f3",
+        "f1"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7265947461128235,
+          "doc": "ZipLoop Carshare (捷环共享车) Occasional Plan has a $0 monthly fee and charges $13 per hour plus $0.35 per mile, with fuel included.\nKeywords: ZipLoop Occasional Plan rates and fuel, 捷环随用随付方案, 0月费13美元每小时, 每英里0.35美元, 含油费共享车, Occasional Plan rate",
+          "key": "f3",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.7660659551620483,
+          "doc": "ZipLoop Carshare (捷环共享车) Commuter Plan costs $25 per month and charges $9 per hour with the first 150 miles per trip free, fuel included.\nKeywords: ZipLoop Commuter Plan rates and miles, 捷环通勤月卡25美元, 每小时9美元, 单次前150英里免费, Commuter Plan miles, 含油费月卡",
+          "key": "f1",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.610592246055603,
+          "doc": "Returning a ZipLoop Carshare (捷环共享车) vehicle more than 15 minutes late incurs a $35 late fee even if no other member booked the next slot.\nKeywords: ZipLoop late return fee after 15 minutes, 晚还超15分钟罚款, 35美元逾期还车费, 无下家预约也扣费, late return penalty, 捷环共享车超时",
+          "key": "f2",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "m-086/q2",
+      "q": "帮我对比一下捷环共享车随用随付方案和通勤月卡方案在月费、小时费率和里程计费上的差别。",
+      "targets": [
+        "f3",
+        "f1"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f2"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.731722354888916,
+          "doc": "Returning a ZipLoop Carshare (捷环共享车) vehicle more than 15 minutes late incurs a $35 late fee even if no other member booked the next slot.\nKeywords: ZipLoop late return fee after 15 minutes, 晚还超15分钟罚款, 35美元逾期还车费, 无下家预约也扣费, late return penalty, 捷环共享车超时",
+          "key": "f2",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6113307476043701,
+          "doc": "ZipLoop Carshare (捷环共享车) Occasional Plan has a $0 monthly fee and charges $13 per hour plus $0.35 per mile, with fuel included.\nKeywords: ZipLoop Occasional Plan rates and fuel, 捷环随用随付方案, 0月费13美元每小时, 每英里0.35美元, 含油费共享车, Occasional Plan rate",
+          "key": "f3",
+          "rank": 1,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.5951370000839233,
+          "doc": "ZipLoop Carshare (捷环共享车) Commuter Plan costs $25 per month and charges $9 per hour with the first 150 miles per trip free, fuel included.\nKeywords: ZipLoop Commuter Plan rates and miles, 捷环通勤月卡25美元, 每小时9美元, 单次前150英里免费, Commuter Plan miles, 含油费月卡",
+          "key": "f1",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "m-086/q3",
+      "q": "我开捷环共享车遇上堵车晚还了 25 分钟，但后面时段其实没人预约，还会被罚钱吗？",
+      "targets": [
+        "f2"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f1"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.6124873161315918,
+          "doc": "ZipLoop Carshare (捷环共享车) Commuter Plan costs $25 per month and charges $9 per hour with the first 150 miles per trip free, fuel included.\nKeywords: ZipLoop Commuter Plan rates and miles, 捷环通勤月卡25美元, 每小时9美元, 单次前150英里免费, Commuter Plan miles, 含油费月卡",
+          "key": "f1",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.5971050262451172,
+          "doc": "ZipLoop Carshare (捷环共享车) Occasional Plan has a $0 monthly fee and charges $13 per hour plus $0.35 per mile, with fuel included.\nKeywords: ZipLoop Occasional Plan rates and fuel, 捷环随用随付方案, 0月费13美元每小时, 每英里0.35美元, 含油费共享车, Occasional Plan rate",
+          "key": "f3",
+          "rank": 1,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.5816516876220703,
+          "doc": "Returning a ZipLoop Carshare (捷环共享车) vehicle more than 15 minutes late incurs a $35 late fee even if no other member booked the next slot.\nKeywords: ZipLoop late return fee after 15 minutes, 晚还超15分钟罚款, 35美元逾期还车费, 无下家预约也扣费, late return penalty, 捷环共享车超时",
+          "key": "f2",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "m-086/q4",
+      "q": "捷环共享车针对 25 岁以下年轻驾驶员的碰撞免赔额是多少美元？",
+      "targets": []
+    },
+    {
+      "ask": true,
+      "base": [
+        "f1",
+        "f3"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.735679030418396,
+          "doc": "ZipLoop Carshare (捷环共享车) Commuter Plan costs $25 per month and charges $9 per hour with the first 150 miles per trip free, fuel included.\nKeywords: ZipLoop Commuter Plan rates and miles, 捷环通勤月卡25美元, 每小时9美元, 单次前150英里免费, Commuter Plan miles, 含油费月卡",
+          "key": "f1",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": false,
+          "cos": 0.6638580560684204,
+          "doc": "ZipLoop Carshare (捷环共享车) Occasional Plan has a $0 monthly fee and charges $13 per hour plus $0.35 per mile, with fuel included.\nKeywords: ZipLoop Occasional Plan rates and fuel, 捷环随用随付方案, 0月费13美元每小时, 每英里0.35美元, 含油费共享车, Occasional Plan rate",
+          "key": "f3",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": false,
+          "cos": 0.63467937707901,
+          "doc": "Returning a ZipLoop Carshare (捷环共享车) vehicle more than 15 minutes late incurs a $35 late fee even if no other member booked the next slot.\nKeywords: ZipLoop late return fee after 15 minutes, 晚还超15分钟罚款, 35美元逾期还车费, 无下家预约也扣费, late return penalty, 捷环共享车超时",
+          "key": "f2",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "m-086/q5",
+      "q": "On ZipLoop Carshare's Commuter Plan, how many miles per trip are included before extra mileage charges apply?",
+      "targets": [
+        "f1"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f3"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7111207246780396,
+          "doc": "我订超过3小时车程的高铁票时，固定优先选靠过道的二等座，方便中途起身活动。\nKeywords: 长车程高铁订座靠过道偏好, 超过3小时, 靠过道座位, 二等座, 高铁订票, 选座偏好",
+          "key": "f3",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6383011341094971,
+          "doc": "我坐高铁出差只要过夜满两晚，打包清单里必须额外加上便携折叠衣架和静音耳塞。\nKeywords: 两晚以上高铁出差必带小物, 过夜满两晚, 折叠衣架, 静音耳塞, 多晚出差, 额外备品",
+          "key": "f1",
+          "rank": 1,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.6026846766471863,
+          "doc": "我每次坐高铁出差打包时，只带20寸登机箱且一定把笔记本电脑和充电器放进外层快取袋方便安检。\nKeywords: 高铁出差基础打包与安检习惯, 20寸登机箱, 外层快取袋, 电脑充电器, 高铁出差, 过安检",
+          "key": "f2",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "m-091/q1",
+      "q": "帮我订明天一趟4小时车程的高铁出差车票，座位怎么选？",
+      "targets": [
+        "f3"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.49571120738983154,
+          "doc": "我每次坐高铁出差打包时，只带20寸登机箱且一定把笔记本电脑和充电器放进外层快取袋方便安检。\nKeywords: 高铁出差基础打包与安检习惯, 20寸登机箱, 外层快取袋, 电脑充电器, 高铁出差, 过安检",
+          "key": "f2",
+          "rank": 0,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.49295997619628906,
+          "doc": "我订超过3小时车程的高铁票时，固定优先选靠过道的二等座，方便中途起身活动。\nKeywords: 长车程高铁订座靠过道偏好, 超过3小时, 靠过道座位, 二等座, 高铁订票, 选座偏好",
+          "key": "f3",
+          "rank": 1,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.4805867075920105,
+          "doc": "我坐高铁出差只要过夜满两晚，打包清单里必须额外加上便携折叠衣架和静音耳塞。\nKeywords: 两晚以上高铁出差必带小物, 过夜满两晚, 折叠衣架, 静音耳塞, 多晚出差, 额外备品",
+          "key": "f1",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "m-091/q2",
+      "q": "我出差住酒店时通常喜欢靠近电梯还是远离电梯的房间？",
+      "targets": []
+    },
+    {
+      "ask": true,
+      "base": [
+        "f1"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7049881815910339,
+          "doc": "我坐高铁出差只要过夜满两晚，打包清单里必须额外加上便携折叠衣架和静音耳塞。\nKeywords: 两晚以上高铁出差必带小物, 过夜满两晚, 折叠衣架, 静音耳塞, 多晚出差, 额外备品",
+          "key": "f1",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6226930022239685,
+          "doc": "我每次坐高铁出差打包时，只带20寸登机箱且一定把笔记本电脑和充电器放进外层快取袋方便安检。\nKeywords: 高铁出差基础打包与安检习惯, 20寸登机箱, 外层快取袋, 电脑充电器, 高铁出差, 过安检",
+          "key": "f2",
+          "rank": 1,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.5375109910964966,
+          "doc": "我订超过3小时车程的高铁票时，固定优先选靠过道的二等座，方便中途起身活动。\nKeywords: 长车程高铁订座靠过道偏好, 超过3小时, 靠过道座位, 二等座, 高铁订票, 选座偏好",
+          "key": "f3",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "m-091/q3",
+      "q": "帮我列一份明天坐高铁去苏州出差、当天晚上就返程不过夜的行李打包清单（车票已买好）。",
+      "targets": [
+        "f2"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.6782448887825012,
+          "doc": "我坐高铁出差只要过夜满两晚，打包清单里必须额外加上便携折叠衣架和静音耳塞。\nKeywords: 两晚以上高铁出差必带小物, 过夜满两晚, 折叠衣架, 静音耳塞, 多晚出差, 额外备品",
+          "key": "f1",
+          "rank": 0,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.6164937019348145,
+          "doc": "我每次坐高铁出差打包时，只带20寸登机箱且一定把笔记本电脑和充电器放进外层快取袋方便安检。\nKeywords: 高铁出差基础打包与安检习惯, 20寸登机箱, 外层快取袋, 电脑充电器, 高铁出差, 过安检",
+          "key": "f2",
+          "rank": 1,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.5576868057250977,
+          "doc": "我订超过3小时车程的高铁票时，固定优先选靠过道的二等座，方便中途起身活动。\nKeywords: 长车程高铁订座靠过道偏好, 超过3小时, 靠过道座位, 二等座, 高铁订票, 选座偏好",
+          "key": "f3",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "m-091/q4",
+      "q": "帮我列一份明天坐高铁去南京出差住三晚的随身收拾清单（车票已经买好了）。",
+      "targets": [
+        "f1",
+        "f2"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f3",
+        "f2"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.5132266283035278,
+          "doc": "Harborview Rowing Club is bringing 6 racing shells in total to this Saturday's Autumn Lake Regatta.\nKeywords: Autumn Lake Regatta racing shell count, Harborview Rowing Club, Autumn Lake Regatta, 6 racing shells, Saturday race, boat count",
+          "key": "f3",
+          "rank": 2,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.5589972734451294,
+          "doc": "Harborview Rowing Club's boat trailer carries up to 4 racing shells per trip and requires a Class B towing license for highway driving.\nKeywords: Harborview trailer capacity and license, Harborview Rowing Club, boat trailer, 4 shells, Class B license, highway towing",
+          "key": "f2",
+          "rank": 1,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.6937231421470642,
+          "doc": "Harborview Rowing Club stores its wooden oars in Shed C and its aluminum training oars in Shed A; neither shed holds racing shells.\nKeywords: Harborview Rowing Club oar storage sheds, Harborview Rowing Club, wooden oars, Shed C, aluminum oars, oar storage",
+          "key": "f1",
+          "rank": 0,
+          "words": false
+        }
+      ],
+      "key": "m-093/q1",
+      "q": "Before practice, which storage building should Harborview Rowing Club members unlock to fetch the wood-shaft oars?",
+      "targets": [
+        "f1"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f2",
+        "f3",
+        "f1"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7239912748336792,
+          "doc": "Harborview Rowing Club's boat trailer carries up to 4 racing shells per trip and requires a Class B towing license for highway driving.\nKeywords: Harborview trailer capacity and license, Harborview Rowing Club, boat trailer, 4 shells, Class B license, highway towing",
+          "key": "f2",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.48092973232269287,
+          "doc": "Harborview Rowing Club is bringing 6 racing shells in total to this Saturday's Autumn Lake Regatta.\nKeywords: Autumn Lake Regatta racing shell count, Harborview Rowing Club, Autumn Lake Regatta, 6 racing shells, Saturday race, boat count",
+          "key": "f3",
+          "rank": 1,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.39633631706237793,
+          "doc": "Harborview Rowing Club stores its wooden oars in Shed C and its aluminum training oars in Shed A; neither shed holds racing shells.\nKeywords: Harborview Rowing Club oar storage sheds, Harborview Rowing Club, wooden oars, Shed C, aluminum oars, oar storage",
+          "key": "f1",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "m-093/q2",
+      "q": "A Harborview Rowing Club volunteer only holds a standard passenger license and wants to drive the boat trailer on the highway—what license class is required instead?",
+      "targets": [
+        "f2"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f3",
+        "f2",
+        "f1"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.8013918995857239,
+          "doc": "Harborview Rowing Club is bringing 6 racing shells in total to this Saturday's Autumn Lake Regatta.\nKeywords: Autumn Lake Regatta racing shell count, Harborview Rowing Club, Autumn Lake Regatta, 6 racing shells, Saturday race, boat count",
+          "key": "f3",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": false,
+          "cos": 0.7052711248397827,
+          "doc": "Harborview Rowing Club's boat trailer carries up to 4 racing shells per trip and requires a Class B towing license for highway driving.\nKeywords: Harborview trailer capacity and license, Harborview Rowing Club, boat trailer, 4 shells, Class B license, highway towing",
+          "key": "f2",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": false,
+          "cos": 0.4931788742542267,
+          "doc": "Harborview Rowing Club stores its wooden oars in Shed C and its aluminum training oars in Shed A; neither shed holds racing shells.\nKeywords: Harborview Rowing Club oar storage sheds, Harborview Rowing Club, wooden oars, Shed C, aluminum oars, oar storage",
+          "key": "f1",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "m-093/q3",
+      "q": "How many trailer trips does Harborview Rowing Club need to haul all of its racing shells to this Saturday's Autumn Lake Regatta?",
+      "targets": [
+        "f3",
+        "f2"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f3"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.5718307495117188,
+          "doc": "Harborview Rowing Club is bringing 6 racing shells in total to this Saturday's Autumn Lake Regatta.\nKeywords: Autumn Lake Regatta racing shell count, Harborview Rowing Club, Autumn Lake Regatta, 6 racing shells, Saturday race, boat count",
+          "key": "f3",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": false,
+          "cos": 0.4156859517097473,
+          "doc": "Harborview Rowing Club's boat trailer carries up to 4 racing shells per trip and requires a Class B towing license for highway driving.\nKeywords: Harborview trailer capacity and license, Harborview Rowing Club, boat trailer, 4 shells, Class B license, highway towing",
+          "key": "f2",
+          "rank": 1,
+          "words": false
+        },
+        {
+          "addable": false,
+          "cos": 0.29442834854125977,
+          "doc": "Harborview Rowing Club stores its wooden oars in Shed C and its aluminum training oars in Shed A; neither shed holds racing shells.\nKeywords: Harborview Rowing Club oar storage sheds, Harborview Rowing Club, wooden oars, Shed C, aluminum oars, oar storage",
+          "key": "f1",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "m-093/q4",
+      "q": "What is the registration entry fee per crew for the Autumn Lake Regatta?",
+      "targets": []
+    },
+    {
+      "ask": true,
+      "base": [
+        "f1"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.6193592548370361,
+          "doc": "Any glazed piece submitted to Red Clay Co-op (红陶合作社) without a 5 mm bare-clay foot wipe is rejected from loading to prevent glaze sticking to shelves.\nKeywords: Red Clay Co-op 5mm bare foot wipe rule, 底脚擦釉5毫米, 裸露素胎底边, 防粘棚板拒装, bare-clay foot wipe, 红陶装窑检验",
+          "key": "f1",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.4898580014705658,
+          "doc": "Red Clay Co-op (红陶合作社) Cone 6 electric kiln firing costs $18 per half-shelf, runs twice weekly, and finishes in 36 hours.\nKeywords: Red Clay Co-op Cone 6 electric kiln, 红陶Cone6电窑, 每半层18美元, 每周开窑两次, 36小时出窑, Cone 6 electric firing",
+          "key": "f3",
+          "rank": 1,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.47298938035964966,
+          "doc": "Red Clay Co-op (红陶合作社) Cone 10 reduction gas kiln firing costs $32 per half-shelf, runs once every two weeks, and takes 72 hours including cooling.\nKeywords: Red Clay Co-op Cone 10 gas kiln, 红陶Cone10气窑, 每半层32美元, 每两周开窑一次, 72小时含冷却, reduction gas kiln",
+          "key": "f2",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "m-094/q1",
+      "q": "我这只上完釉的碗底部没有擦出 5 毫米裸露素胎，红陶合作社装窑师傅会帮我放进窑里烧吗？",
+      "targets": [
+        "f1"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f3",
+        "f2"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7430224418640137,
+          "doc": "Red Clay Co-op (红陶合作社) Cone 6 electric kiln firing costs $18 per half-shelf, runs twice weekly, and finishes in 36 hours.\nKeywords: Red Clay Co-op Cone 6 electric kiln, 红陶Cone6电窑, 每半层18美元, 每周开窑两次, 36小时出窑, Cone 6 electric firing",
+          "key": "f3",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.7282812595367432,
+          "doc": "Red Clay Co-op (红陶合作社) Cone 10 reduction gas kiln firing costs $32 per half-shelf, runs once every two weeks, and takes 72 hours including cooling.\nKeywords: Red Clay Co-op Cone 10 gas kiln, 红陶Cone10气窑, 每半层32美元, 每两周开窑一次, 72小时含冷却, reduction gas kiln",
+          "key": "f2",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": false,
+          "cos": 0.46884697675704956,
+          "doc": "Any glazed piece submitted to Red Clay Co-op (红陶合作社) without a 5 mm bare-clay foot wipe is rejected from loading to prevent glaze sticking to shelves.\nKeywords: Red Clay Co-op 5mm bare foot wipe rule, 底脚擦釉5毫米, 裸露素胎底边, 防粘棚板拒装, bare-clay foot wipe, 红陶装窑检验",
+          "key": "f1",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "m-094/q2",
+      "q": "帮我对比一下红陶合作社的 Cone 6 电窑和 Cone 10 气窑在每半层架收费、开窑频率和耗时上的区别。",
+      "targets": [
+        "f3",
+        "f2"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.4633777141571045,
+          "doc": "Any glazed piece submitted to Red Clay Co-op (红陶合作社) without a 5 mm bare-clay foot wipe is rejected from loading to prevent glaze sticking to shelves.\nKeywords: Red Clay Co-op 5mm bare foot wipe rule, 底脚擦釉5毫米, 裸露素胎底边, 防粘棚板拒装, bare-clay foot wipe, 红陶装窑检验",
+          "key": "f1",
+          "rank": 0,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.4473710060119629,
+          "doc": "Red Clay Co-op (红陶合作社) Cone 6 electric kiln firing costs $18 per half-shelf, runs twice weekly, and finishes in 36 hours.\nKeywords: Red Clay Co-op Cone 6 electric kiln, 红陶Cone6电窑, 每半层18美元, 每周开窑两次, 36小时出窑, Cone 6 electric firing",
+          "key": "f3",
+          "rank": 1,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.43890100717544556,
+          "doc": "Red Clay Co-op (红陶合作社) Cone 10 reduction gas kiln firing costs $32 per half-shelf, runs once every two weeks, and takes 72 hours including cooling.\nKeywords: Red Clay Co-op Cone 10 gas kiln, 红陶Cone10气窑, 每半层32美元, 每两周开窑一次, 72小时含冷却, reduction gas kiln",
+          "key": "f2",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "m-094/q3",
+      "q": "红陶合作社提供哪些品牌的现成高岭土陶泥给会员购买？",
+      "targets": []
+    },
+    {
+      "ask": true,
+      "base": [
+        "f2",
+        "f3",
+        "f1"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7877439260482788,
+          "doc": "Red Clay Co-op (红陶合作社) Cone 10 reduction gas kiln firing costs $32 per half-shelf, runs once every two weeks, and takes 72 hours including cooling.\nKeywords: Red Clay Co-op Cone 10 gas kiln, 红陶Cone10气窑, 每半层32美元, 每两周开窑一次, 72小时含冷却, reduction gas kiln",
+          "key": "f2",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6661120057106018,
+          "doc": "Red Clay Co-op (红陶合作社) Cone 6 electric kiln firing costs $18 per half-shelf, runs twice weekly, and finishes in 36 hours.\nKeywords: Red Clay Co-op Cone 6 electric kiln, 红陶Cone6电窑, 每半层18美元, 每周开窑两次, 36小时出窑, Cone 6 electric firing",
+          "key": "f3",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": false,
+          "cos": 0.4664696753025055,
+          "doc": "Any glazed piece submitted to Red Clay Co-op (红陶合作社) without a 5 mm bare-clay foot wipe is rejected from loading to prevent glaze sticking to shelves.\nKeywords: Red Clay Co-op 5mm bare foot wipe rule, 底脚擦釉5毫米, 裸露素胎底边, 防粘棚板拒装, bare-clay foot wipe, 红陶装窑检验",
+          "key": "f1",
+          "rank": 2,
+          "words": true
+        }
+      ],
+      "key": "m-094/q4",
+      "q": "How often does Red Clay Co-op run its Cone 10 reduction gas kiln?",
+      "targets": [
+        "f2"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f3",
+        "f2"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.640134334564209,
+          "doc": "Donors at Harbor Blood Center (港湾献血中心) who received a tattoo at an unlicensed parlor must wait 3 months before donating whole blood.\nKeywords: Harbor Blood Center tattoo wait rule, 无证纹身等3个月, 港湾献血纹身限制, unlicensed tattoo wait, 3-month deferral, 纹身暂缓献血",
+          "key": "f3",
+          "rank": 1,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.6242882013320923,
+          "doc": "After donating whole blood at Harbor Blood Center (港湾献血中心), donors must rest 15 minutes in the canteen with snacks and avoid heavy lifting for 24 hours.\nKeywords: Harbor Blood Center post-donation care, 献血后休息15分钟, 茶歇区吃点心, 24小时禁提重物, post-donation rest, 献血后注意事项",
+          "key": "f2",
+          "rank": 2,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.7442138195037842,
+          "doc": "Every whole-blood donor at Harbor Blood Center (港湾献血中心) must weigh at least 110 pounds, present government photo ID, and eat a meal within 4 hours before donation.\nKeywords: Harbor Blood Center basic donor rules, 港湾献血基本门槛, 体重满110磅, 带政府照片证件, 献血前4小时进食, whole-blood eligibility",
+          "key": "f1",
+          "rank": 0,
+          "words": false
+        }
+      ],
+      "key": "m-097/q1",
+      "q": "I have no tattoos and want to donate whole blood at Harbor Blood Center tomorrow—what minimum weight, ID, and pre-donation meal rules must I meet?",
+      "targets": [
+        "f1"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f3"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7136098146438599,
+          "doc": "Donors at Harbor Blood Center (港湾献血中心) who received a tattoo at an unlicensed parlor must wait 3 months before donating whole blood.\nKeywords: Harbor Blood Center tattoo wait rule, 无证纹身等3个月, 港湾献血纹身限制, unlicensed tattoo wait, 3-month deferral, 纹身暂缓献血",
+          "key": "f3",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.7331199645996094,
+          "doc": "Every whole-blood donor at Harbor Blood Center (港湾献血中心) must weigh at least 110 pounds, present government photo ID, and eat a meal within 4 hours before donation.\nKeywords: Harbor Blood Center basic donor rules, 港湾献血基本门槛, 体重满110磅, 带政府照片证件, 献血前4小时进食, whole-blood eligibility",
+          "key": "f1",
+          "rank": 0,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.5745542645454407,
+          "doc": "After donating whole blood at Harbor Blood Center (港湾献血中心), donors must rest 15 minutes in the canteen with snacks and avoid heavy lifting for 24 hours.\nKeywords: Harbor Blood Center post-donation care, 献血后休息15分钟, 茶歇区吃点心, 24小时禁提重物, post-donation rest, 献血后注意事项",
+          "key": "f2",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "m-097/q2",
+      "q": "我体重 130 磅，两个月前在一家无证纹身工作室纹了个小图案，今天打算去港湾献血中心献全血，献血前有哪些门槛和限制对我适用？",
+      "targets": [
+        "f3",
+        "f1"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.6659711599349976,
+          "doc": "After donating whole blood at Harbor Blood Center (港湾献血中心), donors must rest 15 minutes in the canteen with snacks and avoid heavy lifting for 24 hours.\nKeywords: Harbor Blood Center post-donation care, 献血后休息15分钟, 茶歇区吃点心, 24小时禁提重物, post-donation rest, 献血后注意事项",
+          "key": "f2",
+          "rank": 0,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.6332156658172607,
+          "doc": "Every whole-blood donor at Harbor Blood Center (港湾献血中心) must weigh at least 110 pounds, present government photo ID, and eat a meal within 4 hours before donation.\nKeywords: Harbor Blood Center basic donor rules, 港湾献血基本门槛, 体重满110磅, 带政府照片证件, 献血前4小时进食, whole-blood eligibility",
+          "key": "f1",
+          "rank": 1,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.5694844722747803,
+          "doc": "Donors at Harbor Blood Center (港湾献血中心) who received a tattoo at an unlicensed parlor must wait 3 months before donating whole blood.\nKeywords: Harbor Blood Center tattoo wait rule, 无证纹身等3个月, 港湾献血纹身限制, unlicensed tattoo wait, 3-month deferral, 纹身暂缓献血",
+          "key": "f3",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "m-097/q3",
+      "q": "刚在港湾献血中心抽完一袋全血，现在能直接走人、晚上还能去健身房练硬拉吗？",
+      "targets": [
+        "f2"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f3"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7400577068328857,
+          "doc": "Donors at Harbor Blood Center (港湾献血中心) who received a tattoo at an unlicensed parlor must wait 3 months before donating whole blood.\nKeywords: Harbor Blood Center tattoo wait rule, 无证纹身等3个月, 港湾献血纹身限制, unlicensed tattoo wait, 3-month deferral, 纹身暂缓献血",
+          "key": "f3",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.5900075435638428,
+          "doc": "Every whole-blood donor at Harbor Blood Center (港湾献血中心) must weigh at least 110 pounds, present government photo ID, and eat a meal within 4 hours before donation.\nKeywords: Harbor Blood Center basic donor rules, 港湾献血基本门槛, 体重满110磅, 带政府照片证件, 献血前4小时进食, whole-blood eligibility",
+          "key": "f1",
+          "rank": 1,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.5649465918540955,
+          "doc": "After donating whole blood at Harbor Blood Center (港湾献血中心), donors must rest 15 minutes in the canteen with snacks and avoid heavy lifting for 24 hours.\nKeywords: Harbor Blood Center post-donation care, 献血后休息15分钟, 茶歇区吃点心, 24小时禁提重物, post-donation rest, 献血后注意事项",
+          "key": "f2",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "m-097/q4",
+      "q": "我在无证纹身店纹身才过了 6 周，现在能去港湾献血中心献全血吗？",
+      "targets": [
+        "f3"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.6843583583831787,
+          "doc": "After donating whole blood at Harbor Blood Center (港湾献血中心), donors must rest 15 minutes in the canteen with snacks and avoid heavy lifting for 24 hours.\nKeywords: Harbor Blood Center post-donation care, 献血后休息15分钟, 茶歇区吃点心, 24小时禁提重物, post-donation rest, 献血后注意事项",
+          "key": "f2",
+          "rank": 0,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.671074628829956,
+          "doc": "Donors at Harbor Blood Center (港湾献血中心) who received a tattoo at an unlicensed parlor must wait 3 months before donating whole blood.\nKeywords: Harbor Blood Center tattoo wait rule, 无证纹身等3个月, 港湾献血纹身限制, unlicensed tattoo wait, 3-month deferral, 纹身暂缓献血",
+          "key": "f3",
+          "rank": 1,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.6589727997779846,
+          "doc": "Every whole-blood donor at Harbor Blood Center (港湾献血中心) must weigh at least 110 pounds, present government photo ID, and eat a meal within 4 hours before donation.\nKeywords: Harbor Blood Center basic donor rules, 港湾献血基本门槛, 体重满110磅, 带政府照片证件, 献血前4小时进食, whole-blood eligibility",
+          "key": "f1",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "m-097/q5",
+      "q": "在港湾献血中心两次全血捐献之间最少要间隔多少天？",
+      "targets": []
+    },
+    {
+      "ask": true,
+      "base": [
+        "f2",
+        "f3",
+        "f1"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7268558740615845,
+          "doc": "It takes me 40 minutes to reach Pike Beacon from the inn along the ridge at any tide.\nKeywords: Ridge walk from the inn, hill path, outward leg, footpath, coastal walk, duration",
+          "key": "f2",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6504858732223511,
+          "doc": "At high tide my walk from the inn to Pike Beacon on the cove trail takes 55 minutes because of the detour.\nKeywords: Cove trail at high water, shoreline, high water, outbound hike, long way round, travel time",
+          "key": "f3",
+          "rank": 2,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.6622080206871033,
+          "doc": "On the walk out to Pike Beacon at low tide, the cove trail takes me 25 minutes from the inn.\nKeywords: Cove trail at low water, shore path, ebb tide, outbound walk, lighthouse, walking time",
+          "key": "f1",
+          "rank": 1,
+          "words": false
+        }
+      ],
+      "key": "g-002/q1",
+      "q": "The sea's all the way out. Starting at my lodging, would I get to Pike Beacon sooner by the hills or along the shore, and by how much?",
+      "targets": [
+        "f2",
+        "f1"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f1",
+        "f3",
+        "f2"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7527596354484558,
+          "doc": "On the walk out to Pike Beacon at low tide, the cove trail takes me 25 minutes from the inn.\nKeywords: Cove trail at low water, shore path, ebb tide, outbound walk, lighthouse, walking time",
+          "key": "f1",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.7012299299240112,
+          "doc": "At high tide my walk from the inn to Pike Beacon on the cove trail takes 55 minutes because of the detour.\nKeywords: Cove trail at high water, shoreline, high water, outbound hike, long way round, travel time",
+          "key": "f3",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.640221357345581,
+          "doc": "It takes me 40 minutes to reach Pike Beacon from the inn along the ridge at any tide.\nKeywords: Ridge walk from the inn, hill path, outward leg, footpath, coastal walk, duration",
+          "key": "f2",
+          "rank": 2,
+          "words": true
+        }
+      ],
+      "key": "g-002/q2",
+      "q": "At low tide how long did I usually spend taking pictures at Pike Beacon after walking there on the cove trail?",
+      "targets": []
+    },
+    {
+      "ask": true,
+      "base": [
+        "f3",
+        "f1",
+        "f2"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.8073674440383911,
+          "doc": "At high tide my walk from the inn to Pike Beacon on the cove trail takes 55 minutes because of the detour.\nKeywords: Cove trail at high water, shoreline, high water, outbound hike, long way round, travel time",
+          "key": "f3",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.7761578559875488,
+          "doc": "On the walk out to Pike Beacon at low tide, the cove trail takes me 25 minutes from the inn.\nKeywords: Cove trail at low water, shore path, ebb tide, outbound walk, lighthouse, walking time",
+          "key": "f1",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.7723031044006348,
+          "doc": "It takes me 40 minutes to reach Pike Beacon from the inn along the ridge at any tide.\nKeywords: Ridge walk from the inn, hill path, outward leg, footpath, coastal walk, duration",
+          "key": "f2",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "g-002/q3",
+      "q": "High tide today. Remind me how long to allow on foot from the inn to Pike Beacon via the cove.",
+      "targets": [
+        "f3"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f2",
+        "f3",
+        "f1"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7934081554412842,
+          "doc": "It takes me 40 minutes to reach Pike Beacon from the inn along the ridge at any tide.\nKeywords: Ridge walk from the inn, hill path, outward leg, footpath, coastal walk, duration",
+          "key": "f2",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.7962939739227295,
+          "doc": "At high tide my walk from the inn to Pike Beacon on the cove trail takes 55 minutes because of the detour.\nKeywords: Cove trail at high water, shoreline, high water, outbound hike, long way round, travel time",
+          "key": "f3",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.7777998447418213,
+          "doc": "On the walk out to Pike Beacon at low tide, the cove trail takes me 25 minutes from the inn.\nKeywords: Cove trail at low water, shore path, ebb tide, outbound walk, lighthouse, walking time",
+          "key": "f1",
+          "rank": 2,
+          "words": true
+        }
+      ],
+      "key": "g-002/q4",
+      "q": "At high tide, compare my two hiking times from the inn to Pike Beacon via the ridge and the cove.",
+      "targets": [
+        "f2",
+        "f3"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f2",
+        "f1"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.6697193384170532,
+          "doc": "猫年糕在我外宿期间若留在家，晚饭给半罐鸭肉。\nKeywords: 年糕在家的晚餐, 宠物照料, 夜饭, 鸭肉罐头, 看猫, 在家过夜",
+          "key": "f2",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.5657986402511597,
+          "doc": "我出门过夜时，留在家里的猫麦芽晚餐吃一袋兔肉湿粮。\nKeywords: 麦芽留守时的晚饭, 猫咪托管, 代喂, 夜间照看, 罐袋, 兔肉餐",
+          "key": "f1",
+          "rank": 2,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6146670579910278,
+          "doc": "我外宿时若把猫年糕送到猫舍，给它打包的晚餐是整盒鸡肉冻干。\nKeywords: 年糕寄宿带的粮, 寄养, 猫舍口粮, 随身餐盒, 晚间喂食, 出行备粮",
+          "key": "f3",
+          "rank": 1,
+          "words": false
+        }
+      ],
+      "key": "g-003/q1",
+      "q": "我出门过夜，年糕留在家。它晚饭吃完后，没吃完的罐头平时放哪儿？",
+      "targets": []
+    },
+    {
+      "ask": true,
+      "base": [],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7356796860694885,
+          "doc": "我出门过夜时，留在家里的猫麦芽晚餐吃一袋兔肉湿粮。\nKeywords: 麦芽留守时的晚饭, 猫咪托管, 代喂, 夜间照看, 罐袋, 兔肉餐",
+          "key": "f1",
+          "rank": 0,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.7248854637145996,
+          "doc": "猫年糕在我外宿期间若留在家，晚饭给半罐鸭肉。\nKeywords: 年糕在家的晚餐, 宠物照料, 夜饭, 鸭肉罐头, 看猫, 在家过夜",
+          "key": "f2",
+          "rank": 1,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.686949610710144,
+          "doc": "我外宿时若把猫年糕送到猫舍，给它打包的晚餐是整盒鸡肉冻干。\nKeywords: 年糕寄宿带的粮, 寄养, 猫舍口粮, 随身餐盒, 晚间喂食, 出行备粮",
+          "key": "f3",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "g-003/q2",
+      "q": "今晚我住朋友那儿，麦芽和年糕都不挪窝，给来照看的邻居列一下两只猫这顿夜饭各喂什么、喂多少。",
+      "targets": [
+        "f1",
+        "f2"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f3"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7314449548721313,
+          "doc": "我外宿时若把猫年糕送到猫舍，给它打包的晚餐是整盒鸡肉冻干。\nKeywords: 年糕寄宿带的粮, 寄养, 猫舍口粮, 随身餐盒, 晚间喂食, 出行备粮",
+          "key": "f3",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.710488498210907,
+          "doc": "猫年糕在我外宿期间若留在家，晚饭给半罐鸭肉。\nKeywords: 年糕在家的晚餐, 宠物照料, 夜饭, 鸭肉罐头, 看猫, 在家过夜",
+          "key": "f2",
+          "rank": 1,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.5996612906455994,
+          "doc": "我出门过夜时，留在家里的猫麦芽晚餐吃一袋兔肉湿粮。\nKeywords: 麦芽留守时的晚饭, 猫咪托管, 代喂, 夜间照看, 罐袋, 兔肉餐",
+          "key": "f1",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "g-003/q3",
+      "q": "我今晚不回家，给要住猫舍的年糕装晚餐带去，装什么、几份？",
+      "targets": [
+        "f3"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f2",
+        "f1"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7858479022979736,
+          "doc": "猫年糕在我外宿期间若留在家，晚饭给半罐鸭肉。\nKeywords: 年糕在家的晚餐, 宠物照料, 夜饭, 鸭肉罐头, 看猫, 在家过夜",
+          "key": "f2",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6412637829780579,
+          "doc": "我出门过夜时，留在家里的猫麦芽晚餐吃一袋兔肉湿粮。\nKeywords: 麦芽留守时的晚饭, 猫咪托管, 代喂, 夜间照看, 罐袋, 兔肉餐",
+          "key": "f1",
+          "rank": 2,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.721540093421936,
+          "doc": "我外宿时若把猫年糕送到猫舍，给它打包的晚餐是整盒鸡肉冻干。\nKeywords: 年糕寄宿带的粮, 寄养, 猫舍口粮, 随身餐盒, 晚间喂食, 出行备粮",
+          "key": "f3",
+          "rank": 1,
+          "words": false
+        }
+      ],
+      "key": "g-003/q4",
+      "q": "出门过夜，猫年糕留在家，晚饭给半罐鸭肉符合我以前的安排吗？",
+      "targets": [
+        "f2"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7916520237922668,
+          "doc": "我外宿时若把猫年糕送到猫舍，给它打包的晚餐是整盒鸡肉冻干。\nKeywords: 年糕寄宿带的粮, 寄养, 猫舍口粮, 随身餐盒, 晚间喂食, 出行备粮",
+          "key": "f3",
+          "rank": 0,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.7675668001174927,
+          "doc": "猫年糕在我外宿期间若留在家，晚饭给半罐鸭肉。\nKeywords: 年糕在家的晚餐, 宠物照料, 夜饭, 鸭肉罐头, 看猫, 在家过夜",
+          "key": "f2",
+          "rank": 1,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.757723867893219,
+          "doc": "我出门过夜时，留在家里的猫麦芽晚餐吃一袋兔肉湿粮。\nKeywords: 麦芽留守时的晚饭, 猫咪托管, 代喂, 夜间照看, 罐袋, 兔肉餐",
+          "key": "f1",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "g-003/q5",
+      "q": "我这趟在外头住一夜，麦芽在家，年糕去猫舍。帮我把两边要准备的猫晚餐列全。",
+      "targets": [
+        "f3",
+        "f1"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f4"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.8353960514068604,
+          "doc": "每次从柳堤拍鸟回来，我都把相机搁在书柜顶上晾干。\nKeywords: 晾相机的位置, 摄影器材, 拍后打理, 回家, 干燥, 机身",
+          "key": "f4",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6803048849105835,
+          "doc": "我在柳堤试过，雨天清晨芦苇棚有屋檐挡水，机身不会淋湿。\nKeywords: 雨中拍鸟, 避雨, 观鸟, 相机防雨, 遮挡, 雨晨",
+          "key": "f3",
+          "rank": 1,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.5869808197021484,
+          "doc": "我在柳堤拍鸟的笔记里，晴天清晨山雀棚顺光，羽毛上的细节拍得清楚。\nKeywords: 山雀棚的晨光, 观鸟点, 晨拍, 太阳天, 光线, 羽纹",
+          "key": "f1",
+          "rank": 2,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.5786110162734985,
+          "doc": "柳堤的芦苇棚在晴天清晨是逆光，我只能拍到鸟的剪影。\nKeywords: 芦苇棚的晨光, 观鸟棚, 背光, 轮廓, 日出后, 晴早",
+          "key": "f2",
+          "rank": 3,
+          "words": false
+        }
+      ],
+      "key": "g-005/q1",
+      "q": "从柳堤拍鸟回来，把相机搁在书柜顶上晾干，一般得晾多久？",
+      "targets": []
+    },
+    {
+      "ask": true,
+      "base": [
+        "f1",
+        "f2"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7627212405204773,
+          "doc": "我在柳堤拍鸟的笔记里，晴天清晨山雀棚顺光，羽毛上的细节拍得清楚。\nKeywords: 山雀棚的晨光, 观鸟点, 晨拍, 太阳天, 光线, 羽纹",
+          "key": "f1",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.7615978121757507,
+          "doc": "柳堤的芦苇棚在晴天清晨是逆光，我只能拍到鸟的剪影。\nKeywords: 芦苇棚的晨光, 观鸟棚, 背光, 轮廓, 日出后, 晴早",
+          "key": "f2",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.7130052447319031,
+          "doc": "我在柳堤试过，雨天清晨芦苇棚有屋檐挡水，机身不会淋湿。\nKeywords: 雨中拍鸟, 避雨, 观鸟, 相机防雨, 遮挡, 雨晨",
+          "key": "f3",
+          "rank": 2,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.6075849533081055,
+          "doc": "每次从柳堤拍鸟回来，我都把相机搁在书柜顶上晾干。\nKeywords: 晾相机的位置, 摄影器材, 拍后打理, 回家, 干燥, 机身",
+          "key": "f4",
+          "rank": 3,
+          "words": false
+        }
+      ],
+      "key": "g-005/q2",
+      "q": "明早是个大晴天。去柳堤蹲鸟，山雀棚和芦苇棚哪个更容易拍出一根根绒毛？两边的光都说说。",
+      "targets": [
+        "f1",
+        "f2"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.6931654214859009,
+          "doc": "每次从柳堤拍鸟回来，我都把相机搁在书柜顶上晾干。\nKeywords: 晾相机的位置, 摄影器材, 拍后打理, 回家, 干燥, 机身",
+          "key": "f4",
+          "rank": 0,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.6317964196205139,
+          "doc": "我在柳堤试过，雨天清晨芦苇棚有屋檐挡水，机身不会淋湿。\nKeywords: 雨中拍鸟, 避雨, 观鸟, 相机防雨, 遮挡, 雨晨",
+          "key": "f3",
+          "rank": 1,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.5701403617858887,
+          "doc": "我在柳堤拍鸟的笔记里，晴天清晨山雀棚顺光，羽毛上的细节拍得清楚。\nKeywords: 山雀棚的晨光, 观鸟点, 晨拍, 太阳天, 光线, 羽纹",
+          "key": "f1",
+          "rank": 2,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.5346527099609375,
+          "doc": "柳堤的芦苇棚在晴天清晨是逆光，我只能拍到鸟的剪影。\nKeywords: 芦苇棚的晨光, 观鸟棚, 背光, 轮廓, 日出后, 晴早",
+          "key": "f2",
+          "rank": 3,
+          "words": false
+        }
+      ],
+      "key": "g-005/q3",
+      "q": "柳堤蹲完鸟到家了，照惯例我该把机子摆哪儿散潮？",
+      "targets": [
+        "f4"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f3"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7815594673156738,
+          "doc": "我在柳堤试过，雨天清晨芦苇棚有屋檐挡水，机身不会淋湿。\nKeywords: 雨中拍鸟, 避雨, 观鸟, 相机防雨, 遮挡, 雨晨",
+          "key": "f3",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.7399903535842896,
+          "doc": "柳堤的芦苇棚在晴天清晨是逆光，我只能拍到鸟的剪影。\nKeywords: 芦苇棚的晨光, 观鸟棚, 背光, 轮廓, 日出后, 晴早",
+          "key": "f2",
+          "rank": 1,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.6332017183303833,
+          "doc": "我在柳堤拍鸟的笔记里，晴天清晨山雀棚顺光，羽毛上的细节拍得清楚。\nKeywords: 山雀棚的晨光, 观鸟点, 晨拍, 太阳天, 光线, 羽纹",
+          "key": "f1",
+          "rank": 2,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.6006258130073547,
+          "doc": "每次从柳堤拍鸟回来，我都把相机搁在书柜顶上晾干。\nKeywords: 晾相机的位置, 摄影器材, 拍后打理, 回家, 干燥, 机身",
+          "key": "f4",
+          "rank": 3,
+          "words": false
+        }
+      ],
+      "key": "g-005/q4",
+      "q": "柳堤那边明早下雨，在芦苇棚拍鸟相机会淋着吗？",
+      "targets": [
+        "f3"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f2",
+        "f1",
+        "f3"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.6282744407653809,
+          "doc": "我们合唱团在松针堂（Pine Hall）闭门排练时，女低音挪到最后一排。\nKeywords: 松针堂的闭门排练, 内部排练, 分排, 合唱座位, alto, closed session",
+          "key": "f2",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6321227550506592,
+          "doc": "在松针堂（Pine Hall）公开排练时，我们合唱团女低音坐前排。\nKeywords: 松针堂的开放排练, 声部, 座次, 观摩课, alto, open rehearsal",
+          "key": "f1",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.58332359790802,
+          "doc": "松针堂（Pine Hall）排练时，我们团的男高音一直坐中排，不论对外开放与否。\nKeywords: 松针堂的男高音, 声部安排, 排练厅, 座位, tenor, middle row",
+          "key": "f3",
+          "rank": 2,
+          "words": true
+        }
+      ],
+      "key": "g-020/q1",
+      "q": "Which row do our altos take for a closed rehearsal at Pine Hall?",
+      "targets": [
+        "f2"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f1",
+        "f3",
+        "f2"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.5884037017822266,
+          "doc": "在松针堂（Pine Hall）公开排练时，我们合唱团女低音坐前排。\nKeywords: 松针堂的开放排练, 声部, 座次, 观摩课, alto, open rehearsal",
+          "key": "f1",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.5413731336593628,
+          "doc": "松针堂（Pine Hall）排练时，我们团的男高音一直坐中排，不论对外开放与否。\nKeywords: 松针堂的男高音, 声部安排, 排练厅, 座位, tenor, middle row",
+          "key": "f3",
+          "rank": 2,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.5778625011444092,
+          "doc": "我们合唱团在松针堂（Pine Hall）闭门排练时，女低音挪到最后一排。\nKeywords: 松针堂的闭门排练, 内部排练, 分排, 合唱座位, alto, closed session",
+          "key": "f2",
+          "rank": 1,
+          "words": false
+        }
+      ],
+      "key": "g-020/q2",
+      "q": "For an open rehearsal at Pine Hall, which exit do our altos and tenors use when we finish?",
+      "targets": []
+    },
+    {
+      "ask": true,
+      "base": [
+        "f3",
+        "f2"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.6461892127990723,
+          "doc": "松针堂（Pine Hall）排练时，我们团的男高音一直坐中排，不论对外开放与否。\nKeywords: 松针堂的男高音, 声部安排, 排练厅, 座位, tenor, middle row",
+          "key": "f3",
+          "rank": 2,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.6892727017402649,
+          "doc": "我们合唱团在松针堂（Pine Hall）闭门排练时，女低音挪到最后一排。\nKeywords: 松针堂的闭门排练, 内部排练, 分排, 合唱座位, alto, closed session",
+          "key": "f2",
+          "rank": 1,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.7089043855667114,
+          "doc": "在松针堂（Pine Hall）公开排练时，我们合唱团女低音坐前排。\nKeywords: 松针堂的开放排练, 声部, 座次, 观摩课, alto, open rehearsal",
+          "key": "f1",
+          "rank": 0,
+          "words": false
+        }
+      ],
+      "key": "g-020/q3",
+      "q": "People can come in and listen to us practice at Pine Hall tonight. Remind me where to seat the lower women's voices and the tenors.",
+      "targets": [
+        "f3",
+        "f1"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f1",
+        "f2",
+        "f3"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.6247198581695557,
+          "doc": "在松针堂（Pine Hall）公开排练时，我们合唱团女低音坐前排。\nKeywords: 松针堂的开放排练, 声部, 座次, 观摩课, alto, open rehearsal",
+          "key": "f1",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.5907268524169922,
+          "doc": "我们合唱团在松针堂（Pine Hall）闭门排练时，女低音挪到最后一排。\nKeywords: 松针堂的闭门排练, 内部排练, 分排, 合唱座位, alto, closed session",
+          "key": "f2",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.5791197419166565,
+          "doc": "松针堂（Pine Hall）排练时，我们团的男高音一直坐中排，不论对外开放与否。\nKeywords: 松针堂的男高音, 声部安排, 排练厅, 座位, tenor, middle row",
+          "key": "f3",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "g-020/q4",
+      "q": "At Pine Hall, how does our alto seating change between public and private rehearsals?",
+      "targets": [
+        "f1",
+        "f2"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f3",
+        "f1"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.6940727233886719,
+          "doc": "I give out our walking club's Otter badges by the sundial at the end of each walk.\nKeywords: Otter badge handout, award spot, finish, patches, meeting point, end of hike",
+          "key": "f3",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.5398849844932556,
+          "doc": "I draw a double ring around every Otter badge I make for our walking club.\nKeywords: Otter badge border, patch design, twin circles, outer edge, walking group, club emblem",
+          "key": "f1",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.5223116874694824,
+          "doc": "I put a tiny sprout below the otter on each walking club Otter badge for a new member.\nKeywords: Otter badges for first timers, rookie emblem, sprout design, club membership, newcomer, club patch",
+          "key": "f2",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "g-033/q1",
+      "q": "Who took the group photo by the sundial when we gave out walking club Otter badges at the end of our last walk?",
+      "targets": []
+    },
+    {
+      "ask": true,
+      "base": [],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.6563373804092407,
+          "doc": "I draw a double ring around every Otter badge I make for our walking club.\nKeywords: Otter badge border, patch design, twin circles, outer edge, walking group, club emblem",
+          "key": "f1",
+          "rank": 0,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.6181811094284058,
+          "doc": "I give out our walking club's Otter badges by the sundial at the end of each walk.\nKeywords: Otter badge handout, award spot, finish, patches, meeting point, end of hike",
+          "key": "f3",
+          "rank": 1,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.5680980682373047,
+          "doc": "I put a tiny sprout below the otter on each walking club Otter badge for a new member.\nKeywords: Otter badges for first timers, rookie emblem, sprout design, club membership, newcomer, club patch",
+          "key": "f2",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "g-033/q2",
+      "q": "Sketch the Otter patch for someone who's been in our hiking group for years. Use my usual artwork conventions.",
+      "targets": [
+        "f1"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f3",
+        "f1",
+        "f2"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7444072961807251,
+          "doc": "I give out our walking club's Otter badges by the sundial at the end of each walk.\nKeywords: Otter badge handout, award spot, finish, patches, meeting point, end of hike",
+          "key": "f3",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6744013428688049,
+          "doc": "I draw a double ring around every Otter badge I make for our walking club.\nKeywords: Otter badge border, patch design, twin circles, outer edge, walking group, club emblem",
+          "key": "f1",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6633597612380981,
+          "doc": "I put a tiny sprout below the otter on each walking club Otter badge for a new member.\nKeywords: Otter badges for first timers, rookie emblem, sprout design, club membership, newcomer, club patch",
+          "key": "f2",
+          "rank": 2,
+          "words": true
+        }
+      ],
+      "key": "g-033/q3",
+      "q": "I finished today's walk with the club. Where do I go to get my Otter badge?",
+      "targets": [
+        "f3"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f2",
+        "f1",
+        "f3"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.765883207321167,
+          "doc": "I put a tiny sprout below the otter on each walking club Otter badge for a new member.\nKeywords: Otter badges for first timers, rookie emblem, sprout design, club membership, newcomer, club patch",
+          "key": "f2",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.7759393453598022,
+          "doc": "I draw a double ring around every Otter badge I make for our walking club.\nKeywords: Otter badge border, patch design, twin circles, outer edge, walking group, club emblem",
+          "key": "f1",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.7022576332092285,
+          "doc": "I give out our walking club's Otter badges by the sundial at the end of each walk.\nKeywords: Otter badge handout, award spot, finish, patches, meeting point, end of hike",
+          "key": "f3",
+          "rank": 2,
+          "words": true
+        }
+      ],
+      "key": "g-033/q4",
+      "q": "Our walking club has a new member. Design their Otter badge in my usual style.",
+      "targets": [
+        "f2",
+        "f1"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.6795905828475952,
+          "doc": "While the east gate is locked, add 160 meters to the usual Finch Walk (雀径) route for the detour missing from our printed map.\nKeywords: Finch Walk gate detour, 东门, temporary diversion, extra distance, 绕行, closed entrance",
+          "key": "f2",
+          "rank": 0,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.6398568749427795,
+          "doc": "After each Finch Walk (雀径) outing, write the actual distance in kilometers to one decimal place in the club log.\nKeywords: Finch Walk distance log, 徒步记录, rounding, trip diary, 里程登记, after the walk",
+          "key": "f3",
+          "rank": 1,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.6288282871246338,
+          "doc": "Our Finch Walk (雀径) paper trail map uses one centimeter for every 80 meters on the ground.\nKeywords: Finch Walk print scale, 比例尺, printed guide, distance conversion, 步道图, map reading",
+          "key": "f1",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "g-047/q1",
+      "q": "雀径东边的入口已经开锁。出发前在纸上量出常规走法有九厘米，来回照原路走一共多远？",
+      "targets": [
+        "f1"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.6925814151763916,
+          "doc": "While the east gate is locked, add 160 meters to the usual Finch Walk (雀径) route for the detour missing from our printed map.\nKeywords: Finch Walk gate detour, 东门, temporary diversion, extra distance, 绕行, closed entrance",
+          "key": "f2",
+          "rank": 0,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.657711386680603,
+          "doc": "Our Finch Walk (雀径) paper trail map uses one centimeter for every 80 meters on the ground.\nKeywords: Finch Walk print scale, 比例尺, printed guide, distance conversion, 步道图, map reading",
+          "key": "f1",
+          "rank": 1,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.6229872107505798,
+          "doc": "After each Finch Walk (雀径) outing, write the actual distance in kilometers to one decimal place in the club log.\nKeywords: Finch Walk distance log, 徒步记录, rounding, trip diary, 里程登记, after the walk",
+          "key": "f3",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "g-047/q2",
+      "q": "雀径东门还锁着，纸质步道图上常规单程量出九厘米，算上图上没画的绕路，去一趟要走多少米？",
+      "targets": [
+        "f2",
+        "f1"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f3"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7128502130508423,
+          "doc": "After each Finch Walk (雀径) outing, write the actual distance in kilometers to one decimal place in the club log.\nKeywords: Finch Walk distance log, 徒步记录, rounding, trip diary, 里程登记, after the walk",
+          "key": "f3",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.5957511067390442,
+          "doc": "Our Finch Walk (雀径) paper trail map uses one centimeter for every 80 meters on the ground.\nKeywords: Finch Walk print scale, 比例尺, printed guide, distance conversion, 步道图, map reading",
+          "key": "f1",
+          "rank": 1,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.5088252425193787,
+          "doc": "While the east gate is locked, add 160 meters to the usual Finch Walk (雀径) route for the detour missing from our printed map.\nKeywords: Finch Walk gate detour, 东门, temporary diversion, extra distance, 绕行, closed entrance",
+          "key": "f2",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "g-047/q3",
+      "q": "雀径走完了，我拿到了实际里程。俱乐部的活动记录用什么单位，保留几位小数？",
+      "targets": [
+        "f3"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f3"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.6383745670318604,
+          "doc": "After each Finch Walk (雀径) outing, write the actual distance in kilometers to one decimal place in the club log.\nKeywords: Finch Walk distance log, 徒步记录, rounding, trip diary, 里程登记, after the walk",
+          "key": "f3",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.48853927850723267,
+          "doc": "Our Finch Walk (雀径) paper trail map uses one centimeter for every 80 meters on the ground.\nKeywords: Finch Walk print scale, 比例尺, printed guide, distance conversion, 步道图, map reading",
+          "key": "f1",
+          "rank": 1,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.4849058985710144,
+          "doc": "While the east gate is locked, add 160 meters to the usual Finch Walk (雀径) route for the detour missing from our printed map.\nKeywords: Finch Walk gate detour, 东门, temporary diversion, extra distance, 绕行, closed entrance",
+          "key": "f2",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "g-047/q4",
+      "q": "雀径俱乐部的活动记录里，除了实际里程还得填当天气温吗？",
+      "targets": []
+    },
+    {
+      "ask": true,
+      "base": [
+        "f3",
+        "f2",
+        "f1"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7703733444213867,
+          "doc": "石榴巷民俗地图的初版和增订本都由宋棋手绘街巷底图。\nKeywords: 石榴巷地图绘制, 绘图者, 街区线稿, 地理轮廓, 制图署名, 地图作者",
+          "key": "f3",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6688734889030457,
+          "doc": "石榴巷民俗地图增订本新增糖画摊一节，讲述人署名柯师傅，初版没有这一节。\nKeywords: 石榴巷的糖画故事, 街头手艺, 增补条目, 口述者, 摊主, 糖画艺人",
+          "key": "f2",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.5404784083366394,
+          "doc": "石榴巷民俗地图上，讲花窗来历的是住在巷口的周婆婆。\nKeywords: 石榴巷的花窗故事, 在地讲述, 窗棂, 民间故事, 受访者姓名, 导览图",
+          "key": "f1",
+          "rank": 2,
+          "words": true
+        }
+      ],
+      "key": "g-056/q1",
+      "q": "石榴巷民俗地图初版和增订本的街巷底图是用什么笔手绘的？",
+      "targets": []
+    },
+    {
+      "ask": true,
+      "base": [],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.6998598575592041,
+          "doc": "石榴巷民俗地图增订本新增糖画摊一节，讲述人署名柯师傅，初版没有这一节。\nKeywords: 石榴巷的糖画故事, 街头手艺, 增补条目, 口述者, 摊主, 糖画艺人",
+          "key": "f2",
+          "rank": 0,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.6234371662139893,
+          "doc": "石榴巷民俗地图的初版和增订本都由宋棋手绘街巷底图。\nKeywords: 石榴巷地图绘制, 绘图者, 街区线稿, 地理轮廓, 制图署名, 地图作者",
+          "key": "f3",
+          "rank": 1,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.5909255743026733,
+          "doc": "石榴巷民俗地图上，讲花窗来历的是住在巷口的周婆婆。\nKeywords: 石榴巷的花窗故事, 在地讲述, 窗棂, 民间故事, 受访者姓名, 导览图",
+          "key": "f1",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "g-056/q2",
+      "q": "石榴巷那张讲风土人情的导览图，最早印的那批能找到画糖人的摊子那一节吗？",
+      "targets": [
+        "f2"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f2",
+        "f3",
+        "f1"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7520952224731445,
+          "doc": "石榴巷民俗地图增订本新增糖画摊一节，讲述人署名柯师傅，初版没有这一节。\nKeywords: 石榴巷的糖画故事, 街头手艺, 增补条目, 口述者, 摊主, 糖画艺人",
+          "key": "f2",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.620915949344635,
+          "doc": "石榴巷民俗地图的初版和增订本都由宋棋手绘街巷底图。\nKeywords: 石榴巷地图绘制, 绘图者, 街区线稿, 地理轮廓, 制图署名, 地图作者",
+          "key": "f3",
+          "rank": 2,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6889255046844482,
+          "doc": "石榴巷民俗地图上，讲花窗来历的是住在巷口的周婆婆。\nKeywords: 石榴巷的花窗故事, 在地讲述, 窗棂, 民间故事, 受访者姓名, 导览图",
+          "key": "f1",
+          "rank": 1,
+          "words": true
+        }
+      ],
+      "key": "g-056/q3",
+      "q": "要给石榴巷民俗地图增订本补齐花窗和糖画两节的口述者名录，帮我把名字跟故事对上。",
+      "targets": [
+        "f2",
+        "f1"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f3",
+        "f2",
+        "f1"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7277129888534546,
+          "doc": "石榴巷民俗地图的初版和增订本都由宋棋手绘街巷底图。\nKeywords: 石榴巷地图绘制, 绘图者, 街区线稿, 地理轮廓, 制图署名, 地图作者",
+          "key": "f3",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6189953088760376,
+          "doc": "石榴巷民俗地图增订本新增糖画摊一节，讲述人署名柯师傅，初版没有这一节。\nKeywords: 石榴巷的糖画故事, 街头手艺, 增补条目, 口述者, 摊主, 糖画艺人",
+          "key": "f2",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.5593693256378174,
+          "doc": "石榴巷民俗地图上，讲花窗来历的是住在巷口的周婆婆。\nKeywords: 石榴巷的花窗故事, 在地讲述, 窗棂, 民间故事, 受访者姓名, 导览图",
+          "key": "f1",
+          "rank": 2,
+          "words": true
+        }
+      ],
+      "key": "g-056/q4",
+      "q": "石榴巷民俗地图初版，画街巷轮廓的那个人是谁？",
+      "targets": [
+        "f3"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f3",
+        "f2",
+        "f1"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.6925371289253235,
+          "doc": "石榴巷民俗地图的初版和增订本都由宋棋手绘街巷底图。\nKeywords: 石榴巷地图绘制, 绘图者, 街区线稿, 地理轮廓, 制图署名, 地图作者",
+          "key": "f3",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6382395029067993,
+          "doc": "石榴巷民俗地图增订本新增糖画摊一节，讲述人署名柯师傅，初版没有这一节。\nKeywords: 石榴巷的糖画故事, 街头手艺, 增补条目, 口述者, 摊主, 糖画艺人",
+          "key": "f2",
+          "rank": 2,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6996332406997681,
+          "doc": "石榴巷民俗地图上，讲花窗来历的是住在巷口的周婆婆。\nKeywords: 石榴巷的花窗故事, 在地讲述, 窗棂, 民间故事, 受访者姓名, 导览图",
+          "key": "f1",
+          "rank": 0,
+          "words": true
+        }
+      ],
+      "key": "g-056/q5",
+      "q": "手头这册石榴巷民俗地图是初版，花窗讲述人和底图作者两个署名帮我核一下，分别写谁？",
+      "targets": [
+        "f3",
+        "f1"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f4"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7370796203613281,
+          "doc": "芦笛野记小组看完流星，回城后由卢冰把纸上各段的计数录入共享表。\nKeywords: 芦笛野记的录入分工, 数据整理, 电子记录, 汇总人, 手稿转录, 观测后",
+          "key": "f4",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6458965539932251,
+          "doc": "芦笛野记小组每次看流星，都以十分钟为一段在纸上记下肉眼看到的颗数。\nKeywords: 芦笛野记的计数约定, 记录周期, 时间分段, 流星统计, 手写表, 现场记录",
+          "key": "f3",
+          "rank": 1,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.5612872838973999,
+          "doc": "芦笛野记小组去看流星，若当晚天晴且没有月光，就在南坡草垫上观察。\nKeywords: 芦笛野记的晴夜观测, 观星小组, 无月夜, 暗夜地点, 野外观察, 选址",
+          "key": "f1",
+          "rank": 2,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.5570218563079834,
+          "doc": "芦笛野记小组晴夜看流星，月亮挂在天上时改到榆树墙后，用树影遮光。\nKeywords: 芦笛野记的月夜观测, 避光, 明月, 观测地点, 晴朗夜晚, 观看流星",
+          "key": "f2",
+          "rank": 3,
+          "words": false
+        }
+      ],
+      "key": "g-061/q1",
+      "q": "芦笛野记的星雨观测已经收工回到市里，谁来把大家手写的数字敲进线上表格？",
+      "targets": [
+        "f4"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f1",
+        "f2"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7521464228630066,
+          "doc": "芦笛野记小组去看流星，若当晚天晴且没有月光，就在南坡草垫上观察。\nKeywords: 芦笛野记的晴夜观测, 观星小组, 无月夜, 暗夜地点, 野外观察, 选址",
+          "key": "f1",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.7414301633834839,
+          "doc": "芦笛野记小组晴夜看流星，月亮挂在天上时改到榆树墙后，用树影遮光。\nKeywords: 芦笛野记的月夜观测, 避光, 明月, 观测地点, 晴朗夜晚, 观看流星",
+          "key": "f2",
+          "rank": 2,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.7908650040626526,
+          "doc": "芦笛野记小组每次看流星，都以十分钟为一段在纸上记下肉眼看到的颗数。\nKeywords: 芦笛野记的计数约定, 记录周期, 时间分段, 流星统计, 手写表, 现场记录",
+          "key": "f3",
+          "rank": 0,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.7119991779327393,
+          "doc": "芦笛野记小组看完流星，回城后由卢冰把纸上各段的计数录入共享表。\nKeywords: 芦笛野记的录入分工, 数据整理, 电子记录, 汇总人, 手稿转录, 观测后",
+          "key": "f4",
+          "rank": 3,
+          "words": false
+        }
+      ],
+      "key": "g-061/q2",
+      "q": "跟芦笛野记小组出去看流星，今晚天晴，月亮还在天上。帮我写张现场卡，注明去哪看、隔多久在纸上记一次。",
+      "targets": [
+        "f2",
+        "f3"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f2",
+        "f3"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7372218370437622,
+          "doc": "芦笛野记小组晴夜看流星，月亮挂在天上时改到榆树墙后，用树影遮光。\nKeywords: 芦笛野记的月夜观测, 避光, 明月, 观测地点, 晴朗夜晚, 观看流星",
+          "key": "f2",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.7096985578536987,
+          "doc": "芦笛野记小组每次看流星，都以十分钟为一段在纸上记下肉眼看到的颗数。\nKeywords: 芦笛野记的计数约定, 记录周期, 时间分段, 流星统计, 手写表, 现场记录",
+          "key": "f3",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6826850771903992,
+          "doc": "芦笛野记小组去看流星，若当晚天晴且没有月光，就在南坡草垫上观察。\nKeywords: 芦笛野记的晴夜观测, 观星小组, 无月夜, 暗夜地点, 野外观察, 选址",
+          "key": "f1",
+          "rank": 2,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.669318675994873,
+          "doc": "芦笛野记小组看完流星，回城后由卢冰把纸上各段的计数录入共享表。\nKeywords: 芦笛野记的录入分工, 数据整理, 电子记录, 汇总人, 手稿转录, 观测后",
+          "key": "f4",
+          "rank": 3,
+          "words": false
+        }
+      ],
+      "key": "g-061/q3",
+      "q": "芦笛野记上次晴夜在榆树墙后看流星，用树影遮光。那晚纸上第一段记了几颗？",
+      "targets": []
+    },
+    {
+      "ask": true,
+      "base": [
+        "f1",
+        "f2"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7677922248840332,
+          "doc": "芦笛野记小组去看流星，若当晚天晴且没有月光，就在南坡草垫上观察。\nKeywords: 芦笛野记的晴夜观测, 观星小组, 无月夜, 暗夜地点, 野外观察, 选址",
+          "key": "f1",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.7408465147018433,
+          "doc": "芦笛野记小组晴夜看流星，月亮挂在天上时改到榆树墙后，用树影遮光。\nKeywords: 芦笛野记的月夜观测, 避光, 明月, 观测地点, 晴朗夜晚, 观看流星",
+          "key": "f2",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6368548274040222,
+          "doc": "芦笛野记小组每次看流星，都以十分钟为一段在纸上记下肉眼看到的颗数。\nKeywords: 芦笛野记的计数约定, 记录周期, 时间分段, 流星统计, 手写表, 现场记录",
+          "key": "f3",
+          "rank": 2,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.5861210823059082,
+          "doc": "芦笛野记小组看完流星，回城后由卢冰把纸上各段的计数录入共享表。\nKeywords: 芦笛野记的录入分工, 数据整理, 电子记录, 汇总人, 手稿转录, 观测后",
+          "key": "f4",
+          "rank": 3,
+          "words": false
+        }
+      ],
+      "key": "g-061/q4",
+      "q": "给芦笛野记的新队员讲讲，都是晴天去看流星，夜里有月光和没月光时怎么选地方，有什么差别？",
+      "targets": [
+        "f1",
+        "f2"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f4",
+        "f1"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.8007963299751282,
+          "doc": "溪桥寻宝活动结束以后，儿童折页留给孩子，成人折页则交回服务台。\nKeywords: 溪桥折页的回收, 赛后处理, 归还, 纪念品, 折页去向, 收回点",
+          "key": "f4",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6927860975265503,
+          "doc": "溪桥寻宝活动的儿童折页上，地标一律用小图标表示，不写地标名称。\nKeywords: 溪桥谜图的儿童折页, 寻宝图, 儿童路线单, 图形提示, 地图符号, 场所表示",
+          "key": "f1",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6730921268463135,
+          "doc": "溪桥寻宝活动中所有折页排版时，线索文字和地图符号距离折线都要留出五毫米。\nKeywords: 溪桥折页的折线, 压痕, 版面留空, 文字避让, 折叠边界, 印前设计",
+          "key": "f3",
+          "rank": 2,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.6687831282615662,
+          "doc": "溪桥寻宝活动的成人折页用地标全名，不画地标图标。\nKeywords: 溪桥谜图的成人折页, 成人地图, 文字提示, 地点写法, 全称, 路线折页",
+          "key": "f2",
+          "rank": 3,
+          "words": false
+        }
+      ],
+      "key": "g-067/q1",
+      "q": "溪桥寻宝结束，孩子们还拿着儿童折页不肯放，我要收回来吗？",
+      "targets": [
+        "f4"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f2",
+        "f1",
+        "f3",
+        "f4"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7638986706733704,
+          "doc": "溪桥寻宝活动的成人折页用地标全名，不画地标图标。\nKeywords: 溪桥谜图的成人折页, 成人地图, 文字提示, 地点写法, 全称, 路线折页",
+          "key": "f2",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.7309982776641846,
+          "doc": "溪桥寻宝活动的儿童折页上，地标一律用小图标表示，不写地标名称。\nKeywords: 溪桥谜图的儿童折页, 寻宝图, 儿童路线单, 图形提示, 地图符号, 场所表示",
+          "key": "f1",
+          "rank": 2,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.7634192705154419,
+          "doc": "溪桥寻宝活动中所有折页排版时，线索文字和地图符号距离折线都要留出五毫米。\nKeywords: 溪桥折页的折线, 压痕, 版面留空, 文字避让, 折叠边界, 印前设计",
+          "key": "f3",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6984177827835083,
+          "doc": "溪桥寻宝活动结束以后，儿童折页留给孩子，成人折页则交回服务台。\nKeywords: 溪桥折页的回收, 赛后处理, 归还, 纪念品, 折页去向, 收回点",
+          "key": "f4",
+          "rank": 3,
+          "words": true
+        }
+      ],
+      "key": "g-067/q2",
+      "q": "我在排溪桥寻宝活动的成人折页，给一条地标线索和旁边的地图定个版式，地点怎么标、折痕附近怎么留空？",
+      "targets": [
+        "f2",
+        "f3"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f4",
+        "f2"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7877141237258911,
+          "doc": "溪桥寻宝活动结束以后，儿童折页留给孩子，成人折页则交回服务台。\nKeywords: 溪桥折页的回收, 赛后处理, 归还, 纪念品, 折页去向, 收回点",
+          "key": "f4",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.7023603320121765,
+          "doc": "溪桥寻宝活动的成人折页用地标全名，不画地标图标。\nKeywords: 溪桥谜图的成人折页, 成人地图, 文字提示, 地点写法, 全称, 路线折页",
+          "key": "f2",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6497284173965454,
+          "doc": "溪桥寻宝活动的儿童折页上，地标一律用小图标表示，不写地标名称。\nKeywords: 溪桥谜图的儿童折页, 寻宝图, 儿童路线单, 图形提示, 地图符号, 场所表示",
+          "key": "f1",
+          "rank": 2,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.6484349370002747,
+          "doc": "溪桥寻宝活动中所有折页排版时，线索文字和地图符号距离折线都要留出五毫米。\nKeywords: 溪桥折页的折线, 压痕, 版面留空, 文字避让, 折叠边界, 印前设计",
+          "key": "f3",
+          "rank": 3,
+          "words": false
+        }
+      ],
+      "key": "g-067/q3",
+      "q": "溪桥寻宝活动的成人折页交回服务台后，工作人员要按什么顺序清点？",
+      "targets": []
+    },
+    {
+      "ask": true,
+      "base": [
+        "f4"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7548091411590576,
+          "doc": "溪桥寻宝活动结束以后，儿童折页留给孩子，成人折页则交回服务台。\nKeywords: 溪桥折页的回收, 赛后处理, 归还, 纪念品, 折页去向, 收回点",
+          "key": "f4",
+          "rank": 2,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.82364821434021,
+          "doc": "溪桥寻宝活动的儿童折页上，地标一律用小图标表示，不写地标名称。\nKeywords: 溪桥谜图的儿童折页, 寻宝图, 儿童路线单, 图形提示, 地图符号, 场所表示",
+          "key": "f1",
+          "rank": 0,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.8191115856170654,
+          "doc": "溪桥寻宝活动的成人折页用地标全名，不画地标图标。\nKeywords: 溪桥谜图的成人折页, 成人地图, 文字提示, 地点写法, 全称, 路线折页",
+          "key": "f2",
+          "rank": 1,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.702576756477356,
+          "doc": "溪桥寻宝活动中所有折页排版时，线索文字和地图符号距离折线都要留出五毫米。\nKeywords: 溪桥折页的折线, 压痕, 版面留空, 文字避让, 折叠边界, 印前设计",
+          "key": "f3",
+          "rank": 3,
+          "words": false
+        }
+      ],
+      "key": "g-067/q4",
+      "q": "溪桥的寻宝图分大人和孩子两种折页，把两版在标示地标时用图还是用字的区别说清楚。",
+      "targets": [
+        "f1",
+        "f2"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.6980006694793701,
+          "doc": "溪桥寻宝活动的儿童折页上，地标一律用小图标表示，不写地标名称。\nKeywords: 溪桥谜图的儿童折页, 寻宝图, 儿童路线单, 图形提示, 地图符号, 场所表示",
+          "key": "f1",
+          "rank": 0,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.6817517876625061,
+          "doc": "溪桥寻宝活动的成人折页用地标全名，不画地标图标。\nKeywords: 溪桥谜图的成人折页, 成人地图, 文字提示, 地点写法, 全称, 路线折页",
+          "key": "f2",
+          "rank": 1,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.6577374935150146,
+          "doc": "溪桥寻宝活动结束以后，儿童折页留给孩子，成人折页则交回服务台。\nKeywords: 溪桥折页的回收, 赛后处理, 归还, 纪念品, 折页去向, 收回点",
+          "key": "f4",
+          "rank": 2,
+          "words": false
+        },
+        {
+          "addable": true,
+          "cos": 0.6419165730476379,
+          "doc": "溪桥寻宝活动中所有折页排版时，线索文字和地图符号距离折线都要留出五毫米。\nKeywords: 溪桥折页的折线, 压痕, 版面留空, 文字避让, 折叠边界, 印前设计",
+          "key": "f3",
+          "rank": 3,
+          "words": false
+        }
+      ],
+      "key": "g-067/q5",
+      "q": "溪桥找宝藏那张能叠起来的小地图，给小朋友看的，能把桥和牌坊的名字直接印上去吗？",
+      "targets": [
+        "f1"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f1",
+        "f3",
+        "f2"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7727123498916626,
+          "doc": "溪桥寻宝活动的儿童折页上，地标一律用小图标表示，不写地标名称。\nKeywords: 溪桥谜图的儿童折页, 寻宝图, 儿童路线单, 图形提示, 地图符号, 场所表示",
+          "key": "f1",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.7971899509429932,
+          "doc": "溪桥寻宝活动中所有折页排版时，线索文字和地图符号距离折线都要留出五毫米。\nKeywords: 溪桥折页的折线, 压痕, 版面留空, 文字避让, 折叠边界, 印前设计",
+          "key": "f3",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.7396661043167114,
+          "doc": "溪桥寻宝活动的成人折页用地标全名，不画地标图标。\nKeywords: 溪桥谜图的成人折页, 成人地图, 文字提示, 地点写法, 全称, 路线折页",
+          "key": "f2",
+          "rank": 2,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.7310879230499268,
+          "doc": "溪桥寻宝活动结束以后，儿童折页留给孩子，成人折页则交回服务台。\nKeywords: 溪桥折页的回收, 赛后处理, 归还, 纪念品, 折页去向, 收回点",
+          "key": "f4",
+          "rank": 3,
+          "words": false
+        }
+      ],
+      "key": "g-067/q6",
+      "q": "溪桥寻宝的儿童折页还没送印。我把地标名写在图标下面，旁边的线索文字离折线只有两毫米。按我们的规矩帮我校样。",
+      "targets": [
+        "f1",
+        "f3"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f2",
+        "f3",
+        "f1"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.798714280128479,
+          "doc": "月屿相馆冲洗黑白胶卷，顾客到店送卷时把未冲的胶卷交给一楼吧台。\nKeywords: 月屿相馆黑白卷收件, 接收胶卷, 冲印委托, 黑白摄影, 门店送洗, 收卷位置",
+          "key": "f2",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.7983913421630859,
+          "doc": "月屿相馆冲好的黑白底片，选到店自取的顾客去后院的木柜领取。\nKeywords: 黑白底片自取柜, 黑白冲洗, 相馆取件, 院内取片, 底片返还, 自提柜",
+          "key": "f3",
+          "rank": 2,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.8023449182510376,
+          "doc": "月屿相馆冲好的彩色底片，选到店自取的顾客要在二楼暗房外的窗口领。\nKeywords: 月屿相馆彩色底片领取, 彩卷冲洗, 底片交付, 自提地点, 冲印门店, 原片取回",
+          "key": "f1",
+          "rank": 0,
+          "words": true
+        }
+      ],
+      "key": "g-083/q1",
+      "q": "在月屿相馆，黑白胶卷从送洗到自取要跑哪两个地方？给我写个到店交卷、冲好后再来取底片的路线备忘。",
+      "targets": [
+        "f2",
+        "f3"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f1",
+        "f3"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.7942709922790527,
+          "doc": "月屿相馆冲好的彩色底片，选到店自取的顾客要在二楼暗房外的窗口领。\nKeywords: 月屿相馆彩色底片领取, 彩卷冲洗, 底片交付, 自提地点, 冲印门店, 原片取回",
+          "key": "f1",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.7616973519325256,
+          "doc": "月屿相馆冲好的黑白底片，选到店自取的顾客去后院的木柜领取。\nKeywords: 黑白底片自取柜, 黑白冲洗, 相馆取件, 院内取片, 底片返还, 自提柜",
+          "key": "f3",
+          "rank": 2,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.7676736116409302,
+          "doc": "月屿相馆冲洗黑白胶卷，顾客到店送卷时把未冲的胶卷交给一楼吧台。\nKeywords: 月屿相馆黑白卷收件, 接收胶卷, 冲印委托, 黑白摄影, 门店送洗, 收卷位置",
+          "key": "f2",
+          "rank": 1,
+          "words": false
+        }
+      ],
+      "key": "g-083/q2",
+      "q": "月屿相馆通知我彩卷洗好了，我选的自提。这趟进店上哪儿拿回胶片？",
+      "targets": [
+        "f1"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f3",
+        "f1"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.8150509595870972,
+          "doc": "月屿相馆冲好的黑白底片，选到店自取的顾客去后院的木柜领取。\nKeywords: 黑白底片自取柜, 黑白冲洗, 相馆取件, 院内取片, 底片返还, 自提柜",
+          "key": "f3",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.8272084593772888,
+          "doc": "月屿相馆冲好的彩色底片，选到店自取的顾客要在二楼暗房外的窗口领。\nKeywords: 月屿相馆彩色底片领取, 彩卷冲洗, 底片交付, 自提地点, 冲印门店, 原片取回",
+          "key": "f1",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.7551718354225159,
+          "doc": "月屿相馆冲洗黑白胶卷，顾客到店送卷时把未冲的胶卷交给一楼吧台。\nKeywords: 月屿相馆黑白卷收件, 接收胶卷, 冲印委托, 黑白摄影, 门店送洗, 收卷位置",
+          "key": "f2",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "g-083/q3",
+      "q": "月屿相馆的黑白底片和彩色底片都已冲好，同样选了到店自取，取件点一样吗？把各自的位置也告诉我。",
+      "targets": [
+        "f3",
+        "f1"
+      ]
+    },
+    {
+      "ask": true,
+      "base": [
+        "f2",
+        "f1"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.8008275032043457,
+          "doc": "月屿相馆冲洗黑白胶卷，顾客到店送卷时把未冲的胶卷交给一楼吧台。\nKeywords: 月屿相馆黑白卷收件, 接收胶卷, 冲印委托, 黑白摄影, 门店送洗, 收卷位置",
+          "key": "f2",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.7541682124137878,
+          "doc": "月屿相馆冲好的彩色底片，选到店自取的顾客要在二楼暗房外的窗口领。\nKeywords: 月屿相馆彩色底片领取, 彩卷冲洗, 底片交付, 自提地点, 冲印门店, 原片取回",
+          "key": "f1",
+          "rank": 1,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.7072567939758301,
+          "doc": "月屿相馆冲好的黑白底片，选到店自取的顾客去后院的木柜领取。\nKeywords: 黑白底片自取柜, 黑白冲洗, 相馆取件, 院内取片, 底片返还, 自提柜",
+          "key": "f3",
+          "rank": 2,
+          "words": false
+        }
+      ],
+      "key": "g-083/q4",
+      "q": "我要送一卷还没冲的彩色胶卷到月屿相馆，进店交给哪个柜台？",
+      "targets": []
+    },
+    {
+      "ask": true,
+      "base": [
+        "f2",
+        "f3"
+      ],
+      "docs": [
+        {
+          "addable": true,
+          "cos": 0.8024536967277527,
+          "doc": "月屿相馆冲洗黑白胶卷，顾客到店送卷时把未冲的胶卷交给一楼吧台。\nKeywords: 月屿相馆黑白卷收件, 接收胶卷, 冲印委托, 黑白摄影, 门店送洗, 收卷位置",
+          "key": "f2",
+          "rank": 0,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6833187937736511,
+          "doc": "月屿相馆冲好的黑白底片，选到店自取的顾客去后院的木柜领取。\nKeywords: 黑白底片自取柜, 黑白冲洗, 相馆取件, 院内取片, 底片返还, 自提柜",
+          "key": "f3",
+          "rank": 2,
+          "words": true
+        },
+        {
+          "addable": true,
+          "cos": 0.6930915713310242,
+          "doc": "月屿相馆冲好的彩色底片，选到店自取的顾客要在二楼暗房外的窗口领。\nKeywords: 月屿相馆彩色底片领取, 彩卷冲洗, 底片交付, 自提地点, 冲印门店, 原片取回",
+          "key": "f1",
+          "rank": 1,
+          "words": false
+        }
+      ],
+      "key": "g-083/q5",
+      "q": "去月屿相馆送洗黑白胶卷，我记得是把还没冲的卷交到一楼吧台，记对了吗？",
+      "targets": [
+        "f2"
+      ]
+    }
+  ],
+  "keep": "2f1e044da58070ccf9df9f712c6e639eab399863a205171e77198ead15ea7db6",
+  "live": "5cbe35ca4e4d38bc4dcbdfc607f1e7b8d12d59f9b73cde74e7eef1569e12bde8",
+  "one_hop": {
+    "g-002/q1": {
+      "full": [
+        "f2",
+        "f1",
+        "f3"
+      ],
+      "pointers": []
+    },
+    "g-002/q2": {
+      "full": [
+        "f1",
+        "f2"
+      ],
+      "pointers": [
+        "f3"
+      ]
+    },
+    "g-002/q3": {
+      "full": [
+        "f3",
+        "f1",
+        "f2"
+      ],
+      "pointers": []
+    },
+    "g-002/q4": {
+      "full": [
+        "f3",
+        "f2",
+        "f1"
+      ],
+      "pointers": []
+    },
+    "g-003/q1": {
+      "full": [
+        "f2"
+      ],
+      "pointers": [
+        "f1"
+      ]
+    },
+    "g-003/q2": {
+      "full": [
+        "f1",
+        "f2",
+        "f3"
+      ],
+      "pointers": []
+    },
+    "g-003/q3": {
+      "full": [
+        "f3",
+        "f2"
+      ],
+      "pointers": [
+        "f1"
+      ]
+    },
+    "g-003/q4": {
+      "full": [
+        "f2",
+        "f1",
+        "f3"
+      ],
+      "pointers": []
+    },
+    "g-003/q5": {
+      "full": [
+        "f3",
+        "f2",
+        "f1"
+      ],
+      "pointers": []
+    },
+    "g-005/q1": {
+      "full": [
+        "f4"
+      ],
+      "pointers": []
+    },
+    "g-005/q2": {
+      "full": [
+        "f1",
+        "f2"
+      ],
+      "pointers": [
+        "f3"
+      ]
+    },
+    "g-005/q3": {
+      "full": [
+        "f4"
+      ],
+      "pointers": []
+    },
+    "g-005/q4": {
+      "full": [
+        "f3",
+        "f2"
+      ],
+      "pointers": []
+    },
+    "g-020/q1": {
+      "full": [
+        "f1",
+        "f3",
+        "f2"
+      ],
+      "pointers": []
+    },
+    "g-020/q2": {
+      "full": [
+        "f1",
+        "f3"
+      ],
+      "pointers": [
+        "f2"
+      ]
+    },
+    "g-020/q3": {
+      "full": [
+        "f1",
+        "f2"
+      ],
+      "pointers": [
+        "f3"
+      ]
+    },
+    "g-020/q4": {
+      "full": [
+        "f1",
+        "f2",
+        "f3"
+      ],
+      "pointers": []
+    },
+    "g-033/q1": {
+      "full": [
+        "f3"
+      ],
+      "pointers": [
+        "f1",
+        "f2"
+      ]
+    },
+    "g-033/q2": {
+      "full": [
+        "f1"
+      ],
+      "pointers": [
+        "f2"
+      ]
+    },
+    "g-033/q3": {
+      "full": [
+        "f3",
+        "f2",
+        "f1"
+      ],
+      "pointers": []
+    },
+    "g-033/q4": {
+      "full": [
+        "f1",
+        "f2",
+        "f3"
+      ],
+      "pointers": []
+    },
+    "g-047/q1": {
+      "full": [
+        "f2",
+        "f1",
+        "f3"
+      ],
+      "pointers": []
+    },
+    "g-047/q2": {
+      "full": [
+        "f2",
+        "f1"
+      ],
+      "pointers": []
+    },
+    "g-047/q3": {
+      "full": [
+        "f3"
+      ],
+      "pointers": [
+        "f1"
+      ]
+    },
+    "g-047/q4": {
+      "full": [
+        "f3"
+      ],
+      "pointers": []
+    },
+    "g-056/q1": {
+      "full": [
+        "f3"
+      ],
+      "pointers": []
+    },
+    "g-056/q2": {
+      "full": [
+        "f2",
+        "f3"
+      ],
+      "pointers": [
+        "f1"
+      ]
+    },
+    "g-056/q3": {
+      "full": [
+        "f2",
+        "f1",
+        "f3"
+      ],
+      "pointers": []
+    },
+    "g-056/q4": {
+      "full": [
+        "f3",
+        "f2"
+      ],
+      "pointers": [
+        "f1"
+      ]
+    },
+    "g-056/q5": {
+      "full": [
+        "f1",
+        "f3",
+        "f2"
+      ],
+      "pointers": []
+    },
+    "g-061/q1": {
+      "full": [
+        "f4"
+      ],
+      "pointers": [
+        "f3"
+      ]
+    },
+    "g-061/q2": {
+      "full": [
+        "f1",
+        "f2",
+        "f3",
+        "f4"
+      ],
+      "pointers": []
+    },
+    "g-061/q3": {
+      "full": [
+        "f2",
+        "f3",
+        "f1",
+        "f4"
+      ],
+      "pointers": []
+    },
+    "g-061/q4": {
+      "full": [
+        "f1",
+        "f2"
+      ],
+      "pointers": [
+        "f3"
+      ]
+    },
+    "g-067/q1": {
+      "full": [
+        "f4",
+        "f1"
+      ],
+      "pointers": []
+    },
+    "g-067/q2": {
+      "full": [
+        "f2",
+        "f3",
+        "f4",
+        "f1"
+      ],
+      "pointers": []
+    },
+    "g-067/q3": {
+      "full": [
+        "f4"
+      ],
+      "pointers": []
+    },
+    "g-067/q4": {
+      "full": [
+        "f1",
+        "f2",
+        "f4",
+        "f3"
+      ],
+      "pointers": []
+    },
+    "g-067/q5": {
+      "full": [
+        "f1",
+        "f2"
+      ],
+      "pointers": [
+        "f3"
+      ]
+    },
+    "g-067/q6": {
+      "full": [
+        "f3",
+        "f1",
+        "f4",
+        "f2"
+      ],
+      "pointers": []
+    },
+    "g-083/q1": {
+      "full": [
+        "f3",
+        "f1",
+        "f2"
+      ],
+      "pointers": []
+    },
+    "g-083/q2": {
+      "full": [
+        "f1",
+        "f2",
+        "f3"
+      ],
+      "pointers": []
+    },
+    "g-083/q3": {
+      "full": [
+        "f1",
+        "f3",
+        "f2"
+      ],
+      "pointers": []
+    },
+    "g-083/q4": {
+      "full": [
+        "f2",
+        "f1"
+      ],
+      "pointers": []
+    },
+    "g-083/q5": {
+      "full": [
+        "f2"
+      ],
+      "pointers": [
+        "f3",
+        "f1"
+      ]
+    },
+    "m-005/q1": {
+      "full": [],
+      "pointers": []
+    },
+    "m-005/q2": {
+      "full": [
+        "f3",
+        "f1"
+      ],
+      "pointers": [
+        "f4",
+        "f2"
+      ]
+    },
+    "m-005/q3": {
+      "full": [
+        "f2",
+        "f3"
+      ],
+      "pointers": []
+    },
+    "m-005/q4": {
+      "full": [
+        "f1"
+      ],
+      "pointers": [
+        "f3"
+      ]
+    },
+    "m-022/q1": {
+      "full": [],
+      "pointers": []
+    },
+    "m-022/q2": {
+      "full": [
+        "f2",
+        "f3"
+      ],
+      "pointers": []
+    },
+    "m-022/q3": {
+      "full": [
+        "f3",
+        "f2",
+        "f1"
+      ],
+      "pointers": []
+    },
+    "m-022/q4": {
+      "full": [
+        "f1"
+      ],
+      "pointers": [
+        "f2",
+        "f3"
+      ]
+    },
+    "m-033/q1": {
+      "full": [
+        "f1"
+      ],
+      "pointers": []
+    },
+    "m-033/q2": {
+      "full": [
+        "f3"
+      ],
+      "pointers": []
+    },
+    "m-033/q3": {
+      "full": [
+        "f2",
+        "f1"
+      ],
+      "pointers": []
+    },
+    "m-033/q4": {
+      "full": [
+        "f2",
+        "f1"
+      ],
+      "pointers": []
+    },
+    "m-047/q1": {
+      "full": [
+        "f4",
+        "f2"
+      ],
+      "pointers": []
+    },
+    "m-047/q2": {
+      "full": [
+        "f1",
+        "f4",
+        "f2"
+      ],
+      "pointers": []
+    },
+    "m-047/q3": {
+      "full": [
+        "f1"
+      ],
+      "pointers": []
+    },
+    "m-047/q4": {
+      "full": [
+        "f3"
+      ],
+      "pointers": []
+    },
+    "m-085/q1": {
+      "full": [
+        "f1"
+      ],
+      "pointers": []
+    },
+    "m-085/q2": {
+      "full": [
+        "f3",
+        "f2"
+      ],
+      "pointers": []
+    },
+    "m-085/q3": {
+      "full": [
+        "f1"
+      ],
+      "pointers": []
+    },
+    "m-085/q4": {
+      "full": [
+        "f2",
+        "f3"
+      ],
+      "pointers": []
+    },
+    "m-085/q5": {
+      "full": [
+        "f3",
+        "f2"
+      ],
+      "pointers": []
+    },
+    "m-086/q1": {
+      "full": [
+        "f3",
+        "f1"
+      ],
+      "pointers": []
+    },
+    "m-086/q2": {
+      "full": [
+        "f1",
+        "f3"
+      ],
+      "pointers": []
+    },
+    "m-086/q3": {
+      "full": [
+        "f2"
+      ],
+      "pointers": []
+    },
+    "m-086/q4": {
+      "full": [
+        "f1"
+      ],
+      "pointers": []
+    },
+    "m-086/q5": {
+      "full": [
+        "f1",
+        "f3"
+      ],
+      "pointers": []
+    },
+    "m-091/q1": {
+      "full": [
+        "f3"
+      ],
+      "pointers": []
+    },
+    "m-091/q2": {
+      "full": [],
+      "pointers": []
+    },
+    "m-091/q3": {
+      "full": [
+        "f1",
+        "f2"
+      ],
+      "pointers": []
+    },
+    "m-091/q4": {
+      "full": [
+        "f1",
+        "f2"
+      ],
+      "pointers": []
+    },
+    "m-093/q1": {
+      "full": [
+        "f1"
+      ],
+      "pointers": []
+    },
+    "m-093/q2": {
+      "full": [
+        "f2"
+      ],
+      "pointers": []
+    },
+    "m-093/q3": {
+      "full": [
+        "f3",
+        "f2"
+      ],
+      "pointers": []
+    },
+    "m-093/q4": {
+      "full": [],
+      "pointers": []
+    },
+    "m-094/q1": {
+      "full": [
+        "f1"
+      ],
+      "pointers": []
+    },
+    "m-094/q2": {
+      "full": [
+        "f3",
+        "f2"
+      ],
+      "pointers": []
+    },
+    "m-094/q3": {
+      "full": [],
+      "pointers": []
+    },
+    "m-094/q4": {
+      "full": [
+        "f2",
+        "f3"
+      ],
+      "pointers": []
+    },
+    "m-097/q1": {
+      "full": [
+        "f1",
+        "f3"
+      ],
+      "pointers": []
+    },
+    "m-097/q2": {
+      "full": [
+        "f1",
+        "f3"
+      ],
+      "pointers": [
+        "f2"
+      ]
+    },
+    "m-097/q3": {
+      "full": [
+        "f2"
+      ],
+      "pointers": []
+    },
+    "m-097/q4": {
+      "full": [
+        "f3",
+        "f1"
+      ],
+      "pointers": []
+    },
+    "m-097/q5": {
+      "full": [
+        "f2"
+      ],
+      "pointers": [
+        "f3"
+      ]
+    }
+  },
+  "run_sha256": "2bb36e6d3c3f43589020552f1fece4fec9f357ff96c5cba27158b7d4a8f02231",
+  "script_sha256": "00f4349eeec939e3f5aa254b78173205529b20ee9fae12acbab66f2e45d1e06d",
+  "seal": "c481d769f3d4c6cdd135e3913ab2437dcfacab24bebd4955c873d4effa0096cf",
+  "service_live": {
+    "g-002/q1": {
+      "f1": 2.875,
+      "f2": 3.375,
+      "f3": 1.6875
+    },
+    "g-002/q2": {
+      "f1": 5.875,
+      "f2": 0.875,
+      "f3": -0.875
+    },
+    "g-002/q3": {
+      "f1": 4.9375,
+      "f2": 5.625,
+      "f3": 7.625
+    },
+    "g-002/q4": {
+      "f1": 1.75,
+      "f2": 5.5625,
+      "f3": 4.75
+    },
+    "g-003/q1": {
+      "f1": -0.25,
+      "f2": 5.6875,
+      "f3": -1.25
+    },
+    "g-003/q2": {
+      "f1": 5.75,
+      "f2": 5.125,
+      "f3": 4.0625
+    },
+    "g-003/q3": {
+      "f1": 0.0625,
+      "f2": 5.1875,
+      "f3": 7.125
+    },
+    "g-003/q4": {
+      "f1": 3.5,
+      "f2": 5.625,
+      "f3": 2.25
+    },
+    "g-003/q5": {
+      "f1": 4.875,
+      "f2": 5.625,
+      "f3": 5.5625
+    },
+    "g-005/q1": {
+      "f1": -3.0,
+      "f2": -3.9375,
+      "f3": -2.3125,
+      "f4": 5.75
+    },
+    "g-005/q2": {
+      "f1": 5.0625,
+      "f2": 3.9375,
+      "f3": 0.625,
+      "f4": -3.8125
+    },
+    "g-005/q3": {
+      "f1": -6.53125,
+      "f2": -8.15625,
+      "f3": -3.6875,
+      "f4": 3.4375
+    },
+    "g-005/q4": {
+      "f1": -1.0625,
+      "f2": 2.875,
+      "f3": 7.625,
+      "f4": -3.5625
+    },
+    "g-020/q1": {
+      "f1": 2.5625,
+      "f2": 2.625,
+      "f3": 2.9375
+    },
+    "g-020/q2": {
+      "f1": 1.6875,
+      "f2": 0.375,
+      "f3": 1.4375
+    },
+    "g-020/q3": {
+      "f1": 5.875,
+      "f2": 4.25,
+      "f3": 1.0
+    },
+    "g-020/q4": {
+      "f1": 5.375,
+      "f2": 3.6875,
+      "f3": 4.0625
+    },
+    "g-033/q1": {
+      "f1": 0.125,
+      "f2": -0.1875,
+      "f3": 5.8125
+    },
+    "g-033/q2": {
+      "f1": 4.0625,
+      "f2": 0.5,
+      "f3": -1.625
+    },
+    "g-033/q3": {
+      "f1": 2.1875,
+      "f2": 4.1875,
+      "f3": 7.1875
+    },
+    "g-033/q4": {
+      "f1": 4.1875,
+      "f2": 7.0,
+      "f3": 2.0625
+    },
+    "g-047/q1": {
+      "f1": 2.0625,
+      "f2": 6.875,
+      "f3": 1.4375
+    },
+    "g-047/q2": {
+      "f1": 6.8125,
+      "f2": 8.25,
+      "f3": -2.5
+    },
+    "g-047/q3": {
+      "f1": -1.0,
+      "f2": -4.4375,
+      "f3": 8.3125
+    },
+    "g-047/q4": {
+      "f1": -4.0625,
+      "f2": -5.875,
+      "f3": 4.8125
+    },
+    "g-056/q1": {
+      "f1": -5.8125,
+      "f2": -2.625,
+      "f3": 7.375
+    },
+    "g-056/q2": {
+      "f1": -0.125,
+      "f2": 6.5,
+      "f3": 3.625
+    },
+    "g-056/q3": {
+      "f1": 5.0625,
+      "f2": 5.125,
+      "f3": 0.5
+    },
+    "g-056/q4": {
+      "f1": -0.9375,
+      "f2": 1.625,
+      "f3": 6.1875
+    },
+    "g-056/q5": {
+      "f1": 4.8125,
+      "f2": 3.5,
+      "f3": 4.8125
+    },
+    "g-061/q1": {
+      "f1": -4.75,
+      "f2": -3.5625,
+      "f3": -0.6875,
+      "f4": 5.3125
+    },
+    "g-061/q2": {
+      "f1": 6.375,
+      "f2": 6.125,
+      "f3": 2.6875,
+      "f4": 1.75
+    },
+    "g-061/q3": {
+      "f1": 3.5,
+      "f2": 4.3125,
+      "f3": 4.875,
+      "f4": 1.8125
+    },
+    "g-061/q4": {
+      "f1": 6.125,
+      "f2": 5.75,
+      "f3": -0.5625,
+      "f4": -2.5
+    },
+    "g-067/q1": {
+      "f1": 2.125,
+      "f2": -2.0625,
+      "f3": -1.875,
+      "f4": 6.8125
+    },
+    "g-067/q2": {
+      "f1": 0.875,
+      "f2": 7.3125,
+      "f3": 7.25,
+      "f4": 1.8125
+    },
+    "g-067/q3": {
+      "f1": -6.25,
+      "f2": -2.3125,
+      "f3": -4.5,
+      "f4": 4.0
+    },
+    "g-067/q4": {
+      "f1": 5.8125,
+      "f2": 6.375,
+      "f3": 1.9375,
+      "f4": 1.75
+    },
+    "g-067/q5": {
+      "f1": 5.875,
+      "f2": 2.25,
+      "f3": -0.625,
+      "f4": -2.5
+    },
+    "g-067/q6": {
+      "f1": 6.25,
+      "f2": 0.6875,
+      "f3": 6.3125,
+      "f4": 3.0625
+    },
+    "g-083/q1": {
+      "f1": 1.1875,
+      "f2": 5.1875,
+      "f3": 5.6875
+    },
+    "g-083/q2": {
+      "f1": 6.1875,
+      "f2": 4.3125,
+      "f3": 1.875
+    },
+    "g-083/q3": {
+      "f1": 3.5625,
+      "f2": 2.4375,
+      "f3": 5.75
+    },
+    "g-083/q4": {
+      "f1": 4.0,
+      "f2": 4.625,
+      "f3": -2.625
+    },
+    "g-083/q5": {
+      "f1": -0.9375,
+      "f2": 6.375,
+      "f3": 0.25
+    },
+    "m-005/q1": {
+      "f1": -7.53125,
+      "f2": -6.90625,
+      "f3": -6.6875,
+      "f4": -5.75
+    },
+    "m-005/q2": {
+      "f1": 1.625,
+      "f2": 0.625,
+      "f3": 3.875,
+      "f4": 1.3125
+    },
+    "m-005/q3": {
+      "f1": -4.4375,
+      "f2": 7.0625,
+      "f3": 0.75,
+      "f4": -1.5625
+    },
+    "m-005/q4": {
+      "f1": 2.4375,
+      "f2": -2.6875,
+      "f3": 0.25,
+      "f4": -3.125
+    },
+    "m-022/q1": {
+      "f1": -8.84375,
+      "f2": -6.8125,
+      "f3": -8.125
+    },
+    "m-022/q2": {
+      "f1": -2.5625,
+      "f2": 8.5625,
+      "f3": 0.75
+    },
+    "m-022/q3": {
+      "f1": 3.875,
+      "f2": 5.375,
+      "f3": 7.625
+    },
+    "m-022/q4": {
+      "f1": 7.0,
+      "f2": 0.0,
+      "f3": -0.8125
+    },
+    "m-033/q1": {
+      "f1": -3.1875,
+      "f2": -3.3125,
+      "f3": -4.1875
+    },
+    "m-033/q2": {
+      "f1": -3.4375,
+      "f2": -3.5,
+      "f3": 8.25
+    },
+    "m-033/q3": {
+      "f1": 1.5625,
+      "f2": 7.875,
+      "f3": -2.5625
+    },
+    "m-033/q4": {
+      "f1": 6.375,
+      "f2": 4.9375,
+      "f3": -3.0
+    },
+    "m-047/q1": {
+      "f1": -2.5625,
+      "f2": 3.9375,
+      "f3": -4.4375,
+      "f4": 3.5625
+    },
+    "m-047/q2": {
+      "f1": 5.5625,
+      "f2": 1.5625,
+      "f3": -4.625,
+      "f4": 7.375
+    },
+    "m-047/q3": {
+      "f1": -2.0625,
+      "f2": -6.0625,
+      "f3": -4.0,
+      "f4": -5.0
+    },
+    "m-047/q4": {
+      "f1": -4.6875,
+      "f2": -7.6875,
+      "f3": 7.3125,
+      "f4": -6.875
+    },
+    "m-085/q1": {
+      "f1": 5.875,
+      "f2": -3.25,
+      "f3": -3.125
+    },
+    "m-085/q2": {
+      "f1": -3.9375,
+      "f2": 5.25,
+      "f3": 5.4375
+    },
+    "m-085/q3": {
+      "f1": -1.8125,
+      "f2": -2.5,
+      "f3": -2.4375
+    },
+    "m-085/q4": {
+      "f1": -1.25,
+      "f2": 5.5625,
+      "f3": 1.875
+    },
+    "m-085/q5": {
+      "f1": -2.375,
+      "f2": 0.9375,
+      "f3": 5.625
+    },
+    "m-086/q1": {
+      "f1": 2.9375,
+      "f2": -3.75,
+      "f3": 7.125
+    },
+    "m-086/q2": {
+      "f1": 7.5,
+      "f2": -5.5,
+      "f3": 7.25
+    },
+    "m-086/q3": {
+      "f1": -4.125,
+      "f2": 8.1875,
+      "f3": -2.8125
+    },
+    "m-086/q4": {
+      "f1": -0.875,
+      "f2": -3.0625,
+      "f3": -2.3125
+    },
+    "m-086/q5": {
+      "f1": 7.9375,
+      "f2": -6.46875,
+      "f3": 3.875
+    },
+    "m-091/q1": {
+      "f1": -3.8125,
+      "f2": -5.0,
+      "f3": 6.0
+    },
+    "m-091/q2": {
+      "f1": -9.125,
+      "f2": -10.46875,
+      "f3": -9.46875
+    },
+    "m-091/q3": {
+      "f1": 6.8125,
+      "f2": 4.6875,
+      "f3": -4.4375
+    },
+    "m-091/q4": {
+      "f1": 5.75,
+      "f2": 4.5625,
+      "f3": -4.9375
+    },
+    "m-093/q1": {
+      "f1": 4.6875,
+      "f2": -3.75,
+      "f3": -3.4375
+    },
+    "m-093/q2": {
+      "f1": -8.4375,
+      "f2": 8.8125,
+      "f3": -8.1875
+    },
+    "m-093/q3": {
+      "f1": -2.9375,
+      "f2": 5.875,
+      "f3": 7.875
+    },
+    "m-093/q4": {
+      "f1": -14.3212890625,
+      "f2": -13.796875,
+      "f3": -5.0
+    },
+    "m-094/q1": {
+      "f1": 6.875,
+      "f2": -2.0,
+      "f3": -3.1875
+    },
+    "m-094/q2": {
+      "f1": -7.0625,
+      "f2": 8.0625,
+      "f3": 8.75
+    },
+    "m-094/q3": {
+      "f1": -4.875,
+      "f2": -3.5625,
+      "f3": -3.875
+    },
+    "m-094/q4": {
+      "f1": -7.25,
+      "f2": 6.6875,
+      "f3": 0.9375
+    },
+    "m-097/q1": {
+      "f1": 9.4375,
+      "f2": -2.25,
+      "f3": 2.0
+    },
+    "m-097/q2": {
+      "f1": 7.0,
+      "f2": -0.875,
+      "f3": 7.0
+    },
+    "m-097/q3": {
+      "f1": -2.4375,
+      "f2": -2.0625,
+      "f3": -3.0
+    },
+    "m-097/q4": {
+      "f1": 1.4375,
+      "f2": -2.0,
+      "f3": 6.75
+    },
+    "m-097/q5": {
+      "f1": -3.6875,
+      "f2": -1.625,
+      "f3": 0.3125
+    }
+  },
+  "sources": {
+    "g-002": {
+      "input_sha256": "5e3d5c71b8dbbd0feba6f186589c38d9c9a6601d34445ed4af869d96296997cc",
+      "semantic": {
+        "device": "cuda",
+        "judge_loaded": true,
+        "reminder_loaded": true
+      },
+      "trace_sha256": "b6383ac24a3f2f905512a5aebe695f496d4d1106a0e9dec009b0127a21cded04"
+    },
+    "g-003": {
+      "input_sha256": "5984757f93ff1fe33c3b13ea29b228657f67e9a7efd8534784bb5bf21df38f21",
+      "semantic": {
+        "device": "cuda",
+        "judge_loaded": true,
+        "reminder_loaded": true
+      },
+      "trace_sha256": "65f7864d97fbab9ae332ab057426393a0063fe4d531742b60ac67ee7fa5bd5d0"
+    },
+    "g-005": {
+      "input_sha256": "33d2754c4c071bf174c8f78e76b97e354ac2ff1bc1a3365cd8588429dec1853a",
+      "semantic": {
+        "device": "cuda",
+        "judge_loaded": true,
+        "reminder_loaded": true
+      },
+      "trace_sha256": "51205c4b4b76c60a881cf611748346a826c139c22dfc332ba3e7283ccd6a4c5e"
+    },
+    "g-020": {
+      "input_sha256": "18963875eee15d8e4a8ae1e643f70b8646fbb3e59dc3548eee97fd78661a1cdc",
+      "semantic": {
+        "device": "cuda",
+        "judge_loaded": true,
+        "reminder_loaded": true
+      },
+      "trace_sha256": "243e6669ae64e05fadb0772081da506b3844a002a47fdd07691183267994bd83"
+    },
+    "g-033": {
+      "input_sha256": "801f54e70c9bdb7b4ba3f18bfa5afff7cc576f6cb75af7eae1e97ed49791caa8",
+      "semantic": {
+        "device": "cuda",
+        "judge_loaded": true,
+        "reminder_loaded": true
+      },
+      "trace_sha256": "4d45aba29c7857c374fde86a01bb71eaf4adfb9c4b9b5d38c740efb864a5280c"
+    },
+    "g-047": {
+      "input_sha256": "e6123c1cf4d9f780a7dabb0c7eaee9e293f3927376d1de0bdba9cc64ba204657",
+      "semantic": {
+        "device": "cuda",
+        "judge_loaded": true,
+        "reminder_loaded": true
+      },
+      "trace_sha256": "606ef6ef2e6d36637ad7450c104ebc047da888b6359baf0f25f9b4e3d271796d"
+    },
+    "g-056": {
+      "input_sha256": "d58487c7b96e95acd9a8d7a9ac0bbb22f59675d1c0129e3b190c99f9f30f82e6",
+      "semantic": {
+        "device": "cuda",
+        "judge_loaded": true,
+        "reminder_loaded": true
+      },
+      "trace_sha256": "c19ea49eb73270f54b86858a6604f3f7201c37d30030062a376a804b4658a73d"
+    },
+    "g-061": {
+      "input_sha256": "ac0a89a9cb59b8933dabcb3eaaf9b1335713072e694325679908bf80fe89ac5f",
+      "semantic": {
+        "device": "cuda",
+        "judge_loaded": true,
+        "reminder_loaded": true
+      },
+      "trace_sha256": "0563d530871416a3ae480f33c9d9bd8e356c08d2cacf71612016d24e73766b10"
+    },
+    "g-067": {
+      "input_sha256": "bacae38469cf2b63b1eb35690df50317e052915b7fefbf5e767151109a2a5b10",
+      "semantic": {
+        "device": "cuda",
+        "judge_loaded": true,
+        "reminder_loaded": true
+      },
+      "trace_sha256": "7acb5021891c9ae9c7534da07b47875e8ed23b2ee6debf6d571306287eeab052"
+    },
+    "g-083": {
+      "input_sha256": "36a1fce812e49eb2b15107b48ec7d6cda18086e04ee8b084262b29b72d486fb1",
+      "semantic": {
+        "device": "cuda",
+        "judge_loaded": true,
+        "reminder_loaded": true
+      },
+      "trace_sha256": "dc600bee6e5768fbb50f14c873d90c3071afc303d89890bfd94087c67a6b10e6"
+    },
+    "m-005": {
+      "input_sha256": "994e97c9c6d8f7b26db88fcd4e483aff4d9c5e7cb16f1a4bfe273652f9ac8413",
+      "semantic": {
+        "device": "cuda",
+        "judge_loaded": true,
+        "reminder_loaded": true
+      },
+      "trace_sha256": "634090827fcade48b9234ab649ed285232d9135b38c6d4ad9bfc7f05f051b09c"
+    },
+    "m-022": {
+      "input_sha256": "cc62bc9c4598116452f5508923b1e9dd696460fce4a16a63b98d7a93d2f0f004",
+      "semantic": {
+        "device": "cuda",
+        "judge_loaded": true,
+        "reminder_loaded": true
+      },
+      "trace_sha256": "9bbc883bb79a78e7f69e5599c041f44a061713239e4fb415834c7f9988c7d086"
+    },
+    "m-033": {
+      "input_sha256": "699f9e62ee042516045acbdc945765d5106ce74f0d3b3e47db0b6b89ee3f28e6",
+      "semantic": {
+        "device": "cuda",
+        "judge_loaded": true,
+        "reminder_loaded": true
+      },
+      "trace_sha256": "27bb33e9bba76035d2fb1304235c968dc3cfc7afb4282eebda86c681344d3731"
+    },
+    "m-047": {
+      "input_sha256": "19749a2dbc4526c02fcd615602ae24f28a76afed477046ee196d7c1444e2c56f",
+      "semantic": {
+        "device": "cuda",
+        "judge_loaded": true,
+        "reminder_loaded": true
+      },
+      "trace_sha256": "0ee918aad1e57675a07cf763754495d14b87714203848af21261821478ef915c"
+    },
+    "m-085": {
+      "input_sha256": "d5f22267194e61b045e5adb51623578f22689985e470c1de9b174d377fa9af43",
+      "semantic": {
+        "device": "cuda",
+        "judge_loaded": true,
+        "reminder_loaded": true
+      },
+      "trace_sha256": "587b2bf0b9fc1421f6f9a380dbaa891ae2e4189daea4fee6aabbae7fabd982f4"
+    },
+    "m-086": {
+      "input_sha256": "2d403841f2c0c4bd4d4356ab5578bbdcc4b9232899ae58ba591aead21f667e18",
+      "semantic": {
+        "device": "cuda",
+        "judge_loaded": true,
+        "reminder_loaded": true
+      },
+      "trace_sha256": "454459fe3f27ab9347841d0ed803b1c657af9a4b6b8171023298619747a8a097"
+    },
+    "m-091": {
+      "input_sha256": "f57debbbaa405b5adb5eeaeb6f87f93ee4ceac1fca7f80473774df20e591377d",
+      "semantic": {
+        "device": "cuda",
+        "judge_loaded": true,
+        "reminder_loaded": true
+      },
+      "trace_sha256": "966d02c63994b8515234925c28424c67e07f267e275b1a7cf8bd4b0432f6f4a4"
+    },
+    "m-093": {
+      "input_sha256": "04ba71277af606d0278773a2b8a32ee2ff81ecad515834dbf4b2d6dda23b84f3",
+      "semantic": {
+        "device": "cuda",
+        "judge_loaded": true,
+        "reminder_loaded": true
+      },
+      "trace_sha256": "c0e0efb18d765c1cee1af5ecdf421c4eb0e712cdfe31460dfd536518f0ecfc0b"
+    },
+    "m-094": {
+      "input_sha256": "abed0e94b0cb87d8989e630c34a9b5d966d089b349eeb24cd28b00c979c9faa8",
+      "semantic": {
+        "device": "cuda",
+        "judge_loaded": true,
+        "reminder_loaded": true
+      },
+      "trace_sha256": "c0c265a4217cd0f00704b45131f6f216a1ba7af4a94c44b22b818d665db9ef91"
+    },
+    "m-097": {
+      "input_sha256": "8afb7be6422fc7d49fde547206850a6184e172c4ec1101b44806782b872d259f",
+      "semantic": {
+        "device": "cuda",
+        "judge_loaded": true,
+        "reminder_loaded": true
+      },
+      "trace_sha256": "e7c1c1c2ee7fd2f8a6e5158ab79001db3cae544fe245778159ca16cf65194bc9"
+    }
+  }
+}

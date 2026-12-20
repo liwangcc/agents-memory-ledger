@@ -1,0 +1,37 @@
+from pathlib import Path
+import os,sys,time,re,socket,tempfile,subprocess
+from contextlib import contextmanager
+from score import here,live,mid,read,write,sha,proof
+sys.path.insert(0,'/mnt/d/ledger-dates-1214-lr1')
+from check_host import base,home,check
+from agents_memory_ledger import config,client,sidecar
+# HTTP_HELPERS
+def search(srv,ids,q,source,sid):
+    start=time.perf_counter()
+    r=call(srv,'recall',dict(prompt=q["text"],session_id=sid,source=source))
+    ms=(time.perf_counter()-start)*1e3
+    assert not r["degraded"],r["stages"]
+    return dict(qid=q["id"],ms=round(ms,3),shown=[ids[k] for k in r["fact_ids"]],
+                ptr=[ids[int(i)] for i in re.findall(r'(?m)^#(\d+)=',r["block"])],stage=r["stages"]["judge"])
+def main():
+    lock=here/"service-lock.json"
+    assert sha(lock)==sys.argv[1]
+    reg=read(lock)
+    assert reg["parent"]==sha(here/"lock.json") and proof()==read(here/"lock.json")["files"]
+    assert all(sha(here/k)==v for k,v in reg["files"].items())
+    assert check()["package"]==reg["packet"]
+    for i,fixture in enumerate(read(here/"fixtures.json")):
+        for arm in (["live","mid"] if not i else ["mid","live"]):
+            dest=here/("http-"+fixture["id"]+"-"+arm+".json")
+            if dest.exists():
+                assert read(dest)["lock"]==sha(lock)
+                continue
+            with tempfile.TemporaryDirectory() as d,service(Path(d),live if arm=="live" else mid) as (srv,cfg):
+                ids=seed(srv,cfg,fixture)
+                for j,q in enumerate(fixture["queries"][:3]):search(srv,ids,q,"explicit","warm-"+str(j))
+                result={}
+                for source in ["explicit","person"]:
+                    result[source]=[search(srv,ids,q,source,source+"-"+str(j)) for j,q in enumerate(fixture["queries"])]
+                write(dest,dict(arm=arm,fixture=fixture["id"],lock=sha(lock),data=result))
+                print(dest.name,sha(dest),flush=True)
+if __name__=="__main__":main()

@@ -150,7 +150,7 @@ class Memory:
         self._later_writes = {}  # (session, turn) -> document paths reported while the engine was busy
         self.recall_counts = {"person": 0, "unverified": 0, "explicit": 0, "refused": 0, "steered": 0}
         self.saving = {"reminded": 0, "by_meaning": 0, "by_adapter": 0, "by_decision": 0, "added": {}}
-        self.provider = self._engine.SemanticHolographicProvider(config=dict(settings or {}))
+        self.provider = host.import_provider_module("semantic.wide_recall").Provider(config=dict(settings or {}))
         self.provider.initialize(f"agents-memory-ledger-{uuid4().hex}", hermes_home=str(self.data_dir),
                                  platform="agents-memory-ledger")
         if self.provider.store is None:
@@ -240,7 +240,7 @@ class Memory:
             with provider.observing(watch, waiting=self._access.waiting, session_id=key):
                 provider.on_turn_start(0, query)
                 provider.restore_window(key, self._sessions.repeats.get(key))
-                block = provider.prefetch(query, session_id=key, lexical_only=protected)
+                block = provider.prefetch(query, session_id=key, lexical_only=protected, wide=source == "explicit")
                 reminded = ""
                 if person and self.reminders_enabled:
                     # Remove whole fenced/log sections before cutting so their tail cannot appear as a statement.

@@ -679,8 +679,9 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
         base = [f["fact_id"] for f in facts]
         started = time.monotonic()
         timeout = max(self._sem_timeout, _JUDGE_TIMEOUT)
-        rows = self._sidecar("/judge", {"query": query, "ids": base, "k": judged_recall.TOP_K if ask else 0,
-                                        "min_trust": self._sem_min_trust}, timeout).get("facts")
+        answer = self._sidecar("/judge", {"query": query, "ids": base, "k": judged_recall.TOP_K if ask else 0,
+                                          "min_trust": self._sem_min_trust}, timeout)
+        rows = answer.get("facts")
         if not isinstance(rows, list) or not set(base) <= {f["fact_id"] for f in rows}:
             raise ValueError("the sidecar's /judge answer does not cover the block")
         words = {f["fact_id"] for f in self._retriever.relevant(query, candidates, self._min_coverage)}
@@ -698,7 +699,11 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
             return bool(f and self._not_recent(key, f, turn) and self._recallable(f)
                         and self._retriever.names_fit(query, f))
 
-        shown, listed = judged_recall.decide(rows, base, words, ask, self._sem_tau, self._sem_total_cap, addable)
+        # Prefer metadata attached to the actual scores. Cached health can outlive a restart.
+        identity = answer if "judge_profile" in answer or "judge_adapter_sha256" in answer else health
+        shown, listed = judged_recall.decide(
+            rows, base, words, ask, self._sem_tau, self._sem_total_cap, addable,
+            judge_profile=identity.get("judge_profile"), judge_adapter_sha256=identity.get("judge_adapter_sha256"))
         if self._two_hop and ask and shown and len(shown) < self._sem_total_cap and health.get("device") == "cuda":
             remaining = timeout - (time.monotonic() - started)
             if remaining >= 0.15:

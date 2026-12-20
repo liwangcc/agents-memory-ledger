@@ -1,0 +1,152 @@
+{
+  "arm": "full",
+  "docs_sha256": "0049ece737e74de09cf22ad4345fd431985f1ef78ac0bffb3213a04f0a70a2de",
+  "frozen_sha256": "0c368aec8a252e527c92e63e6a90c70eab5ab7f198459a093b5b300cbc25af55",
+  "inputs_sha256": "74bebf95817b2282fca85c8d08eaa38fc84c915d2636eb498e9ccd75fbd5afdf",
+  "metrics": {
+    "all": 9,
+    "answerable": 10,
+    "bodies": 9,
+    "empty": 0,
+    "exact": 9,
+    "extra": 0,
+    "extra_answerable": 0,
+    "found": 9,
+    "hit": 9,
+    "multi": 0,
+    "multi_all": 0,
+    "n": 10,
+    "noise_rows": 0,
+    "off_target_pointers": 0,
+    "pointers": 1,
+    "targets": 10
+  },
+  "model_sha256": "db39cba3acb750d7c20de26e97455668d32105022afe242c70142392b902e01e",
+  "profile": "instinct-2b-bf16",
+  "rows": {
+    "t01": {
+      "pointers": [],
+      "shown": [
+        "kestrel-db"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "t02": {
+      "pointers": [],
+      "shown": [
+        "alder-theme"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "t03": {
+      "pointers": [],
+      "shown": [
+        "cedar-backup"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "t04": {
+      "pointers": [],
+      "shown": [
+        "juniper-email"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "t05": {
+      "pointers": [],
+      "shown": [
+        "ivy-slack"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "t06": {
+      "pointers": [],
+      "shown": [
+        "topaz-queue"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "t07": {
+      "pointers": [
+        "briar-test"
+      ],
+      "shown": [],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "t08": {
+      "pointers": [],
+      "shown": [
+        "pinecone-freeze"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "t09": {
+      "pointers": [],
+      "shown": [
+        "prism-charts"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "t10": {
+      "pointers": [],
+      "shown": [
+        "birch-auth"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    }
+  },
+  "script_sha256": "c1fbfccf111c566027c93ee0e35752b92caebf1285ae921dac7fdce02b005f72",
+  "source_sha256": "aa13a4f10ea1c0f73c816e3baf63f136a47f89846f4b4f8f68a1a81972df0e4a",
+  "suite": "real-tasks",
+  "threshold": 0.5
+}

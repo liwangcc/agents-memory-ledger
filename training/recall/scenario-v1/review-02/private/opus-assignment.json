@@ -1,0 +1,42 @@
+{
+  "assigned_reviewer": "Opus 5.5",
+  "assignment_only": true,
+  "date": "2026-12-14",
+  "expected_pairs": 238,
+  "frozen_packet_slot": "gemini",
+  "instructions": [
+    "review-02/opus/START.md",
+    "419ebe9f6c79e3f36cd0a901dcae21ae5150478db684ceda7c247d31cbb35839"
+  ],
+  "preflight": [
+    "stage-review-02-preflight-20261214.json",
+    "1291be1b3527bcdd40b8d5cfae8b117b7649b1d05719dcbd336483eb0d7d6732"
+  ],
+  "provenance": "The original slot is only a packet key. Resolve actual reviewer per token using this exact packet and the eventual signed-off review manifest. Retained first-round receipts keep their original reviewer.",
+  "review_packet": [
+    "review-02/opus/packet.jsonl",
+    "0e11819d78e05a58624a40ad3a26240ff2c75a1589b105e3ac73499e1d333fd5"
+  ],
+  "reviewed_author": "gpt",
+  "revision": [
+    "review-02/private/revision.json",
+    "84880edfd18425f1bb8c80b389ac23f406955e85ceaa5b535320cc34a4582e38"
+  ],
+  "runner_sha256": "6134dfbb06a6be0148e567d96bee55cd813d9cb3d552306e66e8dec367fee19c",
+  "selection_environment": {
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "versions": {
+      "peft": "0.22.0",
+      "torch": "2.15.0",
+      "transformers": "5.24.0"
+    }
+  },
+  "shuffle_seed": 1,
+  "source_packet": [
+    "review-02/gemini/packet.jsonl",
+    "0e11819d78e05a58624a40ad3a26240ff2c75a1589b105e3ac73499e1d333fd5"
+  ],
+  "stage": "B2_SECOND_CROSS_REVIEW",
+  "training_seed": 0,
+  "training_started": false
+}

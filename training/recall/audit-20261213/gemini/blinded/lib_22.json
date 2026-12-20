@@ -1,0 +1,439 @@
+{
+  "library": "lib_22",
+  "facts": [
+    {
+      "id": "a1",
+      "content": "The backend services are written in Go and built as single static binaries.",
+      "keywords": [
+        "backend language",
+        "service stack",
+        "server code",
+        "microservice language",
+        "build output",
+        "binaries"
+      ]
+    },
+    {
+      "id": "a2",
+      "content": "The web frontend is written in TypeScript with React and Vite.",
+      "keywords": [
+        "frontend",
+        "web app",
+        "client code",
+        "UI framework",
+        "bundler",
+        "browser app"
+      ]
+    },
+    {
+      "id": "a3",
+      "content": "Schema changes go through goose migration files reviewed by Priya, and nothing is run by hand on production. Each migration must include a down script and be tested on staging first. Large table changes run only in the low-traffic window from 2 to 4 a.m. UTC.",
+      "keywords": [
+        "database changes",
+        "migrations",
+        "schema",
+        "DDL",
+        "production database",
+        "table changes"
+      ]
+    },
+    {
+      "id": "a4",
+      "content": "Hot read queries are cached in Redis for ten minutes by default.",
+      "keywords": [
+        "caching",
+        "slow queries",
+        "hot reads",
+        "cache TTL",
+        "read speed",
+        "memory cache"
+      ]
+    },
+    {
+      "id": "a5",
+      "content": "Full-text search is handled by OpenSearch, and we never use LIKE queries for search.",
+      "keywords": [
+        "search",
+        "full text",
+        "search feature",
+        "find by name",
+        "lookup",
+        "query search"
+      ]
+    },
+    {
+      "id": "a6",
+      "content": "Deployments run on Kubernetes, and every release goes to a canary first.",
+      "keywords": [
+        "deploys",
+        "containers",
+        "cluster",
+        "rollout",
+        "release path",
+        "infrastructure"
+      ]
+    },
+    {
+      "id": "a7",
+      "content": "Production releases ship on Tuesdays and Thursdays between 10 and 12 UTC, and never on Fridays. A canary receives five percent of traffic for thirty minutes before the full rollout. Hotfixes can skip the window with Priya's approval and a written incident note. If the error rate rises above 0.1 percent during rollout, the release rolls back automatically.",
+      "keywords": [
+        "release window",
+        "deploy schedule",
+        "hotfix",
+        "rollback",
+        "canary",
+        "shipping days"
+      ]
+    },
+    {
+      "id": "a8",
+      "content": "Branches are short-lived, named after the ticket ID with a feat/ prefix.",
+      "keywords": [
+        "branch naming",
+        "git branches",
+        "ticket id",
+        "feature branch",
+        "naming rules",
+        "branch convention"
+      ]
+    },
+    {
+      "id": "a9",
+      "content": "Every pull request needs two approvals, and the author cannot merge their own change. Changes to billing or auth need an approval from Priya in addition to the usual reviewers. Reviewers should respond within one business day, and stale pull requests get a reminder bot message. Small docs-only changes can merge with one approval.",
+      "keywords": [
+        "code review",
+        "approvals",
+        "merge rules",
+        "PR review",
+        "reviewers",
+        "review policy"
+      ]
+    },
+    {
+      "id": "a10",
+      "content": "Unit test coverage must stay at or above 80 percent for every service.",
+      "keywords": [
+        "test coverage",
+        "coverage gate",
+        "unit tests",
+        "quality bar",
+        "coverage threshold",
+        "testing standard"
+      ]
+    },
+    {
+      "id": "a11",
+      "content": "The QA lead is Sam Ortiz, who owns the end-to-end test suite.",
+      "keywords": [
+        "QA",
+        "end-to-end tests",
+        "test owner",
+        "e2e",
+        "testing lead",
+        "test suite"
+      ]
+    },
+    {
+      "id": "a12",
+      "content": "Logs are structured JSON and include a trace ID on every line.",
+      "keywords": [
+        "logging",
+        "log format",
+        "log lines",
+        "tracing",
+        "observability",
+        "debug logs"
+      ]
+    },
+    {
+      "id": "a13",
+      "content": "Errors are reported to Sentry, and any error that fires more than fifty times in an hour opens an incident ticket. Logs must never contain customer email addresses or card numbers, so use the redaction helper. Engineers may raise the log level to DEBUG while investigating, but must reset it within one hour. Error messages returned to clients use the stable error codes listed in the API docs.",
+      "keywords": [
+        "error tracking",
+        "alerts",
+        "exceptions",
+        "PII logging",
+        "redaction",
+        "debugging"
+      ]
+    },
+    {
+      "id": "a14",
+      "content": "Public endpoints are REST with JSON, while internal calls use gRPC.",
+      "keywords": [
+        "public API",
+        "internal calls",
+        "protocol",
+        "endpoints",
+        "service communication",
+        "API style"
+      ]
+    },
+    {
+      "id": "a15",
+      "content": "Priya leads engineering and sets technical direction, working in UTC+1.",
+      "keywords": [
+        "tech lead",
+        "leader",
+        "who decides",
+        "eng manager",
+        "timezone",
+        "decision maker"
+      ]
+    },
+    {
+      "id": "a16",
+      "content": "Tomas is the SRE on-call coordinator and works US Pacific hours.",
+      "keywords": [
+        "SRE",
+        "ops",
+        "on-call coordinator",
+        "infrastructure lead",
+        "availability",
+        "working hours"
+      ]
+    },
+    {
+      "id": "a17",
+      "content": "Dana leads the frontend team and reviews all design system changes.",
+      "keywords": [
+        "frontend lead",
+        "design system",
+        "UI reviews",
+        "web team",
+        "client team",
+        "design review"
+      ]
+    },
+    {
+      "id": "a18",
+      "content": "On-call rotates weekly, and the primary has fifteen minutes to acknowledge a page before it escalates to the secondary. Handoffs happen on Monday mornings with a written summary of open issues. Pages that wake someone up must be logged in the on-call tracker. Anyone who is on call for a whole week gets a day off the following Monday.",
+      "keywords": [
+        "on-call",
+        "pager",
+        "escalation",
+        "rotation",
+        "handoff",
+        "night pages"
+      ]
+    },
+    {
+      "id": "a19",
+      "content": "API docs are generated from the OpenAPI spec and published at /docs.",
+      "keywords": [
+        "API documentation",
+        "swagger",
+        "reference docs",
+        "spec",
+        "endpoint docs",
+        "docs page"
+      ]
+    },
+    {
+      "id": "a20",
+      "content": "Secrets are stored in a managed vault, and no credentials may be committed to the repository, even in test files. Each service gets its own scoped token, rotated every ninety days. If a secret leaks, the on-call engineer rotates it within one hour and posts in the security channel. Local development uses a sample env file that contains only dummy values.",
+      "keywords": [
+        "secrets management",
+        "credentials",
+        "keys",
+        "config secrets",
+        "env variables",
+        "credential storage"
+      ]
+    },
+    {
+      "id": "a21",
+      "content": "Dependency updates are batched monthly, and Dependabot opens the pull requests.",
+      "keywords": [
+        "dependencies",
+        "package updates",
+        "library upgrades",
+        "version bumps",
+        "bot PRs",
+        "upgrade cadence"
+      ]
+    },
+    {
+      "id": "a22",
+      "content": "Rate limits are set at three hundred requests per minute per API key, and clients must back off exponentially on 429 responses. Rate limit rules live in the gateway config, and changing them needs two approvals. Before a big launch, the team raises the limits a week early and tells Tomas. Internal service accounts are exempt, but they still emit metrics.",
+      "keywords": [
+        "throttling",
+        "request quota",
+        "API limits",
+        "gateway",
+        "retry policy",
+        "launch prep"
+      ]
+    },
+    {
+      "id": "a23",
+      "content": "The health check endpoint is /healthz and is used by Kubernetes probes.",
+      "keywords": [
+        "health check",
+        "liveness",
+        "readiness",
+        "probe",
+        "service status",
+        "heartbeat"
+      ]
+    },
+    {
+      "id": "a24",
+      "content": "Every new service needs a design doc reviewed by Priya and Tomas before a repo is created. The doc covers API sketches, data models, and failure handling. New engineers may not push to main during their first week, and they submit changes to a feature branch for their mentor. Design docs are archived in the engineering wiki after approval.",
+      "keywords": [
+        "design doc",
+        "new service",
+        "RFC",
+        "project kickoff",
+        "onboarding",
+        "technical design"
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "message_index": 0,
+      "query": "What language are the backend services written in?"
+    },
+    {
+      "message_index": 1,
+      "query": "Which framework does the web frontend use?"
+    },
+    {
+      "message_index": 2,
+      "query": "Is there a cache TTL for hot reads?"
+    },
+    {
+      "message_index": 3,
+      "query": "Where do the API docs get published?"
+    },
+    {
+      "message_index": 4,
+      "query": "What's the required unit test coverage?"
+    },
+    {
+      "message_index": 5,
+      "query": "How many approvals does a pull request need?"
+    },
+    {
+      "message_index": 6,
+      "query": "What's the health check path?"
+    },
+    {
+      "message_index": 7,
+      "query": "How many requests per minute per API key?"
+    },
+    {
+      "message_index": 8,
+      "query": "When do production releases go out?"
+    },
+    {
+      "message_index": 9,
+      "query": "Who is the QA lead?"
+    },
+    {
+      "message_index": 10,
+      "query": "Who's the eng lead, and who coordinates on-call?"
+    },
+    {
+      "message_index": 11,
+      "query": "Do new services need a design doc, and do PRs need approvals?"
+    },
+    {
+      "message_index": 12,
+      "query": "What's the migration process, and how are secrets handled?"
+    },
+    {
+      "message_index": 13,
+      "query": "What's the logging format, and what's the error tracking tool?"
+    },
+    {
+      "message_index": 14,
+      "query": "Users keep typing in the search box and it's slow. What should I build on?"
+    },
+    {
+      "message_index": 15,
+      "query": "A customer's integration keeps hitting limits. What's the rule?"
+    },
+    {
+      "message_index": 16,
+      "query": "I got paged at 3 a.m. What's the timeline for acknowledging it?"
+    },
+    {
+      "message_index": 17,
+      "query": "My new service needs a repo. What must I do first?"
+    },
+    {
+      "message_index": 18,
+      "query": "Add a new public endpoint for listing invoices."
+    },
+    {
+      "message_index": 19,
+      "query": "Write a migration that adds a column to the accounts table."
+    },
+    {
+      "message_index": 20,
+      "query": "Add a feature flag for the new dashboard and plan the rollout."
+    },
+    {
+      "message_index": 21,
+      "query": "Put the new API key in the config for the worker service."
+    },
+    {
+      "message_index": 22,
+      "query": "Set up a health probe for the billing worker."
+    },
+    {
+      "message_index": 23,
+      "query": "Create a feature branch for ticket ENG-412."
+    },
+    {
+      "message_index": 24,
+      "query": "How many engineers are on the team?"
+    },
+    {
+      "message_index": 25,
+      "query": "What's Priya's favorite coffee?"
+    },
+    {
+      "message_index": 26,
+      "query": "How much did we pay for cloud hosting last month?"
+    },
+    {
+      "message_index": 27,
+      "query": "Which cloud region is the database in?"
+    },
+    {
+      "message_index": 28,
+      "query": "Does Dana like Rust?"
+    },
+    {
+      "message_index": 29,
+      "query": "When is the next company offsite?"
+    },
+    {
+      "message_index": 30,
+      "query": "Hey Priya!"
+    },
+    {
+      "message_index": 31,
+      "query": "Thanks, will do."
+    },
+    {
+      "message_index": 32,
+      "query": "Morning, Tomas."
+    },
+    {
+      "message_index": 33,
+      "query": "Got it, pushing now."
+    },
+    {
+      "message_index": 34,
+      "query": "Dana's new UI looks sharp, nice work."
+    },
+    {
+      "message_index": 35,
+      "query": "Have a good one, see you Monday."
+    }
+  ]
+}

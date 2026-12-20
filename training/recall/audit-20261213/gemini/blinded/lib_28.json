@@ -1,0 +1,439 @@
+{
+  "library": "lib_28",
+  "facts": [
+    {
+      "id": "a1",
+      "content": "Das Backend ist in Kotlin geschrieben und läuft mit Spring Boot.",
+      "keywords": [
+        "Backend",
+        "Serverseite",
+        "Programmiersprache",
+        "Framework",
+        "Dienst",
+        "JVM"
+      ]
+    },
+    {
+      "id": "a2",
+      "content": "Das Frontend ist in TypeScript geschrieben und nutzt Vue 3.",
+      "keywords": [
+        "Oberfläche",
+        "Frontend",
+        "Web-Client",
+        "UI-Framework",
+        "Browser-App",
+        "Client-Code"
+      ]
+    },
+    {
+      "id": "a3",
+      "content": "Datenbankänderungen laufen ausschließlich über Migrationsskripte, die Jonas prüft. Manuelle Änderungen in der Produktionsdatenbank sind verboten. Jede Migration braucht ein Rückrollskript und muss zuerst in der Staging-Umgebung laufen. Große Tabellenänderungen finden nur nachts zwischen zwei und vier Uhr statt.",
+      "keywords": [
+        "Datenbank",
+        "Schema",
+        "Migration",
+        "Produktionsdaten",
+        "Tabellen",
+        "Änderungen"
+      ]
+    },
+    {
+      "id": "a4",
+      "content": "Häufige Leseabfragen werden standardmäßig zehn Minuten im Cache gehalten.",
+      "keywords": [
+        "Cache",
+        "Abfragen",
+        "Performance",
+        "Zwischenspeicher",
+        "Lesezugriffe",
+        "Caching"
+      ]
+    },
+    {
+      "id": "a5",
+      "content": "Die Volltextsuche läuft über eine eigene Suchmaschine, LIKE-Abfragen sind für die Suche verboten.",
+      "keywords": [
+        "Suche",
+        "Volltext",
+        "Suchfunktion",
+        "Filter",
+        "Suchbegriff",
+        "Suchindex"
+      ]
+    },
+    {
+      "id": "a6",
+      "content": "Deployments laufen in Containern auf einem Cluster, jede neue Version startet zuerst als Canary.",
+      "keywords": [
+        "Deployment",
+        "Container",
+        "Cluster",
+        "Rollout",
+        "Release-Weg",
+        "Infrastruktur"
+      ]
+    },
+    {
+      "id": "a7",
+      "content": "Produktionsreleases erfolgen dienstags und donnerstags zwischen zehn und zwölf Uhr, freitags nie. Ein Canary erhält fünf Prozent des Traffics für dreißig Minuten, bevor der Rollout vollständig wird. Hotfixes dürfen das Zeitfenster mit Jonas' Freigabe und einer schriftlichen Notiz verlassen. Steigt die Fehlerquote während des Rollouts über null Komma eins Prozent, wird automatisch zurückgerollt.",
+      "keywords": [
+        "Release-Fenster",
+        "Auslieferung",
+        "Hotfix",
+        "Rollback",
+        "Veröffentlichung",
+        "Deployplan"
+      ]
+    },
+    {
+      "id": "a8",
+      "content": "Branches sind kurzlebig und heißen nach der Ticketnummer mit dem Präfix feature/.",
+      "keywords": [
+        "Branch",
+        "Git-Branch",
+        "Ticket",
+        "Branchname",
+        "Namenskonvention",
+        "Entwicklungszweig"
+      ]
+    },
+    {
+      "id": "a9",
+      "content": "Jeder Pull Request braucht zwei Freigaben, und der Autor darf seine Änderung nicht selbst mergen. Änderungen an Abrechnung oder Authentifizierung benötigen zusätzlich die Freigabe von Jonas. Reviewer antworten innerhalb eines Werktags, liegende Pull Requests bekommen eine Erinnerung. Reine Dokumentationsänderungen dürfen mit einer Freigabe gemergt werden.",
+      "keywords": [
+        "Code-Review",
+        "Freigabe",
+        "Merge",
+        "Pull Request",
+        "Reviewer",
+        "Review-Regeln"
+      ]
+    },
+    {
+      "id": "a10",
+      "content": "Die Unit-Test-Abdeckung muss für jeden Dienst mindestens achtzig Prozent betragen.",
+      "keywords": [
+        "Testabdeckung",
+        "Coverage",
+        "Unit-Tests",
+        "Qualitätsschwelle",
+        "Testquote",
+        "Teststandard"
+      ]
+    },
+    {
+      "id": "a11",
+      "content": "Kerstin verantwortet die Qualitätssicherung und die End-to-End-Tests.",
+      "keywords": [
+        "QA",
+        "Qualitätssicherung",
+        "Testverantwortung",
+        "E2E",
+        "Testteam",
+        "Testleitung"
+      ]
+    },
+    {
+      "id": "a12",
+      "content": "Logs werden als JSON geschrieben und enthalten in jeder Zeile eine Trace-ID.",
+      "keywords": [
+        "Logging",
+        "Logformat",
+        "Protokoll",
+        "Tracing",
+        "Beobachtbarkeit",
+        "Logzeilen"
+      ]
+    },
+    {
+      "id": "a13",
+      "content": "Fehler werden an Sentry gemeldet; tritt derselbe Fehler mehr als fünfzigmal pro Stunde auf, wird ein Incident-Ticket eröffnet. Logs dürfen nie E-Mail-Adressen oder Kartennummern enthalten und müssen die Maskierungsfunktion nutzen. Während einer Analyse darf das Log-Level auf DEBUG gesetzt werden, es muss aber innerhalb einer Stunde zurückgesetzt werden. Fehlermeldungen an Clients verwenden die dokumentierten stabilen Fehlercodes.",
+      "keywords": [
+        "Fehlerüberwachung",
+        "Alarm",
+        "Ausnahmen",
+        "Maskierung",
+        "Debugging",
+        "Fehlerbehandlung"
+      ]
+    },
+    {
+      "id": "a14",
+      "content": "Öffentliche Schnittstellen sind REST mit JSON, interne Aufrufe laufen über gRPC.",
+      "keywords": [
+        "Schnittstelle",
+        "API",
+        "interne Aufrufe",
+        "Protokoll",
+        "Endpunkte",
+        "Kommunikation"
+      ]
+    },
+    {
+      "id": "a15",
+      "content": "Jonas ist der technische Leiter und trifft die Architekturentscheidungen.",
+      "keywords": [
+        "Teamleitung",
+        "Entscheidungen",
+        "Verantwortung",
+        "Lead",
+        "Chef",
+        "Zuständigkeit"
+      ]
+    },
+    {
+      "id": "a16",
+      "content": "Yusuf koordiniert den Bereitschaftsdienst und arbeitet vor allem vormittags.",
+      "keywords": [
+        "DevOps",
+        "Bereitschaft",
+        "Erreichbarkeit",
+        "Infrastruktur",
+        "Koordination",
+        "Arbeitszeit"
+      ]
+    },
+    {
+      "id": "a17",
+      "content": "Die Änderungen am Designsystem prüft die Frontend-Leitung, Sabine Roth.",
+      "keywords": [
+        "Designsystem",
+        "UI-Review",
+        "Frontend-Leitung",
+        "Oberflächenprüfung",
+        "Designfragen",
+        "Design"
+      ]
+    },
+    {
+      "id": "a18",
+      "content": "Der Bereitschaftsdienst wechselt wöchentlich, und die erste Ebene hat fünfzehn Minuten Zeit, eine Meldung zu bestätigen, bevor sie an die zweite Ebene eskaliert. Übergaben finden montags morgens mit einer schriftlichen Liste offener Punkte statt. Jede nächtliche Alarmierung muss im Bereitschaftsprotokoll stehen. Wer eine ganze Woche Bereitschaft hatte, bekommt den folgenden Montag frei.",
+      "keywords": [
+        "Bereitschaft",
+        "Alarmierung",
+        "Eskalation",
+        "Rotation",
+        "Übergabe",
+        "Nachtdienst"
+      ]
+    },
+    {
+      "id": "a19",
+      "content": "Die API-Dokumentation wird aus der OpenAPI-Spezifikation erzeugt und unter /docs veröffentlicht.",
+      "keywords": [
+        "API-Doku",
+        "Schnittstellendoku",
+        "Referenz",
+        "Spezifikation",
+        "Dokumentationsseite",
+        "automatisch"
+      ]
+    },
+    {
+      "id": "a20",
+      "content": "Geheimnisse werden in einem verwalteten Tresor gespeichert; Zugangsdaten dürfen niemals ins Repository, auch nicht in Testdateien. Jeder Dienst erhält ein eigenes, eingeschränktes Token, das alle neunzig Tage erneuert wird. Bei einem Leak rotiert der Bereitschaftsingenieur das Geheimnis innerhalb einer Stunde und meldet es im Sicherheitskanal. Die lokale Entwicklung nutzt eine Beispieldatei mit Platzhaltern.",
+      "keywords": [
+        "Secrets",
+        "Zugangsdaten",
+        "Schlüssel",
+        "Konfiguration",
+        "Umgebungsvariablen",
+        "Credentials"
+      ]
+    },
+    {
+      "id": "a21",
+      "content": "Abhängigkeiten werden einmal im Monat gesammelt aktualisiert, die Pull Requests dafür kommen vom Bot.",
+      "keywords": [
+        "Abhängigkeiten",
+        "Paket-Updates",
+        "Bibliotheken",
+        "Versionen",
+        "Bot",
+        "Update-Rhythmus"
+      ]
+    },
+    {
+      "id": "a22",
+      "content": "Ratenlimits liegen bei dreihundert Anfragen pro Minute und API-Schlüssel, Clients müssen bei Antworten mit Status 429 exponentiell warten. Die Regeln stehen in der Gateway-Konfiguration, Änderungen brauchen zwei Freigaben. Vor einem großen Launch hebt das Team die Limits eine Woche vorher an und informiert Yusuf. Interne Dienstkonten sind ausgenommen, senden aber trotzdem Metriken.",
+      "keywords": [
+        "Limit",
+        "Drosselung",
+        "Anfragen",
+        "Gateway",
+        "Wiederholung",
+        "Lastspitze"
+      ]
+    },
+    {
+      "id": "a23",
+      "content": "Der Health-Check-Endpunkt ist unter /healthz erreichbar und wird von den Kubernetes-Probes genutzt.",
+      "keywords": [
+        "Health-Check",
+        "Lebendigkeit",
+        "Readiness",
+        "Probe",
+        "Dienststatus",
+        "Heartbeat"
+      ]
+    },
+    {
+      "id": "a24",
+      "content": "Jeder neue Dienst braucht ein Design-Dokument, das Jonas und Yusuf prüfen, bevor ein Repository angelegt wird. Das Dokument enthält API-Skizzen, Datenmodelle und das Verhalten bei Fehlern. Neue Mitarbeitende dürfen in der ersten Woche nicht direkt in den Hauptzweig pushen und reichen Änderungen über einen Feature-Branch für ihren Mentor ein.",
+      "keywords": [
+        "Design-Dokument",
+        "neuer Dienst",
+        "RFC",
+        "Projektstart",
+        "Onboarding",
+        "technischer Entwurf"
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "message_index": 0,
+      "query": "Welche Programmiersprache hat das Backend?"
+    },
+    {
+      "message_index": 1,
+      "query": "Womit ist das Frontend geschrieben?"
+    },
+    {
+      "message_index": 2,
+      "query": "Wie lange bleiben Abfragen im Cache?"
+    },
+    {
+      "message_index": 3,
+      "query": "Wo steht die API-Dokumentation?"
+    },
+    {
+      "message_index": 4,
+      "query": "Wie viel Testabdeckung brauchen wir?"
+    },
+    {
+      "message_index": 5,
+      "query": "Wie viele Freigaben braucht ein Pull Request?"
+    },
+    {
+      "message_index": 6,
+      "query": "Wie lautet der Health-Check-Pfad?"
+    },
+    {
+      "message_index": 7,
+      "query": "Wie viele Anfragen pro Minute erlaubt das Gateway?"
+    },
+    {
+      "message_index": 8,
+      "query": "Wann gehen Produktionsreleases raus?"
+    },
+    {
+      "message_index": 9,
+      "query": "Wer leitet die QA?"
+    },
+    {
+      "message_index": 10,
+      "query": "Wer ist technischer Leiter, und wer koordiniert den Bereitschaftsdienst?"
+    },
+    {
+      "message_index": 11,
+      "query": "Braucht ein neuer Dienst ein Design-Dokument, und brauchen PRs Freigaben?"
+    },
+    {
+      "message_index": 12,
+      "query": "Wie laufen Datenbankänderungen ab, und wie gehen wir mit Geheimnissen um?"
+    },
+    {
+      "message_index": 13,
+      "query": "Welches Logformat nutzen wir, und welches Tool für Fehler?"
+    },
+    {
+      "message_index": 14,
+      "query": "Die Suche im Shop ist träge, worauf sollte ich aufbauen?"
+    },
+    {
+      "message_index": 15,
+      "query": "Ein Kunde wird ständig ausgebremst, was ist die Regel?"
+    },
+    {
+      "message_index": 16,
+      "query": "Ich wurde nachts alarmiert, wie lange habe ich Zeit zu bestätigen?"
+    },
+    {
+      "message_index": 17,
+      "query": "Mein neuer Dienst braucht ein Repository. Was muss ich zuerst tun?"
+    },
+    {
+      "message_index": 18,
+      "query": "Schreib einen neuen öffentlichen Endpunkt für die Rechnungsliste."
+    },
+    {
+      "message_index": 19,
+      "query": "Schreib eine Migration, die eine Spalte in die Accounts-Tabelle einfügt."
+    },
+    {
+      "message_index": 20,
+      "query": "Plane den Rollout eines neuen Dashboards."
+    },
+    {
+      "message_index": 21,
+      "query": "Trag den neuen API-Schlüssel in die Konfiguration des Workers ein."
+    },
+    {
+      "message_index": 22,
+      "query": "Richte eine Health-Probe für den Billing-Worker ein."
+    },
+    {
+      "message_index": 23,
+      "query": "Lege einen Feature-Branch für Ticket ENG-412 an."
+    },
+    {
+      "message_index": 24,
+      "query": "Wie viele Entwickler arbeiten im Team?"
+    },
+    {
+      "message_index": 25,
+      "query": "Welchen Kaffee trinkt Jonas am liebsten?"
+    },
+    {
+      "message_index": 26,
+      "query": "Was haben wir letzten Monat für Cloud-Hosting bezahlt?"
+    },
+    {
+      "message_index": 27,
+      "query": "In welcher Region liegt die Datenbank?"
+    },
+    {
+      "message_index": 28,
+      "query": "Mag Sabine Roth Rust?"
+    },
+    {
+      "message_index": 29,
+      "query": "Wann ist das nächste Teamfest?"
+    },
+    {
+      "message_index": 30,
+      "query": "Hey Jonas!"
+    },
+    {
+      "message_index": 31,
+      "query": "Danke, klingt gut."
+    },
+    {
+      "message_index": 32,
+      "query": "Morgen, Yusuf."
+    },
+    {
+      "message_index": 33,
+      "query": "Alles klar, ich kümmere mich."
+    },
+    {
+      "message_index": 34,
+      "query": "Sabine, das neue Designsystem sieht richtig gut aus."
+    },
+    {
+      "message_index": 35,
+      "query": "Schönes Wochenende, bis Montag!"
+    }
+  ]
+}

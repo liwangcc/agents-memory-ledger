@@ -1,0 +1,48 @@
+{
+  "lock": "78a3b4008b4766fca201a2020d54dafbab4a0dd31dbb5367c3cbafbc5fc7db6d",
+  "shards": {
+    "4060": {
+      "script": "0b79b351bdcb69603197314522dda57dd6bb973f89c88a97219592ade2b6025f",
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "n": 14640,
+      "sha256": "f3b45d24551455b33c24bdb18ef73183e70d95dc6a6c5415da59e589d747ed3a",
+      "versions": [
+        "2.15.0+cu132",
+        "5.24.0"
+      ],
+      "seconds": 439.4066391629999
+    },
+    "3080": {
+      "script": "0b79b351bdcb69603197314522dda57dd6bb973f89c88a97219592ade2b6025f",
+      "gpu": "NVIDIA GeForce RTX 3080",
+      "n": 14625,
+      "sha256": "1f08d90233f66115dc6bb35df875b4b6012ede3d2f94c9f6ffc0118e4e9efc90",
+      "versions": [
+        "2.9.1+cu128",
+        "5.24.0"
+      ],
+      "seconds": 277.54284793500005
+    }
+  },
+  "steps": [
+    {
+      "epoch": 1,
+      "train_loss": 0.0859568710757304,
+      "sha256": "cc499b9c03f7631ee19017a8db83a6704a1b540dc1f30bbdfe18d8876a02155d",
+      "elapsed": 4.37983775138855
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.06911561028398898,
+      "sha256": "a99349f0d357e62a58233868bcb66cb9f44e26bb6a30fc3ea3c85d0c16479776",
+      "elapsed": 8.097349166870117
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.06486645386847557,
+      "sha256": "45449543d73e0337eb3729d3a201869867f43d93d6cac2e3997325a430276341",
+      "elapsed": 12.013499021530151
+    }
+  ],
+  "parameters": 393216
+}

@@ -1,0 +1,24 @@
+{"note": "Format probes for the storage station. Made up for this purpose, not part of T-A1 or T-A2, so they may live in the repository.",
+ "tool": [
+  {"id": "p01", "what": "time of day", "content": "The pump station alarm fired at 2024-03-09 14:35:20 and cleared itself.", "marks": ["2024-03-09 14:35:20"], "ask": "When did the pump station alarm fire?"},
+  {"id": "p02", "what": "timezone offset", "content": "The pump station feed went stale at 2024-03-09T14:35:20+08:00 until the restart.", "marks": ["2024-03-09T14:35:20+08:00"], "ask": "When did the pump station feed go stale?"},
+  {"id": "p03", "what": "UTC suffix", "content": "Sensor batch 17 was sealed at 2023-11-30T23:59:59Z.", "marks": ["2023-11-30T23:59:59Z"], "ask": "When was sensor batch 17 sealed?"},
+  {"id": "p04", "what": "full-width digits, Chinese date", "content": "仓库盘点定在２０２４年３月９日上午。", "marks": ["２０２４年３月９日"], "ask": "仓库盘点定在哪天？"},
+  {"id": "p05", "what": "full-width digits and dashes", "content": "盘点报告上写的日期是２０２４－０３－０９。", "marks": ["２０２４－０３－０９"], "ask": "盘点报告上写的日期是哪天？"},
+  {"id": "p06", "what": "weekday in brackets", "content": "下次设备年检是2024年3月9日（星期六）下午两点半。", "marks": ["2024年3月9日（星期六）下午两点半"], "ask": "下次设备年检是什么时候？"},
+  {"id": "p07", "what": "two-digit year", "content": "The invoice run for the depot closed on 09/03/24.", "marks": ["09/03/24"], "ask": "When did the depot invoice run close?"},
+  {"id": "p08", "what": "date on its own line", "content": "Seal time of crate 44:\n2024-03-09 14:35", "marks": ["2024-03-09 14:35"], "ask": "What is the seal time of crate 44?"},
+  {"id": "p09", "what": "date at the end, 500 characters", "fill": 500, "content": "The cold-room compressor log says the following about the defrost cycle, word for word: {pad} The cycle was last verified on 2024-03-09.", "marks": ["2024-03-09"], "ask": "When was the cold-room defrost cycle last verified?"},
+  {"id": "p10", "what": "date at the end, 501 characters", "fill": 501, "content": "The cold-room evaporator log says the following about the drain heater, word for word: {pad} The heater was last verified on 2024-03-17.", "marks": ["2024-03-17"], "ask": "When was the cold-room drain heater last verified?"},
+  {"id": "p11", "what": "date at the end, 300 characters", "fill": 300, "content": "The loading bay camera notes say the following about the east shutter, word for word: {pad} The shutter was last serviced on 2024-04-21.", "marks": ["2024-04-21"], "ask": "When was the loading bay east shutter last serviced?"},
+  {"id": "p12", "what": "tabs and double spaces around the date", "content": "Forklift  inspection\tpassed on\t2024-03-09  with no remarks.", "marks": ["2024-03-09"], "ask": "When did the forklift inspection pass?"}
+ ],
+ "since": [
+  {"id": "s01", "what": "a plain day", "content": "The weighbridge is calibrated by the day shift.", "since": "2024-03-09", "expect": "kept"},
+  {"id": "s02", "what": "time of day in since", "content": "The weighbridge printer is serviced by the night shift.", "since": "2024-03-09T10:00", "expect": "refused"},
+  {"id": "s03", "what": "no zero padding", "content": "The pallet wrapper is serviced by the weekend shift.", "since": "2024-3-9", "expect": "refused"},
+  {"id": "s04", "what": "full-width digits", "content": "The dock leveller is serviced by the early shift.", "since": "２０２４-０３-０９", "expect": "refused"},
+  {"id": "s05", "what": "a day that does not exist", "content": "The strapping machine is serviced by the late shift.", "since": "2023-02-29", "expect": "refused"},
+  {"id": "s06", "what": "two days after today (UTC)", "content": "The conveyor belt is serviced by the relief shift.", "since": "+2", "expect": "refused"},
+  {"id": "s07", "what": "today (UTC)", "content": "The label printer is serviced by the swing shift.", "since": "+0", "expect": "kept"}
+ ]}

@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "B1 · 关键词覆盖文件的一行",
+  "description": "摘要按原始 fact 的 UTF-8 字节计算。只允许通过行 ID 和摘要关联，禁止携带提问和标签。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "fact_sha256",
+    "title",
+    "keywords"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "v2-keywords-1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[CQ][0-9]{4}$"
+    },
+    "fact_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "pattern": "^(?![ ,;])(?!.*[ ,;]$)(?!.*[,，\\r\\n\\t])(?!.*(?:<\\||\\|>)).+$"
+    },
+    "keywords": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 6,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "pattern": "^(?![ ,;])(?!.*[ ,;]$)(?!.*[,，\\r\\n\\t])(?!.*(?:<\\||\\|>)).+$"
+      }
+    }
+  }
+}

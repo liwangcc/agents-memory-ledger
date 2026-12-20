@@ -1,0 +1,99 @@
+{
+ "registered": "2026-12-17T10:26:43-0500, after blind review and sealing, before any R-A2 sentence was sent to a model under test",
+ "set": {
+  "name": "R-A2",
+  "sha256": "d970a3540b8a923eaf5ee6393691148358cc487d9e0714960e05c6c3edafff86",
+  "workspaces": 8,
+  "facts": 480,
+  "questions": 240,
+  "fact_kinds": {
+   "rule": 160,
+   "fact": 120,
+   "pref": 80,
+   "decoy": 120
+  },
+  "categories": {
+   "T": 80,
+   "D": 48,
+   "M": 32,
+   "X": 32,
+   "E": 48
+  },
+  "question_languages": {
+   "zh": 120,
+   "en": 120
+  },
+  "yes_labels": 337,
+  "unsure_labels": 28,
+  "decoy_labels": 483,
+  "answerable_questions_holding_a_target_keyword": "18 of 192 (R-A1: 137 of 192)",
+  "custody": "sentences in the keeper memory directory recall-acceptance-2/; the repository holds ids and labels only",
+  "dedupe": "check.json: 0 near-duplicates between workspaces and against training/recall (507 files), R-A1, T-A1, T-A2 and the seen files",
+  "roles": {
+   "design": "eight Claude Opus subagents, one workspace each: facts, kinds, situation cards, intended labels",
+   "save": "four Claude Sonnet subagents, two workspaces each: titles and keywords from the fact text alone, with the current fact_store guidance; titles over 40 characters and keywords the write path refused were rewritten by the same saver after the tool's rejection, as in use",
+   "ask": "four Claude Sonnet subagents: messages from persona and situation only, no fact, title or keyword",
+   "label": "eight Claude Sonnet subagents: blind labels written before the designer's labels were read, then adjudication"
+  },
+  "review": {
+   "blind_yes_identical": 226,
+   "questions_changed": 10,
+   "flagged": []
+  }
+ },
+ "groups": {
+  "M0": {
+   "mode": "ledger",
+   "adapter": "models/recall-lora/adapter.safetensors 5cbe35ca4e4d38bc4dcbdfc607f1e7b8d12d59f9b73cde74e7eef1569e12bde8",
+   "profile": "standard"
+  },
+  "M1": {
+   "mode": "ledger-2b-int8",
+   "adapter": "models/instinct-2b/adapter-24l-e2.safetensors 3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2",
+   "profile": "instinct-2b-int8"
+  },
+  "M3": {
+   "mode": "ledger-2b-e3-int8",
+   "adapter": "results/recall-full-20261215/2b/e3.safetensors 5d1c236cde185b6a6c944d48f9d2ec37b2595ff1d824e43569497657232366ac",
+   "profile": "instinct-2b-int8"
+  }
+ },
+ "run": "RTX 4060 Laptop, one temp store per workspace, explicit source only, recall.semantic_timeout_ms 3000, each group once; a degraded or unjudged run voids the group (rerun whole, never spliced). The gate inputs are traced by a test-only sitecustomize that leaves results unchanged (checked on R-A1: 240/240).",
+ "metrics": "R-A1's: hit, convention_hit (T), complete (M), wrong_body, empty_fired (E), decoy_body; explicit; pooled labels decide, original labels reported beside",
+ "pooling": "every fact any group put in a body's top five that no label covers, judged blind (YES/NO/UNSURE) by a Claude Opus subagent that took no part in writing; YES joins yes, UNSURE joins unsure",
+ "verdicts": {
+  "M3_vs_M0": {
+   "tie": {
+    "hit": 3,
+    "convention_hit": 2,
+    "empty_fired": 2,
+    "wrong_body": 3,
+    "decoy_body": 3
+   },
+   "pass": "no line loses beyond its tie and at least one wins beyond it; McNemar on hit and convention_hit reported"
+  },
+  "M3_vs_M1": "no pass line (more recall and more noise are expected): report the extra hits, convention hits and wrong bodies, wrong bodies per extra hit, and McNemar on hit; the user decides"
+ },
+ "also_reported": [
+  "hits on the answerable questions holding no target keyword, per group",
+  "old-guidance arm: M0, M1 and M3 once more with titles and keywords from the old fact_store guidance (keys-old-Wn.json, same facts and questions); compared with each group's main run only, never pooled into the verdict"
+ ],
+ "gate_candidates": {
+  "added": "2026-12-17T10:28:12-0500, before any R-A2 run started",
+  "why": "R-A1 replay of traced gates (decide() with the traced inputs, no two-hop extras) showed the 2B rounds' curves differ mostly by calibration; the show threshold ADD = KEEP was fitted on the 0.6B judge",
+  "chosen_on": "R-A1 (already used) only; R-A2 is the held-out test",
+  "candidates": {
+   "M1_t0.10": {
+    "mode": "ledger-2b-int8",
+    "ADD": 0.1,
+    "KEEP": 0.1
+   },
+   "M3_t0.30": {
+    "mode": "ledger-2b-e3-int8",
+    "ADD": 0.3,
+    "KEEP": 0.3
+   }
+  },
+  "evaluation": "offline replay of the traced R-A2 gates of the main runs, against the same replay at 0.20 (two-hop extras left out on both sides); same metrics and pooled labels; reported beside the registered verdicts, which stay as written"
+ }
+}

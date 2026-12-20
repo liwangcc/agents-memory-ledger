@@ -1,0 +1,188 @@
+{
+  "audit": "74fab22760d1791cab43b61bbee5b5ab466c81d511e0a33d2d140484d60958ca",
+  "comparison": "be7a844f68c9be4548c4721604ded7ee6001cbf207cff8f388536618b7c2f164",
+  "files": {
+    "lme.json": "3e51f1f03543594ea24091a305c4c0f01aece18dcaeb9fcee4def7ef373fc1f5",
+    "locomo.json": "dc4fa6ffdce51e9cc1578386960b00d98dd5755ef09841055afcdfcf460e553f"
+  },
+  "frozen_sha256": "ff02eef8f0c02d52f8205ee5f03eb1058212e28114811131f6dcfa5f5d7f1ad6",
+  "parent": "0c368aec8a252e527c92e63e6a90c70eab5ab7f198459a093b5b300cbc25af55",
+  "public": {
+    "lme": {
+      "body_tokens": {
+        "challenge": 26577,
+        "daily": 16652,
+        "hindsight-local": 40640
+      },
+      "budget_ok": true,
+      "budget_remaining": 176,
+      "first_new_hit": {
+        "both": 1,
+        "pointer": 4
+      },
+      "hit_delta_vs_first": -1,
+      "metrics": {
+        "challenge": {
+          "all": 65,
+          "answerable": 72,
+          "bodies": 329,
+          "empty": 30,
+          "exact": 17,
+          "extra": 192,
+          "extra_answerable": 141,
+          "found": 137,
+          "hit": 71,
+          "latest_hit": 67,
+          "multi": 70,
+          "multi_all": 64,
+          "n": 102,
+          "noise_rows": 16,
+          "targets": 144
+        },
+        "daily": {
+          "all": 50,
+          "answerable": 72,
+          "bodies": 201,
+          "empty": 30,
+          "exact": 34,
+          "extra": 84,
+          "extra_answerable": 64,
+          "found": 117,
+          "hit": 66,
+          "latest_hit": 57,
+          "multi": 70,
+          "multi_all": 49,
+          "n": 102,
+          "noise_rows": 12,
+          "targets": 144
+        },
+        "hindsight-local": {
+          "all": 70,
+          "answerable": 72,
+          "bodies": 510,
+          "empty": 30,
+          "exact": 0,
+          "extra": 368,
+          "extra_answerable": 218,
+          "found": 142,
+          "hit": 72,
+          "latest_hit": 70,
+          "multi": 70,
+          "multi_all": 68,
+          "n": 102,
+          "noise_rows": 30,
+          "targets": 144
+        }
+      },
+      "paired": {
+        "gained_daily": 5,
+        "lost_daily": 0,
+        "off_target_pointers": 6,
+        "only_challenge": 0,
+        "only_reference": 1,
+        "pairs": 510,
+        "pointers": 9
+      },
+      "reference": "hindsight-local",
+      "sources": {
+        "bm25": 2,
+        "both": 86,
+        "first": 8,
+        "native": 201,
+        "pointer": 32
+      }
+    },
+    "locomo": {
+      "body_tokens": {
+        "challenge": 371747,
+        "daily": 201570,
+        "hindsight-local": 503139
+      },
+      "budget_ok": true,
+      "budget_remaining": 1688,
+      "first_new_hit": {
+        "bm25": 3,
+        "both": 31,
+        "pointer": 59
+      },
+      "hit_delta_vs_first": -60,
+      "metrics": {
+        "challenge": {
+          "all": 1007,
+          "answerable": 1527,
+          "bodies": 5860,
+          "empty": 0,
+          "exact": 22,
+          "extra": 4474,
+          "extra_answerable": 4474,
+          "found": 1386,
+          "hit": 1205,
+          "multi": 405,
+          "multi_all": 88,
+          "n": 1527,
+          "noise_rows": 0,
+          "targets": 2329,
+          "unlabelled": 459,
+          "unlabelled_bodies": 1583,
+          "unlabelled_with_text": 427
+        },
+        "daily": {
+          "all": 925,
+          "answerable": 1527,
+          "bodies": 3026,
+          "empty": 0,
+          "exact": 358,
+          "extra": 1782,
+          "extra_answerable": 1782,
+          "found": 1244,
+          "hit": 1112,
+          "multi": 405,
+          "multi_all": 61,
+          "n": 1527,
+          "noise_rows": 0,
+          "targets": 2329,
+          "unlabelled": 459,
+          "unlabelled_bodies": 486,
+          "unlabelled_with_text": 276
+        },
+        "hindsight-local": {
+          "all": 1050,
+          "answerable": 1527,
+          "bodies": 7635,
+          "empty": 0,
+          "exact": 1,
+          "extra": 6162,
+          "extra_answerable": 6162,
+          "found": 1473,
+          "hit": 1265,
+          "multi": 405,
+          "multi_all": 96,
+          "n": 1527,
+          "noise_rows": 0,
+          "targets": 2329,
+          "unlabelled": 459,
+          "unlabelled_bodies": 2295,
+          "unlabelled_with_text": 459
+        }
+      },
+      "paired": {
+        "gained_daily": 93,
+        "lost_daily": 0,
+        "off_target_pointers": 359,
+        "only_challenge": 86,
+        "only_reference": 146,
+        "pairs": 7635,
+        "pointers": 420
+      },
+      "reference": "hindsight-local",
+      "sources": {
+        "bm25": 106,
+        "both": 1363,
+        "first": 250,
+        "native": 3026,
+        "pointer": 1115
+      }
+    }
+  },
+  "tokenizer": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42"
+}

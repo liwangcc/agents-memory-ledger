@@ -1,0 +1,204 @@
+{
+ "rows": [
+  {
+   "extra": 6069,
+   "found": 1566,
+   "full": 1111,
+   "hit": 1327,
+   "hit1": 1061,
+   "latest": 0,
+   "many_full": 121,
+   "mrr": 0.7667,
+   "n": 1527,
+   "name": "pool alone, five",
+   "pairs": 0.0,
+   "shown": 7635
+  },
+  {
+   "extra": 3315,
+   "found": 1526,
+   "full": 1083,
+   "hit": 1311,
+   "hit1": 1061,
+   "latest": 0,
+   "many_full": 106,
+   "mrr": 0.7631,
+   "n": 1527,
+   "name": "pool alone, gap 3",
+   "pairs": 0.0,
+   "shown": 4841
+  },
+  {
+   "extra": 6037,
+   "found": 1598,
+   "full": 1133,
+   "hit": 1347,
+   "hit1": 1073,
+   "latest": 0,
+   "many_full": 126,
+   "mrr": 0.7761,
+   "n": 1527,
+   "name": "with neighbours within 1, five",
+   "pairs": 6.1,
+   "shown": 7635
+  },
+  {
+   "extra": 3334,
+   "found": 1556,
+   "full": 1103,
+   "hit": 1330,
+   "hit1": 1073,
+   "latest": 0,
+   "many_full": 110,
+   "mrr": 0.7721,
+   "n": 1527,
+   "name": "with neighbours within 1, gap 3",
+   "pairs": 6.1,
+   "shown": 4890
+  },
+  {
+   "extra": 3331,
+   "found": 1528,
+   "full": 1085,
+   "hit": 1313,
+   "hit1": 1061,
+   "latest": 0,
+   "many_full": 106,
+   "mrr": 0.7637,
+   "n": 1527,
+   "name": "gap 3, then neighbours within 1 read with the best two attached, from 4",
+   "pairs": 6.1,
+   "shown": 4859
+  },
+  {
+   "extra": 3437,
+   "found": 1534,
+   "full": 1091,
+   "hit": 1317,
+   "hit1": 1061,
+   "latest": 0,
+   "many_full": 108,
+   "mrr": 0.7645,
+   "n": 1527,
+   "name": "gap 3, then neighbours within 1 read with the best two attached, from 3",
+   "pairs": 6.1,
+   "shown": 4971
+  },
+  {
+   "extra": 3714,
+   "found": 1541,
+   "full": 1097,
+   "hit": 1320,
+   "hit1": 1061,
+   "latest": 0,
+   "many_full": 111,
+   "mrr": 0.7651,
+   "n": 1527,
+   "name": "gap 3, then neighbours within 1 read with the best two attached, from 2",
+   "pairs": 6.1,
+   "shown": 5255
+  },
+  {
+   "extra": 5997,
+   "found": 1638,
+   "full": 1159,
+   "hit": 1366,
+   "hit1": 1078,
+   "latest": 0,
+   "many_full": 137,
+   "mrr": 0.7824,
+   "n": 1527,
+   "name": "with neighbours within 2, five",
+   "pairs": 11.4,
+   "shown": 7635
+  },
+  {
+   "extra": 3356,
+   "found": 1587,
+   "full": 1124,
+   "hit": 1346,
+   "hit1": 1078,
+   "latest": 0,
+   "many_full": 119,
+   "mrr": 0.7778,
+   "n": 1527,
+   "name": "with neighbours within 2, gap 3",
+   "pairs": 11.4,
+   "shown": 4943
+  },
+  {
+   "extra": 3340,
+   "found": 1529,
+   "full": 1086,
+   "hit": 1314,
+   "hit1": 1061,
+   "latest": 0,
+   "many_full": 106,
+   "mrr": 0.764,
+   "n": 1527,
+   "name": "gap 3, then neighbours within 2 read with the best two attached, from 4",
+   "pairs": 11.4,
+   "shown": 4869
+  },
+  {
+   "extra": 3470,
+   "found": 1541,
+   "full": 1097,
+   "hit": 1321,
+   "hit1": 1061,
+   "latest": 0,
+   "many_full": 110,
+   "mrr": 0.7656,
+   "n": 1527,
+   "name": "gap 3, then neighbours within 2 read with the best two attached, from 3",
+   "pairs": 11.4,
+   "shown": 5011
+  },
+  {
+   "extra": 3849,
+   "found": 1558,
+   "full": 1105,
+   "hit": 1326,
+   "hit1": 1061,
+   "latest": 0,
+   "many_full": 114,
+   "mrr": 0.7666,
+   "n": 1527,
+   "name": "gap 3, then neighbours within 2 read with the best two attached, from 2",
+   "pairs": 11.4,
+   "shown": 5407
+  }
+ ],
+ "windows": {
+  "1": {
+   "ceiling": 1416,
+   "extra_pairs": 6.1,
+   "full_ceiling": 1237,
+   "full_vs_pool": {
+    "gained": 23,
+    "lost": 1,
+    "p": 0.0
+   },
+   "hit_vs_pool": {
+    "gained": 21,
+    "lost": 1,
+    "p": 0.0
+   }
+  },
+  "2": {
+   "ceiling": 1446,
+   "extra_pairs": 11.4,
+   "full_ceiling": 1302,
+   "full_vs_pool": {
+    "gained": 51,
+    "lost": 3,
+    "p": 0.0
+   },
+   "hit_vs_pool": {
+    "gained": 42,
+    "lost": 3,
+    "p": 0.0
+   }
+  }
+ }
+}

@@ -1,0 +1,57 @@
+{
+ "qwen checks gpt-2": {
+  "exam_right": 29,
+  "exam_misses_by_batch": {
+   "4": 1
+  },
+  "batches_to_redo": [],
+  "kept": 856,
+  "n": 860,
+  "strata": {
+   "plain/yes": {
+    "n": 120,
+    "kept": 120
+   },
+   "plain/no": {
+    "n": 120,
+    "kept": 118
+   },
+   "conditional/yes": {
+    "n": 80,
+    "kept": 80
+   },
+   "conditional/no": {
+    "n": 80,
+    "kept": 80
+   },
+   "general/yes": {
+    "n": 80,
+    "kept": 80
+   },
+   "general/no": {
+    "n": 80,
+    "kept": 80
+   },
+   "term/yes": {
+    "n": 60,
+    "kept": 60
+   },
+   "term/no": {
+    "n": 60,
+    "kept": 58
+   },
+   "twohop/bridge": {
+    "n": 60,
+    "kept": 60
+   },
+   "twohop/fact": {
+    "n": 60,
+    "kept": 60
+   },
+   "twohop/other": {
+    "n": 60,
+    "kept": 60
+   }
+  }
+ }
+}

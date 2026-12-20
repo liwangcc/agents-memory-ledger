@@ -1,0 +1,288 @@
+{
+  "latency": null,
+  "logits": {
+    "blue-logo": [
+      -8.875,
+      -13.125,
+      -11.75,
+      -10.875,
+      -13.125,
+      -11.875,
+      -12.0,
+      -13.25,
+      -12.25
+    ],
+    "blue-port": [
+      6.0,
+      -4.625,
+      -9.75,
+      -5.5,
+      -4.875,
+      -10.375,
+      -12.375,
+      -12.125,
+      -11.5
+    ],
+    "direct-address": [
+      -8.75,
+      -10.125,
+      -6.75,
+      -9.375,
+      -10.375,
+      -10.125,
+      -9.0,
+      -9.0,
+      5.75
+    ],
+    "direct-invoice": [
+      -7.875,
+      -8.75,
+      5.25,
+      -8.0,
+      -10.75,
+      -10.125,
+      -8.0,
+      -11.125,
+      -9.875
+    ],
+    "direct-owner": [
+      -7.375,
+      -9.0,
+      -9.0,
+      -4.625,
+      -9.0,
+      5.25,
+      -9.375,
+      -11.0,
+      -11.375
+    ],
+    "gallery-due": [
+      -10.375,
+      -12.375,
+      -9.0,
+      -10.0,
+      -13.125,
+      -10.875,
+      4.25,
+      -1.25,
+      -9.875
+    ],
+    "gallery-ticket": [
+      -8.875,
+      -10.25,
+      -7.625,
+      -9.125,
+      -11.875,
+      -9.25,
+      -9.0,
+      -11.375,
+      -10.625
+    ],
+    "green-port": [
+      -6.75,
+      -6.5,
+      -9.375,
+      -0.125,
+      -4.75,
+      -10.375,
+      -12.875,
+      -12.0,
+      -11.375
+    ],
+    "green-room": [
+      -8.75,
+      -9.625,
+      -9.375,
+      -6.625,
+      -12.75,
+      -9.25,
+      -13.5,
+      -11.625,
+      -10.875
+    ]
+  },
+  "results": {
+    "0.02": {
+      "metrics": {
+        "all": 4,
+        "answerable": 6,
+        "bodies": 7,
+        "empty": 3,
+        "exact": 7,
+        "extra": 0,
+        "extra_answerable": 0,
+        "found": 7,
+        "hit": 6,
+        "multi": 3,
+        "multi_all": 1,
+        "n": 9,
+        "noise_rows": 0,
+        "targets": 9
+      },
+      "shown": {
+        "blue-logo": [],
+        "blue-port": [
+          "blue-db"
+        ],
+        "direct-address": [
+          "printer-address"
+        ],
+        "direct-invoice": [
+          "amber-invoice"
+        ],
+        "direct-owner": [
+          "maple-owner"
+        ],
+        "gallery-due": [
+          "gallery",
+          "printer-deadline"
+        ],
+        "gallery-ticket": [],
+        "green-port": [
+          "green-db"
+        ],
+        "green-room": []
+      }
+    },
+    "0.05": {
+      "metrics": {
+        "all": 4,
+        "answerable": 6,
+        "bodies": 7,
+        "empty": 3,
+        "exact": 7,
+        "extra": 0,
+        "extra_answerable": 0,
+        "found": 7,
+        "hit": 6,
+        "multi": 3,
+        "multi_all": 1,
+        "n": 9,
+        "noise_rows": 0,
+        "targets": 9
+      },
+      "shown": {
+        "blue-logo": [],
+        "blue-port": [
+          "blue-db"
+        ],
+        "direct-address": [
+          "printer-address"
+        ],
+        "direct-invoice": [
+          "amber-invoice"
+        ],
+        "direct-owner": [
+          "maple-owner"
+        ],
+        "gallery-due": [
+          "gallery",
+          "printer-deadline"
+        ],
+        "gallery-ticket": [],
+        "green-port": [
+          "green-db"
+        ],
+        "green-room": []
+      }
+    },
+    "0.2": {
+      "metrics": {
+        "all": 3,
+        "answerable": 6,
+        "bodies": 5,
+        "empty": 3,
+        "exact": 6,
+        "extra": 0,
+        "extra_answerable": 0,
+        "found": 5,
+        "hit": 5,
+        "multi": 3,
+        "multi_all": 0,
+        "n": 9,
+        "noise_rows": 0,
+        "targets": 9
+      },
+      "shown": {
+        "blue-logo": [],
+        "blue-port": [
+          "blue-db"
+        ],
+        "direct-address": [
+          "printer-address"
+        ],
+        "direct-invoice": [
+          "amber-invoice"
+        ],
+        "direct-owner": [
+          "maple-owner"
+        ],
+        "gallery-due": [
+          "gallery"
+        ],
+        "gallery-ticket": [],
+        "green-port": [],
+        "green-room": []
+      }
+    },
+    "0.25": {
+      "metrics": {
+        "all": 3,
+        "answerable": 6,
+        "bodies": 5,
+        "empty": 3,
+        "exact": 6,
+        "extra": 0,
+        "extra_answerable": 0,
+        "found": 5,
+        "hit": 5,
+        "multi": 3,
+        "multi_all": 0,
+        "n": 9,
+        "noise_rows": 0,
+        "targets": 9
+      },
+      "shown": {
+        "blue-logo": [],
+        "blue-port": [
+          "blue-db"
+        ],
+        "direct-address": [
+          "printer-address"
+        ],
+        "direct-invoice": [
+          "amber-invoice"
+        ],
+        "direct-owner": [
+          "maple-owner"
+        ],
+        "gallery-due": [
+          "gallery"
+        ],
+        "gallery-ticket": [],
+        "green-port": [],
+        "green-room": []
+      }
+    }
+  },
+  "runtime": {
+    "allocated_mib": 1220.18310546875,
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "reserved_mib": 1348.0,
+    "seconds": 0.8296272839943413
+  },
+  "signature": {
+    "adapter_sha256": "53e70963711ddb679c20f45237bbbbe7419def57bbf5fee1f59448be04c22228",
+    "cuts": {
+      "budget": 0.25,
+      "original": 0.2,
+      "primary": 0.05,
+      "recall_floor": 0.02
+    },
+    "frozen_sha256": "0c368aec8a252e527c92e63e6a90c70eab5ab7f198459a093b5b300cbc25af55",
+    "inputs_sha256": "232288a21856738c9ccb64c1648679116b65143c98b32222f6ac71c1a4711eb6",
+    "profile": "standard",
+    "runner_sha256": "d29199201b36f392bb468c3bef3c81484b9ddd49e82637a573ef770a39baa408",
+    "scorer_sha256": "09b7f26c4b203ddfd9f7bbfea40c37aabf42342f959ce389170bbf071cb8a742"
+  }
+}

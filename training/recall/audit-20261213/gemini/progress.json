@@ -1,0 +1,77 @@
+{
+  "auditor": "gemini",
+  "stage": "completed",
+  "scope": {
+    "libraries": 27,
+    "messages": 971,
+    "pairs": 23304,
+    "excluded_libraries": [
+      "lib_10",
+      "lib_20",
+      "lib_30"
+    ],
+    "excluded_messages": [
+      {
+        "library": "lib_05",
+        "message_index": 18
+      }
+    ]
+  },
+  "completed_libraries": [
+    "lib_01",
+    "lib_02",
+    "lib_03",
+    "lib_04",
+    "lib_05",
+    "lib_06",
+    "lib_07",
+    "lib_08",
+    "lib_09",
+    "lib_11",
+    "lib_12",
+    "lib_13",
+    "lib_14",
+    "lib_15",
+    "lib_16",
+    "lib_17",
+    "lib_18",
+    "lib_19",
+    "lib_21",
+    "lib_22",
+    "lib_23",
+    "lib_24",
+    "lib_25",
+    "lib_26",
+    "lib_27",
+    "lib_28",
+    "lib_29"
+  ],
+  "pending_libraries": [],
+  "completed_count": {
+    "libraries": 27,
+    "messages": 971,
+    "pairs": 23304
+  },
+  "coverage_ratio": 1.0,
+  "independent_frozen": true,
+  "independent_sha256": "6d59b63b5ddd2e512a229cec3a1d121702f1d518ce575759c46a1d3d272817c7",
+  "unblinded_comparison_completed": true,
+  "deliverables": {
+    "independent.jsonl": "971 lines, frozen prior to unblinding",
+    "independent.sha256": "SHA256 hash of independent.jsonl",
+    "disagreements.jsonl": "189 disagreement pairs (84 NO->YES, 3 YES->NO, 99 NO->UNCERTAIN, 3 YES->UNCERTAIN)",
+    "statistics.json": "Machine-readable confusion matrices, distributions, leakage and bias diagnostics",
+    "report.md": "Full Chinese audit report",
+    "progress.json": "Final audit progress and coverage record",
+    "sha256_verification.json": "Original 30 files SHA256 verification against manifest.json",
+    "blind_observations.md": "Phase 1 blind audit observations log",
+    "scripts/": [
+      "scripts/prepare_blind.py",
+      "scripts/manage_audit.py",
+      "scripts/compare_and_analyze.py",
+      "scripts/deep_bias_audit.py",
+      "scripts/finalize_outputs.py"
+    ]
+  },
+  "remaining_tasks": []
+}

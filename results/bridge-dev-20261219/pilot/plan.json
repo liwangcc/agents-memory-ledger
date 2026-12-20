@@ -1,0 +1,40 @@
+{
+  "arms": {
+    "A": [
+      false,
+      false,
+      5
+    ],
+    "B": [
+      true,
+      false,
+      5
+    ],
+    "C": [
+      false,
+      true,
+      5
+    ],
+    "D": [
+      true,
+      true,
+      5
+    ],
+    "V": [
+      false,
+      false,
+      10
+    ]
+  },
+  "cap": 128,
+  "params": {
+    "floor": 0.02,
+    "weak_limit": 3
+  },
+  "adapter": "db39cba3acb750d7c20de26e97455668d32105022afe242c70142392b902e01e",
+  "stores": "1d4d682a01bab97ea609512baab6c5f469a29617cf8443c8545c0b206dcdff17",
+  "scripts": {
+    "cases.py": "f47224cb61575a079c84d0fb3ab23a5f0b404f6ff381f66072d8519e0d4697af",
+    "run.py": "7c73c431ef152b94156a345f7e1177523efd3990006a739dc343e87df292b95d"
+  }
+}

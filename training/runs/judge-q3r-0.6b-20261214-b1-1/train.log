@@ -1,0 +1,48 @@
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   0%|          | 1/310 [00:01<09:59,  1.94s/it]Loading weights:   4%|▎         | 11/310 [00:02<00:41,  7.25it/s]Loading weights:   5%|▌         | 16/310 [00:02<00:27, 10.56it/s]Loading weights:   7%|▋         | 23/310 [00:02<00:16, 16.95it/s]Loading weights:   9%|▉         | 29/310 [00:02<00:13, 21.59it/s]Loading weights:  12%|█▏        | 36/310 [00:02<00:10, 27.39it/s]Loading weights:  13%|█▎        | 41/310 [00:02<00:08, 30.76it/s]Loading weights:  15%|█▌        | 47/310 [00:02<00:07, 34.27it/s]Loading weights:  17%|█▋        | 52/310 [00:02<00:06, 37.19it/s]Loading weights:  19%|█▊        | 58/310 [00:03<00:06, 39.83it/s]Loading weights:  20%|██        | 63/310 [00:03<00:05, 41.30it/s]Loading weights:  22%|██▏       | 68/310 [00:03<00:05, 41.98it/s]Loading weights:  24%|██▍       | 75/310 [00:03<00:05, 46.03it/s]Loading weights:  26%|██▌       | 81/310 [00:03<00:04, 46.12it/s]Loading weights:  28%|██▊       | 86/310 [00:03<00:04, 46.60it/s]Loading weights:  29%|██▉       | 91/310 [00:03<00:04, 47.11it/s]Loading weights:  31%|███       | 96/310 [00:03<00:04, 44.71it/s]Loading weights:  33%|███▎      | 101/310 [00:04<00:04, 42.54it/s]Loading weights:  35%|███▍      | 107/310 [00:04<00:04, 45.98it/s]Loading weights:  36%|███▋      | 113/310 [00:04<00:04, 46.02it/s]Loading weights:  38%|███▊      | 118/310 [00:04<00:04, 44.91it/s]Loading weights:  40%|███▉      | 123/310 [00:04<00:04, 43.27it/s]Loading weights:  41%|████▏     | 128/310 [00:04<00:04, 44.71it/s]Loading weights:  43%|████▎     | 133/310 [00:04<00:03, 46.09it/s]Loading weights:  45%|████▍     | 138/310 [00:04<00:03, 43.61it/s]Loading weights:  47%|████▋     | 146/310 [00:04<00:03, 50.60it/s]Loading weights:  49%|████▉     | 152/310 [00:05<00:03, 50.74it/s]Loading weights:  51%|█████     | 158/310 [00:05<00:03, 49.14it/s]Loading weights:  53%|█████▎    | 165/310 [00:05<00:02, 50.06it/s]Loading weights:  55%|█████▌    | 171/310 [00:05<00:03, 45.02it/s]Loading weights:  58%|█████▊    | 179/310 [00:05<00:02, 48.65it/s]Loading weights:  59%|█████▉    | 184/310 [00:05<00:02, 46.96it/s]Loading weights:  61%|██████▏   | 190/310 [00:05<00:02, 48.01it/s]Loading weights:  63%|██████▎   | 196/310 [00:05<00:02, 48.09it/s]Loading weights:  65%|██████▌   | 202/310 [00:06<00:02, 48.84it/s]Loading weights:  67%|██████▋   | 209/310 [00:06<00:01, 52.73it/s]Loading weights:  69%|██████▉   | 215/310 [00:06<00:01, 51.58it/s]Loading weights:  72%|███████▏  | 224/310 [00:06<00:01, 56.47it/s]Loading weights:  75%|███████▍  | 231/310 [00:06<00:01, 59.09it/s]Loading weights:  76%|███████▋  | 237/310 [00:06<00:01, 54.61it/s]Loading weights:  79%|███████▊  | 244/310 [00:06<00:01, 54.99it/s]Loading weights:  81%|████████  | 251/310 [00:06<00:01, 56.83it/s]Loading weights:  83%|████████▎ | 257/310 [00:07<00:00, 55.57it/s]Loading weights:  85%|████████▌ | 264/310 [00:07<00:00, 57.59it/s]Loading weights:  87%|████████▋ | 270/310 [00:07<00:00, 52.64it/s]Loading weights:  90%|████████▉ | 278/310 [00:07<00:00, 55.86it/s]Loading weights:  92%|█████████▏| 284/310 [00:07<00:00, 52.80it/s]Loading weights:  94%|█████████▎| 290/310 [00:07<00:00, 50.66it/s]Loading weights:  96%|█████████▌| 297/310 [00:07<00:00, 54.70it/s]Loading weights:  98%|█████████▊| 303/310 [00:07<00:00, 50.75it/s]Loading weights: 100%|██████████| 310/310 [00:08<00:00, 38.58it/s]
+/root/daily-test/sidecar-venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3204: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+LoRA modules per language layer: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+Start NVIDIA GeForce RTX 4060 Laptop GPU {'rank': 16, 'alpha': 16, 'dropout': 0, 'target_modules': ['q_proj', 'v_proj'], 'effective_batch': 16, 'micro_batch': 16, 'grad_accum': 1, 'epochs': 3, 'lr': 0.0002, 'optimizer': 'AdamW', 'weight_decay': 0, 'schedule': 'constant', 'precision': 'bf16', 'loss': 'full_vocabulary_CE', 'total_steps': 4980, 'shuffle_seed': 0, 'judge_training_readings': ['strict'], 'max_tokens': 512, 'init': 'fresh'}
+epoch 1/3 batch 1/1660 elapsed 9.9s
+epoch 1/3 batch 50/1660 elapsed 48.3s
+epoch 1/3 batch 100/1660 elapsed 85.4s
+epoch 1/3 batch 150/1660 elapsed 126.4s
+epoch 1/3 batch 200/1660 elapsed 166.2s
+epoch 1/3 batch 250/1660 elapsed 205.2s
+epoch 1/3 batch 300/1660 elapsed 244.2s
+epoch 1/3 batch 350/1660 elapsed 282.2s
+epoch 1/3 batch 400/1660 elapsed 322.2s
+epoch 1/3 batch 450/1660 elapsed 360.8s
+epoch 1/3 batch 500/1660 elapsed 401.3s
+epoch 1/3 batch 550/1660 elapsed 439.5s
+epoch 1/3 batch 600/1660 elapsed 478.9s
+epoch 1/3 batch 650/1660 elapsed 518.2s
+epoch 1/3 batch 700/1660 elapsed 555.1s
+epoch 1/3 batch 750/1660 elapsed 595.9s
+epoch 1/3 batch 800/1660 elapsed 635.7s
+epoch 1/3 batch 850/1660 elapsed 677.4s
+epoch 1/3 batch 900/1660 elapsed 733.5s
+epoch 1/3 batch 950/1660 elapsed 782.3s
+epoch 1/3 batch 1000/1660 elapsed 820.8s
+epoch 1/3 batch 1050/1660 elapsed 866.8s
+epoch 1/3 batch 1100/1660 elapsed 901.9s
+epoch 1/3 batch 1150/1660 elapsed 933.9s
+epoch 1/3 batch 1200/1660 elapsed 967.3s
+epoch 1/3 batch 1250/1660 elapsed 1003.7s
+epoch 1/3 batch 1300/1660 elapsed 1042.5s
+epoch 1/3 batch 1350/1660 elapsed 1082.5s
+epoch 1/3 batch 1400/1660 elapsed 1122.3s
+epoch 1/3 batch 1450/1660 elapsed 1161.4s
+epoch 1/3 batch 1500/1660 elapsed 1198.3s
+epoch 1/3 batch 1550/1660 elapsed 1237.3s
+epoch 1/3 batch 1600/1660 elapsed 1276.2s
+epoch 1/3 batch 1650/1660 elapsed 1314.9s
+epoch 1/3 batch 1660/1660 elapsed 1323.0s
+Saved 1 {'epoch': 1, 'metrics': {'log_loss': 0.042082459514869434, 'correct': 2896, 'n': 2932, 'by_task': {'judge': {'n': 2932, 'log_loss': 0.042082459514869434, 'hits': 243, 'positives': 257, 'false_positives': 22, 'errors_by_kind': {'d': 6, 'm': 3, 'i': 5, 't': 7, 'task': 3, 'implicit': 2, 'boundary': 4, 'generic': 1, 'attribute': 4, 'cross': 1}}}}, 'files': {'adapter_model.safetensors': '5ad93d1b28b7a040d618fde4d23edc30b6835eb340584f5372a8ddadd9648737', 'adapter_config.json': '7aefb2b6809a56d8a1a5ed8068aaaba9397451b03ef84e8351e15965f6a27fe1', 'internal.json': '923f68bbb546c7364a0fb1a630dba8a8892737aa78fc8b7d3399b5681895542a'}}
+epoch 2/3 batch 1/1660 elapsed 1378.6s
+epoch 2/3 batch 50/1660 elapsed 1415.6s
+epoch 2/3 batch 100/1660 elapsed 1455.1s
+epoch 2/3 batch 150/1660 elapsed 1491.0s
+epoch 2/3 batch 200/1660 elapsed 1525.4s
+epoch 2/3 batch 250/1660 elapsed 1560.2s
+epoch 2/3 batch 300/1660 elapsed 1595.8s

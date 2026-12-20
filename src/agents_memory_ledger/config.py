@@ -31,7 +31,10 @@ DEFAULTS: dict = {
     # unverified_turns: a new turn whose host does not say a person opened it (Codex, Hermes without
     # patches/hermes-turn-origin.patch): "recall" it as a person's, or "refuse" it (only a vouched person's turn recalls)
     "recall": {"enabled": True, "max_facts": 5, "max_tokens": 0, "min_trust": 0.3, "repeat_turns": 6,
-               "trivial_prompts": "skip", "semantic_timeout_ms": 400, "unverified_turns": "recall"},
+               "trivial_prompts": "skip", "semantic_timeout_ms": 400, "unverified_turns": "recall",
+               # explicit_wide: a recall the model asks for itself reads a deeper pool and shows the facts close to
+               # the judge's best (engine/semantic/wide_recall.py); needs the reranker on CUDA, else nothing changes
+               "explicit_wide": False},
     # command: the program that serves the semantic sidecar for this store, run and stopped by the service;
     # "{server}" in it is the sidecar script this package ships. Empty: the service starts none.
     # decision: a decision model asked whether a message states something to keep (deciding.py). url: where its
@@ -79,7 +82,7 @@ NOT_APPLIED = {
 # Engine settings the named sections own: [engine] may not set them a second way.
 OWNED = {"db_path": "storage.database", "min_trust_threshold": "recall.min_trust",
          "prefetch_repeat_turns": "recall.repeat_turns", "prefetch_max_tokens": "recall.max_tokens",
-         "semantic_timeout_ms": "recall.semantic_timeout_ms",
+         "semantic_timeout_ms": "recall.semantic_timeout_ms", "semantic_wide": "recall.explicit_wide",
          "semantic_enabled": "models.embedding.mode", "semantic_url": "models.embedding.url",
          "semantic_judge": "models.reranker.enabled", "semantic_judge_model": "models.reranker.model"}
 
@@ -251,6 +254,8 @@ def engine_settings(config: Config) -> dict:
     settings = {**values["engine"], "db_path": str(config.file(values["storage"]["database"])),
                 "min_trust_threshold": recall["min_trust"], "prefetch_repeat_turns": recall["repeat_turns"],
                 "prefetch_max_tokens": recall["max_tokens"], "semantic_timeout_ms": recall["semantic_timeout_ms"]}
+    if recall["explicit_wide"]:
+        settings["semantic_wide"] = True
     if embedding["mode"] == "local":
         settings["semantic_enabled"] = True
         settings["semantic_url"] = DEFAULT_SIDECAR_URL if embedding["url"] == "auto" else embedding["url"]

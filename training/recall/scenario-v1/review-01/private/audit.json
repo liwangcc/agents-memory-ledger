@@ -1,0 +1,73 @@
+{
+  "authors": {
+    "gemini": {
+      "counts": {
+        "NO": 1036,
+        "YES": 464,
+        "aggregate": 26,
+        "combine": 32,
+        "comparison": 27,
+        "constraints": 25,
+        "en_to_zh_NO": 104,
+        "en_to_zh_YES": 58,
+        "facts": 350,
+        "multi": 120,
+        "pairs": 1500,
+        "queries": 430,
+        "scenarios": 100,
+        "shape_3x4": 45,
+        "shape_3x5": 20,
+        "shape_4x4": 15,
+        "shape_4x6": 5,
+        "shape_5x4": 15,
+        "single": 210,
+        "zero": 100,
+        "zh_to_en_NO": 121,
+        "zh_to_en_YES": 52
+      },
+      "sha256": "c1ab5eccf51b41bb9a1b1d5953017ad9cd07f1871fc2d5617aa66644e14439f4"
+    },
+    "gpt": {
+      "counts": {
+        "NO": 1006,
+        "YES": 494,
+        "aggregate": 28,
+        "combine": 28,
+        "comparison": 36,
+        "constraints": 30,
+        "en_to_zh_NO": 157,
+        "en_to_zh_YES": 76,
+        "facts": 350,
+        "multi": 152,
+        "pairs": 1500,
+        "queries": 430,
+        "scenarios": 100,
+        "shape_3x4": 45,
+        "shape_3x5": 20,
+        "shape_4x4": 15,
+        "shape_4x6": 5,
+        "shape_5x4": 15,
+        "single": 177,
+        "zero": 101,
+        "zh_to_en_NO": 154,
+        "zh_to_en_YES": 71
+      },
+      "sha256": "dcc514a0dea7c7c388cab94783ba6622b4204ed02d85f2d9261044dacaa75573"
+    }
+  },
+  "packets": {
+    "gemini": {
+      "author": "gpt",
+      "count": 1500,
+      "map_sha256": "b979f07de6793d135076453f0a372fc57ba3fc6377b68f38a5e8c26bfd2850ef",
+      "packet_sha256": "5b074dda6c267dbf5adb6aceb789f2822ab542dd619d3baa449d4f83c1fd58bb"
+    },
+    "gpt": {
+      "author": "gemini",
+      "count": 1500,
+      "map_sha256": "caedad698cb150cdbbeca801ea55c4222a35bfbd0facc69cf02113af5b32612f",
+      "packet_sha256": "aa4abf296aaa179303b306a0c5d8a64893a97e05c04cd68aadcb5728cedea88c"
+    }
+  },
+  "seed": 0
+}

@@ -1,0 +1,4338 @@
+{
+  "dev": {
+    "4L-16": {
+      "loss": 0.023954535869519206,
+      "wins": 130,
+      "default": {
+        "H": 119,
+        "W": 12,
+        "E": 226,
+        "Zany": 4,
+        "wrong_pointer": 9,
+        "M": 15,
+        "Z": 3,
+        "U": 134
+      },
+      "default_s": {
+        "H": 68,
+        "W": 23,
+        "E": 65,
+        "Zany": 8,
+        "wrong_pointer": 22,
+        "M": 28,
+        "Z": 8,
+        "U": 96
+      },
+      "cv": {
+        "H": 122,
+        "W": 23,
+        "E": 221,
+        "Zany": 10,
+        "wrong_pointer": 7,
+        "M": 17,
+        "Z": 10,
+        "U": 139
+      },
+      "folds": [
+        [
+          1,
+          0.5,
+          -0.5
+        ],
+        [
+          1,
+          1,
+          0.25
+        ],
+        [
+          0.5,
+          1,
+          0.5
+        ],
+        [
+          0,
+          1,
+          -0.625
+        ],
+        [
+          0.5,
+          1,
+          0.5
+        ]
+      ],
+      "fit": [
+        1,
+        1,
+        0.25
+      ],
+      "threshold": 0.11510237608011475,
+      "same": {
+        "H": 125,
+        "W": 22,
+        "E": 226,
+        "Zany": 10,
+        "wrong_pointer": 7,
+        "M": 18,
+        "Z": 10,
+        "U": 143
+      },
+      "transfer": {
+        "H": 68,
+        "W": 39,
+        "E": 53,
+        "Zany": 12,
+        "wrong_pointer": 10,
+        "M": 28,
+        "Z": 12,
+        "U": 96
+      },
+      "miss": [
+        {
+          "key": "household|en|q035",
+          "target": "pavel_fish",
+          "reason": "below_cut",
+          "strict": -1.75,
+          "margin": 3.3125,
+          "p": 0.04148513105036652,
+          "closest": false,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|en|q036",
+          "target": "lena_reads",
+          "reason": "below_cut",
+          "strict": -5.875,
+          "margin": 0.25,
+          "p": 0.045005322784223,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|en|q040",
+          "target": "wifi_password_note",
+          "reason": "below_cut",
+          "strict": -4.75,
+          "margin": 0.875,
+          "p": 0.08047208857955448,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q037",
+          "target": "andrey_run",
+          "reason": "hit_without_win",
+          "strict": 0.125,
+          "margin": -1.0625,
+          "p": 0.5612594400898726,
+          "closest": true,
+          "words": false,
+          "body": 1
+        },
+        {
+          "key": "household|ru|q038",
+          "target": "irina_bread",
+          "reason": "pointer",
+          "strict": 0.5,
+          "margin": 1.75,
+          "p": 0.1298709803845479,
+          "closest": false,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q039",
+          "target": "sonia_sweets",
+          "reason": "below_cut",
+          "strict": -5.125,
+          "margin": 0.625,
+          "p": 0.06646673500692536,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q040",
+          "target": "wifi_password_note",
+          "reason": "below_cut",
+          "strict": -3.3125,
+          "margin": 4.4375,
+          "p": 0.1617807740842251,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|zh|q005",
+          "target": "wifi_name",
+          "reason": "ineligible",
+          "strict": 6.4375,
+          "margin": 10.5625,
+          "p": 0.9763258463521576,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|zh|q035",
+          "target": "pavel_fish",
+          "reason": "below_cut",
+          "strict": -4.625,
+          "margin": 0.125,
+          "p": 0.008819993727731502,
+          "closest": false,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "synthetic_zh|zh|P2",
+          "target": "2",
+          "reason": "hit_without_win",
+          "strict": -3.625,
+          "margin": -0.6875,
+          "p": 0.2211159440676956,
+          "closest": true,
+          "words": true,
+          "body": 1
+        },
+        {
+          "key": "synthetic_zh|zh|P3",
+          "target": "3",
+          "reason": "pointer",
+          "strict": 0.25,
+          "margin": 3.1875,
+          "p": 0.18514815032658255,
+          "closest": false,
+          "words": true,
+          "body": 0
+        },
+        {
+          "key": "synthetic_zh|zh|P4",
+          "target": "4",
+          "reason": "pointer",
+          "strict": -1.0,
+          "margin": 4.0625,
+          "p": 0.10251382949094046,
+          "closest": false,
+          "words": true,
+          "body": 0
+        },
+        {
+          "key": "synthetic_zh|zh|P5",
+          "target": "5",
+          "reason": "pointer",
+          "strict": -0.1875,
+          "margin": 1.0,
+          "p": 0.09276244149378855,
+          "closest": false,
+          "words": false,
+          "body": 1
+        },
+        {
+          "key": "synthetic_zh|en|X4",
+          "target": "5",
+          "reason": "below_cut",
+          "strict": -4.1875,
+          "margin": 6.5625,
+          "p": 0.17240714653384095,
+          "closest": true,
+          "words": true,
+          "body": 0
+        },
+        {
+          "key": "synthetic_zh|zh|C6",
+          "target": "18",
+          "reason": "below_cut",
+          "strict": -3.1875,
+          "margin": 1.5,
+          "p": 0.01924705548837613,
+          "closest": false,
+          "words": false,
+          "body": 0
+        }
+      ],
+      "joint": {
+        "j_cv": {
+          "H": 116,
+          "W": 12,
+          "E": 225,
+          "Zany": 4,
+          "wrong_pointer": 9,
+          "M": 15,
+          "Z": 3,
+          "U": 131
+        },
+        "s_cv": {
+          "H": 68,
+          "W": 26,
+          "E": 63,
+          "Zany": 8,
+          "wrong_pointer": 19,
+          "M": 28,
+          "Z": 8,
+          "U": 96
+        },
+        "folds": [
+          [
+            1,
+            1,
+            1.625
+          ],
+          [
+            1,
+            1,
+            1.4374875297711913
+          ],
+          [
+            1,
+            1,
+            1.4374875297711913
+          ],
+          [
+            1,
+            1,
+            1.4374875297711913
+          ],
+          [
+            0,
+            1,
+            0.875
+          ]
+        ],
+        "fit": [
+          1,
+          1,
+          1.4374875297711913
+        ],
+        "j_fit": {
+          "H": 119,
+          "W": 12,
+          "E": 226,
+          "Zany": 4,
+          "wrong_pointer": 9,
+          "M": 15,
+          "Z": 3,
+          "U": 134
+        },
+        "s_fit": {
+          "H": 68,
+          "W": 23,
+          "E": 65,
+          "Zany": 8,
+          "wrong_pointer": 22,
+          "M": 28,
+          "Z": 8,
+          "U": 96
+        }
+      },
+      "old_0": [
+        2505,
+        0.011657940435188493
+      ],
+      "old_1": [
+        87,
+        0.3780116802718008
+      ]
+    },
+    "24L-16-e1": {
+      "loss": 0.021360649852332308,
+      "wins": 130,
+      "default": {
+        "H": 127,
+        "W": 34,
+        "E": 216,
+        "Zany": 18,
+        "wrong_pointer": 38,
+        "M": 18,
+        "Z": 16,
+        "U": 145
+      },
+      "default_s": {
+        "H": 68,
+        "W": 18,
+        "E": 70,
+        "Zany": 9,
+        "wrong_pointer": 25,
+        "M": 28,
+        "Z": 9,
+        "U": 96
+      },
+      "cv": {
+        "H": 124,
+        "W": 24,
+        "E": 220,
+        "Zany": 8,
+        "wrong_pointer": 35,
+        "M": 15,
+        "Z": 6,
+        "U": 139
+      },
+      "folds": [
+        [
+          1,
+          0.5,
+          1.5
+        ],
+        [
+          1,
+          1,
+          2.25
+        ],
+        [
+          0,
+          0.5,
+          0.375
+        ],
+        [
+          0,
+          0.5,
+          0.25
+        ],
+        [
+          0.5,
+          1,
+          2.625
+        ]
+      ],
+      "fit": [
+        1,
+        1,
+        2.25
+      ],
+      "threshold": 0.2810518639803182,
+      "same": {
+        "H": 125,
+        "W": 20,
+        "E": 226,
+        "Zany": 9,
+        "wrong_pointer": 42,
+        "M": 16,
+        "Z": 7,
+        "U": 141
+      },
+      "transfer": {
+        "H": 68,
+        "W": 14,
+        "E": 73,
+        "Zany": 8,
+        "wrong_pointer": 28,
+        "M": 28,
+        "Z": 7,
+        "U": 96
+      },
+      "miss": [
+        {
+          "key": "household|en|q035",
+          "target": "pavel_fish",
+          "reason": "below_cut",
+          "strict": -1.375,
+          "margin": 1.5625,
+          "p": 0.05051137460430431,
+          "closest": false,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|en|q040",
+          "target": "wifi_password_note",
+          "reason": "below_cut",
+          "strict": -3.625,
+          "margin": 0.0625,
+          "p": 0.13979724502482238,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q037",
+          "target": "andrey_run",
+          "reason": "hit_without_win",
+          "strict": 2.375,
+          "margin": -0.9375,
+          "p": 0.815209894011976,
+          "closest": true,
+          "words": false,
+          "body": 2
+        },
+        {
+          "key": "household|ru|q038",
+          "target": "irina_bread",
+          "reason": "pointer",
+          "strict": 0.4375,
+          "margin": 0.125,
+          "p": 0.12603424910053862,
+          "closest": false,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q040",
+          "target": "wifi_password_note",
+          "reason": "below_cut",
+          "strict": -3.625,
+          "margin": 1.125,
+          "p": 0.13979724502482238,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|zh|q005",
+          "target": "wifi_name",
+          "reason": "ineligible",
+          "strict": 6.9375,
+          "margin": 9.1875,
+          "p": 0.9819166091330095,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "synthetic_zh|zh|C5",
+          "target": "5",
+          "reason": "hit_without_win",
+          "strict": 1.0,
+          "margin": -0.875,
+          "p": 0.6743003506315975,
+          "closest": true,
+          "words": false,
+          "body": 2
+        }
+      ],
+      "joint": {
+        "j_cv": {
+          "H": 122,
+          "W": 21,
+          "E": 220,
+          "Zany": 8,
+          "wrong_pointer": 37,
+          "M": 14,
+          "Z": 6,
+          "U": 136
+        },
+        "s_cv": {
+          "H": 68,
+          "W": 10,
+          "E": 78,
+          "Zany": 6,
+          "wrong_pointer": 28,
+          "M": 28,
+          "Z": 5,
+          "U": 96
+        },
+        "folds": [
+          [
+            1,
+            0.5,
+            1.5
+          ],
+          [
+            1,
+            1,
+            2.375
+          ],
+          [
+            1,
+            1,
+            2.375
+          ],
+          [
+            0,
+            0.5,
+            0.5
+          ],
+          [
+            0.5,
+            1,
+            2.625
+          ]
+        ],
+        "fit": [
+          1,
+          1,
+          2.375
+        ],
+        "j_fit": {
+          "H": 125,
+          "W": 18,
+          "E": 226,
+          "Zany": 9,
+          "wrong_pointer": 43,
+          "M": 15,
+          "Z": 7,
+          "U": 140
+        },
+        "s_fit": {
+          "H": 68,
+          "W": 11,
+          "E": 76,
+          "Zany": 8,
+          "wrong_pointer": 29,
+          "M": 28,
+          "Z": 7,
+          "U": 96
+        }
+      },
+      "old_0": [
+        2505,
+        0.01835198766738143
+      ],
+      "old_1": [
+        87,
+        0.10798937138453907
+      ]
+    },
+    "24L-16-e2": {
+      "loss": 0.019050848007313347,
+      "wins": 128,
+      "default": {
+        "H": 102,
+        "W": 3,
+        "E": 215,
+        "Zany": 1,
+        "wrong_pointer": 2,
+        "M": 9,
+        "Z": 1,
+        "U": 111
+      },
+      "default_s": {
+        "H": 67,
+        "W": 6,
+        "E": 78,
+        "Zany": 3,
+        "wrong_pointer": 3,
+        "M": 26,
+        "Z": 3,
+        "U": 93
+      },
+      "cv": {
+        "H": 118,
+        "W": 23,
+        "E": 217,
+        "Zany": 9,
+        "wrong_pointer": 0,
+        "M": 17,
+        "Z": 9,
+        "U": 135
+      },
+      "folds": [
+        [
+          1,
+          0.5,
+          -2.875
+        ],
+        [
+          1,
+          1,
+          -2.875
+        ],
+        [
+          0,
+          1,
+          -1.75
+        ],
+        [
+          1,
+          1,
+          -2.875
+        ],
+        [
+          1,
+          0.5,
+          -2.875
+        ]
+      ],
+      "fit": [
+        0,
+        1,
+        -2.875
+      ],
+      "threshold": 0.02277563385042806,
+      "same": {
+        "H": 120,
+        "W": 23,
+        "E": 216,
+        "Zany": 10,
+        "wrong_pointer": 0,
+        "M": 15,
+        "Z": 10,
+        "U": 135
+      },
+      "transfer": {
+        "H": 68,
+        "W": 22,
+        "E": 67,
+        "Zany": 7,
+        "wrong_pointer": 0,
+        "M": 28,
+        "Z": 7,
+        "U": 96
+      },
+      "miss": [
+        {
+          "key": "household|en|q002",
+          "target": "olga_job",
+          "reason": "pointer",
+          "strict": -0.6875,
+          "margin": 4.5625,
+          "p": 0.11944856306447844,
+          "closest": false,
+          "words": true,
+          "body": 0
+        },
+        {
+          "key": "household|en|q024",
+          "target": "dima_hw_time",
+          "reason": "below_cut",
+          "strict": -3.625,
+          "margin": 8.84375,
+          "p": 0.13979724502482238,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|en|q025",
+          "target": "andrey_license",
+          "reason": "below_cut",
+          "strict": -3.8125,
+          "margin": 9.53125,
+          "p": 0.023729110802834047,
+          "closest": false,
+          "words": true,
+          "body": 0
+        },
+        {
+          "key": "household|en|q033",
+          "target": "dima_hates",
+          "reason": "below_cut",
+          "strict": -4.1875,
+          "margin": 9.25,
+          "p": 0.17240714653384095,
+          "closest": true,
+          "words": true,
+          "body": 0
+        },
+        {
+          "key": "household|en|q034",
+          "target": "sonia_draw",
+          "reason": "below_cut",
+          "strict": -4.8125,
+          "margin": 5.46875,
+          "p": 0.07796397028688333,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|en|q037",
+          "target": "andrey_run",
+          "reason": "below_cut",
+          "strict": -3.25,
+          "margin": 4.375,
+          "p": 0.16649838918102094,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|en|q038",
+          "target": "irina_bread",
+          "reason": "below_cut",
+          "strict": -4.875,
+          "margin": 1.3125,
+          "p": 0.07552760307496931,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|en|q040",
+          "target": "wifi_password_note",
+          "reason": "below_cut",
+          "strict": -9.3125,
+          "margin": 1.59375,
+          "p": 0.007059913689752027,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q024",
+          "target": "sonia_homework",
+          "reason": "pointer",
+          "strict": 0.0,
+          "margin": 5.8125,
+          "p": 0.16528763414614678,
+          "closest": false,
+          "words": true,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q033",
+          "target": "dima_hates",
+          "reason": "below_cut",
+          "strict": -4.1875,
+          "margin": 4.6875,
+          "p": 0.17240714653384095,
+          "closest": true,
+          "words": true,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q035",
+          "target": "pavel_fish",
+          "reason": "below_cut",
+          "strict": -8.9375,
+          "margin": 2.625,
+          "p": 0.00866369525812412,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q037",
+          "target": "andrey_run",
+          "reason": "hit_without_win",
+          "strict": -2.25,
+          "margin": -1.375,
+          "p": 0.25722346850473204,
+          "closest": true,
+          "words": false,
+          "body": 1
+        },
+        {
+          "key": "household|ru|q038",
+          "target": "irina_bread",
+          "reason": "below_cut",
+          "strict": -5.8125,
+          "margin": 0.125,
+          "p": 0.004608482580620687,
+          "closest": false,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q039",
+          "target": "sonia_sweets",
+          "reason": "below_cut",
+          "strict": -9.375,
+          "margin": 1.46875,
+          "p": 0.006822895901433593,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q040",
+          "target": "wifi_password_note",
+          "reason": "below_cut",
+          "strict": -11.15625,
+          "margin": 0.34375,
+          "p": 0.0025715572765314556,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|zh|q005",
+          "target": "wifi_name",
+          "reason": "ineligible",
+          "strict": 6.0625,
+          "margin": 16.3125,
+          "p": 0.9710578630913604,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|zh|q033",
+          "target": "dima_hates",
+          "reason": "below_cut",
+          "strict": -2.9375,
+          "margin": 11.890625,
+          "p": 0.19174480449472725,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|zh|q038",
+          "target": "irina_bread",
+          "reason": "below_cut",
+          "strict": -7.0625,
+          "margin": 0.3125,
+          "p": 0.023932660622518837,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|zh|q039",
+          "target": "sonia_sweets",
+          "reason": "below_cut",
+          "strict": -3.1875,
+          "margin": 4.78125,
+          "p": 0.17132545462495605,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|zh|q040",
+          "target": "wifi_password_note",
+          "reason": "below_cut",
+          "strict": -3.5625,
+          "margin": 7.1875,
+          "p": 0.14398392423223216,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "synthetic_zh|zh|P2",
+          "target": "2",
+          "reason": "below_cut",
+          "strict": -5.25,
+          "margin": 3.40625,
+          "p": 0.1040279132075727,
+          "closest": true,
+          "words": true,
+          "body": 0
+        },
+        {
+          "key": "synthetic_zh|zh|P3",
+          "target": "3",
+          "reason": "below_cut",
+          "strict": -3.375,
+          "margin": 8.15625,
+          "p": 0.029993415074645258,
+          "closest": false,
+          "words": true,
+          "body": 0
+        },
+        {
+          "key": "synthetic_zh|zh|P4",
+          "target": "4",
+          "reason": "below_cut",
+          "strict": -4.1875,
+          "margin": 4.0,
+          "p": 0.01939104309426415,
+          "closest": false,
+          "words": true,
+          "body": 0
+        },
+        {
+          "key": "synthetic_zh|zh|P5",
+          "target": "5",
+          "reason": "below_cut",
+          "strict": -3.8125,
+          "margin": 2.6875,
+          "p": 0.013723358550774887,
+          "closest": false,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "synthetic_zh|zh|P7",
+          "target": "8",
+          "reason": "below_cut",
+          "strict": -6.0,
+          "margin": 1.6875,
+          "p": 0.04214017038289421,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "synthetic_zh|zh|P8",
+          "target": "18",
+          "reason": "below_cut",
+          "strict": -2.8125,
+          "margin": 5.03125,
+          "p": 0.04043293628648441,
+          "closest": false,
+          "words": true,
+          "body": 0
+        },
+        {
+          "key": "synthetic_zh|zh|C2",
+          "target": "2",
+          "reason": "below_cut",
+          "strict": -4.0625,
+          "margin": 1.0625,
+          "p": 0.020742954915627023,
+          "closest": false,
+          "words": true,
+          "body": 0
+        },
+        {
+          "key": "synthetic_zh|zh|C6",
+          "target": "18",
+          "reason": "below_cut",
+          "strict": -7.125,
+          "margin": 0.90625,
+          "p": 0.0022437173927819395,
+          "closest": false,
+          "words": false,
+          "body": 0
+        }
+      ],
+      "joint": {
+        "j_cv": {
+          "H": 107,
+          "W": 4,
+          "E": 217,
+          "Zany": 2,
+          "wrong_pointer": 2,
+          "M": 9,
+          "Z": 2,
+          "U": 116
+        },
+        "s_cv": {
+          "H": 67,
+          "W": 10,
+          "E": 76,
+          "Zany": 2,
+          "wrong_pointer": 0,
+          "M": 28,
+          "Z": 2,
+          "U": 95
+        },
+        "folds": [
+          [
+            0.5,
+            0.5,
+            -0.5
+          ],
+          [
+            0,
+            0.5,
+            -1.25
+          ],
+          [
+            0,
+            1,
+            0.375
+          ],
+          [
+            0,
+            1,
+            0.375
+          ],
+          [
+            0.5,
+            1,
+            0.375
+          ]
+        ],
+        "fit": [
+          0,
+          1,
+          0.375
+        ],
+        "j_fit": {
+          "H": 107,
+          "W": 4,
+          "E": 218,
+          "Zany": 2,
+          "wrong_pointer": 2,
+          "M": 9,
+          "Z": 2,
+          "U": 116
+        },
+        "s_fit": {
+          "H": 67,
+          "W": 6,
+          "E": 78,
+          "Zany": 3,
+          "wrong_pointer": 3,
+          "M": 26,
+          "Z": 3,
+          "U": 93
+        }
+      },
+      "old_0": [
+        2505,
+        0.0025460271314045485
+      ],
+      "old_1": [
+        87,
+        0.4942758628826183
+      ]
+    },
+    "24L-16-e3": {
+      "loss": 0.02194317933542632,
+      "wins": 129,
+      "default": {
+        "H": 126,
+        "W": 26,
+        "E": 220,
+        "Zany": 8,
+        "wrong_pointer": 15,
+        "M": 14,
+        "Z": 7,
+        "U": 140
+      },
+      "default_s": {
+        "H": 66,
+        "W": 12,
+        "E": 72,
+        "Zany": 7,
+        "wrong_pointer": 12,
+        "M": 25,
+        "Z": 7,
+        "U": 91
+      },
+      "cv": {
+        "H": 123,
+        "W": 27,
+        "E": 216,
+        "Zany": 7,
+        "wrong_pointer": 13,
+        "M": 13,
+        "Z": 6,
+        "U": 136
+      },
+      "folds": [
+        [
+          0.5,
+          0.5,
+          1.0
+        ],
+        [
+          0,
+          1,
+          1.5
+        ],
+        [
+          0,
+          1,
+          1.25
+        ],
+        [
+          0.5,
+          1,
+          1.25
+        ],
+        [
+          0.5,
+          0.5,
+          1.0
+        ]
+      ],
+      "fit": [
+        1,
+        1,
+        1.5
+      ],
+      "threshold": 0.2055599186424895,
+      "same": {
+        "H": 126,
+        "W": 25,
+        "E": 221,
+        "Zany": 8,
+        "wrong_pointer": 16,
+        "M": 14,
+        "Z": 7,
+        "U": 140
+      },
+      "transfer": {
+        "H": 66,
+        "W": 12,
+        "E": 72,
+        "Zany": 7,
+        "wrong_pointer": 12,
+        "M": 25,
+        "Z": 7,
+        "U": 91
+      },
+      "miss": [
+        {
+          "key": "household|en|q035",
+          "target": "pavel_fish",
+          "reason": "below_cut",
+          "strict": -1.9375,
+          "margin": 1.0625,
+          "p": 0.037571554002182136,
+          "closest": false,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|en|q040",
+          "target": "wifi_password_note",
+          "reason": "below_cut",
+          "strict": -4.6875,
+          "margin": 1.9375,
+          "p": 0.08305362563210739,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q035",
+          "target": "pavel_fish",
+          "reason": "below_cut",
+          "strict": -2.9375,
+          "margin": 2.4375,
+          "p": 0.19174480449472725,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q038",
+          "target": "irina_bread",
+          "reason": "pointer",
+          "strict": 0.1875,
+          "margin": 0.1875,
+          "p": 0.1116459663577403,
+          "closest": false,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|zh|q005",
+          "target": "wifi_name",
+          "reason": "ineligible",
+          "strict": 8.75,
+          "margin": 12.1875,
+          "p": 0.993252078796392,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|zh|q038",
+          "target": "irina_bread",
+          "reason": "hit_without_win",
+          "strict": -1.125,
+          "margin": -0.25,
+          "p": 0.39138956245672496,
+          "closest": true,
+          "words": false,
+          "body": 1
+        },
+        {
+          "key": "synthetic_zh|zh|D4",
+          "target": "4",
+          "reason": "hit_without_win",
+          "strict": 7.375,
+          "margin": -0.0625,
+          "p": 0.9197034776948139,
+          "closest": false,
+          "words": true,
+          "body": 2
+        },
+        {
+          "key": "synthetic_zh|zh|C2",
+          "target": "2",
+          "reason": "pointer",
+          "strict": -0.3125,
+          "margin": 0.75,
+          "p": 0.1429088203457384,
+          "closest": false,
+          "words": true,
+          "body": 1
+        },
+        {
+          "key": "synthetic_zh|zh|C5",
+          "target": "5",
+          "reason": "hit_without_win",
+          "strict": 1.4375,
+          "margin": -1.625,
+          "p": 0.7248029623101381,
+          "closest": true,
+          "words": false,
+          "body": 2
+        }
+      ],
+      "joint": {
+        "j_cv": {
+          "H": 123,
+          "W": 25,
+          "E": 217,
+          "Zany": 8,
+          "wrong_pointer": 16,
+          "M": 13,
+          "Z": 7,
+          "U": 136
+        },
+        "s_cv": {
+          "H": 66,
+          "W": 11,
+          "E": 73,
+          "Zany": 7,
+          "wrong_pointer": 13,
+          "M": 25,
+          "Z": 6,
+          "U": 91
+        },
+        "folds": [
+          [
+            1,
+            1,
+            2.0
+          ],
+          [
+            0,
+            1,
+            1.5
+          ],
+          [
+            0,
+            1,
+            1.25
+          ],
+          [
+            0.5,
+            1,
+            1.25
+          ],
+          [
+            1,
+            1,
+            2.0
+          ]
+        ],
+        "fit": [
+          0.5,
+          1,
+          1.5
+        ],
+        "j_fit": {
+          "H": 126,
+          "W": 25,
+          "E": 221,
+          "Zany": 8,
+          "wrong_pointer": 16,
+          "M": 14,
+          "Z": 7,
+          "U": 140
+        },
+        "s_fit": {
+          "H": 66,
+          "W": 11,
+          "E": 73,
+          "Zany": 7,
+          "wrong_pointer": 13,
+          "M": 25,
+          "Z": 6,
+          "U": 91
+        }
+      },
+      "old_0": [
+        2505,
+        0.018339028816114954
+      ],
+      "old_1": [
+        87,
+        0.12571785808111843
+      ]
+    },
+    "4L-8": {
+      "loss": 0.02367951290553693,
+      "wins": 130,
+      "default": {
+        "H": 118,
+        "W": 13,
+        "E": 225,
+        "Zany": 4,
+        "wrong_pointer": 12,
+        "M": 15,
+        "Z": 3,
+        "U": 133
+      },
+      "default_s": {
+        "H": 68,
+        "W": 25,
+        "E": 64,
+        "Zany": 8,
+        "wrong_pointer": 21,
+        "M": 28,
+        "Z": 8,
+        "U": 96
+      },
+      "cv": {
+        "H": 123,
+        "W": 26,
+        "E": 218,
+        "Zany": 11,
+        "wrong_pointer": 8,
+        "M": 17,
+        "Z": 11,
+        "U": 140
+      },
+      "folds": [
+        [
+          1,
+          0.5,
+          -0.5
+        ],
+        [
+          0,
+          1,
+          -0.375
+        ],
+        [
+          0.5,
+          1,
+          0.5
+        ],
+        [
+          0,
+          1,
+          -0.375
+        ],
+        [
+          1,
+          1,
+          0.625
+        ]
+      ],
+      "fit": [
+        1,
+        1,
+        0.5
+      ],
+      "threshold": 0.1298709803845479,
+      "same": {
+        "H": 125,
+        "W": 20,
+        "E": 226,
+        "Zany": 9,
+        "wrong_pointer": 10,
+        "M": 17,
+        "Z": 9,
+        "U": 142
+      },
+      "transfer": {
+        "H": 68,
+        "W": 39,
+        "E": 53,
+        "Zany": 12,
+        "wrong_pointer": 11,
+        "M": 28,
+        "Z": 12,
+        "U": 96
+      },
+      "miss": [
+        {
+          "key": "household|en|q035",
+          "target": "pavel_fish",
+          "reason": "below_cut",
+          "strict": -1.75,
+          "margin": 3.25,
+          "p": 0.04148513105036652,
+          "closest": false,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|en|q036",
+          "target": "lena_reads",
+          "reason": "below_cut",
+          "strict": -5.875,
+          "margin": 0.25,
+          "p": 0.045005322784223,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|en|q040",
+          "target": "wifi_password_note",
+          "reason": "below_cut",
+          "strict": -4.625,
+          "margin": 1.125,
+          "p": 0.08571025882583737,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q037",
+          "target": "andrey_run",
+          "reason": "hit_without_win",
+          "strict": 0.4375,
+          "margin": -0.875,
+          "p": 0.6030554377931558,
+          "closest": true,
+          "words": false,
+          "body": 1
+        },
+        {
+          "key": "household|ru|q038",
+          "target": "irina_bread",
+          "reason": "pointer",
+          "strict": 0.6875,
+          "margin": 1.75,
+          "p": 0.14198045154829145,
+          "closest": false,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q039",
+          "target": "sonia_sweets",
+          "reason": "below_cut",
+          "strict": -5.0,
+          "margin": 1.0625,
+          "p": 0.07086351111531591,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q040",
+          "target": "wifi_password_note",
+          "reason": "below_cut",
+          "strict": -3.3125,
+          "margin": 4.375,
+          "p": 0.1617807740842251,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|zh|q005",
+          "target": "wifi_name",
+          "reason": "ineligible",
+          "strict": 6.5625,
+          "margin": 10.6875,
+          "p": 0.977864479268141,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|zh|q035",
+          "target": "pavel_fish",
+          "reason": "below_cut",
+          "strict": -4.5,
+          "margin": 0.3125,
+          "p": 0.00944200559847526,
+          "closest": false,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "synthetic_zh|zh|P2",
+          "target": "2",
+          "reason": "hit_without_win",
+          "strict": -3.625,
+          "margin": -0.6875,
+          "p": 0.2211159440676956,
+          "closest": true,
+          "words": true,
+          "body": 1
+        },
+        {
+          "key": "synthetic_zh|zh|P3",
+          "target": "3",
+          "reason": "pointer",
+          "strict": 0.375,
+          "margin": 3.125,
+          "p": 0.19574950113774928,
+          "closest": false,
+          "words": true,
+          "body": 1
+        },
+        {
+          "key": "synthetic_zh|zh|P4",
+          "target": "4",
+          "reason": "below_cut",
+          "strict": -1.3125,
+          "margin": 3.75,
+          "p": 0.08774077171910394,
+          "closest": false,
+          "words": true,
+          "body": 0
+        },
+        {
+          "key": "synthetic_zh|zh|P5",
+          "target": "5",
+          "reason": "pointer",
+          "strict": -0.125,
+          "margin": 1.0625,
+          "p": 0.0956972190495896,
+          "closest": false,
+          "words": false,
+          "body": 1
+        },
+        {
+          "key": "synthetic_zh|en|X4",
+          "target": "5",
+          "reason": "below_cut",
+          "strict": -4.0,
+          "margin": 6.71875,
+          "p": 0.1876275555580434,
+          "closest": true,
+          "words": true,
+          "body": 0
+        },
+        {
+          "key": "synthetic_zh|zh|C6",
+          "target": "18",
+          "reason": "below_cut",
+          "strict": -3.1875,
+          "margin": 1.625,
+          "p": 0.01924705548837613,
+          "closest": false,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "synthetic_zh|zh|C9",
+          "target": "29",
+          "reason": "below_cut",
+          "strict": -4.125,
+          "margin": 3.5625,
+          "p": 0.17736906306263014,
+          "closest": true,
+          "words": true,
+          "body": 0
+        }
+      ],
+      "joint": {
+        "j_cv": {
+          "H": 116,
+          "W": 13,
+          "E": 223,
+          "Zany": 5,
+          "wrong_pointer": 12,
+          "M": 16,
+          "Z": 4,
+          "U": 132
+        },
+        "s_cv": {
+          "H": 68,
+          "W": 28,
+          "E": 62,
+          "Zany": 8,
+          "wrong_pointer": 18,
+          "M": 28,
+          "Z": 8,
+          "U": 96
+        },
+        "folds": [
+          [
+            1,
+            1,
+            1.625
+          ],
+          [
+            1,
+            1,
+            1.375
+          ],
+          [
+            1,
+            1,
+            1.375
+          ],
+          [
+            1,
+            1,
+            1.375
+          ],
+          [
+            0,
+            0.5,
+            0.375
+          ]
+        ],
+        "fit": [
+          1,
+          1,
+          1.375
+        ],
+        "j_fit": {
+          "H": 119,
+          "W": 14,
+          "E": 224,
+          "Zany": 5,
+          "wrong_pointer": 12,
+          "M": 15,
+          "Z": 4,
+          "U": 134
+        },
+        "s_fit": {
+          "H": 68,
+          "W": 25,
+          "E": 64,
+          "Zany": 8,
+          "wrong_pointer": 21,
+          "M": 28,
+          "Z": 8,
+          "U": 96
+        }
+      },
+      "old_0": [
+        2505,
+        0.01205228969949926
+      ],
+      "old_1": [
+        87,
+        0.35846335349317276
+      ]
+    },
+    "24L-8-e1": {
+      "loss": 0.021892166551219793,
+      "wins": 129,
+      "default": {
+        "H": 127,
+        "W": 35,
+        "E": 215,
+        "Zany": 18,
+        "wrong_pointer": 41,
+        "M": 18,
+        "Z": 16,
+        "U": 145
+      },
+      "default_s": {
+        "H": 68,
+        "W": 18,
+        "E": 70,
+        "Zany": 9,
+        "wrong_pointer": 26,
+        "M": 28,
+        "Z": 9,
+        "U": 96
+      },
+      "cv": {
+        "H": 122,
+        "W": 22,
+        "E": 221,
+        "Zany": 6,
+        "wrong_pointer": 40,
+        "M": 16,
+        "Z": 4,
+        "U": 138
+      },
+      "folds": [
+        [
+          1,
+          0.5,
+          1.5
+        ],
+        [
+          1,
+          1,
+          2.375
+        ],
+        [
+          0,
+          0.5,
+          0.5
+        ],
+        [
+          0,
+          0.5,
+          0.625
+        ],
+        [
+          0,
+          0,
+          0.375
+        ]
+      ],
+      "fit": [
+        0,
+        0.5,
+        0.625
+      ],
+      "threshold": 0.13784264731237933,
+      "same": {
+        "H": 126,
+        "W": 25,
+        "E": 223,
+        "Zany": 7,
+        "wrong_pointer": 39,
+        "M": 18,
+        "Z": 5,
+        "U": 144
+      },
+      "transfer": {
+        "H": 68,
+        "W": 17,
+        "E": 72,
+        "Zany": 6,
+        "wrong_pointer": 21,
+        "M": 28,
+        "Z": 5,
+        "U": 96
+      },
+      "miss": [
+        {
+          "key": "household|en|q035",
+          "target": "pavel_fish",
+          "reason": "below_cut",
+          "strict": -1.375,
+          "margin": 1.625,
+          "p": 0.05051137460430431,
+          "closest": false,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|en|q040",
+          "target": "wifi_password_note",
+          "reason": "below_cut",
+          "strict": -3.5,
+          "margin": 0.1875,
+          "p": 0.1482743744953951,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q037",
+          "target": "andrey_run",
+          "reason": "hit_without_win",
+          "strict": 2.6875,
+          "margin": -0.5625,
+          "p": 0.8397221914994488,
+          "closest": true,
+          "words": false,
+          "body": 2
+        },
+        {
+          "key": "household|ru|q038",
+          "target": "irina_bread",
+          "reason": "pointer",
+          "strict": 0.5625,
+          "margin": 0.125,
+          "p": 0.1338066272871634,
+          "closest": false,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q040",
+          "target": "wifi_password_note",
+          "reason": "below_cut",
+          "strict": -3.625,
+          "margin": 0.875,
+          "p": 0.13979724502482238,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|zh|q005",
+          "target": "wifi_name",
+          "reason": "ineligible",
+          "strict": 7.0,
+          "margin": 9.1875,
+          "p": 0.9825171946839165,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "synthetic_zh|zh|D4",
+          "target": "4",
+          "reason": "hit_without_win",
+          "strict": 3.375,
+          "margin": 0.0,
+          "p": 0.5591036345805082,
+          "closest": false,
+          "words": true,
+          "body": 3
+        },
+        {
+          "key": "synthetic_zh|zh|C5",
+          "target": "5",
+          "reason": "hit_without_win",
+          "strict": 1.125,
+          "margin": -0.875,
+          "p": 0.6892199449459427,
+          "closest": true,
+          "words": false,
+          "body": 2
+        }
+      ],
+      "joint": {
+        "j_cv": {
+          "H": 122,
+          "W": 21,
+          "E": 221,
+          "Zany": 8,
+          "wrong_pointer": 42,
+          "M": 15,
+          "Z": 6,
+          "U": 137
+        },
+        "s_cv": {
+          "H": 68,
+          "W": 12,
+          "E": 76,
+          "Zany": 6,
+          "wrong_pointer": 29,
+          "M": 28,
+          "Z": 5,
+          "U": 96
+        },
+        "folds": [
+          [
+            1,
+            0.5,
+            1.625
+          ],
+          [
+            1,
+            1,
+            2.375
+          ],
+          [
+            1,
+            1,
+            2.375
+          ],
+          [
+            0,
+            0.5,
+            0.625
+          ],
+          [
+            0.5,
+            1,
+            2.625
+          ]
+        ],
+        "fit": [
+          0,
+          0.5,
+          0.625
+        ],
+        "j_fit": {
+          "H": 126,
+          "W": 25,
+          "E": 223,
+          "Zany": 7,
+          "wrong_pointer": 39,
+          "M": 18,
+          "Z": 5,
+          "U": 144
+        },
+        "s_fit": {
+          "H": 68,
+          "W": 17,
+          "E": 72,
+          "Zany": 6,
+          "wrong_pointer": 21,
+          "M": 28,
+          "Z": 5,
+          "U": 96
+        }
+      },
+      "old_0": [
+        2505,
+        0.01918343941013654
+      ],
+      "old_1": [
+        87,
+        0.09988482733758335
+      ]
+    },
+    "24L-8-e2": {
+      "loss": 0.018287040274663463,
+      "wins": 127,
+      "default": {
+        "H": 103,
+        "W": 3,
+        "E": 216,
+        "Zany": 1,
+        "wrong_pointer": 1,
+        "M": 9,
+        "Z": 1,
+        "U": 112
+      },
+      "default_s": {
+        "H": 67,
+        "W": 6,
+        "E": 78,
+        "Zany": 3,
+        "wrong_pointer": 3,
+        "M": 26,
+        "Z": 3,
+        "U": 93
+      },
+      "cv": {
+        "H": 121,
+        "W": 22,
+        "E": 219,
+        "Zany": 9,
+        "wrong_pointer": 0,
+        "M": 18,
+        "Z": 9,
+        "U": 139
+      },
+      "folds": [
+        [
+          1,
+          0.5,
+          -2.875
+        ],
+        [
+          1,
+          1,
+          -2.875
+        ],
+        [
+          1,
+          0.5,
+          -2.875
+        ],
+        [
+          1,
+          0.5,
+          -2.875
+        ],
+        [
+          1,
+          0.5,
+          -2.875
+        ]
+      ],
+      "fit": [
+        1,
+        0.5,
+        -2.875
+      ],
+      "threshold": 0.02277563385042806,
+      "same": {
+        "H": 121,
+        "W": 17,
+        "E": 224,
+        "Zany": 4,
+        "wrong_pointer": 0,
+        "M": 18,
+        "Z": 4,
+        "U": 139
+      },
+      "transfer": {
+        "H": 68,
+        "W": 19,
+        "E": 70,
+        "Zany": 5,
+        "wrong_pointer": 0,
+        "M": 28,
+        "Z": 5,
+        "U": 96
+      },
+      "miss": [
+        {
+          "key": "household|en|q002",
+          "target": "olga_job",
+          "reason": "pointer",
+          "strict": -0.6875,
+          "margin": 4.5625,
+          "p": 0.11944856306447844,
+          "closest": false,
+          "words": true,
+          "body": 0
+        },
+        {
+          "key": "household|en|q024",
+          "target": "dima_hw_time",
+          "reason": "below_cut",
+          "strict": -3.5,
+          "margin": 8.75,
+          "p": 0.1482743744953951,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|en|q025",
+          "target": "andrey_license",
+          "reason": "below_cut",
+          "strict": -3.8125,
+          "margin": 9.5625,
+          "p": 0.023729110802834047,
+          "closest": false,
+          "words": true,
+          "body": 0
+        },
+        {
+          "key": "household|en|q033",
+          "target": "dima_hates",
+          "reason": "below_cut",
+          "strict": -4.25,
+          "margin": 9.15625,
+          "p": 0.16755576686836224,
+          "closest": true,
+          "words": true,
+          "body": 0
+        },
+        {
+          "key": "household|en|q034",
+          "target": "sonia_draw",
+          "reason": "below_cut",
+          "strict": -4.9375,
+          "margin": 5.3125,
+          "p": 0.07316133089573609,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|en|q037",
+          "target": "andrey_run",
+          "reason": "below_cut",
+          "strict": -3.1875,
+          "margin": 4.3125,
+          "p": 0.17132545462495605,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|en|q038",
+          "target": "irina_bread",
+          "reason": "below_cut",
+          "strict": -4.8125,
+          "margin": 1.375,
+          "p": 0.07796397028688333,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|en|q040",
+          "target": "wifi_password_note",
+          "reason": "below_cut",
+          "strict": -9.125,
+          "margin": 1.65625,
+          "p": 0.007821125019145888,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q024",
+          "target": "sonia_homework",
+          "reason": "pointer",
+          "strict": 0.1875,
+          "margin": 5.75,
+          "p": 0.18001623500213032,
+          "closest": false,
+          "words": true,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q033",
+          "target": "dima_hates",
+          "reason": "below_cut",
+          "strict": -4.375,
+          "margin": 4.59375,
+          "p": 0.1581810106235659,
+          "closest": true,
+          "words": true,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q035",
+          "target": "pavel_fish",
+          "reason": "below_cut",
+          "strict": -8.71875,
+          "margin": 2.78125,
+          "p": 0.009760953836050334,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q037",
+          "target": "andrey_run",
+          "reason": "hit_without_win",
+          "strict": -2.1875,
+          "margin": -1.125,
+          "p": 0.26384818245923813,
+          "closest": true,
+          "words": false,
+          "body": 1
+        },
+        {
+          "key": "household|ru|q038",
+          "target": "irina_bread",
+          "reason": "below_cut",
+          "strict": -5.5,
+          "margin": 0.25,
+          "p": 0.00546832279278748,
+          "closest": false,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q039",
+          "target": "sonia_sweets",
+          "reason": "below_cut",
+          "strict": -9.3125,
+          "margin": 1.625,
+          "p": 0.007059913689752027,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q040",
+          "target": "wifi_password_note",
+          "reason": "below_cut",
+          "strict": -10.96875,
+          "margin": 0.15625,
+          "p": 0.0028502158934200672,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|zh|q005",
+          "target": "wifi_name",
+          "reason": "ineligible",
+          "strict": 6.125,
+          "margin": 16.1875,
+          "p": 0.9720088086287938,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|zh|q038",
+          "target": "irina_bread",
+          "reason": "below_cut",
+          "strict": -7.03125,
+          "margin": 0.4375,
+          "p": 0.02433760938795124,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|zh|q039",
+          "target": "sonia_sweets",
+          "reason": "below_cut",
+          "strict": -3.125,
+          "margin": 4.90625,
+          "p": 0.17626287024964485,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|zh|q040",
+          "target": "wifi_password_note",
+          "reason": "below_cut",
+          "strict": -3.375,
+          "margin": 7.21875,
+          "p": 0.15717162337620458,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "synthetic_zh|zh|P2",
+          "target": "2",
+          "reason": "below_cut",
+          "strict": -5.0625,
+          "margin": 3.5625,
+          "p": 0.11404354019024836,
+          "closest": true,
+          "words": true,
+          "body": 0
+        },
+        {
+          "key": "synthetic_zh|zh|P3",
+          "target": "3",
+          "reason": "below_cut",
+          "strict": -3.1875,
+          "margin": 8.125,
+          "p": 0.03314481285662424,
+          "closest": false,
+          "words": true,
+          "body": 0
+        },
+        {
+          "key": "synthetic_zh|zh|P4",
+          "target": "4",
+          "reason": "below_cut",
+          "strict": -4.125,
+          "margin": 4.0625,
+          "p": 0.020055844073951733,
+          "closest": false,
+          "words": true,
+          "body": 0
+        },
+        {
+          "key": "synthetic_zh|zh|P5",
+          "target": "5",
+          "reason": "below_cut",
+          "strict": -3.6875,
+          "margin": 2.5625,
+          "p": 0.014686046494205811,
+          "closest": false,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "synthetic_zh|zh|P7",
+          "target": "8",
+          "reason": "below_cut",
+          "strict": -5.9375,
+          "margin": 1.625,
+          "p": 0.043550262846197584,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "synthetic_zh|zh|P8",
+          "target": "18",
+          "reason": "below_cut",
+          "strict": -2.6875,
+          "margin": 4.75,
+          "p": 0.043187245701564875,
+          "closest": false,
+          "words": true,
+          "body": 0
+        },
+        {
+          "key": "synthetic_zh|zh|C2",
+          "target": "2",
+          "reason": "below_cut",
+          "strict": -3.875,
+          "margin": 1.1875,
+          "p": 0.02294540123657838,
+          "closest": false,
+          "words": true,
+          "body": 0
+        },
+        {
+          "key": "synthetic_zh|zh|C4",
+          "target": "4",
+          "reason": "hit_without_win",
+          "strict": -0.375,
+          "margin": 0.0,
+          "p": 0.6292440152785622,
+          "closest": true,
+          "words": true,
+          "body": 1
+        },
+        {
+          "key": "synthetic_zh|zh|C6",
+          "target": "18",
+          "reason": "below_cut",
+          "strict": -7.0,
+          "margin": 1.0625,
+          "p": 0.0024030753469128025,
+          "closest": false,
+          "words": false,
+          "body": 0
+        }
+      ],
+      "joint": {
+        "j_cv": {
+          "H": 104,
+          "W": 4,
+          "E": 214,
+          "Zany": 2,
+          "wrong_pointer": 1,
+          "M": 9,
+          "Z": 2,
+          "U": 113
+        },
+        "s_cv": {
+          "H": 67,
+          "W": 11,
+          "E": 75,
+          "Zany": 3,
+          "wrong_pointer": 0,
+          "M": 28,
+          "Z": 3,
+          "U": 95
+        },
+        "folds": [
+          [
+            1,
+            0.5,
+            0.0
+          ],
+          [
+            0,
+            0.5,
+            -1.375
+          ],
+          [
+            0,
+            1,
+            0.5
+          ],
+          [
+            0,
+            1,
+            0.5
+          ],
+          [
+            0.5,
+            1,
+            0.625
+          ]
+        ],
+        "fit": [
+          0,
+          1,
+          0.5
+        ],
+        "j_fit": {
+          "H": 107,
+          "W": 4,
+          "E": 218,
+          "Zany": 2,
+          "wrong_pointer": 1,
+          "M": 9,
+          "Z": 2,
+          "U": 116
+        },
+        "s_fit": {
+          "H": 67,
+          "W": 6,
+          "E": 78,
+          "Zany": 3,
+          "wrong_pointer": 3,
+          "M": 26,
+          "Z": 3,
+          "U": 93
+        }
+      },
+      "old_0": [
+        2505,
+        0.002657324116196402
+      ],
+      "old_1": [
+        87,
+        0.4683150744925943
+      ]
+    },
+    "24L-8-e3": {
+      "loss": 0.02224048147414484,
+      "wins": 130,
+      "default": {
+        "H": 125,
+        "W": 26,
+        "E": 219,
+        "Zany": 8,
+        "wrong_pointer": 16,
+        "M": 14,
+        "Z": 7,
+        "U": 139
+      },
+      "default_s": {
+        "H": 66,
+        "W": 12,
+        "E": 72,
+        "Zany": 7,
+        "wrong_pointer": 14,
+        "M": 25,
+        "Z": 7,
+        "U": 91
+      },
+      "cv": {
+        "H": 123,
+        "W": 26,
+        "E": 218,
+        "Zany": 8,
+        "wrong_pointer": 16,
+        "M": 14,
+        "Z": 7,
+        "U": 137
+      },
+      "folds": [
+        [
+          0.5,
+          0.5,
+          1.0
+        ],
+        [
+          0.5,
+          1,
+          1.625
+        ],
+        [
+          0,
+          1,
+          1.375
+        ],
+        [
+          1,
+          1,
+          1.375
+        ],
+        [
+          0.5,
+          1,
+          1.625
+        ]
+      ],
+      "fit": [
+        0.5,
+        1,
+        1.625
+      ],
+      "threshold": 0.21701874898153414,
+      "same": {
+        "H": 125,
+        "W": 23,
+        "E": 222,
+        "Zany": 7,
+        "wrong_pointer": 18,
+        "M": 14,
+        "Z": 6,
+        "U": 139
+      },
+      "transfer": {
+        "H": 66,
+        "W": 10,
+        "E": 74,
+        "Zany": 7,
+        "wrong_pointer": 15,
+        "M": 25,
+        "Z": 6,
+        "U": 91
+      },
+      "miss": [
+        {
+          "key": "household|en|q035",
+          "target": "pavel_fish",
+          "reason": "below_cut",
+          "strict": -2.0,
+          "margin": 1.0625,
+          "p": 0.036347686572607174,
+          "closest": false,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|en|q040",
+          "target": "wifi_password_note",
+          "reason": "below_cut",
+          "strict": -4.625,
+          "margin": 2.125,
+          "p": 0.08571025882583737,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q035",
+          "target": "pavel_fish",
+          "reason": "below_cut",
+          "strict": -2.875,
+          "margin": 2.4375,
+          "p": 0.19713069612851028,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q038",
+          "target": "irina_bread",
+          "reason": "pointer",
+          "strict": 0.25,
+          "margin": 0.1875,
+          "p": 0.11510237608011475,
+          "closest": false,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q039",
+          "target": "sonia_sweets",
+          "reason": "below_cut",
+          "strict": -2.875,
+          "margin": 2.4375,
+          "p": 0.19713069612851028,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|zh|q005",
+          "target": "wifi_name",
+          "reason": "ineligible",
+          "strict": 8.75,
+          "margin": 12.0625,
+          "p": 0.993252078796392,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|zh|q038",
+          "target": "irina_bread",
+          "reason": "hit_without_win",
+          "strict": -1.125,
+          "margin": -0.3125,
+          "p": 0.39138956245672496,
+          "closest": true,
+          "words": false,
+          "body": 1
+        },
+        {
+          "key": "synthetic_zh|zh|C2",
+          "target": "2",
+          "reason": "pointer",
+          "strict": -0.3125,
+          "margin": 0.75,
+          "p": 0.1429088203457384,
+          "closest": false,
+          "words": true,
+          "body": 1
+        },
+        {
+          "key": "synthetic_zh|zh|C5",
+          "target": "5",
+          "reason": "hit_without_win",
+          "strict": 1.75,
+          "margin": -1.5625,
+          "p": 0.7577438936293358,
+          "closest": true,
+          "words": false,
+          "body": 2
+        }
+      ],
+      "joint": {
+        "j_cv": {
+          "H": 124,
+          "W": 23,
+          "E": 221,
+          "Zany": 7,
+          "wrong_pointer": 18,
+          "M": 14,
+          "Z": 6,
+          "U": 138
+        },
+        "s_cv": {
+          "H": 65,
+          "W": 10,
+          "E": 73,
+          "Zany": 7,
+          "wrong_pointer": 15,
+          "M": 25,
+          "Z": 6,
+          "U": 90
+        },
+        "folds": [
+          [
+            1,
+            1,
+            2.25
+          ],
+          [
+            0.5,
+            1,
+            1.625
+          ],
+          [
+            0,
+            1,
+            1.25
+          ],
+          [
+            0,
+            1,
+            1.25
+          ],
+          [
+            0.5,
+            1,
+            1.625
+          ]
+        ],
+        "fit": [
+          0.5,
+          1,
+          1.625
+        ],
+        "j_fit": {
+          "H": 125,
+          "W": 23,
+          "E": 222,
+          "Zany": 7,
+          "wrong_pointer": 18,
+          "M": 14,
+          "Z": 6,
+          "U": 139
+        },
+        "s_fit": {
+          "H": 66,
+          "W": 10,
+          "E": 74,
+          "Zany": 7,
+          "wrong_pointer": 15,
+          "M": 25,
+          "Z": 6,
+          "U": 91
+        }
+      },
+      "old_0": [
+        2505,
+        0.018944722021087233
+      ],
+      "old_1": [
+        87,
+        0.11713562434666662
+      ]
+    },
+    "windows-24-e1": {
+      "loss": 0.02190135453321162,
+      "wins": 130,
+      "default": {
+        "H": 127,
+        "W": 35,
+        "E": 215,
+        "Zany": 18,
+        "wrong_pointer": 42,
+        "M": 18,
+        "Z": 16,
+        "U": 145
+      },
+      "default_s": {
+        "H": 68,
+        "W": 18,
+        "E": 70,
+        "Zany": 9,
+        "wrong_pointer": 26,
+        "M": 28,
+        "Z": 9,
+        "U": 96
+      },
+      "cv": {
+        "H": 123,
+        "W": 25,
+        "E": 219,
+        "Zany": 9,
+        "wrong_pointer": 41,
+        "M": 16,
+        "Z": 6,
+        "U": 139
+      },
+      "folds": [
+        [
+          1,
+          0.5,
+          1.5
+        ],
+        [
+          1,
+          1,
+          2.25
+        ],
+        [
+          0,
+          0.5,
+          0.5
+        ],
+        [
+          0,
+          0.5,
+          0.375
+        ],
+        [
+          0,
+          0,
+          0.375
+        ]
+      ],
+      "fit": [
+        0,
+        0.5,
+        0.625
+      ],
+      "threshold": 0.13784264731237933,
+      "same": {
+        "H": 126,
+        "W": 25,
+        "E": 223,
+        "Zany": 7,
+        "wrong_pointer": 40,
+        "M": 18,
+        "Z": 5,
+        "U": 144
+      },
+      "transfer": {
+        "H": 68,
+        "W": 17,
+        "E": 72,
+        "Zany": 6,
+        "wrong_pointer": 21,
+        "M": 28,
+        "Z": 5,
+        "U": 96
+      },
+      "miss": [
+        {
+          "key": "household|en|q035",
+          "target": "pavel_fish",
+          "reason": "below_cut",
+          "strict": -1.3125,
+          "margin": 1.8125,
+          "p": 0.05218632253631436,
+          "closest": false,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|en|q040",
+          "target": "wifi_password_note",
+          "reason": "below_cut",
+          "strict": -3.5,
+          "margin": 0.25,
+          "p": 0.1482743744953951,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q037",
+          "target": "andrey_run",
+          "reason": "hit_without_win",
+          "strict": 2.6875,
+          "margin": -0.5625,
+          "p": 0.8397221914994488,
+          "closest": true,
+          "words": false,
+          "body": 2
+        },
+        {
+          "key": "household|ru|q038",
+          "target": "irina_bread",
+          "reason": "pointer",
+          "strict": 0.625,
+          "margin": 0.1875,
+          "p": 0.13784264731237933,
+          "closest": false,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q040",
+          "target": "wifi_password_note",
+          "reason": "below_cut",
+          "strict": -3.625,
+          "margin": 0.9375,
+          "p": 0.13979724502482238,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|zh|q005",
+          "target": "wifi_name",
+          "reason": "ineligible",
+          "strict": 7.0,
+          "margin": 9.1875,
+          "p": 0.9825171946839165,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "synthetic_zh|zh|C5",
+          "target": "5",
+          "reason": "hit_without_win",
+          "strict": 1.125,
+          "margin": -0.875,
+          "p": 0.6892199449459427,
+          "closest": true,
+          "words": false,
+          "body": 2
+        }
+      ],
+      "joint": {
+        "j_cv": {
+          "H": 124,
+          "W": 21,
+          "E": 222,
+          "Zany": 7,
+          "wrong_pointer": 42,
+          "M": 15,
+          "Z": 5,
+          "U": 139
+        },
+        "s_cv": {
+          "H": 68,
+          "W": 16,
+          "E": 73,
+          "Zany": 7,
+          "wrong_pointer": 25,
+          "M": 28,
+          "Z": 7,
+          "U": 96
+        },
+        "folds": [
+          [
+            1,
+            0.5,
+            1.5
+          ],
+          [
+            1,
+            1,
+            2.5
+          ],
+          [
+            0,
+            0.5,
+            0.5
+          ],
+          [
+            0,
+            0.5,
+            0.5
+          ],
+          [
+            0.5,
+            1,
+            2.625
+          ]
+        ],
+        "fit": [
+          0,
+          0.5,
+          0.625
+        ],
+        "j_fit": {
+          "H": 126,
+          "W": 25,
+          "E": 223,
+          "Zany": 7,
+          "wrong_pointer": 40,
+          "M": 18,
+          "Z": 5,
+          "U": 144
+        },
+        "s_fit": {
+          "H": 68,
+          "W": 17,
+          "E": 72,
+          "Zany": 6,
+          "wrong_pointer": 21,
+          "M": 28,
+          "Z": 5,
+          "U": 96
+        }
+      },
+      "old_0": [
+        2505,
+        0.019208378810129316
+      ],
+      "old_1": [
+        87,
+        0.09944048311161692
+      ]
+    },
+    "windows-24-e2": {
+      "loss": 0.0183661631946655,
+      "wins": 128,
+      "default": {
+        "H": 103,
+        "W": 3,
+        "E": 216,
+        "Zany": 1,
+        "wrong_pointer": 1,
+        "M": 9,
+        "Z": 1,
+        "U": 112
+      },
+      "default_s": {
+        "H": 67,
+        "W": 6,
+        "E": 78,
+        "Zany": 3,
+        "wrong_pointer": 3,
+        "M": 26,
+        "Z": 3,
+        "U": 93
+      },
+      "cv": {
+        "H": 120,
+        "W": 22,
+        "E": 216,
+        "Zany": 9,
+        "wrong_pointer": 0,
+        "M": 16,
+        "Z": 9,
+        "U": 136
+      },
+      "folds": [
+        [
+          1,
+          0.5,
+          -3.0
+        ],
+        [
+          0.5,
+          1,
+          -3.0
+        ],
+        [
+          1,
+          0.5,
+          -2.875
+        ],
+        [
+          1,
+          0.5,
+          -3.0
+        ],
+        [
+          1,
+          0.5,
+          -3.0
+        ]
+      ],
+      "fit": [
+        1,
+        0.5,
+        -3.0
+      ],
+      "threshold": 0.02129412396216166,
+      "same": {
+        "H": 121,
+        "W": 18,
+        "E": 223,
+        "Zany": 4,
+        "wrong_pointer": 0,
+        "M": 18,
+        "Z": 4,
+        "U": 139
+      },
+      "transfer": {
+        "H": 68,
+        "W": 21,
+        "E": 68,
+        "Zany": 6,
+        "wrong_pointer": 0,
+        "M": 28,
+        "Z": 6,
+        "U": 96
+      },
+      "miss": [
+        {
+          "key": "household|en|q002",
+          "target": "olga_job",
+          "reason": "pointer",
+          "strict": -0.6875,
+          "margin": 4.625,
+          "p": 0.11944856306447844,
+          "closest": false,
+          "words": true,
+          "body": 0
+        },
+        {
+          "key": "household|en|q024",
+          "target": "dima_hw_time",
+          "reason": "below_cut",
+          "strict": -3.5625,
+          "margin": 8.875,
+          "p": 0.14398392423223216,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|en|q025",
+          "target": "andrey_license",
+          "reason": "below_cut",
+          "strict": -3.875,
+          "margin": 9.5,
+          "p": 0.02294540123657838,
+          "closest": false,
+          "words": true,
+          "body": 0
+        },
+        {
+          "key": "household|en|q033",
+          "target": "dima_hates",
+          "reason": "below_cut",
+          "strict": -4.1875,
+          "margin": 9.28125,
+          "p": 0.17240714653384095,
+          "closest": true,
+          "words": true,
+          "body": 0
+        },
+        {
+          "key": "household|en|q034",
+          "target": "sonia_draw",
+          "reason": "below_cut",
+          "strict": -4.9375,
+          "margin": 5.3125,
+          "p": 0.07316133089573609,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|en|q037",
+          "target": "andrey_run",
+          "reason": "below_cut",
+          "strict": -3.25,
+          "margin": 4.375,
+          "p": 0.16649838918102094,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|en|q038",
+          "target": "irina_bread",
+          "reason": "below_cut",
+          "strict": -4.875,
+          "margin": 1.375,
+          "p": 0.07552760307496931,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|en|q040",
+          "target": "wifi_password_note",
+          "reason": "below_cut",
+          "strict": -9.125,
+          "margin": 1.625,
+          "p": 0.007821125019145888,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q024",
+          "target": "sonia_homework",
+          "reason": "pointer",
+          "strict": 0.1875,
+          "margin": 5.75,
+          "p": 0.18001623500213032,
+          "closest": false,
+          "words": true,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q033",
+          "target": "dima_hates",
+          "reason": "below_cut",
+          "strict": -4.3125,
+          "margin": 4.6875,
+          "p": 0.16281404403583657,
+          "closest": true,
+          "words": true,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q035",
+          "target": "pavel_fish",
+          "reason": "below_cut",
+          "strict": -8.8125,
+          "margin": 2.71875,
+          "p": 0.009274787643828858,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q037",
+          "target": "andrey_run",
+          "reason": "hit_without_win",
+          "strict": -2.25,
+          "margin": -1.1875,
+          "p": 0.25722346850473204,
+          "closest": true,
+          "words": false,
+          "body": 1
+        },
+        {
+          "key": "household|ru|q038",
+          "target": "irina_bread",
+          "reason": "below_cut",
+          "strict": -5.5625,
+          "margin": 0.1875,
+          "p": 0.005284454053312271,
+          "closest": false,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q039",
+          "target": "sonia_sweets",
+          "reason": "below_cut",
+          "strict": -9.34375,
+          "margin": 1.5625,
+          "p": 0.006940400156037642,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q040",
+          "target": "wifi_password_note",
+          "reason": "below_cut",
+          "strict": -11.0625,
+          "margin": 0.09375,
+          "p": 0.0027073134440932906,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|zh|q005",
+          "target": "wifi_name",
+          "reason": "ineligible",
+          "strict": 6.125,
+          "margin": 16.15625,
+          "p": 0.9720088086287938,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|zh|q038",
+          "target": "irina_bread",
+          "reason": "below_cut",
+          "strict": -7.0625,
+          "margin": 0.375,
+          "p": 0.023932660622518837,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|zh|q039",
+          "target": "sonia_sweets",
+          "reason": "below_cut",
+          "strict": -3.125,
+          "margin": 4.9375,
+          "p": 0.17626287024964485,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|zh|q040",
+          "target": "wifi_password_note",
+          "reason": "below_cut",
+          "strict": -3.3125,
+          "margin": 7.3125,
+          "p": 0.1617807740842251,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "synthetic_zh|zh|P2",
+          "target": "2",
+          "reason": "below_cut",
+          "strict": -5.0625,
+          "margin": 3.4375,
+          "p": 0.11404354019024836,
+          "closest": true,
+          "words": true,
+          "body": 0
+        },
+        {
+          "key": "synthetic_zh|zh|P3",
+          "target": "3",
+          "reason": "below_cut",
+          "strict": -3.25,
+          "margin": 8.0625,
+          "p": 0.03206033994980071,
+          "closest": false,
+          "words": true,
+          "body": 0
+        },
+        {
+          "key": "synthetic_zh|zh|P4",
+          "target": "4",
+          "reason": "below_cut",
+          "strict": -4.125,
+          "margin": 4.125,
+          "p": 0.020055844073951733,
+          "closest": false,
+          "words": true,
+          "body": 0
+        },
+        {
+          "key": "synthetic_zh|zh|P5",
+          "target": "5",
+          "reason": "below_cut",
+          "strict": -3.6875,
+          "margin": 2.625,
+          "p": 0.014686046494205811,
+          "closest": false,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "synthetic_zh|zh|P7",
+          "target": "8",
+          "reason": "below_cut",
+          "strict": -5.875,
+          "margin": 1.8125,
+          "p": 0.045005322784223,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "synthetic_zh|zh|P8",
+          "target": "18",
+          "reason": "below_cut",
+          "strict": -2.6875,
+          "margin": 4.8125,
+          "p": 0.043187245701564875,
+          "closest": false,
+          "words": true,
+          "body": 0
+        },
+        {
+          "key": "synthetic_zh|zh|C2",
+          "target": "2",
+          "reason": "below_cut",
+          "strict": -4.0,
+          "margin": 1.0625,
+          "p": 0.021453090744607977,
+          "closest": false,
+          "words": true,
+          "body": 0
+        },
+        {
+          "key": "synthetic_zh|zh|C6",
+          "target": "18",
+          "reason": "below_cut",
+          "strict": -7.0625,
+          "margin": 1.03125,
+          "p": 0.002322032886071924,
+          "closest": false,
+          "words": false,
+          "body": 0
+        }
+      ],
+      "joint": {
+        "j_cv": {
+          "H": 103,
+          "W": 4,
+          "E": 214,
+          "Zany": 2,
+          "wrong_pointer": 1,
+          "M": 9,
+          "Z": 2,
+          "U": 112
+        },
+        "s_cv": {
+          "H": 67,
+          "W": 10,
+          "E": 76,
+          "Zany": 2,
+          "wrong_pointer": 0,
+          "M": 28,
+          "Z": 2,
+          "U": 95
+        },
+        "folds": [
+          [
+            1,
+            0.5,
+            0.0
+          ],
+          [
+            0,
+            0.5,
+            -1.125
+          ],
+          [
+            0,
+            1,
+            0.625
+          ],
+          [
+            0,
+            1,
+            0.625
+          ],
+          [
+            0.5,
+            1,
+            0.625
+          ]
+        ],
+        "fit": [
+          0,
+          1,
+          0.625
+        ],
+        "j_fit": {
+          "H": 107,
+          "W": 4,
+          "E": 218,
+          "Zany": 2,
+          "wrong_pointer": 1,
+          "M": 9,
+          "Z": 2,
+          "U": 116
+        },
+        "s_fit": {
+          "H": 67,
+          "W": 6,
+          "E": 78,
+          "Zany": 3,
+          "wrong_pointer": 3,
+          "M": 26,
+          "Z": 3,
+          "U": 93
+        }
+      },
+      "old_0": [
+        2505,
+        0.0026819775839029172
+      ],
+      "old_1": [
+        87,
+        0.46996254198731213
+      ]
+    },
+    "windows-24-e3": {
+      "loss": 0.02205123898641894,
+      "wins": 130,
+      "default": {
+        "H": 126,
+        "W": 26,
+        "E": 220,
+        "Zany": 8,
+        "wrong_pointer": 14,
+        "M": 14,
+        "Z": 7,
+        "U": 140
+      },
+      "default_s": {
+        "H": 66,
+        "W": 12,
+        "E": 72,
+        "Zany": 7,
+        "wrong_pointer": 14,
+        "M": 25,
+        "Z": 7,
+        "U": 91
+      },
+      "cv": {
+        "H": 124,
+        "W": 28,
+        "E": 217,
+        "Zany": 8,
+        "wrong_pointer": 12,
+        "M": 14,
+        "Z": 7,
+        "U": 138
+      },
+      "folds": [
+        [
+          0,
+          0.5,
+          0.625
+        ],
+        [
+          0.5,
+          1,
+          1.625
+        ],
+        [
+          0,
+          1,
+          1.25
+        ],
+        [
+          0.5,
+          1,
+          1.25
+        ],
+        [
+          0.5,
+          1,
+          1.75
+        ]
+      ],
+      "fit": [
+        0.5,
+        1,
+        1.75
+      ],
+      "threshold": 0.22893227371434258,
+      "same": {
+        "H": 125,
+        "W": 23,
+        "E": 222,
+        "Zany": 7,
+        "wrong_pointer": 16,
+        "M": 14,
+        "Z": 6,
+        "U": 139
+      },
+      "transfer": {
+        "H": 66,
+        "W": 10,
+        "E": 74,
+        "Zany": 7,
+        "wrong_pointer": 15,
+        "M": 25,
+        "Z": 6,
+        "U": 91
+      },
+      "miss": [
+        {
+          "key": "household|en|q035",
+          "target": "pavel_fish",
+          "reason": "below_cut",
+          "strict": -2.0,
+          "margin": 1.125,
+          "p": 0.036347686572607174,
+          "closest": false,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|en|q040",
+          "target": "wifi_password_note",
+          "reason": "below_cut",
+          "strict": -4.625,
+          "margin": 2.1875,
+          "p": 0.08571025882583737,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q035",
+          "target": "pavel_fish",
+          "reason": "below_cut",
+          "strict": -2.9375,
+          "margin": 2.4375,
+          "p": 0.19174480449472725,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q038",
+          "target": "irina_bread",
+          "reason": "pointer",
+          "strict": 0.25,
+          "margin": 0.125,
+          "p": 0.11510237608011475,
+          "closest": false,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|zh|q005",
+          "target": "wifi_name",
+          "reason": "ineligible",
+          "strict": 8.8125,
+          "margin": 12.125,
+          "p": 0.9934786910603277,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|zh|q038",
+          "target": "irina_bread",
+          "reason": "hit_without_win",
+          "strict": -1.0625,
+          "margin": -0.25,
+          "p": 0.39961068919282294,
+          "closest": true,
+          "words": false,
+          "body": 1
+        },
+        {
+          "key": "synthetic_zh|zh|C2",
+          "target": "2",
+          "reason": "pointer",
+          "strict": -0.3125,
+          "margin": 0.75,
+          "p": 0.1429088203457384,
+          "closest": false,
+          "words": true,
+          "body": 1
+        },
+        {
+          "key": "synthetic_zh|zh|C5",
+          "target": "5",
+          "reason": "hit_without_win",
+          "strict": 1.8125,
+          "margin": -1.3125,
+          "p": 0.7640002733153478,
+          "closest": true,
+          "words": false,
+          "body": 2
+        }
+      ],
+      "joint": {
+        "j_cv": {
+          "H": 124,
+          "W": 24,
+          "E": 220,
+          "Zany": 7,
+          "wrong_pointer": 15,
+          "M": 14,
+          "Z": 6,
+          "U": 138
+        },
+        "s_cv": {
+          "H": 66,
+          "W": 10,
+          "E": 74,
+          "Zany": 7,
+          "wrong_pointer": 15,
+          "M": 25,
+          "Z": 6,
+          "U": 91
+        },
+        "folds": [
+          [
+            1,
+            1,
+            2.25
+          ],
+          [
+            0.5,
+            1,
+            1.625
+          ],
+          [
+            0,
+            1,
+            1.25
+          ],
+          [
+            0,
+            1,
+            1.25
+          ],
+          [
+            0.5,
+            1,
+            1.75
+          ]
+        ],
+        "fit": [
+          0.5,
+          1,
+          1.75
+        ],
+        "j_fit": {
+          "H": 125,
+          "W": 23,
+          "E": 222,
+          "Zany": 7,
+          "wrong_pointer": 16,
+          "M": 14,
+          "Z": 6,
+          "U": 139
+        },
+        "s_fit": {
+          "H": 66,
+          "W": 10,
+          "E": 74,
+          "Zany": 7,
+          "wrong_pointer": 15,
+          "M": 25,
+          "Z": 6,
+          "U": 91
+        }
+      },
+      "old_0": [
+        2505,
+        0.018813221018154518
+      ],
+      "old_1": [
+        87,
+        0.11528382531403421
+      ]
+    },
+    "windows-4-e2": {
+      "loss": 0.023603951412166466,
+      "wins": 130,
+      "default": {
+        "H": 118,
+        "W": 13,
+        "E": 225,
+        "Zany": 4,
+        "wrong_pointer": 14,
+        "M": 15,
+        "Z": 3,
+        "U": 133
+      },
+      "default_s": {
+        "H": 68,
+        "W": 25,
+        "E": 64,
+        "Zany": 8,
+        "wrong_pointer": 21,
+        "M": 28,
+        "Z": 8,
+        "U": 96
+      },
+      "cv": {
+        "H": 123,
+        "W": 26,
+        "E": 218,
+        "Zany": 11,
+        "wrong_pointer": 10,
+        "M": 17,
+        "Z": 11,
+        "U": 140
+      },
+      "folds": [
+        [
+          1,
+          0.5,
+          -0.5
+        ],
+        [
+          0,
+          1,
+          -0.25
+        ],
+        [
+          1,
+          1,
+          0.625
+        ],
+        [
+          0.5,
+          1,
+          -0.25
+        ],
+        [
+          1,
+          1,
+          0.625
+        ]
+      ],
+      "fit": [
+        1,
+        1,
+        0.375
+      ],
+      "threshold": 0.12229493425558052,
+      "same": {
+        "H": 125,
+        "W": 22,
+        "E": 226,
+        "Zany": 10,
+        "wrong_pointer": 12,
+        "M": 18,
+        "Z": 10,
+        "U": 143
+      },
+      "transfer": {
+        "H": 68,
+        "W": 39,
+        "E": 54,
+        "Zany": 12,
+        "wrong_pointer": 11,
+        "M": 29,
+        "Z": 12,
+        "U": 97
+      },
+      "miss": [
+        {
+          "key": "household|en|q035",
+          "target": "pavel_fish",
+          "reason": "below_cut",
+          "strict": -1.6875,
+          "margin": 3.3125,
+          "p": 0.04287428571811742,
+          "closest": false,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|en|q036",
+          "target": "lena_reads",
+          "reason": "below_cut",
+          "strict": -5.875,
+          "margin": 0.375,
+          "p": 0.045005322784223,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|en|q040",
+          "target": "wifi_password_note",
+          "reason": "below_cut",
+          "strict": -4.5,
+          "margin": 1.25,
+          "p": 0.09125555903981422,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q037",
+          "target": "andrey_run",
+          "reason": "hit_without_win",
+          "strict": 0.375,
+          "margin": -0.9375,
+          "p": 0.5947953141664277,
+          "closest": true,
+          "words": false,
+          "body": 1
+        },
+        {
+          "key": "household|ru|q038",
+          "target": "irina_bread",
+          "reason": "pointer",
+          "strict": 0.6875,
+          "margin": 1.8125,
+          "p": 0.14198045154829145,
+          "closest": false,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q039",
+          "target": "sonia_sweets",
+          "reason": "below_cut",
+          "strict": -5.0,
+          "margin": 1.0,
+          "p": 0.07086351111531591,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|ru|q040",
+          "target": "wifi_password_note",
+          "reason": "below_cut",
+          "strict": -3.1875,
+          "margin": 4.5,
+          "p": 0.17132545462495605,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|zh|q005",
+          "target": "wifi_name",
+          "reason": "ineligible",
+          "strict": 6.5625,
+          "margin": 10.8125,
+          "p": 0.977864479268141,
+          "closest": true,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "household|zh|q035",
+          "target": "pavel_fish",
+          "reason": "below_cut",
+          "strict": -4.5625,
+          "margin": 0.125,
+          "p": 0.00912575041937571,
+          "closest": false,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "synthetic_zh|zh|P2",
+          "target": "2",
+          "reason": "hit_without_win",
+          "strict": -3.5625,
+          "margin": -0.625,
+          "p": 0.22709503705246875,
+          "closest": true,
+          "words": true,
+          "body": 1
+        },
+        {
+          "key": "synthetic_zh|zh|P3",
+          "target": "3",
+          "reason": "pointer",
+          "strict": 0.25,
+          "margin": 2.9375,
+          "p": 0.18514815032658255,
+          "closest": false,
+          "words": true,
+          "body": 1
+        },
+        {
+          "key": "synthetic_zh|zh|P4",
+          "target": "4",
+          "reason": "below_cut",
+          "strict": -1.1875,
+          "margin": 3.875,
+          "p": 0.09340402163885299,
+          "closest": false,
+          "words": true,
+          "body": 0
+        },
+        {
+          "key": "synthetic_zh|zh|P5",
+          "target": "5",
+          "reason": "pointer",
+          "strict": -0.125,
+          "margin": 1.0,
+          "p": 0.0956972190495896,
+          "closest": false,
+          "words": false,
+          "body": 1
+        },
+        {
+          "key": "synthetic_zh|en|X4",
+          "target": "5",
+          "reason": "below_cut",
+          "strict": -4.0,
+          "margin": 6.625,
+          "p": 0.1876275555580434,
+          "closest": true,
+          "words": true,
+          "body": 0
+        },
+        {
+          "key": "synthetic_zh|zh|C6",
+          "target": "18",
+          "reason": "below_cut",
+          "strict": -3.1875,
+          "margin": 1.6875,
+          "p": 0.01924705548837613,
+          "closest": false,
+          "words": false,
+          "body": 0
+        },
+        {
+          "key": "synthetic_zh|zh|C9",
+          "target": "29",
+          "reason": "below_cut",
+          "strict": -4.125,
+          "margin": 3.5625,
+          "p": 0.17736906306263014,
+          "closest": true,
+          "words": true,
+          "body": 0
+        }
+      ],
+      "joint": {
+        "j_cv": {
+          "H": 116,
+          "W": 11,
+          "E": 225,
+          "Zany": 3,
+          "wrong_pointer": 14,
+          "M": 16,
+          "Z": 2,
+          "U": 132
+        },
+        "s_cv": {
+          "H": 68,
+          "W": 26,
+          "E": 63,
+          "Zany": 8,
+          "wrong_pointer": 20,
+          "M": 28,
+          "Z": 8,
+          "U": 96
+        },
+        "folds": [
+          [
+            1,
+            1,
+            1.625
+          ],
+          [
+            1,
+            1,
+            1.625
+          ],
+          [
+            1,
+            1,
+            1.625
+          ],
+          [
+            1,
+            1,
+            1.625
+          ],
+          [
+            0,
+            0.5,
+            0.375
+          ]
+        ],
+        "fit": [
+          1,
+          1,
+          1.625
+        ],
+        "j_fit": {
+          "H": 118,
+          "W": 11,
+          "E": 226,
+          "Zany": 3,
+          "wrong_pointer": 14,
+          "M": 15,
+          "Z": 2,
+          "U": 133
+        },
+        "s_fit": {
+          "H": 68,
+          "W": 23,
+          "E": 65,
+          "Zany": 8,
+          "wrong_pointer": 23,
+          "M": 28,
+          "Z": 8,
+          "U": 96
+        }
+      },
+      "old_0": [
+        2505,
+        0.011976633983630088
+      ],
+      "old_1": [
+        87,
+        0.35839050495795505
+      ]
+    }
+  },
+  "external": {
+    "4L-16": {
+      "n": 398,
+      "first": 253,
+      "hit": 356,
+      "full": 274,
+      "recall": 0.7896566164154103
+    },
+    "24L-16": {
+      "n": 398,
+      "first": 283,
+      "hit": 356,
+      "full": 281,
+      "recall": 0.79928810720268
+    },
+    "4L-8": {
+      "n": 398,
+      "first": 252,
+      "hit": 356,
+      "full": 273,
+      "recall": 0.7884003350083751
+    },
+    "24L-8": {
+      "n": 398,
+      "first": 287,
+      "hit": 355,
+      "full": 280,
+      "recall": 0.7967755443886096
+    },
+    "4L-windows": {
+      "n": 398,
+      "first": 252,
+      "hit": 356,
+      "full": 272,
+      "recall": 0.78714405360134
+    },
+    "24L-windows": {
+      "n": 398,
+      "first": 286,
+      "hit": 355,
+      "full": 279,
+      "recall": 0.7955192629815746
+    }
+  },
+  "service": {
+    "baseline": {
+      "semantic/explicit": {
+        "hit": 60,
+        "multi": 0,
+        "exact": 92,
+        "wrong": 8,
+        "disturbed": 8,
+        "pointer_wrong": 0,
+        "ran": 100,
+        "degraded": 0,
+        "n": 100,
+        "p50": 147,
+        "p95": 225
+      },
+      "semantic/person": {
+        "hit": 60,
+        "multi": 0,
+        "exact": 92,
+        "wrong": 8,
+        "disturbed": 8,
+        "pointer_wrong": 0,
+        "ran": 100,
+        "degraded": 0,
+        "n": 100,
+        "p50": 210,
+        "p95": 275
+      },
+      "two-hop/explicit": {
+        "hit": 6,
+        "multi": 3,
+        "exact": 8,
+        "wrong": 1,
+        "disturbed": 1,
+        "pointer_wrong": 0,
+        "ran": 9,
+        "degraded": 0,
+        "n": 9,
+        "p50": 172,
+        "p95": 233
+      },
+      "two-hop/person": {
+        "hit": 6,
+        "multi": 3,
+        "exact": 8,
+        "wrong": 1,
+        "disturbed": 1,
+        "pointer_wrong": 0,
+        "ran": 9,
+        "degraded": 0,
+        "n": 9,
+        "p50": 248,
+        "p95": 331
+      }
+    },
+    "w8-four": {
+      "semantic/explicit": {
+        "hit": 60,
+        "multi": 0,
+        "exact": 97,
+        "wrong": 3,
+        "disturbed": 3,
+        "pointer_wrong": 0,
+        "ran": 100,
+        "degraded": 0,
+        "n": 100,
+        "p50": 697,
+        "p95": 1063
+      },
+      "semantic/person": {
+        "hit": 60,
+        "multi": 0,
+        "exact": 97,
+        "wrong": 3,
+        "disturbed": 3,
+        "pointer_wrong": 0,
+        "ran": 100,
+        "degraded": 0,
+        "n": 100,
+        "p50": 786,
+        "p95": 1126
+      },
+      "two-hop/explicit": {
+        "hit": 6,
+        "multi": 3,
+        "exact": 9,
+        "wrong": 0,
+        "disturbed": 0,
+        "pointer_wrong": 1,
+        "ran": 9,
+        "degraded": 0,
+        "n": 9,
+        "p50": 988,
+        "p95": 1051
+      },
+      "two-hop/person": {
+        "hit": 6,
+        "multi": 3,
+        "exact": 9,
+        "wrong": 0,
+        "disturbed": 0,
+        "pointer_wrong": 1,
+        "ran": 9,
+        "degraded": 0,
+        "n": 9,
+        "p50": 1043,
+        "p95": 1200
+      },
+      "peak": {
+        "dedicated": 3164.8,
+        "shared": 78.0
+      }
+    },
+    "w8-full": {
+      "semantic/explicit": {
+        "hit": 60,
+        "multi": 0,
+        "exact": 97,
+        "wrong": 3,
+        "disturbed": 3,
+        "pointer_wrong": 0,
+        "ran": 100,
+        "degraded": 0,
+        "n": 100,
+        "p50": 576,
+        "p95": 860
+      },
+      "semantic/person": {
+        "hit": 60,
+        "multi": 0,
+        "exact": 97,
+        "wrong": 3,
+        "disturbed": 3,
+        "pointer_wrong": 0,
+        "ran": 100,
+        "degraded": 0,
+        "n": 100,
+        "p50": 609,
+        "p95": 872
+      },
+      "two-hop/explicit": {
+        "hit": 6,
+        "multi": 3,
+        "exact": 9,
+        "wrong": 0,
+        "disturbed": 0,
+        "pointer_wrong": 0,
+        "ran": 9,
+        "degraded": 0,
+        "n": 9,
+        "p50": 749,
+        "p95": 785
+      },
+      "two-hop/person": {
+        "hit": 6,
+        "multi": 3,
+        "exact": 9,
+        "wrong": 0,
+        "disturbed": 0,
+        "pointer_wrong": 0,
+        "ran": 9,
+        "degraded": 0,
+        "n": 9,
+        "p50": 815,
+        "p95": 903
+      },
+      "peak": {
+        "dedicated": 3200.8,
+        "shared": 78.0
+      }
+    },
+    "bf16-four": {
+      "semantic/explicit": {
+        "hit": 60,
+        "multi": 0,
+        "exact": 97,
+        "wrong": 3,
+        "disturbed": 3,
+        "pointer_wrong": 0,
+        "ran": 100,
+        "degraded": 0,
+        "n": 100,
+        "p50": 129,
+        "p95": 221
+      },
+      "semantic/person": {
+        "hit": 60,
+        "multi": 0,
+        "exact": 97,
+        "wrong": 3,
+        "disturbed": 3,
+        "pointer_wrong": 0,
+        "ran": 100,
+        "degraded": 0,
+        "n": 100,
+        "p50": 165,
+        "p95": 240
+      },
+      "two-hop/explicit": {
+        "hit": 6,
+        "multi": 3,
+        "exact": 9,
+        "wrong": 0,
+        "disturbed": 0,
+        "pointer_wrong": 0,
+        "ran": 9,
+        "degraded": 0,
+        "n": 9,
+        "p50": 167,
+        "p95": 190
+      },
+      "two-hop/person": {
+        "hit": 6,
+        "multi": 3,
+        "exact": 9,
+        "wrong": 0,
+        "disturbed": 0,
+        "pointer_wrong": 0,
+        "ran": 9,
+        "degraded": 0,
+        "n": 9,
+        "p50": 192,
+        "p95": 225
+      }
+    },
+    "bf16-full": {
+      "semantic/explicit": {
+        "hit": 60,
+        "multi": 0,
+        "exact": 97,
+        "wrong": 3,
+        "disturbed": 3,
+        "pointer_wrong": 0,
+        "ran": 100,
+        "degraded": 0,
+        "n": 100,
+        "p50": 135,
+        "p95": 229
+      },
+      "semantic/person": {
+        "hit": 60,
+        "multi": 0,
+        "exact": 97,
+        "wrong": 3,
+        "disturbed": 3,
+        "pointer_wrong": 0,
+        "ran": 100,
+        "degraded": 0,
+        "n": 100,
+        "p50": 174,
+        "p95": 269
+      },
+      "two-hop/explicit": {
+        "hit": 6,
+        "multi": 3,
+        "exact": 9,
+        "wrong": 0,
+        "disturbed": 0,
+        "pointer_wrong": 0,
+        "ran": 9,
+        "degraded": 0,
+        "n": 9,
+        "p50": 176,
+        "p95": 204
+      },
+      "two-hop/person": {
+        "hit": 6,
+        "multi": 3,
+        "exact": 9,
+        "wrong": 0,
+        "disturbed": 0,
+        "pointer_wrong": 0,
+        "ran": 9,
+        "degraded": 0,
+        "n": 9,
+        "p50": 203,
+        "p95": 234
+      }
+    }
+  }
+}

@@ -1,0 +1,246 @@
+{
+  "adam_moments_estimate_mib": 72.0,
+  "backward_including_forward_seconds": 4.9919119949991,
+  "checkpoints": 0,
+  "data": {
+    "encoded_rows_sha256": {
+      "dev": "6c347311a083d223db1bfa7cab88309b00d0c78f0a2abbafb3a714b5bde4f994",
+      "train": "f4ec5bce2d446f6d9c8d160adf4e1f6735df6e978fa5abcc361d4fd0e939bb57"
+    },
+    "generic_no_to_yes": {
+      "dev": 20,
+      "train": 148
+    },
+    "max_tokens": {
+      "dev": 250,
+      "train": 277
+    },
+    "probe": [
+      {
+        "key": "scenario-v1/m-082/q3/f2",
+        "tokens": 277
+      },
+      {
+        "key": "scenario-v1/m-082/q3/f1",
+        "tokens": 275
+      },
+      {
+        "key": "scenario-v1/m-082/q2/f2",
+        "tokens": 273
+      },
+      {
+        "key": "scenario-v1/m-082/q2/f1",
+        "tokens": 271
+      },
+      {
+        "key": "scenario-v1/m-049/q1/f3",
+        "tokens": 268
+      },
+      {
+        "key": "scenario-v1/m-056/q2/f3",
+        "tokens": 264
+      },
+      {
+        "key": "scenario-v1/m-070/q2/f2",
+        "tokens": 264
+      },
+      {
+        "key": "scenario-v1/m-082/q3/f3",
+        "tokens": 264
+      },
+      {
+        "key": "scenario-v1/m-084/q4/f2",
+        "tokens": 263
+      },
+      {
+        "key": "scenario-v1/m-049/q1/f1",
+        "tokens": 262
+      },
+      {
+        "key": "scenario-v1/m-070/q4/f2",
+        "tokens": 262
+      },
+      {
+        "key": "scenario-v1/m-055/q2/f2",
+        "tokens": 261
+      },
+      {
+        "key": "scenario-v1/m-051/q2/f2",
+        "tokens": 260
+      },
+      {
+        "key": "scenario-v1/m-055/q1/f2",
+        "tokens": 260
+      },
+      {
+        "key": "scenario-v1/m-056/q2/f2",
+        "tokens": 260
+      },
+      {
+        "key": "scenario-v1/m-070/q2/f4",
+        "tokens": 260
+      }
+    ],
+    "register_sha256": "b89fcd8a93e7f55e2f5696abd11c783d7636e02ba2651b728caa5297228d024a",
+    "sealed_qwen": {
+      "added": {
+        "counts": {
+          "dev": {
+            "NO": 56,
+            "YES": 65,
+            "families": 57,
+            "kinds": {
+              "conditional": 20,
+              "general": 26,
+              "plain": 44,
+              "term": 10,
+              "twohop": 21
+            },
+            "pairs": 121
+          },
+          "train": {
+            "NO": 535,
+            "YES": 634,
+            "families": 543,
+            "kinds": {
+              "conditional": 220,
+              "general": 214,
+              "plain": 316,
+              "term": 170,
+              "twohop": 249
+            },
+            "pairs": 1169
+          }
+        },
+        "encoded_rows_sha256": {
+          "dev": "c87e03a3cd522b85d44dc0cc42a64971eabcaae08d5705c240eb25e2072a5329",
+          "train": "8143bd7cbe00aa95b197a0b6ff3f9e9db605fe9c53d01df727502f83bc59597a"
+        },
+        "maximum": 188,
+        "tokens_sha256": "127d1b9f9bc44d24bbc433c427ed36f007ab03519159ac772ac6a56c515759b9",
+        "truncated": 0
+      },
+      "b2_lock_sha256": "ab428468a7ce95a408829f63384acfcf264551cd7898b2467b76a40e4ca386b0",
+      "counts": {
+        "dev": 3339,
+        "train": 30434
+      },
+      "encoded_rows_sha256": {
+        "dev": "2e79e9670e3e1720829d5237e436d0396115a1f439445e54029a17413b2f2655",
+        "train": "5979aa7264da29294c4abe0395b80c00825c08433625bbfde04df86b91dff1fd"
+      },
+      "schedule": [
+        {
+          "sha256": "ba154bf39e3d5a60ede07627cbab4aae8263326a79cb920412ea951843dec512",
+          "steps": 1904
+        },
+        {
+          "sha256": "13cd4b9c521ff8a60916ed130234d0ac4f6504ac6f289325cffa6f554000db9b",
+          "steps": 1904
+        },
+        {
+          "sha256": "1316f9407b45b81dff74f6861cc730ef85ab6d059b2458eb05b5cae7086302db",
+          "steps": 1904
+        }
+      ],
+      "seed": 0
+    },
+    "truncated": 0
+  },
+  "elapsed_seconds": 102.37792508200073,
+  "environment": {
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "kernels": {
+      "causal-conv1d": {
+        "implementation": "causal_conv1d.causal_conv1d_interface.causal_conv1d_fn",
+        "version": "1.7.0"
+      },
+      "flash-linear-attention": {
+        "implementation": "fla.ops.gated_delta_rule.chunk.chunk_gated_delta_rule",
+        "version": "0.6.1"
+      }
+    },
+    "python": "3.11.15",
+    "torch_build": "2.15.0+cu132",
+    "total_mib": 8187.5,
+    "versions": {
+      "accelerate": "1.16.0",
+      "numpy": "2.4.6",
+      "peft": "0.22.0",
+      "safetensors": "0.8.0",
+      "tokenizers": "0.23.3",
+      "torch": "2.15.0",
+      "transformers": "5.24.0",
+      "triton": "3.9.0"
+    }
+  },
+  "free_after_backward_mib": 1734,
+  "gradients": {
+    "finite": 144,
+    "max_B_norm": 2.360435724258423,
+    "min_B_norm": 0.34028738737106323,
+    "nonzero_B": 72
+  },
+  "hyperparameters": {
+    "alpha": 16,
+    "dropout": 0,
+    "epochs": 3,
+    "grad_accum": 1,
+    "gradient_checkpointing": true,
+    "init": "fresh",
+    "logits_to_keep": 1,
+    "loss": "full_vocabulary_CE",
+    "lr": 0.0002,
+    "max_tokens": 512,
+    "micro_batch": 16,
+    "optimizer": "AdamW",
+    "precision": "bf16",
+    "rank": 16,
+    "readings": [
+      "strict"
+    ],
+    "schedule": "constant",
+    "seed": 0,
+    "steps": 5712,
+    "target_modules": [
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "warmup": 0,
+    "weight_decay": 0
+  },
+  "initial_free_mib": 5638,
+  "loaded_mib": 3625.318359375,
+  "loss": 5.209982872009277,
+  "model": {
+    "layers": 24,
+    "params": 9437184,
+    "repo": "srpone/zoowork-instinct-reranker-2b",
+    "revision": "37e8252adbae8b5c3cf41d8195a031f5d2da0398",
+    "sha256": "9d1a9edc371dd1dd1b067c1302c99122b70132cb1e7d7db029047508c8028a26",
+    "targets": [
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "words": [
+      2083,
+      9405
+    ]
+  },
+  "optimizer_steps": 0,
+  "peak_allocated_mib": 4851.42822265625,
+  "peak_reserved_mib": 4982.0,
+  "prompt_sha256": {
+    "generic": "530d14b8bd99d766dfcb63b6f55032c0207b9f1ee457ec40d4009f55e83c8620",
+    "keep": "ce003777cd2d189fd4e232c82a5118ce6aeeb1135a09109d0308845570b2d5d4",
+    "strict": "b9b57ba86281fd6353c428648d4687f373665904e5051aecf876b2dbe31b72b2"
+  },
+  "runner_sha256": "29220e1fe0e1f7f06457586f69e7f99576c768272ea0c2039189319352a669d2",
+  "size": "2b",
+  "stage": "done",
+  "status": "passed",
+  "utc": "2026-12-18T21:10:13.738259+00:00"
+}

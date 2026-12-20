@@ -1,0 +1,36 @@
+{
+  "authors": {
+    "gemini": [
+      "review-05/private/gemini.jsonl",
+      "78b7897648ec8c5a91c537528fd64b090d1c4999d5eaad74973d7d0abfd1ce7f"
+    ],
+    "gpt": [
+      "review-05/private/gpt.jsonl",
+      "a76079763ef3d2c5c0abe5a2b61de7708d52916e884a0cfd96c6d1ea9040663c"
+    ]
+  },
+  "delta": {
+    "gpt": {
+      "count": 89,
+      "mapping": [
+        "review-05/private/gpt-map.json",
+        "42cf7a3910758125b58b56711cafb29d2c4b800d28853ce528d3710353aa76be"
+      ],
+      "packet": [
+        "review-05/gpt/packet.jsonl",
+        "6e9a84f71bd0db05fa2f32b9657ed19bdb953ea057ccb2404526c5c0be3b9303"
+      ]
+    }
+  },
+  "previous": [
+    "review-04/combined/private/decision.json",
+    "35e3ce5945b08b357dda3fd94e4903c735afa48909b4ac3dfdb577dc364b28d9"
+  ],
+  "replacements": {
+    "gemini": [
+      "rewrite-05/gemini/replacements.jsonl",
+      "71baa29cc1dc06dd452beaec1faba7a7aa8e8836f3023523ea555743a7d960ef"
+    ]
+  },
+  "seed": 4
+}

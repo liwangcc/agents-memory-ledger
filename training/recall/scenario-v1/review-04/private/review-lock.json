@@ -1,0 +1,71 @@
+{
+  "author_manifest": [
+    "rewrite-04/gemini/manifest.md",
+    "842d3b94c2d4b85ca812f0c14e594aca0c2eb36825ee0b9c425aec429321d4f0"
+  ],
+  "author_model": "Gemini 4 Neon (Medium)",
+  "encoding": [
+    "review-04/private/encoding.json",
+    "66489b4d10a81c100be8cadf99d017fbcb61f1737beed5f6258de06a638aa42c"
+  ],
+  "generation_seed": null,
+  "independent_contexts": 3,
+  "isolation": [
+    "review-04/private/isolation.json",
+    "8dd8bc17b17201cf86d19f537e40956849a0c3e6dd846f0a296053a2d70284a3"
+  ],
+  "model": {
+    "gpt": "GPT"
+  },
+  "packets": [
+    [
+      "review-04/gpt/part-0/packet.jsonl",
+      "91812d1f5c079c4e8dea18e5c8beeab6e65e6152bd8db139ce7d15696ced0cb8"
+    ],
+    [
+      "review-04/gpt/part-1/packet.jsonl",
+      "29631106643156de8c2a45ed7f69e04815a3440c4d21d6b61e37d43f75dbca8e"
+    ],
+    [
+      "review-04/gpt/part-2/packet.jsonl",
+      "dec4897e5e4fdabac7a2e66276da4b9ceb8cf11f167baeca8a0215b2cc882022"
+    ]
+  ],
+  "parts": [
+    [
+      "review-04/gpt/part-0/review.jsonl",
+      "f20d09bb203fef32f4fee4ab3ca19d07b7cf1daef2fa539a2122081a7e2db617"
+    ],
+    [
+      "review-04/gpt/part-1/review.jsonl",
+      "667f70c54018c104b3492f3bc3cd9ff75fd9718f3b89e78625263cfdba11a6ac"
+    ],
+    [
+      "review-04/gpt/part-2/review.jsonl",
+      "d2e871e1d629f05d94736bb1a9f45a4dadd5130260f4eaf57d3621e681c34b90"
+    ]
+  ],
+  "previous": [
+    "review-03/combined/private/decision.json",
+    "097560158bffb73fae96f1a8a3cae7cfd70462a4ded0799b8a6e2425e874ebe5"
+  ],
+  "receipt": [
+    "review-04/gpt/review-manifest.json",
+    "4f1a73566dd64cd31dbdac0cd3223352922579871318a716dd6c40418892359b"
+  ],
+  "reviews": {
+    "gpt": [
+      "review-04/gpt/review.jsonl",
+      "742454008078da5ec03049cb7801507a052b78a16998e8b86126ff64a8418df8"
+    ]
+  },
+  "shuffle_seed": 3,
+  "source": [
+    "rewrite-04/gemini/replacements.jsonl",
+    "46850d9ce7196b990cc5d44485bd33af7116bd3ec45ddc744cfc6076c4301395"
+  ],
+  "version": [
+    "review-04/private/revision.json",
+    "51b223e751197dc64e2be571f7b0681bf3ba37c994e8e55804fb3b68fccc11b4"
+  ]
+}

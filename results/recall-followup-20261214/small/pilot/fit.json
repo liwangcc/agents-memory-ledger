@@ -1,0 +1,37 @@
+{
+  "lock": "1888c79911e20e6211707cc66260569ecb6ae4c2552f3f4df5f6590cae1cfc35",
+  "shards": {
+    "3080": {
+      "script": "fc501ff250b48a5f732ccaf4bebcdb4f676f733d008e4cece3970f5f12db5f08",
+      "gpu": "NVIDIA GeForce RTX 3080",
+      "n": 29265,
+      "sha256": "14a37a2659142088e3f0b7c7fb805d39558436385f9d2df5d5e2a4b70ad3f483",
+      "versions": [
+        "2.9.1+cu128",
+        "5.24.0"
+      ],
+      "seconds": 368.3233364549999
+    }
+  },
+  "steps": [
+    {
+      "epoch": 1,
+      "train_loss": 0.11539950466107124,
+      "sha256": "986644f2ca60788e37b43ffe396e5b9256a3f0d348e056a6f60c68c1e958ae9b",
+      "elapsed": 4.847067832946777
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.09987167705129849,
+      "sha256": "bc65b5e4257fd1a521413ff3782897c081f96d6b32c0bf69d23797390ac3a919",
+      "elapsed": 8.633716583251953
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.09151651997373142,
+      "sha256": "ebaffd07f61bda391357d639194b04b5617513ead09b9016d588b585103899f1",
+      "elapsed": 12.287013053894043
+    }
+  ],
+  "parameters": 221184
+}

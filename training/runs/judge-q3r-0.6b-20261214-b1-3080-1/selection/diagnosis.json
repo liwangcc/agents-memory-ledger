@@ -1,0 +1,642 @@
+{
+  "a_sha256": "4b930281cca7316f53e2bf97032cadb47dede38728f2b377223e35badc764c82",
+  "epochs": [
+    {
+      "epoch": 1,
+      "jdev": {
+        "E": 206,
+        "H": 115,
+        "M": 12,
+        "U": 127,
+        "W": 28,
+        "Z": 16,
+        "multi": 21,
+        "positive": 135,
+        "rows": 258,
+        "wrong_pointer": 16
+      },
+      "old": {
+        "false_negative": 6,
+        "false_positive": 17,
+        "loss": 0.028593345732944777
+      },
+      "vs_a": {
+        "counts": {
+          "absent": 3,
+          "gained_targets": 6,
+          "hit_gain": 4,
+          "hit_loss": 3,
+          "lost_targets": 3,
+          "top2_absent": 3
+        },
+        "losses": [
+          {
+            "cos": 0.6282186508178711,
+            "key": "household|en|q024",
+            "location": "absent",
+            "multiple": true,
+            "other_targets_retained": [],
+            "rank": 1,
+            "strict": -3.125,
+            "target": "dima_hw_time",
+            "words": false
+          },
+          {
+            "cos": 0.5550415515899658,
+            "key": "synthetic_zh|zh|P7",
+            "location": "absent",
+            "multiple": false,
+            "other_targets_retained": [],
+            "rank": 1,
+            "strict": -3.625,
+            "target": "8",
+            "words": false
+          },
+          {
+            "cos": 0.5535335540771484,
+            "key": "synthetic_zh|zh|C5",
+            "location": "absent",
+            "multiple": false,
+            "other_targets_retained": [],
+            "rank": 1,
+            "strict": -3.125,
+            "target": "5",
+            "words": false
+          }
+        ]
+      },
+      "vs_live": {
+        "counts": {
+          "absent": 10,
+          "gained_targets": 5,
+          "hit_gain": 3,
+          "hit_loss": 7,
+          "lost_targets": 11,
+          "pointer": 1,
+          "top2_absent": 8,
+          "top2_pointer": 1
+        },
+        "losses": [
+          {
+            "cos": 0.5314559936523438,
+            "key": "household|en|q023",
+            "location": "pointer",
+            "multiple": true,
+            "other_targets_retained": [
+              "marina_flat"
+            ],
+            "rank": 2,
+            "strict": -0.25,
+            "target": "walk_dog_neighbour",
+            "words": true
+          },
+          {
+            "cos": 0.6282186508178711,
+            "key": "household|en|q024",
+            "location": "absent",
+            "multiple": true,
+            "other_targets_retained": [],
+            "rank": 1,
+            "strict": -3.125,
+            "target": "dima_hw_time",
+            "words": false
+          },
+          {
+            "cos": 0.5252216458320618,
+            "key": "household|en|q036",
+            "location": "absent",
+            "multiple": false,
+            "other_targets_retained": [],
+            "rank": 1,
+            "strict": -3.125,
+            "target": "lena_reads",
+            "words": false
+          },
+          {
+            "cos": 0.5556864738464355,
+            "key": "household|en|q040",
+            "location": "absent",
+            "multiple": false,
+            "other_targets_retained": [],
+            "rank": 1,
+            "strict": -4.625,
+            "target": "wifi_password_note",
+            "words": false
+          },
+          {
+            "cos": 0.624881386756897,
+            "key": "household|ru|q024",
+            "location": "absent",
+            "multiple": true,
+            "other_targets_retained": [],
+            "rank": 3,
+            "strict": -1.25,
+            "target": "sonia_homework",
+            "words": true
+          },
+          {
+            "cos": 0.560136079788208,
+            "key": "household|ru|q025",
+            "location": "absent",
+            "multiple": true,
+            "other_targets_retained": [
+              "andrey_license"
+            ],
+            "rank": 2,
+            "strict": -2.125,
+            "target": "lena_license",
+            "words": true
+          },
+          {
+            "cos": 0.6510395407676697,
+            "key": "household|zh|q024",
+            "location": "absent",
+            "multiple": true,
+            "other_targets_retained": [
+              "dima_hw_time"
+            ],
+            "rank": 2,
+            "strict": -1.125,
+            "target": "sonia_homework",
+            "words": true
+          },
+          {
+            "cos": 0.6637836694717407,
+            "key": "household|zh|q025",
+            "location": "absent",
+            "multiple": true,
+            "other_targets_retained": [
+              "andrey_license"
+            ],
+            "rank": 2,
+            "strict": -1.375,
+            "target": "lena_license",
+            "words": true
+          },
+          {
+            "cos": 0.5653120875358582,
+            "key": "synthetic_zh|zh|P2",
+            "location": "absent",
+            "multiple": false,
+            "other_targets_retained": [],
+            "rank": 1,
+            "strict": -4.75,
+            "target": "2",
+            "words": true
+          },
+          {
+            "cos": 0.4913156032562256,
+            "key": "synthetic_zh|zh|P4",
+            "location": "absent",
+            "multiple": false,
+            "other_targets_retained": [],
+            "rank": 6,
+            "strict": -2.5,
+            "target": "4",
+            "words": true
+          },
+          {
+            "cos": 0.5550415515899658,
+            "key": "synthetic_zh|zh|P7",
+            "location": "absent",
+            "multiple": false,
+            "other_targets_retained": [],
+            "rank": 1,
+            "strict": -3.625,
+            "target": "8",
+            "words": false
+          }
+        ]
+      }
+    },
+    {
+      "epoch": 2,
+      "jdev": {
+        "E": 215,
+        "H": 113,
+        "M": 13,
+        "U": 126,
+        "W": 15,
+        "Z": 7,
+        "multi": 21,
+        "positive": 135,
+        "rows": 258,
+        "wrong_pointer": 13
+      },
+      "old": {
+        "false_negative": 11,
+        "false_positive": 5,
+        "loss": 0.023039203711492803
+      },
+      "vs_a": {
+        "counts": {
+          "absent": 3,
+          "gained_targets": 7,
+          "hit_gain": 2,
+          "hit_loss": 3,
+          "lost_targets": 5,
+          "pointer": 2,
+          "top2_absent": 3,
+          "top2_pointer": 1
+        },
+        "losses": [
+          {
+            "cos": 0.46115702390670776,
+            "key": "household|en|q020",
+            "location": "pointer",
+            "multiple": true,
+            "other_targets_retained": [
+              "andrey_coffee"
+            ],
+            "rank": 6,
+            "strict": 0.375,
+            "target": "lena_tea",
+            "words": true
+          },
+          {
+            "cos": 0.5969793200492859,
+            "key": "household|ru|q019",
+            "location": "pointer",
+            "multiple": true,
+            "other_targets_retained": [
+              "dima_football"
+            ],
+            "rank": 2,
+            "strict": 0.375,
+            "target": "sonia_swim",
+            "words": true
+          },
+          {
+            "cos": 0.4926134943962097,
+            "key": "household|zh|q033",
+            "location": "absent",
+            "multiple": false,
+            "other_targets_retained": [],
+            "rank": 1,
+            "strict": -3.5,
+            "target": "dima_hates",
+            "words": false
+          },
+          {
+            "cos": 0.5550415515899658,
+            "key": "synthetic_zh|zh|P7",
+            "location": "absent",
+            "multiple": false,
+            "other_targets_retained": [],
+            "rank": 1,
+            "strict": -3.875,
+            "target": "8",
+            "words": false
+          },
+          {
+            "cos": 0.5535335540771484,
+            "key": "synthetic_zh|zh|C5",
+            "location": "absent",
+            "multiple": false,
+            "other_targets_retained": [],
+            "rank": 1,
+            "strict": -7.125,
+            "target": "5",
+            "words": false
+          }
+        ]
+      },
+      "vs_live": {
+        "counts": {
+          "absent": 9,
+          "gained_targets": 5,
+          "hit_gain": 3,
+          "hit_loss": 9,
+          "lost_targets": 12,
+          "pointer": 3,
+          "top2_absent": 9,
+          "top2_pointer": 2
+        },
+        "losses": [
+          {
+            "cos": 0.5314559936523438,
+            "key": "household|en|q023",
+            "location": "absent",
+            "multiple": true,
+            "other_targets_retained": [
+              "marina_flat"
+            ],
+            "rank": 2,
+            "strict": -1.25,
+            "target": "walk_dog_neighbour",
+            "words": true
+          },
+          {
+            "cos": 0.5252216458320618,
+            "key": "household|en|q036",
+            "location": "absent",
+            "multiple": false,
+            "other_targets_retained": [],
+            "rank": 1,
+            "strict": -4.0,
+            "target": "lena_reads",
+            "words": false
+          },
+          {
+            "cos": 0.5556864738464355,
+            "key": "household|en|q040",
+            "location": "absent",
+            "multiple": false,
+            "other_targets_retained": [],
+            "rank": 1,
+            "strict": -4.125,
+            "target": "wifi_password_note",
+            "words": false
+          },
+          {
+            "cos": 0.5969793200492859,
+            "key": "household|ru|q019",
+            "location": "pointer",
+            "multiple": true,
+            "other_targets_retained": [
+              "dima_football"
+            ],
+            "rank": 2,
+            "strict": 0.375,
+            "target": "sonia_swim",
+            "words": true
+          },
+          {
+            "cos": 0.5791361331939697,
+            "key": "household|zh|q023",
+            "location": "pointer",
+            "multiple": true,
+            "other_targets_retained": [
+              "marina_flat"
+            ],
+            "rank": 2,
+            "strict": 0.25,
+            "target": "walk_dog_neighbour",
+            "words": true
+          },
+          {
+            "cos": 0.4926134943962097,
+            "key": "household|zh|q033",
+            "location": "absent",
+            "multiple": false,
+            "other_targets_retained": [],
+            "rank": 1,
+            "strict": -3.5,
+            "target": "dima_hates",
+            "words": false
+          },
+          {
+            "cos": 0.5404858589172363,
+            "key": "household|zh|q038",
+            "location": "absent",
+            "multiple": false,
+            "other_targets_retained": [],
+            "rank": 1,
+            "strict": -3.25,
+            "target": "irina_bread",
+            "words": false
+          },
+          {
+            "cos": 0.5828565359115601,
+            "key": "household|zh|q039",
+            "location": "absent",
+            "multiple": false,
+            "other_targets_retained": [],
+            "rank": 1,
+            "strict": -4.75,
+            "target": "sonia_sweets",
+            "words": false
+          },
+          {
+            "cos": 0.5706397294998169,
+            "key": "household|zh|q040",
+            "location": "absent",
+            "multiple": false,
+            "other_targets_retained": [],
+            "rank": 1,
+            "strict": -5.0,
+            "target": "wifi_password_note",
+            "words": false
+          },
+          {
+            "cos": 0.5653120875358582,
+            "key": "synthetic_zh|zh|P2",
+            "location": "absent",
+            "multiple": false,
+            "other_targets_retained": [],
+            "rank": 1,
+            "strict": -4.75,
+            "target": "2",
+            "words": true
+          },
+          {
+            "cos": 0.4913156032562256,
+            "key": "synthetic_zh|zh|P4",
+            "location": "pointer",
+            "multiple": false,
+            "other_targets_retained": [],
+            "rank": 6,
+            "strict": -0.75,
+            "target": "4",
+            "words": true
+          },
+          {
+            "cos": 0.5550415515899658,
+            "key": "synthetic_zh|zh|P7",
+            "location": "absent",
+            "multiple": false,
+            "other_targets_retained": [],
+            "rank": 1,
+            "strict": -3.875,
+            "target": "8",
+            "words": false
+          }
+        ]
+      }
+    },
+    {
+      "epoch": 3,
+      "jdev": {
+        "E": 201,
+        "H": 120,
+        "M": 17,
+        "U": 137,
+        "W": 48,
+        "Z": 17,
+        "multi": 21,
+        "positive": 135,
+        "rows": 258,
+        "wrong_pointer": 40
+      },
+      "old": {
+        "false_negative": 9,
+        "false_positive": 13,
+        "loss": 0.03353116645936135
+      },
+      "vs_a": {
+        "counts": {
+          "absent": 2,
+          "gained_targets": 16,
+          "hit_gain": 7,
+          "hit_loss": 1,
+          "lost_targets": 3,
+          "pointer": 1,
+          "top2_absent": 2,
+          "top2_pointer": 1
+        },
+        "losses": [
+          {
+            "cos": 0.5969793200492859,
+            "key": "household|ru|q019",
+            "location": "absent",
+            "multiple": true,
+            "other_targets_retained": [
+              "dima_football"
+            ],
+            "rank": 2,
+            "strict": -2.625,
+            "target": "sonia_swim",
+            "words": true
+          },
+          {
+            "cos": 0.5197609663009644,
+            "key": "household|zh|q019",
+            "location": "pointer",
+            "multiple": true,
+            "other_targets_retained": [
+              "sonia_swim"
+            ],
+            "rank": 2,
+            "strict": -0.125,
+            "target": "dima_football",
+            "words": true
+          },
+          {
+            "cos": 0.5535335540771484,
+            "key": "synthetic_zh|zh|C5",
+            "location": "absent",
+            "multiple": false,
+            "other_targets_retained": [],
+            "rank": 1,
+            "strict": -6.875,
+            "target": "5",
+            "words": false
+          }
+        ]
+      },
+      "vs_live": {
+        "counts": {
+          "absent": 3,
+          "gained_targets": 8,
+          "hit_gain": 3,
+          "hit_loss": 2,
+          "lost_targets": 4,
+          "pointer": 1,
+          "top2_absent": 3,
+          "top2_pointer": 1
+        },
+        "losses": [
+          {
+            "cos": 0.5556864738464355,
+            "key": "household|en|q040",
+            "location": "absent",
+            "multiple": false,
+            "other_targets_retained": [],
+            "rank": 1,
+            "strict": -4.875,
+            "target": "wifi_password_note",
+            "words": false
+          },
+          {
+            "cos": 0.5969793200492859,
+            "key": "household|ru|q019",
+            "location": "absent",
+            "multiple": true,
+            "other_targets_retained": [
+              "dima_football"
+            ],
+            "rank": 2,
+            "strict": -2.625,
+            "target": "sonia_swim",
+            "words": true
+          },
+          {
+            "cos": 0.5197609663009644,
+            "key": "household|zh|q019",
+            "location": "pointer",
+            "multiple": true,
+            "other_targets_retained": [
+              "sonia_swim"
+            ],
+            "rank": 2,
+            "strict": -0.125,
+            "target": "dima_football",
+            "words": true
+          },
+          {
+            "cos": 0.5706397294998169,
+            "key": "household|zh|q040",
+            "location": "absent",
+            "multiple": false,
+            "other_targets_retained": [],
+            "rank": 1,
+            "strict": -3.375,
+            "target": "wifi_password_note",
+            "words": false
+          }
+        ]
+      }
+    }
+  ],
+  "live": {
+    "contrast": {
+      "both": 6,
+      "correct": 55,
+      "false_positive": 6,
+      "neither": 7,
+      "pair_ids_sha256": "5bc3afe3ff441e85a3afa5a027ee9654e31ba95273559e42054b2d2d14e1b40d",
+      "reverse": 0
+    },
+    "jdev": {
+      "E": 216,
+      "H": 119,
+      "M": 14,
+      "U": 133,
+      "W": 25,
+      "Z": 10,
+      "multi": 21,
+      "positive": 135,
+      "rows": 258,
+      "wrong_pointer": 16
+    },
+    "old": {
+      "false_negative": 10,
+      "false_positive": 8,
+      "loss": 0.018098593010078465
+    }
+  },
+  "lock_sha256": "b53dceb87233f6482f7c48f1361b2997474035007e45b09ff7a0d86e8621f652",
+  "package_sha256": "99f1e2ec601be571ff90efa64922aab9dd1e78459b3f1ad14751ac8746354019",
+  "reference": {
+    "jdev": {
+      "E": 211,
+      "H": 114,
+      "M": 10,
+      "U": 124,
+      "W": 19,
+      "Z": 10,
+      "multi": 21,
+      "positive": 135,
+      "rows": 258,
+      "wrong_pointer": 10
+    },
+    "old": {
+      "false_negative": 8,
+      "false_positive": 11,
+      "loss": 0.021136876917047194
+    }
+  },
+  "selected_epoch": null,
+  "selection_sha256": "4e71d90b6d800e8ddae9f59ca8e4b5d59836374aaaa24482280aa66d9fce6695",
+  "status": "NO_CANDIDATE"
+}

@@ -1,0 +1,22 @@
+{
+  "stage": "design-only",
+  "date": "2026-12-14",
+  "random_sampling": false,
+  "baseline_seed": 0,
+  "proposed_training_seed": 0,
+  "proposed_split_seed": 0,
+  "python": "3.14.9",
+  "jsonschema": "4.26.0",
+  "inputs_in": "step1-audit.json#sha256",
+  "input_count": 68,
+  "sha256": {
+    "decision.md": "dfbcc11eafa4377c23f245512f6ba06145f72a67c84aed2c67191ad382023f10",
+    "intake.md": "abc50048026848f3a06c033835ae63b57a03eff3f49b812cc4d0d6125fb23626",
+    "keywords.schema.json": "4fdbbac4d8bd3e6d55fbf4eeb622ea15fb6b9b7171b7413a3f876c6a5ce8bd67",
+    "README.md": "a1821c9f933225df75a422b0f255a7cfce25c1875a72cec7750273a97e23042a",
+    "scenario.schema.json": "d6f41ffe346126c6da8fbea7815d19119b905f0f75ab726fdef9ddc057563662",
+    "step1-audit.json": "f4478ef9c4086ae1f1131a442f463063a98ed653091b7ae78249f6de9bd6a346",
+    "verify_step1.py": "976371b292cd59955432bee4a8253457fedcf1efeb674b360ff94317262d9150",
+    "writer-spec.md": "efa78f0e261db6324c9a00d2c5ed2b5053593e9a7121e59563e30ce32b67f7ec"
+  }
+}

@@ -1,0 +1,398 @@
+[
+ {
+  "dense": 20,
+  "floor": -2.5,
+  "gap": 3.0,
+  "rows": [
+   {
+    "five": {
+     "extra": 6069,
+     "found": 1566,
+     "full": 1111,
+     "hit": 1327,
+     "hit1": 1061,
+     "latest": 0,
+     "mrr": 0.7667,
+     "n": 1527,
+     "shown": 7635
+    },
+    "name": "pool alone",
+    "pairs": 0.0,
+    "shown": {
+     "extra": 3352,
+     "found": 1531,
+     "full": 1086,
+     "hit": 1312,
+     "hit1": 1061,
+     "latest": 0,
+     "mrr": 0.7633,
+     "n": 1527,
+     "shown": 4883
+    }
+   },
+   {
+    "five": {
+     "extra": 6043,
+     "found": 1592,
+     "full": 1127,
+     "hit": 1343,
+     "hit1": 1068,
+     "latest": 0,
+     "mrr": 0.7731,
+     "n": 1527,
+     "shown": 7635
+    },
+    "five_vs_pool": {
+     "gained": 17,
+     "lost": 1,
+     "p": 0.0001
+    },
+    "full_vs_pool": {
+     "gained": 14,
+     "lost": 3,
+     "p": 0.0127
+    },
+    "name": "keys s2 k3 +5",
+    "pairs": 4.8,
+    "shown": {
+     "extra": 3362,
+     "found": 1552,
+     "full": 1097,
+     "hit": 1325,
+     "hit1": 1068,
+     "latest": 0,
+     "mrr": 0.769,
+     "n": 1527,
+     "shown": 4914
+    },
+    "shown_vs_pool": {
+     "gained": 15,
+     "lost": 2,
+     "p": 0.0023
+    }
+   },
+   {
+    "five": {
+     "extra": 6029,
+     "found": 1606,
+     "full": 1137,
+     "hit": 1348,
+     "hit1": 1073,
+     "latest": 0,
+     "mrr": 0.7763,
+     "n": 1527,
+     "shown": 7635
+    },
+    "five_vs_pool": {
+     "gained": 23,
+     "lost": 2,
+     "p": 0.0
+    },
+    "full_vs_pool": {
+     "gained": 23,
+     "lost": 3,
+     "p": 0.0001
+    },
+    "name": "keys s5 k3 +10",
+    "pairs": 10.0,
+    "shown": {
+     "extra": 3374,
+     "found": 1564,
+     "full": 1106,
+     "hit": 1330,
+     "hit1": 1073,
+     "latest": 0,
+     "mrr": 0.772,
+     "n": 1527,
+     "shown": 4938
+    },
+    "shown_vs_pool": {
+     "gained": 21,
+     "lost": 3,
+     "p": 0.0003
+    }
+   },
+   {
+    "five": {
+     "extra": 6029,
+     "found": 1606,
+     "full": 1135,
+     "hit": 1344,
+     "hit1": 1070,
+     "latest": 0,
+     "mrr": 0.7737,
+     "n": 1527,
+     "shown": 7635
+    },
+    "five_vs_pool": {
+     "gained": 19,
+     "lost": 2,
+     "p": 0.0002
+    },
+    "full_vs_pool": {
+     "gained": 20,
+     "lost": 3,
+     "p": 0.0005
+    },
+    "name": "keys s5 k5 +10",
+    "pairs": 10.0,
+    "shown": {
+     "extra": 3390,
+     "found": 1561,
+     "full": 1103,
+     "hit": 1326,
+     "hit1": 1070,
+     "latest": 0,
+     "mrr": 0.7695,
+     "n": 1527,
+     "shown": 4951
+    },
+    "shown_vs_pool": {
+     "gained": 17,
+     "lost": 3,
+     "p": 0.0026
+    }
+   },
+   {
+    "five": {
+     "extra": 6033,
+     "found": 1602,
+     "full": 1130,
+     "hit": 1345,
+     "hit1": 1078,
+     "latest": 0,
+     "mrr": 0.7781,
+     "n": 1527,
+     "shown": 7635
+    },
+    "five_vs_pool": {
+     "gained": 20,
+     "lost": 2,
+     "p": 0.0001
+    },
+    "full_vs_pool": {
+     "gained": 20,
+     "lost": 2,
+     "p": 0.0001
+    },
+    "name": "table .70x5 +10",
+    "pairs": 10.0,
+    "shown": {
+     "extra": 3344,
+     "found": 1567,
+     "full": 1104,
+     "hit": 1330,
+     "hit1": 1078,
+     "latest": 0,
+     "mrr": 0.7748,
+     "n": 1527,
+     "shown": 4911
+    },
+    "shown_vs_pool": {
+     "gained": 20,
+     "lost": 2,
+     "p": 0.0001
+    }
+   }
+  ],
+  "sparse": 20
+ },
+ {
+  "dense": 40,
+  "floor": -2.5,
+  "gap": 3.0,
+  "rows": [
+   {
+    "five": {
+     "extra": 6012,
+     "found": 1623,
+     "full": 1143,
+     "hit": 1350,
+     "hit1": 1073,
+     "latest": 0,
+     "mrr": 0.7759,
+     "n": 1527,
+     "shown": 7635
+    },
+    "name": "pool alone",
+    "pairs": 0.0,
+    "shown": {
+     "extra": 3381,
+     "found": 1584,
+     "full": 1116,
+     "hit": 1335,
+     "hit1": 1073,
+     "latest": 0,
+     "mrr": 0.7724,
+     "n": 1527,
+     "shown": 4965
+    }
+   },
+   {
+    "five": {
+     "extra": 5992,
+     "found": 1643,
+     "full": 1160,
+     "hit": 1359,
+     "hit1": 1078,
+     "latest": 0,
+     "mrr": 0.7799,
+     "n": 1527,
+     "shown": 7635
+    },
+    "five_vs_pool": {
+     "gained": 10,
+     "lost": 1,
+     "p": 0.0117
+    },
+    "full_vs_pool": {
+     "gained": 14,
+     "lost": 1,
+     "p": 0.001
+    },
+    "name": "keys s2 k3 +5",
+    "pairs": 4.8,
+    "shown": {
+     "extra": 3392,
+     "found": 1601,
+     "full": 1129,
+     "hit": 1342,
+     "hit1": 1078,
+     "latest": 0,
+     "mrr": 0.776,
+     "n": 1527,
+     "shown": 4993
+    },
+    "shown_vs_pool": {
+     "gained": 9,
+     "lost": 2,
+     "p": 0.0654
+    }
+   },
+   {
+    "five": {
+     "extra": 5988,
+     "found": 1647,
+     "full": 1163,
+     "hit": 1362,
+     "hit1": 1078,
+     "latest": 0,
+     "mrr": 0.7805,
+     "n": 1527,
+     "shown": 7635
+    },
+    "five_vs_pool": {
+     "gained": 13,
+     "lost": 1,
+     "p": 0.0018
+    },
+    "full_vs_pool": {
+     "gained": 18,
+     "lost": 2,
+     "p": 0.0004
+    },
+    "name": "keys s5 k3 +10",
+    "pairs": 10.0,
+    "shown": {
+     "extra": 3401,
+     "found": 1605,
+     "full": 1132,
+     "hit": 1345,
+     "hit1": 1078,
+     "latest": 0,
+     "mrr": 0.7766,
+     "n": 1527,
+     "shown": 5006
+    },
+    "shown_vs_pool": {
+     "gained": 12,
+     "lost": 2,
+     "p": 0.0129
+    }
+   },
+   {
+    "five": {
+     "extra": 5991,
+     "found": 1644,
+     "full": 1160,
+     "hit": 1359,
+     "hit1": 1076,
+     "latest": 0,
+     "mrr": 0.7787,
+     "n": 1527,
+     "shown": 7635
+    },
+    "five_vs_pool": {
+     "gained": 11,
+     "lost": 2,
+     "p": 0.0225
+    },
+    "full_vs_pool": {
+     "gained": 15,
+     "lost": 3,
+     "p": 0.0075
+    },
+    "name": "keys s5 k5 +10",
+    "pairs": 10.0,
+    "shown": {
+     "extra": 3414,
+     "found": 1600,
+     "full": 1128,
+     "hit": 1342,
+     "hit1": 1076,
+     "latest": 0,
+     "mrr": 0.7748,
+     "n": 1527,
+     "shown": 5014
+    },
+    "shown_vs_pool": {
+     "gained": 10,
+     "lost": 3,
+     "p": 0.0923
+    }
+   },
+   {
+    "five": {
+     "extra": 5996,
+     "found": 1639,
+     "full": 1152,
+     "hit": 1359,
+     "hit1": 1080,
+     "latest": 0,
+     "mrr": 0.7811,
+     "n": 1527,
+     "shown": 7635
+    },
+    "five_vs_pool": {
+     "gained": 11,
+     "lost": 2,
+     "p": 0.0225
+    },
+    "full_vs_pool": {
+     "gained": 10,
+     "lost": 2,
+     "p": 0.0386
+    },
+    "name": "table .70x5 +10",
+    "pairs": 10.0,
+    "shown": {
+     "extra": 3377,
+     "found": 1600,
+     "full": 1124,
+     "hit": 1344,
+     "hit1": 1080,
+     "latest": 0,
+     "mrr": 0.7775,
+     "n": 1527,
+     "shown": 4977
+    },
+    "shown_vs_pool": {
+     "gained": 11,
+     "lost": 2,
+     "p": 0.0225
+    }
+   }
+  ],
+  "sparse": 10
+ }
+]

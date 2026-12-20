@@ -1,0 +1,68 @@
+{
+  "metrics": {
+    "all": 1,
+    "answerable": 1,
+    "bodies": 3,
+    "empty": 0,
+    "exact": 0,
+    "extra": 1,
+    "extra_answerable": 1,
+    "found": 2,
+    "hit": 1,
+    "latest_hit": 1,
+    "multi": 1,
+    "multi_all": 1,
+    "n": 1,
+    "noise_rows": 0,
+    "targets": 2
+  },
+  "rows": {
+    "18bc8abd": {
+      "added": [],
+      "base": [
+        "S43T0P0",
+        "S43T10P0",
+        "S17T6P0",
+        "S17T2P0"
+      ],
+      "first": [
+        "S43T0P0",
+        "S43T10P0",
+        "S17T6P0",
+        "S17T2P0",
+        "S10T12P0",
+        "S17T8P0"
+      ],
+      "pointers": [],
+      "second": [
+        "S43T8P0",
+        "S17T6P0",
+        "S26T8P0",
+        "S43T4P0",
+        "S17T0P0",
+        "S26T4P0"
+      ],
+      "shown": [
+        "S43T0P0",
+        "S43T10P0",
+        "S17T2P0"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    }
+  },
+  "signature": {
+    "adapter": "db39cba3acb750d7c20de26e97455668d32105022afe242c70142392b902e01e",
+    "cut": 0.5,
+    "docs": "018256ab8fb9eb63f986d9a76c9a7a42967a91ec9bcec1f1c6aedca5d0820c17",
+    "frozen_sha256": "0c368aec8a252e527c92e63e6a90c70eab5ab7f198459a093b5b300cbc25af55",
+    "inputs": "045595cd6a00c84dc50da7db60788426b9e42c0f0e946b755af69e4e9de4b11d",
+    "n": 278,
+    "profile": "instinct-2b-bf16",
+    "script_sha256": "5542bde97da8108d4c76db7867ea101d7526a19d25f05c7235f1f7464b9fc4b7"
+  }
+}

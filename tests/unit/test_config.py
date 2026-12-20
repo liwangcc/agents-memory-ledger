@@ -93,6 +93,13 @@ def test_one_setting_is_written_and_the_file_before_is_kept(tmp_path):
     assert load(tmp_path).values["recall"]["semantic_timeout_ms"] == 3000  # nothing was written
 
 
+def test_wide_recall_reaches_the_engine_only_when_asked_for(tmp_path):
+    assert "semantic_wide" not in settings.engine_settings(load(tmp_path))
+    assert settings.engine_settings(load(tmp_path, "[recall]\nexplicit_wide = true\n"))["semantic_wide"] is True
+    with pytest.raises(settings.ConfigError):  # the named section owns it
+        load(tmp_path, "[engine]\nsemantic_wide = true\n")
+
+
 def test_localhost_is_the_address_the_sidecar_listens_on(tmp_path):
     config = load(tmp_path, '[models.embedding]\nmode = "local"\nurl = "http://localhost:8793"\n')
     assert config.values["models"]["embedding"]["url"] == "http://127.0.0.1:8793"

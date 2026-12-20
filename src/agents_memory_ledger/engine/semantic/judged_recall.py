@@ -27,6 +27,12 @@ _STRICT, _WORDS, _CLOSEST, _BIAS = 0.5502, 0.5578, 2.3547, -2.1772  # round2/mod
 # KEEP was 0.03: a fact sharing one name with a message stayed though the judge found it off it. The word stream
 # already counts in the probability (words); on J-dev, KEEP = ADD cut the noise rows from 32 to 11 (docs/SAVING-SCOPE.md)
 ADD, KEEP = 0.2, 0.2
+# December 18 development calibration. An older adapter on the same profile retains ADD and KEEP.
+_STANDARD_E3 = "53e70963711ddb679c20f45237bbbbe7419def57bbf5fee1f59448be04c22228"
+_INSTINCT_E3 = "db39cba3acb750d7c20de26e97455668d32105022afe242c70142392b902e01e"
+_SHOW = {("standard", _STANDARD_E3): .05,
+         ("instinct-2b-bf16", _INSTINCT_E3): .50,
+         ("instinct-2b-int8", _INSTINCT_E3): .55}
 # Until 2026-12-12 the two closest by cosine were listed whatever the judge found, after a second (generic) reading.
 # On J-dev (recall-lora's archived scores; not yet judged on J-H) the four closest by cosine put pointers on 98 of
 # the 123 messages that need no fact and listed 21 of the 22 targets not shown. A floor of -3.5: 10 of 123, 11 of
@@ -63,13 +69,17 @@ def probability(strict: float, words: bool, closest: bool) -> float:
     return 1.0 / (1.0 + math.exp(-(_STRICT * strict + _WORDS * words + _CLOSEST * closest + _BIAS)))
 
 
-def decide(facts: list, base: list, words: set, ask: bool, tau: float, cap: int, addable) -> tuple[list, list]:
+def decide(facts: list, base: list, words: set, ask: bool, tau: float, cap: int, addable,
+           judge_profile: str | None = None, *, judge_adapter_sha256: str | None = None) -> tuple[list, list]:
     """(fact ids shown in full, best first; fact ids listed as pointers).
 
     *facts*: /judge rows (fact_id, cos, rank; strict where the judge read the fact)
     of the base's block and the closest facts, in that order; *base*: the block's ids; *words*: the ids the word stream admitted; *ask*: the
     message is worth a semantic look; *addable(fact_id)*: the base's checks for a fact it did not show (asked only
     when needed)."""
+    cut = (_SHOW.get((judge_profile, judge_adapter_sha256))
+           if isinstance(judge_profile, str) and isinstance(judge_adapter_sha256, str) else None)
+    add_cut, keep_cut = (ADD, KEEP) if cut is None else (cut, cut)
     block, room = set(base), len(base) < cap
     shown = []
     for f in facts:
@@ -79,10 +89,10 @@ def decide(facts: list, base: list, words: set, ask: bool, tau: float, cap: int,
             continue
         p = probability(f["strict"], f["fact_id"] in words, f.get("rank") == 0)
         if f["fact_id"] in block:
-            keep = p >= KEEP
+            keep = p >= keep_cut
         else:
             today = room and f.get("rank") == 0 and (f.get("cos") or 0.0) >= tau  # what recall appends unjudged
-            keep = ask and (p >= ADD or (today and p >= KEEP)) and addable(f["fact_id"])
+            keep = ask and (p >= add_cut or (today and p >= keep_cut)) and addable(f["fact_id"])
         if keep:
             shown.append((p, f["fact_id"]))
     shown.sort(key=lambda item: -item[0])

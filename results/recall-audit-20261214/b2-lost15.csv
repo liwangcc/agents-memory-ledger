@@ -1,0 +1,16 @@
+key,target,also_lost_in_b1,cosine_rank,strict,negatives_higher,original,empty_first,unrestricted_first,affine_old_dev,equal_weight_live
+household|en|q023,walk_dog_neighbour,True,2,-0.125,1,pointer,pointer,pointer,full,full
+household|en|q036,lena_reads,True,1,-4.125,0,absent,absent,absent,full,absent
+household|en|q037,andrey_run,False,1,-2.875,0,absent,absent,absent,full,full
+household|en|q040,wifi_password_note,True,1,-7.75,2,absent,absent,absent,absent,absent
+household|ru|q019,sonia_swim,True,2,-0.375,0,pointer,pointer,pointer,pointer,pointer
+household|ru|q025,lena_license,False,2,-1.375,0,absent,absent,absent,pointer,pointer
+household|zh|q022,pavel_bd,False,2,-0.875,0,pointer,pointer,pointer,pointer,full
+household|zh|q025,andrey_license,False,1,-5.375,0,absent,absent,absent,full,full
+household|zh|q025,lena_license,False,2,-2.25,0,absent,absent,absent,absent,pointer
+household|zh|q033,dima_hates,True,1,-4.625,0,absent,absent,absent,full,full
+household|zh|q038,irina_bread,True,1,-3.625,0,absent,absent,absent,full,full
+household|zh|q040,wifi_password_note,True,1,-9.0,2,absent,absent,absent,absent,absent
+synthetic_zh|zh|P4,4,True,6,0.125,0,pointer,full,full,full,full
+synthetic_zh|zh|P7,8,True,1,-4.0,1,absent,absent,absent,full,absent
+synthetic_zh|zh|P10,29,False,1,-3.25,0,absent,absent,absent,full,full

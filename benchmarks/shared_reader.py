@@ -128,7 +128,8 @@ def key(prompt, judge=False):
     return digest((MODEL + "\n" + ("judge-10" if judge else SYSTEM) + "\n" + prompt).encode())
 
 
-def answer(prompt, judge=False):
+def answer(prompt, judge=False, extra=None):
+    """extra: request-body fields that replace the defaults (results/labeler-pilot-20261217 turns reasoning on)."""
     if not hasattr(thread, "client"):
         thread.client = requests.Session()
     body = {
@@ -142,6 +143,7 @@ def answer(prompt, judge=False):
     if judge:
         body["messages"] = body["messages"][1:]
         body["max_tokens"] = 10
+    body.update(extra or {})
     base = os.environ["QWEN_BASE_URL"].rstrip("/")
     url = urlsplit(base)
     if (url.scheme, url.path, url.query, url.port) != ("https", "/compatible-mode/v1", "", None) or not (

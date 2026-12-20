@@ -1,0 +1,49 @@
+{
+  "changes": {
+    "valid": 21,
+    "hit": 13,
+    "complete": 11,
+    "extra_after_second_hop": 18,
+    "second_hop_hits": 1,
+    "adv": 5
+  },
+  "reader": {
+    "answer_changed": 21,
+    "answer_paired": 21,
+    "answer_abstain_min": -12,
+    "answer_abstain_max": -12,
+    "answer_abstain_delta": -12,
+    "answer_abstain_up": 0,
+    "answer_abstain_down": 12,
+    "answer_f1_min": 9.175350140056022,
+    "answer_f1_max": 9.175350140056022,
+    "answer_f1_delta": 9.175350140056022,
+    "answer_f1_up": 11,
+    "answer_f1_down": 0,
+    "answer_benchmark_f1_min": 9.161904761904761,
+    "answer_benchmark_f1_max": 9.161904761904761,
+    "answer_benchmark_f1_delta": 9.161904761904761,
+    "answer_benchmark_f1_up": 11,
+    "answer_benchmark_f1_down": 0,
+    "adv_changed": 5,
+    "adv_paired": 5,
+    "adv_abstain_min": -1,
+    "adv_abstain_max": -1,
+    "adv_abstain_delta": -1,
+    "adv_abstain_up": 0,
+    "adv_abstain_down": 1,
+    "f1_pct_bounds": [
+      0.595801957146495,
+      0.595801957146495
+    ],
+    "benchmark_f1_pct_bounds": [
+      0.5949288806431663,
+      0.5949288806431663
+    ]
+  },
+  "hit": 1182,
+  "empty": 74,
+  "complete": 971,
+  "adv_nonempty": 428,
+  "precision": 28.730366492146597
+}

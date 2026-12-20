@@ -1,0 +1,136 @@
+{
+  "lock_sha256": "0743acc9b83b43604656afaa6dafd29cd1430b02f90b1932a7e2de93ccaaae53",
+  "manifest_sha256": "d28a2020a1bf7d114147f81f9c925910e6c065d9378976b9384dd411e8478413",
+  "results": [
+    {
+      "adapter_sha256": "9ebe79ab767095067d60679cb29cecb3a75e1cff70d51159a720068ca08c110a",
+      "contrast": {
+        "both": 1,
+        "correct": 64,
+        "false_positive": 1,
+        "neither": 3,
+        "pair_ids_sha256": "5bc3afe3ff441e85a3afa5a027ee9654e31ba95273559e42054b2d2d14e1b40d",
+        "reverse": 0
+      },
+      "cross_host_flips": 0,
+      "cross_host_max": 0.125,
+      "detail_sha256": "51a123cbfa3c83937db97159a54090e076d1f08dad17b003ccc516b813564fd8",
+      "epoch": 1,
+      "jdev": {
+        "E": 208,
+        "H": 119,
+        "M": 15,
+        "U": 134,
+        "W": 31,
+        "Z": 18,
+        "multi": 21,
+        "positive": 135,
+        "rows": 258,
+        "wrong_pointer": 21
+      },
+      "old_loss": 0.02420655445152269,
+      "rejected_by": [
+        "old_dev_loss",
+        "J-dev noise"
+      ],
+      "score": 0.7777511265131554,
+      "score_fraction": "651743/837984",
+      "sdev": {
+        "E": 55,
+        "H": 68,
+        "M": 28,
+        "W": 36,
+        "multi": 29,
+        "positive": 68,
+        "rows": 88
+      }
+    },
+    {
+      "adapter_sha256": "f03b5cae5114bd9e735aaff40664e2b8967209dab82d49e00f525a4c7da0a7d8",
+      "contrast": {
+        "both": 1,
+        "correct": 64,
+        "false_positive": 1,
+        "neither": 3,
+        "pair_ids_sha256": "5bc3afe3ff441e85a3afa5a027ee9654e31ba95273559e42054b2d2d14e1b40d",
+        "reverse": 0
+      },
+      "cross_host_flips": 0,
+      "cross_host_max": 0.25,
+      "detail_sha256": "8a56753cd89fc9386fea7ba0090df4f5206d060d5f015a0cc2ecab800fea8ece",
+      "epoch": 2,
+      "jdev": {
+        "E": 214,
+        "H": 112,
+        "M": 12,
+        "U": 124,
+        "W": 13,
+        "Z": 7,
+        "multi": 21,
+        "positive": 135,
+        "rows": 258,
+        "wrong_pointer": 13
+      },
+      "old_loss": 0.024608021418333913,
+      "rejected_by": [
+        "old_dev_loss"
+      ],
+      "score": 0.7590185058859878,
+      "score_fraction": "6996499/9217824",
+      "sdev": {
+        "E": 65,
+        "H": 68,
+        "M": 26,
+        "W": 24,
+        "multi": 29,
+        "positive": 68,
+        "rows": 88
+      }
+    },
+    {
+      "adapter_sha256": "094cecb8ea0149402606c85891ff7dab171f33259ba0371c3bfe12efcb08ca6a",
+      "contrast": {
+        "both": 8,
+        "correct": 59,
+        "false_positive": 8,
+        "neither": 1,
+        "pair_ids_sha256": "5bc3afe3ff441e85a3afa5a027ee9654e31ba95273559e42054b2d2d14e1b40d",
+        "reverse": 0
+      },
+      "cross_host_flips": 0,
+      "cross_host_max": 0.25,
+      "detail_sha256": "f6f8d815378ea716fbc7c2d7addec4fdb4d426c1d611c4d4d105d301e97ec0fa",
+      "epoch": 3,
+      "jdev": {
+        "E": 193,
+        "H": 125,
+        "M": 19,
+        "U": 144,
+        "W": 65,
+        "Z": 25,
+        "multi": 21,
+        "positive": 135,
+        "rows": 258,
+        "wrong_pointer": 66
+      },
+      "old_loss": 0.059701573701091123,
+      "rejected_by": [
+        "old_dev_loss",
+        "J-dev noise"
+      ],
+      "score": 0.8279787073391724,
+      "score_fraction": "43863/52976",
+      "sdev": {
+        "E": 58,
+        "H": 68,
+        "M": 29,
+        "W": 37,
+        "multi": 29,
+        "positive": 68,
+        "rows": 88
+      }
+    }
+  ],
+  "selected_epoch": null,
+  "status": "NO_CANDIDATE"
+}

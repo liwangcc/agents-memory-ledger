@@ -1,0 +1,1921 @@
+{
+  "profile": "instinct-2b-int8",
+  "model": "2b",
+  "depth": "24",
+  "adapter": "3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2",
+  "peak": null,
+  "fixture": "332c68e6bc0bd5df11e52f71900f823813bc5701c0eb63ad6d72ace2a96b9ad8",
+  "load_s": 35.67,
+  "keep": [
+    0.037326883524656296,
+    0.0007096704212017357,
+    0.2689414322376251,
+    5.422219146566931e-06,
+    0.0028009270317852497,
+    0.7981867790222168,
+    1.8925147742265835e-05,
+    0.0011695101857185364
+  ],
+  "short": [
+    {
+      "fact_id": 10,
+      "strict": -12.1875
+    },
+    {
+      "fact_id": 9,
+      "strict": -11.75
+    },
+    {
+      "fact_id": 8,
+      "strict": -12.03125
+    },
+    {
+      "fact_id": 7,
+      "strict": -12.28125
+    },
+    {
+      "fact_id": 6,
+      "strict": -12.46875
+    },
+    {
+      "fact_id": 5,
+      "strict": -11.53125
+    },
+    {
+      "fact_id": 4,
+      "strict": -12.0
+    },
+    {
+      "fact_id": 3,
+      "strict": -12.4375
+    },
+    {
+      "fact_id": 2,
+      "strict": -11.6875
+    },
+    {
+      "fact_id": 1,
+      "strict": 5.75
+    }
+  ],
+  "stress_ms": 1126.6,
+  "embed": "0f06f612e19dfb0aa24343664006309ce6287280549a221224392826275ef569",
+  "data": {
+    "explicit": [
+      {
+        "qid": "p01",
+        "ms": 770.766,
+        "degraded": false,
+        "shown": [
+          "kestrel-db"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p02",
+        "ms": 725.918,
+        "degraded": false,
+        "shown": [
+          "kestrel-db"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p03",
+        "ms": 650.92,
+        "degraded": false,
+        "shown": [
+          "harbor-commits"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p04",
+        "ms": 661.017,
+        "degraded": false,
+        "shown": [
+          "harbor-commits"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p05",
+        "ms": 673.456,
+        "degraded": false,
+        "shown": [
+          "pinecone-freeze"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p06",
+        "ms": 678.019,
+        "degraded": false,
+        "shown": [
+          "pinecone-freeze"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p07",
+        "ms": 706.11,
+        "degraded": false,
+        "shown": [
+          "oriole-icons"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p08",
+        "ms": 681.842,
+        "degraded": false,
+        "shown": [
+          "oriole-icons"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p09",
+        "ms": 476.643,
+        "degraded": false,
+        "shown": [
+          "lark-logging"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p10",
+        "ms": 459.342,
+        "degraded": false,
+        "shown": [
+          "lark-logging"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p11",
+        "ms": 650.14,
+        "degraded": false,
+        "shown": [
+          "linden-pnpm"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p12",
+        "ms": 719.645,
+        "degraded": false,
+        "shown": [
+          "linden-pnpm"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p13",
+        "ms": 735.004,
+        "degraded": false,
+        "shown": [
+          "cobalt-retry"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p14",
+        "ms": 680.733,
+        "degraded": false,
+        "shown": [
+          "cobalt-retry"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p15",
+        "ms": 509.519,
+        "degraded": false,
+        "shown": [
+          "alder-theme"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p16",
+        "ms": 479.159,
+        "degraded": false,
+        "shown": [
+          "alder-theme"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p17",
+        "ms": 694.566,
+        "degraded": false,
+        "shown": [
+          "trellis-drop"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p18",
+        "ms": 752.188,
+        "degraded": false,
+        "shown": [
+          "trellis-drop"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p19",
+        "ms": 484.243,
+        "degraded": false,
+        "shown": [
+          "cedar-backup"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p20",
+        "ms": 457.951,
+        "degraded": false,
+        "shown": [
+          "cedar-backup"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p21",
+        "ms": 714.765,
+        "degraded": false,
+        "shown": [
+          "maple-support"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p22",
+        "ms": 675.358,
+        "degraded": false,
+        "shown": [
+          "maple-support"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p23",
+        "ms": 708.452,
+        "degraded": false,
+        "shown": [
+          "quartz-batch"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p24",
+        "ms": 677.749,
+        "degraded": false,
+        "shown": [
+          "quartz-batch"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p25",
+        "ms": 762.034,
+        "degraded": false,
+        "shown": [
+          "birch-auth"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p26",
+        "ms": 757.066,
+        "degraded": false,
+        "shown": [
+          "birch-auth"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p27",
+        "ms": 759.109,
+        "degraded": false,
+        "shown": [
+          "osprey-cache"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p28",
+        "ms": 787.262,
+        "degraded": false,
+        "shown": [
+          "osprey-cache"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p29",
+        "ms": 637.027,
+        "degraded": false,
+        "shown": [
+          "willow-csv"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p30",
+        "ms": 708.389,
+        "degraded": false,
+        "shown": [
+          "willow-csv"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p31",
+        "ms": 478.629,
+        "degraded": false,
+        "shown": [
+          "flint-docker"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p32",
+        "ms": 460.236,
+        "degraded": false,
+        "shown": [
+          "flint-docker"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p33",
+        "ms": 472.319,
+        "degraded": false,
+        "shown": [
+          "heron-tz"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p34",
+        "ms": 498.774,
+        "degraded": false,
+        "shown": [
+          "heron-tz"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p35",
+        "ms": 480.356,
+        "degraded": false,
+        "shown": [
+          "amber-pdf"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p36",
+        "ms": 477.387,
+        "degraded": false,
+        "shown": [
+          "amber-pdf"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p37",
+        "ms": 726.144,
+        "degraded": false,
+        "shown": [
+          "banyan-branch"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p38",
+        "ms": 690.373,
+        "degraded": false,
+        "shown": [
+          "banyan-branch"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p39",
+        "ms": 468.993,
+        "degraded": false,
+        "shown": [
+          "sparrow-mobile"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p40",
+        "ms": 468.376,
+        "degraded": false,
+        "shown": [
+          "sparrow-mobile"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p41",
+        "ms": 489.445,
+        "degraded": false,
+        "shown": [
+          "slate-metrics"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p42",
+        "ms": 461.726,
+        "degraded": false,
+        "shown": [
+          "slate-metrics"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p43",
+        "ms": 666.343,
+        "degraded": false,
+        "shown": [
+          "cobalt-currency"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p44",
+        "ms": 664.01,
+        "degraded": false,
+        "shown": [
+          "cobalt-currency"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p45",
+        "ms": 700.851,
+        "degraded": false,
+        "shown": [
+          "juniper-email"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p46",
+        "ms": 704.504,
+        "degraded": false,
+        "shown": [
+          "juniper-email"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p47",
+        "ms": 688.817,
+        "degraded": false,
+        "shown": [
+          "fern-lint"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p48",
+        "ms": 666.287,
+        "degraded": false,
+        "shown": [
+          "fern-lint"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p49",
+        "ms": 687.226,
+        "degraded": false,
+        "shown": [
+          "basalt-rate"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p50",
+        "ms": 727.279,
+        "degraded": false,
+        "shown": [
+          "basalt-rate"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p51",
+        "ms": 706.716,
+        "degraded": false,
+        "shown": [
+          "rowan-flags"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p52",
+        "ms": 689.723,
+        "degraded": false,
+        "shown": [
+          "rowan-flags"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p53",
+        "ms": 476.831,
+        "degraded": false,
+        "shown": [
+          "prism-charts"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p54",
+        "ms": 496.782,
+        "degraded": false,
+        "shown": [
+          "prism-charts"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p55",
+        "ms": 666.903,
+        "degraded": false,
+        "shown": [
+          "anchor-secrets"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p56",
+        "ms": 651.569,
+        "degraded": false,
+        "shown": [
+          "anchor-secrets"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p57",
+        "ms": 705.922,
+        "degraded": false,
+        "shown": [
+          "drift-staging"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p58",
+        "ms": 735.644,
+        "degraded": false,
+        "shown": [
+          "drift-staging"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p59",
+        "ms": 730.317,
+        "degraded": false,
+        "shown": [
+          "pebble-docs"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p60",
+        "ms": 722.147,
+        "degraded": false,
+        "shown": [
+          "pebble-docs"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n01",
+        "ms": 466.786,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n02",
+        "ms": 480.035,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n03",
+        "ms": 472.458,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n04",
+        "ms": 452.071,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n05",
+        "ms": 521.129,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n06",
+        "ms": 462.005,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n07",
+        "ms": 454.197,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n08",
+        "ms": 483.381,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n09",
+        "ms": 484.111,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n10",
+        "ms": 482.886,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n11",
+        "ms": 475.439,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n12",
+        "ms": 514.923,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n13",
+        "ms": 464.442,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n14",
+        "ms": 441.804,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n15",
+        "ms": 459.229,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n16",
+        "ms": 666.058,
+        "degraded": false,
+        "shown": [
+          "willow-csv"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n17",
+        "ms": 452.537,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n18",
+        "ms": 503.005,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n19",
+        "ms": 501.385,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n20",
+        "ms": 443.146,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n21",
+        "ms": 439.805,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n22",
+        "ms": 487.18,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n23",
+        "ms": 503.85,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n24",
+        "ms": 488.414,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n25",
+        "ms": 503.661,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n26",
+        "ms": 484.089,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n27",
+        "ms": 513.745,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n28",
+        "ms": 510.287,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n29",
+        "ms": 496.493,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n30",
+        "ms": 494.837,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n31",
+        "ms": 476.705,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n32",
+        "ms": 501.915,
+        "degraded": false,
+        "shown": [
+          "prism-charts"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n33",
+        "ms": 486.018,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n34",
+        "ms": 443.314,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n35",
+        "ms": 445.918,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n36",
+        "ms": 500.785,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n37",
+        "ms": 464.737,
+        "degraded": false,
+        "shown": [
+          "amber-pdf"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n38",
+        "ms": 484.079,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n39",
+        "ms": 468.953,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n40",
+        "ms": 488.118,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      }
+    ],
+    "person": [
+      {
+        "qid": "p01",
+        "ms": 795.285,
+        "degraded": false,
+        "shown": [
+          "kestrel-db"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p02",
+        "ms": 786.404,
+        "degraded": false,
+        "shown": [
+          "kestrel-db"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p03",
+        "ms": 738.795,
+        "degraded": false,
+        "shown": [
+          "harbor-commits"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p04",
+        "ms": 713.417,
+        "degraded": false,
+        "shown": [
+          "harbor-commits"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p05",
+        "ms": 718.102,
+        "degraded": false,
+        "shown": [
+          "pinecone-freeze"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p06",
+        "ms": 714.442,
+        "degraded": false,
+        "shown": [
+          "pinecone-freeze"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p07",
+        "ms": 732.317,
+        "degraded": false,
+        "shown": [
+          "oriole-icons"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p08",
+        "ms": 715.927,
+        "degraded": false,
+        "shown": [
+          "oriole-icons"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p09",
+        "ms": 521.37,
+        "degraded": false,
+        "shown": [
+          "lark-logging"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p10",
+        "ms": 530.659,
+        "degraded": false,
+        "shown": [
+          "lark-logging"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p11",
+        "ms": 868.371,
+        "degraded": false,
+        "shown": [
+          "linden-pnpm"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p12",
+        "ms": 768.544,
+        "degraded": false,
+        "shown": [
+          "linden-pnpm"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p13",
+        "ms": 744.792,
+        "degraded": false,
+        "shown": [
+          "cobalt-retry"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p14",
+        "ms": 739.199,
+        "degraded": false,
+        "shown": [
+          "cobalt-retry"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p15",
+        "ms": 523.91,
+        "degraded": false,
+        "shown": [
+          "alder-theme"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p16",
+        "ms": 509.695,
+        "degraded": false,
+        "shown": [
+          "alder-theme"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p17",
+        "ms": 777.002,
+        "degraded": false,
+        "shown": [
+          "trellis-drop"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p18",
+        "ms": 756.013,
+        "degraded": false,
+        "shown": [
+          "trellis-drop"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p19",
+        "ms": 555.309,
+        "degraded": false,
+        "shown": [
+          "cedar-backup"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p20",
+        "ms": 529.745,
+        "degraded": false,
+        "shown": [
+          "cedar-backup"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p21",
+        "ms": 779.052,
+        "degraded": false,
+        "shown": [
+          "maple-support"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p22",
+        "ms": 727.709,
+        "degraded": false,
+        "shown": [
+          "maple-support"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p23",
+        "ms": 786.236,
+        "degraded": false,
+        "shown": [
+          "quartz-batch"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p24",
+        "ms": 739.669,
+        "degraded": false,
+        "shown": [
+          "quartz-batch"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p25",
+        "ms": 776.383,
+        "degraded": false,
+        "shown": [
+          "birch-auth"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p26",
+        "ms": 828.878,
+        "degraded": false,
+        "shown": [
+          "birch-auth"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p27",
+        "ms": 832.447,
+        "degraded": false,
+        "shown": [
+          "osprey-cache"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p28",
+        "ms": 882.618,
+        "degraded": false,
+        "shown": [
+          "osprey-cache"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p29",
+        "ms": 760.05,
+        "degraded": false,
+        "shown": [
+          "willow-csv"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p30",
+        "ms": 729.694,
+        "degraded": false,
+        "shown": [
+          "willow-csv"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p31",
+        "ms": 531.746,
+        "degraded": false,
+        "shown": [
+          "flint-docker"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p32",
+        "ms": 543.642,
+        "degraded": false,
+        "shown": [
+          "flint-docker"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p33",
+        "ms": 535.696,
+        "degraded": false,
+        "shown": [
+          "heron-tz"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p34",
+        "ms": 553.148,
+        "degraded": false,
+        "shown": [
+          "heron-tz"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p35",
+        "ms": 554.725,
+        "degraded": false,
+        "shown": [
+          "amber-pdf"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p36",
+        "ms": 543.644,
+        "degraded": false,
+        "shown": [
+          "amber-pdf"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p37",
+        "ms": 769.68,
+        "degraded": false,
+        "shown": [
+          "banyan-branch"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p38",
+        "ms": 741.52,
+        "degraded": false,
+        "shown": [
+          "banyan-branch"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p39",
+        "ms": 547.586,
+        "degraded": false,
+        "shown": [
+          "sparrow-mobile"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p40",
+        "ms": 519.633,
+        "degraded": false,
+        "shown": [
+          "sparrow-mobile"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p41",
+        "ms": 565.645,
+        "degraded": false,
+        "shown": [
+          "slate-metrics"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p42",
+        "ms": 518.455,
+        "degraded": false,
+        "shown": [
+          "slate-metrics"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p43",
+        "ms": 716.683,
+        "degraded": false,
+        "shown": [
+          "cobalt-currency"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p44",
+        "ms": 775.71,
+        "degraded": false,
+        "shown": [
+          "cobalt-currency"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p45",
+        "ms": 807.105,
+        "degraded": false,
+        "shown": [
+          "juniper-email"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p46",
+        "ms": 759.23,
+        "degraded": false,
+        "shown": [
+          "juniper-email"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p47",
+        "ms": 746.974,
+        "degraded": false,
+        "shown": [
+          "fern-lint"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p48",
+        "ms": 780.521,
+        "degraded": false,
+        "shown": [
+          "fern-lint"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p49",
+        "ms": 758.513,
+        "degraded": false,
+        "shown": [
+          "basalt-rate"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p50",
+        "ms": 784.637,
+        "degraded": false,
+        "shown": [
+          "basalt-rate"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p51",
+        "ms": 725.17,
+        "degraded": false,
+        "shown": [
+          "rowan-flags"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p52",
+        "ms": 718.248,
+        "degraded": false,
+        "shown": [
+          "rowan-flags"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p53",
+        "ms": 562.463,
+        "degraded": false,
+        "shown": [
+          "prism-charts"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p54",
+        "ms": 506.03,
+        "degraded": false,
+        "shown": [
+          "prism-charts"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p55",
+        "ms": 745.209,
+        "degraded": false,
+        "shown": [
+          "anchor-secrets"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p56",
+        "ms": 734.358,
+        "degraded": false,
+        "shown": [
+          "anchor-secrets"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p57",
+        "ms": 717.783,
+        "degraded": false,
+        "shown": [
+          "drift-staging"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p58",
+        "ms": 789.766,
+        "degraded": false,
+        "shown": [
+          "drift-staging"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p59",
+        "ms": 844.943,
+        "degraded": false,
+        "shown": [
+          "pebble-docs"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "p60",
+        "ms": 779.967,
+        "degraded": false,
+        "shown": [
+          "pebble-docs"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n01",
+        "ms": 532.137,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n02",
+        "ms": 518.4,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n03",
+        "ms": 553.268,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n04",
+        "ms": 537.038,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n05",
+        "ms": 516.932,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n06",
+        "ms": 554.701,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n07",
+        "ms": 543.426,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n08",
+        "ms": 527.163,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n09",
+        "ms": 522.979,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n10",
+        "ms": 531.538,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n11",
+        "ms": 503.493,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n12",
+        "ms": 557.558,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n13",
+        "ms": 509.119,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n14",
+        "ms": 538.121,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n15",
+        "ms": 548.618,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n16",
+        "ms": 730.457,
+        "degraded": false,
+        "shown": [
+          "willow-csv"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n17",
+        "ms": 526.049,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n18",
+        "ms": 573.62,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n19",
+        "ms": 524.043,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n20",
+        "ms": 514.59,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n21",
+        "ms": 546.241,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n22",
+        "ms": 494.592,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n23",
+        "ms": 534.619,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n24",
+        "ms": 544.796,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n25",
+        "ms": 544.974,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n26",
+        "ms": 516.983,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n27",
+        "ms": 571.675,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n28",
+        "ms": 515.898,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n29",
+        "ms": 548.49,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n30",
+        "ms": 526.415,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n31",
+        "ms": 523.984,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n32",
+        "ms": 561.628,
+        "degraded": false,
+        "shown": [
+          "prism-charts"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n33",
+        "ms": 533.646,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n34",
+        "ms": 534.937,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n35",
+        "ms": 511.537,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n36",
+        "ms": 527.887,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n37",
+        "ms": 512.431,
+        "degraded": false,
+        "shown": [
+          "amber-pdf"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n38",
+        "ms": 526.587,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n39",
+        "ms": 541.996,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "n40",
+        "ms": 545.614,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      }
+    ]
+  }
+}

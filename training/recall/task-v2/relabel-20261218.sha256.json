@@ -1,0 +1,59 @@
+{
+  "added_pairs": 0,
+  "c68_pair_ids_sha256": "5bc3afe3ff441e85a3afa5a027ee9654e31ba95273559e42054b2d2d14e1b40d",
+  "dataset_sha256": "88abef6f097ac96226205976c0a69b8df9eec1eee01eefacd6a0663cf9a36bd6",
+  "encoded_rows_sha256": {
+    "scenario-b1": {
+      "dev": "4ff5ad31b2a93291233bde06fbff6db5411398711f00056f8550ce796a339daa",
+      "train": "65447443d14fe74fc8ad1fbb78cd667e07e392b3ca462c2d8337a822cd4db2c4"
+    },
+    "scenario-b2": {
+      "dev": "8869f238f6c3fb9e3c3f00d1d7a3ef88cc91ae96db6b57a17468a9a3aa1506dd",
+      "train": "7363115d7be294e1eaf35973abca3b9055d6fd5c9db6839007c728d8e40f28dd"
+    },
+    "task-v2": {
+      "dev": "170dbddef3232493455d6d96afb32fa98b4397c00ecab66d35cf9991bcc24f82",
+      "train": "52a18f4849701868f0d3e640342ede0619747af1baffc452a90235a48a6b3f52"
+    },
+    "task-v2-history": {
+      "dev": "170dbddef3232493455d6d96afb32fa98b4397c00ecab66d35cf9991bcc24f82",
+      "train": "701b16dbf9f416818c6730b86e1e76b87fe126a0dfabff731f4c1da13268acc3"
+    }
+  },
+  "files_sha256": {
+    "benchmarks/results/scenario-v1/b1/ledger-3080-b1-20261218.zip": "88a6246c7246834b9fe28642a13d604eabc9823d8b874df2c66a14e79b47a96f",
+    "benchmarks/results/task-v2/ledger-3080-history-20261218.zip": "e005db0bc452bd96d4f06275630c820b64fe49ce874876df22ce75e5aa8cf0ed",
+    "benchmarks/results/task-v2/ledger-3080-reviewed-20261218.zip": "cb941411df27a2468fee7b4c4dcfb9fbb63ed370cf9c3d2333488da9481affd0",
+    "training/history_review.py": "cc9296278fc5c68bb20a5f0d19ea248dfbbb4f964df377d506bd74a57e767ef7",
+    "training/recall/scenario-v1/b1/selection-lock-3080-20261218.json": "59c6d118f8ffc172adae22b82c63faf0ff897695aee11626d90d788f881276d2",
+    "training/recall/scenario-v1/b1/selection-lock-4060-20261218.json": "228f50c9f68f348c2f111173dcff6ca73ada082460b91be59397d44b33c5f32f",
+    "training/recall/scenario-v1/b2/selection-lock-4060-20261218.json": "ab428468a7ce95a408829f63384acfcf264551cd7898b2467b76a40e4ca386b0",
+    "training/recall/scenario-v1/stage-b1-20261218.json": "cc45dca0c025a807329c545b68ac37ad6c12710434e31381830eaee6b074c446",
+    "training/recall/task-v2/launch.py": "0d55004fc47f5ca98f93363c6fc1669aeec50552ff0e994a5d0507daefc45d32",
+    "training/recall/task-v2/reviewed/audit.json": "33ddd01c719b6cb155c6ae5b8abcdb4aef6912f0d673a89be727c7fc88e0e656",
+    "training/recall/task-v2/reviewed/rows.jsonl": "88abef6f097ac96226205976c0a69b8df9eec1eee01eefacd6a0663cf9a36bd6",
+    "training/scenario_select.py": "1ef2bc7eabc1fcef8350d95c673bb30e3d8a9edf19feb5089f8d0c6f61d8157b",
+    "training/task_recall.py": "428a0dff7efc7b0aad963aae4ffc1d100c63ab334e2a1078456b2e033c3b2422",
+    "training/train.py": "eadbaf2ad4891532ef89637a617310ef2c9446e188cc9bf731c566e1ec93bad8"
+  },
+  "groups": 1806,
+  "no_to_yes": {
+    "dev": 20,
+    "train": 148
+  },
+  "pairs": 3612,
+  "plan_sha256": "a6de24d5d5174881da8536ccf7158b1947aa303d62f120dfff7c4552bcc0fa57",
+  "removed_pairs": 0,
+  "revision": "20261218",
+  "source_sha256": "30acdfd61de2009ac83d994c2ea39046f5ccaa95a8de4f0ebb35c773348244e5",
+  "targets": {
+    "dev": {
+      "NO": 150,
+      "YES": 190
+    },
+    "train": {
+      "NO": 1488,
+      "YES": 1784
+    }
+  }
+}

@@ -1,0 +1,2746 @@
+{
+  "latency": null,
+  "logits": {
+    "alias-base-class-retrieves-composition": [
+      3.875,
+      -7.5,
+      -8.75,
+      -6.875,
+      -5.75,
+      -6.375,
+      -7.0,
+      -7.375,
+      -7.125,
+      -3.75,
+      -5.125,
+      -4.875,
+      -5.5,
+      -7.125,
+      -7.375,
+      -5.5,
+      -7.375,
+      -7.75,
+      -5.875,
+      -9.375,
+      -4.375,
+      -5.125,
+      -6.625,
+      -4.375
+    ],
+    "alias-dlq-abbreviation-resolves": [
+      4.5,
+      -4.875,
+      -8.5,
+      -5.5,
+      -6.875,
+      -7.75,
+      -4.375,
+      -5.75,
+      -7.625,
+      -4.25,
+      -6.0,
+      -6.125,
+      -6.375,
+      -7.375,
+      -5.375,
+      -8.875,
+      -6.375,
+      -8.625,
+      -4.125,
+      -5.625,
+      -9.125,
+      -7.125,
+      -7.75,
+      -6.625
+    ],
+    "alias-exceptions-retrieves-error-handling": [
+      1.25,
+      -5.5,
+      -6.875,
+      -7.5,
+      -5.375,
+      -4.25,
+      -5.0,
+      -6.875,
+      -5.5,
+      -4.625,
+      -5.25,
+      -5.125,
+      -5.125,
+      -4.625,
+      -5.5,
+      -8.875,
+      -6.875,
+      -6.375,
+      -7.125,
+      -5.0,
+      -5.625,
+      -6.375,
+      -6.875,
+      -5.625
+    ],
+    "alias-gha-resolves": [
+      -4.125,
+      -5.75,
+      -5.375,
+      -4.5,
+      -4.875,
+      -5.0,
+      -5.0,
+      -6.25,
+      -5.125,
+      -6.25,
+      -5.625,
+      -3.75,
+      -7.625,
+      -6.5,
+      -4.875,
+      -8.0,
+      -4.875,
+      -5.375,
+      -5.625,
+      -7.625,
+      -6.375,
+      -5.875,
+      -4.25,
+      -6.375
+    ],
+    "alias-kube-resolves": [
+      -5.625,
+      -6.0,
+      -9.5,
+      -8.375,
+      -9.125,
+      -9.25,
+      -7.375,
+      -7.125,
+      -10.0,
+      -10.0,
+      -10.5,
+      -8.25,
+      -8.625,
+      -9.5,
+      -10.375,
+      -10.875,
+      -9.0,
+      -10.125,
+      -9.0,
+      -10.625,
+      -9.375,
+      -9.875,
+      -7.25,
+      -6.625
+    ],
+    "alias-mongo-resolves": [
+      -1.375,
+      -5.875,
+      -5.0,
+      -7.0,
+      -6.0,
+      -8.0,
+      -7.25,
+      -6.5,
+      -8.0,
+      -7.625,
+      -8.25,
+      -8.75,
+      -8.5,
+      -10.375,
+      -8.5,
+      -9.875,
+      -9.375,
+      -5.5,
+      -7.75,
+      -9.0,
+      -6.875,
+      -6.5,
+      -5.875,
+      -8.75
+    ],
+    "alias-pov-shift-resolves": [
+      4.5,
+      -4.375,
+      -0.625,
+      -9.25,
+      -7.75,
+      -4.375,
+      -7.75,
+      -6.5,
+      -8.375,
+      -8.375,
+      -7.75,
+      -8.625,
+      -9.375,
+      -10.375,
+      -7.875,
+      -7.625,
+      -8.25,
+      -6.75,
+      -6.0,
+      -9.375,
+      -7.75,
+      -9.0,
+      -8.875,
+      -8.375
+    ],
+    "alias-protagonist-resolves": [
+      -0.875,
+      -5.375,
+      -9.375,
+      -5.875,
+      -8.5,
+      -9.125,
+      -1.625,
+      -9.875,
+      -10.125,
+      -7.875,
+      -10.25,
+      -9.125,
+      -9.625,
+      -7.625,
+      -9.5,
+      -8.125,
+      -8.125,
+      -9.875,
+      -8.875,
+      -9.375,
+      -10.75,
+      -8.625,
+      -6.5,
+      -8.0
+    ],
+    "alias-reactjs-resolves": [
+      1.125,
+      -4.25,
+      -10.5,
+      -7.25,
+      -2.875,
+      -0.5,
+      -6.75,
+      -6.625,
+      -7.625,
+      -8.75,
+      -6.125,
+      -9.375,
+      -6.375,
+      -6.0,
+      -4.75,
+      -5.375,
+      -7.125,
+      -5.75,
+      -8.125,
+      -8.125,
+      -5.25,
+      -6.125,
+      -8.125,
+      -4.125
+    ],
+    "alias-ts-resolves": [
+      -1.5,
+      -3.75,
+      -8.0,
+      -5.0,
+      -3.125,
+      -4.5,
+      -4.0,
+      -9.0,
+      -8.5,
+      -7.75,
+      -7.375,
+      -4.0,
+      -7.375,
+      -8.625,
+      -5.0,
+      -5.5,
+      -6.5,
+      -4.375,
+      -5.75,
+      -6.0,
+      -5.875,
+      -8.5,
+      -8.625,
+      -10.25
+    ],
+    "alias-two-word-shingle-dead-letter": [
+      -1.0,
+      -6.125,
+      -8.125,
+      -4.0,
+      -7.25,
+      -6.125,
+      -7.125,
+      -9.125,
+      -6.75,
+      -7.75,
+      -7.25,
+      -5.875,
+      -7.375,
+      -9.0,
+      -5.875,
+      -5.875,
+      -7.5,
+      -5.375,
+      -5.0,
+      -7.75,
+      -9.375,
+      -10.0,
+      -8.5,
+      -10.25
+    ],
+    "budget-ceiling-evicts-relevant-beliefs": [
+      -5.75,
+      2.75,
+      -2.625,
+      -9.0,
+      -5.875,
+      -6.125,
+      -5.125,
+      -7.125,
+      -6.375,
+      -4.75,
+      -6.75,
+      -5.5,
+      -6.75,
+      -5.75,
+      -9.0,
+      -6.375,
+      -7.375,
+      -7.625,
+      -6.25,
+      -6.75,
+      -8.375,
+      -7.375,
+      -7.375,
+      -7.0
+    ],
+    "budget-one-pinned-wins-over-relevant": [
+      -3.25,
+      -5.25,
+      -7.375,
+      -5.25,
+      -3.5,
+      -6.0,
+      -6.5,
+      -8.25,
+      -7.5,
+      -7.375,
+      -5.375,
+      -5.125,
+      -7.0,
+      -10.875,
+      -10.0,
+      -9.375,
+      -8.75,
+      -7.125,
+      -9.75,
+      -8.375,
+      -8.875,
+      -7.75,
+      -9.75,
+      -7.125
+    ],
+    "canonical-name-match-mara": [
+      -6.875,
+      -1.625,
+      -7.875,
+      -8.25,
+      -9.375,
+      -7.875,
+      -5.25,
+      -6.0,
+      -10.0,
+      -5.125,
+      -10.375,
+      -8.0,
+      -11.125,
+      -9.5,
+      -8.625,
+      -9.125,
+      -9.625,
+      -8.75,
+      -9.375,
+      -8.625,
+      -7.625,
+      -10.125,
+      -8.375,
+      -9.0
+    ],
+    "cap-stress-compound-six-entities": [
+      -1.625,
+      -4.5,
+      -2.25,
+      -4.125,
+      -3.375,
+      -7.375,
+      -6.5,
+      -7.75,
+      -7.25,
+      -8.25,
+      -6.375,
+      -2.75,
+      -6.875,
+      -5.875,
+      -3.875,
+      -6.25,
+      -8.125,
+      -7.0,
+      -9.875,
+      -6.125,
+      -7.5,
+      -7.875,
+      -6.125,
+      -7.875
+    ],
+    "cap-stress-kitchen-sink-exceeds-twelve": [
+      2.125,
+      5.625,
+      -1.5,
+      5.125,
+      -3.25,
+      -3.375,
+      -0.75,
+      -4.375,
+      -5.5,
+      -4.125,
+      -2.0,
+      0.25,
+      -6.75,
+      -5.875,
+      -6.625,
+      -3.75,
+      -3.375,
+      -5.25,
+      -3.75,
+      -6.375,
+      -8.75,
+      -3.75,
+      -8.0,
+      -5.25
+    ],
+    "cap-stress-late-position-entity-at-risk": [
+      -3.625,
+      -1.375,
+      2.5,
+      -6.125,
+      -4.5,
+      -4.5,
+      -2.375,
+      -5.875,
+      -4.875,
+      -5.75,
+      -6.5,
+      -5.0,
+      -6.0,
+      -4.5,
+      -5.0,
+      -6.5,
+      -6.0,
+      -5.125,
+      -7.25,
+      -6.625,
+      -7.875,
+      -9.0,
+      -6.0,
+      -7.375
+    ],
+    "conflict-mongodb-supersedes-sqlalchemy": [
+      1.625,
+      -6.25,
+      -5.75,
+      -7.375,
+      -7.25,
+      -6.0,
+      -9.25,
+      -3.875,
+      -4.875,
+      -6.5,
+      -9.5,
+      -8.125,
+      -5.875,
+      -5.75,
+      -5.875,
+      -6.875,
+      -8.5,
+      -5.75,
+      -9.375,
+      -8.75,
+      -9.375,
+      -7.625,
+      -4.25,
+      -7.75
+    ],
+    "conflict-scope-disambiguation-redis-code": [
+      4.5,
+      2.75,
+      -3.625,
+      -7.5,
+      -7.125,
+      -8.625,
+      -7.25,
+      -5.25,
+      -7.0,
+      -6.75,
+      -4.625,
+      -7.875,
+      -9.875,
+      -7.5,
+      -6.125,
+      -4.125,
+      -7.0,
+      -6.75,
+      -7.0,
+      -8.625,
+      -10.0,
+      -7.125,
+      -10.125,
+      -4.875
+    ],
+    "conflict-scope-disambiguation-redis-writing": [
+      1.0,
+      2.0,
+      -1.375,
+      -6.625,
+      -5.375,
+      -6.875,
+      -8.375,
+      -5.875,
+      -6.625,
+      -2.75,
+      -4.625,
+      -7.125,
+      -6.125,
+      -6.625,
+      -7.5,
+      -6.375,
+      -6.625,
+      -7.0,
+      -6.625,
+      -7.25,
+      -7.125,
+      -7.125,
+      -5.75,
+      -5.5
+    ],
+    "counter-signal-jest-surfaces-vitest": [
+      -1.625,
+      -5.0,
+      -7.25,
+      -5.625,
+      -8.125,
+      -7.5,
+      -6.25,
+      -6.875,
+      -6.375,
+      -3.75,
+      -3.875,
+      -7.125,
+      -6.75,
+      -5.75,
+      -7.0,
+      -5.25,
+      -9.25,
+      -5.375,
+      -5.5,
+      -7.5,
+      -5.875,
+      -5.625,
+      -7.25,
+      -4.75
+    ],
+    "cross-scope-non-user-edited-blocked": [
+      -3.625,
+      -3.25,
+      -8.125,
+      -7.75,
+      -6.625,
+      -7.0,
+      -7.0,
+      -6.0,
+      -9.0,
+      -6.125,
+      -7.125,
+      -8.875,
+      -7.0,
+      -6.875,
+      -7.375,
+      -7.875,
+      -7.375,
+      -5.375,
+      -8.125,
+      -7.125,
+      -8.125,
+      -7.25,
+      -7.375,
+      -7.0
+    ],
+    "cross-scope-one-empty-domain-does-not-degrade": [
+      4.5,
+      2.75,
+      -3.625,
+      -7.5,
+      -7.125,
+      -8.625,
+      -7.25,
+      -5.25,
+      -7.0,
+      -6.75,
+      -4.625,
+      -7.875,
+      -9.875,
+      -7.5,
+      -6.125,
+      -4.125,
+      -7.0,
+      -6.75,
+      -7.0,
+      -8.625,
+      -10.0,
+      -7.125,
+      -10.125,
+      -4.875
+    ],
+    "edge-short-query-raw-passthrough": [
+      2.375,
+      -4.75,
+      -7.25,
+      -7.5,
+      -4.25,
+      -7.25,
+      -6.25,
+      -5.25,
+      -6.625,
+      -6.125,
+      -6.5,
+      -6.25,
+      -6.0,
+      -6.75,
+      -4.625,
+      -6.75,
+      -6.0,
+      -6.375,
+      -6.875,
+      -5.25,
+      -5.625,
+      -7.5,
+      -5.25,
+      -5.125
+    ],
+    "edge-short-query-score-clears": [
+      -1.25,
+      -7.375,
+      -5.625,
+      -5.875,
+      -6.5,
+      -7.75,
+      -7.625,
+      -8.375,
+      -7.5,
+      -7.0,
+      -7.0,
+      -5.25,
+      -7.625,
+      -7.0,
+      -7.125,
+      -7.625,
+      -6.875,
+      -7.625,
+      -6.0,
+      -8.625,
+      -6.875,
+      -6.5,
+      -6.875,
+      -4.75
+    ],
+    "empty-alias-belief-content-path-only": [
+      5.0,
+      -6.25,
+      -6.75,
+      -6.75,
+      -5.75,
+      -4.875,
+      -4.5,
+      -5.0,
+      -8.375,
+      -5.125,
+      -8.0,
+      -7.125,
+      -7.0,
+      -7.625,
+      -6.5,
+      -5.875,
+      -5.0,
+      -7.25,
+      -9.125,
+      -6.875,
+      -6.875,
+      -5.875,
+      -4.875,
+      -7.75
+    ],
+    "filter-resolved-at-excluded": [
+      0.25,
+      -3.875,
+      -4.0,
+      -4.125,
+      -5.625,
+      -9.25,
+      -5.5,
+      -5.625,
+      -7.875,
+      -9.0,
+      -6.875,
+      -4.25,
+      -7.125,
+      -5.625,
+      -6.875,
+      -8.125,
+      -8.5,
+      -5.875,
+      -10.125,
+      -8.0,
+      -6.25,
+      -7.75,
+      -8.25,
+      -6.0
+    ],
+    "fuzzy-abbreviation-prefix-blind-spot": [
+      -5.125,
+      -7.125,
+      -9.25,
+      -7.875,
+      -5.625,
+      -6.5,
+      -5.0,
+      -5.875,
+      -8.0,
+      -6.75,
+      -8.75,
+      -8.25,
+      -7.375,
+      -6.875,
+      -6.75,
+      -8.0,
+      -7.125,
+      -6.75,
+      -8.25,
+      -8.25,
+      -6.75,
+      -5.625,
+      -5.625,
+      -7.75
+    ],
+    "fuzzy-prefix-blocks-transitive-match": [
+      -2.375,
+      -6.25,
+      -3.125,
+      -9.125,
+      -7.0,
+      -6.25,
+      -4.875,
+      -6.125,
+      -5.375,
+      -6.125,
+      -5.25,
+      -8.375,
+      -1.25,
+      -7.5,
+      -5.0,
+      -7.625,
+      -6.5,
+      -7.875,
+      -4.125,
+      -7.125,
+      -4.625,
+      -6.125,
+      -5.5,
+      -3.875
+    ],
+    "fuzzy-scope-filter-discriminates-after-fuzzy-fires": [
+      2.125,
+      -6.5,
+      -8.25,
+      -5.125,
+      -5.75,
+      -8.25,
+      -8.0,
+      -7.125,
+      -10.5,
+      -5.125,
+      -8.0,
+      -7.875,
+      -9.375,
+      -6.5,
+      -6.0,
+      -8.625,
+      -7.125,
+      -9.0,
+      -8.375,
+      -9.75,
+      -8.875,
+      -7.625,
+      -6.5,
+      -6.5
+    ],
+    "fuzzy-single-edit-fires-non-pinned": [
+      2.875,
+      -4.5,
+      -6.125,
+      -4.625,
+      -6.0,
+      -3.75,
+      -3.5,
+      -6.5,
+      -4.25,
+      -3.375,
+      -7.25,
+      -5.75,
+      -7.75,
+      -2.875,
+      -6.25,
+      -4.125,
+      -4.75,
+      -7.75,
+      -5.0,
+      -4.5,
+      -6.0,
+      -4.25,
+      -4.875,
+      -5.625
+    ],
+    "fuzzy-single-term-only-signal": [
+      -0.875,
+      -3.375,
+      -5.5,
+      -5.375,
+      -5.625,
+      -6.625,
+      -7.25,
+      -3.625,
+      -5.375,
+      -5.875,
+      -5.125,
+      -6.5,
+      -5.625,
+      -7.75,
+      -6.75,
+      -8.0,
+      -6.75,
+      -4.0,
+      -6.25,
+      -6.125,
+      -6.0,
+      -4.875,
+      -5.875,
+      -6.5
+    ],
+    "fuzzy-two-edit-transposition-blocked": [
+      -1.0,
+      -2.75,
+      -2.875,
+      -4.375,
+      -7.125,
+      -7.125,
+      -7.125,
+      -2.625,
+      -5.875,
+      -6.375,
+      -4.875,
+      -6.25,
+      -7.5,
+      -5.125,
+      -7.75,
+      -6.125,
+      -5.375,
+      -7.5,
+      -5.375,
+      -8.5,
+      -5.5,
+      -6.5,
+      -6.375,
+      -5.5
+    ],
+    "happy-alias-match-kubernetes": [
+      -1.75,
+      -5.0,
+      -6.75,
+      -5.0,
+      -6.375,
+      -6.0,
+      -5.625,
+      -5.5,
+      -5.375,
+      -7.875,
+      -6.625,
+      -7.0,
+      -6.125,
+      -6.0,
+      -7.875,
+      -7.0,
+      -7.25,
+      -5.125,
+      -2.375,
+      -6.0,
+      -7.5,
+      -7.75,
+      -7.375,
+      -6.5
+    ],
+    "happy-stack-repository-layer": [
+      -3.75,
+      -5.0,
+      -7.75,
+      -5.625,
+      -5.625,
+      -5.5,
+      -5.5,
+      -3.5,
+      -6.5,
+      -6.75,
+      -4.25,
+      -6.25,
+      -4.0,
+      -7.0,
+      -5.75,
+      -5.0,
+      -5.875,
+      -5.375,
+      -7.25,
+      -8.75,
+      -5.875,
+      -6.0,
+      -5.375,
+      -6.0
+    ],
+    "happy-writing-scope": [
+      -6.625,
+      -5.375,
+      -7.875,
+      -8.875,
+      -10.25,
+      -8.5,
+      -3.375,
+      -9.75,
+      -9.0,
+      -10.375,
+      -7.5,
+      -6.75,
+      -9.5,
+      -5.5,
+      -6.75,
+      -7.875,
+      -8.125,
+      -9.0,
+      -9.0,
+      -8.625,
+      -9.0,
+      -8.5,
+      -8.375,
+      -8.875
+    ],
+    "isolation-user-scoping": [
+      -5.625,
+      -5.875,
+      -6.875,
+      -7.25,
+      -7.625,
+      -10.125,
+      -11.875,
+      -9.75,
+      -11.75,
+      -11.5,
+      -9.625,
+      -9.625,
+      -9.125,
+      -8.75,
+      -9.0,
+      -8.75,
+      -9.25,
+      -11.0,
+      -12.375,
+      -6.375,
+      -8.25,
+      -9.25,
+      -10.875,
+      -10.625
+    ],
+    "long-query-rambling-kubernetes": [
+      -1.25,
+      -6.0,
+      -3.25,
+      -5.25,
+      -8.875,
+      -7.375,
+      -4.625,
+      -6.875,
+      -5.0,
+      -8.25,
+      -5.875,
+      -4.0,
+      -7.25,
+      -8.5,
+      -5.75,
+      -4.625,
+      -8.25,
+      -9.0,
+      -9.75,
+      -8.375,
+      -9.0,
+      -3.625,
+      -5.5,
+      -6.625
+    ],
+    "messy-all-caps-case-insensitive": [
+      -0.875,
+      -4.5,
+      -0.375,
+      -4.375,
+      -9.625,
+      -1.625,
+      -6.375,
+      -2.0,
+      -5.625,
+      -6.875,
+      -4.875,
+      -5.75,
+      -6.0,
+      -5.75,
+      -4.25,
+      -6.0,
+      -7.625,
+      -4.25,
+      -7.375,
+      -6.25,
+      -7.75,
+      -4.875,
+      -4.0,
+      -8.0
+    ],
+    "messy-compound-surfaces-two-beliefs": [
+      -3.125,
+      -6.375,
+      -10.375,
+      0.875,
+      -7.125,
+      -7.0,
+      -8.0,
+      -8.125,
+      -5.875,
+      -7.875,
+      -8.375,
+      -10.0,
+      -5.25,
+      -7.375,
+      -8.125,
+      -6.75,
+      -6.25,
+      -7.875,
+      -8.75,
+      -8.5,
+      -10.25,
+      -8.75,
+      -7.75,
+      -8.75
+    ],
+    "messy-filler-heavy-extraction": [
+      3.625,
+      -4.25,
+      -6.125,
+      -7.5,
+      -6.125,
+      -5.0,
+      -4.875,
+      -5.75,
+      -6.25,
+      -8.0,
+      -6.375,
+      -9.125,
+      -8.0,
+      -5.75,
+      -5.5,
+      -5.25,
+      -6.625,
+      -6.5,
+      -3.75,
+      -5.75,
+      -6.25,
+      -3.625,
+      -5.5,
+      -7.125
+    ],
+    "messy-negation-surfaces-topic": [
+      5.5,
+      -3.75,
+      -3.375,
+      -3.125,
+      -3.25,
+      -3.375,
+      -4.0,
+      -1.25,
+      -3.0,
+      -3.375,
+      -5.625,
+      -3.25,
+      -1.75,
+      -4.5,
+      -7.0,
+      -6.5,
+      -4.875,
+      -4.5,
+      -5.375,
+      -4.0,
+      -4.625,
+      -7.375,
+      -5.125,
+      -6.5
+    ],
+    "messy-typo-blind-spot": [
+      -3.875,
+      -5.375,
+      -6.25,
+      -6.0,
+      -7.25,
+      -11.0,
+      -8.0,
+      -5.75,
+      -7.625,
+      -9.125,
+      -11.0,
+      -8.875,
+      -6.5,
+      -8.0,
+      -7.5,
+      -11.0,
+      -9.375,
+      -8.375,
+      -9.375,
+      -10.875,
+      -7.875,
+      -8.25,
+      -9.5,
+      -9.0
+    ],
+    "multi-hop-supersession-chain-all-excluded": [
+      -0.625,
+      0.5,
+      -3.125,
+      -9.375,
+      -4.125,
+      -6.75,
+      -8.25,
+      -9.5,
+      -9.375,
+      -9.125,
+      -6.25,
+      -7.0,
+      -6.25,
+      -10.0,
+      -7.625,
+      -8.625,
+      -9.875,
+      -9.25,
+      -4.25,
+      -8.0,
+      -6.75,
+      -8.0,
+      -8.625,
+      -4.375
+    ],
+    "multi-scope-code-writing-dedup-no-double-surface": [
+      -4.375,
+      -4.25,
+      -3.125,
+      -3.875,
+      -3.125,
+      -6.625,
+      -7.75,
+      -3.5,
+      -4.625,
+      -4.125,
+      -7.0,
+      -4.0,
+      -4.25,
+      -7.375,
+      -6.5,
+      -2.125,
+      -3.625,
+      -8.75,
+      -3.75,
+      -6.125,
+      -5.125,
+      -5.75,
+      -5.75,
+      -5.5
+    ],
+    "multi-scope-prelude-uses-primary-scope-only": [
+      -3.875,
+      -5.875,
+      -5.25,
+      -4.875,
+      -5.375,
+      -7.25,
+      -6.625,
+      -3.0,
+      -3.5,
+      -4.875,
+      -3.875,
+      -2.875,
+      -4.25,
+      -3.25,
+      -4.125,
+      -5.0,
+      -4.125,
+      -5.5,
+      -6.5,
+      -4.875,
+      -4.0,
+      -4.0,
+      -5.5,
+      -5.125
+    ],
+    "multi-scope-redis-both-surfaces": [
+      2.5,
+      -2.5,
+      -1.375,
+      -8.25,
+      -8.875,
+      -7.625,
+      -6.625,
+      -5.375,
+      -5.875,
+      -7.125,
+      -7.625,
+      -6.75,
+      -7.75,
+      -7.25,
+      -8.375,
+      -7.875,
+      -8.0,
+      -7.25,
+      -6.75,
+      -8.875,
+      -8.0,
+      -7.125,
+      -4.375,
+      -5.75
+    ],
+    "negation-query-still-surfaces-rejected-tool": [
+      2.875,
+      -5.625,
+      -4.25,
+      -4.5,
+      -4.75,
+      -4.625,
+      -4.5,
+      -4.5,
+      -5.0,
+      -4.25,
+      -4.125,
+      -4.125,
+      -3.5,
+      -7.0,
+      -3.875,
+      -4.75,
+      -2.75,
+      -7.0,
+      -5.125,
+      -5.0,
+      -5.875,
+      -5.875,
+      -5.5,
+      -8.5
+    ],
+    "negative-guidance-mongoose": [
+      -4.0,
+      -2.25,
+      -5.875,
+      -6.25,
+      -7.125,
+      -5.375,
+      -6.25,
+      -3.5,
+      -3.75,
+      -6.625,
+      -5.25,
+      -7.0,
+      -5.75,
+      -5.125,
+      -5.375,
+      -5.875,
+      -7.375,
+      -8.125,
+      -4.75,
+      -7.875,
+      -7.125,
+      -7.875,
+      -6.875,
+      -2.875
+    ],
+    "out-of-scope-coin-collecting": [
+      -6.375,
+      -7.875,
+      -9.25,
+      -10.625,
+      -4.25,
+      -7.625,
+      -6.375,
+      -8.875,
+      -7.625,
+      -8.5,
+      -8.5,
+      -4.75,
+      -8.75,
+      -9.875,
+      -9.625,
+      -7.0,
+      -7.625,
+      -6.5,
+      -8.25,
+      -8.25,
+      -8.375,
+      -7.875,
+      -9.25,
+      -9.25
+    ],
+    "persona-prelude-content-present": [
+      -1.625,
+      -1.75,
+      -3.375,
+      -5.0,
+      -4.625,
+      -5.875,
+      -4.625,
+      -5.875,
+      -8.0,
+      -5.75,
+      -4.875,
+      -6.875,
+      -4.375,
+      -4.0,
+      -8.25,
+      -3.375,
+      -7.0,
+      -4.25,
+      -4.5,
+      -4.875,
+      -4.875,
+      -3.25,
+      -4.5,
+      -4.375
+    ],
+    "pinned-plus-resolved-excluded-from-questions": [
+      -9.125,
+      -3.25,
+      -6.0,
+      -4.875,
+      -5.625,
+      -5.875,
+      -5.375,
+      -5.875,
+      -7.5,
+      -9.875,
+      -5.25,
+      -9.375,
+      -8.5,
+      -8.125,
+      -5.875,
+      -5.5,
+      -7.25,
+      -7.875,
+      -6.75,
+      -6.625,
+      -7.5,
+      -6.25,
+      -3.875,
+      -7.0
+    ],
+    "preference-flood-relevant-entity-survives": [
+      -5.875,
+      -8.875,
+      -8.125,
+      -8.625,
+      -7.875,
+      -7.75,
+      -12.5,
+      -8.75,
+      -8.875,
+      -8.75,
+      -7.125,
+      -11.75,
+      -11.125,
+      -9.125,
+      -8.875,
+      -9.375,
+      -9.125,
+      -7.5,
+      -9.375,
+      -8.75,
+      -7.0,
+      -8.25,
+      -7.375,
+      -10.0
+    ],
+    "questions-pinned-active-only": [
+      -5.625,
+      -7.125,
+      -6.875,
+      -6.375,
+      -7.75,
+      -5.75,
+      -5.25,
+      -3.375,
+      -6.0,
+      -6.625,
+      -6.375,
+      -5.375,
+      -5.25,
+      -7.25,
+      -4.25,
+      -6.75,
+      -8.0,
+      -6.5,
+      -6.875,
+      -3.75,
+      -5.25,
+      -5.75,
+      -6.125,
+      -5.0
+    ],
+    "ranking-canonical-name-over-content": [
+      3.75,
+      -5.5,
+      1.0,
+      -4.25,
+      -5.75,
+      -6.25,
+      -5.0,
+      -7.125,
+      -8.0,
+      -4.5,
+      -3.125,
+      -4.625,
+      -6.625,
+      -8.125,
+      -6.5,
+      -7.25,
+      -7.125,
+      -7.375,
+      -8.125,
+      -5.875,
+      -6.0,
+      -5.875,
+      -7.5,
+      -7.125
+    ],
+    "ranking-orderedbefore-alias-beats-content": [
+      3.0,
+      -1.875,
+      -7.0,
+      -2.5,
+      -4.375,
+      -5.0,
+      -7.25,
+      -4.375,
+      -7.0,
+      -4.125,
+      -3.25,
+      -7.875,
+      -3.875,
+      -5.875,
+      -9.125,
+      -6.875,
+      -4.875,
+      -8.0,
+      -6.375,
+      -5.375,
+      -5.625,
+      -6.625,
+      -4.625,
+      -5.375
+    ],
+    "relation-does-not-appear-as-entity": [
+      1.875,
+      1.875,
+      -6.0,
+      -6.0,
+      -4.25,
+      -9.5,
+      -7.125,
+      -7.75,
+      -7.875,
+      -6.125,
+      -5.375,
+      -4.5,
+      -8.125,
+      -7.375,
+      -6.25,
+      -7.5,
+      -4.375,
+      -6.625,
+      -7.75,
+      -2.375,
+      -7.125,
+      -6.75,
+      -4.625,
+      -4.25
+    ],
+    "relation-expansion-respects-scope-filter": [
+      3.75,
+      -0.375,
+      -2.25,
+      -5.375,
+      -5.0,
+      -7.25,
+      -6.0,
+      -9.25,
+      -3.375,
+      -9.75,
+      -4.125,
+      -5.875,
+      -8.25,
+      -6.75,
+      -8.125,
+      -6.875,
+      -9.5,
+      -8.75,
+      -8.25,
+      -9.5,
+      -7.0,
+      -9.75,
+      -4.75,
+      -10.0
+    ],
+    "relation-participant-open-question-routes-correctly": [
+      3.125,
+      -4.0,
+      0.875,
+      -2.625,
+      -8.375,
+      -5.25,
+      -5.875,
+      -4.25,
+      -2.125,
+      -6.0,
+      -3.125,
+      -5.625,
+      -6.375,
+      -7.625,
+      -6.5,
+      -5.5,
+      -4.375,
+      -6.5,
+      -3.875,
+      -8.125,
+      -5.75,
+      -5.375,
+      -4.375,
+      -5.125
+    ],
+    "relation-type-expands-participants": [
+      5.375,
+      -5.25,
+      -4.0,
+      -6.375,
+      -5.625,
+      -2.5,
+      -2.375,
+      -2.5,
+      -7.125,
+      -5.0,
+      -4.625,
+      -4.25,
+      -4.0,
+      -8.125,
+      -5.625,
+      -8.125,
+      -6.375,
+      -4.625,
+      -4.875,
+      -5.0,
+      -6.125,
+      -6.25,
+      -6.625,
+      -6.875
+    ],
+    "scope-bleed-questions-code-excludes-writing": [
+      -2.375,
+      -7.75,
+      -5.875,
+      -9.0,
+      -6.5,
+      -6.0,
+      -5.0,
+      -6.75,
+      -8.125,
+      -4.375,
+      -6.5,
+      -7.125,
+      -6.0,
+      -6.75,
+      -7.375,
+      -7.375,
+      -6.375,
+      -5.375,
+      -4.875,
+      -6.875,
+      -7.0,
+      -4.625,
+      -8.375,
+      -5.0
+    ],
+    "score-boundary-weak-match-filtered": [
+      -7.25,
+      -7.5,
+      -6.5,
+      -4.875,
+      -9.125,
+      -4.875,
+      -8.375,
+      -7.0,
+      -4.75,
+      -7.25,
+      -5.25,
+      -7.625,
+      -8.5,
+      -5.0,
+      -5.0,
+      -6.625,
+      -7.0,
+      -7.375,
+      -7.875,
+      -7.125,
+      -7.5,
+      -7.25,
+      -4.0,
+      -5.375
+    ],
+    "subtype-expertise-retrieval": [
+      2.25,
+      -0.625,
+      -5.625,
+      -7.375,
+      -7.5,
+      -8.875,
+      -8.875,
+      -7.75,
+      -6.375,
+      -5.0,
+      -7.0,
+      -6.625,
+      -6.625,
+      -5.125,
+      -7.0,
+      -4.375,
+      -6.125,
+      -8.375,
+      -6.0,
+      -7.75,
+      -5.875,
+      -6.625,
+      -6.125,
+      -6.5
+    ],
+    "superseded-chain-query-terminal-only": [
+      0.75,
+      -2.25,
+      -8.25,
+      -4.125,
+      -3.0,
+      -5.875,
+      -4.625,
+      -5.875,
+      -4.75,
+      -8.125,
+      -6.875,
+      -7.125,
+      -5.375,
+      -6.625,
+      -4.375,
+      -6.5,
+      -5.0,
+      -7.75,
+      -7.375,
+      -7.625,
+      -4.875,
+      -4.25,
+      -3.625,
+      -5.375
+    ],
+    "type-isolation-open-question-not-in-relevant": [
+      -8.5,
+      -2.5,
+      -9.0,
+      -8.375,
+      -5.875,
+      -4.75,
+      -5.75,
+      -9.375,
+      -5.625,
+      -8.125,
+      -4.125,
+      -8.125,
+      -6.875,
+      -7.125,
+      -3.125,
+      -3.75,
+      -8.75,
+      -7.25,
+      -8.125,
+      -5.25,
+      -5.125,
+      -7.375,
+      -5.5,
+      -6.625
+    ],
+    "universal-scope-belief-content-in-persona-prelude": [
+      -6.375,
+      -7.875,
+      -9.25,
+      -10.625,
+      -4.25,
+      -7.625,
+      -6.375,
+      -8.875,
+      -7.625,
+      -8.5,
+      -8.5,
+      -4.75,
+      -8.75,
+      -9.875,
+      -9.625,
+      -7.0,
+      -7.625,
+      -6.5,
+      -8.25,
+      -8.25,
+      -8.375,
+      -7.875,
+      -9.25,
+      -9.25
+    ],
+    "universal-scope-explicit-query-no-relevant": [
+      -5.125,
+      -6.75,
+      -6.875,
+      -5.0,
+      -8.125,
+      -6.625,
+      -4.125,
+      -4.0,
+      -6.625,
+      -7.875,
+      -8.0,
+      -10.125,
+      -7.5,
+      -6.125,
+      -7.125,
+      -4.75,
+      -7.875,
+      -8.25,
+      -7.0,
+      -8.625,
+      -8.0,
+      -7.625,
+      -7.0,
+      -8.875
+    ],
+    "user-edited-absent-without-flag": [
+      -4.625,
+      -3.875,
+      -7.625,
+      -4.5,
+      -5.25,
+      -9.375,
+      -6.0,
+      -9.0,
+      -10.125,
+      -9.625,
+      -10.0,
+      -10.375,
+      -7.75,
+      -8.625,
+      -7.5,
+      -10.125,
+      -9.125,
+      -7.25,
+      -10.875,
+      -8.75,
+      -9.125,
+      -10.5,
+      -9.875,
+      -10.25
+    ],
+    "user-edited-cross-scope-surfaces": [
+      -3.25,
+      -7.25,
+      -4.625,
+      -8.25,
+      -3.625,
+      -6.375,
+      -7.875,
+      -8.375,
+      -6.25,
+      -6.875,
+      -6.875,
+      -8.625,
+      -7.5,
+      -7.625,
+      -7.5,
+      -10.0,
+      -6.25,
+      -7.375,
+      -6.75,
+      -8.625,
+      -7.375,
+      -8.5,
+      -9.5,
+      -8.875
+    ],
+    "why-it-matters-not-indexed-blind-spot": [
+      -3.625,
+      -4.25,
+      -8.125,
+      -7.875,
+      -2.375,
+      -8.25,
+      -5.875,
+      -3.375,
+      -10.0,
+      -7.875,
+      -6.125,
+      -6.25,
+      -7.125,
+      -6.375,
+      -6.75,
+      -4.625,
+      -6.625,
+      -6.5,
+      -6.5,
+      -8.375,
+      -4.625,
+      -5.25,
+      -3.375,
+      -8.25
+    ],
+    "zero-reinforcement-fresh-belief-surfaces": [
+      3.25,
+      -6.0,
+      -6.5,
+      -7.625,
+      -6.375,
+      -5.375,
+      -5.625,
+      -5.5,
+      -6.75,
+      -8.25,
+      -9.25,
+      -5.375,
+      -6.125,
+      -9.25,
+      -5.75,
+      -7.375,
+      -8.375,
+      -3.75,
+      -5.5,
+      -7.875,
+      -6.0,
+      -6.875,
+      -5.75,
+      -6.625
+    ]
+  },
+  "results": {
+    "0.02": {
+      "metrics": {
+        "all": 39,
+        "answerable": 43,
+        "bodies": 123,
+        "empty": 28,
+        "exact": 25,
+        "extra": 66,
+        "extra_answerable": 35,
+        "found": 57,
+        "hit": 43,
+        "multi": 11,
+        "multi_all": 7,
+        "n": 71,
+        "noise_rows": 21,
+        "targets": 67
+      },
+      "shown": {
+        "alias-base-class-retrieves-composition": [
+          "b-composition-inheritance"
+        ],
+        "alias-dlq-abbreviation-resolves": [
+          "b-dead-letter-queue"
+        ],
+        "alias-exceptions-retrieves-error-handling": [
+          "b-error-handling"
+        ],
+        "alias-gha-resolves": [
+          "b-ci-gha-entity"
+        ],
+        "alias-kube-resolves": [
+          "b-kubernetes-entity"
+        ],
+        "alias-mongo-resolves": [
+          "b-mongo-raw-driver"
+        ],
+        "alias-pov-shift-resolves": [
+          "b-pov-shift-entity",
+          "b-narrator-superseded"
+        ],
+        "alias-protagonist-resolves": [
+          "b-pov-shift-entity",
+          "b-narrator-superseded"
+        ],
+        "alias-reactjs-resolves": [
+          "b-react-entity",
+          "b-composition-inheritance",
+          "b-functional-pipeline"
+        ],
+        "alias-ts-resolves": [
+          "b-ts-pref"
+        ],
+        "alias-two-word-shingle-dead-letter": [
+          "b-dead-letter-queue"
+        ],
+        "budget-ceiling-evicts-relevant-beliefs": [
+          "b-error-handling",
+          "b-auth-depends-redis",
+          "b-dead-letter-queue"
+        ],
+        "budget-one-pinned-wins-over-relevant": [
+          "b-mongo-raw-driver"
+        ],
+        "canonical-name-match-mara": [
+          "b-narrator-superseded"
+        ],
+        "cap-stress-compound-six-entities": [
+          "b-ci-gha-entity",
+          "b-react-entity",
+          "b-zero-reinforcement-fresh"
+        ],
+        "cap-stress-kitchen-sink-exceeds-twelve": [
+          "b-ci-gha-entity",
+          "b-functional-pipeline",
+          "b-error-handling",
+          "b-composition-inheritance",
+          "b-react-entity",
+          "b-kubernetes-entity",
+          "b-ts-pref"
+        ],
+        "cap-stress-late-position-entity-at-risk": [
+          "b-error-handling",
+          "b-ci-gha-entity",
+          "b-react-entity",
+          "b-mongo-raw-driver"
+        ],
+        "conflict-mongodb-supersedes-sqlalchemy": [
+          "b-sqlalchemy-superseded"
+        ],
+        "conflict-scope-disambiguation-redis-code": [
+          "b-redis-code",
+          "b-auth-depends-redis"
+        ],
+        "conflict-scope-disambiguation-redis-writing": [
+          "b-redis-writing",
+          "b-redis-code",
+          "b-auth-depends-redis",
+          "b-narrator-superseded"
+        ],
+        "counter-signal-jest-surfaces-vitest": [
+          "b-vitest-pref"
+        ],
+        "cross-scope-non-user-edited-blocked": [],
+        "cross-scope-one-empty-domain-does-not-degrade": [
+          "b-redis-code",
+          "b-auth-depends-redis"
+        ],
+        "edge-short-query-raw-passthrough": [
+          "b-fastify-pref"
+        ],
+        "edge-short-query-score-clears": [
+          "b-kubernetes-entity"
+        ],
+        "empty-alias-belief-content-path-only": [
+          "b-comm-recommendation"
+        ],
+        "filter-resolved-at-excluded": [
+          "b-hosting-resolved"
+        ],
+        "fuzzy-abbreviation-prefix-blind-spot": [
+          "b-kubernetes-entity"
+        ],
+        "fuzzy-prefix-blocks-transitive-match": [
+          "b-mongo-raw-driver",
+          "b-redis-code"
+        ],
+        "fuzzy-scope-filter-discriminates-after-fuzzy-fires": [
+          "b-redis-code"
+        ],
+        "fuzzy-single-edit-fires-non-pinned": [
+          "b-error-handling",
+          "b-linting-v0"
+        ],
+        "fuzzy-single-term-only-signal": [
+          "b-mongo-raw-driver"
+        ],
+        "fuzzy-two-edit-transposition-blocked": [
+          "b-ts-pref",
+          "b-authorship-mode",
+          "b-linting-v0",
+          "b-linting-v1"
+        ],
+        "happy-alias-match-kubernetes": [
+          "b-kubernetes-entity",
+          "b-narrator-superseded"
+        ],
+        "happy-stack-repository-layer": [
+          "b-zero-reinforcement-fresh"
+        ],
+        "happy-writing-scope": [],
+        "isolation-user-scoping": [
+          "b-ts-pref"
+        ],
+        "long-query-rambling-kubernetes": [
+          "b-kubernetes-entity"
+        ],
+        "messy-all-caps-case-insensitive": [
+          "b-react-entity",
+          "b-composition-inheritance",
+          "b-functional-pipeline",
+          "b-error-handling"
+        ],
+        "messy-compound-surfaces-two-beliefs": [
+          "b-react-entity",
+          "b-error-handling"
+        ],
+        "messy-filler-heavy-extraction": [
+          "b-error-handling"
+        ],
+        "messy-negation-surfaces-topic": [
+          "b-composition-inheritance",
+          "b-linting-v0",
+          "b-linting-v1",
+          "b-redis-code"
+        ],
+        "messy-typo-blind-spot": [
+          "b-ts-pref"
+        ],
+        "multi-hop-supersession-chain-all-excluded": [
+          "b-linting-v0",
+          "b-linting-v1"
+        ],
+        "multi-scope-code-writing-dedup-no-double-surface": [
+          "b-kubernetes-entity",
+          "b-redis-code"
+        ],
+        "multi-scope-prelude-uses-primary-scope-only": [
+          "b-narrator-superseded",
+          "b-redis-code"
+        ],
+        "multi-scope-redis-both-surfaces": [
+          "b-redis-code",
+          "b-redis-writing",
+          "b-auth-depends-redis"
+        ],
+        "negation-query-still-surfaces-rejected-tool": [
+          "b-fastify-pref",
+          "b-dead-letter-queue"
+        ],
+        "negative-guidance-mongoose": [
+          "b-mongo-raw-driver",
+          "b-sqlalchemy-superseded",
+          "b-ts-pref"
+        ],
+        "out-of-scope-coin-collecting": [],
+        "persona-prelude-content-present": [
+          "b-react-entity",
+          "b-sqlalchemy-superseded"
+        ],
+        "pinned-plus-resolved-excluded-from-questions": [],
+        "preference-flood-relevant-entity-survives": [
+          "b-ci-gha-entity"
+        ],
+        "questions-pinned-active-only": [
+          "b-hosting-resolved"
+        ],
+        "ranking-canonical-name-over-content": [
+          "b-composition-inheritance",
+          "b-functional-pipeline"
+        ],
+        "ranking-orderedbefore-alias-beats-content": [
+          "b-error-handling",
+          "b-functional-pipeline",
+          "b-ts-pref"
+        ],
+        "relation-does-not-appear-as-entity": [
+          "b-auth-depends-redis",
+          "b-redis-code",
+          "b-composition-inheritance"
+        ],
+        "relation-expansion-respects-scope-filter": [
+          "b-auth-depends-redis",
+          "b-redis-code",
+          "b-dead-letter-queue"
+        ],
+        "relation-participant-open-question-routes-correctly": [
+          "b-auth-depends-redis",
+          "b-redis-code",
+          "b-mongo-raw-driver",
+          "b-sqlalchemy-superseded"
+        ],
+        "relation-type-expands-participants": [
+          "b-auth-depends-redis",
+          "b-redis-code",
+          "b-authorship-mode",
+          "b-mongo-raw-driver"
+        ],
+        "scope-bleed-questions-code-excludes-writing": [
+          "b-hosting-resolved"
+        ],
+        "score-boundary-weak-match-filtered": [
+          "b-pov-shift-entity"
+        ],
+        "subtype-expertise-retrieval": [
+          "b-react-expertise",
+          "b-react-entity"
+        ],
+        "superseded-chain-query-terminal-only": [
+          "b-linting-v0",
+          "b-linting-v1",
+          "b-ts-pref"
+        ],
+        "type-isolation-open-question-not-in-relevant": [
+          "b-auth-depends-redis"
+        ],
+        "universal-scope-belief-content-in-persona-prelude": [],
+        "universal-scope-explicit-query-no-relevant": [],
+        "user-edited-absent-without-flag": [],
+        "user-edited-cross-scope-surfaces": [
+          "b-comm-recommendation"
+        ],
+        "why-it-matters-not-indexed-blind-spot": [
+          "b-react-entity",
+          "b-composition-inheritance"
+        ],
+        "zero-reinforcement-fresh-belief-surfaces": [
+          "b-zero-reinforcement-fresh"
+        ]
+      }
+    },
+    "0.05": {
+      "metrics": {
+        "all": 36,
+        "answerable": 43,
+        "bodies": 81,
+        "empty": 28,
+        "exact": 39,
+        "extra": 29,
+        "extra_answerable": 11,
+        "found": 52,
+        "hit": 42,
+        "multi": 11,
+        "multi_all": 5,
+        "n": 71,
+        "noise_rows": 16,
+        "targets": 67
+      },
+      "shown": {
+        "alias-base-class-retrieves-composition": [
+          "b-composition-inheritance"
+        ],
+        "alias-dlq-abbreviation-resolves": [
+          "b-dead-letter-queue"
+        ],
+        "alias-exceptions-retrieves-error-handling": [
+          "b-error-handling"
+        ],
+        "alias-gha-resolves": [
+          "b-ci-gha-entity"
+        ],
+        "alias-kube-resolves": [
+          "b-kubernetes-entity"
+        ],
+        "alias-mongo-resolves": [
+          "b-mongo-raw-driver"
+        ],
+        "alias-pov-shift-resolves": [
+          "b-pov-shift-entity",
+          "b-narrator-superseded"
+        ],
+        "alias-protagonist-resolves": [
+          "b-pov-shift-entity"
+        ],
+        "alias-reactjs-resolves": [
+          "b-react-entity",
+          "b-composition-inheritance"
+        ],
+        "alias-ts-resolves": [
+          "b-ts-pref"
+        ],
+        "alias-two-word-shingle-dead-letter": [
+          "b-dead-letter-queue"
+        ],
+        "budget-ceiling-evicts-relevant-beliefs": [
+          "b-error-handling"
+        ],
+        "budget-one-pinned-wins-over-relevant": [
+          "b-mongo-raw-driver"
+        ],
+        "canonical-name-match-mara": [],
+        "cap-stress-compound-six-entities": [
+          "b-ci-gha-entity"
+        ],
+        "cap-stress-kitchen-sink-exceeds-twelve": [
+          "b-ci-gha-entity",
+          "b-functional-pipeline",
+          "b-error-handling",
+          "b-composition-inheritance",
+          "b-react-entity"
+        ],
+        "cap-stress-late-position-entity-at-risk": [
+          "b-error-handling",
+          "b-ci-gha-entity",
+          "b-react-entity"
+        ],
+        "conflict-mongodb-supersedes-sqlalchemy": [
+          "b-sqlalchemy-superseded"
+        ],
+        "conflict-scope-disambiguation-redis-code": [
+          "b-redis-code",
+          "b-auth-depends-redis"
+        ],
+        "conflict-scope-disambiguation-redis-writing": [
+          "b-redis-writing",
+          "b-redis-code",
+          "b-auth-depends-redis"
+        ],
+        "counter-signal-jest-surfaces-vitest": [
+          "b-vitest-pref"
+        ],
+        "cross-scope-non-user-edited-blocked": [],
+        "cross-scope-one-empty-domain-does-not-degrade": [
+          "b-redis-code",
+          "b-auth-depends-redis"
+        ],
+        "edge-short-query-raw-passthrough": [
+          "b-fastify-pref"
+        ],
+        "edge-short-query-score-clears": [
+          "b-kubernetes-entity"
+        ],
+        "empty-alias-belief-content-path-only": [
+          "b-comm-recommendation"
+        ],
+        "filter-resolved-at-excluded": [
+          "b-hosting-resolved"
+        ],
+        "fuzzy-abbreviation-prefix-blind-spot": [
+          "b-kubernetes-entity"
+        ],
+        "fuzzy-prefix-blocks-transitive-match": [
+          "b-mongo-raw-driver",
+          "b-redis-code"
+        ],
+        "fuzzy-scope-filter-discriminates-after-fuzzy-fires": [
+          "b-redis-code"
+        ],
+        "fuzzy-single-edit-fires-non-pinned": [
+          "b-error-handling"
+        ],
+        "fuzzy-single-term-only-signal": [
+          "b-mongo-raw-driver"
+        ],
+        "fuzzy-two-edit-transposition-blocked": [
+          "b-ts-pref"
+        ],
+        "happy-alias-match-kubernetes": [
+          "b-kubernetes-entity"
+        ],
+        "happy-stack-repository-layer": [
+          "b-zero-reinforcement-fresh"
+        ],
+        "happy-writing-scope": [],
+        "isolation-user-scoping": [
+          "b-ts-pref"
+        ],
+        "long-query-rambling-kubernetes": [
+          "b-kubernetes-entity"
+        ],
+        "messy-all-caps-case-insensitive": [
+          "b-react-entity",
+          "b-composition-inheritance"
+        ],
+        "messy-compound-surfaces-two-beliefs": [
+          "b-react-entity",
+          "b-error-handling"
+        ],
+        "messy-filler-heavy-extraction": [
+          "b-error-handling"
+        ],
+        "messy-negation-surfaces-topic": [
+          "b-composition-inheritance",
+          "b-linting-v0"
+        ],
+        "messy-typo-blind-spot": [
+          "b-ts-pref"
+        ],
+        "multi-hop-supersession-chain-all-excluded": [
+          "b-linting-v0",
+          "b-linting-v1"
+        ],
+        "multi-scope-code-writing-dedup-no-double-surface": [
+          "b-kubernetes-entity"
+        ],
+        "multi-scope-prelude-uses-primary-scope-only": [],
+        "multi-scope-redis-both-surfaces": [
+          "b-redis-code",
+          "b-redis-writing"
+        ],
+        "negation-query-still-surfaces-rejected-tool": [
+          "b-fastify-pref"
+        ],
+        "negative-guidance-mongoose": [
+          "b-mongo-raw-driver"
+        ],
+        "out-of-scope-coin-collecting": [],
+        "persona-prelude-content-present": [
+          "b-react-entity"
+        ],
+        "pinned-plus-resolved-excluded-from-questions": [],
+        "preference-flood-relevant-entity-survives": [],
+        "questions-pinned-active-only": [
+          "b-hosting-resolved"
+        ],
+        "ranking-canonical-name-over-content": [
+          "b-composition-inheritance",
+          "b-functional-pipeline"
+        ],
+        "ranking-orderedbefore-alias-beats-content": [
+          "b-error-handling"
+        ],
+        "relation-does-not-appear-as-entity": [
+          "b-auth-depends-redis",
+          "b-redis-code"
+        ],
+        "relation-expansion-respects-scope-filter": [
+          "b-auth-depends-redis",
+          "b-redis-code"
+        ],
+        "relation-participant-open-question-routes-correctly": [
+          "b-auth-depends-redis",
+          "b-redis-code"
+        ],
+        "relation-type-expands-participants": [
+          "b-auth-depends-redis"
+        ],
+        "scope-bleed-questions-code-excludes-writing": [],
+        "score-boundary-weak-match-filtered": [],
+        "subtype-expertise-retrieval": [
+          "b-react-expertise",
+          "b-react-entity"
+        ],
+        "superseded-chain-query-terminal-only": [
+          "b-linting-v0"
+        ],
+        "type-isolation-open-question-not-in-relevant": [],
+        "universal-scope-belief-content-in-persona-prelude": [],
+        "universal-scope-explicit-query-no-relevant": [],
+        "user-edited-absent-without-flag": [],
+        "user-edited-cross-scope-surfaces": [
+          "b-comm-recommendation"
+        ],
+        "why-it-matters-not-indexed-blind-spot": [
+          "b-react-entity"
+        ],
+        "zero-reinforcement-fresh-belief-surfaces": [
+          "b-zero-reinforcement-fresh"
+        ]
+      }
+    },
+    "0.2": {
+      "metrics": {
+        "all": 26,
+        "answerable": 43,
+        "bodies": 49,
+        "empty": 28,
+        "exact": 43,
+        "extra": 12,
+        "extra_answerable": 4,
+        "found": 37,
+        "hit": 34,
+        "multi": 11,
+        "multi_all": 1,
+        "n": 71,
+        "noise_rows": 8,
+        "targets": 67
+      },
+      "shown": {
+        "alias-base-class-retrieves-composition": [
+          "b-composition-inheritance"
+        ],
+        "alias-dlq-abbreviation-resolves": [
+          "b-dead-letter-queue"
+        ],
+        "alias-exceptions-retrieves-error-handling": [
+          "b-error-handling"
+        ],
+        "alias-gha-resolves": [],
+        "alias-kube-resolves": [],
+        "alias-mongo-resolves": [
+          "b-mongo-raw-driver"
+        ],
+        "alias-pov-shift-resolves": [
+          "b-pov-shift-entity"
+        ],
+        "alias-protagonist-resolves": [],
+        "alias-reactjs-resolves": [
+          "b-react-entity"
+        ],
+        "alias-ts-resolves": [
+          "b-ts-pref"
+        ],
+        "alias-two-word-shingle-dead-letter": [
+          "b-dead-letter-queue"
+        ],
+        "budget-ceiling-evicts-relevant-beliefs": [
+          "b-error-handling"
+        ],
+        "budget-one-pinned-wins-over-relevant": [],
+        "canonical-name-match-mara": [],
+        "cap-stress-compound-six-entities": [
+          "b-ci-gha-entity"
+        ],
+        "cap-stress-kitchen-sink-exceeds-twelve": [
+          "b-ci-gha-entity",
+          "b-functional-pipeline",
+          "b-error-handling"
+        ],
+        "cap-stress-late-position-entity-at-risk": [
+          "b-error-handling"
+        ],
+        "conflict-mongodb-supersedes-sqlalchemy": [
+          "b-sqlalchemy-superseded"
+        ],
+        "conflict-scope-disambiguation-redis-code": [
+          "b-redis-code",
+          "b-auth-depends-redis"
+        ],
+        "conflict-scope-disambiguation-redis-writing": [
+          "b-redis-writing",
+          "b-redis-code"
+        ],
+        "counter-signal-jest-surfaces-vitest": [
+          "b-vitest-pref"
+        ],
+        "cross-scope-non-user-edited-blocked": [],
+        "cross-scope-one-empty-domain-does-not-degrade": [
+          "b-redis-code",
+          "b-auth-depends-redis"
+        ],
+        "edge-short-query-raw-passthrough": [
+          "b-fastify-pref"
+        ],
+        "edge-short-query-score-clears": [
+          "b-kubernetes-entity"
+        ],
+        "empty-alias-belief-content-path-only": [
+          "b-comm-recommendation"
+        ],
+        "filter-resolved-at-excluded": [
+          "b-hosting-resolved"
+        ],
+        "fuzzy-abbreviation-prefix-blind-spot": [],
+        "fuzzy-prefix-blocks-transitive-match": [
+          "b-mongo-raw-driver"
+        ],
+        "fuzzy-scope-filter-discriminates-after-fuzzy-fires": [
+          "b-redis-code"
+        ],
+        "fuzzy-single-edit-fires-non-pinned": [
+          "b-error-handling"
+        ],
+        "fuzzy-single-term-only-signal": [],
+        "fuzzy-two-edit-transposition-blocked": [
+          "b-ts-pref"
+        ],
+        "happy-alias-match-kubernetes": [
+          "b-kubernetes-entity"
+        ],
+        "happy-stack-repository-layer": [],
+        "happy-writing-scope": [],
+        "isolation-user-scoping": [],
+        "long-query-rambling-kubernetes": [
+          "b-kubernetes-entity"
+        ],
+        "messy-all-caps-case-insensitive": [
+          "b-react-entity"
+        ],
+        "messy-compound-surfaces-two-beliefs": [],
+        "messy-filler-heavy-extraction": [
+          "b-error-handling"
+        ],
+        "messy-negation-surfaces-topic": [
+          "b-composition-inheritance"
+        ],
+        "messy-typo-blind-spot": [],
+        "multi-hop-supersession-chain-all-excluded": [
+          "b-linting-v0"
+        ],
+        "multi-scope-code-writing-dedup-no-double-surface": [],
+        "multi-scope-prelude-uses-primary-scope-only": [],
+        "multi-scope-redis-both-surfaces": [
+          "b-redis-code"
+        ],
+        "negation-query-still-surfaces-rejected-tool": [
+          "b-fastify-pref"
+        ],
+        "negative-guidance-mongoose": [],
+        "out-of-scope-coin-collecting": [],
+        "persona-prelude-content-present": [
+          "b-react-entity"
+        ],
+        "pinned-plus-resolved-excluded-from-questions": [],
+        "preference-flood-relevant-entity-survives": [],
+        "questions-pinned-active-only": [],
+        "ranking-canonical-name-over-content": [
+          "b-composition-inheritance"
+        ],
+        "ranking-orderedbefore-alias-beats-content": [
+          "b-error-handling"
+        ],
+        "relation-does-not-appear-as-entity": [
+          "b-auth-depends-redis",
+          "b-redis-code"
+        ],
+        "relation-expansion-respects-scope-filter": [
+          "b-auth-depends-redis"
+        ],
+        "relation-participant-open-question-routes-correctly": [
+          "b-auth-depends-redis"
+        ],
+        "relation-type-expands-participants": [
+          "b-auth-depends-redis"
+        ],
+        "scope-bleed-questions-code-excludes-writing": [],
+        "score-boundary-weak-match-filtered": [],
+        "subtype-expertise-retrieval": [
+          "b-react-expertise"
+        ],
+        "superseded-chain-query-terminal-only": [
+          "b-linting-v0"
+        ],
+        "type-isolation-open-question-not-in-relevant": [],
+        "universal-scope-belief-content-in-persona-prelude": [],
+        "universal-scope-explicit-query-no-relevant": [],
+        "user-edited-absent-without-flag": [],
+        "user-edited-cross-scope-surfaces": [],
+        "why-it-matters-not-indexed-blind-spot": [],
+        "zero-reinforcement-fresh-belief-surfaces": [
+          "b-zero-reinforcement-fresh"
+        ]
+      }
+    },
+    "0.25": {
+      "metrics": {
+        "all": 25,
+        "answerable": 43,
+        "bodies": 47,
+        "empty": 28,
+        "exact": 43,
+        "extra": 11,
+        "extra_answerable": 4,
+        "found": 36,
+        "hit": 34,
+        "multi": 11,
+        "multi_all": 0,
+        "n": 71,
+        "noise_rows": 7,
+        "targets": 67
+      },
+      "shown": {
+        "alias-base-class-retrieves-composition": [
+          "b-composition-inheritance"
+        ],
+        "alias-dlq-abbreviation-resolves": [
+          "b-dead-letter-queue"
+        ],
+        "alias-exceptions-retrieves-error-handling": [
+          "b-error-handling"
+        ],
+        "alias-gha-resolves": [],
+        "alias-kube-resolves": [],
+        "alias-mongo-resolves": [
+          "b-mongo-raw-driver"
+        ],
+        "alias-pov-shift-resolves": [
+          "b-pov-shift-entity"
+        ],
+        "alias-protagonist-resolves": [],
+        "alias-reactjs-resolves": [
+          "b-react-entity"
+        ],
+        "alias-ts-resolves": [
+          "b-ts-pref"
+        ],
+        "alias-two-word-shingle-dead-letter": [
+          "b-dead-letter-queue"
+        ],
+        "budget-ceiling-evicts-relevant-beliefs": [
+          "b-error-handling"
+        ],
+        "budget-one-pinned-wins-over-relevant": [],
+        "canonical-name-match-mara": [],
+        "cap-stress-compound-six-entities": [
+          "b-ci-gha-entity"
+        ],
+        "cap-stress-kitchen-sink-exceeds-twelve": [
+          "b-ci-gha-entity",
+          "b-functional-pipeline",
+          "b-error-handling"
+        ],
+        "cap-stress-late-position-entity-at-risk": [
+          "b-error-handling"
+        ],
+        "conflict-mongodb-supersedes-sqlalchemy": [
+          "b-sqlalchemy-superseded"
+        ],
+        "conflict-scope-disambiguation-redis-code": [
+          "b-redis-code",
+          "b-auth-depends-redis"
+        ],
+        "conflict-scope-disambiguation-redis-writing": [
+          "b-redis-writing",
+          "b-redis-code"
+        ],
+        "counter-signal-jest-surfaces-vitest": [
+          "b-vitest-pref"
+        ],
+        "cross-scope-non-user-edited-blocked": [],
+        "cross-scope-one-empty-domain-does-not-degrade": [
+          "b-redis-code",
+          "b-auth-depends-redis"
+        ],
+        "edge-short-query-raw-passthrough": [
+          "b-fastify-pref"
+        ],
+        "edge-short-query-score-clears": [
+          "b-kubernetes-entity"
+        ],
+        "empty-alias-belief-content-path-only": [
+          "b-comm-recommendation"
+        ],
+        "filter-resolved-at-excluded": [
+          "b-hosting-resolved"
+        ],
+        "fuzzy-abbreviation-prefix-blind-spot": [],
+        "fuzzy-prefix-blocks-transitive-match": [],
+        "fuzzy-scope-filter-discriminates-after-fuzzy-fires": [
+          "b-redis-code"
+        ],
+        "fuzzy-single-edit-fires-non-pinned": [
+          "b-error-handling"
+        ],
+        "fuzzy-single-term-only-signal": [],
+        "fuzzy-two-edit-transposition-blocked": [
+          "b-ts-pref"
+        ],
+        "happy-alias-match-kubernetes": [
+          "b-kubernetes-entity"
+        ],
+        "happy-stack-repository-layer": [],
+        "happy-writing-scope": [],
+        "isolation-user-scoping": [],
+        "long-query-rambling-kubernetes": [
+          "b-kubernetes-entity"
+        ],
+        "messy-all-caps-case-insensitive": [
+          "b-react-entity"
+        ],
+        "messy-compound-surfaces-two-beliefs": [],
+        "messy-filler-heavy-extraction": [
+          "b-error-handling"
+        ],
+        "messy-negation-surfaces-topic": [
+          "b-composition-inheritance"
+        ],
+        "messy-typo-blind-spot": [],
+        "multi-hop-supersession-chain-all-excluded": [
+          "b-linting-v0"
+        ],
+        "multi-scope-code-writing-dedup-no-double-surface": [],
+        "multi-scope-prelude-uses-primary-scope-only": [],
+        "multi-scope-redis-both-surfaces": [
+          "b-redis-code"
+        ],
+        "negation-query-still-surfaces-rejected-tool": [
+          "b-fastify-pref"
+        ],
+        "negative-guidance-mongoose": [],
+        "out-of-scope-coin-collecting": [],
+        "persona-prelude-content-present": [
+          "b-react-entity"
+        ],
+        "pinned-plus-resolved-excluded-from-questions": [],
+        "preference-flood-relevant-entity-survives": [],
+        "questions-pinned-active-only": [],
+        "ranking-canonical-name-over-content": [
+          "b-composition-inheritance"
+        ],
+        "ranking-orderedbefore-alias-beats-content": [
+          "b-error-handling"
+        ],
+        "relation-does-not-appear-as-entity": [
+          "b-auth-depends-redis"
+        ],
+        "relation-expansion-respects-scope-filter": [
+          "b-auth-depends-redis"
+        ],
+        "relation-participant-open-question-routes-correctly": [
+          "b-auth-depends-redis"
+        ],
+        "relation-type-expands-participants": [
+          "b-auth-depends-redis"
+        ],
+        "scope-bleed-questions-code-excludes-writing": [],
+        "score-boundary-weak-match-filtered": [],
+        "subtype-expertise-retrieval": [
+          "b-react-expertise"
+        ],
+        "superseded-chain-query-terminal-only": [
+          "b-linting-v0"
+        ],
+        "type-isolation-open-question-not-in-relevant": [],
+        "universal-scope-belief-content-in-persona-prelude": [],
+        "universal-scope-explicit-query-no-relevant": [],
+        "user-edited-absent-without-flag": [],
+        "user-edited-cross-scope-surfaces": [],
+        "why-it-matters-not-indexed-blind-spot": [],
+        "zero-reinforcement-fresh-belief-surfaces": [
+          "b-zero-reinforcement-fresh"
+        ]
+      }
+    }
+  },
+  "runtime": {
+    "allocated_mib": 1220.18310546875,
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "reserved_mib": 1348.0,
+    "seconds": 20.42011613000068
+  },
+  "signature": {
+    "adapter_sha256": "53e70963711ddb679c20f45237bbbbe7419def57bbf5fee1f59448be04c22228",
+    "cuts": {
+      "budget": 0.25,
+      "original": 0.2,
+      "primary": 0.05,
+      "recall_floor": 0.02
+    },
+    "frozen_sha256": "0c368aec8a252e527c92e63e6a90c70eab5ab7f198459a093b5b300cbc25af55",
+    "inputs_sha256": "ce6499f2182c489906df52a0b021429864e637275aea8175e10f9fddfa7879e3",
+    "profile": "standard",
+    "runner_sha256": "d29199201b36f392bb468c3bef3c81484b9ddd49e82637a573ef770a39baa408",
+    "scorer_sha256": "09b7f26c4b203ddfd9f7bbfea40c37aabf42342f959ce389170bbf071cb8a742"
+  }
+}

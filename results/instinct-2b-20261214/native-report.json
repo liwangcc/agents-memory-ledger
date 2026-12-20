@@ -1,0 +1,246 @@
+{
+  "live": {
+    "sha256": "a2557bbaf44614e5056a5b6c5ceb7655bf4520f617bcca16544a33fbd66c4849",
+    "peak_mib": 1235.8974609375,
+    "compared_to_wsl": {
+      "jdev": {
+        "total": {
+          "rows": 65,
+          "changed_list": 0,
+          "changed_set": 0,
+          "lost_hit": 0,
+          "gained_hit": 0,
+          "lost_goals": 0,
+          "gained_goals": 0,
+          "new_empty_noise": 0,
+          "removed_empty_noise": 0,
+          "added_wrong": 0,
+          "removed_wrong": 0
+        },
+        "questions": []
+      },
+      "sdev": {
+        "total": {
+          "rows": 25,
+          "changed_list": 0,
+          "changed_set": 0,
+          "lost_hit": 0,
+          "gained_hit": 0,
+          "lost_goals": 0,
+          "gained_goals": 0,
+          "new_empty_noise": 0,
+          "removed_empty_noise": 0,
+          "added_wrong": 0,
+          "removed_wrong": 0
+        },
+        "questions": []
+      },
+      "strict": {
+        "n": 726,
+        "mae": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0,
+        "raw_sign_flip": 0
+      }
+    },
+    "vs_prior_win": {
+      "jdev": {
+        "total": {
+          "rows": 65,
+          "changed_list": 0,
+          "changed_set": 0,
+          "lost_hit": 0,
+          "gained_hit": 0,
+          "lost_goals": 0,
+          "gained_goals": 0,
+          "new_empty_noise": 0,
+          "removed_empty_noise": 0,
+          "added_wrong": 0,
+          "removed_wrong": 0
+        },
+        "questions": []
+      },
+      "sdev": {
+        "total": {
+          "rows": 25,
+          "changed_list": 0,
+          "changed_set": 0,
+          "lost_hit": 0,
+          "gained_hit": 0,
+          "lost_goals": 0,
+          "gained_goals": 0,
+          "new_empty_noise": 0,
+          "removed_empty_noise": 0,
+          "added_wrong": 0,
+          "removed_wrong": 0
+        },
+        "questions": []
+      },
+      "strict": {
+        "n": 726,
+        "mae": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0,
+        "raw_sign_flip": 0
+      }
+    },
+    "jdev": {
+      "n": 61,
+      "p50": 127.42299999990792,
+      "p95": 168.40359999969223,
+      "times_over_live": {
+        "n": 61,
+        "p50": 1.0,
+        "p95": 1.0
+      }
+    },
+    "sdev": {
+      "n": 25,
+      "p50": 60.69910000042,
+      "p95": 78.68465999999898,
+      "times_over_live": {
+        "n": 25,
+        "p50": 1.0,
+        "p95": 1.0
+      }
+    }
+  },
+  "8": {
+    "sha256": "b05bb45f681bf62d8890115ebb85f316f0b6bd2afdc7f04e3eed78b5bdb461f9",
+    "peak_mib": 2666.6884765625,
+    "compared_to_wsl": {
+      "jdev": {
+        "total": {
+          "rows": 65,
+          "changed_list": 1,
+          "changed_set": 1,
+          "lost_hit": 0,
+          "gained_hit": 1,
+          "lost_goals": 0,
+          "gained_goals": 1,
+          "new_empty_noise": 0,
+          "removed_empty_noise": 0,
+          "added_wrong": 0,
+          "removed_wrong": 0
+        },
+        "questions": [
+          {
+            "key": "household|en|q034",
+            "added": [
+              "sonia_draw"
+            ],
+            "removed": []
+          }
+        ]
+      },
+      "sdev": {
+        "total": {
+          "rows": 25,
+          "changed_list": 0,
+          "changed_set": 0,
+          "lost_hit": 0,
+          "gained_hit": 0,
+          "lost_goals": 0,
+          "gained_goals": 0,
+          "new_empty_noise": 0,
+          "removed_empty_noise": 0,
+          "added_wrong": 0,
+          "removed_wrong": 0
+        },
+        "questions": []
+      },
+      "strict": {
+        "n": 726,
+        "mae": 0.04618629476584022,
+        "p95": 0.125,
+        "maximum": 0.1875,
+        "raw_sign_flip": 1
+      }
+    },
+    "jdev": {
+      "n": 61,
+      "p50": 438.27119999969,
+      "p95": 544.6286000005784,
+      "times_over_live": {
+        "n": 61,
+        "p50": 3.4156058898180977,
+        "p95": 3.6058893998283668
+      }
+    },
+    "sdev": {
+      "n": 25,
+      "p50": 249.6132000005673,
+      "p95": 290.8424400002332,
+      "times_over_live": {
+        "n": 25,
+        "p50": 4.080825817244744,
+        "p95": 4.638033824217534
+      }
+    }
+  },
+  "4": {
+    "sha256": "f7f89641f2edb575e3f4185b64d0bae2a05e390cdecfec3e781e897e044e2a06",
+    "peak_mib": 2052.845703125,
+    "compared_to_wsl": {
+      "jdev": {
+        "total": {
+          "rows": 65,
+          "changed_list": 0,
+          "changed_set": 0,
+          "lost_hit": 0,
+          "gained_hit": 0,
+          "lost_goals": 0,
+          "gained_goals": 0,
+          "new_empty_noise": 0,
+          "removed_empty_noise": 0,
+          "added_wrong": 0,
+          "removed_wrong": 0
+        },
+        "questions": []
+      },
+      "sdev": {
+        "total": {
+          "rows": 25,
+          "changed_list": 0,
+          "changed_set": 0,
+          "lost_hit": 0,
+          "gained_hit": 0,
+          "lost_goals": 0,
+          "gained_goals": 0,
+          "new_empty_noise": 0,
+          "removed_empty_noise": 0,
+          "added_wrong": 0,
+          "removed_wrong": 0
+        },
+        "questions": []
+      },
+      "strict": {
+        "n": 726,
+        "mae": 0.04541150137741047,
+        "p95": 0.125,
+        "maximum": 0.25,
+        "raw_sign_flip": 1
+      }
+    },
+    "jdev": {
+      "n": 61,
+      "p50": 874.488499999643,
+      "p95": 1119.1435999999158,
+      "times_over_live": {
+        "n": 61,
+        "p50": 6.828439537361108,
+        "p95": 7.151785487645784
+      }
+    },
+    "sdev": {
+      "n": 25,
+      "p50": 399.66330000061134,
+      "p95": 518.3285600001909,
+      "times_over_live": {
+        "n": 25,
+        "p50": 6.744638753887352,
+        "p95": 7.149816318214992
+      }
+    }
+  }
+}

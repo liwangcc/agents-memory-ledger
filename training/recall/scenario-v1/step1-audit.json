@@ -1,0 +1,318 @@
+{
+  "A_old_dev_loss_4060": 0.021136876917047194,
+  "affine": {
+    "best_outcomes": [
+      {
+        "hit5": 117,
+        "multi": 5,
+        "replay_witness_only": {
+          "a": 0.7811784389392532,
+          "b": -0.5444162040409395
+        },
+        "wrong_full": 23
+      },
+      {
+        "hit5": 117,
+        "multi": 5,
+        "replay_witness_only": {
+          "a": 0.7692078913452959,
+          "b": -0.5362203780970218
+        },
+        "wrong_full": 24
+      },
+      {
+        "hit5": 117,
+        "multi": 7,
+        "replay_witness_only": {
+          "a": 0.7976248295525868,
+          "b": -0.46989506627390254
+        },
+        "wrong_full": 23
+      },
+      {
+        "hit5": 117,
+        "multi": 7,
+        "replay_witness_only": {
+          "a": 0.7939802273194781,
+          "b": -0.4649208199121452
+        },
+        "wrong_full": 24
+      },
+      {
+        "hit5": 117,
+        "multi": 8,
+        "replay_witness_only": {
+          "a": 0.8234167076499811,
+          "b": -0.3858605753741749
+        },
+        "wrong_full": 23
+      },
+      {
+        "hit5": 117,
+        "multi": 8,
+        "replay_witness_only": {
+          "a": 0.8743990530250072,
+          "b": -0.2255783483710226
+        },
+        "wrong_full": 24
+      },
+      {
+        "hit5": 117,
+        "multi": 9,
+        "replay_witness_only": {
+          "a": 0.9010096298078313,
+          "b": -0.1392396849685979
+        },
+        "wrong_full": 24
+      }
+    ],
+    "intervals": 423,
+    "lost": 9,
+    "max_full_within_budget": 3,
+    "positive_crossings": 422,
+    "same_bucket_counts_live_then_A": {
+      "household|en|q036": [
+        [
+          8,
+          8
+        ]
+      ],
+      "household|en|q040": [
+        [
+          6,
+          5
+        ]
+      ],
+      "household|ru|q024": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "household|zh|q025": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "household|zh|q038": [
+        [
+          5,
+          4
+        ]
+      ],
+      "household|zh|q039": [
+        [
+          2,
+          0
+        ]
+      ],
+      "household|zh|q040": [
+        [
+          10,
+          10
+        ]
+      ],
+      "synthetic_zh|zh|P2": [
+        [
+          2,
+          2
+        ]
+      ],
+      "synthetic_zh|zh|P4": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    "unique_lines": 336,
+    "with_higher_quiet_distractor_by_reference": {
+      "A": 5,
+      "live": 6
+    }
+  },
+  "audit_randomness": null,
+  "baseline_seed": 0,
+  "evaluation": {
+    "dev": {
+      "pairs": 2521,
+      "with_keywords": 2521
+    },
+    "synthetic-semantic": {
+      "facts": 30,
+      "id_as_title": 0,
+      "queries": 100,
+      "with_keywords": 30
+    },
+    "synthetic-two-hop": {
+      "facts": 9,
+      "id_as_title": 9,
+      "queries": 9,
+      "with_keywords": 9
+    },
+    "task-recall-dev": {
+      "facts": 12,
+      "id_as_title": 12,
+      "over_40_first_token": 0,
+      "queries": 24,
+      "with_keywords": 12,
+      "without_space": 0
+    },
+    "tasks": {
+      "pairs": 360,
+      "with_keywords": 360
+    },
+    "test": {
+      "pairs": 3470,
+      "with_keywords": 3470
+    }
+  },
+  "legacy": {
+    "history_fixture": [
+      {
+        "extra_pointers": [],
+        "id": "r",
+        "lost": [
+          "a"
+        ],
+        "noise": []
+      }
+    ],
+    "observed_held": {
+      "correct_moved_ahead": 1,
+      "newly_added_correct_ahead": 0,
+      "target_rank_drops": 3
+    },
+    "service_fixture": [
+      "round 1, r: lost or lower-ranked targets ['a']"
+    ]
+  },
+  "original": {
+    "A": {
+      "exact": 211,
+      "hit5": 114,
+      "multi": 10,
+      "wrong_full": 19
+    },
+    "live": {
+      "exact": 216,
+      "hit5": 119,
+      "multi": 14,
+      "wrong_full": 25
+    }
+  },
+  "sha256": {
+    "benchmarks/judge-task-candidates.json": "65c3cbd73591f7df76a093d002a94f142eec00c89c86591a2b352ee5205a7c52",
+    "benchmarks/judge.py": "fc1344151bf6f8f257c55b2addf4e7cf58415f1683125136805a5911133766f2",
+    "benchmarks/results/task-v2/history-analysis-20261213/scores.json": "5339014948b45e9b74cb57d7f98ffabedc03abd738e12eedf48d2a16a5500c49",
+    "benchmarks/results/task-v2/history-review-20261214/dev_scores.json": "4b930281cca7316f53e2bf97032cadb47dede38728f2b377223e35badc764c82",
+    "benchmarks/run.py": "2bb36e6d3c3f43589020552f1fece4fec9f357ff96c5cba27158b7d4a8f02231",
+    "benchmarks/synthetic-semantic.json": "b5498ccb9eb06e4044750eff69c03d04f9eb46be8a93cee29cbbd60e9d763cb9",
+    "benchmarks/synthetic-two-hop.json": "1b2271bcb33d227dc73ee90015fe6add434082d81412c54bc52cb44e3373d08a",
+    "benchmarks/task-recall-dev.json": "c624639a662328b8d68fc386ba103de3267f78919e965d14b8cb2df79bd6bad8",
+    "benchmarks/task_gate.py": "1eae67098e9405e40619f88c073da8d48423fd21d293e7d9c6ed90374f811a11",
+    "docs/TRAINING.md": "faea924fb541881ea2ea7c36a8ad95d9eb8c744c9c2e36d9355f5293e6600bc0",
+    "models/recall-lora/adapter.safetensors": "5cbe35ca4e4d38bc4dcbdfc607f1e7b8d12d59f9b73cde74e7eef1569e12bde8",
+    "recall-race/finetune/data/lib_01.json": "e001365e97d5ec99dd281fb54dd7e6efb5cd9e87ea315a035270151b31e9544d",
+    "recall-race/finetune/data/lib_02.json": "f218cb0c2e5b9903c2d5331b3209bab01a9d60d18c78921e25c00da6c68cbe73",
+    "recall-race/finetune/data/lib_03.json": "5a88cabe7976aa8771e0c74e553638611e4dcdcde2aedaed304d639ad83eefc7",
+    "recall-race/finetune/data/lib_04.json": "6a1c2ecb5dfdb28c9e326df31e0e237887d6b61ecc1d3f356ed26ad9c09d5848",
+    "recall-race/finetune/data/lib_05.json": "9c3ad49acfd0bac5f36a568e3df8a49a240c3f2be40131fdb11ed39cd013df3c",
+    "recall-race/finetune/data/lib_06.json": "4020460a652e1bb71400edc256782b771a56b4b4458025d9a918d664de6452f1",
+    "recall-race/finetune/data/lib_07.json": "e0ebeec0ff7cb33911cde807e8986c125e3aa2b73f5e0064168f6a89f4f6ec8c",
+    "recall-race/finetune/data/lib_08.json": "1ab208f1888ee73ddd06276a539d30212f79f486e3617fdeb6f07b9026c503f9",
+    "recall-race/finetune/data/lib_09.json": "0b94c9e0a63311efcb0304907f4324e694bf8c2c618206229b5e56715a2e0114",
+    "recall-race/finetune/data/lib_10.json": "6cf1d2fa94b7c08c709ba65f0919a8ca8843c97614a6e6d239b17703c88fbcc5",
+    "recall-race/finetune/data/lib_11.json": "2a3605e74cc1ecedbf622b83edfffa56e23e1564e2708bdec960cdd127436f63",
+    "recall-race/finetune/data/lib_12.json": "e3ee0d6346488ec97d19f99546106aa9efc79f0867bb4e81c43752bfe327664c",
+    "recall-race/finetune/data/lib_13.json": "d7385126abe7d57f9f1798bc2279fe736db4d22efacb94e3373394e83a308d33",
+    "recall-race/finetune/data/lib_14.json": "4c711e4ad0895a5d587570238c71768627297c9b65d5bd6da9e0e687c54e5177",
+    "recall-race/finetune/data/lib_15.json": "85a6921160a99474cd2fccfc65810f45ea9566594b849b0b957460624fc3cc37",
+    "recall-race/finetune/data/lib_16.json": "770d5753f64f8cdab42ceb1130cc8f6d508d65473cdbd35b6440be6ca60d912f",
+    "recall-race/finetune/data/lib_17.json": "ce893ad7e302e21b2feb7ef8c8aef9cd53a2791a2c2177a4cdccac367fd46214",
+    "recall-race/finetune/data/lib_18.json": "1bfaec8d7286f2810bef80bf85362b1064c4f7887f4c4cf64c89e485671fe6b5",
+    "recall-race/finetune/data/lib_19.json": "14c5d5a6acafa9256774063f54c10347f5e9e8fcdf03bec83531c460398f2288",
+    "recall-race/finetune/data/lib_20.json": "58e6d9c6ad87566af944facab91174d41c58327d8aaf5b76df11b3ecb524bbb3",
+    "recall-race/finetune/data/lib_21.json": "f0c5b0928e9f02deac45d95da97e31b423501e11308b7fb0d032eaf2ff87f40a",
+    "recall-race/finetune/data/lib_22.json": "5f4ba23e3f177b9561730904098f9dd3ff1ad4c9d66943e8c2d0a9943abf3bf3",
+    "recall-race/finetune/data/lib_23.json": "b116758980da6262d7330999e358bf5935089d0a681235f56d04c26a5dfb9ede",
+    "recall-race/finetune/data/lib_24.json": "ad10eddf8be794406b51202e886f8afc2c69f17b5f9d2a77a62a597581c3f4d7",
+    "recall-race/finetune/data/lib_25.json": "ed62c61c298a5066e5808d267b04dbfbfe6a7f28b4e177bf6da78901b61973f7",
+    "recall-race/finetune/data/lib_26.json": "bb7cbfc91e39d6e987ff175780c0135d6cef8e6058573dd88a444589e4f77785",
+    "recall-race/finetune/data/lib_27.json": "c9db81bbce88d97b7ea2fd5170d8bbfce8a313366691461410cc61ecbdcd90f2",
+    "recall-race/finetune/data/lib_28.json": "629cce334d317dffceae28a3b2b3536c9d16bc1ed8d5e79b168585d97864cc96",
+    "recall-race/finetune/data/lib_29.json": "403a9c4bcd9855638daabe7a79d448faa65c002228a33fee6bab2facc7e20f8d",
+    "recall-race/finetune/data/lib_30.json": "1afa5acaac515d68ddd4f05e8468e83de1ff5ec7c11544c1aac910fc669a2a72",
+    "recall-race/pack/stores.json": "3703e5a38e8b54b476606436d723df06a5f45a2db0153d4de6e107d4221646a1",
+    "recall-race/round2/task_probe.json": "45cdc77e7971813c180632f20ea4c93e1299e0dd7216c9b647d341201a6454ef",
+    "src/agents_memory_ledger/core.py": "49eec15237bcb7e192b13366cd7487590a0957e42e3db0e7487a9334dff1350a",
+    "src/agents_memory_ledger/engine/holographic/text.py": "7f28f7d4a060087bba76a59ed3076ce328e02770d2770be78521077fe227084b",
+    "src/agents_memory_ledger/engine/semantic/judged_recall.py": "40267b728600e58014191403002fb9cd44ffebae0747ea46f952f7e625345ba9",
+    "src/agents_memory_ledger/engine/semantic/managed_server.py": "1ca8aeb624366875d76d6392557ab3bb0410e1868f5bc03f797d6a5ea94aef04",
+    "src/agents_memory_ledger/titles.py": "a25625dd00c5c9d3c6d57c08a63aebef18e66630a97caa03071dba6ad4e0d9ad",
+    "src/agents_memory_ledger/toolface.py": "b028571a4a0334c6dda34a35ff8dfdd2bb02d48db30e6927abd3d30ce590eda9",
+    "training/history_review.py": "175c80b66859498939e9e762e04328f310d9ee1ae475f70c02c23629617b10f5",
+    "training/recall/labeling-standard-20261214.md": "ec71f11f51358c38d7edae086d39dfa21b5a2b3f6ffa1b655c0452ae02c449f5",
+    "training/recall/supplement-spec-20261213.md": "cd25682c478ccfa0952f3e9b83a4b42d5028f4ee41bc5913a57c4f2e58ffa28c",
+    "training/recall/task-v2/README.md": "eb7f49326a5e2cdf4433a29fdfd57819952f315ae08608a32f97b0c392e6db41",
+    "training/recall/task-v2/exclude.json": "3cdef2f1c700cbfbe1aa4157fb3da21276464d3fba0d92297407d2bb90635785",
+    "training/recall/task-v2/history-20261214.json": "ef6d454c9bd1b4da0fb8ad8fb10e35bedaeb65f0c6d69e4b113efdfdb3326d7a",
+    "training/recall/task-v2/launch.py": "e11a398d1726b731f02aef837a880254ca3276a6aa16d58a94dd8423a055ae26",
+    "training/recall/task-v2/review.json": "cf4deade404ca38966b39cf6c557cd22fdd4c5e0c44a0b7ee290de0094b23776",
+    "training/recall/task-v2/reviewed/audit.json": "e1ed4e17a5454a543bc86a648c0f9bf80f6bfa84fd565810f5f3e519d2d8ea2f",
+    "training/recall/task-v2/reviewed/codex.jsonl": "7720e809dca7390e93917ce1e869d547fbddd9e1c89b37606343155e33bb660f",
+    "training/recall/task-v2/reviewed/qwen.jsonl": "78eaddcfd73b507c477f26076ab578cc683bcbb56ed37976fe97974b963894c8",
+    "training/recall/task-v2/reviewed/rows.jsonl": "30acdfd61de2009ac83d994c2ea39046f5ccaa95a8de4f0ebb35c773348244e5",
+    "training/runs/judge-q3r-0.6b-20261214-2/adapter_model.safetensors": "aebaf0337b5b5d478ee4b420126b20021b2c05c26cccfcb1f743845af9f2311e",
+    "training/runs/judge-q3r-0.6b-20261214-2/manifest.json": "fa02343e435a17502e1414747246ceccbcebf3d36d2c430feef643081fe2e8af",
+    "training/runs/judge-q3r-0.6b-20261214-2/results/gate-history-1797229103809908652.json": "0c85e805e47855f3b11aad6e3bc9f166d7b95ed7b408a1921b581240119be7d5",
+    "training/runs/judge-q3r-0.6b-20261214-2/results/gate-service-1797229653411337700.json": "a7415fa3dc485c2f0643258995ba51e3aa652844fec9e232d90ee6a4252d51ee",
+    "training/task_recall.py": "0852ff2b645ffed876f89e69a2168d0bb12b45f5085fa30800c692aa36899760",
+    "training/train.py": "1802d70e127e20eb569b0561cf02ea013197bb7b9bf3e1ad859888c4c42c6820",
+    "training/v4_data.py": "c5ba1d4c48be1316bb47fefcbc5d644131da012aea259b6e614da22aa62bca6c"
+  },
+  "training": {
+    "counts": {
+      "old_dev": {
+        "pairs": 2592,
+        "positives": 87,
+        "prior_logit": -3.3601358948643814,
+        "with_keywords": 2592
+      },
+      "old_train": {
+        "pairs": 23279,
+        "positives": 846,
+        "prior_logit": -3.2777690084070823,
+        "with_keywords": 23279
+      },
+      "v2_dev": {
+        "pairs": 340,
+        "positives": 170,
+        "prior_logit": 0.0,
+        "with_keywords": 0
+      },
+      "v2_train": {
+        "pairs": 3272,
+        "positives": 1636,
+        "prior_logit": 0.0,
+        "with_keywords": 0
+      }
+    },
+    "dev_shared_queries": 68,
+    "empty_keywords_append_line": false,
+    "historical_documents_matched": 720,
+    "old_fact_keyword_lengths": {
+      "6": 719,
+      "7": 1
+    }
+  }
+}

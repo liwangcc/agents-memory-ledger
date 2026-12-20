@@ -1,0 +1,131 @@
+{
+ "model": "deepseek-v4.1-flash-1214 (reasoning on, effort high)",
+ "groups": {
+  "pos_overlap": {
+   "n": 40,
+   "answered": 40,
+   "yes": 35,
+   "no": 0,
+   "uncertain": 5,
+   "same_both_orders": 36,
+   "pairs_both": 40
+  },
+  "pos_plain": {
+   "n": 40,
+   "answered": 40,
+   "yes": 25,
+   "no": 5,
+   "uncertain": 10,
+   "same_both_orders": 37,
+   "pairs_both": 40
+  },
+  "decoy": {
+   "n": 80,
+   "answered": 80,
+   "yes": 4,
+   "no": 70,
+   "uncertain": 6,
+   "same_both_orders": 78,
+   "pairs_both": 80
+  },
+  "unrelated": {
+   "n": 40,
+   "answered": 40,
+   "yes": 0,
+   "no": 40,
+   "uncertain": 0,
+   "same_both_orders": 40,
+   "pairs_both": 40
+  }
+ },
+ "unparsed": 0,
+ "auc": {
+  "needed_vs_decoy": 0.95,
+  "plain_vs_decoy": 0.918,
+  "plain_vs_unrelated": 0.975
+ },
+ "cuts": [
+  {
+   "cut": -5.0,
+   "plain_yes": 1.0,
+   "overlap_yes": 1.0,
+   "decoy_no": 0.0,
+   "unrelated_no": 0.0
+  },
+  {
+   "cut": -4.5,
+   "plain_yes": 0.95,
+   "overlap_yes": 1.0,
+   "decoy_no": 0.5,
+   "unrelated_no": 1.0
+  },
+  {
+   "cut": -4.0,
+   "plain_yes": 0.925,
+   "overlap_yes": 1.0,
+   "decoy_no": 0.662,
+   "unrelated_no": 1.0
+  },
+  {
+   "cut": -2.5,
+   "plain_yes": 0.9,
+   "overlap_yes": 1.0,
+   "decoy_no": 0.85,
+   "unrelated_no": 1.0
+  },
+  {
+   "cut": -2.0,
+   "plain_yes": 0.9,
+   "overlap_yes": 1.0,
+   "decoy_no": 0.863,
+   "unrelated_no": 1.0
+  },
+  {
+   "cut": 0.0,
+   "plain_yes": 0.9,
+   "overlap_yes": 1.0,
+   "decoy_no": 0.875,
+   "unrelated_no": 1.0
+  },
+  {
+   "cut": 2.0,
+   "plain_yes": 0.675,
+   "overlap_yes": 0.925,
+   "decoy_no": 0.95,
+   "unrelated_no": 1.0
+  },
+  {
+   "cut": 2.5,
+   "plain_yes": 0.625,
+   "overlap_yes": 0.875,
+   "decoy_no": 0.95,
+   "unrelated_no": 1.0
+  },
+  {
+   "cut": 4.0,
+   "plain_yes": 0.625,
+   "overlap_yes": 0.825,
+   "decoy_no": 0.95,
+   "unrelated_no": 1.0
+  },
+  {
+   "cut": 4.5,
+   "plain_yes": 0.475,
+   "overlap_yes": 0.6,
+   "decoy_no": 0.988,
+   "unrelated_no": 1.0
+  },
+  {
+   "cut": 5.0,
+   "plain_yes": 0.3,
+   "overlap_yes": 0.55,
+   "decoy_no": 1.0,
+   "unrelated_no": 1.0
+  }
+ ],
+ "reading": "fails the bar at every cut",
+ "tokens": {
+  "prompt_tokens": 1103260,
+  "completion_tokens": 85953
+ }
+}

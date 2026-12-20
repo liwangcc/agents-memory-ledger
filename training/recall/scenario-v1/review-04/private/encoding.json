@@ -1,0 +1,47 @@
+{
+  "authors": {
+    "gemini": [
+      "review-04/private/gemini.jsonl",
+      "2dd81851160579e50a13e16cf20c39e9161acc6c0efdce1358f5500c14dcea79"
+    ],
+    "gpt": [
+      "review-04/private/gpt.jsonl",
+      "a76079763ef3d2c5c0abe5a2b61de7708d52916e884a0cfd96c6d1ea9040663c"
+    ]
+  },
+  "encoding": {
+    "count": 3000,
+    "maximum": 290,
+    "sha256": "921be85aee5a75faf3d930088ec4980aa954326e2a4a688c4b82dddefb1fd78a"
+  },
+  "isolation": [
+    "review-04/private/isolation.json",
+    "8dd8bc17b17201cf86d19f537e40956849a0c3e6dd846f0a296053a2d70284a3"
+  ],
+  "program_sha256": "8badf7224e8b3ec86e85deb8ab8738732181862f0037f4243b952216c34f2da1",
+  "purpose": "pre-review check only",
+  "stats": {
+    "NO": 2039,
+    "YES": 961,
+    "aggregate": 55,
+    "combine": 64,
+    "comparison": 67,
+    "constraints": 59,
+    "en_to_zh_NO": 263,
+    "en_to_zh_YES": 132,
+    "facts": 700,
+    "multi": 276,
+    "pairs": 3000,
+    "queries": 860,
+    "scenarios": 200,
+    "shape_3x4": 90,
+    "shape_3x5": 40,
+    "shape_4x4": 30,
+    "shape_4x6": 10,
+    "shape_5x4": 30,
+    "single": 381,
+    "zero": 203,
+    "zh_to_en_NO": 271,
+    "zh_to_en_YES": 127
+  }
+}

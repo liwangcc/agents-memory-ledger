@@ -1,0 +1,42 @@
+{
+  "current": {
+    "benchmarks/run.py": "dc0e61694061cf95213857056cd0a1621d1c089f9a0a530f092b34ca780cb057",
+    "benchmarks/scenario_gate.py": "b6e5fdc1dc8518af1acef72fc5e2f31fe0faeea72f4e90788825ce9fb68ba775",
+    "src/agents_memory_ledger/engine/semantic/__init__.py": "796111c6e3d9a7c5e75b5673cd16c747e43de1d7cf8417d108e483ab20928009",
+    "src/agents_memory_ledger/engine/semantic/instinct.py": "1336c73d52301ac8bae6bba79c5b9cbe0f662c8e3de08f07a14a151b3e6f64e1",
+    "src/agents_memory_ledger/engine/semantic/judged_recall.py": "e583165bb615d6398aa90b3d688fd273b1a4017065f55e050896ddf47eb1ee4c",
+    "src/agents_memory_ledger/engine/semantic/managed_server.py": "24dedd7c83ba64b7575ed8e8927ee5c9f1229016eac75c3eb877dd648d23aee6",
+    "training/new_fit.py": "cb76504c6c67bddc746ac098925e621b22c090a8384acf34bcc3b340306552f1",
+    "training/scenario_3080.py": "4d1a6568f8e51fda24f7a31af299b1a58c98c5efa6b3a1faba0ef63404c4c098",
+    "training/scenario_features.py": "cc09839028667c81fa9d1e5bd537323c657fb55a448d260df5f47c06cc4b65ed",
+    "training/scenario_pipeline.py": "63df5c17e39f66280ece853674b8040d0ff9183f823c954d983df026aaf9490e",
+    "training/scenario_select.py": "71ca9914668ee136c7ed620412b88f8b91f8bf7caee36d1d12f72453b130b021"
+  },
+  "notes": [
+    "Replay only. No new feature collection or isolation pass.",
+    "benchmarks/run.py origin at 7a9f6a1. Optional profile arguments and reporting added at b837c9e.",
+    "The adapter-specific thresholds leave historical decisions at 0.20."
+  ],
+  "original": {
+    "benchmarks/run.py": "2bb36e6d3c3f43589020552f1fece4fec9f357ff96c5cba27158b7d4a8f02231",
+    "benchmarks/scenario_gate.py": "d5a10278c29834d6c5c2baef3eef5fce02a62f089169696a86b62faed711b2bc",
+    "src/agents_memory_ledger/engine/semantic/__init__.py": "70d633b7e45194a6e79cb1cc2d8245f956e04dab2e16e0bcb4fdf14484cb7e23",
+    "src/agents_memory_ledger/engine/semantic/instinct.py": "b791c6f79604c668751e990c4dbc33c4809730c0dc223ad266e9a14415aaf824",
+    "src/agents_memory_ledger/engine/semantic/judged_recall.py": "40267b728600e58014191403002fb9cd44ffebae0747ea46f952f7e625345ba9",
+    "src/agents_memory_ledger/engine/semantic/managed_server.py": "c91775b55ea9528a426657ddb264b0a9bfaa8575c5f7e046a15e078fafc2d49d",
+    "training/new_fit.py": "8d3a3a6d5303d4a28caa2ae867a8559fd6a00a1933d11135730d9db8b346f2f2",
+    "training/scenario_3080.py": "5e8c4e0c12ebe38e7d3393875da607ae19566fa166643c856e9bd23649a25d9b",
+    "training/scenario_features.py": "00f4349eeec939e3f5aa254b78173205529b20ee9fae12acbab66f2e45d1e06d",
+    "training/scenario_pipeline.py": "2bd38c480f37ef6a513898f78317a274001232c2ee3715790b6fda4d3ac9f539",
+    "training/scenario_select.py": "1ef2bc7eabc1fcef8350d95c673bb30e3d8a9edf19feb5089f8d0c6f61d8157b"
+  },
+  "sources": {
+    "training/recall/new-20261218/sealed/manifest.json": "93152a3c84cac0baa4a8e6b6e2ff85206c4ecc2ca278b88cad015961bbf6feec",
+    "training/recall/scenario-v1/b1/selection-lock-3080-20261218.json": "59c6d118f8ffc172adae22b82c63faf0ff897695aee11626d90d788f881276d2",
+    "training/recall/scenario-v1/b1/selection-lock-4060-20261218.json": "228f50c9f68f348c2f111173dcff6ca73ada082460b91be59397d44b33c5f32f",
+    "training/recall/scenario-v1/b2/features.json": "a3ce251d6ce127ddf3c71a37a4b6de68e25168b0ffd49a66f8cb95fa7a252118",
+    "training/recall/scenario-v1/b2/selection-lock-4060-20261218.json": "ab428468a7ce95a408829f63384acfcf264551cd7898b2467b76a40e4ca386b0",
+    "training/recall/scenario-v1/stage-b1-20261218.json": "cc45dca0c025a807329c545b68ac37ad6c12710434e31381830eaee6b074c446"
+  },
+  "two_hop_definition_sha256": "6a10395bc534ae9cd75730ab5f968cdf94f487cc740fabbe3739c35f2d46ed76"
+}

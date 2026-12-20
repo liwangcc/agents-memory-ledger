@@ -1,0 +1,146 @@
+{
+  "epochs": [
+    {
+      "consistency": {
+        "max_absolute_difference": 0.0,
+        "n": 100,
+        "passed": true
+      },
+      "epoch": 1,
+      "files": {
+        "adapter_config.json": "caab6e93b12b5ec014de5d958c68dbeac2042ce3043cca941e43410340c1dc3d",
+        "adapter_model.safetensors": "06f91c0a7ba75a5d40408e75aba12963ff8edf533c63711ef59d522f420dd2c5",
+        "internal.json": "0005ab7faa5d1e442cc0681c5521481324213aaed09d8ae83baafa11faf3013e"
+      },
+      "metrics": {
+        "by_task": {
+          "judge": {
+            "errors_by_kind": {
+              "attribute": 7,
+              "boundary": 5,
+              "conditional": 4,
+              "cross": 2,
+              "d": 3,
+              "general": 1,
+              "generic": 5,
+              "i": 6,
+              "implicit": 2,
+              "m": 5,
+              "plain": 6,
+              "s": 1,
+              "scenario-v1": 43,
+              "t": 4,
+              "task": 6,
+              "term": 5,
+              "twohop": 2,
+              "u": 1
+            },
+            "false_positives": 89,
+            "hits": 420,
+            "log_loss": 0.0820893931325323,
+            "n": 3339,
+            "positives": 439
+          }
+        },
+        "correct": 3231,
+        "log_loss": 0.0820893931325323,
+        "n": 3339
+      },
+      "pairs": 30434,
+      "steps": 1904
+    },
+    {
+      "consistency": {
+        "max_absolute_difference": 0.0,
+        "n": 100,
+        "passed": true
+      },
+      "epoch": 2,
+      "files": {
+        "adapter_config.json": "caab6e93b12b5ec014de5d958c68dbeac2042ce3043cca941e43410340c1dc3d",
+        "adapter_model.safetensors": "45f7fc0acf61848087bdcaa12833fb17a2ff0256d1dd4d0cf9cdf7e4019bbb95",
+        "internal.json": "1f360c50e4d90a040838027d2baa2ce3ff752a3a30ceb94f465cb1251835d0b7"
+      },
+      "metrics": {
+        "by_task": {
+          "judge": {
+            "errors_by_kind": {
+              "attribute": 6,
+              "boundary": 2,
+              "conditional": 2,
+              "d": 3,
+              "general": 2,
+              "generic": 10,
+              "i": 3,
+              "implicit": 2,
+              "m": 6,
+              "plain": 4,
+              "scenario-v1": 32,
+              "t": 6,
+              "task": 2,
+              "term": 2,
+              "u": 1
+            },
+            "false_positives": 44,
+            "hits": 400,
+            "log_loss": 0.07961962823596354,
+            "n": 3339,
+            "positives": 439
+          }
+        },
+        "correct": 3256,
+        "log_loss": 0.07961962823596354,
+        "n": 3339
+      },
+      "pairs": 30434,
+      "steps": 1904
+    },
+    {
+      "consistency": {
+        "max_absolute_difference": 0.0,
+        "n": 100,
+        "passed": true
+      },
+      "epoch": 3,
+      "files": {
+        "adapter_config.json": "caab6e93b12b5ec014de5d958c68dbeac2042ce3043cca941e43410340c1dc3d",
+        "adapter_model.safetensors": "53e70963711ddb679c20f45237bbbbe7419def57bbf5fee1f59448be04c22228",
+        "internal.json": "3a1e85691c9ffe8019cd8bcdad3938b015581d9d59570d4ca12960a57706a82d"
+      },
+      "metrics": {
+        "by_task": {
+          "judge": {
+            "errors_by_kind": {
+              "attribute": 5,
+              "boundary": 1,
+              "conditional": 5,
+              "cross": 1,
+              "d": 5,
+              "general": 2,
+              "generic": 9,
+              "i": 5,
+              "implicit": 3,
+              "m": 8,
+              "plain": 5,
+              "scenario-v1": 19,
+              "t": 6,
+              "task": 6,
+              "term": 1
+            },
+            "false_positives": 16,
+            "hits": 374,
+            "log_loss": 0.07276081071425816,
+            "n": 3339,
+            "positives": 439
+          }
+        },
+        "correct": 3258,
+        "log_loss": 0.07276081071425816,
+        "n": 3339
+      },
+      "pairs": 30434,
+      "steps": 1904
+    }
+  ],
+  "selected_epoch": null
+}

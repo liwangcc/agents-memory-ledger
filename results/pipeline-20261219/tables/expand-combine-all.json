@@ -1,0 +1,690 @@
+[
+ {
+  "dense": 20,
+  "floor": -2.5,
+  "gap": 3.0,
+  "rows": [
+   {
+    "five": {
+     "extra": 6069,
+     "found": 1566,
+     "full": 1111,
+     "hit": 1327,
+     "hit1": 1061,
+     "latest": 0,
+     "mrr": 0.7667,
+     "n": 1527,
+     "shown": 7635
+    },
+    "full_vs_pool": {
+     "gained": 0,
+     "lost": 0,
+     "p": 1.0
+    },
+    "name": "pool alone",
+    "pairs": 35.1,
+    "reach": 1381,
+    "shown": {
+     "extra": 3352,
+     "found": 1531,
+     "full": 1086,
+     "hit": 1312,
+     "hit1": 1061,
+     "latest": 0,
+     "mrr": 0.7633,
+     "n": 1527,
+     "shown": 4883
+    },
+    "vs_deeper": {
+     "gained": 2,
+     "lost": 19,
+     "p": 0.0002
+    },
+    "vs_pool": {
+     "gained": 0,
+     "lost": 0,
+     "p": 1.0
+    }
+   },
+   {
+    "five": {
+     "extra": 6027,
+     "found": 1608,
+     "full": 1132,
+     "hit": 1344,
+     "hit1": 1069,
+     "latest": 0,
+     "mrr": 0.7728,
+     "n": 1527,
+     "shown": 7635
+    },
+    "full_vs_pool": {
+     "gained": 21,
+     "lost": 1,
+     "p": 0.0
+    },
+    "name": "deeper dense 30",
+    "pairs": 44.0,
+    "reach": 1403,
+    "shown": {
+     "extra": 3365,
+     "found": 1571,
+     "full": 1106,
+     "hit": 1329,
+     "hit1": 1069,
+     "latest": 0,
+     "mrr": 0.7694,
+     "n": 1527,
+     "shown": 4936
+    },
+    "vs_deeper": {
+     "gained": 0,
+     "lost": 0,
+     "p": 1.0
+    },
+    "vs_pool": {
+     "gained": 19,
+     "lost": 2,
+     "p": 0.0002
+    }
+   },
+   {
+    "five": {
+     "extra": 6029,
+     "found": 1606,
+     "full": 1137,
+     "hit": 1348,
+     "hit1": 1073,
+     "latest": 0,
+     "mrr": 0.7763,
+     "n": 1527,
+     "shown": 7635
+    },
+    "full_vs_pool": {
+     "gained": 23,
+     "lost": 3,
+     "p": 0.0001
+    },
+    "name": "keys",
+    "pairs": 45.0,
+    "reach": 1415,
+    "shown": {
+     "extra": 3374,
+     "found": 1564,
+     "full": 1106,
+     "hit": 1330,
+     "hit1": 1073,
+     "latest": 0,
+     "mrr": 0.772,
+     "n": 1527,
+     "shown": 4938
+    },
+    "vs_deeper": {
+     "gained": 17,
+     "lost": 16,
+     "p": 1.0
+    },
+    "vs_pool": {
+     "gained": 21,
+     "lost": 3,
+     "p": 0.0003
+    }
+   },
+   {
+    "five": {
+     "extra": 6033,
+     "found": 1602,
+     "full": 1130,
+     "hit": 1345,
+     "hit1": 1078,
+     "latest": 0,
+     "mrr": 0.7781,
+     "n": 1527,
+     "shown": 7635
+    },
+    "full_vs_pool": {
+     "gained": 20,
+     "lost": 2,
+     "p": 0.0001
+    },
+    "name": "table",
+    "pairs": 45.1,
+    "reach": 1407,
+    "shown": {
+     "extra": 3344,
+     "found": 1567,
+     "full": 1104,
+     "hit": 1330,
+     "hit1": 1078,
+     "latest": 0,
+     "mrr": 0.7748,
+     "n": 1527,
+     "shown": 4911
+    },
+    "vs_deeper": {
+     "gained": 16,
+     "lost": 15,
+     "p": 1.0
+    },
+    "vs_pool": {
+     "gained": 20,
+     "lost": 2,
+     "p": 0.0001
+    }
+   },
+   {
+    "five": {
+     "extra": 6006,
+     "found": 1629,
+     "full": 1149,
+     "hit": 1359,
+     "hit1": 1082,
+     "latest": 0,
+     "mrr": 0.7825,
+     "n": 1527,
+     "shown": 7635
+    },
+    "full_vs_pool": {
+     "gained": 35,
+     "lost": 3,
+     "p": 0.0
+    },
+    "name": "keys + table",
+    "pairs": 54.6,
+    "reach": 1431,
+    "shown": {
+     "extra": 3378,
+     "found": 1588,
+     "full": 1118,
+     "hit": 1342,
+     "hit1": 1082,
+     "latest": 0,
+     "mrr": 0.7785,
+     "n": 1527,
+     "shown": 4966
+    },
+    "vs_deeper": {
+     "gained": 27,
+     "lost": 14,
+     "p": 0.0596
+    },
+    "vs_pool": {
+     "gained": 33,
+     "lost": 3,
+     "p": 0.0
+    }
+   },
+   {
+    "five": {
+     "extra": 5997,
+     "found": 1638,
+     "full": 1159,
+     "hit": 1366,
+     "hit1": 1078,
+     "latest": 0,
+     "mrr": 0.7824,
+     "n": 1527,
+     "shown": 7635
+    },
+    "full_vs_pool": {
+     "gained": 44,
+     "lost": 3,
+     "p": 0.0
+    },
+    "name": "neighbours",
+    "pairs": 46.5,
+    "reach": 1446,
+    "shown": {
+     "extra": 3384,
+     "found": 1592,
+     "full": 1127,
+     "hit": 1347,
+     "hit1": 1078,
+     "latest": 0,
+     "mrr": 0.778,
+     "n": 1527,
+     "shown": 4976
+    },
+    "vs_deeper": {
+     "gained": 29,
+     "lost": 11,
+     "p": 0.0064
+    },
+    "vs_pool": {
+     "gained": 38,
+     "lost": 3,
+     "p": 0.0
+    }
+   },
+   {
+    "five": {
+     "extra": 5992,
+     "found": 1643,
+     "full": 1164,
+     "hit": 1370,
+     "hit1": 1083,
+     "latest": 0,
+     "mrr": 0.7851,
+     "n": 1527,
+     "shown": 7635
+    },
+    "full_vs_pool": {
+     "gained": 50,
+     "lost": 4,
+     "p": 0.0
+    },
+    "name": "keys + neighbours",
+    "pairs": 54.9,
+    "reach": 1458,
+    "shown": {
+     "extra": 3397,
+     "found": 1599,
+     "full": 1132,
+     "hit": 1351,
+     "hit1": 1083,
+     "latest": 0,
+     "mrr": 0.7807,
+     "n": 1527,
+     "shown": 4996
+    },
+    "vs_deeper": {
+     "gained": 33,
+     "lost": 11,
+     "p": 0.0013
+    },
+    "vs_pool": {
+     "gained": 43,
+     "lost": 4,
+     "p": 0.0
+    }
+   },
+   {
+    "five": {
+     "extra": 5974,
+     "found": 1661,
+     "full": 1171,
+     "hit": 1379,
+     "hit1": 1086,
+     "latest": 0,
+     "mrr": 0.7886,
+     "n": 1527,
+     "shown": 7635
+    },
+    "full_vs_pool": {
+     "gained": 56,
+     "lost": 4,
+     "p": 0.0
+    },
+    "name": "keys + table + neighbours",
+    "pairs": 64.1,
+    "reach": 1469,
+    "shown": {
+     "extra": 3402,
+     "found": 1617,
+     "full": 1138,
+     "hit": 1360,
+     "hit1": 1086,
+     "latest": 0,
+     "mrr": 0.7842,
+     "n": 1527,
+     "shown": 5019
+    },
+    "vs_deeper": {
+     "gained": 40,
+     "lost": 9,
+     "p": 0.0
+    },
+    "vs_pool": {
+     "gained": 52,
+     "lost": 4,
+     "p": 0.0
+    }
+   }
+  ],
+  "sparse": 20
+ },
+ {
+  "dense": 40,
+  "floor": -2.5,
+  "gap": 3.0,
+  "rows": [
+   {
+    "five": {
+     "extra": 6012,
+     "found": 1623,
+     "full": 1143,
+     "hit": 1350,
+     "hit1": 1073,
+     "latest": 0,
+     "mrr": 0.7759,
+     "n": 1527,
+     "shown": 7635
+    },
+    "full_vs_pool": {
+     "gained": 0,
+     "lost": 0,
+     "p": 1.0
+    },
+    "name": "pool alone",
+    "pairs": 45.7,
+    "reach": 1416,
+    "shown": {
+     "extra": 3381,
+     "found": 1584,
+     "full": 1116,
+     "hit": 1335,
+     "hit1": 1073,
+     "latest": 0,
+     "mrr": 0.7724,
+     "n": 1527,
+     "shown": 4965
+    },
+    "vs_deeper": {
+     "gained": 3,
+     "lost": 8,
+     "p": 0.2266
+    },
+    "vs_pool": {
+     "gained": 0,
+     "lost": 0,
+     "p": 1.0
+    }
+   },
+   {
+    "five": {
+     "extra": 6002,
+     "found": 1633,
+     "full": 1143,
+     "hit": 1355,
+     "hit1": 1079,
+     "latest": 0,
+     "mrr": 0.7796,
+     "n": 1527,
+     "shown": 7635
+    },
+    "full_vs_pool": {
+     "gained": 5,
+     "lost": 5,
+     "p": 1.0
+    },
+    "name": "deeper dense 50",
+    "pairs": 55.3,
+    "reach": 1427,
+    "shown": {
+     "extra": 3383,
+     "found": 1594,
+     "full": 1116,
+     "hit": 1340,
+     "hit1": 1079,
+     "latest": 0,
+     "mrr": 0.7761,
+     "n": 1527,
+     "shown": 4977
+    },
+    "vs_deeper": {
+     "gained": 0,
+     "lost": 0,
+     "p": 1.0
+    },
+    "vs_pool": {
+     "gained": 8,
+     "lost": 3,
+     "p": 0.2266
+    }
+   },
+   {
+    "five": {
+     "extra": 5988,
+     "found": 1647,
+     "full": 1163,
+     "hit": 1362,
+     "hit1": 1078,
+     "latest": 0,
+     "mrr": 0.7805,
+     "n": 1527,
+     "shown": 7635
+    },
+    "full_vs_pool": {
+     "gained": 18,
+     "lost": 2,
+     "p": 0.0004
+    },
+    "name": "keys",
+    "pairs": 55.6,
+    "reach": 1443,
+    "shown": {
+     "extra": 3401,
+     "found": 1605,
+     "full": 1132,
+     "hit": 1345,
+     "hit1": 1078,
+     "latest": 0,
+     "mrr": 0.7766,
+     "n": 1527,
+     "shown": 5006
+    },
+    "vs_deeper": {
+     "gained": 13,
+     "lost": 8,
+     "p": 0.3833
+    },
+    "vs_pool": {
+     "gained": 12,
+     "lost": 2,
+     "p": 0.0129
+    }
+   },
+   {
+    "five": {
+     "extra": 5996,
+     "found": 1639,
+     "full": 1152,
+     "hit": 1359,
+     "hit1": 1080,
+     "latest": 0,
+     "mrr": 0.7811,
+     "n": 1527,
+     "shown": 7635
+    },
+    "full_vs_pool": {
+     "gained": 10,
+     "lost": 2,
+     "p": 0.0386
+    },
+    "name": "table",
+    "pairs": 55.7,
+    "reach": 1430,
+    "shown": {
+     "extra": 3377,
+     "found": 1600,
+     "full": 1124,
+     "hit": 1344,
+     "hit1": 1080,
+     "latest": 0,
+     "mrr": 0.7775,
+     "n": 1527,
+     "shown": 4977
+    },
+    "vs_deeper": {
+     "gained": 10,
+     "lost": 6,
+     "p": 0.4545
+    },
+    "vs_pool": {
+     "gained": 11,
+     "lost": 2,
+     "p": 0.0225
+    }
+   },
+   {
+    "five": {
+     "extra": 5979,
+     "found": 1656,
+     "full": 1168,
+     "hit": 1369,
+     "hit1": 1083,
+     "latest": 0,
+     "mrr": 0.7845,
+     "n": 1527,
+     "shown": 7635
+    },
+    "full_vs_pool": {
+     "gained": 23,
+     "lost": 2,
+     "p": 0.0
+    },
+    "name": "keys + table",
+    "pairs": 65.2,
+    "reach": 1452,
+    "shown": {
+     "extra": 3406,
+     "found": 1615,
+     "full": 1137,
+     "hit": 1353,
+     "hit1": 1083,
+     "latest": 0,
+     "mrr": 0.7807,
+     "n": 1527,
+     "shown": 5021
+    },
+    "vs_deeper": {
+     "gained": 19,
+     "lost": 6,
+     "p": 0.0146
+    },
+    "vs_pool": {
+     "gained": 21,
+     "lost": 3,
+     "p": 0.0003
+    }
+   },
+   {
+    "five": {
+     "extra": 5974,
+     "found": 1661,
+     "full": 1170,
+     "hit": 1371,
+     "hit1": 1082,
+     "latest": 0,
+     "mrr": 0.7844,
+     "n": 1527,
+     "shown": 7635
+    },
+    "full_vs_pool": {
+     "gained": 26,
+     "lost": 4,
+     "p": 0.0001
+    },
+    "name": "neighbours",
+    "pairs": 56.3,
+    "reach": 1461,
+    "shown": {
+     "extra": 3400,
+     "found": 1617,
+     "full": 1138,
+     "hit": 1353,
+     "hit1": 1082,
+     "latest": 0,
+     "mrr": 0.7802,
+     "n": 1527,
+     "shown": 5017
+    },
+    "vs_deeper": {
+     "gained": 21,
+     "lost": 8,
+     "p": 0.0241
+    },
+    "vs_pool": {
+     "gained": 21,
+     "lost": 3,
+     "p": 0.0003
+    }
+   },
+   {
+    "five": {
+     "extra": 5970,
+     "found": 1665,
+     "full": 1176,
+     "hit": 1373,
+     "hit1": 1083,
+     "latest": 0,
+     "mrr": 0.785,
+     "n": 1527,
+     "shown": 7635
+    },
+    "full_vs_pool": {
+     "gained": 33,
+     "lost": 5,
+     "p": 0.0
+    },
+    "name": "keys + neighbours",
+    "pairs": 64.8,
+    "reach": 1467,
+    "shown": {
+     "extra": 3415,
+     "found": 1621,
+     "full": 1144,
+     "hit": 1355,
+     "hit1": 1083,
+     "latest": 0,
+     "mrr": 0.7809,
+     "n": 1527,
+     "shown": 5036
+    },
+    "vs_deeper": {
+     "gained": 23,
+     "lost": 8,
+     "p": 0.0107
+    },
+    "vs_pool": {
+     "gained": 24,
+     "lost": 4,
+     "p": 0.0002
+    }
+   },
+   {
+    "five": {
+     "extra": 5962,
+     "found": 1673,
+     "full": 1179,
+     "hit": 1380,
+     "hit1": 1085,
+     "latest": 0,
+     "mrr": 0.7877,
+     "n": 1527,
+     "shown": 7635
+    },
+    "full_vs_pool": {
+     "gained": 35,
+     "lost": 5,
+     "p": 0.0
+    },
+    "name": "keys + table + neighbours",
+    "pairs": 74.0,
+    "reach": 1474,
+    "shown": {
+     "extra": 3420,
+     "found": 1629,
+     "full": 1146,
+     "hit": 1362,
+     "hit1": 1085,
+     "latest": 0,
+     "mrr": 0.7835,
+     "n": 1527,
+     "shown": 5049
+    },
+    "vs_deeper": {
+     "gained": 28,
+     "lost": 6,
+     "p": 0.0002
+    },
+    "vs_pool": {
+     "gained": 31,
+     "lost": 4,
+     "p": 0.0
+    }
+   }
+  ],
+  "sparse": 10
+ }
+]

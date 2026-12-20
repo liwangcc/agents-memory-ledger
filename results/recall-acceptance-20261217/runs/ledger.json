@@ -1,0 +1,2537 @@
+{
+ "mode": "ledger",
+ "set_sha256": "d970a3540b8a923eaf5ee6393691148358cc487d9e0714960e05c6c3edafff86",
+ "profile": "standard",
+ "keys": null,
+ "started": "2026-12-17T10:45:18-0500",
+ "runs": [
+  {
+   "workspace": "W1",
+   "source": "explicit",
+   "semantic": {
+    "device": "cuda",
+    "judge_loaded": true,
+    "reminder_loaded": false,
+    "judge_profile": "standard"
+   },
+   "vram_mib": 2422.82,
+   "rows": [
+    {
+     "qid": "W1-q01",
+     "shown": [
+      "W1-f03"
+     ],
+     "tail": [],
+     "pointers": [
+      "W1-f29",
+      "W1-f15"
+     ],
+     "ms": 189.976
+    },
+    {
+     "qid": "W1-q02",
+     "shown": [
+      "W1-f24",
+      "W1-f15",
+      "W1-f26",
+      "W1-f45"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 261.426
+    },
+    {
+     "qid": "W1-q03",
+     "shown": [
+      "W1-f07",
+      "W1-f39",
+      "W1-f43",
+      "W1-f21"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 135.497
+    },
+    {
+     "qid": "W1-q04",
+     "shown": [
+      "W1-f24"
+     ],
+     "tail": [],
+     "pointers": [
+      "W1-f49"
+     ],
+     "ms": 234.755
+    },
+    {
+     "qid": "W1-q05",
+     "shown": [
+      "W1-f06",
+      "W1-f33"
+     ],
+     "tail": [],
+     "pointers": [
+      "W1-f52",
+      "W1-f05"
+     ],
+     "ms": 281.814
+    },
+    {
+     "qid": "W1-q06",
+     "shown": [
+      "W1-f22",
+      "W1-f08"
+     ],
+     "tail": [],
+     "pointers": [
+      "W1-f54"
+     ],
+     "ms": 271.299
+    },
+    {
+     "qid": "W1-q07",
+     "shown": [
+      "W1-f41"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 141.37
+    },
+    {
+     "qid": "W1-q08",
+     "shown": [
+      "W1-f12",
+      "W1-f03",
+      "W1-f02"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 215.04
+    },
+    {
+     "qid": "W1-q09",
+     "shown": [
+      "W1-f49"
+     ],
+     "tail": [],
+     "pointers": [
+      "W1-f24",
+      "W1-f21"
+     ],
+     "ms": 198.411
+    },
+    {
+     "qid": "W1-q10",
+     "shown": [
+      "W1-f21",
+      "W1-f20"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 215.586
+    },
+    {
+     "qid": "W1-q11",
+     "shown": [
+      "W1-f34"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 208.338
+    },
+    {
+     "qid": "W1-q12",
+     "shown": [
+      "W1-f17",
+      "W1-f58"
+     ],
+     "tail": [],
+     "pointers": [
+      "W1-f21"
+     ],
+     "ms": 237.876
+    },
+    {
+     "qid": "W1-q13",
+     "shown": [
+      "W1-f30"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 191.436
+    },
+    {
+     "qid": "W1-q14",
+     "shown": [
+      "W1-f16"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 186.698
+    },
+    {
+     "qid": "W1-q15",
+     "shown": [
+      "W1-f31"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 241.468
+    },
+    {
+     "qid": "W1-q16",
+     "shown": [
+      "W1-f19"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 143.2
+    },
+    {
+     "qid": "W1-q17",
+     "shown": [
+      "W1-f25"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 246.024
+    },
+    {
+     "qid": "W1-q18",
+     "shown": [
+      "W1-f09",
+      "W1-f30",
+      "W1-f15",
+      "W1-f10"
+     ],
+     "tail": [],
+     "pointers": [
+      "W1-f50"
+     ],
+     "ms": 228.496
+    },
+    {
+     "qid": "W1-q19",
+     "shown": [
+      "W1-f25"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 264.804
+    },
+    {
+     "qid": "W1-q20",
+     "shown": [
+      "W1-f03",
+      "W1-f17",
+      "W1-f29"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 175.423
+    },
+    {
+     "qid": "W1-q21",
+     "shown": [
+      "W1-f01",
+      "W1-f29",
+      "W1-f47"
+     ],
+     "tail": [],
+     "pointers": [
+      "W1-f46"
+     ],
+     "ms": 289.309
+    },
+    {
+     "qid": "W1-q22",
+     "shown": [
+      "W1-f51",
+      "W1-f05",
+      "W1-f52"
+     ],
+     "tail": [],
+     "pointers": [
+      "W1-f07"
+     ],
+     "ms": 234.269
+    },
+    {
+     "qid": "W1-q23",
+     "shown": [
+      "W1-f24",
+      "W1-f49"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 262.185
+    },
+    {
+     "qid": "W1-q24",
+     "shown": [
+      "W1-f18"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 153.985
+    },
+    {
+     "qid": "W1-q25",
+     "shown": [
+      "W1-f06"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 135.875
+    },
+    {
+     "qid": "W1-q26",
+     "shown": [
+      "W1-f46"
+     ],
+     "tail": [],
+     "pointers": [
+      "W1-f53"
+     ],
+     "ms": 224.906
+    },
+    {
+     "qid": "W1-q27",
+     "shown": [
+      "W1-f23"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 231.152
+    },
+    {
+     "qid": "W1-q28",
+     "shown": [
+      "W1-f12"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 175.731
+    },
+    {
+     "qid": "W1-q29",
+     "shown": [
+      "W1-f52"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 314.281
+    },
+    {
+     "qid": "W1-q30",
+     "shown": [
+      "W1-f50"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 210.352
+    }
+   ]
+  },
+  {
+   "workspace": "W2",
+   "source": "explicit",
+   "semantic": {
+    "device": "cuda",
+    "judge_loaded": true,
+    "reminder_loaded": false,
+    "judge_profile": "standard"
+   },
+   "vram_mib": 2422.82,
+   "rows": [
+    {
+     "qid": "W2-q01",
+     "shown": [
+      "W2-f01",
+      "W2-f02"
+     ],
+     "tail": [],
+     "pointers": [
+      "W2-f46"
+     ],
+     "ms": 300.083
+    },
+    {
+     "qid": "W2-q02",
+     "shown": [
+      "W2-f20",
+      "W2-f12",
+      "W2-f11",
+      "W2-f38"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 257.019
+    },
+    {
+     "qid": "W2-q03",
+     "shown": [],
+     "tail": [],
+     "pointers": [
+      "W2-f39",
+      "W2-f20"
+     ],
+     "ms": 142.823
+    },
+    {
+     "qid": "W2-q04",
+     "shown": [
+      "W2-f44"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 290.683
+    },
+    {
+     "qid": "W2-q05",
+     "shown": [
+      "W2-f16",
+      "W2-f05"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 276.213
+    },
+    {
+     "qid": "W2-q06",
+     "shown": [
+      "W2-f08",
+      "W2-f13",
+      "W2-f15"
+     ],
+     "tail": [],
+     "pointers": [
+      "W2-f01"
+     ],
+     "ms": 265.477
+    },
+    {
+     "qid": "W2-q07",
+     "shown": [
+      "W2-f06",
+      "W2-f18"
+     ],
+     "tail": [],
+     "pointers": [
+      "W2-f50",
+      "W2-f30"
+     ],
+     "ms": 238.879
+    },
+    {
+     "qid": "W2-q08",
+     "shown": [
+      "W2-f07",
+      "W2-f06"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 293.122
+    },
+    {
+     "qid": "W2-q09",
+     "shown": [
+      "W2-f11",
+      "W2-f20",
+      "W2-f45"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 271.098
+    },
+    {
+     "qid": "W2-q10",
+     "shown": [
+      "W2-f50",
+      "W2-f43",
+      "W2-f24"
+     ],
+     "tail": [],
+     "pointers": [
+      "W2-f42"
+     ],
+     "ms": 275.8
+    },
+    {
+     "qid": "W2-q11",
+     "shown": [
+      "W2-f31"
+     ],
+     "tail": [],
+     "pointers": [
+      "W2-f30",
+      "W2-f27"
+     ],
+     "ms": 241.364
+    },
+    {
+     "qid": "W2-q12",
+     "shown": [
+      "W2-f24"
+     ],
+     "tail": [],
+     "pointers": [
+      "W2-f58"
+     ],
+     "ms": 271.508
+    },
+    {
+     "qid": "W2-q13",
+     "shown": [
+      "W2-f26"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 245.199
+    },
+    {
+     "qid": "W2-q14",
+     "shown": [
+      "W2-f28"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 221.684
+    },
+    {
+     "qid": "W2-q15",
+     "shown": [
+      "W2-f27"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 282.579
+    },
+    {
+     "qid": "W2-q16",
+     "shown": [
+      "W2-f25"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 245.482
+    },
+    {
+     "qid": "W2-q17",
+     "shown": [
+      "W2-f10",
+      "W2-f09",
+      "W2-f21",
+      "W2-f19"
+     ],
+     "tail": [],
+     "pointers": [
+      "W2-f52"
+     ],
+     "ms": 283.113
+    },
+    {
+     "qid": "W2-q18",
+     "shown": [
+      "W2-f15"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 276.141
+    },
+    {
+     "qid": "W2-q19",
+     "shown": [
+      "W2-f50",
+      "W2-f14",
+      "W2-f02",
+      "W2-f10",
+      "W2-f21"
+     ],
+     "tail": [
+      "W2-f22"
+     ],
+     "pointers": [
+      "W2-f58",
+      "W2-f52"
+     ],
+     "ms": 298.513
+    },
+    {
+     "qid": "W2-q20",
+     "shown": [
+      "W2-f03",
+      "W2-f58",
+      "W2-f02",
+      "W2-f48",
+      "W2-f33"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 301.406
+    },
+    {
+     "qid": "W2-q21",
+     "shown": [
+      "W2-f22",
+      "W2-f49",
+      "W2-f42",
+      "W2-f14"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 257.155
+    },
+    {
+     "qid": "W2-q22",
+     "shown": [
+      "W2-f32",
+      "W2-f04",
+      "W2-f25"
+     ],
+     "tail": [],
+     "pointers": [
+      "W2-f21",
+      "W2-f50"
+     ],
+     "ms": 228.344
+    },
+    {
+     "qid": "W2-q23",
+     "shown": [
+      "W2-f15",
+      "W2-f02",
+      "W2-f01",
+      "W2-f58",
+      "W2-f07"
+     ],
+     "tail": [
+      "W2-f47"
+     ],
+     "pointers": [
+      "W2-f34"
+     ],
+     "ms": 286.922
+    },
+    {
+     "qid": "W2-q24",
+     "shown": [
+      "W2-f30"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 288.788
+    },
+    {
+     "qid": "W2-q25",
+     "shown": [
+      "W2-f22",
+      "W2-f42"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 270.278
+    },
+    {
+     "qid": "W2-q26",
+     "shown": [],
+     "tail": [],
+     "pointers": [],
+     "ms": 211.258
+    },
+    {
+     "qid": "W2-q27",
+     "shown": [
+      "W2-f35",
+      "W2-f26"
+     ],
+     "tail": [],
+     "pointers": [
+      "W2-f16"
+     ],
+     "ms": 252.4
+    },
+    {
+     "qid": "W2-q28",
+     "shown": [
+      "W2-f24"
+     ],
+     "tail": [],
+     "pointers": [
+      "W2-f02"
+     ],
+     "ms": 293.414
+    },
+    {
+     "qid": "W2-q29",
+     "shown": [],
+     "tail": [],
+     "pointers": [],
+     "ms": 212.548
+    },
+    {
+     "qid": "W2-q30",
+     "shown": [
+      "W2-f19"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 258.544
+    }
+   ]
+  },
+  {
+   "workspace": "W3",
+   "source": "explicit",
+   "semantic": {
+    "device": "cuda",
+    "judge_loaded": true,
+    "reminder_loaded": false,
+    "judge_profile": "standard"
+   },
+   "vram_mib": 2414.82,
+   "rows": [
+    {
+     "qid": "W3-q01",
+     "shown": [
+      "W3-f03"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 186.142
+    },
+    {
+     "qid": "W3-q02",
+     "shown": [
+      "W3-f37"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 142.019
+    },
+    {
+     "qid": "W3-q03",
+     "shown": [],
+     "tail": [],
+     "pointers": [],
+     "ms": 112.715
+    },
+    {
+     "qid": "W3-q04",
+     "shown": [
+      "W3-f38"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 177.463
+    },
+    {
+     "qid": "W3-q05",
+     "shown": [
+      "W3-f07",
+      "W3-f36",
+      "W3-f08"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 292.945
+    },
+    {
+     "qid": "W3-q06",
+     "shown": [
+      "W3-f05",
+      "W3-f21"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 233.967
+    },
+    {
+     "qid": "W3-q07",
+     "shown": [
+      "W3-f39",
+      "W3-f24"
+     ],
+     "tail": [],
+     "pointers": [
+      "W3-f57"
+     ],
+     "ms": 202.117
+    },
+    {
+     "qid": "W3-q08",
+     "shown": [],
+     "tail": [],
+     "pointers": [],
+     "ms": 157.153
+    },
+    {
+     "qid": "W3-q09",
+     "shown": [
+      "W3-f40",
+      "W3-f23"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 168.804
+    },
+    {
+     "qid": "W3-q10",
+     "shown": [
+      "W3-f17",
+      "W3-f35"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 192.908
+    },
+    {
+     "qid": "W3-q11",
+     "shown": [],
+     "tail": [],
+     "pointers": [
+      "W3-f11"
+     ],
+     "ms": 167.007
+    },
+    {
+     "qid": "W3-q12",
+     "shown": [
+      "W3-f12",
+      "W3-f02",
+      "W3-f25"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 273.516
+    },
+    {
+     "qid": "W3-q13",
+     "shown": [
+      "W3-f59"
+     ],
+     "tail": [],
+     "pointers": [
+      "W3-f01"
+     ],
+     "ms": 254.069
+    },
+    {
+     "qid": "W3-q14",
+     "shown": [
+      "W3-f29",
+      "W3-f14"
+     ],
+     "tail": [],
+     "pointers": [
+      "W3-f54"
+     ],
+     "ms": 222.674
+    },
+    {
+     "qid": "W3-q15",
+     "shown": [
+      "W3-f42",
+      "W3-f11"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 199.329
+    },
+    {
+     "qid": "W3-q16",
+     "shown": [
+      "W3-f44"
+     ],
+     "tail": [],
+     "pointers": [
+      "W3-f15"
+     ],
+     "ms": 132.471
+    },
+    {
+     "qid": "W3-q17",
+     "shown": [
+      "W3-f41"
+     ],
+     "tail": [],
+     "pointers": [
+      "W3-f45"
+     ],
+     "ms": 149.668
+    },
+    {
+     "qid": "W3-q18",
+     "shown": [
+      "W3-f25",
+      "W3-f34"
+     ],
+     "tail": [],
+     "pointers": [
+      "W3-f02"
+     ],
+     "ms": 212.183
+    },
+    {
+     "qid": "W3-q19",
+     "shown": [
+      "W3-f15"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 194.664
+    },
+    {
+     "qid": "W3-q20",
+     "shown": [
+      "W3-f27"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 225.141
+    },
+    {
+     "qid": "W3-q21",
+     "shown": [
+      "W3-f32"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 109.009
+    },
+    {
+     "qid": "W3-q22",
+     "shown": [
+      "W3-f57",
+      "W3-f24"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 189.234
+    },
+    {
+     "qid": "W3-q23",
+     "shown": [
+      "W3-f28"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 175.583
+    },
+    {
+     "qid": "W3-q24",
+     "shown": [],
+     "tail": [],
+     "pointers": [],
+     "ms": 125.347
+    },
+    {
+     "qid": "W3-q25",
+     "shown": [
+      "W3-f21"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 183.997
+    },
+    {
+     "qid": "W3-q26",
+     "shown": [
+      "W3-f04"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 170.986
+    },
+    {
+     "qid": "W3-q27",
+     "shown": [
+      "W3-f49"
+     ],
+     "tail": [],
+     "pointers": [
+      "W3-f52"
+     ],
+     "ms": 247.772
+    },
+    {
+     "qid": "W3-q28",
+     "shown": [
+      "W3-f47",
+      "W3-f54"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 267.207
+    },
+    {
+     "qid": "W3-q29",
+     "shown": [],
+     "tail": [],
+     "pointers": [],
+     "ms": 135.421
+    },
+    {
+     "qid": "W3-q30",
+     "shown": [
+      "W3-f55"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 200.585
+    }
+   ]
+  },
+  {
+   "workspace": "W4",
+   "source": "explicit",
+   "semantic": {
+    "device": "cuda",
+    "judge_loaded": true,
+    "reminder_loaded": false,
+    "judge_profile": "standard"
+   },
+   "vram_mib": 2422.82,
+   "rows": [
+    {
+     "qid": "W4-q01",
+     "shown": [
+      "W4-f02"
+     ],
+     "tail": [],
+     "pointers": [
+      "W4-f57"
+     ],
+     "ms": 264.288
+    },
+    {
+     "qid": "W4-q02",
+     "shown": [
+      "W4-f01",
+      "W4-f57"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 257.143
+    },
+    {
+     "qid": "W4-q03",
+     "shown": [
+      "W4-f29",
+      "W4-f10"
+     ],
+     "tail": [],
+     "pointers": [
+      "W4-f11",
+      "W4-f37"
+     ],
+     "ms": 286.625
+    },
+    {
+     "qid": "W4-q04",
+     "shown": [
+      "W4-f07"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 235.844
+    },
+    {
+     "qid": "W4-q05",
+     "shown": [
+      "W4-f45",
+      "W4-f36"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 270.274
+    },
+    {
+     "qid": "W4-q06",
+     "shown": [
+      "W4-f05"
+     ],
+     "tail": [],
+     "pointers": [
+      "W4-f04"
+     ],
+     "ms": 285.23
+    },
+    {
+     "qid": "W4-q07",
+     "shown": [
+      "W4-f33",
+      "W4-f09"
+     ],
+     "tail": [],
+     "pointers": [
+      "W4-f38",
+      "W4-f41"
+     ],
+     "ms": 247.511
+    },
+    {
+     "qid": "W4-q08",
+     "shown": [],
+     "tail": [],
+     "pointers": [
+      "W4-f42"
+     ],
+     "ms": 134.863
+    },
+    {
+     "qid": "W4-q09",
+     "shown": [
+      "W4-f17"
+     ],
+     "tail": [],
+     "pointers": [
+      "W4-f03"
+     ],
+     "ms": 241.651
+    },
+    {
+     "qid": "W4-q10",
+     "shown": [
+      "W4-f25",
+      "W4-f06",
+      "W4-f27"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 298.47
+    },
+    {
+     "qid": "W4-q11",
+     "shown": [
+      "W4-f23"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 254.344
+    },
+    {
+     "qid": "W4-q12",
+     "shown": [
+      "W4-f31"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 238.625
+    },
+    {
+     "qid": "W4-q13",
+     "shown": [
+      "W4-f22"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 226.051
+    },
+    {
+     "qid": "W4-q14",
+     "shown": [
+      "W4-f14"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 231.746
+    },
+    {
+     "qid": "W4-q15",
+     "shown": [
+      "W4-f07",
+      "W4-f12"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 286.289
+    },
+    {
+     "qid": "W4-q16",
+     "shown": [
+      "W4-f09"
+     ],
+     "tail": [],
+     "pointers": [
+      "W4-f28"
+     ],
+     "ms": 248.422
+    },
+    {
+     "qid": "W4-q17",
+     "shown": [
+      "W4-f44",
+      "W4-f43"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 230.282
+    },
+    {
+     "qid": "W4-q18",
+     "shown": [
+      "W4-f25",
+      "W4-f27"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 244.467
+    },
+    {
+     "qid": "W4-q19",
+     "shown": [
+      "W4-f33",
+      "W4-f20"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 291.468
+    },
+    {
+     "qid": "W4-q20",
+     "shown": [
+      "W4-f23",
+      "W4-f13"
+     ],
+     "tail": [],
+     "pointers": [
+      "W4-f05"
+     ],
+     "ms": 307.352
+    },
+    {
+     "qid": "W4-q21",
+     "shown": [
+      "W4-f16",
+      "W4-f46",
+      "W4-f26",
+      "W4-f11",
+      "W4-f15"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 305.597
+    },
+    {
+     "qid": "W4-q22",
+     "shown": [
+      "W4-f04",
+      "W4-f51"
+     ],
+     "tail": [],
+     "pointers": [
+      "W4-f05"
+     ],
+     "ms": 320.236
+    },
+    {
+     "qid": "W4-q23",
+     "shown": [
+      "W4-f29",
+      "W4-f10",
+      "W4-f20"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 271.844
+    },
+    {
+     "qid": "W4-q24",
+     "shown": [
+      "W4-f08",
+      "W4-f45",
+      "W4-f16",
+      "W4-f53"
+     ],
+     "tail": [],
+     "pointers": [
+      "W4-f26",
+      "W4-f46"
+     ],
+     "ms": 295.517
+    },
+    {
+     "qid": "W4-q25",
+     "shown": [],
+     "tail": [],
+     "pointers": [],
+     "ms": 138.645
+    },
+    {
+     "qid": "W4-q26",
+     "shown": [
+      "W4-f07"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 266.154
+    },
+    {
+     "qid": "W4-q27",
+     "shown": [
+      "W4-f29"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 240.658
+    },
+    {
+     "qid": "W4-q28",
+     "shown": [
+      "W4-f24"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 267.963
+    },
+    {
+     "qid": "W4-q29",
+     "shown": [
+      "W4-f13"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 148.707
+    },
+    {
+     "qid": "W4-q30",
+     "shown": [],
+     "tail": [],
+     "pointers": [],
+     "ms": 122.892
+    }
+   ]
+  },
+  {
+   "workspace": "W5",
+   "source": "explicit",
+   "semantic": {
+    "device": "cuda",
+    "judge_loaded": true,
+    "reminder_loaded": false,
+    "judge_profile": "standard"
+   },
+   "vram_mib": 2414.82,
+   "rows": [
+    {
+     "qid": "W5-q01",
+     "shown": [],
+     "tail": [],
+     "pointers": [],
+     "ms": 143.703
+    },
+    {
+     "qid": "W5-q02",
+     "shown": [
+      "W5-f16",
+      "W5-f18"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 130.036
+    },
+    {
+     "qid": "W5-q03",
+     "shown": [
+      "W5-f19",
+      "W5-f13"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 220.351
+    },
+    {
+     "qid": "W5-q04",
+     "shown": [
+      "W5-f31",
+      "W5-f05"
+     ],
+     "tail": [],
+     "pointers": [
+      "W5-f55"
+     ],
+     "ms": 196.961
+    },
+    {
+     "qid": "W5-q05",
+     "shown": [
+      "W5-f18"
+     ],
+     "tail": [],
+     "pointers": [
+      "W5-f38",
+      "W5-f17"
+     ],
+     "ms": 139.87
+    },
+    {
+     "qid": "W5-q06",
+     "shown": [],
+     "tail": [],
+     "pointers": [],
+     "ms": 142.058
+    },
+    {
+     "qid": "W5-q07",
+     "shown": [
+      "W5-f22",
+      "W5-f06",
+      "W5-f15"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 235.269
+    },
+    {
+     "qid": "W5-q08",
+     "shown": [
+      "W5-f45",
+      "W5-f39"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 178.646
+    },
+    {
+     "qid": "W5-q09",
+     "shown": [
+      "W5-f11"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 181.487
+    },
+    {
+     "qid": "W5-q10",
+     "shown": [
+      "W5-f43"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 133.199
+    },
+    {
+     "qid": "W5-q11",
+     "shown": [
+      "W5-f40",
+      "W5-f22",
+      "W5-f21"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 287.865
+    },
+    {
+     "qid": "W5-q12",
+     "shown": [
+      "W5-f09",
+      "W5-f08",
+      "W5-f57"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 225.088
+    },
+    {
+     "qid": "W5-q13",
+     "shown": [
+      "W5-f12",
+      "W5-f25"
+     ],
+     "tail": [],
+     "pointers": [
+      "W5-f50",
+      "W5-f10"
+     ],
+     "ms": 214.033
+    },
+    {
+     "qid": "W5-q14",
+     "shown": [
+      "W5-f35",
+      "W5-f42"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 153.261
+    },
+    {
+     "qid": "W5-q15",
+     "shown": [
+      "W5-f01"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 216.875
+    },
+    {
+     "qid": "W5-q16",
+     "shown": [
+      "W5-f03",
+      "W5-f32"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 289.797
+    },
+    {
+     "qid": "W5-q17",
+     "shown": [
+      "W5-f14",
+      "W5-f38"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 290.149
+    },
+    {
+     "qid": "W5-q18",
+     "shown": [
+      "W5-f41"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 143.428
+    },
+    {
+     "qid": "W5-q19",
+     "shown": [
+      "W5-f23"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 275.656
+    },
+    {
+     "qid": "W5-q20",
+     "shown": [
+      "W5-f33"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 234.146
+    },
+    {
+     "qid": "W5-q21",
+     "shown": [
+      "W5-f28"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 200.27
+    },
+    {
+     "qid": "W5-q22",
+     "shown": [
+      "W5-f20"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 135.947
+    },
+    {
+     "qid": "W5-q23",
+     "shown": [
+      "W5-f07"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 170.526
+    },
+    {
+     "qid": "W5-q24",
+     "shown": [
+      "W5-f30"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 217.357
+    },
+    {
+     "qid": "W5-q25",
+     "shown": [
+      "W5-f06"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 216.174
+    },
+    {
+     "qid": "W5-q26",
+     "shown": [],
+     "tail": [],
+     "pointers": [],
+     "ms": 124.429
+    },
+    {
+     "qid": "W5-q27",
+     "shown": [
+      "W5-f53",
+      "W5-f44"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 300.748
+    },
+    {
+     "qid": "W5-q28",
+     "shown": [
+      "W5-f55"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 146.347
+    },
+    {
+     "qid": "W5-q29",
+     "shown": [
+      "W5-f52"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 265.394
+    },
+    {
+     "qid": "W5-q30",
+     "shown": [],
+     "tail": [],
+     "pointers": [],
+     "ms": 127.83
+    }
+   ]
+  },
+  {
+   "workspace": "W6",
+   "source": "explicit",
+   "semantic": {
+    "device": "cuda",
+    "judge_loaded": true,
+    "reminder_loaded": false,
+    "judge_profile": "standard"
+   },
+   "vram_mib": 2414.82,
+   "rows": [
+    {
+     "qid": "W6-q01",
+     "shown": [
+      "W6-f21",
+      "W6-f03"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 304.872
+    },
+    {
+     "qid": "W6-q02",
+     "shown": [
+      "W6-f24"
+     ],
+     "tail": [],
+     "pointers": [
+      "W6-f30"
+     ],
+     "ms": 250.057
+    },
+    {
+     "qid": "W6-q03",
+     "shown": [
+      "W6-f27"
+     ],
+     "tail": [],
+     "pointers": [
+      "W6-f04"
+     ],
+     "ms": 294.492
+    },
+    {
+     "qid": "W6-q04",
+     "shown": [
+      "W6-f50"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 248.368
+    },
+    {
+     "qid": "W6-q05",
+     "shown": [
+      "W6-f21"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 337.675
+    },
+    {
+     "qid": "W6-q06",
+     "shown": [
+      "W6-f33"
+     ],
+     "tail": [],
+     "pointers": [
+      "W6-f37"
+     ],
+     "ms": 246.012
+    },
+    {
+     "qid": "W6-q07",
+     "shown": [
+      "W6-f10",
+      "W6-f32"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 344.217
+    },
+    {
+     "qid": "W6-q08",
+     "shown": [
+      "W6-f12",
+      "W6-f37"
+     ],
+     "tail": [],
+     "pointers": [
+      "W6-f59"
+     ],
+     "ms": 229.718
+    },
+    {
+     "qid": "W6-q09",
+     "shown": [],
+     "tail": [],
+     "pointers": [
+      "W6-f19"
+     ],
+     "ms": 153.125
+    },
+    {
+     "qid": "W6-q10",
+     "shown": [
+      "W6-f28"
+     ],
+     "tail": [],
+     "pointers": [
+      "W6-f26"
+     ],
+     "ms": 263.853
+    },
+    {
+     "qid": "W6-q11",
+     "shown": [
+      "W6-f26"
+     ],
+     "tail": [],
+     "pointers": [
+      "W6-f07",
+      "W6-f09"
+     ],
+     "ms": 277.241
+    },
+    {
+     "qid": "W6-q12",
+     "shown": [],
+     "tail": [],
+     "pointers": [
+      "W6-f14",
+      "W6-f24"
+     ],
+     "ms": 155.184
+    },
+    {
+     "qid": "W6-q13",
+     "shown": [
+      "W6-f34"
+     ],
+     "tail": [],
+     "pointers": [
+      "W6-f29"
+     ],
+     "ms": 247.098
+    },
+    {
+     "qid": "W6-q14",
+     "shown": [
+      "W6-f33"
+     ],
+     "tail": [],
+     "pointers": [
+      "W6-f11"
+     ],
+     "ms": 251.984
+    },
+    {
+     "qid": "W6-q15",
+     "shown": [
+      "W6-f21",
+      "W6-f05"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 278.212
+    },
+    {
+     "qid": "W6-q16",
+     "shown": [
+      "W6-f30",
+      "W6-f01"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 245.894
+    },
+    {
+     "qid": "W6-q17",
+     "shown": [
+      "W6-f28"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 250.627
+    },
+    {
+     "qid": "W6-q18",
+     "shown": [
+      "W6-f57"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 267.986
+    },
+    {
+     "qid": "W6-q19",
+     "shown": [
+      "W6-f31"
+     ],
+     "tail": [],
+     "pointers": [
+      "W6-f11"
+     ],
+     "ms": 272.847
+    },
+    {
+     "qid": "W6-q20",
+     "shown": [
+      "W6-f34"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 247.538
+    },
+    {
+     "qid": "W6-q21",
+     "shown": [
+      "W6-f35"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 240.046
+    },
+    {
+     "qid": "W6-q22",
+     "shown": [],
+     "tail": [],
+     "pointers": [
+      "W6-f23",
+      "W6-f21"
+     ],
+     "ms": 157.651
+    },
+    {
+     "qid": "W6-q23",
+     "shown": [
+      "W6-f30"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 267.358
+    },
+    {
+     "qid": "W6-q24",
+     "shown": [
+      "W6-f29"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 248.016
+    },
+    {
+     "qid": "W6-q25",
+     "shown": [
+      "W6-f18"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 253.097
+    },
+    {
+     "qid": "W6-q26",
+     "shown": [
+      "W6-f52"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 267.049
+    },
+    {
+     "qid": "W6-q27",
+     "shown": [],
+     "tail": [],
+     "pointers": [],
+     "ms": 140.532
+    },
+    {
+     "qid": "W6-q28",
+     "shown": [
+      "W6-f19"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 240.027
+    },
+    {
+     "qid": "W6-q29",
+     "shown": [],
+     "tail": [],
+     "pointers": [],
+     "ms": 149.126
+    },
+    {
+     "qid": "W6-q30",
+     "shown": [],
+     "tail": [],
+     "pointers": [],
+     "ms": 135.588
+    }
+   ]
+  },
+  {
+   "workspace": "W7",
+   "source": "explicit",
+   "semantic": {
+    "device": "cuda",
+    "judge_loaded": true,
+    "reminder_loaded": false,
+    "judge_profile": "standard"
+   },
+   "vram_mib": 2422.82,
+   "rows": [
+    {
+     "qid": "W7-q01",
+     "shown": [
+      "W7-f04",
+      "W7-f42",
+      "W7-f03",
+      "W7-f22"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 272.055
+    },
+    {
+     "qid": "W7-q02",
+     "shown": [
+      "W7-f12"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 206.065
+    },
+    {
+     "qid": "W7-q03",
+     "shown": [
+      "W7-f08"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 170.26
+    },
+    {
+     "qid": "W7-q04",
+     "shown": [
+      "W7-f40",
+      "W7-f44"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 191.525
+    },
+    {
+     "qid": "W7-q05",
+     "shown": [
+      "W7-f16"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 116.991
+    },
+    {
+     "qid": "W7-q06",
+     "shown": [
+      "W7-f11",
+      "W7-f17",
+      "W7-f36"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 184.226
+    },
+    {
+     "qid": "W7-q07",
+     "shown": [
+      "W7-f14",
+      "W7-f17",
+      "W7-f36"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 239.123
+    },
+    {
+     "qid": "W7-q08",
+     "shown": [
+      "W7-f10",
+      "W7-f23",
+      "W7-f50"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 231.436
+    },
+    {
+     "qid": "W7-q09",
+     "shown": [
+      "W7-f38",
+      "W7-f01"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 257.337
+    },
+    {
+     "qid": "W7-q10",
+     "shown": [
+      "W7-f20",
+      "W7-f37"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 180.063
+    },
+    {
+     "qid": "W7-q11",
+     "shown": [
+      "W7-f28",
+      "W7-f55"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 242.496
+    },
+    {
+     "qid": "W7-q12",
+     "shown": [
+      "W7-f23"
+     ],
+     "tail": [],
+     "pointers": [
+      "W7-f50"
+     ],
+     "ms": 228.41
+    },
+    {
+     "qid": "W7-q13",
+     "shown": [
+      "W7-f29"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 131.827
+    },
+    {
+     "qid": "W7-q14",
+     "shown": [
+      "W7-f34"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 208.58
+    },
+    {
+     "qid": "W7-q15",
+     "shown": [
+      "W7-f31"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 236.383
+    },
+    {
+     "qid": "W7-q16",
+     "shown": [
+      "W7-f26"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 203.355
+    },
+    {
+     "qid": "W7-q17",
+     "shown": [
+      "W7-f35",
+      "W7-f03"
+     ],
+     "tail": [],
+     "pointers": [
+      "W7-f15"
+     ],
+     "ms": 235.012
+    },
+    {
+     "qid": "W7-q18",
+     "shown": [
+      "W7-f07"
+     ],
+     "tail": [],
+     "pointers": [
+      "W7-f11"
+     ],
+     "ms": 199.36
+    },
+    {
+     "qid": "W7-q19",
+     "shown": [
+      "W7-f27",
+      "W7-f09"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 272.617
+    },
+    {
+     "qid": "W7-q20",
+     "shown": [
+      "W7-f32"
+     ],
+     "tail": [],
+     "pointers": [
+      "W7-f06"
+     ],
+     "ms": 224.119
+    },
+    {
+     "qid": "W7-q21",
+     "shown": [
+      "W7-f05"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 202.124
+    },
+    {
+     "qid": "W7-q22",
+     "shown": [
+      "W7-f02",
+      "W7-f47"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 223.184
+    },
+    {
+     "qid": "W7-q23",
+     "shown": [
+      "W7-f01"
+     ],
+     "tail": [],
+     "pointers": [
+      "W7-f36"
+     ],
+     "ms": 270.153
+    },
+    {
+     "qid": "W7-q24",
+     "shown": [
+      "W7-f18"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 182.346
+    },
+    {
+     "qid": "W7-q25",
+     "shown": [],
+     "tail": [],
+     "pointers": [],
+     "ms": 107.333
+    },
+    {
+     "qid": "W7-q26",
+     "shown": [
+      "W7-f49"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 230.664
+    },
+    {
+     "qid": "W7-q27",
+     "shown": [],
+     "tail": [],
+     "pointers": [],
+     "ms": 122.463
+    },
+    {
+     "qid": "W7-q28",
+     "shown": [
+      "W7-f22"
+     ],
+     "tail": [],
+     "pointers": [
+      "W7-f21"
+     ],
+     "ms": 226.415
+    },
+    {
+     "qid": "W7-q29",
+     "shown": [
+      "W7-f52"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 176.1
+    },
+    {
+     "qid": "W7-q30",
+     "shown": [],
+     "tail": [],
+     "pointers": [],
+     "ms": 139.701
+    }
+   ]
+  },
+  {
+   "workspace": "W8",
+   "source": "explicit",
+   "semantic": {
+    "device": "cuda",
+    "judge_loaded": true,
+    "reminder_loaded": false,
+    "judge_profile": "standard"
+   },
+   "vram_mib": 2422.82,
+   "rows": [
+    {
+     "qid": "W8-q01",
+     "shown": [
+      "W8-f01",
+      "W8-f04",
+      "W8-f37"
+     ],
+     "tail": [],
+     "pointers": [
+      "W8-f12"
+     ],
+     "ms": 283.876
+    },
+    {
+     "qid": "W8-q02",
+     "shown": [
+      "W8-f05"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 239.472
+    },
+    {
+     "qid": "W8-q03",
+     "shown": [
+      "W8-f03",
+      "W8-f13",
+      "W8-f01"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 297.75
+    },
+    {
+     "qid": "W8-q04",
+     "shown": [
+      "W8-f09",
+      "W8-f33",
+      "W8-f50",
+      "W8-f01"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 310.192
+    },
+    {
+     "qid": "W8-q05",
+     "shown": [],
+     "tail": [],
+     "pointers": [
+      "W8-f21",
+      "W8-f23"
+     ],
+     "ms": 160.496
+    },
+    {
+     "qid": "W8-q06",
+     "shown": [
+      "W8-f48"
+     ],
+     "tail": [],
+     "pointers": [
+      "W8-f16"
+     ],
+     "ms": 213.536
+    },
+    {
+     "qid": "W8-q07",
+     "shown": [
+      "W8-f18"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 250.075
+    },
+    {
+     "qid": "W8-q08",
+     "shown": [
+      "W8-f34",
+      "W8-f15"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 250.601
+    },
+    {
+     "qid": "W8-q09",
+     "shown": [
+      "W8-f21"
+     ],
+     "tail": [],
+     "pointers": [
+      "W8-f23"
+     ],
+     "ms": 233.049
+    },
+    {
+     "qid": "W8-q10",
+     "shown": [
+      "W8-f13"
+     ],
+     "tail": [],
+     "pointers": [
+      "W8-f21"
+     ],
+     "ms": 259.487
+    },
+    {
+     "qid": "W8-q11",
+     "shown": [
+      "W8-f02",
+      "W8-f23",
+      "W8-f47"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 265.452
+    },
+    {
+     "qid": "W8-q12",
+     "shown": [
+      "W8-f04",
+      "W8-f12",
+      "W8-f37",
+      "W8-f51"
+     ],
+     "tail": [],
+     "pointers": [
+      "W8-f01"
+     ],
+     "ms": 255.743
+    },
+    {
+     "qid": "W8-q13",
+     "shown": [
+      "W8-f31",
+      "W8-f11"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 212.033
+    },
+    {
+     "qid": "W8-q14",
+     "shown": [
+      "W8-f03",
+      "W8-f01",
+      "W8-f41"
+     ],
+     "tail": [],
+     "pointers": [
+      "W8-f21",
+      "W8-f12"
+     ],
+     "ms": 281.59
+    },
+    {
+     "qid": "W8-q15",
+     "shown": [
+      "W8-f29"
+     ],
+     "tail": [],
+     "pointers": [
+      "W8-f59"
+     ],
+     "ms": 247.715
+    },
+    {
+     "qid": "W8-q16",
+     "shown": [
+      "W8-f23",
+      "W8-f02"
+     ],
+     "tail": [],
+     "pointers": [
+      "W8-f22"
+     ],
+     "ms": 219.712
+    },
+    {
+     "qid": "W8-q17",
+     "shown": [
+      "W8-f27"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 235.537
+    },
+    {
+     "qid": "W8-q18",
+     "shown": [
+      "W8-f08"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 245.565
+    },
+    {
+     "qid": "W8-q19",
+     "shown": [
+      "W8-f12",
+      "W8-f51"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 248.314
+    },
+    {
+     "qid": "W8-q20",
+     "shown": [
+      "W8-f30"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 237.566
+    },
+    {
+     "qid": "W8-q21",
+     "shown": [
+      "W8-f10",
+      "W8-f26"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 262.752
+    },
+    {
+     "qid": "W8-q22",
+     "shown": [
+      "W8-f19",
+      "W8-f27"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 285.772
+    },
+    {
+     "qid": "W8-q23",
+     "shown": [
+      "W8-f17",
+      "W8-f40",
+      "W8-f32",
+      "W8-f56",
+      "W8-f29"
+     ],
+     "tail": [],
+     "pointers": [
+      "W8-f59"
+     ],
+     "ms": 246.582
+    },
+    {
+     "qid": "W8-q24",
+     "shown": [],
+     "tail": [],
+     "pointers": [],
+     "ms": 148.028
+    },
+    {
+     "qid": "W8-q25",
+     "shown": [
+      "W8-f22"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 232.903
+    },
+    {
+     "qid": "W8-q26",
+     "shown": [
+      "W8-f28"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 206.048
+    },
+    {
+     "qid": "W8-q27",
+     "shown": [],
+     "tail": [],
+     "pointers": [],
+     "ms": 133.518
+    },
+    {
+     "qid": "W8-q28",
+     "shown": [
+      "W8-f39"
+     ],
+     "tail": [],
+     "pointers": [],
+     "ms": 209.562
+    },
+    {
+     "qid": "W8-q29",
+     "shown": [],
+     "tail": [],
+     "pointers": [],
+     "ms": 123.963
+    },
+    {
+     "qid": "W8-q30",
+     "shown": [
+      "W8-f56"
+     ],
+     "tail": [],
+     "pointers": [
+      "W8-f29"
+     ],
+     "ms": 258.625
+    }
+   ]
+  }
+ ],
+ "finished": "2026-12-17T10:50:38-0500"
+}

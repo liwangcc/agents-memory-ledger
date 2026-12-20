@@ -1,0 +1,62 @@
+{
+  "arms": {
+    "A": [
+      false,
+      false,
+      5
+    ],
+    "B": [
+      true,
+      false,
+      5
+    ],
+    "T": [
+      true,
+      false,
+      5
+    ],
+    "C": [
+      false,
+      true,
+      5
+    ],
+    "D": [
+      true,
+      true,
+      5
+    ],
+    "V": [
+      false,
+      false,
+      10
+    ]
+  },
+  "cap": 128,
+  "params": {
+    "floor": 0.02,
+    "weak_limit": 3
+  },
+  "adapter": "db39cba3acb750d7c20de26e97455668d32105022afe242c70142392b902e01e",
+  "stores": "16b56b90ba99d2c1e20a10939f003a7b018928da7460b87793b18bf8de024672",
+  "scripts": {
+    "cases.py": "f47224cb61575a079c84d0fb3ab23a5f0b404f6ff381f66072d8519e0d4697af",
+    "run.py": "7c73c431ef152b94156a345f7e1177523efd3990006a739dc343e87df292b95d",
+    "round2.py": "a808d1bca45323bc6e2bebad045cf90d4ac82edfc4ee5e479d99e0409b7069e9",
+    "stories.py": "e12895b372211875450557e419dc807904ca0bab4c89093da5ddfb5126276a4c",
+    "context_write.py": "4e34e0806736e67210a75d534779841c201d27e9935449f03d895fd155ba48c0"
+  },
+  "diagnostics": [
+    "native_only",
+    "require_native",
+    "prefix_3",
+    "full"
+  ],
+  "arms_explained": {
+    "A": "baseline",
+    "B": "nickname",
+    "T": "nickname + quoted subject",
+    "C": "semantic",
+    "D": "T + semantic",
+    "V": "vector top 10"
+  }
+}

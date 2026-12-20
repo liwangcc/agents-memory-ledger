@@ -1,0 +1,87 @@
+{
+  "authors": {
+    "gemini": {
+      "counts": {
+        "NO": 1027,
+        "YES": 473,
+        "aggregate": 26,
+        "combine": 33,
+        "comparison": 27,
+        "constraints": 28,
+        "en_to_zh_NO": 104,
+        "en_to_zh_YES": 58,
+        "facts": 350,
+        "multi": 127,
+        "pairs": 1500,
+        "queries": 430,
+        "scenarios": 100,
+        "shape_3x4": 45,
+        "shape_3x5": 20,
+        "shape_4x4": 15,
+        "shape_4x6": 5,
+        "shape_5x4": 15,
+        "single": 201,
+        "zero": 102,
+        "zh_to_en_NO": 118,
+        "zh_to_en_YES": 55
+      },
+      "sha256": "3b04ec534f883ad5927001be7d342265544b9c484715a3bd8eceaf35c2295402"
+    },
+    "gpt": {
+      "counts": {
+        "NO": 1006,
+        "YES": 494,
+        "aggregate": 28,
+        "combine": 31,
+        "comparison": 40,
+        "constraints": 31,
+        "en_to_zh_NO": 159,
+        "en_to_zh_YES": 74,
+        "facts": 350,
+        "multi": 156,
+        "pairs": 1500,
+        "queries": 430,
+        "scenarios": 100,
+        "shape_3x4": 45,
+        "shape_3x5": 20,
+        "shape_4x4": 15,
+        "shape_4x6": 5,
+        "shape_5x4": 15,
+        "single": 173,
+        "zero": 101,
+        "zh_to_en_NO": 152,
+        "zh_to_en_YES": 73
+      },
+      "sha256": "a76079763ef3d2c5c0abe5a2b61de7708d52916e884a0cfd96c6d1ea9040663c"
+    }
+  },
+  "new_reviews": {
+    "gemini": [
+      "review-02/gemini/review.jsonl",
+      "f269b5546c49628376f1ba61a198e3cc142d3ded6605dadb38fb280969997699"
+    ],
+    "gpt": [
+      "review-02/gpt/review.jsonl",
+      "9b3b9cda40926191bcbf0c6008bb1b1bde8f60c26063b195ccd814107169f980"
+    ]
+  },
+  "packets": {
+    "gemini": {
+      "author": "gpt",
+      "count": 1500,
+      "map_sha256": "1f7d30462f3c9c585c69ceb77388fb118d2ca2bcf5371def9a42af40df423312",
+      "packet_sha256": "c86601ffe1ae4b0d9369bb9f086b826c4816cfdcc66ec5ea0a5ff2c641e63329"
+    },
+    "gpt": {
+      "author": "gemini",
+      "count": 1500,
+      "map_sha256": "1227bf71b3bf8415e9b047296127e8ec87c33582680834497b5b962fac296338",
+      "packet_sha256": "df149aec9484dcb7290c6da83dcbfd4fb13c3a4e636b424ded9abcc557f7e6ec"
+    }
+  },
+  "revision": [
+    "review-02/private/revision.json",
+    "84880edfd18425f1bb8c80b389ac23f406955e85ceaa5b535320cc34a4582e38"
+  ],
+  "seed": 1
+}

@@ -1,0 +1,1477 @@
+{
+  "LIVE": {
+    "original": {
+      "old_loss": 0.018098593010078462,
+      "J": {
+        "H": 119,
+        "W": 25,
+        "E": 216,
+        "Zany": 10,
+        "wrong_pointer": 16,
+        "M": 14,
+        "Z": 10,
+        "U": 133
+      },
+      "S": {
+        "H": 68,
+        "W": 72,
+        "E": 32,
+        "Zany": 15,
+        "wrong_pointer": 22,
+        "M": 27,
+        "Z": 15,
+        "U": 95
+      }
+    },
+    "empty_first": {
+      "old_loss": 0.018098593010078462,
+      "J": {
+        "H": 119,
+        "W": 26,
+        "E": 216,
+        "Zany": 10,
+        "wrong_pointer": 15,
+        "M": 14,
+        "Z": 10,
+        "U": 133,
+        "trigger": 2,
+        "added": 1
+      },
+      "S": {
+        "H": 68,
+        "W": 72,
+        "E": 32,
+        "Zany": 15,
+        "wrong_pointer": 22,
+        "M": 27,
+        "Z": 15,
+        "U": 95
+      }
+    },
+    "unrestricted_first": {
+      "old_loss": 0.018098593010078462,
+      "J": {
+        "H": 120,
+        "W": 26,
+        "E": 217,
+        "Zany": 10,
+        "wrong_pointer": 15,
+        "M": 14,
+        "Z": 10,
+        "U": 134,
+        "trigger": 2,
+        "added": 2
+      },
+      "S": {
+        "H": 68,
+        "W": 72,
+        "E": 32,
+        "Zany": 15,
+        "wrong_pointer": 22,
+        "M": 27,
+        "Z": 15,
+        "U": 95
+      }
+    },
+    "affine_old_dev": {
+      "a": 0.7524824871772607,
+      "b": -0.040583987319671756,
+      "folds": {
+        "lib_10": [
+          0.7337512471265377,
+          0.06373128679177337
+        ],
+        "lib_20": [
+          0.8409788961374782,
+          -0.3216732208490947
+        ],
+        "lib_30": [
+          0.7131101047036059,
+          0.0904839072024294
+        ]
+      },
+      "oof_loss": 0.017866196623582017,
+      "old_loss": 0.016829420353817837,
+      "J": {
+        "H": 120,
+        "W": 31,
+        "E": 210,
+        "Zany": 16,
+        "wrong_pointer": 20,
+        "M": 13,
+        "Z": 16,
+        "U": 133
+      },
+      "S": {
+        "H": 68,
+        "W": 64,
+        "E": 36,
+        "Zany": 16,
+        "wrong_pointer": 34,
+        "M": 27,
+        "Z": 16,
+        "U": 95
+      }
+    },
+    "equal_weight_live": {
+      "old_loss": 0.018098593010078462,
+      "J": {
+        "H": 119,
+        "W": 25,
+        "E": 216,
+        "Zany": 10,
+        "wrong_pointer": 16,
+        "M": 14,
+        "Z": 10,
+        "U": 133
+      },
+      "S": {
+        "H": 68,
+        "W": 72,
+        "E": 32,
+        "Zany": 15,
+        "wrong_pointer": 22,
+        "M": 27,
+        "Z": 15,
+        "U": 95
+      }
+    }
+  },
+  "B2-1": {
+    "original": {
+      "old_loss": 0.02420655445152269,
+      "J": {
+        "H": 119,
+        "W": 31,
+        "E": 208,
+        "Zany": 19,
+        "wrong_pointer": 21,
+        "M": 15,
+        "Z": 18,
+        "U": 134
+      },
+      "S": {
+        "H": 68,
+        "W": 36,
+        "E": 55,
+        "Zany": 13,
+        "wrong_pointer": 22,
+        "M": 28,
+        "Z": 13,
+        "U": 96
+      }
+    },
+    "empty_first": {
+      "old_loss": 0.02420655445152269,
+      "J": {
+        "H": 119,
+        "W": 33,
+        "E": 207,
+        "Zany": 19,
+        "wrong_pointer": 19,
+        "M": 15,
+        "Z": 19,
+        "U": 134,
+        "trigger": 3,
+        "added": 2
+      },
+      "S": {
+        "H": 68,
+        "W": 36,
+        "E": 55,
+        "Zany": 13,
+        "wrong_pointer": 22,
+        "M": 28,
+        "Z": 13,
+        "U": 96
+      }
+    },
+    "unrestricted_first": {
+      "old_loss": 0.02420655445152269,
+      "J": {
+        "H": 120,
+        "W": 33,
+        "E": 208,
+        "Zany": 19,
+        "wrong_pointer": 19,
+        "M": 15,
+        "Z": 19,
+        "U": 135,
+        "trigger": 3,
+        "added": 3
+      },
+      "S": {
+        "H": 68,
+        "W": 36,
+        "E": 55,
+        "Zany": 13,
+        "wrong_pointer": 22,
+        "M": 28,
+        "Z": 13,
+        "U": 96
+      }
+    },
+    "affine_old_dev": {
+      "a": 1.0305846823222458,
+      "b": -1.0497101251241034,
+      "folds": {
+        "lib_10": [
+          1.1569169066607108,
+          -0.5520907068133503
+        ],
+        "lib_20": [
+          1.0235204708927006,
+          -1.5632518753518723
+        ],
+        "lib_30": [
+          0.9888325611276407,
+          -0.876526402796495
+        ]
+      },
+      "oof_loss": 0.023163474840851607,
+      "old_loss": 0.020737692927975827,
+      "J": {
+        "H": 116,
+        "W": 16,
+        "E": 214,
+        "Zany": 11,
+        "wrong_pointer": 13,
+        "M": 11,
+        "Z": 9,
+        "U": 127
+      },
+      "S": {
+        "H": 67,
+        "W": 27,
+        "E": 62,
+        "Zany": 11,
+        "wrong_pointer": 17,
+        "M": 26,
+        "Z": 11,
+        "U": 93
+      }
+    },
+    "equal_weight_live": {
+      "old_loss": 0.015452758193760255,
+      "J": {
+        "H": 119,
+        "W": 27,
+        "E": 211,
+        "Zany": 13,
+        "wrong_pointer": 12,
+        "M": 14,
+        "Z": 13,
+        "U": 133
+      },
+      "S": {
+        "H": 68,
+        "W": 47,
+        "E": 48,
+        "Zany": 14,
+        "wrong_pointer": 33,
+        "M": 27,
+        "Z": 14,
+        "U": 95
+      }
+    }
+  },
+  "B2-2": {
+    "original": {
+      "old_loss": 0.024608021418333917,
+      "J": {
+        "H": 112,
+        "W": 13,
+        "E": 214,
+        "Zany": 7,
+        "wrong_pointer": 13,
+        "M": 12,
+        "Z": 7,
+        "U": 124
+      },
+      "lost15": [
+        {
+          "key": "household|en|q023",
+          "target": "walk_dog_neighbour",
+          "b1": true,
+          "location": "pointer"
+        },
+        {
+          "key": "household|en|q036",
+          "target": "lena_reads",
+          "b1": true,
+          "location": "absent"
+        },
+        {
+          "key": "household|en|q037",
+          "target": "andrey_run",
+          "b1": false,
+          "location": "absent"
+        },
+        {
+          "key": "household|en|q040",
+          "target": "wifi_password_note",
+          "b1": true,
+          "location": "absent"
+        },
+        {
+          "key": "household|ru|q019",
+          "target": "sonia_swim",
+          "b1": true,
+          "location": "pointer"
+        },
+        {
+          "key": "household|ru|q025",
+          "target": "lena_license",
+          "b1": false,
+          "location": "absent"
+        },
+        {
+          "key": "household|zh|q022",
+          "target": "pavel_bd",
+          "b1": false,
+          "location": "pointer"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "andrey_license",
+          "b1": false,
+          "location": "absent"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "lena_license",
+          "b1": false,
+          "location": "absent"
+        },
+        {
+          "key": "household|zh|q033",
+          "target": "dima_hates",
+          "b1": true,
+          "location": "absent"
+        },
+        {
+          "key": "household|zh|q038",
+          "target": "irina_bread",
+          "b1": true,
+          "location": "absent"
+        },
+        {
+          "key": "household|zh|q040",
+          "target": "wifi_password_note",
+          "b1": true,
+          "location": "absent"
+        },
+        {
+          "key": "synthetic_zh|zh|P4",
+          "target": "4",
+          "b1": true,
+          "location": "pointer"
+        },
+        {
+          "key": "synthetic_zh|zh|P7",
+          "target": "8",
+          "b1": true,
+          "location": "absent"
+        },
+        {
+          "key": "synthetic_zh|zh|P10",
+          "target": "29",
+          "b1": false,
+          "location": "absent"
+        }
+      ],
+      "lost_vs_live": [
+        [
+          "household|en|q023",
+          "walk_dog_neighbour"
+        ],
+        [
+          "household|en|q036",
+          "lena_reads"
+        ],
+        [
+          "household|en|q037",
+          "andrey_run"
+        ],
+        [
+          "household|en|q040",
+          "wifi_password_note"
+        ],
+        [
+          "household|ru|q019",
+          "sonia_swim"
+        ],
+        [
+          "household|ru|q025",
+          "lena_license"
+        ],
+        [
+          "household|zh|q022",
+          "pavel_bd"
+        ],
+        [
+          "household|zh|q025",
+          "andrey_license"
+        ],
+        [
+          "household|zh|q025",
+          "lena_license"
+        ],
+        [
+          "household|zh|q033",
+          "dima_hates"
+        ],
+        [
+          "household|zh|q038",
+          "irina_bread"
+        ],
+        [
+          "household|zh|q040",
+          "wifi_password_note"
+        ],
+        [
+          "synthetic_zh|zh|P4",
+          "4"
+        ],
+        [
+          "synthetic_zh|zh|P7",
+          "8"
+        ],
+        [
+          "synthetic_zh|zh|P10",
+          "29"
+        ]
+      ],
+      "gained_vs_live": [
+        [
+          "household|en|q020",
+          "lena_tea"
+        ],
+        [
+          "household|en|q025",
+          "andrey_license"
+        ],
+        [
+          "household|en|q038",
+          "irina_bread"
+        ],
+        [
+          "household|ru|q024",
+          "dima_hw_time"
+        ],
+        [
+          "household|zh|q036",
+          "lena_reads"
+        ],
+        [
+          "synthetic_zh|zh|D4",
+          "4"
+        ]
+      ],
+      "lost_vs_e2": [],
+      "gained_vs_e2": [],
+      "S": {
+        "H": 68,
+        "W": 24,
+        "E": 65,
+        "Zany": 8,
+        "wrong_pointer": 12,
+        "M": 26,
+        "Z": 8,
+        "U": 94
+      }
+    },
+    "empty_first": {
+      "old_loss": 0.024608021418333917,
+      "J": {
+        "H": 113,
+        "W": 14,
+        "E": 215,
+        "Zany": 7,
+        "wrong_pointer": 12,
+        "M": 12,
+        "Z": 7,
+        "U": 125,
+        "trigger": 3,
+        "added": 2
+      },
+      "lost15": [
+        {
+          "key": "household|en|q023",
+          "target": "walk_dog_neighbour",
+          "b1": true,
+          "location": "pointer"
+        },
+        {
+          "key": "household|en|q036",
+          "target": "lena_reads",
+          "b1": true,
+          "location": "absent"
+        },
+        {
+          "key": "household|en|q037",
+          "target": "andrey_run",
+          "b1": false,
+          "location": "absent"
+        },
+        {
+          "key": "household|en|q040",
+          "target": "wifi_password_note",
+          "b1": true,
+          "location": "absent"
+        },
+        {
+          "key": "household|ru|q019",
+          "target": "sonia_swim",
+          "b1": true,
+          "location": "pointer"
+        },
+        {
+          "key": "household|ru|q025",
+          "target": "lena_license",
+          "b1": false,
+          "location": "absent"
+        },
+        {
+          "key": "household|zh|q022",
+          "target": "pavel_bd",
+          "b1": false,
+          "location": "pointer"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "andrey_license",
+          "b1": false,
+          "location": "absent"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "lena_license",
+          "b1": false,
+          "location": "absent"
+        },
+        {
+          "key": "household|zh|q033",
+          "target": "dima_hates",
+          "b1": true,
+          "location": "absent"
+        },
+        {
+          "key": "household|zh|q038",
+          "target": "irina_bread",
+          "b1": true,
+          "location": "absent"
+        },
+        {
+          "key": "household|zh|q040",
+          "target": "wifi_password_note",
+          "b1": true,
+          "location": "absent"
+        },
+        {
+          "key": "synthetic_zh|zh|P4",
+          "target": "4",
+          "b1": true,
+          "location": "full"
+        },
+        {
+          "key": "synthetic_zh|zh|P7",
+          "target": "8",
+          "b1": true,
+          "location": "absent"
+        },
+        {
+          "key": "synthetic_zh|zh|P10",
+          "target": "29",
+          "b1": false,
+          "location": "absent"
+        }
+      ],
+      "lost_vs_live": [
+        [
+          "household|en|q023",
+          "walk_dog_neighbour"
+        ],
+        [
+          "household|en|q036",
+          "lena_reads"
+        ],
+        [
+          "household|en|q037",
+          "andrey_run"
+        ],
+        [
+          "household|en|q040",
+          "wifi_password_note"
+        ],
+        [
+          "household|ru|q019",
+          "sonia_swim"
+        ],
+        [
+          "household|ru|q025",
+          "lena_license"
+        ],
+        [
+          "household|zh|q022",
+          "pavel_bd"
+        ],
+        [
+          "household|zh|q025",
+          "andrey_license"
+        ],
+        [
+          "household|zh|q025",
+          "lena_license"
+        ],
+        [
+          "household|zh|q033",
+          "dima_hates"
+        ],
+        [
+          "household|zh|q038",
+          "irina_bread"
+        ],
+        [
+          "household|zh|q040",
+          "wifi_password_note"
+        ],
+        [
+          "synthetic_zh|zh|P7",
+          "8"
+        ],
+        [
+          "synthetic_zh|zh|P10",
+          "29"
+        ]
+      ],
+      "gained_vs_live": [
+        [
+          "household|en|q020",
+          "lena_tea"
+        ],
+        [
+          "household|en|q025",
+          "andrey_license"
+        ],
+        [
+          "household|en|q038",
+          "irina_bread"
+        ],
+        [
+          "household|ru|q024",
+          "dima_hw_time"
+        ],
+        [
+          "household|zh|q036",
+          "lena_reads"
+        ],
+        [
+          "synthetic_zh|zh|D4",
+          "4"
+        ]
+      ],
+      "lost_vs_e2": [],
+      "gained_vs_e2": [
+        [
+          "synthetic_zh|zh|P4",
+          "4"
+        ]
+      ],
+      "S": {
+        "H": 68,
+        "W": 24,
+        "E": 65,
+        "Zany": 8,
+        "wrong_pointer": 12,
+        "M": 26,
+        "Z": 8,
+        "U": 94
+      }
+    },
+    "unrestricted_first": {
+      "old_loss": 0.024608021418333917,
+      "J": {
+        "H": 114,
+        "W": 14,
+        "E": 216,
+        "Zany": 7,
+        "wrong_pointer": 12,
+        "M": 12,
+        "Z": 7,
+        "U": 126,
+        "trigger": 3,
+        "added": 3
+      },
+      "lost15": [
+        {
+          "key": "household|en|q023",
+          "target": "walk_dog_neighbour",
+          "b1": true,
+          "location": "pointer"
+        },
+        {
+          "key": "household|en|q036",
+          "target": "lena_reads",
+          "b1": true,
+          "location": "absent"
+        },
+        {
+          "key": "household|en|q037",
+          "target": "andrey_run",
+          "b1": false,
+          "location": "absent"
+        },
+        {
+          "key": "household|en|q040",
+          "target": "wifi_password_note",
+          "b1": true,
+          "location": "absent"
+        },
+        {
+          "key": "household|ru|q019",
+          "target": "sonia_swim",
+          "b1": true,
+          "location": "pointer"
+        },
+        {
+          "key": "household|ru|q025",
+          "target": "lena_license",
+          "b1": false,
+          "location": "absent"
+        },
+        {
+          "key": "household|zh|q022",
+          "target": "pavel_bd",
+          "b1": false,
+          "location": "pointer"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "andrey_license",
+          "b1": false,
+          "location": "absent"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "lena_license",
+          "b1": false,
+          "location": "absent"
+        },
+        {
+          "key": "household|zh|q033",
+          "target": "dima_hates",
+          "b1": true,
+          "location": "absent"
+        },
+        {
+          "key": "household|zh|q038",
+          "target": "irina_bread",
+          "b1": true,
+          "location": "absent"
+        },
+        {
+          "key": "household|zh|q040",
+          "target": "wifi_password_note",
+          "b1": true,
+          "location": "absent"
+        },
+        {
+          "key": "synthetic_zh|zh|P4",
+          "target": "4",
+          "b1": true,
+          "location": "full"
+        },
+        {
+          "key": "synthetic_zh|zh|P7",
+          "target": "8",
+          "b1": true,
+          "location": "absent"
+        },
+        {
+          "key": "synthetic_zh|zh|P10",
+          "target": "29",
+          "b1": false,
+          "location": "absent"
+        }
+      ],
+      "lost_vs_live": [
+        [
+          "household|en|q023",
+          "walk_dog_neighbour"
+        ],
+        [
+          "household|en|q036",
+          "lena_reads"
+        ],
+        [
+          "household|en|q037",
+          "andrey_run"
+        ],
+        [
+          "household|en|q040",
+          "wifi_password_note"
+        ],
+        [
+          "household|ru|q019",
+          "sonia_swim"
+        ],
+        [
+          "household|ru|q025",
+          "lena_license"
+        ],
+        [
+          "household|zh|q022",
+          "pavel_bd"
+        ],
+        [
+          "household|zh|q025",
+          "andrey_license"
+        ],
+        [
+          "household|zh|q025",
+          "lena_license"
+        ],
+        [
+          "household|zh|q033",
+          "dima_hates"
+        ],
+        [
+          "household|zh|q038",
+          "irina_bread"
+        ],
+        [
+          "household|zh|q040",
+          "wifi_password_note"
+        ],
+        [
+          "synthetic_zh|zh|P7",
+          "8"
+        ],
+        [
+          "synthetic_zh|zh|P10",
+          "29"
+        ]
+      ],
+      "gained_vs_live": [
+        [
+          "household|en|q020",
+          "lena_tea"
+        ],
+        [
+          "household|en|q025",
+          "andrey_license"
+        ],
+        [
+          "household|en|q038",
+          "irina_bread"
+        ],
+        [
+          "household|ru|q024",
+          "dima_hw_time"
+        ],
+        [
+          "household|zh|q005",
+          "wifi_name"
+        ],
+        [
+          "household|zh|q036",
+          "lena_reads"
+        ],
+        [
+          "synthetic_zh|zh|D4",
+          "4"
+        ]
+      ],
+      "lost_vs_e2": [],
+      "gained_vs_e2": [
+        [
+          "household|zh|q005",
+          "wifi_name"
+        ],
+        [
+          "synthetic_zh|zh|P4",
+          "4"
+        ]
+      ],
+      "S": {
+        "H": 68,
+        "W": 24,
+        "E": 65,
+        "Zany": 8,
+        "wrong_pointer": 12,
+        "M": 26,
+        "Z": 8,
+        "U": 94
+      }
+    },
+    "affine_old_dev": {
+      "a": 0.681472263070084,
+      "b": 0.5195084379186956,
+      "folds": {
+        "lib_10": [
+          0.6812439913060712,
+          0.7604851591088125
+        ],
+        "lib_20": [
+          0.6962925927570284,
+          0.09958290260953516
+        ],
+        "lib_30": [
+          0.6759336643090208,
+          0.7562320848815719
+        ]
+      },
+      "oof_loss": 0.02138219181809757,
+      "old_loss": 0.02000526339385439,
+      "J": {
+        "H": 120,
+        "W": 24,
+        "E": 211,
+        "Zany": 14,
+        "wrong_pointer": 15,
+        "M": 13,
+        "Z": 14,
+        "U": 133
+      },
+      "lost15": [
+        {
+          "key": "household|en|q023",
+          "target": "walk_dog_neighbour",
+          "b1": true,
+          "location": "full"
+        },
+        {
+          "key": "household|en|q036",
+          "target": "lena_reads",
+          "b1": true,
+          "location": "full"
+        },
+        {
+          "key": "household|en|q037",
+          "target": "andrey_run",
+          "b1": false,
+          "location": "full"
+        },
+        {
+          "key": "household|en|q040",
+          "target": "wifi_password_note",
+          "b1": true,
+          "location": "absent"
+        },
+        {
+          "key": "household|ru|q019",
+          "target": "sonia_swim",
+          "b1": true,
+          "location": "pointer"
+        },
+        {
+          "key": "household|ru|q025",
+          "target": "lena_license",
+          "b1": false,
+          "location": "pointer"
+        },
+        {
+          "key": "household|zh|q022",
+          "target": "pavel_bd",
+          "b1": false,
+          "location": "pointer"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "andrey_license",
+          "b1": false,
+          "location": "full"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "lena_license",
+          "b1": false,
+          "location": "absent"
+        },
+        {
+          "key": "household|zh|q033",
+          "target": "dima_hates",
+          "b1": true,
+          "location": "full"
+        },
+        {
+          "key": "household|zh|q038",
+          "target": "irina_bread",
+          "b1": true,
+          "location": "full"
+        },
+        {
+          "key": "household|zh|q040",
+          "target": "wifi_password_note",
+          "b1": true,
+          "location": "absent"
+        },
+        {
+          "key": "synthetic_zh|zh|P4",
+          "target": "4",
+          "b1": true,
+          "location": "full"
+        },
+        {
+          "key": "synthetic_zh|zh|P7",
+          "target": "8",
+          "b1": true,
+          "location": "full"
+        },
+        {
+          "key": "synthetic_zh|zh|P10",
+          "target": "29",
+          "b1": false,
+          "location": "full"
+        }
+      ],
+      "lost_vs_live": [
+        [
+          "household|en|q040",
+          "wifi_password_note"
+        ],
+        [
+          "household|ru|q019",
+          "sonia_swim"
+        ],
+        [
+          "household|ru|q025",
+          "lena_license"
+        ],
+        [
+          "household|zh|q022",
+          "pavel_bd"
+        ],
+        [
+          "household|zh|q025",
+          "lena_license"
+        ],
+        [
+          "household|zh|q040",
+          "wifi_password_note"
+        ]
+      ],
+      "gained_vs_live": [
+        [
+          "household|en|q020",
+          "lena_tea"
+        ],
+        [
+          "household|en|q025",
+          "andrey_license"
+        ],
+        [
+          "household|en|q038",
+          "irina_bread"
+        ],
+        [
+          "household|ru|q024",
+          "dima_hw_time"
+        ],
+        [
+          "household|zh|q036",
+          "lena_reads"
+        ],
+        [
+          "synthetic_zh|zh|D4",
+          "4"
+        ]
+      ],
+      "lost_vs_e2": [],
+      "gained_vs_e2": [
+        [
+          "household|en|q023",
+          "walk_dog_neighbour"
+        ],
+        [
+          "household|en|q036",
+          "lena_reads"
+        ],
+        [
+          "household|en|q037",
+          "andrey_run"
+        ],
+        [
+          "household|zh|q025",
+          "andrey_license"
+        ],
+        [
+          "household|zh|q033",
+          "dima_hates"
+        ],
+        [
+          "household|zh|q038",
+          "irina_bread"
+        ],
+        [
+          "synthetic_zh|zh|P4",
+          "4"
+        ],
+        [
+          "synthetic_zh|zh|P7",
+          "8"
+        ],
+        [
+          "synthetic_zh|zh|P10",
+          "29"
+        ]
+      ],
+      "S": {
+        "H": 68,
+        "W": 28,
+        "E": 62,
+        "Zany": 10,
+        "wrong_pointer": 16,
+        "M": 26,
+        "Z": 10,
+        "U": 94
+      }
+    },
+    "equal_weight_live": {
+      "old_loss": 0.01756982088736297,
+      "J": {
+        "H": 118,
+        "W": 19,
+        "E": 216,
+        "Zany": 8,
+        "wrong_pointer": 6,
+        "M": 13,
+        "Z": 8,
+        "U": 131
+      },
+      "lost15": [
+        {
+          "key": "household|en|q023",
+          "target": "walk_dog_neighbour",
+          "b1": true,
+          "location": "full"
+        },
+        {
+          "key": "household|en|q036",
+          "target": "lena_reads",
+          "b1": true,
+          "location": "absent"
+        },
+        {
+          "key": "household|en|q037",
+          "target": "andrey_run",
+          "b1": false,
+          "location": "full"
+        },
+        {
+          "key": "household|en|q040",
+          "target": "wifi_password_note",
+          "b1": true,
+          "location": "absent"
+        },
+        {
+          "key": "household|ru|q019",
+          "target": "sonia_swim",
+          "b1": true,
+          "location": "pointer"
+        },
+        {
+          "key": "household|ru|q025",
+          "target": "lena_license",
+          "b1": false,
+          "location": "pointer"
+        },
+        {
+          "key": "household|zh|q022",
+          "target": "pavel_bd",
+          "b1": false,
+          "location": "full"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "andrey_license",
+          "b1": false,
+          "location": "full"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "lena_license",
+          "b1": false,
+          "location": "pointer"
+        },
+        {
+          "key": "household|zh|q033",
+          "target": "dima_hates",
+          "b1": true,
+          "location": "full"
+        },
+        {
+          "key": "household|zh|q038",
+          "target": "irina_bread",
+          "b1": true,
+          "location": "full"
+        },
+        {
+          "key": "household|zh|q040",
+          "target": "wifi_password_note",
+          "b1": true,
+          "location": "absent"
+        },
+        {
+          "key": "synthetic_zh|zh|P4",
+          "target": "4",
+          "b1": true,
+          "location": "full"
+        },
+        {
+          "key": "synthetic_zh|zh|P7",
+          "target": "8",
+          "b1": true,
+          "location": "absent"
+        },
+        {
+          "key": "synthetic_zh|zh|P10",
+          "target": "29",
+          "b1": false,
+          "location": "full"
+        }
+      ],
+      "lost_vs_live": [
+        [
+          "household|en|q036",
+          "lena_reads"
+        ],
+        [
+          "household|en|q040",
+          "wifi_password_note"
+        ],
+        [
+          "household|ru|q019",
+          "sonia_swim"
+        ],
+        [
+          "household|ru|q025",
+          "lena_license"
+        ],
+        [
+          "household|zh|q025",
+          "lena_license"
+        ],
+        [
+          "household|zh|q040",
+          "wifi_password_note"
+        ],
+        [
+          "synthetic_zh|zh|P7",
+          "8"
+        ]
+      ],
+      "gained_vs_live": [
+        [
+          "household|en|q025",
+          "andrey_license"
+        ],
+        [
+          "household|en|q038",
+          "irina_bread"
+        ],
+        [
+          "household|ru|q024",
+          "dima_hw_time"
+        ],
+        [
+          "household|zh|q036",
+          "lena_reads"
+        ],
+        [
+          "synthetic_zh|zh|D4",
+          "4"
+        ]
+      ],
+      "lost_vs_e2": [
+        [
+          "household|en|q020",
+          "lena_tea"
+        ]
+      ],
+      "gained_vs_e2": [
+        [
+          "household|en|q023",
+          "walk_dog_neighbour"
+        ],
+        [
+          "household|en|q037",
+          "andrey_run"
+        ],
+        [
+          "household|zh|q022",
+          "pavel_bd"
+        ],
+        [
+          "household|zh|q025",
+          "andrey_license"
+        ],
+        [
+          "household|zh|q033",
+          "dima_hates"
+        ],
+        [
+          "household|zh|q038",
+          "irina_bread"
+        ],
+        [
+          "synthetic_zh|zh|P4",
+          "4"
+        ],
+        [
+          "synthetic_zh|zh|P10",
+          "29"
+        ]
+      ],
+      "S": {
+        "H": 68,
+        "W": 33,
+        "E": 60,
+        "Zany": 10,
+        "wrong_pointer": 23,
+        "M": 27,
+        "Z": 10,
+        "U": 95
+      }
+    }
+  },
+  "B2-3": {
+    "original": {
+      "old_loss": 0.059701573701091123,
+      "J": {
+        "H": 125,
+        "W": 65,
+        "E": 193,
+        "Zany": 31,
+        "wrong_pointer": 66,
+        "M": 19,
+        "Z": 25,
+        "U": 144
+      },
+      "S": {
+        "H": 68,
+        "W": 37,
+        "E": 58,
+        "Zany": 11,
+        "wrong_pointer": 25,
+        "M": 29,
+        "Z": 11,
+        "U": 97
+      }
+    },
+    "empty_first": {
+      "old_loss": 0.059701573701091123,
+      "J": {
+        "H": 126,
+        "W": 71,
+        "E": 190,
+        "Zany": 31,
+        "wrong_pointer": 60,
+        "M": 19,
+        "Z": 29,
+        "U": 145,
+        "trigger": 10,
+        "added": 7
+      },
+      "S": {
+        "H": 68,
+        "W": 37,
+        "E": 58,
+        "Zany": 11,
+        "wrong_pointer": 25,
+        "M": 29,
+        "Z": 11,
+        "U": 97
+      }
+    },
+    "unrestricted_first": {
+      "old_loss": 0.059701573701091123,
+      "J": {
+        "H": 127,
+        "W": 73,
+        "E": 189,
+        "Zany": 31,
+        "wrong_pointer": 58,
+        "M": 19,
+        "Z": 31,
+        "U": 146,
+        "trigger": 10,
+        "added": 10
+      },
+      "S": {
+        "H": 68,
+        "W": 37,
+        "E": 58,
+        "Zany": 11,
+        "wrong_pointer": 25,
+        "M": 29,
+        "Z": 11,
+        "U": 97
+      }
+    },
+    "affine_old_dev": {
+      "a": 0.8619757572658975,
+      "b": -2.9537346297531237,
+      "folds": {
+        "lib_10": [
+          0.8520859008897498,
+          -2.6335450478069364
+        ],
+        "lib_20": [
+          0.9343351085070497,
+          -3.6208453901277435
+        ],
+        "lib_30": [
+          0.8259905059112633,
+          -2.67571248182624
+        ]
+      },
+      "oof_loss": 0.02503908052839982,
+      "old_loss": 0.02310176405676991,
+      "J": {
+        "H": 118,
+        "W": 19,
+        "E": 209,
+        "Zany": 12,
+        "wrong_pointer": 19,
+        "M": 6,
+        "Z": 11,
+        "U": 124
+      },
+      "S": {
+        "H": 67,
+        "W": 16,
+        "E": 68,
+        "Zany": 7,
+        "wrong_pointer": 9,
+        "M": 22,
+        "Z": 6,
+        "U": 89
+      }
+    },
+    "equal_weight_live": {
+      "old_loss": 0.020765037171446697,
+      "J": {
+        "H": 122,
+        "W": 44,
+        "E": 206,
+        "Zany": 20,
+        "wrong_pointer": 24,
+        "M": 19,
+        "Z": 19,
+        "U": 141
+      },
+      "S": {
+        "H": 68,
+        "W": 51,
+        "E": 46,
+        "Zany": 14,
+        "wrong_pointer": 30,
+        "M": 29,
+        "Z": 14,
+        "U": 97
+      }
+    }
+  }
+}

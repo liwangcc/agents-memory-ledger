@@ -1,0 +1,278 @@
+{
+ "groups": {
+  "hs": {
+   "adapter_mean_abs": null,
+   "archived_max_abs": null,
+   "checks": {
+    "adapter": true,
+    "archived": true,
+    "complete": true,
+    "direction": true,
+    "repeat": true,
+    "truncation": true
+   },
+   "device": {
+    "free_after_mib": 6570.0,
+    "free_before_mib": 7096.0,
+    "loaded_mib": 435.0927734375,
+    "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "peak_allocated_mib": 478.97802734375,
+    "peak_reserved_mib": 504.0
+   },
+   "gold_over_other_auc": 0.9447513812154696,
+   "model": {
+    "date_prefix": false,
+    "device": "cuda:0",
+    "dtype": "torch.float32",
+    "limit": 8192,
+    "weights_sha256": "4a3b0d9a505dd9fe810bfa411e23a45c33d6c6d5801e1b680f390edea7db2782"
+   },
+   "repeat_max_abs": 0.0,
+   "same_top5": [
+    40,
+    40
+   ],
+   "tokens": {
+    "lme": {
+     "max": 156,
+     "over_512": 0,
+     "pairs": 200,
+     "truncated": 0
+    },
+    "locomo": {
+     "max": 143,
+     "over_512": 0,
+     "pairs": 182,
+     "truncated": 0
+    }
+   },
+   "truncated": 0
+  },
+  "hs-date": {
+   "adapter_mean_abs": null,
+   "archived_max_abs": null,
+   "checks": {
+    "adapter": true,
+    "archived": true,
+    "complete": true,
+    "direction": true,
+    "repeat": true,
+    "truncation": true
+   },
+   "device": {
+    "free_after_mib": 6570.0,
+    "free_before_mib": 7096.0,
+    "loaded_mib": 435.0927734375,
+    "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "peak_allocated_mib": 484.29443359375,
+    "peak_reserved_mib": 504.0
+   },
+   "gold_over_other_auc": 0.9447513812154696,
+   "model": {
+    "date_prefix": true,
+    "device": "cuda:0",
+    "dtype": "torch.float32",
+    "limit": 8192,
+    "weights_sha256": "4a3b0d9a505dd9fe810bfa411e23a45c33d6c6d5801e1b680f390edea7db2782"
+   },
+   "repeat_max_abs": 0.0,
+   "same_top5": [
+    40,
+    40
+   ],
+   "tokens": {
+    "lme": {
+     "max": 181,
+     "over_512": 0,
+     "pairs": 200,
+     "truncated": 0
+    },
+    "locomo": {
+     "max": 168,
+     "over_512": 0,
+     "pairs": 182,
+     "truncated": 0
+    }
+   },
+   "truncated": 0
+  },
+  "i2b-base": {
+   "adapter_mean_abs": null,
+   "archived_max_abs": null,
+   "checks": {
+    "adapter": true,
+    "archived": true,
+    "complete": true,
+    "direction": true,
+    "repeat": true,
+    "truncation": true
+   },
+   "device": {
+    "free_after_mib": 1499.9375,
+    "free_before_mib": 7096.0,
+    "loaded_mib": 2619.326171875,
+    "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "peak_allocated_mib": 2833.2958984375,
+    "peak_reserved_mib": 3090.0
+   },
+   "gold_over_other_auc": 0.9654696132596685,
+   "model": {
+    "adapter": null,
+    "base_sha256": "9d1a9edc371dd1dd1b067c1302c99122b70132cb1e7d7db029047508c8028a26",
+    "dtype": "torch.bfloat16",
+    "limit": null,
+    "prompt_sha256": "5e07c95be955fda3b5bd74af9f25ce60fbde1550a9ade99fa8efcc34dd1d3917",
+    "window": 12
+   },
+   "repeat_max_abs": 0.0,
+   "same_top5": [
+    40,
+    40
+   ],
+   "tokens": {
+    "lme": {
+     "max": 273,
+     "over_512": 0,
+     "pairs": 200,
+     "truncated": 0
+    },
+    "locomo": {
+     "max": 254,
+     "over_512": 0,
+     "pairs": 182,
+     "truncated": 0
+    }
+   },
+   "truncated": 0
+  },
+  "i2b-lora": {
+   "adapter_mean_abs": 6.607984293193717,
+   "archived_max_abs": 0.0,
+   "checks": {
+    "adapter": true,
+    "archived": true,
+    "complete": true,
+    "direction": true,
+    "repeat": true,
+    "truncation": true
+   },
+   "device": {
+    "free_after_mib": 1435.38671875,
+    "free_before_mib": 7096.0,
+    "loaded_mib": 2637.326171875,
+    "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "peak_allocated_mib": 2851.2958984375,
+    "peak_reserved_mib": 3198.0
+   },
+   "gold_over_other_auc": 0.9654696132596685,
+   "model": {
+    "adapter": null,
+    "adapter_sha256": "db39cba3acb750d7c20de26e97455668d32105022afe242c70142392b902e01e",
+    "base_sha256": "9d1a9edc371dd1dd1b067c1302c99122b70132cb1e7d7db029047508c8028a26",
+    "dtype": "torch.bfloat16",
+    "layers": [
+     0,
+     23,
+     24
+    ],
+    "limit": null,
+    "loaded_tensors_sha256": "a5f4ca4e2a5ba6007e32c90d558fe55f2f618e67751f5c8462199043c659bb15",
+    "min_b_norm": 0.710778534412384,
+    "modules": 72,
+    "parameters": 9437184,
+    "projections": [
+     "down_proj",
+     "gate_proj",
+     "up_proj"
+    ],
+    "prompt_sha256": "5e07c95be955fda3b5bd74af9f25ce60fbde1550a9ade99fa8efcc34dd1d3917",
+    "window": 12
+   },
+   "repeat_max_abs": 0.0,
+   "same_top5": [
+    40,
+    40
+   ],
+   "tokens": {
+    "lme": {
+     "max": 273,
+     "over_512": 0,
+     "pairs": 200,
+     "truncated": 0
+    },
+    "locomo": {
+     "max": 254,
+     "over_512": 0,
+     "pairs": 182,
+     "truncated": 0
+    }
+   },
+   "truncated": 0
+  },
+  "q06-lora": {
+   "adapter_mean_abs": 5.056528141361256,
+   "archived_max_abs": 0.0,
+   "checks": {
+    "adapter": true,
+    "archived": true,
+    "complete": true,
+    "direction": true,
+    "repeat": true,
+    "truncation": true
+   },
+   "device": {
+    "free_after_mib": 5752.0,
+    "free_before_mib": 7096.0,
+    "loaded_mib": 1145.1181640625,
+    "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "peak_allocated_mib": 1216.8056640625,
+    "peak_reserved_mib": 1316.0
+   },
+   "gold_over_other_auc": 0.9558011049723757,
+   "model": {
+    "adapter_sha256": "53e70963711ddb679c20f45237bbbbe7419def57bbf5fee1f59448be04c22228",
+    "base_sha256": "27cd75a405b9c1b46b59abfd88aaa209e6fed2a1972cde9b70e7659537c5e65b",
+    "dtype": "torch.bfloat16",
+    "layers": [
+     0,
+     27,
+     28
+    ],
+    "limit": null,
+    "loaded_tensors_sha256": "4032beaf33462d8b204e8131d226da753508c50afe7b21454b5613edeb391368",
+    "min_b_norm": 0.7665835022926331,
+    "modules": 56,
+    "parameters": 2293760,
+    "projections": [
+     "q_proj",
+     "v_proj"
+    ],
+    "prompt_sha256": "5e07c95be955fda3b5bd74af9f25ce60fbde1550a9ade99fa8efcc34dd1d3917",
+    "scale": 1.0,
+    "window": null
+   },
+   "repeat_max_abs": 0.0,
+   "same_top5": [
+    40,
+    40
+   ],
+   "tokens": {
+    "lme": {
+     "max": 271,
+     "over_512": 0,
+     "pairs": 200,
+     "truncated": 0
+    },
+    "locomo": {
+     "max": 252,
+     "over_512": 0,
+     "pairs": 182,
+     "truncated": 0
+    }
+   },
+   "truncated": 0
+  }
+ },
+ "passed": true,
+ "plan_sha256": "2b2ab844e5c41a65589209ef598b96dc61e442fa49d134059caec6fa883ea8f2"
+}

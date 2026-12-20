@@ -1,0 +1,172 @@
+"""Wide recall: the layout of a recall the model asked for itself (source "explicit"), with a CUDA judge.
+
+Recall before a turn pushes facts nobody asked for, so judged_recall shows one only when the judge is nearly sure
+and the fact is the closest of the store or shares the message's words. A recall the model asked for is a search:
+missing the fact costs more than a line too many. Here the judge reads a deeper pool, its reading alone orders the
+facts, and the ones close to the best are shown.
+
+  pool   the base's block, the first LEXICAL of the base's word candidates (whatever the coverage gate said of
+         them) and the dense_budget(store size) closest facts by cosine
+  order  the judge's strict logit, best first
+  shown  at most TOP facts whose logit is within the judge's gap of the best one's (RULES) and reaches its floor;
+         the base's safety and repeat checks still apply, its name check does not (the judge read both texts)
+
+Provider is the engine's provider with this layout added: it behaves as its parent unless the engine was given
+semantic_wide, the host says the recall is one the model asked for, and the sidecar's judge is one RULES knows.
+The sidecar is asked through the routes it already serves: one /judge for the ranks, then scores_only /judge
+requests for the facts that one did not read. Whatever fails here leaves the parent's layout to decide.
+
+Every constant was measured on 2026-12-19 with BGE-M3 on the public LoCoMo and LongMemEval libraries
+(results/pipeline-20261219): diagnostic sets, not a blind test.
+"""
+from __future__ import annotations
+
+import logging
+import math
+import time
+
+from agents_memory_ledger import lifecycle
+
+from . import SemanticHolographicProvider, judged_recall
+from . import _orig  # the base engine: its truthiness of a setting
+
+logger = logging.getLogger(__name__)
+
+# How many of the closest facts the judge reads. In a store about one subject the rank of the wanted fact grows
+# with the store (thinning a 600-fact library: evidence for 90% of the questions sits in the closest 6 of 75
+# facts, 11 of 150, 21 of 300, 43 of 600), so the depth is a share of the store between two bounds. Facts about
+# other subjects cost no depth (ten libraries merged into one of 5,900 facts: 1,294 -> 1,284 questions reached at
+# 20). On LoCoMo, 7% against 3.5% of the store found 31 more of 1,527 questions for 16 more pairs a question.
+DENSE_SHARE, DENSE_MIN, DENSE_MAX = 0.07, 10, 40
+LEXICAL = 10  # word candidates beyond the tenth added 5 hits of 1,527 for 9 more pairs a question
+TOP = 5
+# (reranker profile, adapter SHA-256; None is the bare base) -> (gap, floor). gap: how many logits under the best
+# fact a fact may read and still be shown; floor: a fact reading under it is not shown, the best one included (None:
+# no floor). Logits of different models and adapters are on different scales, so both belong to the judge, like
+# judged_recall's display thresholds. Each gap is the smallest that kept 99% of the hits of showing five on LoCoMo
+# conversations 0-4 (table calibrate; on 5-9 it kept 98.4% of them with 57% of the other bodies). A judge without a
+# row keeps the usual layout: measure it first (results/pipeline-20261219/README.md says how).
+RULES = {
+    # Instinct 2B without an adapter. The floor is the highest of three tried that took no hit on either set, read
+    # on the product's own pools: -1.5 took one of 72 on LongMemEval (its two facts read -1.75 and -1.81). At -2.5
+    # the 30 LongMemEval questions without an answer in the store get 78 facts instead of 133.
+    ("instinct-2b-bf16", None): (3.0, -2.5),
+    # Qwen3-Reranker-0.6B with the adapter this package ships (models/recall-lora), then with the 2026-12-18
+    # third-epoch one
+    ("standard", "5cbe35ca4e4d38bc4dcbdfc607f1e7b8d12d59f9b73cde74e7eef1569e12bde8"): (5.5, None),
+    ("standard", "53e70963711ddb679c20f45237bbbbe7419def57bbf5fee1f59448be04c22228"): (6.0, None),
+}
+TIMEOUT = 5.0  # seconds for all its requests: 2B reads about 35 pairs a second on a laptop GPU, up to 57 pairs here
+CHUNK = 16  # facts a scores_only request: the sidecar reads under one lock, another session's turn gets in between
+
+
+def dense_budget(facts: int) -> int:
+    """How many of the closest facts the judge reads in a store of *facts* facts."""
+    return max(0, min(facts, max(DENSE_MIN, min(DENSE_MAX, round(DENSE_SHARE * facts)))))
+
+
+def rule_of(said: dict) -> tuple | None:
+    """The gap and floor of the judge a sidecar's /health or /judge answer names; None when it names no adapter
+    (a sidecar from before it reported one, whose scale cannot be told) or one that was not measured."""
+    if "judge_adapter_sha256" not in said:
+        return None
+    return RULES.get((said.get("judge_profile"), said["judge_adapter_sha256"]))
+
+
+def decide(rows: list, addable, gap: float, floor: float | None = None, cap: int = TOP) -> tuple[list, list]:
+    """(fact ids shown in full, best first; fact ids listed as pointers) from rows of {fact_id, strict}.
+
+    *addable(fact_id)*: the base's safety and repeat checks. A fact that fails them is passed over and the next
+    one takes its place; the gap is measured from the best fact that is shown. The pointers are the next best
+    readings down to judged_recall's floor: the judge read every one of them, so cosine sets no floor here."""
+    read = sorted((f for f in rows if type(f.get("strict")) in (int, float) and math.isfinite(f["strict"])),
+                  key=lambda f: (-f["strict"], f["fact_id"]))
+    shown, best = [], None
+    for f in read:
+        under_floor = floor is not None and f["strict"] < floor
+        if len(shown) >= cap or under_floor or (best is not None and f["strict"] < best - gap):
+            break
+        if addable(f["fact_id"]):
+            best = f["strict"] if best is None else best
+            shown.append(f["fact_id"])
+    near = [f["fact_id"] for f in read if f["fact_id"] not in shown and f["strict"] >= judged_recall.POINTER_STRICT]
+    return shown, near[:judged_recall.POINTERS]
+
+
+class Provider(SemanticHolographicProvider):
+    def __init__(self, config=None):
+        super().__init__(config=config)
+        self._wide = _orig.is_truthy_value((config or {}).get("semantic_wide", False))
+
+    def prefetch(self, query: str, *, session_id: str = "", lexical_only: bool = False, wide: bool = False) -> str:
+        self._turn.wide = wide and self._wide
+        try:
+            return super().prefetch(query, session_id=session_id, lexical_only=lexical_only)
+        finally:
+            self._turn.wide = False
+
+    def _judge_block(self, query: str, key: str, turn: int, candidates: list, out: tuple, state: dict) -> tuple:
+        # a search needs one word that carries meaning, not a turn's two: the model sends "FK28 口径", not a sentence
+        if getattr(self._turn, "wide", False) and _orig.embeddings.worth_asking(query, before_turn=False):
+            health = self._judge_status()
+            rule = rule_of(health)
+            # a pair costs seconds on a CPU: there, while the sidecar starts, and with a judge whose scale was not
+            # measured, the parent's layout decides
+            if rule and health.get("ok") and health.get("judge") and health.get("device") == "cuda":
+                if not self._worth(query, out[0]):  # _judged brought the index up only for a turn's lookup
+                    self.observer.judging()
+                try:
+                    return self._wide_block(query, key, turn, candidates, out, state, rule)
+                except Exception as e:  # noqa: BLE001 - the parent asks the sidecar itself and answers for its failures
+                    logger.debug("holographic-semantic: wide recall left to the usual layout (%s)", lifecycle.failed(e))
+        return super()._judge_block(query, key, turn, candidates, out, state)
+
+    def _wide_block(self, query: str, key: str, turn: int, candidates: list, out: tuple, state: dict,
+                    rule: tuple) -> tuple:
+        facts, by_meaning = out
+        base = [f["fact_id"] for f in facts]
+        words = [f["fact_id"] for f in candidates[:LEXICAL]]
+        depth = dense_budget(self._store.count_facts())
+        deadline = time.monotonic() + max(self._sem_timeout, TIMEOUT)
+        answer = self._sidecar("/judge", {"query": query, "ids": list(dict.fromkeys(base + words)), "k": depth,
+                                          "min_trust": self._sem_min_trust}, deadline - time.monotonic())
+        if rule_of(answer) != rule:
+            self._judge_health_until = 0.0  # the last probe predates a restart with another judge
+            raise ValueError("the sidecar changed its judge since it was last probed")
+        rows = answer.get("facts")
+        if not isinstance(rows, list) or not all(isinstance(f, dict) and type(f.get("fact_id")) is int for f in rows) \
+                or not set(base) <= {f["fact_id"] for f in rows}:
+            raise ValueError("the sidecar's /judge answer does not cover the block")
+        unread = [f["fact_id"] for f in rows if "strict" not in f]  # the closest facts beyond the judge's usual few
+        rows = [f for f in rows if "strict" in f]
+        try:
+            for at in range(0, len(unread), CHUNK):
+                asked = unread[at:at + CHUNK]
+                left = deadline - time.monotonic()
+                if left < 0.2:
+                    break
+                more = self._sidecar("/judge", {"query": query, "ids": asked, "k": 0, "scores_only": True,
+                                                "min_trust": self._sem_min_trust}, left).get("facts")
+                if not isinstance(more, list) or not all(isinstance(f, dict) and f.get("fact_id") in asked for f in more):
+                    break
+                rows += more
+        except Exception as e:  # noqa: BLE001 - what the judge has read so far is laid out
+            logger.debug("holographic-semantic: wide recall read fewer facts (%s)", lifecycle.failed(e))
+        known = {f["fact_id"]: f for f in [*candidates, *facts]}
+
+        def fact(fact_id: int):  # a fact neither the block nor the word candidates hold, read once
+            if fact_id not in known:
+                got = self._store.read("SELECT fact_id, content, tags, trust_score FROM facts "
+                                       "WHERE fact_id = ? AND trust_score >= ?", (fact_id, self._sem_min_trust))
+                known[fact_id] = dict(got[0]) if got else None
+            return known[fact_id]
+
+        def addable(fact_id: int) -> bool:
+            f = fact(fact_id)
+            return bool(f and self._not_recent(key, f, turn) and self._recallable(f))
+
+        shown, listed = decide(rows, addable, *rule)
+        state["pointers"] = [f for f in map(fact, listed) if f and addable(f["fact_id"])]
+        state["judged"] = True
+        self._sem_warned = False
+        return [fact(i) for i in shown], set(by_meaning) | (set(shown) - set(base) - set(words))

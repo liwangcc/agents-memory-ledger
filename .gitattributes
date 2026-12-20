@@ -7,3 +7,5 @@ models/recall-lora/adapter.safetensors binary
 models/instinct-2b/adapter.safetensors binary
 models/instinct-2b/adapter-24l-e2.safetensors binary
 training/keeping/supplement-20261209-qwen.jsonl -text whitespace=cr-at-eol
+# its SHA-256 is pinned in training/task_recall.py
+results/old-label-audit-20261218/generic-relabel.json -text whitespace=cr-at-eol

@@ -1,0 +1,473 @@
+{
+ "no_target_keyword_questions": 174,
+ "original": {
+  "M3_vs_M0": {
+   "lines": {
+    "convention_hit": {
+     "base": 61,
+     "candidate": 60,
+     "gain": -1,
+     "result": "tie"
+    },
+    "decoy_body": {
+     "base": 90,
+     "candidate": 60,
+     "gain": 30,
+     "result": "win"
+    },
+    "empty_fired": {
+     "base": 33,
+     "candidate": 20,
+     "gain": 13,
+     "result": "win"
+    },
+    "hit": {
+     "base": 161,
+     "candidate": 161,
+     "gain": 0,
+     "result": "tie"
+    },
+    "wrong_body": {
+     "base": 107,
+     "candidate": 91,
+     "gain": 16,
+     "result": "win"
+    }
+   },
+   "mcnemar_hit": {
+    "only_first": 4,
+    "only_second": 4,
+    "p": 1.0
+   },
+   "passed": true
+  },
+  "M3_vs_M1": {
+   "extra_convention_hits": 5,
+   "extra_empty_fired": 15,
+   "extra_hits": 10,
+   "extra_wrong_bodies": 58,
+   "mcnemar_hit": {
+    "only_first": 0,
+    "only_second": 10,
+    "p": 0.001953
+   },
+   "wrong_bodies_per_extra_hit": 5.8
+  },
+  "guidance_change": {
+   "ledger": {
+    "convention_hit": 3,
+    "empty_fired": 2,
+    "hit": 9,
+    "wrong_body": 8
+   },
+   "ledger-2b-e3-int8": {
+    "convention_hit": 1,
+    "empty_fired": 4,
+    "hit": 3,
+    "wrong_body": 3
+   },
+   "ledger-2b-int8": {
+    "convention_hit": -1,
+    "empty_fired": -2,
+    "hit": -1,
+    "wrong_body": 1
+   }
+  },
+  "main": {
+   "ledger": {
+    "all": {
+     "asked": 240,
+     "complete": 14,
+     "convention_hit": 61,
+     "decoy_body": 90,
+     "empty_fired": 33,
+     "hit": 161,
+     "pointer_only": 12,
+     "wrong_body": 107
+    },
+    "ms": {
+     "p50": 235.012,
+     "p95": 298.513
+    },
+    "no_target_keyword": {
+     "asked": 174,
+     "complete": 10,
+     "convention_hit": 58,
+     "decoy_body": 52,
+     "empty_fired": 0,
+     "hit": 144,
+     "pointer_only": 11,
+     "wrong_body": 102
+    }
+   },
+   "ledger-2b-e3-int8": {
+    "all": {
+     "asked": 240,
+     "complete": 13,
+     "convention_hit": 60,
+     "decoy_body": 60,
+     "empty_fired": 20,
+     "hit": 161,
+     "pointer_only": 15,
+     "wrong_body": 91
+    },
+    "ms": {
+     "p50": 911.066,
+     "p95": 1165.681
+    },
+    "no_target_keyword": {
+     "asked": 174,
+     "complete": 11,
+     "convention_hit": 57,
+     "decoy_body": 40,
+     "empty_fired": 0,
+     "hit": 144,
+     "pointer_only": 14,
+     "wrong_body": 85
+    }
+   },
+   "ledger-2b-int8": {
+    "all": {
+     "asked": 240,
+     "complete": 13,
+     "convention_hit": 55,
+     "decoy_body": 20,
+     "empty_fired": 5,
+     "hit": 151,
+     "pointer_only": 18,
+     "wrong_body": 33
+    },
+    "ms": {
+     "p50": 796.169,
+     "p95": 1142.76
+    },
+    "no_target_keyword": {
+     "asked": 174,
+     "complete": 10,
+     "convention_hit": 52,
+     "decoy_body": 15,
+     "empty_fired": 0,
+     "hit": 135,
+     "pointer_only": 17,
+     "wrong_body": 30
+    }
+   }
+  },
+  "old_guidance": {
+   "ledger": {
+    "all": {
+     "asked": 240,
+     "complete": 13,
+     "convention_hit": 58,
+     "decoy_body": 83,
+     "empty_fired": 31,
+     "hit": 152,
+     "pointer_only": 18,
+     "wrong_body": 99
+    },
+    "ms": {
+     "p50": 235.797,
+     "p95": 288.74
+    },
+    "no_target_keyword": {
+     "asked": 174,
+     "complete": 10,
+     "convention_hit": 55,
+     "decoy_body": 47,
+     "empty_fired": 0,
+     "hit": 135,
+     "pointer_only": 17,
+     "wrong_body": 94
+    }
+   },
+   "ledger-2b-e3-int8": {
+    "all": {
+     "asked": 240,
+     "complete": 15,
+     "convention_hit": 59,
+     "decoy_body": 53,
+     "empty_fired": 16,
+     "hit": 158,
+     "pointer_only": 13,
+     "wrong_body": 88
+    },
+    "ms": {
+     "p50": 880.077,
+     "p95": 1164.222
+    },
+    "no_target_keyword": {
+     "asked": 174,
+     "complete": 12,
+     "convention_hit": 56,
+     "decoy_body": 34,
+     "empty_fired": 0,
+     "hit": 142,
+     "pointer_only": 12,
+     "wrong_body": 81
+    }
+   },
+   "ledger-2b-int8": {
+    "all": {
+     "asked": 240,
+     "complete": 14,
+     "convention_hit": 56,
+     "decoy_body": 17,
+     "empty_fired": 7,
+     "hit": 152,
+     "pointer_only": 12,
+     "wrong_body": 32
+    },
+    "ms": {
+     "p50": 798.517,
+     "p95": 1154.992
+    },
+    "no_target_keyword": {
+     "asked": 174,
+     "complete": 11,
+     "convention_hit": 53,
+     "decoy_body": 10,
+     "empty_fired": 0,
+     "hit": 136,
+     "pointer_only": 11,
+     "wrong_body": 30
+    }
+   }
+  }
+ },
+ "pooled": {
+  "M3_vs_M0": {
+   "lines": {
+    "convention_hit": {
+     "base": 62,
+     "candidate": 60,
+     "gain": -2,
+     "result": "tie"
+    },
+    "decoy_body": {
+     "base": 90,
+     "candidate": 60,
+     "gain": 30,
+     "result": "win"
+    },
+    "empty_fired": {
+     "base": 33,
+     "candidate": 20,
+     "gain": 13,
+     "result": "win"
+    },
+    "hit": {
+     "base": 162,
+     "candidate": 161,
+     "gain": -1,
+     "result": "tie"
+    },
+    "wrong_body": {
+     "base": 98,
+     "candidate": 83,
+     "gain": 15,
+     "result": "win"
+    }
+   },
+   "mcnemar_hit": {
+    "only_first": 5,
+    "only_second": 4,
+    "p": 1.0
+   },
+   "passed": true
+  },
+  "M3_vs_M1": {
+   "extra_convention_hits": 5,
+   "extra_empty_fired": 15,
+   "extra_hits": 10,
+   "extra_wrong_bodies": 53,
+   "mcnemar_hit": {
+    "only_first": 0,
+    "only_second": 10,
+    "p": 0.001953
+   },
+   "wrong_bodies_per_extra_hit": 5.3
+  },
+  "guidance_change": {
+   "ledger": {
+    "convention_hit": 3,
+    "empty_fired": 2,
+    "hit": 9,
+    "wrong_body": 7
+   },
+   "ledger-2b-e3-int8": {
+    "convention_hit": 0,
+    "empty_fired": 4,
+    "hit": 2,
+    "wrong_body": 1
+   },
+   "ledger-2b-int8": {
+    "convention_hit": -1,
+    "empty_fired": -2,
+    "hit": -1,
+    "wrong_body": 2
+   }
+  },
+  "main": {
+   "ledger": {
+    "all": {
+     "asked": 240,
+     "complete": 14,
+     "convention_hit": 62,
+     "decoy_body": 90,
+     "empty_fired": 33,
+     "hit": 162,
+     "pointer_only": 12,
+     "wrong_body": 98
+    },
+    "ms": {
+     "p50": 235.012,
+     "p95": 298.513
+    },
+    "no_target_keyword": {
+     "asked": 174,
+     "complete": 10,
+     "convention_hit": 59,
+     "decoy_body": 52,
+     "empty_fired": 0,
+     "hit": 145,
+     "pointer_only": 11,
+     "wrong_body": 93
+    }
+   },
+   "ledger-2b-e3-int8": {
+    "all": {
+     "asked": 240,
+     "complete": 13,
+     "convention_hit": 60,
+     "decoy_body": 60,
+     "empty_fired": 20,
+     "hit": 161,
+     "pointer_only": 15,
+     "wrong_body": 83
+    },
+    "ms": {
+     "p50": 911.066,
+     "p95": 1165.681
+    },
+    "no_target_keyword": {
+     "asked": 174,
+     "complete": 11,
+     "convention_hit": 57,
+     "decoy_body": 40,
+     "empty_fired": 0,
+     "hit": 144,
+     "pointer_only": 14,
+     "wrong_body": 78
+    }
+   },
+   "ledger-2b-int8": {
+    "all": {
+     "asked": 240,
+     "complete": 13,
+     "convention_hit": 55,
+     "decoy_body": 20,
+     "empty_fired": 5,
+     "hit": 151,
+     "pointer_only": 18,
+     "wrong_body": 30
+    },
+    "ms": {
+     "p50": 796.169,
+     "p95": 1142.76
+    },
+    "no_target_keyword": {
+     "asked": 174,
+     "complete": 10,
+     "convention_hit": 52,
+     "decoy_body": 15,
+     "empty_fired": 0,
+     "hit": 135,
+     "pointer_only": 17,
+     "wrong_body": 28
+    }
+   }
+  },
+  "old_guidance": {
+   "ledger": {
+    "all": {
+     "asked": 240,
+     "complete": 13,
+     "convention_hit": 59,
+     "decoy_body": 83,
+     "empty_fired": 31,
+     "hit": 153,
+     "pointer_only": 18,
+     "wrong_body": 91
+    },
+    "ms": {
+     "p50": 235.797,
+     "p95": 288.74
+    },
+    "no_target_keyword": {
+     "asked": 174,
+     "complete": 10,
+     "convention_hit": 56,
+     "decoy_body": 47,
+     "empty_fired": 0,
+     "hit": 136,
+     "pointer_only": 17,
+     "wrong_body": 86
+    }
+   },
+   "ledger-2b-e3-int8": {
+    "all": {
+     "asked": 240,
+     "complete": 14,
+     "convention_hit": 60,
+     "decoy_body": 53,
+     "empty_fired": 16,
+     "hit": 159,
+     "pointer_only": 12,
+     "wrong_body": 82
+    },
+    "ms": {
+     "p50": 880.077,
+     "p95": 1164.222
+    },
+    "no_target_keyword": {
+     "asked": 174,
+     "complete": 12,
+     "convention_hit": 57,
+     "decoy_body": 34,
+     "empty_fired": 0,
+     "hit": 143,
+     "pointer_only": 11,
+     "wrong_body": 75
+    }
+   },
+   "ledger-2b-int8": {
+    "all": {
+     "asked": 240,
+     "complete": 13,
+     "convention_hit": 56,
+     "decoy_body": 17,
+     "empty_fired": 7,
+     "hit": 152,
+     "pointer_only": 12,
+     "wrong_body": 28
+    },
+    "ms": {
+     "p50": 798.517,
+     "p95": 1154.992
+    },
+    "no_target_keyword": {
+     "asked": 174,
+     "complete": 11,
+     "convention_hit": 53,
+     "decoy_body": 10,
+     "empty_fired": 0,
+     "hit": 136,
+     "pointer_only": 11,
+     "wrong_body": 26
+    }
+   }
+  }
+ },
+ "registered": "pooled",
+ "set_sha256": "d970a3540b8a923eaf5ee6393691148358cc487d9e0714960e05c6c3edafff86"
+}

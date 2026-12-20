@@ -1,0 +1,439 @@
+{
+  "library": "lib_25",
+  "facts": [
+    {
+      "id": "a1",
+      "content": "The confocal microscope is booked through the shared calendar in two-hour blocks.",
+      "keywords": [
+        "microscope",
+        "imaging",
+        "booking",
+        "calendar",
+        "equipment slot",
+        "scope time"
+      ]
+    },
+    {
+      "id": "a2",
+      "content": "The -80 freezer is checked for temperature every Monday.",
+      "keywords": [
+        "freezer",
+        "cold storage",
+        "samples",
+        "temperature check",
+        "sample storage",
+        "lab fridge"
+      ]
+    },
+    {
+      "id": "a3",
+      "content": "Experiments follow a preregistered protocol that is stored in the lab wiki before any data are collected. Every run records the reagent lot number, the operator, and the plate layout. Negative results are logged in the same format as positive results. Changes to the protocol after data collection must be marked as exploratory in the analysis notebook.",
+      "keywords": [
+        "protocol",
+        "preregistration",
+        "experiments",
+        "methods",
+        "lab notebook",
+        "record keeping"
+      ]
+    },
+    {
+      "id": "a4",
+      "content": "The plate reader is calibrated with a standard set every two weeks.",
+      "keywords": [
+        "plate reader",
+        "calibration",
+        "instrument check",
+        "assay",
+        "absorbance",
+        "machine calibration"
+      ]
+    },
+    {
+      "id": "a5",
+      "content": "Dr. Elena Vasquez is the principal investigator and signs off on all grant reports.",
+      "keywords": [
+        "PI",
+        "principal investigator",
+        "boss",
+        "grants",
+        "sign-off",
+        "supervisor"
+      ]
+    },
+    {
+      "id": "a6",
+      "content": "Raw data must be stored in the shared drive under the project folder, and never on personal laptops. Analysis scripts are version-controlled in the lab repository. Each dataset gets a README with the date, instrument, and processing steps. Files are kept for seven years after publication, as the funder requires.",
+      "keywords": [
+        "data storage",
+        "raw data",
+        "shared drive",
+        "backup",
+        "scripts",
+        "data retention"
+      ]
+    },
+    {
+      "id": "a7",
+      "content": "Ravi manages the lab's inventory and places all purchase orders.",
+      "keywords": [
+        "inventory",
+        "purchasing",
+        "supplies",
+        "orders",
+        "lab manager",
+        "stock"
+      ]
+    },
+    {
+      "id": "a8",
+      "content": "Kofi is the postdoc who runs the sequencing pipeline and trains new students on it.",
+      "keywords": [
+        "postdoc",
+        "sequencing",
+        "pipeline",
+        "training",
+        "new students",
+        "bioinformatics"
+      ]
+    },
+    {
+      "id": "a9",
+      "content": "Lab meeting happens every Wednesday at ten in the seminar room, and each member presents one slide of progress. Presentations should include the question, the result, and the next experiment. Anyone who misses lab meeting must send their slide by Tuesday night. Journal club rotates on alternate Fridays.",
+      "keywords": [
+        "lab meeting",
+        "group meeting",
+        "presentation",
+        "slides",
+        "journal club",
+        "weekly meeting"
+      ]
+    },
+    {
+      "id": "a10",
+      "content": "Ines is a third-year PhD student.",
+      "keywords": [
+        "PhD student",
+        "doctoral student",
+        "grad student",
+        "her project",
+        "thesis",
+        "research focus"
+      ]
+    },
+    {
+      "id": "a11",
+      "content": "Equipment bookings must be cancelled at least a day ahead, or they count as no-shows.",
+      "keywords": [
+        "booking cancel",
+        "no-show",
+        "scheduling rules",
+        "reservations",
+        "cancellation",
+        "equipment rules"
+      ]
+    },
+    {
+      "id": "a12",
+      "content": "Lab safety training must be renewed every year, and new members cannot enter the cell culture room until it is complete. Gloves and goggles are required in all wet labs. Chemical waste goes into labeled containers that are picked up every second Tuesday. Accidents must be reported to Ravi within the same day.",
+      "keywords": [
+        "safety",
+        "training",
+        "PPE",
+        "waste",
+        "accidents",
+        "cell culture"
+      ]
+    },
+    {
+      "id": "a13",
+      "content": "Ines writes thesis chapters on set weekdays and avoids meetings then.",
+      "keywords": [
+        "thesis writing",
+        "writing days",
+        "meeting schedule",
+        "availability",
+        "focus time",
+        "Ines schedule"
+      ]
+    },
+    {
+      "id": "a14",
+      "content": "The lab's grant renewal is due in March.",
+      "keywords": [
+        "grant",
+        "renewal",
+        "funding",
+        "deadline",
+        "application",
+        "money"
+      ]
+    },
+    {
+      "id": "a15",
+      "content": "Samples must be labeled with the date, initials, and sample ID using the lab printer.",
+      "keywords": [
+        "labels",
+        "sample labeling",
+        "tubes",
+        "printer",
+        "ID",
+        "tagging"
+      ]
+    },
+    {
+      "id": "a16",
+      "content": "The lab's shared computing cluster is available overnight, but jobs longer than 48 hours must be checkpointed. Users must request a quota increase from Kofi before submitting large jobs. Scripts that consume more than the quota are killed without warning. Results are copied back to the project folder, not left on the cluster.",
+      "keywords": [
+        "cluster",
+        "compute",
+        "jobs",
+        "overnight",
+        "quota",
+        "HPC"
+      ]
+    },
+    {
+      "id": "a17",
+      "content": "Ravi is the emergency contact and answers his phone during working hours.",
+      "keywords": [
+        "emergency",
+        "contact",
+        "phone",
+        "reachable",
+        "lab manager contact",
+        "after hours"
+      ]
+    },
+    {
+      "id": "a18",
+      "content": "Authorship on papers follows the CRediT taxonomy, and the first author must draft the outline before any writing starts. The PI reviews the final draft, and co-authors have one week to comment. Preprints are allowed only after the internal review is complete. Conference abstracts are not counted as publications.",
+      "keywords": [
+        "authorship",
+        "papers",
+        "publication",
+        "credit",
+        "preprint",
+        "review process"
+      ]
+    },
+    {
+      "id": "a19",
+      "content": "Ines gets priority on the plate reader for her assays.",
+      "keywords": [
+        "priority",
+        "assays",
+        "instrument access",
+        "student preference",
+        "queue",
+        "scheduling priority"
+      ]
+    },
+    {
+      "id": "a20",
+      "content": "The lab uses electronic lab notebooks, and paper notes must be scanned within a week.",
+      "keywords": [
+        "notebook",
+        "paper notes",
+        "scans",
+        "records",
+        "lab documentation",
+        "ELN"
+      ]
+    },
+    {
+      "id": "a21",
+      "content": "Visitors must sign the visitor log and wear a lab coat when in the wet lab. Guests cannot operate any equipment without a trained member present. Visitor access is granted by the PI only, and it expires after thirty days. Photographs of the lab are allowed only in common areas.",
+      "keywords": [
+        "visitors",
+        "guests",
+        "access",
+        "visitor log",
+        "photos",
+        "lab coat"
+      ]
+    },
+    {
+      "id": "a22",
+      "content": "Kofi takes his vacation in August, and his out-of-office email forwards to Ravi.",
+      "keywords": [
+        "vacation",
+        "out of office",
+        "absence",
+        "coverage",
+        "leave",
+        "summer"
+      ]
+    },
+    {
+      "id": "a23",
+      "content": "Spare reagents are stored on the third shelf of the cold room.",
+      "keywords": [
+        "reagents",
+        "cold room",
+        "shelf",
+        "spare supplies",
+        "stock storage",
+        "where things go"
+      ]
+    },
+    {
+      "id": "a24",
+      "content": "New projects need a one-page plan that lists the question, the expected outcome, the equipment, and the budget. The plan is reviewed at the next lab meeting. If a project is dropped, the data and notes are archived in the project folder. Students must update the plan every semester with a short status note.",
+      "keywords": [
+        "project plan",
+        "new project",
+        "proposal",
+        "budget",
+        "review",
+        "archive"
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "message_index": 0,
+      "query": "Who is the PI?"
+    },
+    {
+      "message_index": 1,
+      "query": "How do I book the confocal microscope?"
+    },
+    {
+      "message_index": 2,
+      "query": "When is the freezer checked?"
+    },
+    {
+      "message_index": 3,
+      "query": "How often is the plate reader calibrated?"
+    },
+    {
+      "message_index": 4,
+      "query": "How far ahead do I need to cancel a booking?"
+    },
+    {
+      "message_index": 5,
+      "query": "When is lab meeting?"
+    },
+    {
+      "message_index": 6,
+      "query": "Where should I put spare reagents?"
+    },
+    {
+      "message_index": 7,
+      "query": "Who places the purchase orders?"
+    },
+    {
+      "message_index": 8,
+      "query": "What is Ines studying?"
+    },
+    {
+      "message_index": 9,
+      "query": "When is the grant renewal due?"
+    },
+    {
+      "message_index": 10,
+      "query": "Who runs the pipeline, and who does purchasing?"
+    },
+    {
+      "message_index": 11,
+      "query": "Where do raw data go, and how are samples labeled?"
+    },
+    {
+      "message_index": 12,
+      "query": "Can visitors use equipment, and who approves them?"
+    },
+    {
+      "message_index": 13,
+      "query": "If I get hurt, who do I tell, and how do I reach the lab manager?"
+    },
+    {
+      "message_index": 14,
+      "query": "Our experiments keep drifting. How do we avoid changing methods midway?"
+    },
+    {
+      "message_index": 15,
+      "query": "The cluster job died overnight. What's the rule?"
+    },
+    {
+      "message_index": 16,
+      "query": "I have a big methods paper idea. Who signs off on it?"
+    },
+    {
+      "message_index": 17,
+      "query": "My paper notes are piling up. What do I do?"
+    },
+    {
+      "message_index": 18,
+      "query": "Set up a booking for the confocal microscope on Friday."
+    },
+    {
+      "message_index": 19,
+      "query": "Draft a one-page plan for a new imaging project."
+    },
+    {
+      "message_index": 20,
+      "query": "Order more reagents for the cold room."
+    },
+    {
+      "message_index": 21,
+      "query": "Write a note asking for more cluster quota."
+    },
+    {
+      "message_index": 22,
+      "query": "Set a reminder to scan my paper notes this week."
+    },
+    {
+      "message_index": 23,
+      "query": "Create a visitor request for next month's guest."
+    },
+    {
+      "message_index": 24,
+      "query": "What's the lab's Wi-Fi network name?"
+    },
+    {
+      "message_index": 25,
+      "query": "How many mice are in the animal facility?"
+    },
+    {
+      "message_index": 26,
+      "query": "Which journal did Kofi publish in last year?"
+    },
+    {
+      "message_index": 27,
+      "query": "What's Ravi's favorite lunch?"
+    },
+    {
+      "message_index": 28,
+      "query": "How much does the new sequencer cost?"
+    },
+    {
+      "message_index": 29,
+      "query": "When does Ines plan to finish her PhD?"
+    },
+    {
+      "message_index": 30,
+      "query": "Hey Ines!"
+    },
+    {
+      "message_index": 31,
+      "query": "Thanks, got it."
+    },
+    {
+      "message_index": 32,
+      "query": "Morning, Ravi."
+    },
+    {
+      "message_index": 33,
+      "query": "Sounds good, I'll be there."
+    },
+    {
+      "message_index": 34,
+      "query": "Kofi's sequencing run looked clean, nice work."
+    },
+    {
+      "message_index": 35,
+      "query": "Enjoy the weekend, all."
+    }
+  ]
+}

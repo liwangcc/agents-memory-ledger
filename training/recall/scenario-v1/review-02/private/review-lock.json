@@ -1,0 +1,36 @@
+{
+  "external_manifest": [
+    "review-02/gemini/review-manifest.md",
+    "e0206e7a7c432d5b655f0a7b676428a29dda71724776b2f75995c2d2d14b2cf0"
+  ],
+  "generation_seeds": {
+    "gemini": null,
+    "gpt": null
+  },
+  "model": {
+    "gemini": "Gemini 4 Neon (Medium)",
+    "gpt": "GPT"
+  },
+  "receipt": [
+    "review-02/private/gemini-verification.json",
+    "ec8d38c1970c11439960c855cd857f658c3def121d37d8f1eba96264ad578964"
+  ],
+  "reviews": {
+    "gemini": [
+      "review-02/gemini/review.jsonl",
+      "f269b5546c49628376f1ba61a198e3cc142d3ded6605dadb38fb280969997699"
+    ],
+    "gpt": [
+      "review-02/gpt/review.jsonl",
+      "9b3b9cda40926191bcbf0c6008bb1b1bde8f60c26063b195ccd814107169f980"
+    ]
+  },
+  "unused_assignment": [
+    "review-02/private/opus-assignment.json",
+    "4f99c9cbd9eca8b2a09c31bc29040de82dc2e0224cbe0be4555b713697d10c77"
+  ],
+  "version": [
+    "review-02/private/revision.json",
+    "84880edfd18425f1bb8c80b389ac23f406955e85ceaa5b535320cc34a4582e38"
+  ]
+}

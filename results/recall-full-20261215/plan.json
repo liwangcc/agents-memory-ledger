@@ -1,0 +1,12 @@
+{
+  "scope": "Development, no holdouts. Start from frozen Instinct 2B, LoRA on gate/up/down of all 24 MLPs, rank=alpha=16, AdamW lr=1e-4 wd=0, same 29265 rows, 3 plans of 1830 steps. Seed 0. No prefix cache.",
+  "primary_epoch": 2,
+  "reference": "6361115acd4a3f687d7158697afdea4ff852384edccabf0d5e998d6b7597893d",
+  "gates": {
+    "old_ce": 0.022136876917047195,
+    "j_noise": 25,
+    "s_noise": 72,
+    "j_empty_reference": 10
+  },
+  "selection": "Evaluate all epochs, compare E2 BF16 and W8A16 on development and the reused 398 questions. Preserve display settings. Prefer four-layer candidate unless full depth improves legacy loss without worse noise or lost evidence. Keep current default pending release gates."
+}

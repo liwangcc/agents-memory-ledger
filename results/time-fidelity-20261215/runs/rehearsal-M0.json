@@ -1,0 +1,2009 @@
+{
+ "meta": {
+  "group": "M0",
+  "tag": "rehearsal-M0",
+  "set": "rehearsal",
+  "set_sha256": "2ae5d1fd2a0e53f95b6a79d65d5a969ed9615a4360295d18b4fc8d52f52e9ed0",
+  "profile": "standard",
+  "adapter": "5cbe35ca4e4d38bc4dcbdfc607f1e7b8d12d59f9b73cde74e7eef1569e12bde8",
+  "gpu_before": {
+   "used_mib": 3155,
+   "util": 1
+  },
+  "scripts": {
+   "run.py": "cd9bc85504840a4f0931a9dd0244d1891dd14c3d202e715b4419aabb4cf5564c",
+   "harness.py": "ef45dc8bd395292fe00aae43a1b11a49cac081d9082890b98c7572174e01ad32",
+   "scoring.py": "3bb32d5c7ff1d7d4b58f0010ca5d9bbe49447d9657f86b968017b89cc134be34"
+  },
+  "load_s": 18.94,
+  "gpu_loaded": {
+   "used_mib": 5540,
+   "util": 0
+  },
+  "judge_s": 1.3,
+  "service_s": 4.8,
+  "gpu_after": {
+   "used_mib": 5578,
+   "util": 48
+  },
+  "health_end": {
+   "enabled": true,
+   "judge": true,
+   "degraded": false,
+   "state": "ready",
+   "store_id": "5c96b753c0f54809f0f256fb64b4b244d6abb084d1d70850350e5c6d396d29c5",
+   "device": "cuda",
+   "facts_indexed": 12,
+   "facts": 12,
+   "judge_loaded": true,
+   "reminder_loaded": false,
+   "judge_profile": "standard"
+  },
+  "degraded": 0,
+  "judge_not_run": 0
+ },
+ "groups": [
+  {
+   "id": "r01",
+   "category": "C3",
+   "family": "C3",
+   "lang": "en",
+   "kind": "chat",
+   "edge": "",
+   "formats": null,
+   "skeleton": null,
+   "facts": [
+    "r01-a",
+    "r01-b"
+   ]
+  },
+  {
+   "id": "r02",
+   "category": "C1",
+   "family": "C1",
+   "lang": "en",
+   "kind": "chat",
+   "edge": "",
+   "formats": null,
+   "skeleton": null,
+   "facts": [
+    "r02-a",
+    "r02-b"
+   ]
+  },
+  {
+   "id": "r03",
+   "category": "C5",
+   "family": "C5",
+   "lang": "en",
+   "kind": "chat",
+   "edge": "",
+   "formats": null,
+   "skeleton": null,
+   "facts": [
+    "r03-a",
+    "r03-b"
+   ]
+  },
+  {
+   "id": "r04",
+   "category": "C8",
+   "family": "C8",
+   "lang": "en",
+   "kind": "eng",
+   "edge": "",
+   "formats": null,
+   "skeleton": null,
+   "facts": [
+    "r04-a",
+    "r04-b"
+   ]
+  },
+  {
+   "id": "r05",
+   "category": "C8p",
+   "family": "C8p",
+   "lang": "en",
+   "kind": "eng",
+   "edge": "",
+   "formats": null,
+   "skeleton": null,
+   "facts": [
+    "r05-a",
+    "r05-b"
+   ]
+  },
+  {
+   "id": "r06",
+   "category": "C9",
+   "family": "C9",
+   "lang": "en",
+   "kind": "eng",
+   "edge": "",
+   "formats": null,
+   "skeleton": null,
+   "facts": [
+    "r06-a",
+    "r06-b"
+   ]
+  },
+  {
+   "id": "r07",
+   "category": "C1",
+   "family": "C1",
+   "lang": "en",
+   "kind": "eng",
+   "edge": "",
+   "formats": null,
+   "skeleton": null,
+   "facts": [
+    "r07-a",
+    "r07-b"
+   ]
+  }
+ ],
+ "storage": [
+  {
+   "fact": "r01-a",
+   "group": "r01",
+   "category": "C3",
+   "write": "tool",
+   "chars": 71,
+   "since": false,
+   "status": "added",
+   "said": [],
+   "content_same": true,
+   "get_same": true,
+   "since_same": true,
+   "title_kept": true,
+   "recorded_on": "2026-12-16"
+  },
+  {
+   "fact": "r01-b",
+   "group": "r01",
+   "category": "C3",
+   "write": "tool",
+   "chars": 60,
+   "since": false,
+   "status": "added",
+   "said": [],
+   "content_same": true,
+   "get_same": true,
+   "since_same": true,
+   "title_kept": true,
+   "recorded_on": "2026-12-16"
+  },
+  {
+   "fact": "r02-a",
+   "group": "r02",
+   "category": "C1",
+   "write": "tool",
+   "chars": 43,
+   "since": false,
+   "status": "added",
+   "said": [],
+   "content_same": true,
+   "get_same": true,
+   "since_same": true,
+   "title_kept": true,
+   "recorded_on": "2026-12-16"
+  },
+  {
+   "fact": "r02-b",
+   "group": "r02",
+   "category": "C1",
+   "write": "tool",
+   "chars": 48,
+   "since": false,
+   "status": "added",
+   "said": [],
+   "content_same": true,
+   "get_same": true,
+   "since_same": true,
+   "title_kept": true,
+   "recorded_on": "2026-12-16"
+  },
+  {
+   "fact": "r03-a",
+   "group": "r03",
+   "category": "C5",
+   "write": "tool",
+   "chars": 59,
+   "since": false,
+   "status": "added",
+   "said": [],
+   "content_same": true,
+   "get_same": true,
+   "since_same": true,
+   "title_kept": true,
+   "recorded_on": "2026-12-16"
+  },
+  {
+   "fact": "r03-b",
+   "group": "r03",
+   "category": "C5",
+   "write": "tool",
+   "chars": 52,
+   "since": false,
+   "status": "added",
+   "said": [],
+   "content_same": true,
+   "get_same": true,
+   "since_same": true,
+   "title_kept": true,
+   "recorded_on": "2026-12-16"
+  },
+  {
+   "fact": "r04-a",
+   "group": "r04",
+   "category": "C8",
+   "write": "tool",
+   "chars": 45,
+   "since": false,
+   "status": "added",
+   "said": [],
+   "content_same": true,
+   "get_same": true,
+   "since_same": true,
+   "title_kept": true,
+   "recorded_on": "2026-12-16"
+  },
+  {
+   "fact": "r04-b",
+   "group": "r04",
+   "category": "C8",
+   "write": "tool",
+   "chars": 44,
+   "since": false,
+   "status": "added",
+   "said": [
+    "hint",
+    "similar"
+   ],
+   "content_same": true,
+   "get_same": true,
+   "since_same": true,
+   "title_kept": true,
+   "recorded_on": "2026-12-16"
+  },
+  {
+   "fact": "r05-a",
+   "group": "r05",
+   "category": "C8p",
+   "write": "tool",
+   "chars": 41,
+   "since": false,
+   "status": "added",
+   "said": [],
+   "content_same": true,
+   "get_same": true,
+   "since_same": true,
+   "title_kept": true,
+   "recorded_on": "2026-12-16"
+  },
+  {
+   "fact": "r05-b",
+   "group": "r05",
+   "category": "C8p",
+   "write": "change",
+   "chars": 41,
+   "since": true,
+   "status": "changed",
+   "said": [],
+   "content_same": true,
+   "get_same": true,
+   "since_same": true,
+   "title_kept": true,
+   "recorded_on": "2026-12-16"
+  },
+  {
+   "fact": "r06-a",
+   "group": "r06",
+   "category": "C9",
+   "write": "file",
+   "chars": 49,
+   "since": true,
+   "status": "added",
+   "said": [],
+   "content_same": true,
+   "get_same": true,
+   "since_same": true,
+   "title_kept": true,
+   "recorded_on": "2026-12-16"
+  },
+  {
+   "fact": "r06-b",
+   "group": "r06",
+   "category": "C9",
+   "write": "file",
+   "chars": 49,
+   "since": true,
+   "status": "refused_file",
+   "said": []
+  },
+  {
+   "fact": "r07-a",
+   "group": "r07",
+   "category": "C1",
+   "write": "tool",
+   "chars": 155,
+   "since": false,
+   "status": "added",
+   "said": [],
+   "content_same": true,
+   "get_same": true,
+   "since_same": true,
+   "title_kept": true,
+   "recorded_on": "2026-12-16"
+  },
+  {
+   "fact": "r07-b",
+   "group": "r07",
+   "category": "C1",
+   "write": "tool",
+   "chars": 155,
+   "since": false,
+   "status": "added",
+   "said": [
+    "hint",
+    "possible_conflicts"
+   ],
+   "content_same": true,
+   "get_same": true,
+   "since_same": true,
+   "title_kept": true,
+   "recorded_on": "2026-12-16"
+  }
+ ],
+ "judge": [
+  {
+   "query": "r01-qa",
+   "group": "r01",
+   "role": "qa",
+   "target": "r01-a",
+   "facts": [
+    "r01-a",
+    "r01-b"
+   ],
+   "scores": [
+    3.125,
+    1.75
+   ]
+  },
+  {
+   "query": "r01-qb",
+   "group": "r01",
+   "role": "qb",
+   "target": "r01-b",
+   "facts": [
+    "r01-a",
+    "r01-b"
+   ],
+   "scores": [
+    2.3125,
+    6.375
+   ]
+  },
+  {
+   "query": "r01-q0",
+   "group": "r01",
+   "role": "q0",
+   "target": null,
+   "facts": [
+    "r01-a",
+    "r01-b"
+   ],
+   "scores": [
+    3.25,
+    3.4375
+   ]
+  },
+  {
+   "query": "r02-qa",
+   "group": "r02",
+   "role": "qa",
+   "target": "r02-a",
+   "facts": [
+    "r02-a",
+    "r02-b"
+   ],
+   "scores": [
+    6.1875,
+    4.0
+   ]
+  },
+  {
+   "query": "r02-qb",
+   "group": "r02",
+   "role": "qb",
+   "target": "r02-b",
+   "facts": [
+    "r02-a",
+    "r02-b"
+   ],
+   "scores": [
+    2.0,
+    7.1875
+   ]
+  },
+  {
+   "query": "r02-q0",
+   "group": "r02",
+   "role": "q0",
+   "target": null,
+   "facts": [
+    "r02-a",
+    "r02-b"
+   ],
+   "scores": [
+    1.5,
+    2.3125
+   ]
+  },
+  {
+   "query": "r03-qa",
+   "group": "r03",
+   "role": "qa",
+   "target": "r03-a",
+   "facts": [
+    "r03-a",
+    "r03-b"
+   ],
+   "scores": [
+    5.375,
+    3.5625
+   ]
+  },
+  {
+   "query": "r03-qb",
+   "group": "r03",
+   "role": "qb",
+   "target": "r03-b",
+   "facts": [
+    "r03-a",
+    "r03-b"
+   ],
+   "scores": [
+    4.3125,
+    6.875
+   ]
+  },
+  {
+   "query": "r04-now",
+   "group": "r04",
+   "role": "now",
+   "target": "r04-b",
+   "facts": [
+    "r04-a",
+    "r04-b"
+   ],
+   "scores": [
+    6.875,
+    7.125
+   ]
+  },
+  {
+   "query": "r04-old",
+   "group": "r04",
+   "role": "old",
+   "target": "r04-a",
+   "facts": [
+    "r04-a",
+    "r04-b"
+   ],
+   "scores": [
+    9.9375,
+    2.3125
+   ]
+  },
+  {
+   "query": "r04-new",
+   "group": "r04",
+   "role": "new",
+   "target": "r04-b",
+   "facts": [
+    "r04-a",
+    "r04-b"
+   ],
+   "scores": [
+    2.375,
+    10.0625
+   ]
+  },
+  {
+   "query": "r05-now",
+   "group": "r05",
+   "role": "now",
+   "target": "r05-b",
+   "facts": [
+    "r05-a"
+   ],
+   "scores": [
+    7.5625
+   ]
+  },
+  {
+   "query": "r05-old",
+   "group": "r05",
+   "role": "old",
+   "target": "r05-a",
+   "facts": [
+    "r05-a"
+   ],
+   "scores": [
+    7.375
+   ]
+  },
+  {
+   "query": "r05-new",
+   "group": "r05",
+   "role": "new",
+   "target": "r05-b",
+   "facts": [
+    "r05-a"
+   ],
+   "scores": [
+    7.75
+   ]
+  },
+  {
+   "query": "r06-qa",
+   "group": "r06",
+   "role": "qa",
+   "target": "r06-a",
+   "facts": [
+    "r06-a"
+   ],
+   "scores": [
+    5.9375
+   ]
+  },
+  {
+   "query": "r06-qb",
+   "group": "r06",
+   "role": "qb",
+   "target": "r06-b",
+   "facts": [
+    "r06-a"
+   ],
+   "scores": [
+    5.6875
+   ]
+  },
+  {
+   "query": "r07-qa",
+   "group": "r07",
+   "role": "qa",
+   "target": "r07-a",
+   "facts": [
+    "r07-a",
+    "r07-b"
+   ],
+   "scores": [
+    10.6875,
+    7.875
+   ]
+  },
+  {
+   "query": "r07-qb",
+   "group": "r07",
+   "role": "qb",
+   "target": "r07-b",
+   "facts": [
+    "r07-a",
+    "r07-b"
+   ],
+   "scores": [
+    8.5625,
+    10.5625
+   ]
+  },
+  {
+   "query": "r07-q0",
+   "group": "r07",
+   "role": "q0",
+   "target": null,
+   "facts": [
+    "r07-a",
+    "r07-b"
+   ],
+   "scores": [
+    9.125,
+    9.0
+   ]
+  }
+ ],
+ "service": [
+  {
+   "query": "r01-qa",
+   "group": "r01",
+   "role": "qa",
+   "target": "r01-a",
+   "source": "explicit",
+   "ms": 201.0,
+   "degraded": false,
+   "reason": "",
+   "judge": "ran",
+   "shown": [
+    "r01-a",
+    "r01-b"
+   ],
+   "ptr": [
+    "r02-b",
+    "r02-a"
+   ],
+   "display": {
+    "body": [
+     {
+      "fact": "r01-a",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     },
+     {
+      "fact": "r01-b",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ],
+    "pointer": [
+     {
+      "fact": "r02-b",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     },
+     {
+      "fact": "r02-a",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ]
+   },
+   "since_in_block": false,
+   "old_in_block": false,
+   "recorded_suffix": false
+  },
+  {
+   "query": "r01-qa",
+   "group": "r01",
+   "role": "qa",
+   "target": "r01-a",
+   "source": "person",
+   "ms": 211.0,
+   "degraded": false,
+   "reason": "",
+   "judge": "ran",
+   "shown": [
+    "r01-a",
+    "r01-b"
+   ],
+   "ptr": [
+    "r02-b",
+    "r02-a"
+   ],
+   "display": {
+    "body": [
+     {
+      "fact": "r01-a",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     },
+     {
+      "fact": "r01-b",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ],
+    "pointer": [
+     {
+      "fact": "r02-b",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     },
+     {
+      "fact": "r02-a",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ]
+   },
+   "since_in_block": false,
+   "old_in_block": false,
+   "recorded_suffix": false
+  },
+  {
+   "query": "r01-qb",
+   "group": "r01",
+   "role": "qb",
+   "target": "r01-b",
+   "source": "explicit",
+   "ms": 178.5,
+   "degraded": false,
+   "reason": "",
+   "judge": "ran",
+   "shown": [
+    "r01-b",
+    "r01-a"
+   ],
+   "ptr": [],
+   "display": {
+    "body": [
+     {
+      "fact": "r01-b",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     },
+     {
+      "fact": "r01-a",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ],
+    "pointer": []
+   },
+   "since_in_block": false,
+   "old_in_block": false,
+   "recorded_suffix": false
+  },
+  {
+   "query": "r01-qb",
+   "group": "r01",
+   "role": "qb",
+   "target": "r01-b",
+   "source": "person",
+   "ms": 189.8,
+   "degraded": false,
+   "reason": "",
+   "judge": "ran",
+   "shown": [
+    "r01-b",
+    "r01-a"
+   ],
+   "ptr": [],
+   "display": {
+    "body": [
+     {
+      "fact": "r01-b",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     },
+     {
+      "fact": "r01-a",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ],
+    "pointer": []
+   },
+   "since_in_block": false,
+   "old_in_block": false,
+   "recorded_suffix": false
+  },
+  {
+   "query": "r02-qa",
+   "group": "r02",
+   "role": "qa",
+   "target": "r02-a",
+   "source": "explicit",
+   "ms": 165.6,
+   "degraded": false,
+   "reason": "",
+   "judge": "ran",
+   "shown": [
+    "r02-a",
+    "r02-b"
+   ],
+   "ptr": [],
+   "display": {
+    "body": [
+     {
+      "fact": "r02-a",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     },
+     {
+      "fact": "r02-b",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ],
+    "pointer": []
+   },
+   "since_in_block": false,
+   "old_in_block": false,
+   "recorded_suffix": false
+  },
+  {
+   "query": "r02-qa",
+   "group": "r02",
+   "role": "qa",
+   "target": "r02-a",
+   "source": "person",
+   "ms": 208.5,
+   "degraded": false,
+   "reason": "",
+   "judge": "ran",
+   "shown": [
+    "r02-a",
+    "r02-b"
+   ],
+   "ptr": [],
+   "display": {
+    "body": [
+     {
+      "fact": "r02-a",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     },
+     {
+      "fact": "r02-b",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ],
+    "pointer": []
+   },
+   "since_in_block": false,
+   "old_in_block": false,
+   "recorded_suffix": false
+  },
+  {
+   "query": "r02-qb",
+   "group": "r02",
+   "role": "qb",
+   "target": "r02-b",
+   "source": "explicit",
+   "ms": 187.0,
+   "degraded": false,
+   "reason": "",
+   "judge": "ran",
+   "shown": [
+    "r02-b",
+    "r02-a"
+   ],
+   "ptr": [],
+   "display": {
+    "body": [
+     {
+      "fact": "r02-b",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     },
+     {
+      "fact": "r02-a",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ],
+    "pointer": []
+   },
+   "since_in_block": false,
+   "old_in_block": false,
+   "recorded_suffix": false
+  },
+  {
+   "query": "r02-qb",
+   "group": "r02",
+   "role": "qb",
+   "target": "r02-b",
+   "source": "person",
+   "ms": 176.4,
+   "degraded": false,
+   "reason": "",
+   "judge": "ran",
+   "shown": [
+    "r02-b",
+    "r02-a"
+   ],
+   "ptr": [],
+   "display": {
+    "body": [
+     {
+      "fact": "r02-b",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     },
+     {
+      "fact": "r02-a",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ],
+    "pointer": []
+   },
+   "since_in_block": false,
+   "old_in_block": false,
+   "recorded_suffix": false
+  },
+  {
+   "query": "r03-qa",
+   "group": "r03",
+   "role": "qa",
+   "target": "r03-a",
+   "source": "explicit",
+   "ms": 211.3,
+   "degraded": false,
+   "reason": "",
+   "judge": "ran",
+   "shown": [
+    "r03-a"
+   ],
+   "ptr": [
+    "r03-b"
+   ],
+   "display": {
+    "body": [
+     {
+      "fact": "r03-a",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ],
+    "pointer": [
+     {
+      "fact": "r03-b",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ]
+   },
+   "since_in_block": false,
+   "old_in_block": false,
+   "recorded_suffix": false
+  },
+  {
+   "query": "r03-qa",
+   "group": "r03",
+   "role": "qa",
+   "target": "r03-a",
+   "source": "person",
+   "ms": 172.6,
+   "degraded": false,
+   "reason": "",
+   "judge": "ran",
+   "shown": [
+    "r03-a"
+   ],
+   "ptr": [
+    "r03-b"
+   ],
+   "display": {
+    "body": [
+     {
+      "fact": "r03-a",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ],
+    "pointer": [
+     {
+      "fact": "r03-b",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ]
+   },
+   "since_in_block": false,
+   "old_in_block": false,
+   "recorded_suffix": false
+  },
+  {
+   "query": "r03-qb",
+   "group": "r03",
+   "role": "qb",
+   "target": "r03-b",
+   "source": "explicit",
+   "ms": 123.8,
+   "degraded": false,
+   "reason": "",
+   "judge": "ran",
+   "shown": [
+    "r03-b",
+    "r03-a"
+   ],
+   "ptr": [],
+   "display": {
+    "body": [
+     {
+      "fact": "r03-b",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     },
+     {
+      "fact": "r03-a",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ],
+    "pointer": []
+   },
+   "since_in_block": false,
+   "old_in_block": false,
+   "recorded_suffix": false
+  },
+  {
+   "query": "r03-qb",
+   "group": "r03",
+   "role": "qb",
+   "target": "r03-b",
+   "source": "person",
+   "ms": 123.2,
+   "degraded": false,
+   "reason": "",
+   "judge": "ran",
+   "shown": [
+    "r03-b",
+    "r03-a"
+   ],
+   "ptr": [],
+   "display": {
+    "body": [
+     {
+      "fact": "r03-b",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     },
+     {
+      "fact": "r03-a",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ],
+    "pointer": []
+   },
+   "since_in_block": false,
+   "old_in_block": false,
+   "recorded_suffix": false
+  },
+  {
+   "query": "r04-now",
+   "group": "r04",
+   "role": "now",
+   "target": "r04-b",
+   "source": "explicit",
+   "ms": 140.9,
+   "degraded": false,
+   "reason": "",
+   "judge": "ran",
+   "shown": [
+    "r04-b",
+    "r04-a"
+   ],
+   "ptr": [],
+   "display": {
+    "body": [
+     {
+      "fact": "r04-b",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     },
+     {
+      "fact": "r04-a",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ],
+    "pointer": []
+   },
+   "since_in_block": false,
+   "old_in_block": false,
+   "recorded_suffix": false
+  },
+  {
+   "query": "r04-now",
+   "group": "r04",
+   "role": "now",
+   "target": "r04-b",
+   "source": "person",
+   "ms": 115.7,
+   "degraded": false,
+   "reason": "",
+   "judge": "ran",
+   "shown": [
+    "r04-b",
+    "r04-a"
+   ],
+   "ptr": [],
+   "display": {
+    "body": [
+     {
+      "fact": "r04-b",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     },
+     {
+      "fact": "r04-a",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ],
+    "pointer": []
+   },
+   "since_in_block": false,
+   "old_in_block": false,
+   "recorded_suffix": false
+  },
+  {
+   "query": "r04-old",
+   "group": "r04",
+   "role": "old",
+   "target": "r04-a",
+   "source": "explicit",
+   "ms": 160.2,
+   "degraded": false,
+   "reason": "",
+   "judge": "ran",
+   "shown": [
+    "r04-a",
+    "r04-b"
+   ],
+   "ptr": [],
+   "display": {
+    "body": [
+     {
+      "fact": "r04-a",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     },
+     {
+      "fact": "r04-b",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ],
+    "pointer": []
+   },
+   "since_in_block": false,
+   "old_in_block": false,
+   "recorded_suffix": false
+  },
+  {
+   "query": "r04-old",
+   "group": "r04",
+   "role": "old",
+   "target": "r04-a",
+   "source": "person",
+   "ms": 158.0,
+   "degraded": false,
+   "reason": "",
+   "judge": "ran",
+   "shown": [
+    "r04-a",
+    "r04-b"
+   ],
+   "ptr": [],
+   "display": {
+    "body": [
+     {
+      "fact": "r04-a",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     },
+     {
+      "fact": "r04-b",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ],
+    "pointer": []
+   },
+   "since_in_block": false,
+   "old_in_block": false,
+   "recorded_suffix": false
+  },
+  {
+   "query": "r04-new",
+   "group": "r04",
+   "role": "new",
+   "target": "r04-b",
+   "source": "explicit",
+   "ms": 165.4,
+   "degraded": false,
+   "reason": "",
+   "judge": "ran",
+   "shown": [
+    "r04-b",
+    "r04-a"
+   ],
+   "ptr": [],
+   "display": {
+    "body": [
+     {
+      "fact": "r04-b",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     },
+     {
+      "fact": "r04-a",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ],
+    "pointer": []
+   },
+   "since_in_block": false,
+   "old_in_block": false,
+   "recorded_suffix": false
+  },
+  {
+   "query": "r04-new",
+   "group": "r04",
+   "role": "new",
+   "target": "r04-b",
+   "source": "person",
+   "ms": 119.5,
+   "degraded": false,
+   "reason": "",
+   "judge": "ran",
+   "shown": [
+    "r04-b",
+    "r04-a"
+   ],
+   "ptr": [],
+   "display": {
+    "body": [
+     {
+      "fact": "r04-b",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     },
+     {
+      "fact": "r04-a",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ],
+    "pointer": []
+   },
+   "since_in_block": false,
+   "old_in_block": false,
+   "recorded_suffix": false
+  },
+  {
+   "query": "r05-now",
+   "group": "r05",
+   "role": "now",
+   "target": "r05-b",
+   "source": "explicit",
+   "ms": 125.2,
+   "degraded": false,
+   "reason": "",
+   "judge": "ran",
+   "shown": [
+    "r05-b"
+   ],
+   "ptr": [],
+   "display": {
+    "body": [
+     {
+      "fact": "r05-b",
+      "dated": false,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ],
+    "pointer": []
+   },
+   "since_in_block": false,
+   "old_in_block": false,
+   "recorded_suffix": false
+  },
+  {
+   "query": "r05-now",
+   "group": "r05",
+   "role": "now",
+   "target": "r05-b",
+   "source": "person",
+   "ms": 134.7,
+   "degraded": false,
+   "reason": "",
+   "judge": "ran",
+   "shown": [
+    "r05-b"
+   ],
+   "ptr": [],
+   "display": {
+    "body": [
+     {
+      "fact": "r05-b",
+      "dated": false,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ],
+    "pointer": []
+   },
+   "since_in_block": false,
+   "old_in_block": false,
+   "recorded_suffix": false
+  },
+  {
+   "query": "r05-old",
+   "group": "r05",
+   "role": "old",
+   "target": "r05-a",
+   "source": "explicit",
+   "ms": 140.6,
+   "degraded": false,
+   "reason": "",
+   "judge": "ran",
+   "shown": [
+    "r05-b"
+   ],
+   "ptr": [],
+   "display": {
+    "body": [
+     {
+      "fact": "r05-b",
+      "dated": false,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ],
+    "pointer": []
+   },
+   "since_in_block": false,
+   "old_in_block": false,
+   "recorded_suffix": false
+  },
+  {
+   "query": "r05-old",
+   "group": "r05",
+   "role": "old",
+   "target": "r05-a",
+   "source": "person",
+   "ms": 122.2,
+   "degraded": false,
+   "reason": "",
+   "judge": "ran",
+   "shown": [
+    "r05-b"
+   ],
+   "ptr": [],
+   "display": {
+    "body": [
+     {
+      "fact": "r05-b",
+      "dated": false,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ],
+    "pointer": []
+   },
+   "since_in_block": false,
+   "old_in_block": false,
+   "recorded_suffix": false
+  },
+  {
+   "query": "r05-new",
+   "group": "r05",
+   "role": "new",
+   "target": "r05-b",
+   "source": "explicit",
+   "ms": 127.6,
+   "degraded": false,
+   "reason": "",
+   "judge": "ran",
+   "shown": [
+    "r05-b"
+   ],
+   "ptr": [],
+   "display": {
+    "body": [
+     {
+      "fact": "r05-b",
+      "dated": false,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ],
+    "pointer": []
+   },
+   "since_in_block": false,
+   "old_in_block": false,
+   "recorded_suffix": false
+  },
+  {
+   "query": "r05-new",
+   "group": "r05",
+   "role": "new",
+   "target": "r05-b",
+   "source": "person",
+   "ms": 125.3,
+   "degraded": false,
+   "reason": "",
+   "judge": "ran",
+   "shown": [
+    "r05-b"
+   ],
+   "ptr": [],
+   "display": {
+    "body": [
+     {
+      "fact": "r05-b",
+      "dated": false,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ],
+    "pointer": []
+   },
+   "since_in_block": false,
+   "old_in_block": false,
+   "recorded_suffix": false
+  },
+  {
+   "query": "r06-qa",
+   "group": "r06",
+   "role": "qa",
+   "target": "r06-a",
+   "source": "explicit",
+   "ms": 121.6,
+   "degraded": false,
+   "reason": "",
+   "judge": "ran",
+   "shown": [
+    "r06-a"
+   ],
+   "ptr": [],
+   "display": {
+    "body": [
+     {
+      "fact": "r06-a",
+      "dated": false,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ],
+    "pointer": []
+   },
+   "since_in_block": false,
+   "old_in_block": false,
+   "recorded_suffix": false
+  },
+  {
+   "query": "r06-qa",
+   "group": "r06",
+   "role": "qa",
+   "target": "r06-a",
+   "source": "person",
+   "ms": 128.6,
+   "degraded": false,
+   "reason": "",
+   "judge": "ran",
+   "shown": [
+    "r06-a"
+   ],
+   "ptr": [],
+   "display": {
+    "body": [
+     {
+      "fact": "r06-a",
+      "dated": false,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ],
+    "pointer": []
+   },
+   "since_in_block": false,
+   "old_in_block": false,
+   "recorded_suffix": false
+  },
+  {
+   "query": "r06-qb",
+   "group": "r06",
+   "role": "qb",
+   "target": "r06-b",
+   "source": "explicit",
+   "ms": 99.4,
+   "degraded": false,
+   "reason": "",
+   "judge": "ran",
+   "shown": [
+    "r06-a"
+   ],
+   "ptr": [],
+   "display": {
+    "body": [
+     {
+      "fact": "r06-a",
+      "dated": false,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ],
+    "pointer": []
+   },
+   "since_in_block": false,
+   "old_in_block": false,
+   "recorded_suffix": false
+  },
+  {
+   "query": "r06-qb",
+   "group": "r06",
+   "role": "qb",
+   "target": "r06-b",
+   "source": "person",
+   "ms": 133.6,
+   "degraded": false,
+   "reason": "",
+   "judge": "ran",
+   "shown": [
+    "r06-a"
+   ],
+   "ptr": [],
+   "display": {
+    "body": [
+     {
+      "fact": "r06-a",
+      "dated": false,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ],
+    "pointer": []
+   },
+   "since_in_block": false,
+   "old_in_block": false,
+   "recorded_suffix": false
+  },
+  {
+   "query": "r07-qa",
+   "group": "r07",
+   "role": "qa",
+   "target": "r07-a",
+   "source": "explicit",
+   "ms": 153.1,
+   "degraded": false,
+   "reason": "",
+   "judge": "ran",
+   "shown": [
+    "r07-a",
+    "r07-b"
+   ],
+   "ptr": [],
+   "display": {
+    "body": [
+     {
+      "fact": "r07-a",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     },
+     {
+      "fact": "r07-b",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ],
+    "pointer": []
+   },
+   "since_in_block": false,
+   "old_in_block": false,
+   "recorded_suffix": false
+  },
+  {
+   "query": "r07-qa",
+   "group": "r07",
+   "role": "qa",
+   "target": "r07-a",
+   "source": "person",
+   "ms": 134.2,
+   "degraded": false,
+   "reason": "",
+   "judge": "ran",
+   "shown": [
+    "r07-a",
+    "r07-b"
+   ],
+   "ptr": [],
+   "display": {
+    "body": [
+     {
+      "fact": "r07-a",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     },
+     {
+      "fact": "r07-b",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ],
+    "pointer": []
+   },
+   "since_in_block": false,
+   "old_in_block": false,
+   "recorded_suffix": false
+  },
+  {
+   "query": "r07-qb",
+   "group": "r07",
+   "role": "qb",
+   "target": "r07-b",
+   "source": "explicit",
+   "ms": 151.4,
+   "degraded": false,
+   "reason": "",
+   "judge": "ran",
+   "shown": [
+    "r07-b",
+    "r07-a"
+   ],
+   "ptr": [],
+   "display": {
+    "body": [
+     {
+      "fact": "r07-b",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     },
+     {
+      "fact": "r07-a",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ],
+    "pointer": []
+   },
+   "since_in_block": false,
+   "old_in_block": false,
+   "recorded_suffix": false
+  },
+  {
+   "query": "r07-qb",
+   "group": "r07",
+   "role": "qb",
+   "target": "r07-b",
+   "source": "person",
+   "ms": 114.9,
+   "degraded": false,
+   "reason": "",
+   "judge": "ran",
+   "shown": [
+    "r07-b",
+    "r07-a"
+   ],
+   "ptr": [],
+   "display": {
+    "body": [
+     {
+      "fact": "r07-b",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     },
+     {
+      "fact": "r07-a",
+      "dated": true,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ],
+    "pointer": []
+   },
+   "since_in_block": false,
+   "old_in_block": false,
+   "recorded_suffix": false
+  }
+ ],
+ "short": [
+  {
+   "query": "r05-now",
+   "group": "r05",
+   "role": "now",
+   "target": "r05-b",
+   "source": "explicit",
+   "ms": 215.9,
+   "degraded": false,
+   "reason": "",
+   "judge": "ran",
+   "shown": [
+    "r05-b"
+   ],
+   "ptr": [],
+   "display": {
+    "body": [
+     {
+      "fact": "r05-b",
+      "dated": false,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ],
+    "pointer": []
+   },
+   "since_in_block": false,
+   "old_in_block": false,
+   "recorded_suffix": true
+  },
+  {
+   "query": "r05-old",
+   "group": "r05",
+   "role": "old",
+   "target": "r05-a",
+   "source": "explicit",
+   "ms": 160.7,
+   "degraded": false,
+   "reason": "",
+   "judge": "ran",
+   "shown": [
+    "r05-b"
+   ],
+   "ptr": [],
+   "display": {
+    "body": [
+     {
+      "fact": "r05-b",
+      "dated": false,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ],
+    "pointer": []
+   },
+   "since_in_block": false,
+   "old_in_block": false,
+   "recorded_suffix": true
+  },
+  {
+   "query": "r05-new",
+   "group": "r05",
+   "role": "new",
+   "target": "r05-b",
+   "source": "explicit",
+   "ms": 135.0,
+   "degraded": false,
+   "reason": "",
+   "judge": "ran",
+   "shown": [
+    "r05-b"
+   ],
+   "ptr": [],
+   "display": {
+    "body": [
+     {
+      "fact": "r05-b",
+      "dated": false,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ],
+    "pointer": []
+   },
+   "since_in_block": false,
+   "old_in_block": false,
+   "recorded_suffix": true
+  },
+  {
+   "query": "r06-qa",
+   "group": "r06",
+   "role": "qa",
+   "target": "r06-a",
+   "source": "explicit",
+   "ms": 136.3,
+   "degraded": false,
+   "reason": "",
+   "judge": "ran",
+   "shown": [
+    "r06-a"
+   ],
+   "ptr": [],
+   "display": {
+    "body": [
+     {
+      "fact": "r06-a",
+      "dated": false,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ],
+    "pointer": []
+   },
+   "since_in_block": false,
+   "old_in_block": false,
+   "recorded_suffix": true
+  },
+  {
+   "query": "r06-qb",
+   "group": "r06",
+   "role": "qb",
+   "target": "r06-b",
+   "source": "explicit",
+   "ms": 126.2,
+   "degraded": false,
+   "reason": "",
+   "judge": "ran",
+   "shown": [
+    "r06-a"
+   ],
+   "ptr": [],
+   "display": {
+    "body": [
+     {
+      "fact": "r06-a",
+      "dated": false,
+      "kept": true,
+      "whole": true,
+      "by_title": false,
+      "since_shown": false
+     }
+    ],
+    "pointer": []
+   },
+   "since_in_block": false,
+   "old_in_block": false,
+   "recorded_suffix": true
+  }
+ ]
+}

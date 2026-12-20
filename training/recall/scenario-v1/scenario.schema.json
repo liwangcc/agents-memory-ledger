@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "scenario-v1 · 一行一场景，适用于交叉复核和独立盲测",
+  "description": "文件用途和作者由外部清单声明。引用、完整笛卡尔积、无存疑、跨场景隔离和语义复核由封存程序检查。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "scenario_id",
+    "facts",
+    "queries",
+    "pairs"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "scenario-v1"
+    },
+    "scenario_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{2,39}$"
+    },
+    "facts": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 5,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/fact"
+      }
+    },
+    "queries": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 6,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/query"
+      }
+    },
+    "pairs": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 30,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/pair"
+      }
+    }
+  },
+  "$defs": {
+    "fid": {
+      "type": "string",
+      "pattern": "^f[1-5]$"
+    },
+    "qid": {
+      "type": "string",
+      "pattern": "^q[1-6]$"
+    },
+    "fact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fact_id",
+        "lang",
+        "title",
+        "content",
+        "keywords"
+      ],
+      "properties": {
+        "fact_id": {
+          "$ref": "#/$defs/fid"
+        },
+        "lang": {
+          "enum": [
+            "zh",
+            "en"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^(?![ ,;])(?!.*[ ,;]$)(?!.*[,，\\r\\n\\t])(?!.*(?:<\\||\\|>)).+$"
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^(?!\\s)(?!.*\\s$)(?!.*[\\r\\n\\t])(?!.*(?:<\\||\\|>)).+$"
+        },
+        "keywords": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 6,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^(?![ ,;])(?!.*[ ,;]$)(?!.*[,，\\r\\n\\t])(?!.*(?:<\\||\\|>)).+$"
+          }
+        }
+      }
+    },
+    "query": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "query_id",
+        "lang",
+        "text",
+        "tags"
+      ],
+      "properties": {
+        "query_id": {
+          "$ref": "#/$defs/qid"
+        },
+        "lang": {
+          "enum": [
+            "zh",
+            "en"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "pattern": "^(?!\\s)(?!.*\\s$)(?!.*[\\r\\n\\t])(?!.*(?:<\\||\\|>)).+$"
+        },
+        "tags": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 9,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "aggregate",
+              "constraints",
+              "comparison",
+              "combine",
+              "action_stage",
+              "condition_state",
+              "low_overlap",
+              "cross_language",
+              "other"
+            ]
+          }
+        }
+      }
+    },
+    "pair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "query_id",
+        "fact_id",
+        "label",
+        "reason"
+      ],
+      "properties": {
+        "query_id": {
+          "$ref": "#/$defs/qid"
+        },
+        "fact_id": {
+          "$ref": "#/$defs/fid"
+        },
+        "label": {
+          "enum": [
+            "YES",
+            "NO",
+            "UNCERTAIN"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 280,
+          "pattern": "^(?!\\s)(?!.*\\s$)(?!.*[\\r\\n\\t])(?!.*(?:<\\||\\|>)).+$"
+        }
+      }
+    }
+  }
+}

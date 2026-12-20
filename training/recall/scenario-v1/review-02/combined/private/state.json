@@ -1,0 +1,30 @@
+{
+  "audit": [
+    "review-02/combined/private/audit.json",
+    "8a5c89b04a2fb870809448324e70c213001084c7a6916045c3e2ee80f0310bb2"
+  ],
+  "authors": {
+    "gemini": [
+      "review-02/private/gemini.jsonl",
+      "3b04ec534f883ad5927001be7d342265544b9c484715a3bd8eceaf35c2295402"
+    ],
+    "gpt": [
+      "review-02/private/gpt.jsonl",
+      "a76079763ef3d2c5c0abe5a2b61de7708d52916e884a0cfd96c6d1ea9040663c"
+    ]
+  },
+  "reconciliation": [
+    "review-02/combined/private/reconciliation.json",
+    "29f4a62b2c238adafccd9f881ba8c59503ac6bf409b302242bd7614d1accd112"
+  ],
+  "reviews": {
+    "gemini": [
+      "review-02/combined/gemini/review.jsonl",
+      "274b7bde4e4bfd1c3b33b0249ac811dc17e5dccdd60357dcc99b920d7ec64bb8"
+    ],
+    "gpt": [
+      "review-02/combined/gpt/review.jsonl",
+      "eff69f390cf1924319a55840c6fd87b1f5ae9dca5fa893161e71b5eb4fa0bf2b"
+    ]
+  }
+}

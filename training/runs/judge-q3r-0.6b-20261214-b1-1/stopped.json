@@ -1,0 +1,14 @@
+{
+  "files": {
+    "epoch-1/README.md": "613ec0410ba5fc559c5e4dcd461ea66df796096a44d21f10a0c1eddc839abe5c",
+    "epoch-1/adapter_config.json": "7aefb2b6809a56d8a1a5ed8068aaaba9397451b03ef84e8351e15965f6a27fe1",
+    "epoch-1/adapter_model.safetensors": "5ad93d1b28b7a040d618fde4d23edc30b6835eb340584f5372a8ddadd9648737",
+    "epoch-1/internal.json": "923f68bbb546c7364a0fb1a630dba8a8892737aa78fc8b7d3399b5681895542a",
+    "manifest.json": "6fe31156fc37831e2d267887576008661d5934e281bccedd715b97ac9e35f1da",
+    "train.log": "9cf1de29f091e7588404afbcb9b91dcee6d92a8a4d71722d19f410da4a047fb2"
+  },
+  "official_lock": "b53dceb87233f6482f7c48f1361b2997474035007e45b09ff7a0d86e8621f652",
+  "reason": "3080 access restored. No optimizer state in epoch checkpoint. Official fresh start on A trainer only.",
+  "selectable": false,
+  "status": "INTERRUPTED_DIAGNOSTIC_ONLY"
+}

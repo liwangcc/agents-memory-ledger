@@ -1,0 +1,253 @@
+{
+  "controls": {
+    "original": {
+      "n": 3,
+      "original_nonempty": 0,
+      "changed": 3
+    },
+    "day": {
+      "n": 3,
+      "original_nonempty": 0,
+      "changed": 3
+    },
+    "month": {
+      "n": 3,
+      "original_nonempty": 0,
+      "changed": 0
+    },
+    "year": {
+      "n": 3,
+      "original_nonempty": 1,
+      "changed": 0
+    },
+    "person": {
+      "n": 3,
+      "original_nonempty": 0,
+      "changed": 0
+    }
+  },
+  "replay": {
+    "any_day": {
+      "changes": 26,
+      "valid": 21,
+      "hits": 13,
+      "delta_f1_points": 0.595801957146495,
+      "adv_new": 5,
+      "refusal_delta": -1
+    },
+    "match_day_if_given": {
+      "changes": 17,
+      "valid": 15,
+      "hits": 9,
+      "delta_f1_points": 0.4139837753283131,
+      "adv_new": 2,
+      "refusal_delta": -1
+    },
+    "same_day": {
+      "changes": 11,
+      "valid": 9,
+      "hits": 6,
+      "delta_f1_points": 0.28411364545818324,
+      "adv_new": 2,
+      "refusal_delta": -1
+    },
+    "different_day": {
+      "changes": 9,
+      "valid": 6,
+      "hits": 4,
+      "delta_f1_points": 0.18181818181818182,
+      "adv_new": 3,
+      "refusal_delta": 0
+    },
+    "month_only": {
+      "changes": 6,
+      "valid": 6,
+      "hits": 3,
+      "delta_f1_points": 0.12987012987012986
+    }
+  },
+  "cases": [
+    {
+      "index": 1,
+      "qid": "47",
+      "day": "1",
+      "stamp": "2023-02-01",
+      "kept": true
+    },
+    {
+      "index": 1,
+      "qid": "63",
+      "day": "23",
+      "stamp": "2023-05-27",
+      "kept": false
+    },
+    {
+      "index": 1,
+      "qid": "87",
+      "day": "1",
+      "stamp": "2023-02-08",
+      "kept": false
+    },
+    {
+      "index": 3,
+      "qid": "9",
+      "day": null,
+      "stamp": "2022-01-21",
+      "kept": true
+    },
+    {
+      "index": 3,
+      "qid": "17",
+      "day": "1",
+      "stamp": "2022-05-02",
+      "kept": false
+    },
+    {
+      "index": 3,
+      "qid": "32",
+      "day": null,
+      "stamp": "2022-07-10",
+      "kept": true
+    },
+    {
+      "index": 3,
+      "qid": "65",
+      "day": null,
+      "stamp": "2022-11-07",
+      "kept": true
+    },
+    {
+      "index": 3,
+      "qid": "122",
+      "day": "25",
+      "stamp": "2022-05-25",
+      "kept": true
+    },
+    {
+      "index": 3,
+      "qid": "186",
+      "day": "9",
+      "stamp": "2022-11-04",
+      "kept": false
+    },
+    {
+      "index": 4,
+      "qid": "145",
+      "day": "1",
+      "stamp": "2023-12-01",
+      "kept": true
+    },
+    {
+      "index": 4,
+      "qid": "149",
+      "day": "8th",
+      "stamp": "2023-12-08",
+      "kept": true
+    },
+    {
+      "index": 4,
+      "qid": "150",
+      "day": "8th",
+      "stamp": "2023-12-08",
+      "kept": true
+    },
+    {
+      "index": 4,
+      "qid": "151",
+      "day": "11",
+      "stamp": "2023-12-11",
+      "kept": true
+    },
+    {
+      "index": 5,
+      "qid": "22",
+      "day": null,
+      "stamp": "2023-08-19",
+      "kept": true
+    },
+    {
+      "index": 5,
+      "qid": "99",
+      "day": "4th",
+      "stamp": "2023-10-04",
+      "kept": true
+    },
+    {
+      "index": 6,
+      "qid": "32",
+      "day": "12",
+      "stamp": "2022-07-22",
+      "kept": false
+    },
+    {
+      "index": 6,
+      "qid": "101",
+      "day": "9",
+      "stamp": "2022-07-09",
+      "kept": true
+    },
+    {
+      "index": 6,
+      "qid": "162",
+      "day": "9",
+      "stamp": "2022-07-09",
+      "kept": true
+    },
+    {
+      "index": 8,
+      "qid": "69",
+      "day": null,
+      "stamp": "2023-12-09",
+      "kept": true
+    },
+    {
+      "index": 8,
+      "qid": "104",
+      "day": "19",
+      "stamp": "2023-08-19",
+      "kept": true
+    },
+    {
+      "index": 8,
+      "qid": "110",
+      "day": null,
+      "stamp": "2023-08-27",
+      "kept": true
+    },
+    {
+      "index": 8,
+      "qid": "169",
+      "day": "19",
+      "stamp": "2023-08-19",
+      "kept": true
+    },
+    {
+      "index": 9,
+      "qid": "106",
+      "day": "1st",
+      "stamp": "2023-09-02",
+      "kept": false
+    },
+    {
+      "index": 9,
+      "qid": "108",
+      "day": "1st",
+      "stamp": "2023-09-02",
+      "kept": false
+    },
+    {
+      "index": 9,
+      "qid": "177",
+      "day": "1st",
+      "stamp": "2023-09-02",
+      "kept": false
+    },
+    {
+      "index": 9,
+      "qid": "179",
+      "day": "1st",
+      "stamp": "2023-09-02",
+      "kept": false
+    }
+  ]
+}

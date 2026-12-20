@@ -1,0 +1,966 @@
+{
+  "facts": [
+    {
+      "id": "D1:1",
+      "content": "2020-05-01 May Morgan bought a red violin at a local shop."
+    },
+    {
+      "id": "D1:2",
+      "content": "2020-05-01 May Taylor sold a blue violin at a market."
+    },
+    {
+      "id": "D1:3",
+      "content": "2020-10-08 June Morgan bought a blue camera at a local shop."
+    },
+    {
+      "id": "D1:4",
+      "content": "2020-10-08 June Taylor sold a green camera at a market."
+    },
+    {
+      "id": "D1:5",
+      "content": "2020-03-15 April Morgan bought a green laptop at a local shop."
+    },
+    {
+      "id": "D1:6",
+      "content": "2020-03-15 April Taylor sold a purple laptop at a market."
+    },
+    {
+      "id": "D1:7",
+      "content": "2020-08-22 Grace Morgan bought a purple bicycle at a local shop."
+    },
+    {
+      "id": "D1:8",
+      "content": "2020-08-22 Grace Taylor sold a yellow bicycle at a market."
+    },
+    {
+      "id": "D1:9",
+      "content": "2020-01-04 Oliver Morgan bought a yellow guitar at a local shop."
+    },
+    {
+      "id": "D1:10",
+      "content": "2020-01-04 Oliver Taylor sold a brown guitar at a market."
+    },
+    {
+      "id": "D1:11",
+      "content": "2020-06-11 Henry Morgan bought a brown printer at a local shop."
+    },
+    {
+      "id": "D1:12",
+      "content": "2020-06-11 Henry Taylor sold a gray printer at a market."
+    },
+    {
+      "id": "D1:13",
+      "content": "2021-11-18 Ivy Morgan bought a gray keyboard at a local shop."
+    },
+    {
+      "id": "D1:14",
+      "content": "2021-11-18 Ivy Taylor sold a white keyboard at a market."
+    },
+    {
+      "id": "D1:15",
+      "content": "2021-04-25 Hugo Morgan bought a white suitcase at a local shop."
+    },
+    {
+      "id": "D1:16",
+      "content": "2021-04-25 Hugo Taylor sold a red suitcase at a market."
+    },
+    {
+      "id": "D1:17",
+      "content": "2021-09-07 David Morgan bought a red helmet at a local shop."
+    },
+    {
+      "id": "D1:18",
+      "content": "2021-09-07 David Taylor sold a blue helmet at a market."
+    },
+    {
+      "id": "D1:19",
+      "content": "2021-02-14 Ella Morgan bought a blue desk at a local shop."
+    },
+    {
+      "id": "D1:20",
+      "content": "2021-02-14 Ella Taylor sold a green desk at a market."
+    },
+    {
+      "id": "D1:21",
+      "content": "2021-07-21 Nora Morgan bought a green lamp at a local shop."
+    },
+    {
+      "id": "D1:22",
+      "content": "2021-07-21 Nora Taylor sold a purple lamp at a market."
+    },
+    {
+      "id": "D1:23",
+      "content": "2021-12-03 Daniel Morgan bought a purple watch at a local shop."
+    },
+    {
+      "id": "D1:24",
+      "content": "2021-12-03 Daniel Taylor sold a yellow watch at a market."
+    },
+    {
+      "id": "D1:25",
+      "content": "2022-05-10 Logan Morgan bought a yellow telescope at a local shop."
+    },
+    {
+      "id": "D1:26",
+      "content": "2022-05-10 Logan Taylor sold a brown telescope at a market."
+    },
+    {
+      "id": "D1:27",
+      "content": "2022-10-17 Leah Morgan bought a brown scooter at a local shop."
+    },
+    {
+      "id": "D1:28",
+      "content": "2022-10-17 Leah Taylor sold a gray scooter at a market."
+    },
+    {
+      "id": "D1:29",
+      "content": "2022-03-24 Lucas Morgan bought a gray tent at a local shop."
+    },
+    {
+      "id": "D1:30",
+      "content": "2022-03-24 Lucas Taylor sold a white tent at a market."
+    },
+    {
+      "id": "D1:31",
+      "content": "2022-08-06 Chloe Morgan bought a white radio at a local shop."
+    },
+    {
+      "id": "D1:32",
+      "content": "2022-08-06 Chloe Taylor sold a red radio at a market."
+    },
+    {
+      "id": "D1:33",
+      "content": "2022-01-13 Theo Morgan bought a red shelf at a local shop."
+    },
+    {
+      "id": "D1:34",
+      "content": "2022-01-13 Theo Taylor sold a blue shelf at a market."
+    },
+    {
+      "id": "D1:35",
+      "content": "2022-06-20 Oscar Morgan bought a blue jacket at a local shop."
+    },
+    {
+      "id": "D1:36",
+      "content": "2022-06-20 Oscar Taylor sold a green jacket at a market."
+    },
+    {
+      "id": "D1:37",
+      "content": "2023-11-02 Vera Morgan bought a green piano at a local shop."
+    },
+    {
+      "id": "D1:38",
+      "content": "2023-11-02 Vera Taylor sold a purple piano at a market."
+    },
+    {
+      "id": "D1:39",
+      "content": "2023-04-09 Maya Morgan bought a purple vase at a local shop."
+    },
+    {
+      "id": "D1:40",
+      "content": "2023-04-09 Maya Taylor sold a yellow vase at a market."
+    },
+    {
+      "id": "D1:41",
+      "content": "2023-09-16 Amelia Morgan bought a yellow mirror at a local shop."
+    },
+    {
+      "id": "D1:42",
+      "content": "2023-09-16 Amelia Taylor sold a brown mirror at a market."
+    },
+    {
+      "id": "D1:43",
+      "content": "2023-02-23 Mason Morgan bought a brown clock at a local shop."
+    },
+    {
+      "id": "D1:44",
+      "content": "2023-02-23 Mason Taylor sold a gray clock at a market."
+    },
+    {
+      "id": "D1:45",
+      "content": "2023-07-05 Mila Morgan bought a gray canoe at a local shop."
+    },
+    {
+      "id": "D1:46",
+      "content": "2023-07-05 Mila Taylor sold a white canoe at a market."
+    },
+    {
+      "id": "D1:47",
+      "content": "2023-12-12 Aaron Morgan bought a white backpack at a local shop."
+    },
+    {
+      "id": "D1:48",
+      "content": "2023-12-12 Aaron Taylor sold a red backpack at a market."
+    }
+  ],
+  "queries": [
+    {
+      "id": "exact/0",
+      "text": "What color was the violin that May Morgan bought on 1 May 2020?"
+    },
+    {
+      "id": "month/0",
+      "text": "What did May Morgan buy in May 2020?"
+    },
+    {
+      "id": "month-first/0",
+      "text": "Who bought a violin on May 1, 2020?"
+    },
+    {
+      "id": "wrong-day/0",
+      "text": "What color was the violin that May Morgan bought on 3 May 2020?"
+    },
+    {
+      "id": "wrong-year/0",
+      "text": "What did May Morgan buy in May 2019?"
+    },
+    {
+      "id": "wrong-event/0",
+      "text": "Who repaired a violin for May Morgan on 1 May 2020?"
+    },
+    {
+      "id": "namesake/0",
+      "text": "What did May Taylor buy on 1 May 2020?"
+    },
+    {
+      "id": "wrong-person/0",
+      "text": "What did May Bailey buy on 1 May 2020?"
+    },
+    {
+      "id": "exact/1",
+      "text": "What color was the camera that June Morgan bought on 8 October 2020?"
+    },
+    {
+      "id": "month/1",
+      "text": "What did June Morgan buy in October 2020?"
+    },
+    {
+      "id": "month-first/1",
+      "text": "Who bought a camera on October 8, 2020?"
+    },
+    {
+      "id": "wrong-day/1",
+      "text": "What color was the camera that June Morgan bought on 10 October 2020?"
+    },
+    {
+      "id": "wrong-year/1",
+      "text": "What did June Morgan buy in October 2019?"
+    },
+    {
+      "id": "wrong-event/1",
+      "text": "Who repaired a camera for June Morgan on 8 October 2020?"
+    },
+    {
+      "id": "namesake/1",
+      "text": "What did June Taylor buy on 8 October 2020?"
+    },
+    {
+      "id": "wrong-person/1",
+      "text": "What did June Bailey buy on 8 October 2020?"
+    },
+    {
+      "id": "exact/2",
+      "text": "What color was the laptop that April Morgan bought on 15 March 2020?"
+    },
+    {
+      "id": "month/2",
+      "text": "What did April Morgan buy in March 2020?"
+    },
+    {
+      "id": "month-first/2",
+      "text": "Who bought a laptop on March 15, 2020?"
+    },
+    {
+      "id": "wrong-day/2",
+      "text": "What color was the laptop that April Morgan bought on 17 March 2020?"
+    },
+    {
+      "id": "wrong-year/2",
+      "text": "What did April Morgan buy in March 2019?"
+    },
+    {
+      "id": "wrong-event/2",
+      "text": "Who repaired a laptop for April Morgan on 15 March 2020?"
+    },
+    {
+      "id": "namesake/2",
+      "text": "What did April Taylor buy on 15 March 2020?"
+    },
+    {
+      "id": "wrong-person/2",
+      "text": "What did April Bailey buy on 15 March 2020?"
+    },
+    {
+      "id": "exact/3",
+      "text": "What color was the bicycle that Grace Morgan bought on 22 August 2020?"
+    },
+    {
+      "id": "month/3",
+      "text": "What did Grace Morgan buy in August 2020?"
+    },
+    {
+      "id": "month-first/3",
+      "text": "Who bought a bicycle on August 22, 2020?"
+    },
+    {
+      "id": "wrong-day/3",
+      "text": "What color was the bicycle that Grace Morgan bought on 24 August 2020?"
+    },
+    {
+      "id": "wrong-year/3",
+      "text": "What did Grace Morgan buy in August 2019?"
+    },
+    {
+      "id": "wrong-event/3",
+      "text": "Who repaired a bicycle for Grace Morgan on 22 August 2020?"
+    },
+    {
+      "id": "namesake/3",
+      "text": "What did Grace Taylor buy on 22 August 2020?"
+    },
+    {
+      "id": "wrong-person/3",
+      "text": "What did Grace Bailey buy on 22 August 2020?"
+    },
+    {
+      "id": "exact/4",
+      "text": "What color was the guitar that Oliver Morgan bought on 4 January 2020?"
+    },
+    {
+      "id": "month/4",
+      "text": "What did Oliver Morgan buy in January 2020?"
+    },
+    {
+      "id": "month-first/4",
+      "text": "Who bought a guitar on January 4, 2020?"
+    },
+    {
+      "id": "wrong-day/4",
+      "text": "What color was the guitar that Oliver Morgan bought on 6 January 2020?"
+    },
+    {
+      "id": "wrong-year/4",
+      "text": "What did Oliver Morgan buy in January 2019?"
+    },
+    {
+      "id": "wrong-event/4",
+      "text": "Who repaired a guitar for Oliver Morgan on 4 January 2020?"
+    },
+    {
+      "id": "namesake/4",
+      "text": "What did Oliver Taylor buy on 4 January 2020?"
+    },
+    {
+      "id": "wrong-person/4",
+      "text": "What did Oliver Bailey buy on 4 January 2020?"
+    },
+    {
+      "id": "exact/5",
+      "text": "What color was the printer that Henry Morgan bought on 11 June 2020?"
+    },
+    {
+      "id": "month/5",
+      "text": "What did Henry Morgan buy in June 2020?"
+    },
+    {
+      "id": "month-first/5",
+      "text": "Who bought a printer on June 11, 2020?"
+    },
+    {
+      "id": "wrong-day/5",
+      "text": "What color was the printer that Henry Morgan bought on 13 June 2020?"
+    },
+    {
+      "id": "wrong-year/5",
+      "text": "What did Henry Morgan buy in June 2019?"
+    },
+    {
+      "id": "wrong-event/5",
+      "text": "Who repaired a printer for Henry Morgan on 11 June 2020?"
+    },
+    {
+      "id": "namesake/5",
+      "text": "What did Henry Taylor buy on 11 June 2020?"
+    },
+    {
+      "id": "wrong-person/5",
+      "text": "What did Henry Bailey buy on 11 June 2020?"
+    },
+    {
+      "id": "exact/6",
+      "text": "What color was the keyboard that Ivy Morgan bought on 18 November 2021?"
+    },
+    {
+      "id": "month/6",
+      "text": "What did Ivy Morgan buy in November 2021?"
+    },
+    {
+      "id": "month-first/6",
+      "text": "Who bought a keyboard on November 18, 2021?"
+    },
+    {
+      "id": "wrong-day/6",
+      "text": "What color was the keyboard that Ivy Morgan bought on 20 November 2021?"
+    },
+    {
+      "id": "wrong-year/6",
+      "text": "What did Ivy Morgan buy in November 2020?"
+    },
+    {
+      "id": "wrong-event/6",
+      "text": "Who repaired a keyboard for Ivy Morgan on 18 November 2021?"
+    },
+    {
+      "id": "namesake/6",
+      "text": "What did Ivy Taylor buy on 18 November 2021?"
+    },
+    {
+      "id": "wrong-person/6",
+      "text": "What did Ivy Bailey buy on 18 November 2021?"
+    },
+    {
+      "id": "exact/7",
+      "text": "What color was the suitcase that Hugo Morgan bought on 25 April 2021?"
+    },
+    {
+      "id": "month/7",
+      "text": "What did Hugo Morgan buy in April 2021?"
+    },
+    {
+      "id": "month-first/7",
+      "text": "Who bought a suitcase on April 25, 2021?"
+    },
+    {
+      "id": "wrong-day/7",
+      "text": "What color was the suitcase that Hugo Morgan bought on 27 April 2021?"
+    },
+    {
+      "id": "wrong-year/7",
+      "text": "What did Hugo Morgan buy in April 2020?"
+    },
+    {
+      "id": "wrong-event/7",
+      "text": "Who repaired a suitcase for Hugo Morgan on 25 April 2021?"
+    },
+    {
+      "id": "namesake/7",
+      "text": "What did Hugo Taylor buy on 25 April 2021?"
+    },
+    {
+      "id": "wrong-person/7",
+      "text": "What did Hugo Bailey buy on 25 April 2021?"
+    },
+    {
+      "id": "exact/8",
+      "text": "What color was the helmet that David Morgan bought on 7 September 2021?"
+    },
+    {
+      "id": "month/8",
+      "text": "What did David Morgan buy in September 2021?"
+    },
+    {
+      "id": "month-first/8",
+      "text": "Who bought a helmet on September 7, 2021?"
+    },
+    {
+      "id": "wrong-day/8",
+      "text": "What color was the helmet that David Morgan bought on 9 September 2021?"
+    },
+    {
+      "id": "wrong-year/8",
+      "text": "What did David Morgan buy in September 2020?"
+    },
+    {
+      "id": "wrong-event/8",
+      "text": "Who repaired a helmet for David Morgan on 7 September 2021?"
+    },
+    {
+      "id": "namesake/8",
+      "text": "What did David Taylor buy on 7 September 2021?"
+    },
+    {
+      "id": "wrong-person/8",
+      "text": "What did David Bailey buy on 7 September 2021?"
+    },
+    {
+      "id": "exact/9",
+      "text": "What color was the desk that Ella Morgan bought on 14 February 2021?"
+    },
+    {
+      "id": "month/9",
+      "text": "What did Ella Morgan buy in February 2021?"
+    },
+    {
+      "id": "month-first/9",
+      "text": "Who bought a desk on February 14, 2021?"
+    },
+    {
+      "id": "wrong-day/9",
+      "text": "What color was the desk that Ella Morgan bought on 16 February 2021?"
+    },
+    {
+      "id": "wrong-year/9",
+      "text": "What did Ella Morgan buy in February 2020?"
+    },
+    {
+      "id": "wrong-event/9",
+      "text": "Who repaired a desk for Ella Morgan on 14 February 2021?"
+    },
+    {
+      "id": "namesake/9",
+      "text": "What did Ella Taylor buy on 14 February 2021?"
+    },
+    {
+      "id": "wrong-person/9",
+      "text": "What did Ella Bailey buy on 14 February 2021?"
+    },
+    {
+      "id": "exact/10",
+      "text": "What color was the lamp that Nora Morgan bought on 21 July 2021?"
+    },
+    {
+      "id": "month/10",
+      "text": "What did Nora Morgan buy in July 2021?"
+    },
+    {
+      "id": "month-first/10",
+      "text": "Who bought a lamp on July 21, 2021?"
+    },
+    {
+      "id": "wrong-day/10",
+      "text": "What color was the lamp that Nora Morgan bought on 23 July 2021?"
+    },
+    {
+      "id": "wrong-year/10",
+      "text": "What did Nora Morgan buy in July 2020?"
+    },
+    {
+      "id": "wrong-event/10",
+      "text": "Who repaired a lamp for Nora Morgan on 21 July 2021?"
+    },
+    {
+      "id": "namesake/10",
+      "text": "What did Nora Taylor buy on 21 July 2021?"
+    },
+    {
+      "id": "wrong-person/10",
+      "text": "What did Nora Bailey buy on 21 July 2021?"
+    },
+    {
+      "id": "exact/11",
+      "text": "What color was the watch that Daniel Morgan bought on 3 December 2021?"
+    },
+    {
+      "id": "month/11",
+      "text": "What did Daniel Morgan buy in December 2021?"
+    },
+    {
+      "id": "month-first/11",
+      "text": "Who bought a watch on December 3, 2021?"
+    },
+    {
+      "id": "wrong-day/11",
+      "text": "What color was the watch that Daniel Morgan bought on 5 December 2021?"
+    },
+    {
+      "id": "wrong-year/11",
+      "text": "What did Daniel Morgan buy in December 2020?"
+    },
+    {
+      "id": "wrong-event/11",
+      "text": "Who repaired a watch for Daniel Morgan on 3 December 2021?"
+    },
+    {
+      "id": "namesake/11",
+      "text": "What did Daniel Taylor buy on 3 December 2021?"
+    },
+    {
+      "id": "wrong-person/11",
+      "text": "What did Daniel Bailey buy on 3 December 2021?"
+    },
+    {
+      "id": "exact/12",
+      "text": "What color was the telescope that Logan Morgan bought on 10 May 2022?"
+    },
+    {
+      "id": "month/12",
+      "text": "What did Logan Morgan buy in May 2022?"
+    },
+    {
+      "id": "month-first/12",
+      "text": "Who bought a telescope on May 10, 2022?"
+    },
+    {
+      "id": "wrong-day/12",
+      "text": "What color was the telescope that Logan Morgan bought on 12 May 2022?"
+    },
+    {
+      "id": "wrong-year/12",
+      "text": "What did Logan Morgan buy in May 2021?"
+    },
+    {
+      "id": "wrong-event/12",
+      "text": "Who repaired a telescope for Logan Morgan on 10 May 2022?"
+    },
+    {
+      "id": "namesake/12",
+      "text": "What did Logan Taylor buy on 10 May 2022?"
+    },
+    {
+      "id": "wrong-person/12",
+      "text": "What did Logan Bailey buy on 10 May 2022?"
+    },
+    {
+      "id": "exact/13",
+      "text": "What color was the scooter that Leah Morgan bought on 17 October 2022?"
+    },
+    {
+      "id": "month/13",
+      "text": "What did Leah Morgan buy in October 2022?"
+    },
+    {
+      "id": "month-first/13",
+      "text": "Who bought a scooter on October 17, 2022?"
+    },
+    {
+      "id": "wrong-day/13",
+      "text": "What color was the scooter that Leah Morgan bought on 19 October 2022?"
+    },
+    {
+      "id": "wrong-year/13",
+      "text": "What did Leah Morgan buy in October 2021?"
+    },
+    {
+      "id": "wrong-event/13",
+      "text": "Who repaired a scooter for Leah Morgan on 17 October 2022?"
+    },
+    {
+      "id": "namesake/13",
+      "text": "What did Leah Taylor buy on 17 October 2022?"
+    },
+    {
+      "id": "wrong-person/13",
+      "text": "What did Leah Bailey buy on 17 October 2022?"
+    },
+    {
+      "id": "exact/14",
+      "text": "What color was the tent that Lucas Morgan bought on 24 March 2022?"
+    },
+    {
+      "id": "month/14",
+      "text": "What did Lucas Morgan buy in March 2022?"
+    },
+    {
+      "id": "month-first/14",
+      "text": "Who bought a tent on March 24, 2022?"
+    },
+    {
+      "id": "wrong-day/14",
+      "text": "What color was the tent that Lucas Morgan bought on 26 March 2022?"
+    },
+    {
+      "id": "wrong-year/14",
+      "text": "What did Lucas Morgan buy in March 2021?"
+    },
+    {
+      "id": "wrong-event/14",
+      "text": "Who repaired a tent for Lucas Morgan on 24 March 2022?"
+    },
+    {
+      "id": "namesake/14",
+      "text": "What did Lucas Taylor buy on 24 March 2022?"
+    },
+    {
+      "id": "wrong-person/14",
+      "text": "What did Lucas Bailey buy on 24 March 2022?"
+    },
+    {
+      "id": "exact/15",
+      "text": "What color was the radio that Chloe Morgan bought on 6 August 2022?"
+    },
+    {
+      "id": "month/15",
+      "text": "What did Chloe Morgan buy in August 2022?"
+    },
+    {
+      "id": "month-first/15",
+      "text": "Who bought a radio on August 6, 2022?"
+    },
+    {
+      "id": "wrong-day/15",
+      "text": "What color was the radio that Chloe Morgan bought on 8 August 2022?"
+    },
+    {
+      "id": "wrong-year/15",
+      "text": "What did Chloe Morgan buy in August 2021?"
+    },
+    {
+      "id": "wrong-event/15",
+      "text": "Who repaired a radio for Chloe Morgan on 6 August 2022?"
+    },
+    {
+      "id": "namesake/15",
+      "text": "What did Chloe Taylor buy on 6 August 2022?"
+    },
+    {
+      "id": "wrong-person/15",
+      "text": "What did Chloe Bailey buy on 6 August 2022?"
+    },
+    {
+      "id": "exact/16",
+      "text": "What color was the shelf that Theo Morgan bought on 13 January 2022?"
+    },
+    {
+      "id": "month/16",
+      "text": "What did Theo Morgan buy in January 2022?"
+    },
+    {
+      "id": "month-first/16",
+      "text": "Who bought a shelf on January 13, 2022?"
+    },
+    {
+      "id": "wrong-day/16",
+      "text": "What color was the shelf that Theo Morgan bought on 15 January 2022?"
+    },
+    {
+      "id": "wrong-year/16",
+      "text": "What did Theo Morgan buy in January 2021?"
+    },
+    {
+      "id": "wrong-event/16",
+      "text": "Who repaired a shelf for Theo Morgan on 13 January 2022?"
+    },
+    {
+      "id": "namesake/16",
+      "text": "What did Theo Taylor buy on 13 January 2022?"
+    },
+    {
+      "id": "wrong-person/16",
+      "text": "What did Theo Bailey buy on 13 January 2022?"
+    },
+    {
+      "id": "exact/17",
+      "text": "What color was the jacket that Oscar Morgan bought on 20 June 2022?"
+    },
+    {
+      "id": "month/17",
+      "text": "What did Oscar Morgan buy in June 2022?"
+    },
+    {
+      "id": "month-first/17",
+      "text": "Who bought a jacket on June 20, 2022?"
+    },
+    {
+      "id": "wrong-day/17",
+      "text": "What color was the jacket that Oscar Morgan bought on 22 June 2022?"
+    },
+    {
+      "id": "wrong-year/17",
+      "text": "What did Oscar Morgan buy in June 2021?"
+    },
+    {
+      "id": "wrong-event/17",
+      "text": "Who repaired a jacket for Oscar Morgan on 20 June 2022?"
+    },
+    {
+      "id": "namesake/17",
+      "text": "What did Oscar Taylor buy on 20 June 2022?"
+    },
+    {
+      "id": "wrong-person/17",
+      "text": "What did Oscar Bailey buy on 20 June 2022?"
+    },
+    {
+      "id": "exact/18",
+      "text": "What color was the piano that Vera Morgan bought on 2 November 2023?"
+    },
+    {
+      "id": "month/18",
+      "text": "What did Vera Morgan buy in November 2023?"
+    },
+    {
+      "id": "month-first/18",
+      "text": "Who bought a piano on November 2, 2023?"
+    },
+    {
+      "id": "wrong-day/18",
+      "text": "What color was the piano that Vera Morgan bought on 4 November 2023?"
+    },
+    {
+      "id": "wrong-year/18",
+      "text": "What did Vera Morgan buy in November 2022?"
+    },
+    {
+      "id": "wrong-event/18",
+      "text": "Who repaired a piano for Vera Morgan on 2 November 2023?"
+    },
+    {
+      "id": "namesake/18",
+      "text": "What did Vera Taylor buy on 2 November 2023?"
+    },
+    {
+      "id": "wrong-person/18",
+      "text": "What did Vera Bailey buy on 2 November 2023?"
+    },
+    {
+      "id": "exact/19",
+      "text": "What color was the vase that Maya Morgan bought on 9 April 2023?"
+    },
+    {
+      "id": "month/19",
+      "text": "What did Maya Morgan buy in April 2023?"
+    },
+    {
+      "id": "month-first/19",
+      "text": "Who bought a vase on April 9, 2023?"
+    },
+    {
+      "id": "wrong-day/19",
+      "text": "What color was the vase that Maya Morgan bought on 11 April 2023?"
+    },
+    {
+      "id": "wrong-year/19",
+      "text": "What did Maya Morgan buy in April 2022?"
+    },
+    {
+      "id": "wrong-event/19",
+      "text": "Who repaired a vase for Maya Morgan on 9 April 2023?"
+    },
+    {
+      "id": "namesake/19",
+      "text": "What did Maya Taylor buy on 9 April 2023?"
+    },
+    {
+      "id": "wrong-person/19",
+      "text": "What did Maya Bailey buy on 9 April 2023?"
+    },
+    {
+      "id": "exact/20",
+      "text": "What color was the mirror that Amelia Morgan bought on 16 September 2023?"
+    },
+    {
+      "id": "month/20",
+      "text": "What did Amelia Morgan buy in September 2023?"
+    },
+    {
+      "id": "month-first/20",
+      "text": "Who bought a mirror on September 16, 2023?"
+    },
+    {
+      "id": "wrong-day/20",
+      "text": "What color was the mirror that Amelia Morgan bought on 18 September 2023?"
+    },
+    {
+      "id": "wrong-year/20",
+      "text": "What did Amelia Morgan buy in September 2022?"
+    },
+    {
+      "id": "wrong-event/20",
+      "text": "Who repaired a mirror for Amelia Morgan on 16 September 2023?"
+    },
+    {
+      "id": "namesake/20",
+      "text": "What did Amelia Taylor buy on 16 September 2023?"
+    },
+    {
+      "id": "wrong-person/20",
+      "text": "What did Amelia Bailey buy on 16 September 2023?"
+    },
+    {
+      "id": "exact/21",
+      "text": "What color was the clock that Mason Morgan bought on 23 February 2023?"
+    },
+    {
+      "id": "month/21",
+      "text": "What did Mason Morgan buy in February 2023?"
+    },
+    {
+      "id": "month-first/21",
+      "text": "Who bought a clock on February 23, 2023?"
+    },
+    {
+      "id": "wrong-day/21",
+      "text": "What color was the clock that Mason Morgan bought on 25 February 2023?"
+    },
+    {
+      "id": "wrong-year/21",
+      "text": "What did Mason Morgan buy in February 2022?"
+    },
+    {
+      "id": "wrong-event/21",
+      "text": "Who repaired a clock for Mason Morgan on 23 February 2023?"
+    },
+    {
+      "id": "namesake/21",
+      "text": "What did Mason Taylor buy on 23 February 2023?"
+    },
+    {
+      "id": "wrong-person/21",
+      "text": "What did Mason Bailey buy on 23 February 2023?"
+    },
+    {
+      "id": "exact/22",
+      "text": "What color was the canoe that Mila Morgan bought on 5 July 2023?"
+    },
+    {
+      "id": "month/22",
+      "text": "What did Mila Morgan buy in July 2023?"
+    },
+    {
+      "id": "month-first/22",
+      "text": "Who bought a canoe on July 5, 2023?"
+    },
+    {
+      "id": "wrong-day/22",
+      "text": "What color was the canoe that Mila Morgan bought on 7 July 2023?"
+    },
+    {
+      "id": "wrong-year/22",
+      "text": "What did Mila Morgan buy in July 2022?"
+    },
+    {
+      "id": "wrong-event/22",
+      "text": "Who repaired a canoe for Mila Morgan on 5 July 2023?"
+    },
+    {
+      "id": "namesake/22",
+      "text": "What did Mila Taylor buy on 5 July 2023?"
+    },
+    {
+      "id": "wrong-person/22",
+      "text": "What did Mila Bailey buy on 5 July 2023?"
+    },
+    {
+      "id": "exact/23",
+      "text": "What color was the backpack that Aaron Morgan bought on 12 December 2023?"
+    },
+    {
+      "id": "month/23",
+      "text": "What did Aaron Morgan buy in December 2023?"
+    },
+    {
+      "id": "month-first/23",
+      "text": "Who bought a backpack on December 12, 2023?"
+    },
+    {
+      "id": "wrong-day/23",
+      "text": "What color was the backpack that Aaron Morgan bought on 14 December 2023?"
+    },
+    {
+      "id": "wrong-year/23",
+      "text": "What did Aaron Morgan buy in December 2022?"
+    },
+    {
+      "id": "wrong-event/23",
+      "text": "Who repaired a backpack for Aaron Morgan on 12 December 2023?"
+    },
+    {
+      "id": "namesake/23",
+      "text": "What did Aaron Taylor buy on 12 December 2023?"
+    },
+    {
+      "id": "wrong-person/23",
+      "text": "What did Aaron Bailey buy on 12 December 2023?"
+    }
+  ]
+}

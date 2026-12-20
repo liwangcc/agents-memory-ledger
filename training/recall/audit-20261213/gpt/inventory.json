@@ -1,0 +1,174 @@
+{
+  "manifest_sha256": "4437915501a87f717f9fa4b21dcb37574850dd7270830fd7eac0efa30cf2a756",
+  "verified_file_hashes": 30,
+  "training": [
+    {
+      "library": "lib_01",
+      "source_sha256": "e001365e97d5ec99dd281fb54dd7e6efb5cd9e87ea315a035270151b31e9544d",
+      "blind_sha256": "706ff791876dfa9646e33b84ef55816f8878ed6a1131d7ecbf75b72e70194780",
+      "questions": 36
+    },
+    {
+      "library": "lib_02",
+      "source_sha256": "f218cb0c2e5b9903c2d5331b3209bab01a9d60d18c78921e25c00da6c68cbe73",
+      "blind_sha256": "4260684798690baff5cc1cd6d60924b7731f71d64fe021a582cc06a4e290a52b",
+      "questions": 36
+    },
+    {
+      "library": "lib_03",
+      "source_sha256": "5a88cabe7976aa8771e0c74e553638611e4dcdcde2aedaed304d639ad83eefc7",
+      "blind_sha256": "198b983accbc38526a198f8a2df73aa26f3a64976c0f6e3196e6a6abef945b18",
+      "questions": 36
+    },
+    {
+      "library": "lib_04",
+      "source_sha256": "6a1c2ecb5dfdb28c9e326df31e0e237887d6b61ecc1d3f356ed26ad9c09d5848",
+      "blind_sha256": "4ba498c71940e2de2aafd52b009ec45585121b60c36c43e364b60353ea01c789",
+      "questions": 36
+    },
+    {
+      "library": "lib_05",
+      "source_sha256": "9c3ad49acfd0bac5f36a568e3df8a49a240c3f2be40131fdb11ed39cd013df3c",
+      "blind_sha256": "6b17638eead3005c0268856818af781328db6f6647928f0c116157bcd240680d",
+      "questions": 35
+    },
+    {
+      "library": "lib_06",
+      "source_sha256": "4020460a652e1bb71400edc256782b771a56b4b4458025d9a918d664de6452f1",
+      "blind_sha256": "323328783221b7ff2bccf05c8d3e03c2be9b0e8c29a3c73bea5e5e9c616bafe8",
+      "questions": 36
+    },
+    {
+      "library": "lib_07",
+      "source_sha256": "e0ebeec0ff7cb33911cde807e8986c125e3aa2b73f5e0064168f6a89f4f6ec8c",
+      "blind_sha256": "2fd7f73c9f1d84ecff7b5dd27246ba372431a5121f36c7737b81514f70934776",
+      "questions": 36
+    },
+    {
+      "library": "lib_08",
+      "source_sha256": "1ab208f1888ee73ddd06276a539d30212f79f486e3617fdeb6f07b9026c503f9",
+      "blind_sha256": "2c83072558e35f9fdee391ed732175b044a294a580b3eb9ec7b0d1da9ab5739f",
+      "questions": 36
+    },
+    {
+      "library": "lib_09",
+      "source_sha256": "0b94c9e0a63311efcb0304907f4324e694bf8c2c618206229b5e56715a2e0114",
+      "blind_sha256": "7859266e6b27f4b303fcb9f72d4416501f912fd0d9447f5e5cd18cc3667556fd",
+      "questions": 36
+    },
+    {
+      "library": "lib_11",
+      "source_sha256": "2a3605e74cc1ecedbf622b83edfffa56e23e1564e2708bdec960cdd127436f63",
+      "blind_sha256": "a870bb54cb76ac3621b375aed562bd101a3caed0474482f316974ac38e701c79",
+      "questions": 36
+    },
+    {
+      "library": "lib_12",
+      "source_sha256": "e3ee0d6346488ec97d19f99546106aa9efc79f0867bb4e81c43752bfe327664c",
+      "blind_sha256": "d688af20f8a717b82f438f0b2356de262bd8d085bab3c0e4f7c010b1ff5acdd9",
+      "questions": 36
+    },
+    {
+      "library": "lib_13",
+      "source_sha256": "d7385126abe7d57f9f1798bc2279fe736db4d22efacb94e3373394e83a308d33",
+      "blind_sha256": "75926803ed6638a4ac8e0bbc7d98d7a2834fcda74628f677cdf47ea794490e8f",
+      "questions": 36
+    },
+    {
+      "library": "lib_14",
+      "source_sha256": "4c711e4ad0895a5d587570238c71768627297c9b65d5bd6da9e0e687c54e5177",
+      "blind_sha256": "a2f3468f7ddc3da0227473a5c205ec907b0962e02092add5691468ba4e47daf4",
+      "questions": 36
+    },
+    {
+      "library": "lib_15",
+      "source_sha256": "85a6921160a99474cd2fccfc65810f45ea9566594b849b0b957460624fc3cc37",
+      "blind_sha256": "d7c093b7bd17575da30a3451f45fe6932f93a68ff4c7e9a8dfabc43fdb90c948",
+      "questions": 36
+    },
+    {
+      "library": "lib_16",
+      "source_sha256": "770d5753f64f8cdab42ceb1130cc8f6d508d65473cdbd35b6440be6ca60d912f",
+      "blind_sha256": "d7b662d6beceba6007100a20f45a211facb397f420880db74d19ee52533cebeb",
+      "questions": 36
+    },
+    {
+      "library": "lib_17",
+      "source_sha256": "ce893ad7e302e21b2feb7ef8c8aef9cd53a2791a2c2177a4cdccac367fd46214",
+      "blind_sha256": "8932e256ba95d25d87db6c8c86ee7faf6689f8fec990ea59f63fc144d212496a",
+      "questions": 36
+    },
+    {
+      "library": "lib_18",
+      "source_sha256": "1bfaec8d7286f2810bef80bf85362b1064c4f7887f4c4cf64c89e485671fe6b5",
+      "blind_sha256": "bdeec51d71b7f535276b0dae8e6c597093955051c4a65f68114b3c5c74117fc1",
+      "questions": 36
+    },
+    {
+      "library": "lib_19",
+      "source_sha256": "14c5d5a6acafa9256774063f54c10347f5e9e8fcdf03bec83531c460398f2288",
+      "blind_sha256": "6fd47653ba6da440f33e4fe807dceae7960f0034e14f08338a9dc6e777d1cbc7",
+      "questions": 36
+    },
+    {
+      "library": "lib_21",
+      "source_sha256": "f0c5b0928e9f02deac45d95da97e31b423501e11308b7fb0d032eaf2ff87f40a",
+      "blind_sha256": "f0cdab01238b49a1e21e7666a24379033684ad1398deb5259a3a4441783a8588",
+      "questions": 36
+    },
+    {
+      "library": "lib_22",
+      "source_sha256": "5f4ba23e3f177b9561730904098f9dd3ff1ad4c9d66943e8c2d0a9943abf3bf3",
+      "blind_sha256": "2b8fc4c0b83786afd5dbf5fdd0c0905acf1c9bcba861f5f622bdb5f5b696be65",
+      "questions": 36
+    },
+    {
+      "library": "lib_23",
+      "source_sha256": "b116758980da6262d7330999e358bf5935089d0a681235f56d04c26a5dfb9ede",
+      "blind_sha256": "6c09714b3b778288697e5a858a2ba12c9274949f081686351e6037a438affd1a",
+      "questions": 36
+    },
+    {
+      "library": "lib_24",
+      "source_sha256": "ad10eddf8be794406b51202e886f8afc2c69f17b5f9d2a77a62a597581c3f4d7",
+      "blind_sha256": "f7f5e66c6968ced7c08be8a6acfabff4f44eec5f1237e6681a673e0717024448",
+      "questions": 36
+    },
+    {
+      "library": "lib_25",
+      "source_sha256": "ed62c61c298a5066e5808d267b04dbfbfe6a7f28b4e177bf6da78901b61973f7",
+      "blind_sha256": "d4c48e112b6f789687d870add0a27940f074e458e000c63470e6f82d0b6544fe",
+      "questions": 36
+    },
+    {
+      "library": "lib_26",
+      "source_sha256": "bb7cbfc91e39d6e987ff175780c0135d6cef8e6058573dd88a444589e4f77785",
+      "blind_sha256": "a4cac8f97542fe41227859f58f7902e4ec9f0eb4ff9d2a92ce015a39bb30d864",
+      "questions": 36
+    },
+    {
+      "library": "lib_27",
+      "source_sha256": "c9db81bbce88d97b7ea2fd5170d8bbfce8a313366691461410cc61ecbdcd90f2",
+      "blind_sha256": "fae05d83cda3e9afc084e4717d03d8d74e22d57b47266ebae61776d3878a38a7",
+      "questions": 36
+    },
+    {
+      "library": "lib_28",
+      "source_sha256": "629cce334d317dffceae28a3b2b3536c9d16bc1ed8d5e79b168585d97864cc96",
+      "blind_sha256": "0e6da0323b0f432744f666c4d5f98eb60cef717b35190be014ccbd8c686d4f2f",
+      "questions": 36
+    },
+    {
+      "library": "lib_29",
+      "source_sha256": "403a9c4bcd9855638daabe7a79d448faa65c002228a33fee6bab2facc7e20f8d",
+      "blind_sha256": "698053ac56e76a34183212ca4a6b157ab72279a237d0c6528a59142fb73d87a7",
+      "questions": 36
+    }
+  ],
+  "excluded": [
+    "lib_10",
+    "lib_20",
+    "lib_30",
+    "lib_05/18"
+  ]
+}

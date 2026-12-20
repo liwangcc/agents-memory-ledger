@@ -1,0 +1,138 @@
+{
+  "semantic/explicit/live": {
+    "n": 100,
+    "positive": 60,
+    "multi": 0,
+    "hit": 60,
+    "complete_multi": 0,
+    "exact": 92,
+    "wrong": 8,
+    "disturbed": 8,
+    "pointer_wrong": 0,
+    "disturbed_any": 8,
+    "ran": 100,
+    "timing": [
+      73.191,
+      116.442
+    ]
+  },
+  "semantic/explicit/mid": {
+    "n": 100,
+    "positive": 60,
+    "multi": 0,
+    "hit": 60,
+    "complete_multi": 0,
+    "exact": 93,
+    "wrong": 7,
+    "disturbed": 7,
+    "pointer_wrong": 0,
+    "disturbed_any": 7,
+    "ran": 100,
+    "timing": [
+      70.624,
+      111.23
+    ]
+  },
+  "semantic/person/live": {
+    "n": 100,
+    "positive": 60,
+    "multi": 0,
+    "hit": 60,
+    "complete_multi": 0,
+    "exact": 92,
+    "wrong": 8,
+    "disturbed": 8,
+    "pointer_wrong": 0,
+    "disturbed_any": 8,
+    "ran": 100,
+    "timing": [
+      111.971,
+      159.97
+    ]
+  },
+  "semantic/person/mid": {
+    "n": 100,
+    "positive": 60,
+    "multi": 0,
+    "hit": 60,
+    "complete_multi": 0,
+    "exact": 93,
+    "wrong": 7,
+    "disturbed": 7,
+    "pointer_wrong": 0,
+    "disturbed_any": 7,
+    "ran": 100,
+    "timing": [
+      94.88,
+      138.227
+    ]
+  },
+  "two-hop/explicit/live": {
+    "n": 9,
+    "positive": 6,
+    "multi": 3,
+    "hit": 6,
+    "complete_multi": 3,
+    "exact": 8,
+    "wrong": 1,
+    "disturbed": 1,
+    "pointer_wrong": 1,
+    "disturbed_any": 1,
+    "ran": 9,
+    "timing": [
+      91.039,
+      112.097
+    ]
+  },
+  "two-hop/explicit/mid": {
+    "n": 9,
+    "positive": 6,
+    "multi": 3,
+    "hit": 6,
+    "complete_multi": 3,
+    "exact": 9,
+    "wrong": 0,
+    "disturbed": 0,
+    "pointer_wrong": 0,
+    "disturbed_any": 0,
+    "ran": 9,
+    "timing": [
+      100.443,
+      115.726
+    ]
+  },
+  "two-hop/person/live": {
+    "n": 9,
+    "positive": 6,
+    "multi": 3,
+    "hit": 6,
+    "complete_multi": 3,
+    "exact": 8,
+    "wrong": 1,
+    "disturbed": 1,
+    "pointer_wrong": 1,
+    "disturbed_any": 1,
+    "ran": 9,
+    "timing": [
+      124.249,
+      136.227
+    ]
+  },
+  "two-hop/person/mid": {
+    "n": 9,
+    "positive": 6,
+    "multi": 3,
+    "hit": 6,
+    "complete_multi": 3,
+    "exact": 9,
+    "wrong": 0,
+    "disturbed": 0,
+    "pointer_wrong": 0,
+    "disturbed_any": 0,
+    "ran": 9,
+    "timing": [
+      124.175,
+      138.16
+    ]
+  }
+}

@@ -1,0 +1,235 @@
+{
+  "adam_moments_estimate_mib": 17.5,
+  "backward_including_forward_seconds": 1.707914084996446,
+  "checkpoints": 0,
+  "data": {
+    "encoded_rows_sha256": {
+      "dev": "2e79e9670e3e1720829d5237e436d0396115a1f439445e54029a17413b2f2655",
+      "train": "5979aa7264da29294c4abe0395b80c00825c08433625bbfde04df86b91dff1fd"
+    },
+    "generic_no_to_yes": {
+      "dev": 20,
+      "train": 148
+    },
+    "max_tokens": {
+      "dev": 258,
+      "train": 290
+    },
+    "probe": [
+      {
+        "key": "scenario-v1/m-082/q3/f2",
+        "tokens": 290
+      },
+      {
+        "key": "scenario-v1/m-082/q3/f1",
+        "tokens": 288
+      },
+      {
+        "key": "lib_27/16/a6",
+        "tokens": 285
+      },
+      {
+        "key": "scenario-v1/m-082/q2/f2",
+        "tokens": 285
+      },
+      {
+        "key": "scenario-v1/m-082/q2/f1",
+        "tokens": 283
+      },
+      {
+        "key": "scenario-v1/m-049/q1/f3",
+        "tokens": 279
+      },
+      {
+        "key": "scenario-v1/m-049/q1/f1",
+        "tokens": 278
+      },
+      {
+        "key": "scenario-v1/m-049/q1/f2",
+        "tokens": 278
+      },
+      {
+        "key": "lib_28/11/a20",
+        "tokens": 277
+      },
+      {
+        "key": "scenario-v1/m-070/q2/f2",
+        "tokens": 277
+      },
+      {
+        "key": "lib_27/17/a6",
+        "tokens": 276
+      },
+      {
+        "key": "lib_27/18/a6",
+        "tokens": 276
+      },
+      {
+        "key": "scenario-v1/m-082/q3/f3",
+        "tokens": 276
+      },
+      {
+        "key": "lib_27/22/a6",
+        "tokens": 275
+      },
+      {
+        "key": "lib_28/10/a20",
+        "tokens": 275
+      },
+      {
+        "key": "lib_28/12/a20",
+        "tokens": 275
+      }
+    ],
+    "register_sha256": "b89fcd8a93e7f55e2f5696abd11c783d7636e02ba2651b728caa5297228d024a",
+    "sealed_qwen": {
+      "added": {
+        "counts": {
+          "dev": {
+            "NO": 56,
+            "YES": 65,
+            "families": 57,
+            "kinds": {
+              "conditional": 20,
+              "general": 26,
+              "plain": 44,
+              "term": 10,
+              "twohop": 21
+            },
+            "pairs": 121
+          },
+          "train": {
+            "NO": 535,
+            "YES": 634,
+            "families": 543,
+            "kinds": {
+              "conditional": 220,
+              "general": 214,
+              "plain": 316,
+              "term": 170,
+              "twohop": 249
+            },
+            "pairs": 1169
+          }
+        },
+        "encoded_rows_sha256": {
+          "dev": "c87e03a3cd522b85d44dc0cc42a64971eabcaae08d5705c240eb25e2072a5329",
+          "train": "8143bd7cbe00aa95b197a0b6ff3f9e9db605fe9c53d01df727502f83bc59597a"
+        },
+        "maximum": 188,
+        "tokens_sha256": "127d1b9f9bc44d24bbc433c427ed36f007ab03519159ac772ac6a56c515759b9",
+        "truncated": 0
+      },
+      "b2_lock_sha256": "ab428468a7ce95a408829f63384acfcf264551cd7898b2467b76a40e4ca386b0",
+      "counts": {
+        "dev": 3339,
+        "train": 30434
+      },
+      "encoded_rows_sha256": {
+        "dev": "2e79e9670e3e1720829d5237e436d0396115a1f439445e54029a17413b2f2655",
+        "train": "5979aa7264da29294c4abe0395b80c00825c08433625bbfde04df86b91dff1fd"
+      },
+      "schedule": [
+        {
+          "sha256": "ba154bf39e3d5a60ede07627cbab4aae8263326a79cb920412ea951843dec512",
+          "steps": 1904
+        },
+        {
+          "sha256": "13cd4b9c521ff8a60916ed130234d0ac4f6504ac6f289325cffa6f554000db9b",
+          "steps": 1904
+        },
+        {
+          "sha256": "1316f9407b45b81dff74f6861cc730ef85ab6d059b2458eb05b5cae7086302db",
+          "steps": 1904
+        }
+      ],
+      "seed": 0
+    },
+    "truncated": 0
+  },
+  "elapsed_seconds": 25.230005284996878,
+  "environment": {
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "kernels": {},
+    "python": "3.11.15",
+    "torch_build": "2.15.0+cu132",
+    "total_mib": 8187.5,
+    "versions": {
+      "accelerate": "1.16.0",
+      "numpy": "2.4.6",
+      "peft": "0.22.0",
+      "safetensors": "0.8.0",
+      "tokenizers": "0.23.3",
+      "torch": "2.15.0",
+      "transformers": "5.24.0",
+      "triton": "3.9.0"
+    }
+  },
+  "free_after_backward_mib": 4667,
+  "gradients": {
+    "finite": 112,
+    "max_B_norm": 2.1535935401916504,
+    "min_B_norm": 0.12224683165550232,
+    "nonzero_B": 56
+  },
+  "hyperparameters": {
+    "alpha": 16,
+    "dropout": 0,
+    "epochs": 3,
+    "grad_accum": 1,
+    "gradient_checkpointing": true,
+    "init": "fresh",
+    "logits_to_keep": 1,
+    "loss": "full_vocabulary_CE",
+    "lr": 0.0002,
+    "max_tokens": 512,
+    "micro_batch": 16,
+    "optimizer": "AdamW",
+    "precision": "bf16",
+    "rank": 16,
+    "readings": [
+      "strict"
+    ],
+    "schedule": "constant",
+    "seed": 0,
+    "steps": 5712,
+    "target_modules": [
+      "q_proj",
+      "v_proj"
+    ],
+    "warmup": 0,
+    "weight_decay": 0
+  },
+  "initial_free_mib": 6795,
+  "loaded_mib": 1145.1181640625,
+  "loss": 0.9304559230804443,
+  "model": {
+    "layers": 28,
+    "params": 2293760,
+    "repo": "Qwen/Qwen3-Reranker-0.6B",
+    "revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+    "sha256": "27cd75a405b9c1b46b59abfd88aaa209e6fed2a1972cde9b70e7659537c5e65b",
+    "targets": [
+      "q_proj",
+      "v_proj"
+    ],
+    "words": [
+      2152,
+      9693
+    ]
+  },
+  "optimizer_steps": 0,
+  "peak_allocated_mib": 1773.8134765625,
+  "peak_reserved_mib": 2042.0,
+  "prompt_sha256": {
+    "generic": "530d14b8bd99d766dfcb63b6f55032c0207b9f1ee457ec40d4009f55e83c8620",
+    "keep": "ce003777cd2d189fd4e232c82a5118ce6aeeb1135a09109d0308845570b2d5d4",
+    "strict": "b9b57ba86281fd6353c428648d4687f373665904e5051aecf876b2dbe31b72b2"
+  },
+  "runner_sha256": "29220e1fe0e1f7f06457586f69e7f99576c768272ea0c2039189319352a669d2",
+  "size": "0.6b",
+  "stage": "done",
+  "status": "passed",
+  "utc": "2026-12-18T21:08:56.127405+00:00"
+}

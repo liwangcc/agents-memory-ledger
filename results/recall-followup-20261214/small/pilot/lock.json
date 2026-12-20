@@ -1,0 +1,82 @@
+{
+  "train": {
+    "orig": "0743acc9b83b43604656afaa6dafd29cd1430b02f90b1932a7e2de93ccaaae53",
+    "sha256": "cfd951d89b14c348e3723ab643c7292dce8ccff7d210fa239611726b0bf2ec9d",
+    "tokens": 277,
+    "rows": 29265,
+    "ones": 3345,
+    "schedules": [
+      {
+        "steps": 1830,
+        "longest_new_segment": 752,
+        "sha256": "d3d0614a071ff6fdd570ecbadcc32373ff5e49b872c452d642ff3e385bcaa09d"
+      },
+      {
+        "steps": 1830,
+        "longest_new_segment": 592,
+        "sha256": "4936ee04989347427a7af7a4c6b99ca9cfa11bcdb72b11822b43e4c626aa20b0"
+      },
+      {
+        "steps": 1830,
+        "longest_new_segment": 944,
+        "sha256": "01fecc5f72ba244b2bedee716e013335d176180cd20a3f8ad699d40d218a3aca"
+      }
+    ],
+    "script": "2968223211b1768fd905e7a17419356f28f4877ef5e1dfbe2891f00f85f06355",
+    "encoded": "bb3a8956454ea0373ed4c1a15e5badc15a0596611ed4e3c815c2da64b8b5f806"
+  },
+  "origin": {
+    "model": {
+      "repo": "srpone/zoowork-instinct-reranker-0.8b",
+      "revision": "ca19763f16090ee680b66c0964e18c1bbed3659a",
+      "weights": "3ea8b474c562e9786835eb63e442401f5d5ebe28ad173c656c07703a88438bf2"
+    },
+    "tokenizer_equal_2b": {
+      "tokenizer_config.json": "49e2b6e395f959f077f1e992b338919c0d4a9732fc6e613995e06557f843500c",
+      "tokenizer.json": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42"
+    },
+    "derive": "97f31bcb5173b2500a6b702f4f416ff568ae915b1e747c6512617eba79423829",
+    "source_2b": {
+      "validate.py": "17b036a043262693b1fd6dac9d5033ce6d50dd2359b65045eeb256af0180816f",
+      "features.py": "0b79b351bdcb69603197314522dda57dd6bb973f89c88a97219592ade2b6025f",
+      "trial.py": "922abac96c43d57be11f2f46c36c4577ad6b337f6b6c5fc893087c6f5d96a6d1",
+      "quant.py": "c82c5983c50273b9d48b7262e42238a159a5b35364135426a97896ae808c2042"
+    }
+  },
+  "versions": [
+    "2.9.1+cu128",
+    "3.12.3"
+  ],
+  "gpu": "NVIDIA GeForce RTX 3080",
+  "files": {
+    "trial.py": "1afd1ed8365a276cf94657495bd7f8088a9bbe5a33dfbea5397ee54b8aee32ba",
+    "quant.py": "c82c5983c50273b9d48b7262e42238a159a5b35364135426a97896ae808c2042",
+    "features.py": "fc501ff250b48a5f732ccaf4bebcdb4f676f733d008e4cece3970f5f12db5f08",
+    "train-input.json": "09c55814d6e7c54f6d305d6b5630e0d7aa5456883373dea43bcf4448ce757b21",
+    "validate.py": "57b16d64978c3d7335ad1c144f8520b90b005b4d3099986af7034c3c244aca8b",
+    "model/config.json": "b90b86f35c8e6925ef74ee04d0e758f0a845c83a42089ad82bbaa948de9b4204",
+    "model/model.safetensors.index.json": "0bb711c853492ea29891c458adfd11448ab287bc84f45a6ecaa728cbf407659a",
+    "dev.json": "8156eaa04e9d068cd06cbb0891d55037bbdf57f48e99d5a90b8f125bc07e49de",
+    "origin.json": "e4230fd1f6bfcd902ddab08a8ba7e90142b6029b5b9bd3f1c706b074ab303a68"
+  },
+  "recipe": {
+    "rank": 16,
+    "alpha": 16,
+    "dropout": 0,
+    "modules": [
+      "model.layers.23.mlp.gate_proj",
+      "model.layers.23.mlp.up_proj",
+      "model.layers.23.mlp.down_proj"
+    ],
+    "loss": "CE(plain no, plain yes)",
+    "lr": 0.0001,
+    "seed": 0,
+    "optimizer": "AdamW",
+    "weight_decay": 0.0,
+    "epochs": 3,
+    "batch": 16,
+    "precision": "BF16 frozen, FP32 LoRA",
+    "selection": "Diagnostic only. Apply B2 limits, no release.",
+    "evaluation": "Each epoch with BF16 base, separate LoRA. Single token primary."
+  }
+}

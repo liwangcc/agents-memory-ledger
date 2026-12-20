@@ -1,0 +1,51 @@
+{
+  "metrics": {
+    "all": 0,
+    "answerable": 0,
+    "bodies": 0,
+    "empty": 1,
+    "exact": 1,
+    "extra": 0,
+    "extra_answerable": 0,
+    "found": 0,
+    "hit": 0,
+    "latest_hit": 0,
+    "multi": 0,
+    "multi_all": 0,
+    "n": 1,
+    "noise_rows": 0,
+    "targets": 0
+  },
+  "rows": {
+    "0862e8bf_abs": {
+      "base": [
+        "S17T10P0"
+      ],
+      "first": [
+        "S17T10P0",
+        "S17T8P0",
+        "S17T4P0",
+        "S4T6P0",
+        "S17T6P0"
+      ],
+      "pointers": [],
+      "shown": [],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    }
+  },
+  "signature": {
+    "adapter": "db39cba3acb750d7c20de26e97455668d32105022afe242c70142392b902e01e",
+    "cut": 0.5,
+    "docs": "74aaac4c1f7401c29d750390b4e80053f13cb46fa334a7c9eb121b1d7221c55e",
+    "frozen_sha256": "0c368aec8a252e527c92e63e6a90c70eab5ab7f198459a093b5b300cbc25af55",
+    "inputs": "8311158cabc0bf1698ce62394ea657e0412c6dbb60f692f7676ce4529fd5b7fe",
+    "n": 273,
+    "profile": "instinct-2b-bf16",
+    "script_sha256": "5542bde97da8108d4c76db7867ea101d7526a19d25f05c7235f1f7464b9fc4b7"
+  }
+}

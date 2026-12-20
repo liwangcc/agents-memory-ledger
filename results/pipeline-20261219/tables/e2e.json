@@ -1,0 +1,875 @@
+{
+ "hs/locomo": {
+  "evidence_among_what_wide_read": 1430,
+  "labelled": 1527,
+  "libraries": 10,
+  "names_fit_on_wide_bodies": {
+   "evidence": 1462,
+   "evidence_refused": 258,
+   "other": 5074,
+   "other_refused": 1086
+  },
+  "questions": 1986,
+  "rows": [
+   {
+    "extra": 5074,
+    "found": 1462,
+    "full": 1037,
+    "hit": 1257,
+    "hit1": 932,
+    "latest": 0,
+    "mrr": 0.6953,
+    "n": 1527,
+    "name": "wide",
+    "p50_ms": 100,
+    "p95_ms": 120,
+    "pairs": 42.7,
+    "rest_answered": 459,
+    "rest_bodies": 2002,
+    "shown": 6536
+   },
+   {
+    "extra": 6149,
+    "found": 1480,
+    "full": 1052,
+    "hit": 1267,
+    "hit1": 932,
+    "latest": 0,
+    "mrr": 0.6974,
+    "n": 1527,
+    "name": "wide pool, best five",
+    "rest_answered": 459,
+    "rest_bodies": 2295,
+    "shown": 7629
+   },
+   {
+    "extra": 3249,
+    "found": 1330,
+    "full": 978,
+    "hit": 1190,
+    "hit1": 932,
+    "latest": 0,
+    "mrr": 0.6857,
+    "n": 1527,
+    "name": "wide pool, best three",
+    "rest_answered": 459,
+    "rest_bodies": 1377,
+    "shown": 4579
+   },
+   {
+    "extra": 6162,
+    "found": 1473,
+    "full": 1050,
+    "hit": 1265,
+    "hit1": 924,
+    "latest": 0,
+    "mrr": 0.6929,
+    "n": 1527,
+    "name": "archived hindsight-local",
+    "rest_answered": 459,
+    "rest_bodies": 2295,
+    "shown": 7635
+   },
+   {
+    "extra": 3273,
+    "found": 1307,
+    "full": 960,
+    "hit": 1168,
+    "hit1": 842,
+    "latest": 0,
+    "mrr": 0.6435,
+    "n": 1527,
+    "name": "archived ledger",
+    "rest_answered": 436,
+    "rest_bodies": 1325,
+    "shown": 4580
+   },
+   {
+    "extra": 902,
+    "found": 1112,
+    "full": 830,
+    "hit": 1018,
+    "hit1": 880,
+    "latest": 0,
+    "mrr": 0.6181,
+    "n": 1527,
+    "name": "archived ledger-2b-bf16",
+    "rest_answered": 206,
+    "rest_bodies": 279,
+    "shown": 2014
+   },
+   {
+    "extra": 6324,
+    "found": 1311,
+    "full": 948,
+    "hit": 1158,
+    "hit1": 752,
+    "latest": 0,
+    "mrr": 0.5985,
+    "n": 1527,
+    "name": "archived mem0-plus",
+    "rest_answered": 459,
+    "rest_bodies": 2295,
+    "shown": 7635
+   }
+  ],
+  "wide_against_archived": {
+   "hindsight-local": {
+    "full": {
+     "gained": 18,
+     "lost": 31,
+     "p": 0.0854
+    },
+    "hit": {
+     "gained": 19,
+     "lost": 27,
+     "p": 0.302
+    },
+    "libraries": {
+     "level": 4,
+     "lost": 5,
+     "won": 1
+    }
+   },
+   "ledger": {
+    "full": {
+     "gained": 139,
+     "lost": 62,
+     "p": 0.0
+    },
+    "hit": {
+     "gained": 158,
+     "lost": 69,
+     "p": 0.0
+    },
+    "libraries": {
+     "level": 0,
+     "lost": 0,
+     "won": 10
+    }
+   },
+   "ledger-2b-bf16": {
+    "full": {
+     "gained": 246,
+     "lost": 39,
+     "p": 0.0
+    },
+    "hit": {
+     "gained": 287,
+     "lost": 48,
+     "p": 0.0
+    },
+    "libraries": {
+     "level": 0,
+     "lost": 0,
+     "won": 10
+    }
+   },
+   "mem0-plus": {
+    "full": {
+     "gained": 125,
+     "lost": 36,
+     "p": 0.0
+    },
+    "hit": {
+     "gained": 141,
+     "lost": 42,
+     "p": 0.0
+    },
+    "libraries": {
+     "level": 0,
+     "lost": 0,
+     "won": 10
+    }
+   }
+  },
+  "wide_full_vs_usual": {
+   "gained": 0,
+   "lost": 0,
+   "p": 1.0
+  },
+  "wide_vs_usual": {
+   "gained": 0,
+   "lost": 0,
+   "p": 1.0
+  }
+ },
+ "i2b-base/lme": {
+  "evidence_among_what_wide_read": 72,
+  "labelled": 72,
+  "libraries": 102,
+  "names_fit_on_wide_bodies": {
+   "evidence": 135,
+   "evidence_refused": 8,
+   "other": 72,
+   "other_refused": 5
+  },
+  "questions": 102,
+  "rows": [
+   {
+    "extra": 63,
+    "found": 123,
+    "full": 55,
+    "hit": 68,
+    "hit1": 46,
+    "latest": 61,
+    "mrr": 0.7847,
+    "n": 72,
+    "name": "usual",
+    "p50_ms": 601,
+    "p95_ms": 691,
+    "pairs": 9.5,
+    "rest_answered": 22,
+    "rest_bodies": 31,
+    "shown": 186
+   },
+   {
+    "extra": 72,
+    "found": 135,
+    "full": 64,
+    "hit": 71,
+    "hit1": 53,
+    "latest": 69,
+    "mrr": 0.8542,
+    "n": 72,
+    "name": "wide",
+    "p50_ms": 893,
+    "p95_ms": 1164,
+    "pairs": 23.2,
+    "rest_answered": 21,
+    "rest_bodies": 42,
+    "shown": 207
+   },
+   {
+    "extra": 217,
+    "found": 143,
+    "full": 71,
+    "hit": 72,
+    "hit1": 54,
+    "latest": 71,
+    "mrr": 0.8681,
+    "n": 72,
+    "name": "wide pool, best five",
+    "rest_answered": 30,
+    "rest_bodies": 150,
+    "shown": 360
+   },
+   {
+    "extra": 81,
+    "found": 135,
+    "full": 63,
+    "hit": 72,
+    "hit1": 54,
+    "latest": 66,
+    "mrr": 0.8681,
+    "n": 72,
+    "name": "wide pool, best three",
+    "rest_answered": 30,
+    "rest_bodies": 90,
+    "shown": 216
+   },
+   {
+    "extra": 100,
+    "found": 134,
+    "full": 64,
+    "hit": 71,
+    "hit1": 46,
+    "latest": 66,
+    "mrr": 0.8032,
+    "n": 72,
+    "name": "usual plus its pointers",
+    "rest_answered": 23,
+    "rest_bodies": 41,
+    "shown": 234
+   },
+   {
+    "extra": 218,
+    "found": 142,
+    "full": 70,
+    "hit": 72,
+    "hit1": 59,
+    "latest": 70,
+    "mrr": 0.9051,
+    "n": 72,
+    "name": "archived hindsight-local",
+    "rest_answered": 30,
+    "rest_bodies": 150,
+    "shown": 360
+   },
+   {
+    "extra": 115,
+    "found": 126,
+    "full": 55,
+    "hit": 70,
+    "hit1": 48,
+    "latest": 61,
+    "mrr": 0.8171,
+    "n": 72,
+    "name": "archived ledger",
+    "rest_answered": 18,
+    "rest_bodies": 42,
+    "shown": 241
+   },
+   {
+    "extra": 34,
+    "found": 100,
+    "full": 38,
+    "hit": 61,
+    "hit1": 49,
+    "latest": 50,
+    "mrr": 0.7616,
+    "n": 72,
+    "name": "archived ledger-2b-bf16",
+    "rest_answered": 7,
+    "rest_bodies": 7,
+    "shown": 134
+   },
+   {
+    "extra": 224,
+    "found": 136,
+    "full": 64,
+    "hit": 72,
+    "hit1": 43,
+    "latest": 67,
+    "mrr": 0.7722,
+    "n": 72,
+    "name": "archived mem0-plus",
+    "rest_answered": 30,
+    "rest_bodies": 150,
+    "shown": 360
+   }
+  ],
+  "wide_against_archived": {
+   "hindsight-local": {
+    "full": {
+     "gained": 1,
+     "lost": 7,
+     "p": 0.0703
+    },
+    "hit": {
+     "gained": 0,
+     "lost": 1,
+     "p": 1.0
+    },
+    "libraries": {
+     "level": 0,
+     "lost": 1,
+     "won": 0
+    }
+   },
+   "ledger": {
+    "full": {
+     "gained": 13,
+     "lost": 4,
+     "p": 0.049
+    },
+    "hit": {
+     "gained": 2,
+     "lost": 1,
+     "p": 1.0
+    },
+    "libraries": {
+     "level": 0,
+     "lost": 0,
+     "won": 1
+    }
+   },
+   "ledger-2b-bf16": {
+    "full": {
+     "gained": 27,
+     "lost": 1,
+     "p": 0.0
+    },
+    "hit": {
+     "gained": 10,
+     "lost": 0,
+     "p": 0.002
+    },
+    "libraries": {
+     "level": 0,
+     "lost": 0,
+     "won": 1
+    }
+   },
+   "mem0-plus": {
+    "full": {
+     "gained": 6,
+     "lost": 6,
+     "p": 1.0
+    },
+    "hit": {
+     "gained": 0,
+     "lost": 1,
+     "p": 1.0
+    },
+    "libraries": {
+     "level": 0,
+     "lost": 1,
+     "won": 0
+    }
+   }
+  },
+  "wide_full_vs_usual": {
+   "gained": 13,
+   "lost": 4,
+   "p": 0.049
+  },
+  "wide_vs_usual": {
+   "gained": 4,
+   "lost": 1,
+   "p": 0.375
+  }
+ },
+ "i2b-base/locomo": {
+  "evidence_among_what_wide_read": 1430,
+  "labelled": 1527,
+  "libraries": 10,
+  "names_fit_on_wide_bodies": {
+   "evidence": 1608,
+   "evidence_refused": 292,
+   "other": 3361,
+   "other_refused": 688
+  },
+  "questions": 1986,
+  "rows": [
+   {
+    "extra": 2844,
+    "found": 1310,
+    "full": 955,
+    "hit": 1163,
+    "hit1": 833,
+    "latest": 0,
+    "mrr": 0.6427,
+    "n": 1527,
+    "name": "usual",
+    "p50_ms": 546,
+    "p95_ms": 682,
+    "pairs": 11.9,
+    "rest_answered": 441,
+    "rest_bodies": 1008,
+    "shown": 4154
+   },
+   {
+    "extra": 3361,
+    "found": 1608,
+    "full": 1122,
+    "hit": 1346,
+    "hit1": 1078,
+    "latest": 0,
+    "mrr": 0.7785,
+    "n": 1527,
+    "name": "wide",
+    "p50_ms": 1492,
+    "p95_ms": 1679,
+    "pairs": 42.7,
+    "rest_answered": 458,
+    "rest_bodies": 1831,
+    "shown": 4969
+   },
+   {
+    "extra": 5976,
+    "found": 1653,
+    "full": 1150,
+    "hit": 1363,
+    "hit1": 1078,
+    "latest": 0,
+    "mrr": 0.7822,
+    "n": 1527,
+    "name": "wide pool, best five",
+    "rest_answered": 459,
+    "rest_bodies": 2295,
+    "shown": 7629
+   },
+   {
+    "extra": 3076,
+    "found": 1503,
+    "full": 1080,
+    "hit": 1315,
+    "hit1": 1078,
+    "latest": 0,
+    "mrr": 0.7749,
+    "n": 1527,
+    "name": "wide pool, best three",
+    "rest_answered": 459,
+    "rest_bodies": 1377,
+    "shown": 4579
+   },
+   {
+    "extra": 4571,
+    "found": 1431,
+    "full": 1031,
+    "hit": 1251,
+    "hit1": 857,
+    "latest": 0,
+    "mrr": 0.6749,
+    "n": 1527,
+    "name": "usual plus its pointers",
+    "rest_answered": 458,
+    "rest_bodies": 1645,
+    "shown": 6002
+   },
+   {
+    "extra": 6162,
+    "found": 1473,
+    "full": 1050,
+    "hit": 1265,
+    "hit1": 924,
+    "latest": 0,
+    "mrr": 0.6929,
+    "n": 1527,
+    "name": "archived hindsight-local",
+    "rest_answered": 459,
+    "rest_bodies": 2295,
+    "shown": 7635
+   },
+   {
+    "extra": 3273,
+    "found": 1307,
+    "full": 960,
+    "hit": 1168,
+    "hit1": 842,
+    "latest": 0,
+    "mrr": 0.6435,
+    "n": 1527,
+    "name": "archived ledger",
+    "rest_answered": 436,
+    "rest_bodies": 1325,
+    "shown": 4580
+   },
+   {
+    "extra": 902,
+    "found": 1112,
+    "full": 830,
+    "hit": 1018,
+    "hit1": 880,
+    "latest": 0,
+    "mrr": 0.6181,
+    "n": 1527,
+    "name": "archived ledger-2b-bf16",
+    "rest_answered": 206,
+    "rest_bodies": 279,
+    "shown": 2014
+   },
+   {
+    "extra": 6324,
+    "found": 1311,
+    "full": 948,
+    "hit": 1158,
+    "hit1": 752,
+    "latest": 0,
+    "mrr": 0.5985,
+    "n": 1527,
+    "name": "archived mem0-plus",
+    "rest_answered": 459,
+    "rest_bodies": 2295,
+    "shown": 7635
+   }
+  ],
+  "wide_against_archived": {
+   "hindsight-local": {
+    "full": {
+     "gained": 118,
+     "lost": 46,
+     "p": 0.0
+    },
+    "hit": {
+     "gained": 118,
+     "lost": 37,
+     "p": 0.0
+    },
+    "libraries": {
+     "level": 0,
+     "lost": 0,
+     "won": 10
+    }
+   },
+   "ledger": {
+    "full": {
+     "gained": 202,
+     "lost": 40,
+     "p": 0.0
+    },
+    "hit": {
+     "gained": 215,
+     "lost": 37,
+     "p": 0.0
+    },
+    "libraries": {
+     "level": 0,
+     "lost": 0,
+     "won": 10
+    }
+   },
+   "ledger-2b-bf16": {
+    "full": {
+     "gained": 301,
+     "lost": 9,
+     "p": 0.0
+    },
+    "hit": {
+     "gained": 337,
+     "lost": 9,
+     "p": 0.0
+    },
+    "libraries": {
+     "level": 0,
+     "lost": 0,
+     "won": 10
+    }
+   },
+   "mem0-plus": {
+    "full": {
+     "gained": 203,
+     "lost": 29,
+     "p": 0.0
+    },
+    "hit": {
+     "gained": 208,
+     "lost": 20,
+     "p": 0.0
+    },
+    "libraries": {
+     "level": 0,
+     "lost": 0,
+     "won": 10
+    }
+   }
+  },
+  "wide_full_vs_usual": {
+   "gained": 192,
+   "lost": 25,
+   "p": 0.0
+  },
+  "wide_vs_usual": {
+   "gained": 205,
+   "lost": 22,
+   "p": 0.0
+  }
+ },
+ "q06-daily/locomo": {
+  "evidence_among_what_wide_read": 1430,
+  "labelled": 1527,
+  "libraries": 10,
+  "names_fit_on_wide_bodies": {
+   "evidence": 1527,
+   "evidence_refused": 279,
+   "other": 4573,
+   "other_refused": 1205
+  },
+  "questions": 1986,
+  "rows": [
+   {
+    "extra": 3165,
+    "found": 1296,
+    "full": 956,
+    "hit": 1150,
+    "hit1": 840,
+    "latest": 0,
+    "mrr": 0.6371,
+    "n": 1527,
+    "name": "usual",
+    "p50_ms": 284,
+    "p95_ms": 355,
+    "pairs": 11.7,
+    "rest_answered": 429,
+    "rest_bodies": 1296,
+    "shown": 4461
+   },
+   {
+    "extra": 4573,
+    "found": 1527,
+    "full": 1087,
+    "hit": 1302,
+    "hit1": 984,
+    "latest": 0,
+    "mrr": 0.7303,
+    "n": 1527,
+    "name": "wide",
+    "p50_ms": 774,
+    "p95_ms": 888,
+    "pairs": 42.7,
+    "rest_answered": 459,
+    "rest_bodies": 1936,
+    "shown": 6100
+   },
+   {
+    "extra": 6077,
+    "found": 1552,
+    "full": 1108,
+    "hit": 1315,
+    "hit1": 986,
+    "latest": 0,
+    "mrr": 0.7341,
+    "n": 1527,
+    "name": "wide pool, best five",
+    "rest_answered": 459,
+    "rest_bodies": 2295,
+    "shown": 7629
+   },
+   {
+    "extra": 3171,
+    "found": 1408,
+    "full": 1028,
+    "hit": 1254,
+    "hit1": 986,
+    "latest": 0,
+    "mrr": 0.7248,
+    "n": 1527,
+    "name": "wide pool, best three",
+    "rest_answered": 459,
+    "rest_bodies": 1377,
+    "shown": 4579
+   },
+   {
+    "extra": 3965,
+    "found": 1367,
+    "full": 999,
+    "hit": 1203,
+    "hit1": 860,
+    "latest": 0,
+    "mrr": 0.6582,
+    "n": 1527,
+    "name": "usual plus its pointers",
+    "rest_answered": 446,
+    "rest_bodies": 1570,
+    "shown": 5332
+   },
+   {
+    "extra": 6162,
+    "found": 1473,
+    "full": 1050,
+    "hit": 1265,
+    "hit1": 924,
+    "latest": 0,
+    "mrr": 0.6929,
+    "n": 1527,
+    "name": "archived hindsight-local",
+    "rest_answered": 459,
+    "rest_bodies": 2295,
+    "shown": 7635
+   },
+   {
+    "extra": 3273,
+    "found": 1307,
+    "full": 960,
+    "hit": 1168,
+    "hit1": 842,
+    "latest": 0,
+    "mrr": 0.6435,
+    "n": 1527,
+    "name": "archived ledger",
+    "rest_answered": 436,
+    "rest_bodies": 1325,
+    "shown": 4580
+   },
+   {
+    "extra": 902,
+    "found": 1112,
+    "full": 830,
+    "hit": 1018,
+    "hit1": 880,
+    "latest": 0,
+    "mrr": 0.6181,
+    "n": 1527,
+    "name": "archived ledger-2b-bf16",
+    "rest_answered": 206,
+    "rest_bodies": 279,
+    "shown": 2014
+   },
+   {
+    "extra": 6324,
+    "found": 1311,
+    "full": 948,
+    "hit": 1158,
+    "hit1": 752,
+    "latest": 0,
+    "mrr": 0.5985,
+    "n": 1527,
+    "name": "archived mem0-plus",
+    "rest_answered": 459,
+    "rest_bodies": 2295,
+    "shown": 7635
+   }
+  ],
+  "wide_against_archived": {
+   "hindsight-local": {
+    "full": {
+     "gained": 94,
+     "lost": 57,
+     "p": 0.0033
+    },
+    "hit": {
+     "gained": 97,
+     "lost": 60,
+     "p": 0.0039
+    },
+    "libraries": {
+     "level": 1,
+     "lost": 0,
+     "won": 9
+    }
+   },
+   "ledger": {
+    "full": {
+     "gained": 160,
+     "lost": 33,
+     "p": 0.0
+    },
+    "hit": {
+     "gained": 175,
+     "lost": 41,
+     "p": 0.0
+    },
+    "libraries": {
+     "level": 0,
+     "lost": 0,
+     "won": 10
+    }
+   },
+   "ledger-2b-bf16": {
+    "full": {
+     "gained": 279,
+     "lost": 22,
+     "p": 0.0
+    },
+    "hit": {
+     "gained": 313,
+     "lost": 29,
+     "p": 0.0
+    },
+    "libraries": {
+     "level": 0,
+     "lost": 0,
+     "won": 10
+    }
+   },
+   "mem0-plus": {
+    "full": {
+     "gained": 168,
+     "lost": 29,
+     "p": 0.0
+    },
+    "hit": {
+     "gained": 177,
+     "lost": 33,
+     "p": 0.0
+    },
+    "libraries": {
+     "level": 0,
+     "lost": 0,
+     "won": 10
+    }
+   }
+  },
+  "wide_full_vs_usual": {
+   "gained": 164,
+   "lost": 33,
+   "p": 0.0
+  },
+  "wide_vs_usual": {
+   "gained": 192,
+   "lost": 40,
+   "p": 0.0
+  }
+ }
+}

@@ -1,0 +1,354 @@
+{
+  "latency": null,
+  "logits": {
+    "q01": [
+      10.375,
+      -17.375,
+      -16.125,
+      -17.125,
+      -15.25,
+      -9.625,
+      -18.125,
+      -17.25
+    ],
+    "q02": [
+      -18.125,
+      10.0,
+      -18.125,
+      -18.5,
+      -17.5,
+      -18.5,
+      -18.75,
+      -17.375
+    ],
+    "q03": [
+      -18.625,
+      -18.125,
+      10.125,
+      -18.5,
+      -17.25,
+      -18.5,
+      -18.5,
+      -17.875
+    ],
+    "q04": [
+      -16.625,
+      -18.0,
+      -18.625,
+      10.25,
+      -18.125,
+      -18.875,
+      -18.375,
+      -18.125
+    ],
+    "q05": [
+      -16.625,
+      -17.125,
+      -17.375,
+      -18.25,
+      10.5,
+      -16.125,
+      -17.75,
+      -15.25
+    ],
+    "q06": [
+      -16.0,
+      -16.5,
+      -13.125,
+      -17.75,
+      5.25,
+      -16.875,
+      -16.5,
+      -10.0
+    ],
+    "q07": [
+      10.0,
+      -18.0,
+      -17.625,
+      -16.0,
+      -17.125,
+      1.0,
+      -18.25,
+      -17.5
+    ],
+    "q08": [
+      -17.875,
+      -18.0,
+      -17.375,
+      -18.0,
+      -18.0,
+      -17.625,
+      6.375,
+      -17.125
+    ],
+    "q09": [
+      -17.5,
+      -16.25,
+      -17.375,
+      -17.125,
+      -13.5,
+      -17.625,
+      -16.625,
+      9.25
+    ],
+    "q10": [
+      -3.75,
+      -17.25,
+      -16.875,
+      -15.5,
+      -14.5,
+      11.5,
+      -18.125,
+      -16.5
+    ],
+    "q11": [
+      -18.5,
+      -18.75,
+      -17.75,
+      -19.125,
+      -18.625,
+      -19.125,
+      -18.25,
+      -17.875
+    ],
+    "q12": [
+      -16.75,
+      -16.75,
+      -15.5,
+      -16.875,
+      -16.25,
+      -16.875,
+      -16.375,
+      -16.375
+    ]
+  },
+  "results": {
+    "0.16": {
+      "metrics": {
+        "all": 10,
+        "answerable": 10,
+        "bodies": 11,
+        "empty": 2,
+        "exact": 11,
+        "extra": 1,
+        "extra_answerable": 1,
+        "found": 10,
+        "hit": 10,
+        "multi": 0,
+        "multi_all": 0,
+        "n": 12,
+        "noise_rows": 0,
+        "targets": 10
+      },
+      "shown": {
+        "q01": [
+          "garden"
+        ],
+        "q02": [
+          "robot"
+        ],
+        "q03": [
+          "geometry"
+        ],
+        "q04": [
+          "museum"
+        ],
+        "q05": [
+          "lab-report"
+        ],
+        "q06": [
+          "lab-report"
+        ],
+        "q07": [
+          "garden",
+          "herbs"
+        ],
+        "q08": [
+          "language"
+        ],
+        "q09": [
+          "fiction"
+        ],
+        "q10": [
+          "herbs"
+        ],
+        "q11": [],
+        "q12": []
+      }
+    },
+    "0.2": {
+      "metrics": {
+        "all": 10,
+        "answerable": 10,
+        "bodies": 10,
+        "empty": 2,
+        "exact": 12,
+        "extra": 0,
+        "extra_answerable": 0,
+        "found": 10,
+        "hit": 10,
+        "multi": 0,
+        "multi_all": 0,
+        "n": 12,
+        "noise_rows": 0,
+        "targets": 10
+      },
+      "shown": {
+        "q01": [
+          "garden"
+        ],
+        "q02": [
+          "robot"
+        ],
+        "q03": [
+          "geometry"
+        ],
+        "q04": [
+          "museum"
+        ],
+        "q05": [
+          "lab-report"
+        ],
+        "q06": [
+          "lab-report"
+        ],
+        "q07": [
+          "garden"
+        ],
+        "q08": [
+          "language"
+        ],
+        "q09": [
+          "fiction"
+        ],
+        "q10": [
+          "herbs"
+        ],
+        "q11": [],
+        "q12": []
+      }
+    },
+    "0.5": {
+      "metrics": {
+        "all": 10,
+        "answerable": 10,
+        "bodies": 10,
+        "empty": 2,
+        "exact": 12,
+        "extra": 0,
+        "extra_answerable": 0,
+        "found": 10,
+        "hit": 10,
+        "multi": 0,
+        "multi_all": 0,
+        "n": 12,
+        "noise_rows": 0,
+        "targets": 10
+      },
+      "shown": {
+        "q01": [
+          "garden"
+        ],
+        "q02": [
+          "robot"
+        ],
+        "q03": [
+          "geometry"
+        ],
+        "q04": [
+          "museum"
+        ],
+        "q05": [
+          "lab-report"
+        ],
+        "q06": [
+          "lab-report"
+        ],
+        "q07": [
+          "garden"
+        ],
+        "q08": [
+          "language"
+        ],
+        "q09": [
+          "fiction"
+        ],
+        "q10": [
+          "herbs"
+        ],
+        "q11": [],
+        "q12": []
+      }
+    },
+    "0.7": {
+      "metrics": {
+        "all": 9,
+        "answerable": 10,
+        "bodies": 9,
+        "empty": 2,
+        "exact": 11,
+        "extra": 0,
+        "extra_answerable": 0,
+        "found": 9,
+        "hit": 9,
+        "multi": 0,
+        "multi_all": 0,
+        "n": 12,
+        "noise_rows": 0,
+        "targets": 10
+      },
+      "shown": {
+        "q01": [
+          "garden"
+        ],
+        "q02": [
+          "robot"
+        ],
+        "q03": [
+          "geometry"
+        ],
+        "q04": [
+          "museum"
+        ],
+        "q05": [
+          "lab-report"
+        ],
+        "q06": [],
+        "q07": [
+          "garden"
+        ],
+        "q08": [
+          "language"
+        ],
+        "q09": [
+          "fiction"
+        ],
+        "q10": [
+          "herbs"
+        ],
+        "q11": [],
+        "q12": []
+      }
+    }
+  },
+  "runtime": {
+    "allocated_mib": 2984.52783203125,
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "reserved_mib": 3686.0,
+    "seconds": 2.2657681459968444
+  },
+  "signature": {
+    "adapter_sha256": "db39cba3acb750d7c20de26e97455668d32105022afe242c70142392b902e01e",
+    "cuts": {
+      "budget": 0.7,
+      "original": 0.2,
+      "primary": 0.5,
+      "recall_floor": 0.16
+    },
+    "frozen_sha256": "0c368aec8a252e527c92e63e6a90c70eab5ab7f198459a093b5b300cbc25af55",
+    "inputs_sha256": "2d956b2c27e32a77e0852f6c8f22a3f1ce34480b268987ab0d37d1614c19617e",
+    "profile": "instinct-2b-bf16",
+    "runner_sha256": "d29199201b36f392bb468c3bef3c81484b9ddd49e82637a573ef770a39baa408",
+    "scorer_sha256": "09b7f26c4b203ddfd9f7bbfea40c37aabf42342f959ce389170bbf071cb8a742"
+  }
+}

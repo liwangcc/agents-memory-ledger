@@ -1,0 +1,154 @@
+{
+  "b1_reference": "NO_CANDIDATE",
+  "c68_pair_ids": "5bc3afe3ff441e85a3afa5a027ee9654e31ba95273559e42054b2d2d14e1b40d",
+  "inputs": {
+    "counts": {
+      "dev": 3218,
+      "train": 29265
+    },
+    "encoded_rows_sha256": {
+      "dev": "165741d257eebd1480e20c8af59b48594c79fdeede0ab25848571790ec17e6e7",
+      "train": "bb3a8956454ea0373ed4c1a15e5badc15a0596611ed4e3c815c2da64b8b5f806"
+    },
+    "registration": {
+      "b1": {
+        "batch_id_sha256": [
+          "5302d811f125c8a1e05ca1e32f4622fc00b98271a35e21333103a5f20518b886",
+          "df1187a7eeb8fa220fc547f0a43766a2ce42d98165a36a2c18b45d23ea3a2542",
+          "3dde4812a2ed5ade2857530bec6318c117ee3c7bef978ccad24b9c00649d453e"
+        ],
+        "counts": {
+          "dev": {
+            "judge": 2932
+          },
+          "train": {
+            "judge": 26551
+          }
+        },
+        "encoded_rows_sha256": {
+          "dev": "d0a62efef3a28c8b5888e85089a26694522925fe7512d0ca8f5bd5818bf1ba15",
+          "train": "39cca47f97958332fdee03488f0e6e7994b9c0ca01e32f64c81c0dd0b1ac26ce"
+        },
+        "keyword_sha256": "c7dd3cb1fcbc6e207dee5a51a22cf8298281ed1a9ec1ec75e83e28d78364e67d",
+        "max_overlay_tokens": 208,
+        "split_sha256": "05b1342a565f36f223c64af3b054c860a6e2b00434900dc4d586cba49dc4c5f6",
+        "truncated": {
+          "judge": 0
+        }
+      },
+      "encoding": {
+        "count": 3000,
+        "maximum": 290,
+        "sha256": "089e371acde3ad144adf9adfa7a22402335073b41d731002c104778388500e48"
+      },
+      "pairs_sha256": "b4d74213ff4101369db7a71aba995890a7223e7ff3823c0b6176f9b957f681c2",
+      "seal": "c481d769f3d4c6cdd135e3913ab2437dcfacab24bebd4955c873d4effa0096cf"
+    },
+    "schedule": [
+      {
+        "longest_new_segment": 752,
+        "sha256": "d3d0614a071ff6fdd570ecbadcc32373ff5e49b872c452d642ff3e385bcaa09d",
+        "steps": 1830
+      },
+      {
+        "longest_new_segment": 592,
+        "sha256": "4936ee04989347427a7af7a4c6b99ca9cfa11bcdb72b11822b43e4c626aa20b0",
+        "steps": 1830
+      },
+      {
+        "longest_new_segment": 944,
+        "sha256": "01fecc5f72ba244b2bedee716e013335d176180cd20a3f8ad699d40d218a3aca",
+        "steps": 1830
+      }
+    ],
+    "seed": 0
+  },
+  "live_j": {
+    "E": 216,
+    "H": 119,
+    "M": 14,
+    "U": 133,
+    "W": 25,
+    "Z": 10,
+    "multi": 21,
+    "positive": 135,
+    "rows": 258,
+    "wrong_pointer": 16
+  },
+  "live_s": {
+    "E": 32,
+    "H": 68,
+    "M": 27,
+    "W": 72,
+    "multi": 29,
+    "positive": 68,
+    "rows": 88
+  },
+  "live_sha256": "5cbe35ca4e4d38bc4dcbdfc607f1e7b8d12d59f9b73cde74e7eef1569e12bde8",
+  "local_files": {
+    "benchmarks/judge.py": "fc1344151bf6f8f257c55b2addf4e7cf58415f1683125136805a5911133766f2",
+    "benchmarks/results/scenario-v1/b1/jdev.json": "28ce96426e1c66564d037ef559a3dbbc902f4ec4ca969d9df52351f838d5ae1b",
+    "benchmarks/scenario_gate.py": "d5a10278c29834d6c5c2baef3eef5fce02a62f089169696a86b62faed711b2bc",
+    "benchmarks/scenario_gate_b2.py": "728bf250a75dd1446bf88c2bff6eff41c53e496d1535bc2ee09a5de9155d0f35",
+    "src/agents_memory_ledger/engine/semantic/judged_recall.py": "40267b728600e58014191403002fb9cd44ffebae0747ea46f952f7e625345ba9",
+    "training/recall/scenario-v1/b1/audit.json": "a65e4e8e66ecc1e451a170cdc28ea23a9815a6c0e39fe92ae328c5e36ad77503",
+    "training/recall/scenario-v1/b1/selection-lock-3080.json": "b53dceb87233f6482f7c48f1361b2997474035007e45b09ff7a0d86e8621f652",
+    "training/recall/scenario-v1/b1/selection-lock-r2.json": "d20f9a6cec39bbb6adffb6ae9016c05975c4cb06afaffa9bc882e719c1502ca0",
+    "training/recall/scenario-v1/b1/service-keywords.jsonl": "a9dd50e10df6e31c63b1b2a0ea95bb314e44ad2d743fc0ebffe2ddc84afd04b2",
+    "training/recall/scenario-v1/b2/features.json": "a3ce251d6ce127ddf3c71a37a4b6de68e25168b0ffd49a66f8cb95fa7a252118",
+    "training/recall/scenario-v1/b2/live-4060.json": "418ae093b3b1f4f9e32c2d9de5675047d757033d2cb9a3170d8b9f7b61db3809",
+    "training/recall/scenario-v1/b2/sealed/manifest.json": "c481d769f3d4c6cdd135e3913ab2437dcfacab24bebd4955c873d4effa0096cf",
+    "training/recall/scenario-v1/decision.md": "dfbcc11eafa4377c23f245512f6ba06145f72a67c84aed2c67191ad382023f10",
+    "training/recall/scenario-v1/stage-b1-20261214.json": "aa4c8269e3fbe88dcf6527602050d4085b9c69fc4af8ba0a8ef31801bf296e51",
+    "training/scenario_3080.py": "f84730be7e2e4101acfcc188f398381b5f969191c71b575160759717cd8002b5",
+    "training/scenario_4060.py": "6134dfbb06a6be0148e567d96bee55cd813d9cb3d552306e66e8dec367fee19c",
+    "training/scenario_b2.py": "f3715b819c990768868d0454c01d0273727cc44e8532b8d8b84bcbc79594933c",
+    "training/scenario_features.py": "00f4349eeec939e3f5aa254b78173205529b20ee9fae12acbab66f2e45d1e06d",
+    "training/scenario_isolate.py": "1bf84f5351e5e47a2f542ffc4c11e686d4c99782a5cdfb719fd7adc60c522fa6",
+    "training/scenario_pipeline.py": "9e55ebb1f9421df591e1cce3f0081e44a628ff07bbb6b2244f795607f3d9cdaf",
+    "training/scenario_revision.py": "bb1785c8ab6e7f504903f071ff2a0b41caf54bcf932a79d8e4ea901d7d72ca54",
+    "training/scenario_seal.py": "8badf7224e8b3ec86e85deb8ab8738732181862f0037f4243b952216c34f2da1",
+    "training/scenario_select.py": "fb4a468a81ce1fc05e88713b0c50a4da4ac609b61fbe0dd99ddd342e22e7dc91"
+  },
+  "policy": {
+    "contrast": "diagnostic",
+    "j_wrong_max": 25,
+    "old_loss_max": 0.022136876917047195,
+    "s_wrong_max": "LIVE",
+    "score": "(J.E + J.M + S.E + S.M) / 4",
+    "ties": [
+      "H",
+      "-W",
+      "-L",
+      "-epoch"
+    ]
+  },
+  "scorer": {
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "versions": {
+      "peft": "0.22.0",
+      "torch": "2.15.0",
+      "transformers": "5.24.0"
+    }
+  },
+  "seed": 0,
+  "stage": "b2",
+  "trainer_device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "trainer_files": {
+    "src/agents_memory_ledger/engine/semantic/reranker_prompt.py": "89e3e0882e42e623900e8fcfe11a787e66f87ca4a0591c424ec6dcaca18fb5c1",
+    "training/history_review.py": "175c80b66859498939e9e762e04328f310d9ee1ae475f70c02c23629617b10f5",
+    "training/keeping/lora.py": "763b45bc40697ee5fcf6788c4b6e2c84f9e4a3ddc8d26c460c1f09f39a8dbf3b",
+    "training/scenario_data.py": "2a9cd9651701951e123d4176e837dcad88d6baace9f22b8a2016dc0c1a7b39a9",
+    "training/scenario_fit.py": "8407b67e3bc85911e10f3238fac1efa5901024ba5c61e20a255587ef9281efc8",
+    "training/scenario_keywords.py": "3fe108c371059a95f208bdf135e4771dd0fddcd795d0ad130e18f7ad02b42d83",
+    "training/scenario_train.py": "b460ce04376aaef861a3893c002ac5b23594d84d581fff2af974d0654bf85f94",
+    "training/task_recall.py": "0852ff2b645ffed876f89e69a2168d0bb12b45f5085fa30800c692aa36899760",
+    "training/train.py": "1802d70e127e20eb569b0561cf02ea013197bb7b9bf3e1ad859888c4c42c6820",
+    "training/v4_data.py": "c5ba1d4c48be1316bb47fefcbc5d644131da012aea259b6e614da22aa62bca6c"
+  },
+  "trainer_versions": {
+    "peft": "0.22.0",
+    "torch": "2.15.0",
+    "transformers": "5.24.0"
+  }
+}

@@ -1,0 +1,134 @@
+{
+ "amendments": [
+  {
+   "files": [
+    "metrics.py"
+   ],
+   "reason": "After the fixed-pool scores existed: metrics.py gained tie_bounds (Hit@1 and Hit@5 with every tie against or for the evidence). Descriptive only. Ranking, tie rule and every locked metric are unchanged.",
+   "utc": "2026-12-19T13:55:22.514326+00:00"
+  }
+ ],
+ "arms": {
+  "hs": "Hindsight hs-rerank-1, sentence-transformers CrossEncoder, FP32, pairs (query, body) as hindsight_api 1.3.2 builds them when no event date and no context were extracted (the local run's case).",
+  "hs-date": "Sensitivity only: hs with Hindsight's '[Date: Month DD, YYYY (YYYY-MM-DD)] ' prefix, the date read from the body's own leading date.",
+  "i2b-base": "Instinct 2B, BF16, strict prompt, no LoRA.",
+  "i2b-lora": "The same base, prompt, tokenizer and precision as i2b-base, with the frozen 2026-12-18 epoch 3 adapter (sidecar instinct-2b-bf16 kernel).",
+  "q06-lora": "Qwen3-Reranker-0.6B, BF16, strict prompt, with the frozen 2026-12-18 epoch 3 adapter (sidecar standard profile)."
+ },
+ "code_sha256": {
+  "common.py": "85a441a0832e6c8553a0b30f39d6ea16962c74f937affde2a28bb09b96ac2077",
+  "infer.py": "94d8726f9e322f886edb97b95c00f3011addf5574e51077f89f33de44ba9d150",
+  "lock.py": "07d0450c6fcd820aeba7a2f233debebb4af7b5cd576f9c0ef76d2822ce2a15ec",
+  "metrics.py": "bb49966c6af30b20941d32450e731f2fca8cd6dc78c12ff8bb7886508c9bee89",
+  "pool.py": "3dedb6ef164ab2ea5e9f8db1791a64c2669d8f9a7ad45762d2398a4d5c8265fa",
+  "run.sh": "bf3a7565db361cd917770d72488a05e5d9cea5064b5f8e0a240a138025e86dbe"
+ },
+ "groups": [
+  "hs",
+  "q06-lora",
+  "i2b-base",
+  "i2b-lora"
+ ],
+ "inputs": {
+  "counts": {
+   "lme": [
+    102,
+    1020
+   ],
+   "locomo": [
+    1986,
+    16967
+   ]
+  },
+  "fingerprints": {
+   "lme": "fecd6de154f314c8c97fc4f6c2bdc3bb6498f4e01821d40d5cc96f7918c50f78",
+   "locomo": "b11b68152fffe4cef024781bc2cf20acf1091c03a10dc064d27997d99393b05d"
+  },
+  "fixed_pool_sha256": "29d44831a9a45361b86e239cb255f6fdfd0b4ef34c370f3acf8be2091a97a56f",
+  "fixtures_file_sha256": "62884bd310ce38ae91abf0466a701269281c8e40df5c191eea4fbbe8df55d16f",
+  "frozen_sha256": "0c368aec8a252e527c92e63e6a90c70eab5ab7f198459a093b5b300cbc25af55"
+ },
+ "locked_utc": "2026-12-19T12:30:38.238739+00:00",
+ "models": {
+  "bge": {
+   "1_Pooling/config.json": "e54c164a07274f2eb45bb724f54a79d1efcc90c41573887cd9a29aeee0597352",
+   "config.json": "26159e7ad065073448460117eb24b7a4572f6f4e78eadff65dc0a11c052449fa",
+   "config_sentence_transformers.json": "1eef72430e7194a1e59680e635aed81ffa083f05668dbc5bb1c56c04c0999c38",
+   "modules.json": "84e40c8e006c9b1d6c122e02cba9b02458120b5fb0c87b746c41e0207cf642cf",
+   "pytorch_model.bin": "b5e0ce3470abf5ef3831aa1bd5553b486803e83251590ab7ff35a117cf6aad38",
+   "sentence_bert_config.json": "eb9b44b13c0f52a3b3685c3b1cbdea1ba8b04bea123b98f61610048940776eb1",
+   "sentencepiece.bpe.model": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865",
+   "special_tokens_map.json": "8c785abebea9ae3257b61681b4e6fd8365ceafde980c21970d001e834cf10835",
+   "tokenizer.json": "21106b6d7dab2952c1d496fb21d5dc9db75c28ed361a05f5020bbba27810dd08",
+   "tokenizer_config.json": "a62b2b6784f990259fddef5f16388693a8043be4f69179e6a5257eeb3f9abac4"
+  },
+  "hs": {
+   "config.json": "e251098b9dd6498b2086bb1c21934a755cb41459001b80ffc19b9a6d9c030747",
+   "config_sentence_transformers.json": "8ae371aa07dc802a7d5f038544eb7d48d4bd6e75043c6242fd4d9a5336e2885d",
+   "model.safetensors": "4a3b0d9a505dd9fe810bfa411e23a45c33d6c6d5801e1b680f390edea7db2782",
+   "sentence_bert_config.json": "23aa234ef6021d513cdf56947c07aaa6977000d85dcd1fd423f650b3382a39ca",
+   "tokenizer.json": "609d8f4c067cd3950f88594c5a802616cea245823836ef5848ee4fc40aab5b6f",
+   "tokenizer_config.json": "57a9e0f1129870478cb711c8a0b3734f04a1b8467d54ffe71563c2a1c7cd4589"
+  },
+  "i2b": {
+   "LICENSE": "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a",
+   "README.md": "da00891aa80785b07d7dd5a2c2c7c0ec092cd63be56824504b781d622a761e2f",
+   "chat_template.jinja": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80",
+   "config.json": "ed1c1723241f23f7f4e23430759cbd7dcfb4103cbdfe052bfe7626b57c2615b4",
+   "model.safetensors-00001-of-00001.safetensors": "9d1a9edc371dd1dd1b067c1302c99122b70132cb1e7d7db029047508c8028a26",
+   "model.safetensors.index.json": "439548d585a6f865a04763f04b369ab312836461bc2592071d466219a4c6addd",
+   "tokenizer.json": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+   "tokenizer_config.json": "49e2b6e395f959f077f1e992b338919c0d4a9732fc6e613995e06557f843500c"
+  },
+  "i2b_lora": "db39cba3acb750d7c20de26e97455668d32105022afe242c70142392b902e01e",
+  "q06": {
+   ".gitattributes": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930",
+   "1_LogitScore/config.json": "73e3156450564d8a98b7e47bcf5aace0f29600828b51937da545571e84db3ff3",
+   "README.md": "5bba8c734f6dd3ae48317b4139317e45a7fce48fc55e15670b23a0dd15492ab6",
+   "chat_template.jinja": "6f682162495ec5b39fd9005c01b6aa2a74669379fe967039f1e2cbbe8752369d",
+   "config.json": "d479c427a9ca5295218063d4f9aca4f297ab4ac27487cca7af42c84643d51ef0",
+   "config_sentence_transformers.json": "6a153d6696f78fd588c1c728967f0b773ea869d3c6028f151ce71ebe49140762",
+   "generation_config.json": "81051cd3f6e77013827148d0b8a6ead93f8ac390d5ab805f849199f0af6a08db",
+   "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+   "model.safetensors": "27cd75a405b9c1b46b59abfd88aaa209e6fed2a1972cde9b70e7659537c5e65b",
+   "modules.json": "6f13b6b4a89e577b591b2077bca40c67c26541a6740a8809267cb474f90806a9",
+   "sentence_bert_config.json": "3234ebd224d492cbe8d55d5ec80a3f408451c4db3005bafb64fe1c51c763e01e",
+   "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+   "tokenizer_config.json": "253153d0738ceb4c668d2eff957714dd2bea0b56de772a9fdccd96cbf517e6a0",
+   "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+  },
+  "q06_lora": {
+   "README.md": "613ec0410ba5fc559c5e4dcd461ea66df796096a44d21f10a0c1eddc839abe5c",
+   "adapter_config.json": "caab6e93b12b5ec014de5d958c68dbeac2042ce3043cca941e43410340c1dc3d",
+   "adapter_model.safetensors": "53e70963711ddb679c20f45237bbbbe7419def57bbf5fee1f59448be04c22228",
+   "internal.json": "3a1e85691c9ffe8019cd8bcdad3938b015581d9d59570d4ca12960a57706a82d"
+  }
+ },
+ "rules": {
+  "abstention": "LongMemEval only: AUROC of the per-question maximum score, answerable against unanswerable, ties counted half, with raw pair counts. No threshold is chosen.",
+  "candidates": "Experiment 1: the frozen 2026-12-18 pools, in fixture order. Experiment 2: same-library BGE-M3 top 20 then BM25 top 20, deduplicated by record ID, shared by every group.",
+  "direction": "Higher is more relevant for every group: hs-rerank-1 raw logit, the others yes minus no logit.",
+  "evidence": "LoCoMo counts turn IDs. LongMemEval maps a slice S#T#P# to its turn S#T#: a repeated slice takes a slot and counts once. LoCoMo questions without evidence labels are reported apart, never as empty.",
+  "metrics": "Hit@1, Hit@5, MRR@5, all evidence in the top five, distinct evidence found, latest evidence (LME), extra bodies = shown minus distinct evidence found. Subsets: all labelled, a target in the pool, more than five candidates.",
+  "microbatch": "At most 10 pairs per forward, in pool order, padded inside the microbatch.",
+  "model_inputs": "The query and the candidate body only. Each model adds nothing but its native wrapper. No fusion, threshold, second hop, back-fill, extra keywords or source bonus.",
+  "paired": "Per question gained and lost with an exact two-sided McNemar test. Differences in Hit@5 and MRR@5 with a paired bootstrap over questions, 10000 resamples, seed 20261219, 95% percentile interval. LoCoMo also per conversation.",
+  "pilot": "The 20 smallest question hashes of each suite. Pass: finite scores of the right length, repeat difference at most 0.02, no truncation, adapter scores differ from the bare base by a mean of more than 0.1, loaded adapter tensors equal the frozen file, difference to the archived 2026-12-18 logits at most 0.25, gold above non-gold with AUC over 0.5.",
+  "ranking": "Raw score descending, ties by candidate ID ascending (string order). The first 5 are shown.",
+  "timing": "Per question: tokenization and forward between two torch.cuda.synchronize() calls. p50 and p95 by linear interpolation. Throughput is pairs over the summed question seconds. Peak memory covers the weights.",
+  "truncation": "hs-rerank-1 truncates at its own 8192 tokens as sentence-transformers does. The causal models are not truncated, as in the sidecar. Both counts are recorded per run.",
+  "warmup": "The first 3 questions of each suite are scored once untimed."
+ },
+ "sensitivity": [
+  "hs-date"
+ ],
+ "task_sha256": "d70a47ac7141cad7e98636830bc1479f14940311f64b0fdf188b59cbfef3990e",
+ "versions": {
+  "numpy": "2.4.6",
+  "safetensors": "0.8.0",
+  "sentence-transformers": "6.3.0",
+  "tokenizers": "0.23.3",
+  "torch": "2.15.0",
+  "transformers": "5.24.0"
+ }
+}

@@ -1,0 +1,99 @@
+{
+ "rule": "char 5-gram Jaccard >= 0.6 after NFKC, casefold, single spaces",
+ "workspaces": {
+  "W1": {
+   "problems": [],
+   "facts": 60,
+   "questions": 30
+  },
+  "W2": {
+   "problems": [],
+   "facts": 60,
+   "questions": 30
+  },
+  "W3": {
+   "problems": [],
+   "facts": 60,
+   "questions": 30
+  },
+  "W4": {
+   "problems": [],
+   "facts": 60,
+   "questions": 30
+  },
+  "W5": {
+   "problems": [],
+   "facts": 60,
+   "questions": 30
+  },
+  "W6": {
+   "problems": [],
+   "facts": 60,
+   "questions": 30
+  },
+  "W7": {
+   "problems": [],
+   "facts": 60,
+   "questions": 30
+  },
+  "W8": {
+   "problems": [],
+   "facts": 60,
+   "questions": 30
+  }
+ },
+ "sentences": 720,
+ "between_workspaces": 0,
+ "within_workspace_info": {
+  "W1": 0,
+  "W2": 0,
+  "W3": 0,
+  "W4": 0,
+  "W5": 0,
+  "W6": 0,
+  "W7": 0,
+  "W8": 0
+ },
+ "against_training": {
+  "files": 507,
+  "near_duplicates": 0,
+  "highest": 0.2609
+ },
+ "against_T-A1": {
+  "near_duplicates": 0,
+  "highest": 0.1776
+ },
+ "against_T-A2": {
+  "near_duplicates": 0,
+  "highest": 0.1522
+ },
+ "against_R-A1": {
+  "near_duplicates": 0,
+  "highest": 0.3796
+ },
+ "keywords_in_questions": {
+  "questions": 192,
+  "holding_a_target_keyword": 18
+ },
+ "against_challenge.py": {
+  "near_duplicates": 0,
+  "highest": 0.068
+ },
+ "against_controls.json": {
+  "near_duplicates": 0,
+  "highest": 0.0966
+ },
+ "against_fixtures.json": {
+  "near_duplicates": 0,
+  "highest": 0.2532
+ },
+ "against_rehearsal.json": {
+  "near_duplicates": 0,
+  "highest": 0.1039
+ },
+ "against_probes.json": {
+  "near_duplicates": 0,
+  "highest": 0.1186
+ },
+ "clean": true
+}

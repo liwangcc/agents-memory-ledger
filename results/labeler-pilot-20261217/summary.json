@@ -1,0 +1,124 @@
+{
+ "model": "deepseek-v4.1-flash-1214",
+ "groups": {
+  "pos_overlap": {
+   "n": 40,
+   "answered": 40,
+   "yes": 37,
+   "no": 0,
+   "uncertain": 3,
+   "same_both_orders": 38,
+   "pairs_both": 40
+  },
+  "pos_plain": {
+   "n": 40,
+   "answered": 40,
+   "yes": 33,
+   "no": 5,
+   "uncertain": 2,
+   "same_both_orders": 37,
+   "pairs_both": 40
+  },
+  "decoy": {
+   "n": 80,
+   "answered": 80,
+   "yes": 6,
+   "no": 64,
+   "uncertain": 10,
+   "same_both_orders": 66,
+   "pairs_both": 80
+  },
+  "unrelated": {
+   "n": 40,
+   "answered": 40,
+   "yes": 0,
+   "no": 40,
+   "uncertain": 0,
+   "same_both_orders": 40,
+   "pairs_both": 40
+  }
+ },
+ "unparsed": 0,
+ "auc": {
+  "needed_vs_decoy": 0.949,
+  "plain_vs_decoy": 0.913,
+  "plain_vs_unrelated": 0.974
+ },
+ "cuts": [
+  {
+   "cut": -5.0,
+   "plain_yes": 1.0,
+   "overlap_yes": 1.0,
+   "decoy_no": 0.0,
+   "unrelated_no": 0.0
+  },
+  {
+   "cut": -4.5,
+   "plain_yes": 0.95,
+   "overlap_yes": 1.0,
+   "decoy_no": 0.412,
+   "unrelated_no": 0.975
+  },
+  {
+   "cut": -4.0,
+   "plain_yes": 0.9,
+   "overlap_yes": 1.0,
+   "decoy_no": 0.487,
+   "unrelated_no": 1.0
+  },
+  {
+   "cut": -2.0,
+   "plain_yes": 0.9,
+   "overlap_yes": 1.0,
+   "decoy_no": 0.738,
+   "unrelated_no": 1.0
+  },
+  {
+   "cut": 0.0,
+   "plain_yes": 0.9,
+   "overlap_yes": 1.0,
+   "decoy_no": 0.825,
+   "unrelated_no": 1.0
+  },
+  {
+   "cut": 2.0,
+   "plain_yes": 0.85,
+   "overlap_yes": 0.975,
+   "decoy_no": 0.912,
+   "unrelated_no": 1.0
+  },
+  {
+   "cut": 2.5,
+   "plain_yes": 0.8,
+   "overlap_yes": 0.925,
+   "decoy_no": 0.963,
+   "unrelated_no": 1.0
+  },
+  {
+   "cut": 4.0,
+   "plain_yes": 0.8,
+   "overlap_yes": 0.925,
+   "decoy_no": 0.975,
+   "unrelated_no": 1.0
+  },
+  {
+   "cut": 4.5,
+   "plain_yes": 0.5,
+   "overlap_yes": 0.75,
+   "decoy_no": 0.988,
+   "unrelated_no": 1.0
+  },
+  {
+   "cut": 5.0,
+   "plain_yes": 0.35,
+   "overlap_yes": 0.625,
+   "decoy_no": 0.988,
+   "unrelated_no": 1.0
+  }
+ ],
+ "reading": "one-sided: a cut passes (2.0 .. 2.0)",
+ "tokens": {
+  "prompt_tokens": 1093260,
+  "completion_tokens": 5660
+ }
+}

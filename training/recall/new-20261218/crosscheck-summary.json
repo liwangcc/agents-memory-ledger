@@ -1,0 +1,110 @@
+{
+ "gpt checks qwen": {
+  "exam_right": 14,
+  "exam_misses_by_batch": {
+   "3": 1
+  },
+  "batches_to_redo": [],
+  "kept": 209,
+  "n": 215,
+  "strata": {
+   "plain/yes": {
+    "n": 30,
+    "kept": 30
+   },
+   "plain/no": {
+    "n": 30,
+    "kept": 27
+   },
+   "conditional/yes": {
+    "n": 20,
+    "kept": 20
+   },
+   "conditional/no": {
+    "n": 20,
+    "kept": 18
+   },
+   "general/yes": {
+    "n": 20,
+    "kept": 20
+   },
+   "general/no": {
+    "n": 20,
+    "kept": 20
+   },
+   "term/yes": {
+    "n": 15,
+    "kept": 15
+   },
+   "term/no": {
+    "n": 15,
+    "kept": 15
+   },
+   "twohop/bridge": {
+    "n": 15,
+    "kept": 14
+   },
+   "twohop/fact": {
+    "n": 15,
+    "kept": 15
+   },
+   "twohop/other": {
+    "n": 15,
+    "kept": 15
+   }
+  }
+ },
+ "qwen checks gpt": {
+  "exam_right": 15,
+  "exam_misses_by_batch": {},
+  "batches_to_redo": [],
+  "kept": 212,
+  "n": 215,
+  "strata": {
+   "plain/yes": {
+    "n": 30,
+    "kept": 30
+   },
+   "plain/no": {
+    "n": 30,
+    "kept": 30
+   },
+   "conditional/yes": {
+    "n": 20,
+    "kept": 20
+   },
+   "conditional/no": {
+    "n": 20,
+    "kept": 19
+   },
+   "general/yes": {
+    "n": 20,
+    "kept": 20
+   },
+   "general/no": {
+    "n": 20,
+    "kept": 19
+   },
+   "term/yes": {
+    "n": 15,
+    "kept": 15
+   },
+   "term/no": {
+    "n": 15,
+    "kept": 14
+   },
+   "twohop/bridge": {
+    "n": 15,
+    "kept": 15
+   },
+   "twohop/fact": {
+    "n": 15,
+    "kept": 15
+   },
+   "twohop/other": {
+    "n": 15,
+    "kept": 15
+   }
+  }
+ }
+}

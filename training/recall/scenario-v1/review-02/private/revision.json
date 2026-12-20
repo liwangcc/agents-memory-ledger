@@ -1,0 +1,51 @@
+{
+  "authors": {
+    "gemini": [
+      "review-02/private/gemini.jsonl",
+      "3b04ec534f883ad5927001be7d342265544b9c484715a3bd8eceaf35c2295402"
+    ],
+    "gpt": [
+      "review-02/private/gpt.jsonl",
+      "a76079763ef3d2c5c0abe5a2b61de7708d52916e884a0cfd96c6d1ea9040663c"
+    ]
+  },
+  "delta": {
+    "gemini": {
+      "count": 238,
+      "mapping": [
+        "review-02/private/gemini-map.json",
+        "190e95743b72347d0c0b705f822fe4fb43c433f2226d776b5bed8f4a8655d643"
+      ],
+      "packet": [
+        "review-02/gemini/packet.jsonl",
+        "0e11819d78e05a58624a40ad3a26240ff2c75a1589b105e3ac73499e1d333fd5"
+      ]
+    },
+    "gpt": {
+      "count": 782,
+      "mapping": [
+        "review-02/private/gpt-map.json",
+        "1ebd8a353d09533cfd858b9d66c1a8c6959462699b07cbf18f3e74837762a4e7"
+      ],
+      "packet": [
+        "review-02/gpt/packet.jsonl",
+        "71c6203cf76d084a73fce0c50fc8bc9280704771bf715d8f056b1ab7cffceb2b"
+      ]
+    }
+  },
+  "previous": [
+    "review-01/private/decision.json",
+    "779998610ef5114141739f372b9e35084e15056930d485665dde5a3119ec8cba"
+  ],
+  "replacements": {
+    "gemini": [
+      "rewrite-02/gemini/replacements.jsonl",
+      "6e64a25ca23ac08d481f7c9a19685ed459bb00fc6854dbfa591d030fe3c3a6e6"
+    ],
+    "gpt": [
+      "rewrite-02/gpt/replacements.jsonl",
+      "f2770f2e504d075e9a86949fa16cc0fbf046e3debb9a4ee3cb53aaeda9a852cc"
+    ]
+  },
+  "seed": 1
+}

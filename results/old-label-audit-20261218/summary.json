@@ -1,0 +1,147 @@
+{
+ "standard": "labeling-standard-20261214 + addendum-20261218",
+ "rule": "writer YES kept unless NO; NO kept only on NO",
+ "checkers": {
+  "gpt": {
+   "exam_right": 29,
+   "exam_misses_by_batch": {
+    "5": 1
+   },
+   "batches_to_redo": []
+  },
+  "qwen": {
+   "exam_right": 28,
+   "exam_misses_by_batch": {
+    "2": 1,
+    "1": 1
+   },
+   "batches_to_redo": []
+  }
+ },
+ "strata": {
+  "b2/g/no": {
+   "n": 37,
+   "kept_gpt": 37,
+   "kept_qwen": 36,
+   "kept_both": 36
+  },
+  "b2/g/yes": {
+   "n": 37,
+   "kept_gpt": 37,
+   "kept_qwen": 37,
+   "kept_both": 37
+  },
+  "b2/m/no": {
+   "n": 38,
+   "kept_gpt": 38,
+   "kept_qwen": 38,
+   "kept_both": 38
+  },
+  "b2/m/yes": {
+   "n": 38,
+   "kept_gpt": 38,
+   "kept_qwen": 38,
+   "kept_both": 38
+  },
+  "task/attribute/no": {
+   "n": 13,
+   "kept_gpt": 13,
+   "kept_qwen": 13,
+   "kept_both": 13
+  },
+  "task/attribute/yes": {
+   "n": 13,
+   "kept_gpt": 13,
+   "kept_qwen": 13,
+   "kept_both": 13
+  },
+  "task/boundary/no": {
+   "n": 13,
+   "kept_gpt": 13,
+   "kept_qwen": 13,
+   "kept_both": 13
+  },
+  "task/boundary/yes": {
+   "n": 13,
+   "kept_gpt": 12,
+   "kept_qwen": 11,
+   "kept_both": 11
+  },
+  "task/cross/no": {
+   "n": 12,
+   "kept_gpt": 12,
+   "kept_qwen": 12,
+   "kept_both": 12
+  },
+  "task/cross/yes": {
+   "n": 13,
+   "kept_gpt": 13,
+   "kept_qwen": 13,
+   "kept_both": 13
+  },
+  "task/generic/no": {
+   "n": 12,
+   "kept_gpt": 10,
+   "kept_qwen": 9,
+   "kept_both": 9
+  },
+  "task/generic/yes": {
+   "n": 13,
+   "kept_gpt": 13,
+   "kept_qwen": 13,
+   "kept_both": 13
+  },
+  "task/implicit/no": {
+   "n": 11,
+   "kept_gpt": 11,
+   "kept_qwen": 11,
+   "kept_both": 11
+  },
+  "task/implicit/yes": {
+   "n": 13,
+   "kept_gpt": 13,
+   "kept_qwen": 13,
+   "kept_both": 13
+  },
+  "task/task/no": {
+   "n": 12,
+   "kept_gpt": 12,
+   "kept_qwen": 12,
+   "kept_both": 12
+  },
+  "task/task/yes": {
+   "n": 12,
+   "kept_gpt": 12,
+   "kept_qwen": 12,
+   "kept_both": 12
+  }
+ },
+ "both": {
+  "n": 300,
+  "kept_both": 294,
+  "dropped_both": 3,
+  "same_verdict": 296
+ },
+ "user_review_20261218": {
+  "sheet": 26,
+  "dropped": 6,
+  "dropped_old_label_wrong": 3,
+  "dropped_good_data": 3,
+  "kept_sample": 20,
+  "kept_old_label_wrong": 0,
+  "by_checker": {
+   "gpt": {
+    "dropped": 3,
+    "right": 2,
+    "harmed": 1
+   },
+   "qwen": {
+    "dropped": 6,
+    "right": 3,
+    "harmed": 3
+   }
+  },
+  "wrong_old_labels": "all 3 in task/generic/no (3 of 12 sampled)",
+  "harmed": "b2/g/no 1 (qwen); task/boundary/yes 2: term-disambiguation facts ('the data team X is A, not B'), both checkers said NO on one"
+ }
+}

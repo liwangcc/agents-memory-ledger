@@ -1,0 +1,22 @@
+{
+  "frozen_sha256": "0c368aec8a252e527c92e63e6a90c70eab5ab7f198459a093b5b300cbc25af55",
+  "profiles": {
+    "standard": {
+      "calibration_sha256": "08707f5f2e11dbefd9520b66fc5e72790e42dba7aaadbb637dbc2da4abb0f829",
+      "cuts": {
+        "budget": 0.25,
+        "original": 0.2,
+        "primary": 0.05,
+        "recall_floor": 0.02
+      },
+      "epoch": 3,
+      "input_sha256": {
+        "old-standard": "dd7e2094591da256e438aa66c6a0005cf5c55b41e3c5c7656a7f8b2a80be87d2",
+        "standard": "37387185eabac028f662f9f8fb472d7d5f2dfe4ef7b465140641964ffa85bd8c"
+      },
+      "matched": false,
+      "within_budget": false
+    }
+  },
+  "selected_epoch": 3
+}

@@ -408,19 +408,19 @@ def dev_reference(dev, gaps):
 
 
 def task_data(answers, race, folder, init, history_review=False):
-    from task_recall import sealed
+    from task_recall import ENCODED, LABELS, sealed, target
     from v4_data import FILTERED_ROUND, LEGACY_SHA, file_sha, row_hashes
 
     rows, audit = sealed(folder)
     data, source = dataset("judge", answers, race, "v4", FILTERED_ROUND)
-    items = [(row, label) for row in rows for label in ("yes", "no")]
-    prompts = [judge_prompt(row[label], row["fact"]) for row, label in items]
+    items = [(row, field) for row in rows for field in LABELS]
+    prompts = [judge_prompt(row[field], row["fact"]) for row, field in items]
     tokens = answers.tokenizer(prompts, add_special_tokens=False, verbose=False)["input_ids"]
-    for (row, label), ids in zip(items, tokens, strict=True):
+    for (row, field), ids in zip(items, tokens, strict=True):
         if len(ids) > 512:
             raise ValueError(f"Task input exceeds 512 tokens: {row['id']}")
-        data.append(Example(ids, int(label == "yes"), "judge", row["kind"],
-                            f"task-v2/{row['id']}/{label}", row["split"] == "dev"))
+        data.append(Example(ids, target(row, field), "judge", row["kind"],
+                            f"task-v2/{row['id']}/{field}", row["split"] == "dev"))
     source["files"].append(dict(path=path_name(folder / "rows.jsonl"), sha256=audit["dataset_sha256"],
                                 rows=len(items)))
     source.update(task_v2=dict(init=init, legacy_sha256=LEGACY_SHA if init == "resume" else None,
@@ -428,6 +428,8 @@ def task_data(answers, race, folder, init, history_review=False):
                   counts={s: {"judge": sum(x.dev == dev for x in data)} for s, dev in (("train", False), ("dev", True))},
                   encoded_rows_sha256=row_hashes(data),
                   split_sha256=digest("\n".join(f"{x.key}:{int(x.dev)}" for x in data).encode()))
+    if "review_sha256" in audit and source["encoded_rows_sha256"] != ENCODED:
+        raise ValueError("Unexpected reviewed task-v2 encoding")
     if history_review:
         from history_review import apply_review
         return apply_review(data, source)

@@ -1,0 +1,73 @@
+split,key,lang,target,live,midpoint,before_ptr,after_ptr,H,E,M,Z
+jdev,household|en|q009,en,dima_sport_fav,dima_sport_fav,dima_sport_fav,sonia_dress,,0,0,0,0
+jdev,household|en|q012,en,andrey_run,andrey_run,andrey_run andrey_shift,andrey_shift,,0,-1,0,0
+jdev,household|en|q014,en,irina_tea,irina_tea,irina_tea,andrey_no_sweet andrey_coffee,,0,0,0,0
+jdev,household|en|q016,en,dima_pets,dima_pets dog_refusal,dima_pets,,dog_refusal,0,1,0,0
+jdev,household|en|q017,en,flat_anniv,flat_anniv,flat_anniv,,moved_flat,0,0,0,0
+jdev,household|en|q019,en,dima_football sonia_swim,dima_football,dima_football,,sonia_swim,0,0,0,0
+jdev,household|en|q020,en,andrey_coffee lena_tea,andrey_coffee andrey_no_sweet,andrey_coffee,,andrey_no_sweet,0,0,0,0
+jdev,household|en|q034,en,sonia_draw,sonia_draw,sonia_draw,photo_wall,,0,0,0,0
+jdev,household|en|q038,en,irina_bread,,irina_bread,,,1,1,0,0
+jdev,household|en|q040,en,wifi_password_note,wifi_password_note,,,,-1,-1,0,0
+jdev,household|ru|q009,ru,dima_sport_fav,dima_sport_fav,dima_sport_fav,sonia_dress,,0,0,0,0
+jdev,household|ru|q014,ru,irina_tea,irina_tea,irina_tea,irina_bread,,0,0,0,0
+jdev,household|ru|q015,ru,olga_pharmacy,olga_pharmacy olga_transfer olga_night,olga_pharmacy olga_transfer,,olga_night,0,0,0,0
+jdev,household|ru|q016,ru,dima_pets,dima_pets,dima_pets,dog_refusal,,0,0,0,0
+jdev,household|ru|q017,ru,flat_anniv,flat_anniv,flat_anniv,,moved_flat,0,0,0,0
+jdev,household|ru|q019,ru,dima_football sonia_swim,dima_football sonia_swim,dima_football sonia_swim,,dima_club,0,0,0,0
+jdev,household|ru|q024,ru,dima_hw_time sonia_homework,sonia_homework lena_workdays,lena_workdays dima_hw_time sonia_homework,dima_hw_time,,0,0,1,0
+jdev,household|ru|q028,ru,,roof_repair,,,,0,1,0,-1
+jdev,household|ru|q031,ru,,,olga_diploma,,,0,-1,0,1
+jdev,household|zh|q002,zh,olga_job,olga_job,olga_job olga_transfer,olga_transfer,,0,-1,0,0
+jdev,household|zh|q010,zh,bakery,bakery,bakery,,corner_shop,0,0,0,0
+jdev,household|zh|q015,zh,olga_pharmacy,olga_pharmacy,olga_pharmacy,olga_job olga_night,olga_night,0,0,0,0
+jdev,household|zh|q025,zh,andrey_license lena_license,andrey_license lena_license,andrey_license,,lena_license,0,-1,-1,0
+jdev,household|zh|q035,zh,pavel_fish,andrey_run,,,,0,0,0,0
+jdev,household|zh|q036,zh,lena_reads,,lena_reads,,,1,1,0,0
+jdev,household|zh|h014,zh,,irina_calls,irina_calls,,sergey_calls,0,0,0,0
+jdev,synthetic_zh|zh|D4,zh,4,21,21 4,4,,1,0,0,0
+jdev,synthetic_zh|zh|C4,zh,4,4,4,,24 21,0,0,0,0
+jdev,synthetic_zh|zh|C5,zh,5,,,,18,0,0,0,0
+sdev,m-005/q2,zh,f3 f4,f3 f1,f3,f4 f2,f4 f1,0,0,0,0
+sdev,m-005/q3,zh,f2,f2 f3,f2,,,0,1,0,0
+sdev,m-022/q2,zh,f2,f2 f3,f2,,,0,1,0,0
+sdev,m-022/q4,zh,f1,f1,f1,f2 f3,f2,0,0,0,0
+sdev,m-033/q1,en,,f1,,,,0,1,0,-1
+sdev,m-033/q3,en,f2,f2 f1,f2,,,0,1,0,0
+sdev,m-047/q2,zh,f1 f4,f1 f4 f2,f1 f4,,,0,1,0,0
+sdev,m-047/q3,zh,,f1,,,,0,1,0,-1
+sdev,m-085/q4,zh,f2,f2 f3,f2,,f3,0,1,0,0
+sdev,m-085/q5,zh,f3,f3 f2,f3,,,0,1,0,0
+sdev,m-086/q1,zh,f3,f3 f1,f3,,f1,0,1,0,0
+sdev,m-086/q5,en,f1,f1 f3,f1,,f3,0,1,0,0
+sdev,m-094/q4,en,f2,f2 f3,f2,,,0,1,0,0
+sdev,m-097/q1,en,f1,f1 f3,f1,,,0,1,0,0
+sdev,m-097/q2,zh,f1 f3,f1 f3,f1 f3,f2,,0,0,0,0
+sdev,m-097/q5,zh,,f2,f2,f3,,0,0,0,0
+sdev,g-002/q1,en,f1 f2,f2 f1 f3,f2 f1,,f3,0,1,0,0
+sdev,g-002/q2,en,,f1 f2,f1,f3,f2,0,0,0,0
+sdev,g-002/q3,en,f3,f3 f1 f2,f3 f2 f1,,,0,0,0,0
+sdev,g-002/q4,en,f2 f3,f3 f2 f1,f3 f2,,f1,0,1,0,0
+sdev,g-003/q1,zh,,f2,f2,f1,,0,0,0,0
+sdev,g-003/q2,zh,f1 f2,f1 f2 f3,f1 f3 f2,,,0,0,0,0
+sdev,g-003/q3,zh,f3,f3 f2,f3,f1,f2 f1,0,1,0,0
+sdev,g-005/q4,zh,f3,f3 f2,f3,,f2,0,1,0,0
+sdev,g-020/q2,en,,f1 f3,f1,f2,f3,0,0,0,0
+sdev,g-033/q1,en,,f3,f3,f1 f2,,0,0,0,0
+sdev,g-033/q3,en,f3,f3 f2 f1,f3 f2,,f1,0,0,0,0
+sdev,g-033/q4,en,f1 f2,f1 f2 f3,f1 f2,,f3,0,1,0,0
+sdev,g-047/q1,zh,f1,f2 f1 f3,f2,,f1,-1,0,0,0
+sdev,g-047/q3,zh,f3,f3,f3,f1,,0,0,0,0
+sdev,g-056/q2,zh,f2,f2 f3,f2 f3,f1,,0,0,0,0
+sdev,g-056/q3,zh,f1 f2,f2 f1 f3,f2 f1,,,0,1,0,0
+sdev,g-056/q4,zh,f3,f3 f2,f3,f1,f2,0,1,0,0
+sdev,g-061/q1,zh,f4,f4,f4,f3,,0,0,0,0
+sdev,g-061/q2,zh,f2 f3,f1 f2 f3 f4,f3 f1 f2 f4,,,0,0,0,0
+sdev,g-061/q3,zh,,f2 f3 f1 f4,f2 f3,,f1,0,0,0,0
+sdev,g-061/q4,zh,f1 f2,f1 f2,f1 f2,f3,,0,0,0,0
+sdev,g-067/q1,zh,f4,f4 f1,f4,,f1,0,1,0,0
+sdev,g-067/q2,zh,f2 f3,f2 f3 f4 f1,f2 f3,,,0,1,0,0
+sdev,g-067/q4,zh,f1 f2,f1 f2 f4 f3,f1 f2,,,0,1,0,0
+sdev,g-067/q5,zh,f1,f1 f2,f1,f3,f2 f3,0,1,0,0
+sdev,g-067/q6,zh,f1 f3,f3 f1 f4 f2,f3 f1,,,0,1,0,0
+sdev,g-083/q5,zh,f2,f2,f2,f3 f1,,0,0,0,0

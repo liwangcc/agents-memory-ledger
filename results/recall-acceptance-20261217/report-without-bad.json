@@ -1,0 +1,79 @@
+{
+ "M3_vs_M0": {
+  "lines": {
+   "convention_hit": {
+    "base": 58,
+    "candidate": 56,
+    "gain": -2,
+    "result": "tie"
+   },
+   "decoy_body": {
+    "base": 86,
+    "candidate": 56,
+    "gain": 30,
+    "result": "win"
+   },
+   "empty_fired": {
+    "base": 33,
+    "candidate": 20,
+    "gain": 13,
+    "result": "win"
+   },
+   "hit": {
+    "base": 157,
+    "candidate": 156,
+    "gain": -1,
+    "result": "tie"
+   },
+   "wrong_body": {
+    "base": 94,
+    "candidate": 79,
+    "gain": 15,
+    "result": "win"
+   }
+  },
+  "passed": true
+ },
+ "bad_questions": [
+  "W3-q09",
+  "W6-q16",
+  "W6-q17",
+  "W7-q02",
+  "W8-q02",
+  "W8-q08",
+  "W8-q09"
+ ],
+ "questions": 233,
+ "scores": {
+  "ledger": {
+   "asked": 233,
+   "complete": 14,
+   "convention_hit": 58,
+   "decoy_body": 86,
+   "empty_fired": 33,
+   "hit": 157,
+   "pointer_only": 12,
+   "wrong_body": 94
+  },
+  "ledger-2b-e3-int8": {
+   "asked": 233,
+   "complete": 13,
+   "convention_hit": 56,
+   "decoy_body": 56,
+   "empty_fired": 20,
+   "hit": 156,
+   "pointer_only": 15,
+   "wrong_body": 79
+  },
+  "ledger-2b-int8": {
+   "asked": 233,
+   "complete": 13,
+   "convention_hit": 51,
+   "decoy_body": 18,
+   "empty_fired": 5,
+   "hit": 146,
+   "pointer_only": 18,
+   "wrong_body": 28
+  }
+ }
+}

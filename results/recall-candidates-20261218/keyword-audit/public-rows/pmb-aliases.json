@@ -1,0 +1,1803 @@
+{
+  "metrics": {
+    "all": 31,
+    "answerable": 43,
+    "bodies": 48,
+    "empty": 28,
+    "exact": 50,
+    "extra": 10,
+    "extra_answerable": 3,
+    "found": 38,
+    "hit": 33,
+    "multi": 11,
+    "multi_all": 5,
+    "n": 71,
+    "noise_rows": 6,
+    "targets": 67
+  },
+  "rows": {
+    "alias-base-class-retrieves-composition": {
+      "added": [],
+      "base": [
+        "b-composition-inheritance"
+      ],
+      "first": [
+        "b-composition-inheritance",
+        "b-react-expertise",
+        "b-functional-pipeline",
+        "b-ci-gha-entity",
+        "b-hosting-resolved"
+      ],
+      "pointers": [],
+      "second": [
+        "b-functional-pipeline",
+        "b-comm-recommendation",
+        "b-mongo-raw-driver",
+        "b-error-handling"
+      ],
+      "shown": [
+        "b-composition-inheritance"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "alias-dlq-abbreviation-resolves": {
+      "added": [],
+      "base": [
+        "b-dead-letter-queue"
+      ],
+      "first": [
+        "b-dead-letter-queue",
+        "b-sqlalchemy-superseded",
+        "b-ci-gha-entity",
+        "b-react-entity",
+        "b-linting-v1"
+      ],
+      "pointers": [],
+      "second": [
+        "b-kubernetes-entity",
+        "b-react-entity",
+        "b-ci-gha-entity",
+        "b-zero-reinforcement-fresh",
+        "b-fastify-pref",
+        "b-error-handling"
+      ],
+      "shown": [
+        "b-dead-letter-queue"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "alias-exceptions-retrieves-error-handling": {
+      "added": [],
+      "base": [
+        "b-error-handling"
+      ],
+      "first": [
+        "b-error-handling",
+        "b-composition-inheritance",
+        "b-hosting-resolved",
+        "b-react-entity",
+        "b-fastify-pref"
+      ],
+      "pointers": [],
+      "second": [
+        "b-functional-pipeline",
+        "b-authorship-mode",
+        "b-mongo-raw-driver",
+        "b-composition-inheritance",
+        "b-pov-shift-entity",
+        "b-dead-letter-queue"
+      ],
+      "shown": [
+        "b-error-handling"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "alias-gha-resolves": {
+      "base": [
+        "b-ci-gha-entity",
+        "b-linting-v0"
+      ],
+      "first": [
+        "b-ci-gha-entity",
+        "b-linting-v0",
+        "b-auth-depends-redis",
+        "b-kubernetes-entity",
+        "b-redis-code",
+        "b-zero-reinforcement-fresh"
+      ],
+      "pointers": [],
+      "shown": [],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "alias-kube-resolves": {
+      "base": [
+        "b-ci-gha-entity"
+      ],
+      "first": [
+        "b-ci-gha-entity",
+        "b-kubernetes-entity",
+        "b-functional-pipeline",
+        "b-redis-code",
+        "b-dead-letter-queue"
+      ],
+      "pointers": [
+        "b-ci-gha-entity"
+      ],
+      "shown": [],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "alias-mongo-resolves": {
+      "added": [],
+      "base": [],
+      "first": [
+        "b-mongo-raw-driver",
+        "b-sqlalchemy-superseded",
+        "b-composition-inheritance",
+        "b-zero-reinforcement-fresh",
+        "b-functional-pipeline"
+      ],
+      "pointers": [],
+      "second": [
+        "b-sqlalchemy-superseded",
+        "b-error-handling",
+        "b-redis-writing",
+        "b-authorship-mode",
+        "b-composition-inheritance",
+        "b-functional-pipeline"
+      ],
+      "shown": [
+        "b-mongo-raw-driver"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "alias-pov-shift-resolves": {
+      "added": [],
+      "base": [
+        "b-pov-shift-entity"
+      ],
+      "first": [
+        "b-pov-shift-entity",
+        "b-authorship-mode",
+        "b-narrator-superseded",
+        "b-comm-recommendation",
+        "b-mongo-raw-driver"
+      ],
+      "pointers": [],
+      "second": [
+        "b-error-handling",
+        "b-dead-letter-queue"
+      ],
+      "shown": [
+        "b-pov-shift-entity"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "alias-protagonist-resolves": {
+      "base": [],
+      "first": [
+        "b-pov-shift-entity",
+        "b-redis-writing",
+        "b-composition-inheritance",
+        "b-authorship-mode",
+        "b-react-entity"
+      ],
+      "pointers": [],
+      "shown": [],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "alias-reactjs-resolves": {
+      "added": [],
+      "base": [
+        "b-react-entity",
+        "b-zero-reinforcement-fresh"
+      ],
+      "first": [
+        "b-react-entity",
+        "b-zero-reinforcement-fresh",
+        "b-redis-code",
+        "b-react-expertise",
+        "b-ci-gha-entity",
+        "b-functional-pipeline"
+      ],
+      "pointers": [],
+      "second": [
+        "b-react-expertise",
+        "b-kubernetes-entity",
+        "b-ci-gha-entity",
+        "b-dead-letter-queue",
+        "b-zero-reinforcement-fresh"
+      ],
+      "shown": [
+        "b-react-entity"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "alias-ts-resolves": {
+      "added": [],
+      "base": [
+        "b-ts-pref"
+      ],
+      "first": [
+        "b-ts-pref",
+        "b-error-handling",
+        "b-mongo-raw-driver",
+        "b-pov-shift-entity",
+        "b-linting-v0"
+      ],
+      "pointers": [],
+      "second": [
+        "b-fastify-pref",
+        "b-vitest-pref"
+      ],
+      "shown": [
+        "b-ts-pref"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "alias-two-word-shingle-dead-letter": {
+      "added": [],
+      "base": [
+        "b-dead-letter-queue"
+      ],
+      "first": [
+        "b-dead-letter-queue",
+        "b-auth-depends-redis",
+        "b-redis-code",
+        "b-error-handling",
+        "b-linting-v1"
+      ],
+      "pointers": [],
+      "second": [
+        "b-kubernetes-entity",
+        "b-react-entity",
+        "b-ci-gha-entity",
+        "b-zero-reinforcement-fresh",
+        "b-fastify-pref",
+        "b-error-handling"
+      ],
+      "shown": [
+        "b-dead-letter-queue"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "budget-ceiling-evicts-relevant-beliefs": {
+      "added": [],
+      "base": [],
+      "first": [
+        "b-auth-depends-redis",
+        "b-error-handling",
+        "b-redis-code",
+        "b-dead-letter-queue",
+        "b-react-expertise"
+      ],
+      "pointers": [
+        "b-dead-letter-queue"
+      ],
+      "second": [
+        "b-functional-pipeline",
+        "b-authorship-mode",
+        "b-mongo-raw-driver",
+        "b-composition-inheritance",
+        "b-pov-shift-entity",
+        "b-dead-letter-queue"
+      ],
+      "shown": [
+        "b-error-handling"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "budget-one-pinned-wins-over-relevant": {
+      "added": [],
+      "base": [
+        "b-mongo-raw-driver"
+      ],
+      "first": [
+        "b-mongo-raw-driver",
+        "b-sqlalchemy-superseded",
+        "b-dead-letter-queue",
+        "b-error-handling",
+        "b-linting-v1"
+      ],
+      "pointers": [],
+      "second": [
+        "b-sqlalchemy-superseded",
+        "b-error-handling",
+        "b-redis-writing",
+        "b-authorship-mode",
+        "b-composition-inheritance",
+        "b-functional-pipeline"
+      ],
+      "shown": [
+        "b-mongo-raw-driver"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "canonical-name-match-mara": {
+      "base": [],
+      "first": [
+        "b-redis-writing",
+        "b-narrator-superseded",
+        "b-composition-inheritance",
+        "b-redis-code",
+        "b-zero-reinforcement-fresh"
+      ],
+      "pointers": [],
+      "shown": [],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "cap-stress-compound-six-entities": {
+      "base": [],
+      "first": [
+        "b-ci-gha-entity",
+        "b-kubernetes-entity",
+        "b-react-entity",
+        "b-dead-letter-queue",
+        "b-error-handling"
+      ],
+      "pointers": [
+        "b-error-handling",
+        "b-dead-letter-queue"
+      ],
+      "shown": [],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "cap-stress-kitchen-sink-exceeds-twelve": {
+      "base": [],
+      "first": [
+        "b-ci-gha-entity",
+        "b-functional-pipeline",
+        "b-kubernetes-entity",
+        "b-react-entity",
+        "b-error-handling"
+      ],
+      "pointers": [
+        "b-functional-pipeline",
+        "b-error-handling"
+      ],
+      "shown": [],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "cap-stress-late-position-entity-at-risk": {
+      "base": [],
+      "first": [
+        "b-ci-gha-entity",
+        "b-react-entity",
+        "b-error-handling",
+        "b-kubernetes-entity",
+        "b-dead-letter-queue"
+      ],
+      "pointers": [
+        "b-error-handling",
+        "b-ci-gha-entity"
+      ],
+      "shown": [],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "conflict-mongodb-supersedes-sqlalchemy": {
+      "base": [],
+      "first": [
+        "b-sqlalchemy-superseded",
+        "b-dead-letter-queue",
+        "b-kubernetes-entity",
+        "b-auth-depends-redis",
+        "b-redis-code"
+      ],
+      "pointers": [],
+      "shown": [],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "conflict-scope-disambiguation-redis-code": {
+      "added": [],
+      "base": [
+        "b-auth-depends-redis",
+        "b-redis-code",
+        "b-redis-writing"
+      ],
+      "first": [
+        "b-auth-depends-redis",
+        "b-redis-code",
+        "b-redis-writing",
+        "b-kubernetes-entity",
+        "b-react-expertise"
+      ],
+      "pointers": [
+        "b-auth-depends-redis"
+      ],
+      "second": [
+        "b-redis-writing",
+        "b-sqlalchemy-superseded",
+        "b-linting-v0",
+        "b-auth-depends-redis"
+      ],
+      "shown": [
+        "b-redis-code"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "conflict-scope-disambiguation-redis-writing": {
+      "added": [],
+      "base": [
+        "b-pov-shift-entity"
+      ],
+      "first": [
+        "b-pov-shift-entity",
+        "b-redis-writing",
+        "b-redis-code",
+        "b-auth-depends-redis",
+        "b-authorship-mode"
+      ],
+      "pointers": [],
+      "second": [
+        "b-auth-depends-redis",
+        "b-mongo-raw-driver",
+        "b-sqlalchemy-superseded",
+        "b-linting-v0"
+      ],
+      "shown": [
+        "b-redis-writing",
+        "b-redis-code"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "counter-signal-jest-surfaces-vitest": {
+      "base": [
+        "b-vitest-pref"
+      ],
+      "first": [
+        "b-vitest-pref",
+        "b-react-entity",
+        "b-kubernetes-entity",
+        "b-fastify-pref",
+        "b-hosting-resolved"
+      ],
+      "pointers": [],
+      "shown": [],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "cross-scope-non-user-edited-blocked": {
+      "base": [
+        "b-redis-writing"
+      ],
+      "first": [
+        "b-redis-writing",
+        "b-narrator-superseded",
+        "b-mongo-raw-driver",
+        "b-redis-code",
+        "b-zero-reinforcement-fresh"
+      ],
+      "pointers": [],
+      "shown": [],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "cross-scope-one-empty-domain-does-not-degrade": {
+      "added": [],
+      "base": [
+        "b-auth-depends-redis",
+        "b-redis-code",
+        "b-redis-writing"
+      ],
+      "first": [
+        "b-auth-depends-redis",
+        "b-redis-code",
+        "b-redis-writing",
+        "b-kubernetes-entity",
+        "b-react-expertise"
+      ],
+      "pointers": [
+        "b-auth-depends-redis"
+      ],
+      "second": [
+        "b-redis-writing",
+        "b-sqlalchemy-superseded",
+        "b-linting-v0",
+        "b-auth-depends-redis"
+      ],
+      "shown": [
+        "b-redis-code"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "edge-short-query-raw-passthrough": {
+      "base": [
+        "b-fastify-pref"
+      ],
+      "first": [
+        "b-fastify-pref"
+      ],
+      "pointers": [],
+      "shown": [
+        "b-fastify-pref"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "edge-short-query-score-clears": {
+      "base": [
+        "b-kubernetes-entity"
+      ],
+      "first": [
+        "b-kubernetes-entity"
+      ],
+      "pointers": [],
+      "shown": [
+        "b-kubernetes-entity"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "empty-alias-belief-content-path-only": {
+      "added": [],
+      "base": [
+        "b-comm-recommendation"
+      ],
+      "first": [
+        "b-comm-recommendation",
+        "b-vitest-pref",
+        "b-hosting-resolved",
+        "b-composition-inheritance",
+        "b-functional-pipeline"
+      ],
+      "pointers": [],
+      "second": [
+        "b-composition-inheritance"
+      ],
+      "shown": [
+        "b-comm-recommendation"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "filter-resolved-at-excluded": {
+      "added": [],
+      "base": [
+        "b-hosting-resolved"
+      ],
+      "first": [
+        "b-hosting-resolved",
+        "b-fastify-pref",
+        "b-react-entity",
+        "b-auth-depends-redis",
+        "b-dead-letter-queue"
+      ],
+      "pointers": [],
+      "second": [
+        "b-sqlalchemy-superseded",
+        "b-linting-v0",
+        "b-linting-v1",
+        "b-kubernetes-entity",
+        "b-narrator-superseded",
+        "b-auth-depends-redis"
+      ],
+      "shown": [
+        "b-hosting-resolved"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "fuzzy-abbreviation-prefix-blind-spot": {
+      "base": [],
+      "first": [
+        "b-kubernetes-entity",
+        "b-auth-depends-redis",
+        "b-ci-gha-entity",
+        "b-redis-code",
+        "b-pov-shift-entity"
+      ],
+      "pointers": [],
+      "shown": [],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "fuzzy-prefix-blocks-transitive-match": {
+      "base": [],
+      "first": [
+        "b-mongo-raw-driver",
+        "b-zero-reinforcement-fresh",
+        "b-sqlalchemy-superseded",
+        "b-ci-gha-entity",
+        "b-dead-letter-queue"
+      ],
+      "pointers": [],
+      "shown": [],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "fuzzy-scope-filter-discriminates-after-fuzzy-fires": {
+      "added": [],
+      "base": [],
+      "first": [
+        "b-redis-code",
+        "b-auth-depends-redis",
+        "b-kubernetes-entity",
+        "b-redis-writing",
+        "b-sqlalchemy-superseded"
+      ],
+      "pointers": [],
+      "second": [
+        "b-redis-writing",
+        "b-sqlalchemy-superseded",
+        "b-linting-v0",
+        "b-auth-depends-redis"
+      ],
+      "shown": [
+        "b-redis-code"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "fuzzy-single-edit-fires-non-pinned": {
+      "added": [],
+      "base": [
+        "b-error-handling"
+      ],
+      "first": [
+        "b-error-handling",
+        "b-mongo-raw-driver",
+        "b-functional-pipeline",
+        "b-composition-inheritance",
+        "b-dead-letter-queue"
+      ],
+      "pointers": [
+        "b-dead-letter-queue"
+      ],
+      "second": [
+        "b-functional-pipeline",
+        "b-authorship-mode",
+        "b-mongo-raw-driver",
+        "b-composition-inheritance",
+        "b-pov-shift-entity",
+        "b-dead-letter-queue"
+      ],
+      "shown": [
+        "b-error-handling"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "fuzzy-single-term-only-signal": {
+      "base": [
+        "b-mongo-raw-driver",
+        "b-sqlalchemy-superseded",
+        "b-dead-letter-queue"
+      ],
+      "first": [
+        "b-mongo-raw-driver",
+        "b-sqlalchemy-superseded",
+        "b-dead-letter-queue"
+      ],
+      "pointers": [],
+      "shown": [],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "fuzzy-two-edit-transposition-blocked": {
+      "base": [
+        "b-linting-v0"
+      ],
+      "first": [
+        "b-linting-v0",
+        "b-ts-pref",
+        "b-linting-v1",
+        "b-functional-pipeline",
+        "b-zero-reinforcement-fresh"
+      ],
+      "pointers": [
+        "b-ts-pref"
+      ],
+      "shown": [],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "happy-alias-match-kubernetes": {
+      "added": [],
+      "base": [
+        "b-kubernetes-entity"
+      ],
+      "first": [
+        "b-kubernetes-entity",
+        "b-hosting-resolved",
+        "b-redis-code",
+        "b-ci-gha-entity",
+        "b-dead-letter-queue"
+      ],
+      "pointers": [],
+      "second": [
+        "b-hosting-resolved",
+        "b-react-entity",
+        "b-ci-gha-entity",
+        "b-dead-letter-queue",
+        "b-zero-reinforcement-fresh",
+        "b-fastify-pref"
+      ],
+      "shown": [
+        "b-kubernetes-entity"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "happy-stack-repository-layer": {
+      "base": [
+        "b-zero-reinforcement-fresh"
+      ],
+      "first": [
+        "b-zero-reinforcement-fresh",
+        "b-redis-code",
+        "b-ci-gha-entity",
+        "b-auth-depends-redis",
+        "b-functional-pipeline"
+      ],
+      "pointers": [],
+      "shown": [],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "happy-writing-scope": {
+      "base": [],
+      "first": [
+        "b-redis-writing",
+        "b-pov-shift-entity",
+        "b-mongo-raw-driver",
+        "b-error-handling",
+        "b-ci-gha-entity"
+      ],
+      "pointers": [],
+      "shown": [],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "isolation-user-scoping": {
+      "base": [
+        "b-ts-pref"
+      ],
+      "first": [
+        "b-ts-pref",
+        "b-authorship-mode",
+        "b-narrator-superseded",
+        "b-linting-v0",
+        "b-linting-v1"
+      ],
+      "pointers": [],
+      "shown": [],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "long-query-rambling-kubernetes": {
+      "added": [],
+      "base": [],
+      "first": [
+        "b-kubernetes-entity",
+        "b-hosting-resolved",
+        "b-auth-depends-redis",
+        "b-redis-code",
+        "b-error-handling"
+      ],
+      "pointers": [],
+      "second": [
+        "b-hosting-resolved",
+        "b-react-entity",
+        "b-ci-gha-entity",
+        "b-dead-letter-queue",
+        "b-zero-reinforcement-fresh",
+        "b-fastify-pref"
+      ],
+      "shown": [
+        "b-kubernetes-entity"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "messy-all-caps-case-insensitive": {
+      "added": [],
+      "base": [
+        "b-react-entity",
+        "b-react-expertise"
+      ],
+      "first": [
+        "b-react-entity",
+        "b-react-expertise",
+        "b-redis-code",
+        "b-composition-inheritance",
+        "b-ci-gha-entity"
+      ],
+      "pointers": [],
+      "second": [
+        "b-react-expertise",
+        "b-kubernetes-entity",
+        "b-ci-gha-entity",
+        "b-dead-letter-queue",
+        "b-zero-reinforcement-fresh"
+      ],
+      "shown": [
+        "b-react-entity"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "messy-compound-surfaces-two-beliefs": {
+      "added": [],
+      "base": [],
+      "first": [
+        "b-react-entity",
+        "b-fastify-pref",
+        "b-react-expertise",
+        "b-ci-gha-entity",
+        "b-error-handling"
+      ],
+      "pointers": [],
+      "second": [
+        "b-functional-pipeline",
+        "b-authorship-mode",
+        "b-mongo-raw-driver",
+        "b-composition-inheritance",
+        "b-pov-shift-entity",
+        "b-dead-letter-queue"
+      ],
+      "shown": [
+        "b-error-handling"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "messy-filler-heavy-extraction": {
+      "added": [],
+      "base": [],
+      "first": [
+        "b-error-handling",
+        "b-dead-letter-queue",
+        "b-composition-inheritance",
+        "b-authorship-mode",
+        "b-react-expertise"
+      ],
+      "pointers": [
+        "b-dead-letter-queue"
+      ],
+      "second": [
+        "b-functional-pipeline",
+        "b-authorship-mode",
+        "b-mongo-raw-driver",
+        "b-composition-inheritance",
+        "b-pov-shift-entity",
+        "b-dead-letter-queue"
+      ],
+      "shown": [
+        "b-error-handling"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "messy-negation-surfaces-topic": {
+      "added": [],
+      "base": [
+        "b-composition-inheritance"
+      ],
+      "first": [
+        "b-composition-inheritance",
+        "b-sqlalchemy-superseded",
+        "b-functional-pipeline",
+        "b-mongo-raw-driver",
+        "b-fastify-pref"
+      ],
+      "pointers": [],
+      "second": [
+        "b-functional-pipeline",
+        "b-comm-recommendation",
+        "b-mongo-raw-driver",
+        "b-error-handling"
+      ],
+      "shown": [
+        "b-composition-inheritance"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "messy-typo-blind-spot": {
+      "added": [],
+      "base": [
+        "b-ts-pref"
+      ],
+      "first": [
+        "b-ts-pref",
+        "b-linting-v0",
+        "b-authorship-mode",
+        "b-linting-v1",
+        "b-error-handling"
+      ],
+      "pointers": [],
+      "second": [
+        "b-fastify-pref",
+        "b-vitest-pref"
+      ],
+      "shown": [
+        "b-ts-pref"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "multi-hop-supersession-chain-all-excluded": {
+      "added": [],
+      "base": [
+        "b-linting-v0",
+        "b-linting-v1"
+      ],
+      "first": [
+        "b-linting-v0",
+        "b-linting-v1",
+        "b-ts-pref",
+        "b-kubernetes-entity",
+        "b-error-handling"
+      ],
+      "pointers": [],
+      "second": [
+        "b-sqlalchemy-superseded",
+        "b-narrator-superseded",
+        "b-hosting-resolved",
+        "b-vitest-pref",
+        "b-redis-code"
+      ],
+      "shown": [
+        "b-linting-v0",
+        "b-linting-v1"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "multi-scope-code-writing-dedup-no-double-surface": {
+      "base": [
+        "b-hosting-resolved"
+      ],
+      "first": [
+        "b-hosting-resolved",
+        "b-kubernetes-entity",
+        "b-linting-v1",
+        "b-vitest-pref",
+        "b-functional-pipeline",
+        "b-zero-reinforcement-fresh"
+      ],
+      "pointers": [],
+      "shown": [],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "multi-scope-prelude-uses-primary-scope-only": {
+      "base": [],
+      "first": [
+        "b-functional-pipeline",
+        "b-authorship-mode",
+        "b-pov-shift-entity",
+        "b-zero-reinforcement-fresh",
+        "b-composition-inheritance"
+      ],
+      "pointers": [],
+      "shown": [],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "multi-scope-redis-both-surfaces": {
+      "added": [],
+      "base": [
+        "b-auth-depends-redis",
+        "b-redis-code",
+        "b-redis-writing"
+      ],
+      "first": [
+        "b-auth-depends-redis",
+        "b-redis-code",
+        "b-redis-writing",
+        "b-ci-gha-entity",
+        "b-react-expertise"
+      ],
+      "pointers": [],
+      "second": [
+        "b-auth-depends-redis",
+        "b-mongo-raw-driver",
+        "b-sqlalchemy-superseded",
+        "b-linting-v0"
+      ],
+      "shown": [
+        "b-redis-code",
+        "b-redis-writing"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "negation-query-still-surfaces-rejected-tool": {
+      "added": [],
+      "base": [
+        "b-fastify-pref",
+        "b-functional-pipeline"
+      ],
+      "first": [
+        "b-fastify-pref",
+        "b-functional-pipeline",
+        "b-hosting-resolved",
+        "b-vitest-pref",
+        "b-sqlalchemy-superseded",
+        "b-kubernetes-entity"
+      ],
+      "pointers": [],
+      "second": [
+        "b-vitest-pref",
+        "b-kubernetes-entity",
+        "b-ts-pref",
+        "b-dead-letter-queue"
+      ],
+      "shown": [
+        "b-fastify-pref"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "negative-guidance-mongoose": {
+      "base": [
+        "b-mongo-raw-driver"
+      ],
+      "first": [
+        "b-mongo-raw-driver",
+        "b-sqlalchemy-superseded",
+        "b-dead-letter-queue",
+        "b-zero-reinforcement-fresh",
+        "b-kubernetes-entity"
+      ],
+      "pointers": [],
+      "shown": [],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "out-of-scope-coin-collecting": {
+      "base": [],
+      "first": [
+        "b-sqlalchemy-superseded",
+        "b-mongo-raw-driver",
+        "b-react-expertise",
+        "b-pov-shift-entity",
+        "b-vitest-pref"
+      ],
+      "pointers": [],
+      "shown": [],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "persona-prelude-content-present": {
+      "base": [
+        "b-sqlalchemy-superseded"
+      ],
+      "first": [
+        "b-sqlalchemy-superseded",
+        "b-react-entity",
+        "b-redis-code",
+        "b-zero-reinforcement-fresh",
+        "b-hosting-resolved"
+      ],
+      "pointers": [],
+      "shown": [],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "pinned-plus-resolved-excluded-from-questions": {
+      "base": [],
+      "first": [
+        "b-fastify-pref",
+        "b-ci-gha-entity",
+        "b-hosting-resolved",
+        "b-sqlalchemy-superseded",
+        "b-react-entity"
+      ],
+      "pointers": [],
+      "shown": [],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "preference-flood-relevant-entity-survives": {
+      "added": [],
+      "base": [
+        "b-ci-gha-entity"
+      ],
+      "first": [
+        "b-ci-gha-entity",
+        "b-redis-code",
+        "b-functional-pipeline",
+        "b-auth-depends-redis",
+        "b-kubernetes-entity"
+      ],
+      "pointers": [],
+      "second": [
+        "b-kubernetes-entity",
+        "b-react-entity",
+        "b-dead-letter-queue",
+        "b-zero-reinforcement-fresh"
+      ],
+      "shown": [
+        "b-ci-gha-entity"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "questions-pinned-active-only": {
+      "base": [],
+      "first": [
+        "b-hosting-resolved",
+        "b-dead-letter-queue",
+        "b-pov-shift-entity",
+        "b-auth-depends-redis",
+        "b-error-handling"
+      ],
+      "pointers": [],
+      "shown": [],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "ranking-canonical-name-over-content": {
+      "added": [],
+      "base": [
+        "b-composition-inheritance",
+        "b-functional-pipeline"
+      ],
+      "first": [
+        "b-composition-inheritance",
+        "b-functional-pipeline",
+        "b-comm-recommendation",
+        "b-authorship-mode",
+        "b-redis-writing"
+      ],
+      "pointers": [],
+      "second": [
+        "b-error-handling",
+        "b-mongo-raw-driver",
+        "b-comm-recommendation"
+      ],
+      "shown": [
+        "b-composition-inheritance",
+        "b-functional-pipeline"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "ranking-orderedbefore-alias-beats-content": {
+      "added": [],
+      "base": [
+        "b-error-handling"
+      ],
+      "first": [
+        "b-error-handling",
+        "b-functional-pipeline",
+        "b-ts-pref",
+        "b-ci-gha-entity",
+        "b-mongo-raw-driver"
+      ],
+      "pointers": [],
+      "second": [
+        "b-functional-pipeline",
+        "b-authorship-mode",
+        "b-mongo-raw-driver",
+        "b-composition-inheritance",
+        "b-pov-shift-entity",
+        "b-dead-letter-queue"
+      ],
+      "shown": [
+        "b-error-handling"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "relation-does-not-appear-as-entity": {
+      "added": [],
+      "base": [
+        "b-auth-depends-redis",
+        "b-redis-code"
+      ],
+      "first": [
+        "b-auth-depends-redis",
+        "b-redis-code",
+        "b-react-entity",
+        "b-redis-writing",
+        "b-kubernetes-entity"
+      ],
+      "pointers": [],
+      "second": [
+        "b-redis-writing",
+        "b-hosting-resolved",
+        "b-sqlalchemy-superseded",
+        "b-linting-v0"
+      ],
+      "shown": [
+        "b-auth-depends-redis",
+        "b-redis-code"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "relation-expansion-respects-scope-filter": {
+      "added": [],
+      "base": [
+        "b-auth-depends-redis"
+      ],
+      "first": [
+        "b-auth-depends-redis",
+        "b-redis-code",
+        "b-dead-letter-queue",
+        "b-redis-writing",
+        "b-authorship-mode"
+      ],
+      "pointers": [],
+      "second": [
+        "b-redis-writing",
+        "b-hosting-resolved",
+        "b-sqlalchemy-superseded",
+        "b-linting-v0"
+      ],
+      "shown": [
+        "b-auth-depends-redis",
+        "b-redis-code"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "relation-participant-open-question-routes-correctly": {
+      "added": [
+        "b-redis-code"
+      ],
+      "base": [
+        "b-auth-depends-redis"
+      ],
+      "first": [
+        "b-auth-depends-redis",
+        "b-react-entity",
+        "b-redis-code",
+        "b-sqlalchemy-superseded",
+        "b-kubernetes-entity"
+      ],
+      "pointers": [],
+      "second": [
+        "b-hosting-resolved",
+        "b-redis-writing",
+        "b-redis-code"
+      ],
+      "shown": [
+        "b-auth-depends-redis",
+        "b-redis-code"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "relation-type-expands-participants": {
+      "added": [
+        "b-redis-code"
+      ],
+      "base": [
+        "b-auth-depends-redis",
+        "b-hosting-resolved"
+      ],
+      "first": [
+        "b-auth-depends-redis",
+        "b-hosting-resolved",
+        "b-dead-letter-queue",
+        "b-ci-gha-entity",
+        "b-authorship-mode"
+      ],
+      "pointers": [],
+      "second": [
+        "b-hosting-resolved",
+        "b-redis-writing",
+        "b-redis-code"
+      ],
+      "shown": [
+        "b-auth-depends-redis",
+        "b-redis-code"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "scope-bleed-questions-code-excludes-writing": {
+      "base": [],
+      "first": [
+        "b-hosting-resolved",
+        "b-pov-shift-entity",
+        "b-fastify-pref",
+        "b-error-handling",
+        "b-react-entity"
+      ],
+      "pointers": [],
+      "shown": [],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "score-boundary-weak-match-filtered": {
+      "base": [],
+      "first": [
+        "b-pov-shift-entity",
+        "b-kubernetes-entity",
+        "b-ci-gha-entity",
+        "b-redis-code",
+        "b-auth-depends-redis"
+      ],
+      "pointers": [],
+      "shown": [],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "subtype-expertise-retrieval": {
+      "added": [
+        "b-react-entity"
+      ],
+      "base": [
+        "b-react-expertise",
+        "b-react-entity"
+      ],
+      "first": [
+        "b-react-expertise",
+        "b-react-entity",
+        "b-redis-code",
+        "b-error-handling",
+        "b-auth-depends-redis"
+      ],
+      "pointers": [],
+      "second": [
+        "b-react-entity"
+      ],
+      "shown": [
+        "b-react-expertise",
+        "b-react-entity"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "superseded-chain-query-terminal-only": {
+      "added": [],
+      "base": [],
+      "first": [
+        "b-linting-v0",
+        "b-linting-v1",
+        "b-ci-gha-entity",
+        "b-react-entity",
+        "b-ts-pref"
+      ],
+      "pointers": [],
+      "second": [
+        "b-linting-v1",
+        "b-sqlalchemy-superseded",
+        "b-narrator-superseded",
+        "b-hosting-resolved",
+        "b-redis-code",
+        "b-vitest-pref"
+      ],
+      "shown": [
+        "b-linting-v0"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "type-isolation-open-question-not-in-relevant": {
+      "base": [],
+      "first": [
+        "b-dead-letter-queue",
+        "b-auth-depends-redis",
+        "b-linting-v0",
+        "b-linting-v1",
+        "b-react-entity"
+      ],
+      "pointers": [],
+      "shown": [],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "universal-scope-belief-content-in-persona-prelude": {
+      "base": [],
+      "first": [
+        "b-sqlalchemy-superseded",
+        "b-mongo-raw-driver",
+        "b-react-expertise",
+        "b-pov-shift-entity",
+        "b-vitest-pref"
+      ],
+      "pointers": [],
+      "shown": [],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "universal-scope-explicit-query-no-relevant": {
+      "base": [],
+      "first": [
+        "b-react-entity",
+        "b-dead-letter-queue",
+        "b-comm-recommendation",
+        "b-react-expertise",
+        "b-error-handling"
+      ],
+      "pointers": [],
+      "shown": [],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "user-edited-absent-without-flag": {
+      "base": [
+        "b-redis-writing"
+      ],
+      "first": [
+        "b-redis-writing",
+        "b-authorship-mode",
+        "b-comm-recommendation",
+        "b-composition-inheritance",
+        "b-narrator-superseded",
+        "b-ts-pref"
+      ],
+      "pointers": [],
+      "shown": [],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "user-edited-cross-scope-surfaces": {
+      "base": [],
+      "first": [
+        "b-comm-recommendation",
+        "b-composition-inheritance",
+        "b-authorship-mode",
+        "b-hosting-resolved",
+        "b-narrator-superseded"
+      ],
+      "pointers": [],
+      "shown": [],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "why-it-matters-not-indexed-blind-spot": {
+      "base": [
+        "b-react-expertise",
+        "b-react-entity"
+      ],
+      "first": [
+        "b-react-expertise",
+        "b-react-entity",
+        "b-functional-pipeline",
+        "b-kubernetes-entity",
+        "b-pov-shift-entity",
+        "b-composition-inheritance"
+      ],
+      "pointers": [],
+      "shown": [],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "zero-reinforcement-fresh-belief-surfaces": {
+      "added": [],
+      "base": [
+        "b-zero-reinforcement-fresh"
+      ],
+      "first": [
+        "b-zero-reinforcement-fresh",
+        "b-kubernetes-entity",
+        "b-mongo-raw-driver",
+        "b-functional-pipeline",
+        "b-ts-pref"
+      ],
+      "pointers": [],
+      "second": [
+        "b-kubernetes-entity",
+        "b-react-entity",
+        "b-ci-gha-entity",
+        "b-dead-letter-queue"
+      ],
+      "shown": [
+        "b-zero-reinforcement-fresh"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    }
+  },
+  "signature": {
+    "adapter": "db39cba3acb750d7c20de26e97455668d32105022afe242c70142392b902e01e",
+    "cut": 0.5,
+    "docs": "12917e7415a6af313c4302d8ded1545093a900d597a8ad80591ebf57ec4c23f9",
+    "frozen_sha256": "0c368aec8a252e527c92e63e6a90c70eab5ab7f198459a093b5b300cbc25af55",
+    "inputs": "ce6499f2182c489906df52a0b021429864e637275aea8175e10f9fddfa7879e3",
+    "n": 24,
+    "profile": "instinct-2b-bf16",
+    "script_sha256": "5542bde97da8108d4c76db7867ea101d7526a19d25f05c7235f1f7464b9fc4b7"
+  }
+}

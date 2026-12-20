@@ -1,0 +1,108 @@
+{
+  "baseline_sha256": "4e2c04eaf56d3a29490d69bb4d22acb15d5677c01564ae4c9baf7a77020a2710",
+  "c68": {
+    "both": 6,
+    "correct": 55,
+    "false_positive": 6,
+    "neither": 7,
+    "pair_ids_sha256": "5bc3afe3ff441e85a3afa5a027ee9654e31ba95273559e42054b2d2d14e1b40d",
+    "reverse": 0
+  },
+  "fallback_reason": null,
+  "inputs": {
+    "batch_id_sha256": [
+      "5302d811f125c8a1e05ca1e32f4622fc00b98271a35e21333103a5f20518b886",
+      "df1187a7eeb8fa220fc547f0a43766a2ce42d98165a36a2c18b45d23ea3a2542",
+      "3dde4812a2ed5ade2857530bec6318c117ee3c7bef978ccad24b9c00649d453e"
+    ],
+    "counts": {
+      "dev": {
+        "judge": 2932
+      },
+      "train": {
+        "judge": 26551
+      }
+    },
+    "encoded_rows_sha256": {
+      "dev": "4ff5ad31b2a93291233bde06fbff6db5411398711f00056f8550ce796a339daa",
+      "train": "65447443d14fe74fc8ad1fbb78cd667e07e392b3ca462c2d8337a822cd4db2c4"
+    },
+    "keyword_sha256": "c7dd3cb1fcbc6e207dee5a51a22cf8298281ed1a9ec1ec75e83e28d78364e67d",
+    "max_overlay_tokens": 208,
+    "split_sha256": "05b1342a565f36f223c64af3b054c860a6e2b00434900dc4d586cba49dc4c5f6",
+    "truncated": {
+      "judge": 0
+    }
+  },
+  "jdev_sha256": "28ce96426e1c66564d037ef559a3dbbc902f4ec4ca969d9df52351f838d5ae1b",
+  "live": {
+    "E": 216,
+    "H": 119,
+    "M": 14,
+    "U": 133,
+    "W": 25,
+    "Z": 10,
+    "multi": 21,
+    "positive": 135,
+    "rows": 258,
+    "wrong_pointer": 16
+  },
+  "live_sha256": "5cbe35ca4e4d38bc4dcbdfc607f1e7b8d12d59f9b73cde74e7eef1569e12bde8",
+  "local_files": {
+    "benchmarks/judge.py": "fc1344151bf6f8f257c55b2addf4e7cf58415f1683125136805a5911133766f2",
+    "benchmarks/results/scenario-v1/b1/jdev.json": "28ce96426e1c66564d037ef559a3dbbc902f4ec4ca969d9df52351f838d5ae1b",
+    "src/agents_memory_ledger/engine/semantic/judged_recall.py": "40267b728600e58014191403002fb9cd44ffebae0747ea46f952f7e625345ba9",
+    "training/recall/scenario-v1/b1/audit.json": "a65e4e8e66ecc1e451a170cdc28ea23a9815a6c0e39fe92ae328c5e36ad77503",
+    "training/recall/scenario-v1/b1/service-keywords.jsonl": "a9dd50e10df6e31c63b1b2a0ea95bb314e44ad2d743fc0ebffe2ddc84afd04b2",
+    "training/recall/scenario-v1/decision.md": "dfbcc11eafa4377c23f245512f6ba06145f72a67c84aed2c67191ad382023f10",
+    "training/scenario_select.py": "1ef2bc7eabc1fcef8350d95c673bb30e3d8a9edf19feb5089f8d0c6f61d8157b"
+  },
+  "policy": {
+    "c68_threshold": 0,
+    "old_loss_max": 0.022136876917047195,
+    "score": "4/10 exact + 3/10 multi + 3/10 C68",
+    "ties": [
+      "H",
+      "-W",
+      "-L",
+      "-epoch"
+    ],
+    "wrong_full_max": 25
+  },
+  "reference_versions": {
+    "peft": "0.18.1",
+    "torch": "2.9.1+cu128",
+    "transformers": "4.57.6"
+  },
+  "replaces_diagnostic_sha256": "228f50c9f68f348c2f111173dcff6ca73ada082460b91be59397d44b33c5f32f",
+  "runner_sha256": "5e8c4e0c12ebe38e7d3393875da607ae19566fa166643c856e9bd23649a25d9b",
+  "scorer": {
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "versions": {
+      "peft": "0.22.0",
+      "torch": "2.15.0",
+      "transformers": "5.24.0"
+    }
+  },
+  "seed": 0,
+  "selection_pool": "only this 3080 run",
+  "stage": "b1",
+  "trainer_device": "NVIDIA GeForce RTX 3080",
+  "trainer_files": {
+    "src/agents_memory_ledger/engine/semantic/reranker_prompt.py": "89e3e0882e42e623900e8fcfe11a787e66f87ca4a0591c424ec6dcaca18fb5c1",
+    "training/history_review.py": "cc9296278fc5c68bb20a5f0d19ea248dfbbb4f964df377d506bd74a57e767ef7",
+    "training/keeping/lora.py": "763b45bc40697ee5fcf6788c4b6e2c84f9e4a3ddc8d26c460c1f09f39a8dbf3b",
+    "training/recall/task-v2/reviewed/audit.json": "33ddd01c719b6cb155c6ae5b8abcdb4aef6912f0d673a89be727c7fc88e0e656",
+    "training/recall/task-v2/reviewed/rows.jsonl": "88abef6f097ac96226205976c0a69b8df9eec1eee01eefacd6a0663cf9a36bd6",
+    "training/scenario_keywords.py": "3fe108c371059a95f208bdf135e4771dd0fddcd795d0ad130e18f7ad02b42d83",
+    "training/scenario_train.py": "f8c8a7d29ba9d1ca7c3b634fe73f65ecb152eb778c892b2abaf7e40973007106",
+    "training/task_recall.py": "428a0dff7efc7b0aad963aae4ffc1d100c63ab334e2a1078456b2e033c3b2422",
+    "training/train.py": "eadbaf2ad4891532ef89637a617310ef2c9446e188cc9bf731c566e1ec93bad8",
+    "training/v4_data.py": "c5ba1d4c48be1316bb47fefcbc5d644131da012aea259b6e614da22aa62bca6c"
+  },
+  "trainer_versions": {
+    "peft": "0.18.1",
+    "torch": "2.9.1+cu128",
+    "transformers": "4.57.6"
+  }
+}

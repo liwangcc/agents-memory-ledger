@@ -230,8 +230,19 @@ def load_model():
             log_failure("cache load failed, rebuilding", e)
             STATE["vecs"], STATE["hashes"] = {}, {}
 
+def _judge_digest(adapter):
+    if not adapter:
+        return None
+    weights = Path(adapter)
+    if weights.is_dir():
+        weights = weights / "adapter_model.safetensors"
+    with weights.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
 def load_judge():
     """The optional judge. Any failure leaves /judge unserved: the wrapper then recalls as without it."""
+    STATE["judge_adapter_sha256"] = None
     if not JUDGE:
         return
     try:
@@ -245,6 +256,7 @@ def load_judge():
             import instinct
             STATE["window"] = instinct.BATCH[PROFILE]
             STATE["judge"] = instinct.judge(PROFILE, JUDGE, JUDGE_ADAPTER)
+            STATE["judge_adapter_sha256"] = _judge_digest(JUDGE_ADAPTER)
             judge_scores("warmup", ["warmup"] * 2)
             if KEEP_ADAPTER:
                 try:
@@ -271,6 +283,7 @@ def load_judge():
         if JUDGE_ADAPTER:
             held = shared_base.Adapters(model)
             held.attach("judge", JUDGE_ADAPTER)
+            STATE["judge_adapter_sha256"] = _judge_digest(JUDGE_ADAPTER)
             # CUDA only: a message took a CPU 0.9 to 2.4 s (docs/TRAINING-RESULTS.md); the library reminds there
             keep = bool(KEEP_ADAPTER) and dev == "cuda"
             if keep:
@@ -285,7 +298,7 @@ def load_judge():
         STATE["keep"] = keep
         log(f"judge loaded in {time.time()-t0:.1f}s" + (", with the reminder adapter" if keep else ""))
     except Exception as e:
-        STATE.update(judge=None, adapters=None, reminder=None, window=None, keep=False)
+        STATE.update(judge=None, adapters=None, reminder=None, window=None, keep=False, judge_adapter_sha256=None)
         log_failure("judge unavailable", e)
 
 def judge_scores(query, docs, reading="strict"):
@@ -552,7 +565,8 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, {"ok": STATE["ready"], "model": MODEL_ID, "revision": MODEL_REV, "dim": STATE["dim"],
                              "device": STATE["device"], "facts_indexed": len(STATE["vecs"]), "facts": facts,
                              "error": STATE["error"], "store_id": STORE_ID, "judge": STATE["judge"] is not None,
-                             "judge_profile": PROFILE if STATE["judge"] is not None else None, "keep": STATE["keep"]})
+                             "judge_profile": PROFILE if STATE["judge"] is not None else None,
+                             "judge_adapter_sha256": STATE.get("judge_adapter_sha256"), "keep": STATE["keep"]})
         else:
             self._send(404, {"error": "not found"})
 
@@ -589,7 +603,8 @@ class Handler(BaseHTTPRequestHandler):
                     out, total = score_ids(query, ids, min_trust), fact_count()
                 else:
                     out, total = rank_and_judge(query, ids, k, min_trust, reading)
-                self._send(200, {"facts": out, "embedded": 0, "total": total,
+                self._send(200, {"facts": out, "embedded": 0, "total": total, "judge_profile": PROFILE,
+                                 "judge_adapter_sha256": STATE.get("judge_adapter_sha256"),
                                  "ms": round((time.time() - t0) * 1000, 1)})
             elif self.path == "/keep":
                 if not STATE["keep"]:

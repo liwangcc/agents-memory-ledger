@@ -174,6 +174,7 @@ Agent 写的。
 | `recall.trivial_prompts` | `skip` | `recall` 表示不跳过寒暄和确认 |
 | `recall.unverified_turns` | `recall` | 宿主没说是不是人开的一轮（Codex 的每一轮，没打补丁的 Hermes 里认不出是后台的轮次）照常召回；`refuse` 表示只为宿主担保是人发的消息召回，没打补丁的 Hermes 和 Codex 就不再自动召回（见 [ARCHITECTURE.md](ARCHITECTURE.md#一次召回)） |
 | `recall.semantic_timeout_ms` | `400` | 召回等语义侧车多久，毫秒，最多 7000。CPU 上要调大，见[语义召回](#语义召回) |
+| `recall.explicit_wide` | `false` | `true` 时，模型主动发起的召回（`recall` 工具、命令行 `recall`）让精排读更深的候选，按精排分排序，给出和最高分相近的至多 5 条；提交前的自动召回不变。要精排跑在显卡上，并且这个精排模型在 `engine/semantic/wide_recall.py` 的 `RULES` 里登记过分差，否则和不开一样。一次最多读 57 对（平时 5 到 12 对），比平时慢，数字见 `results/pipeline-20261219/README.md` |
 | `models.embedding.mode` | `off` | `local` 表示用本机侧车做语义召回 |
 | `models.embedding.url` | `auto` | 侧车地址，`auto` 是 `http://127.0.0.1:8791`。只接受本机地址 |
 | `models.embedding.command` | 空 | 启动侧车的命令。写了之后由服务启动和停止侧车，见[语义召回](#语义召回) |

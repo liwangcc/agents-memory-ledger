@@ -1,0 +1,43 @@
+{
+  "repo": "srpone/zoowork-instinct-reranker-0.8b",
+  "revision": "ca19763f16090ee680b66c0964e18c1bbed3659a",
+  "files": {
+    "tokenizer.json": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+    "tokenizer_config.json": "49e2b6e395f959f077f1e992b338919c0d4a9732fc6e613995e06557f843500c",
+    "chat_template.jinja": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80",
+    "config.json": "b90b86f35c8e6925ef74ee04d0e758f0a845c83a42089ad82bbaa948de9b4204",
+    "model.safetensors.index.json": "0bb711c853492ea29891c458adfd11448ab287bc84f45a6ecaa728cbf407659a",
+    "README.md": "15d3f604a585fb0247a74ad5b4c7efc4cbec23afaa4593c6a217ab1e3b94580e"
+  },
+  "token_ids": {
+    "yes": [
+      9405
+    ],
+    "Yes": [
+      9175
+    ],
+    " yes": [
+      9542
+    ],
+    " Yes": [
+      7179
+    ],
+    "no": [
+      2083
+    ],
+    "No": [
+      2665
+    ],
+    " no": [
+      874
+    ],
+    " No": [
+      2233
+    ]
+  },
+  "rendered_equal": true,
+  "tail": "s the street.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+  "weights_in_index": 488,
+  "language_keys": 320,
+  "vision_keys": 153
+}

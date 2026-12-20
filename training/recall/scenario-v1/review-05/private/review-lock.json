@@ -1,0 +1,43 @@
+{
+  "author_manifest": [
+    "rewrite-05/gemini/manifest.md",
+    "d899bdadba086a5a7abcd8c96ecf981befecd11e94331e08721ec87134affe97"
+  ],
+  "author_model": "Gemini 4 Neon (Medium)",
+  "encoding": [
+    "review-05/private/encoding.json",
+    "e21ea2bcb0f6c361ee27b12dbecc39e52ceaed32c28288f0eb5bf10f3cb270ab"
+  ],
+  "generation_seed": null,
+  "independent_contexts": 1,
+  "isolation": [
+    "review-05/private/isolation.json",
+    "8a5bb87daddf3344be5bd85afde1955ebecf7c29ddcccffbe4a294eeb4f97939"
+  ],
+  "model": {
+    "gpt": "GPT"
+  },
+  "previous": [
+    "review-04/combined/private/decision.json",
+    "35e3ce5945b08b357dda3fd94e4903c735afa48909b4ac3dfdb577dc364b28d9"
+  ],
+  "receipt": [
+    "review-05/gpt/review-manifest.json",
+    "629b790f85884473e78a1113c75b333332d2a4b015f07a994cc6802ad393e05d"
+  ],
+  "reviews": {
+    "gpt": [
+      "review-05/gpt/review.jsonl",
+      "51e80a2000ba242601ac4ecb106a70c41b9925130140bbe0373b1bc740548193"
+    ]
+  },
+  "shuffle_seed": 4,
+  "source": [
+    "rewrite-05/gemini/replacements.jsonl",
+    "71baa29cc1dc06dd452beaec1faba7a7aa8e8836f3023523ea555743a7d960ef"
+  ],
+  "version": [
+    "review-05/private/revision.json",
+    "a7ebdb1687ec73323285a3cc620ff23d021b0d00fc328ca9275ab5188972eb0f"
+  ]
+}

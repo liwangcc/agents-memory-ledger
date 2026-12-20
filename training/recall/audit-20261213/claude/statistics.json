@@ -1,0 +1,1143 @@
+{
+ "size": {
+  "libraries": 27,
+  "messages": 971,
+  "pairs": 23304,
+  "positives": 783,
+  "negatives": 22521,
+  "positive_rate": 0.0336,
+  "negatives_per_positive": 28.8
+ },
+ "kinds": {
+  "d": {
+   "meaning": "直接问",
+   "messages": 270,
+   "pairs": 6480,
+   "positives": 270,
+   "positive_rate": 0.0417,
+   "targets_per_message": {
+    "1": 270
+   }
+  },
+  "m": {
+   "meaning": "一问两条",
+   "messages": 108,
+   "pairs": 2592,
+   "positives": 218,
+   "positive_rate": 0.0841,
+   "targets_per_message": {
+    "2": 106,
+    "3": 2
+   }
+  },
+  "i": {
+   "meaning": "换说法问",
+   "messages": 108,
+   "pairs": 2592,
+   "positives": 108,
+   "positive_rate": 0.0417,
+   "targets_per_message": {
+    "1": 108
+   }
+  },
+  "t": {
+   "meaning": "任务",
+   "messages": 161,
+   "pairs": 3864,
+   "positives": 187,
+   "positive_rate": 0.0484,
+   "targets_per_message": {
+    "1": 135,
+    "2": 26
+   }
+  },
+  "s": {
+   "meaning": "闲聊",
+   "messages": 162,
+   "pairs": 3888,
+   "positives": 0,
+   "positive_rate": 0.0,
+   "targets_per_message": {
+    "0": 162
+   }
+  },
+  "u": {
+   "meaning": "库里没有答案",
+   "messages": 162,
+   "pairs": 3888,
+   "positives": 0,
+   "positive_rate": 0.0,
+   "targets_per_message": {
+    "0": 162
+   }
+  }
+ },
+ "targets_per_message_all": {
+  "0": 324,
+  "1": 513,
+  "2": 132,
+  "3": 2
+ },
+ "per_library_kind_counts": {
+  "lib_01": {
+   "d": 10,
+   "i": 4,
+   "m": 4,
+   "s": 6,
+   "t": 6,
+   "u": 6
+  },
+  "lib_02": {
+   "d": 10,
+   "i": 4,
+   "m": 4,
+   "s": 6,
+   "t": 6,
+   "u": 6
+  },
+  "lib_03": {
+   "d": 10,
+   "i": 4,
+   "m": 4,
+   "s": 6,
+   "t": 6,
+   "u": 6
+  },
+  "lib_04": {
+   "d": 10,
+   "i": 4,
+   "m": 4,
+   "s": 6,
+   "t": 6,
+   "u": 6
+  },
+  "lib_05": {
+   "d": 10,
+   "i": 4,
+   "m": 4,
+   "s": 6,
+   "t": 5,
+   "u": 6
+  },
+  "lib_06": {
+   "d": 10,
+   "i": 4,
+   "m": 4,
+   "s": 6,
+   "t": 6,
+   "u": 6
+  },
+  "lib_07": {
+   "d": 10,
+   "i": 4,
+   "m": 4,
+   "s": 6,
+   "t": 6,
+   "u": 6
+  },
+  "lib_08": {
+   "d": 10,
+   "i": 4,
+   "m": 4,
+   "s": 6,
+   "t": 6,
+   "u": 6
+  },
+  "lib_09": {
+   "d": 10,
+   "i": 4,
+   "m": 4,
+   "s": 6,
+   "t": 6,
+   "u": 6
+  },
+  "lib_11": {
+   "d": 10,
+   "i": 4,
+   "m": 4,
+   "s": 6,
+   "t": 6,
+   "u": 6
+  },
+  "lib_12": {
+   "d": 10,
+   "i": 4,
+   "m": 4,
+   "s": 6,
+   "t": 6,
+   "u": 6
+  },
+  "lib_13": {
+   "d": 10,
+   "i": 4,
+   "m": 4,
+   "s": 6,
+   "t": 6,
+   "u": 6
+  },
+  "lib_14": {
+   "d": 10,
+   "i": 4,
+   "m": 4,
+   "s": 6,
+   "t": 6,
+   "u": 6
+  },
+  "lib_15": {
+   "d": 10,
+   "i": 4,
+   "m": 4,
+   "s": 6,
+   "t": 6,
+   "u": 6
+  },
+  "lib_16": {
+   "d": 10,
+   "i": 4,
+   "m": 4,
+   "s": 6,
+   "t": 6,
+   "u": 6
+  },
+  "lib_17": {
+   "d": 10,
+   "i": 4,
+   "m": 4,
+   "s": 6,
+   "t": 6,
+   "u": 6
+  },
+  "lib_18": {
+   "d": 10,
+   "i": 4,
+   "m": 4,
+   "s": 6,
+   "t": 6,
+   "u": 6
+  },
+  "lib_19": {
+   "d": 10,
+   "i": 4,
+   "m": 4,
+   "s": 6,
+   "t": 6,
+   "u": 6
+  },
+  "lib_21": {
+   "d": 10,
+   "i": 4,
+   "m": 4,
+   "s": 6,
+   "t": 6,
+   "u": 6
+  },
+  "lib_22": {
+   "d": 10,
+   "i": 4,
+   "m": 4,
+   "s": 6,
+   "t": 6,
+   "u": 6
+  },
+  "lib_23": {
+   "d": 10,
+   "i": 4,
+   "m": 4,
+   "s": 6,
+   "t": 6,
+   "u": 6
+  },
+  "lib_24": {
+   "d": 10,
+   "i": 4,
+   "m": 4,
+   "s": 6,
+   "t": 6,
+   "u": 6
+  },
+  "lib_25": {
+   "d": 10,
+   "i": 4,
+   "m": 4,
+   "s": 6,
+   "t": 6,
+   "u": 6
+  },
+  "lib_26": {
+   "d": 10,
+   "i": 4,
+   "m": 4,
+   "s": 6,
+   "t": 6,
+   "u": 6
+  },
+  "lib_27": {
+   "d": 10,
+   "i": 4,
+   "m": 4,
+   "s": 6,
+   "t": 6,
+   "u": 6
+  },
+  "lib_28": {
+   "d": 10,
+   "i": 4,
+   "m": 4,
+   "s": 6,
+   "t": 6,
+   "u": 6
+  },
+  "lib_29": {
+   "d": 10,
+   "i": 4,
+   "m": 4,
+   "s": 6,
+   "t": 6,
+   "u": 6
+  }
+ },
+ "kind_index_ranges": {
+  "d": [
+   0,
+   9
+  ],
+  "i": [
+   14,
+   17
+  ],
+  "m": [
+   10,
+   13
+  ],
+  "s": [
+   30,
+   35
+  ],
+  "t": [
+   18,
+   23
+  ],
+  "u": [
+   24,
+   29
+  ]
+ },
+ "distinct_kind_layouts": 1,
+ "languages": {
+  "libraries": {
+   "de": 1,
+   "en": 6,
+   "ja": 1,
+   "ru": 1,
+   "zh": 18
+  },
+  "messages": {
+   "de": 36,
+   "en": 216,
+   "ja": 36,
+   "ru": 36,
+   "zh": 647
+  },
+  "positives": {
+   "de": 28,
+   "en": 174,
+   "ja": 30,
+   "ru": 29,
+   "zh": 522
+  },
+  "themes": {
+   "lib_01": {
+    "lang": "zh",
+    "theme": "三口之家的日常"
+   },
+   "lib_02": {
+    "lang": "zh",
+    "theme": "合租室友与公寓"
+   },
+   "lib_03": {
+    "lang": "zh",
+    "theme": "个人健康与用药"
+   },
+   "lib_04": {
+    "lang": "zh",
+    "theme": "宠物（两只猫一只狗）"
+   },
+   "lib_05": {
+    "lang": "zh",
+    "theme": "后端服务项目约定"
+   },
+   "lib_06": {
+    "lang": "zh",
+    "theme": "前端与移动端项目约定"
+   },
+   "lib_07": {
+    "lang": "zh",
+    "theme": "机器学习项目（工单分类）"
+   },
+   "lib_08": {
+    "lang": "zh",
+    "theme": "运维与基础设施约定"
+   },
+   "lib_09": {
+    "lang": "zh",
+    "theme": "个人开发环境与工具偏好"
+   },
+   "lib_11": {
+    "lang": "zh",
+    "theme": "小团队成员与分工"
+   },
+   "lib_12": {
+    "lang": "zh",
+    "theme": "客户与项目管理"
+   },
+   "lib_13": {
+    "lang": "zh",
+    "theme": "写作与自媒体"
+   },
+   "lib_14": {
+    "lang": "zh",
+    "theme": "学习计划"
+   },
+   "lib_15": {
+    "lang": "zh",
+    "theme": "旅行与出行偏好"
+   },
+   "lib_16": {
+    "lang": "zh",
+    "theme": "家庭财务"
+   },
+   "lib_17": {
+    "lang": "zh",
+    "theme": "车辆与家电维护"
+   },
+   "lib_18": {
+    "lang": "zh",
+    "theme": "饮食与烹饪"
+   },
+   "lib_19": {
+    "lang": "zh",
+    "theme": "游戏与电脑硬件"
+   },
+   "lib_21": {
+    "lang": "en",
+    "theme": "A household with two kids and grandparents nearby"
+   },
+   "lib_22": {
+    "lang": "en",
+    "theme": "Engineering conventions of a SaaS product"
+   },
+   "lib_23": {
+    "lang": "en",
+    "theme": "A freelance designer: clients, rates, tools"
+   },
+   "lib_24": {
+    "lang": "en",
+    "theme": "The user's preferences for how their assistant should work"
+   },
+   "lib_25": {
+    "lang": "en",
+    "theme": "A research lab: experiments, equipment, people"
+   },
+   "lib_26": {
+    "lang": "en",
+    "theme": "A home lab / self-hosting setup"
+   },
+   "lib_27": {
+    "lang": "ru",
+    "theme": "семья и расписание"
+   },
+   "lib_28": {
+    "lang": "de",
+    "theme": "Konventionen eines Software-Projekts"
+   },
+   "lib_29": {
+    "lang": "ja",
+    "theme": "個人の習慣と家族"
+   }
+  },
+  "cross_language_pairs": 235,
+  "queries_not_in_library_language": 1,
+  "keyword_scripts_by_library_language": {
+   "de": {
+    "latin": 144
+   },
+   "en": {
+    "latin": 864
+   },
+   "ja": {
+    "han": 74,
+    "ja": 70
+   },
+   "ru": {
+    "cyrillic": 136,
+    "latin": 8
+   },
+   "zh": {
+    "han": 2295,
+    "latin": 297,
+    "none": 1
+   }
+  }
+ },
+ "lexical_leakage": {
+  "content_only": {
+   "pair_auc_all": 0.9025,
+   "rank_by_overlap": {
+    "d": {
+     "messages": 270,
+     "top1_is_target": 0.7852,
+     "top_n_equals_targets": 0.7852,
+     "targets_within_top5": 0.9556
+    },
+    "m": {
+     "messages": 108,
+     "top1_is_target": 0.6759,
+     "top_n_equals_targets": 0.4352,
+     "targets_within_top5": 0.787
+    },
+    "i": {
+     "messages": 108,
+     "top1_is_target": 0.4352,
+     "top_n_equals_targets": 0.4352,
+     "targets_within_top5": 0.75
+    },
+    "t": {
+     "messages": 161,
+     "top1_is_target": 0.7391,
+     "top_n_equals_targets": 0.6584,
+     "targets_within_top5": 0.8571
+    }
+   },
+   "max_overlap_auc_has_target_vs_u": 0.7015,
+   "max_overlap_auc_has_target_vs_s": 0.604,
+   "mean_max_overlap_by_kind": {
+    "d": 0.449,
+    "m": 0.304,
+    "i": 0.19,
+    "t": 0.301,
+    "s": 0.315,
+    "u": 0.216
+   },
+   "positive_rate_among_top5_by_overlap": 0.1427
+  },
+  "content_plus_keywords": {
+   "pair_auc_all": 0.9249,
+   "rank_by_overlap": {
+    "d": {
+     "messages": 270,
+     "top1_is_target": 0.8481,
+     "top_n_equals_targets": 0.8481,
+     "targets_within_top5": 0.9741
+    },
+    "m": {
+     "messages": 108,
+     "top1_is_target": 0.7407,
+     "top_n_equals_targets": 0.5185,
+     "targets_within_top5": 0.8704
+    },
+    "i": {
+     "messages": 108,
+     "top1_is_target": 0.4722,
+     "top_n_equals_targets": 0.4722,
+     "targets_within_top5": 0.8148
+    },
+    "t": {
+     "messages": 161,
+     "top1_is_target": 0.8075,
+     "top_n_equals_targets": 0.7329,
+     "targets_within_top5": 0.9068
+    }
+   },
+   "max_overlap_auc_has_target_vs_u": 0.7448,
+   "max_overlap_auc_has_target_vs_s": 0.6311,
+   "mean_max_overlap_by_kind": {
+    "d": 0.495,
+    "m": 0.333,
+    "i": 0.214,
+    "t": 0.329,
+    "s": 0.317,
+    "u": 0.223
+   },
+   "positive_rate_among_top5_by_overlap": 0.1487
+  },
+  "keyword_verbatim_in_query": {
+   "YES": 0.6616,
+   "NO": 0.0132
+  },
+  "keyword_verbatim_in_query_positive_by_kind": {
+   "d": 0.7556,
+   "m": 0.6422,
+   "i": 0.4352,
+   "t": 0.6791
+  }
+ },
+ "query_length_chars_by_kind": {
+  "d": {
+   "n": 270,
+   "mean": 16.47,
+   "median": 11.0,
+   "min": 5,
+   "max": 50
+  },
+  "m": {
+   "n": 108,
+   "mean": 27.9,
+   "median": 18.0,
+   "min": 11,
+   "max": 73
+  },
+  "i": {
+   "n": 108,
+   "mean": 28.96,
+   "median": 18.0,
+   "min": 12,
+   "max": 74
+  },
+  "t": {
+   "n": 161,
+   "mean": 27.71,
+   "median": 20,
+   "min": 10,
+   "max": 72
+  },
+  "s": {
+   "n": 162,
+   "mean": 11.3,
+   "median": 8.0,
+   "min": 3,
+   "max": 52
+  },
+  "u": {
+   "n": 162,
+   "mean": 18.26,
+   "median": 12.0,
+   "min": 8,
+   "max": 54
+  }
+ },
+ "query_length_auc_has_target_vs_s": 0.7952,
+ "fact_length": {
+  "long_facts": 215,
+  "short_facts": 433,
+  "long_per_library": {
+   "lib_01": 8,
+   "lib_02": 8,
+   "lib_03": 7,
+   "lib_04": 8,
+   "lib_05": 8,
+   "lib_06": 8,
+   "lib_07": 8,
+   "lib_08": 8,
+   "lib_09": 8,
+   "lib_11": 8,
+   "lib_12": 8,
+   "lib_13": 8,
+   "lib_14": 8,
+   "lib_15": 8,
+   "lib_16": 8,
+   "lib_17": 8,
+   "lib_18": 8,
+   "lib_19": 8,
+   "lib_21": 8,
+   "lib_22": 8,
+   "lib_23": 8,
+   "lib_24": 8,
+   "lib_25": 8,
+   "lib_26": 8,
+   "lib_27": 8,
+   "lib_28": 8,
+   "lib_29": 8
+  },
+  "chars": {
+   "long": {
+    "n": 215,
+    "mean": 158.78,
+    "median": 103,
+    "min": 81,
+    "max": 433
+   },
+   "short": {
+    "n": 433,
+    "mean": 35.18,
+    "median": 24,
+    "min": 11,
+    "max": 101
+   }
+  },
+  "positive_rate_by_kind_and_fact_length": {
+   "d_long": {
+    "pairs": 2150,
+    "positives": 40,
+    "positive_rate": 0.0186
+   },
+   "d_short": {
+    "pairs": 4330,
+    "positives": 230,
+    "positive_rate": 0.0531
+   },
+   "m_long": {
+    "pairs": 860,
+    "positives": 79,
+    "positive_rate": 0.0919
+   },
+   "m_short": {
+    "pairs": 1732,
+    "positives": 139,
+    "positive_rate": 0.0803
+   },
+   "i_long": {
+    "pairs": 860,
+    "positives": 76,
+    "positive_rate": 0.0884
+   },
+   "i_short": {
+    "pairs": 1732,
+    "positives": 32,
+    "positive_rate": 0.0185
+   },
+   "t_long": {
+    "pairs": 1282,
+    "positives": 100,
+    "positive_rate": 0.078
+   },
+   "t_short": {
+    "pairs": 2582,
+    "positives": 87,
+    "positive_rate": 0.0337
+   }
+  }
+ },
+ "fact_coverage": {
+  "facts": 648,
+  "times_as_target": {
+   "0": 86,
+   "1": 357,
+   "2": 189,
+   "3": 16
+  },
+  "never_target": 86,
+  "never_target_long": 15,
+  "never_target_short": 71,
+  "distinct_target_facts_by_kind": {
+   "d": 270,
+   "i": 108,
+   "m": 216,
+   "t": 184
+  },
+  "target_facts_only_seen_in_d": 144
+ },
+ "duplicates": {
+  "exact_duplicate_queries": 16,
+  "normalized_duplicate_groups": 9,
+  "normalized_duplicate_messages": 25,
+  "by_kind": {
+   "s": 25
+  },
+  "examples": [
+   {
+    "text": "好的，谢谢",
+    "count": 6,
+    "kinds": [
+     "s"
+    ]
+   },
+   {
+    "text": "好的，收到",
+    "count": 4,
+    "kinds": [
+     "s"
+    ]
+   },
+   {
+    "text": "好的，谢谢你",
+    "count": 3,
+    "kinds": [
+     "s"
+    ]
+   },
+   {
+    "text": "辛苦啦，周末愉快",
+    "count": 2,
+    "kinds": [
+     "s"
+    ]
+   },
+   {
+    "text": "谢谢，周末愉快",
+    "count": 2,
+    "kinds": [
+     "s"
+    ]
+   },
+   {
+    "text": "辛苦了，周末见",
+    "count": 2,
+    "kinds": [
+     "s"
+    ]
+   },
+   {
+    "text": "收到，我去看看",
+    "count": 2,
+    "kinds": [
+     "s"
+    ]
+   },
+   {
+    "text": "Thanks, sounds good.",
+    "count": 2,
+    "kinds": [
+     "s"
+    ]
+   },
+   {
+    "text": "Sounds good, thanks.",
+    "count": 2,
+    "kinds": [
+     "s"
+    ]
+   }
+  ],
+  "duplicate_fact_texts": 0,
+  "libraries_with_parallel_label_layout": [
+   {
+    "a": "lib_01",
+    "b": "lib_21",
+    "identical_target_sets": 15,
+    "messages_with_targets": 24
+   },
+   {
+    "a": "lib_01",
+    "b": "lib_29",
+    "identical_target_sets": 15,
+    "messages_with_targets": 24
+   },
+   {
+    "a": "lib_22",
+    "b": "lib_28",
+    "identical_target_sets": 24,
+    "messages_with_targets": 24
+   },
+   {
+    "a": "lib_27",
+    "b": "lib_29",
+    "identical_target_sets": 18,
+    "messages_with_targets": 24
+   }
+  ]
+ },
+ "review": {
+  "confusion": {
+   "original_YES_review_YES": 766,
+   "original_YES_review_NO": 5,
+   "original_YES_review_UNCERTAIN": 12,
+   "original_NO_review_YES": 34,
+   "original_NO_review_NO": 22338,
+   "original_NO_review_UNCERTAIN": 149
+  },
+  "by_kind": {
+   "d": {
+    "original_NO_review_NO": 6200,
+    "original_NO_review_UNCERTAIN": 9,
+    "original_NO_review_YES": 1,
+    "original_YES_review_UNCERTAIN": 1,
+    "original_YES_review_YES": 269
+   },
+   "m": {
+    "original_NO_review_NO": 2352,
+    "original_NO_review_UNCERTAIN": 15,
+    "original_NO_review_YES": 7,
+    "original_YES_review_NO": 2,
+    "original_YES_review_UNCERTAIN": 1,
+    "original_YES_review_YES": 215
+   },
+   "i": {
+    "original_NO_review_NO": 2456,
+    "original_NO_review_UNCERTAIN": 23,
+    "original_NO_review_YES": 5,
+    "original_YES_review_UNCERTAIN": 2,
+    "original_YES_review_YES": 106
+   },
+   "t": {
+    "original_NO_review_NO": 3562,
+    "original_NO_review_UNCERTAIN": 94,
+    "original_NO_review_YES": 21,
+    "original_YES_review_NO": 3,
+    "original_YES_review_UNCERTAIN": 8,
+    "original_YES_review_YES": 176
+   },
+   "s": {
+    "original_NO_review_NO": 3888
+   },
+   "u": {
+    "original_NO_review_NO": 3880,
+    "original_NO_review_UNCERTAIN": 8
+   }
+  },
+  "by_language": {
+   "de": {
+    "original_NO_review_NO": 826,
+    "original_NO_review_UNCERTAIN": 10,
+    "original_YES_review_YES": 28
+   },
+   "en": {
+    "original_NO_review_NO": 4968,
+    "original_NO_review_UNCERTAIN": 36,
+    "original_NO_review_YES": 6,
+    "original_YES_review_NO": 2,
+    "original_YES_review_UNCERTAIN": 8,
+    "original_YES_review_YES": 164
+   },
+   "ja": {
+    "original_NO_review_NO": 830,
+    "original_NO_review_UNCERTAIN": 3,
+    "original_NO_review_YES": 1,
+    "original_YES_review_UNCERTAIN": 1,
+    "original_YES_review_YES": 29
+   },
+   "ru": {
+    "original_NO_review_NO": 832,
+    "original_NO_review_UNCERTAIN": 2,
+    "original_NO_review_YES": 1,
+    "original_YES_review_YES": 29
+   },
+   "zh": {
+    "original_NO_review_NO": 14882,
+    "original_NO_review_UNCERTAIN": 98,
+    "original_NO_review_YES": 26,
+    "original_YES_review_NO": 3,
+    "original_YES_review_UNCERTAIN": 3,
+    "original_YES_review_YES": 516
+   }
+  },
+  "review_yes_total": 800,
+  "review_uncertain_total": 161,
+  "messages": {
+   "direct_conflict": 34,
+   "identical": 831,
+   "only_uncertain_differs": 106,
+   "review_yes_count_0": 329,
+   "review_yes_count_1": 496,
+   "review_yes_count_2": 135,
+   "review_yes_count_3": 10,
+   "review_yes_count_4": 1
+  },
+  "messages_with_direct_conflict_by_kind": {
+   "t": 20,
+   "d": 1,
+   "m": 8,
+   "i": 5
+  },
+  "note_tags": {
+   "[隐含]": {
+    "pairs": 196,
+    "original_NO_review_YES": 24,
+    "original_YES_review_YES": 172,
+    "by_kind": {
+     "t": 141,
+     "i": 54,
+     "d": 1
+    }
+   },
+   "[冲突]": {
+    "pairs": 6,
+    "original_NO_review_UNCERTAIN": 5,
+    "original_YES_review_UNCERTAIN": 1,
+    "by_kind": {
+     "u": 5,
+     "i": 1
+    }
+   },
+   "[关键词]": {
+    "pairs": 6,
+    "original_YES_review_UNCERTAIN": 1,
+    "original_YES_review_YES": 5,
+    "by_kind": {
+     "d": 5,
+     "m": 1
+    }
+   }
+  },
+  "task_messages": {
+   "total": 161,
+   "original_single_target": 135,
+   "review_adds_yes": 18,
+   "review_adds_yes_or_uncertain": 71
+  }
+ },
+ "extra": {
+  "cross_language_pairs_strict": 0,
+  "cross_language_positive_pairs": 0,
+  "negatives_overlap": {
+   "zero": 0.8045,
+   "below_0_1": 0.8583,
+   "at_least_0_3": 0.0257
+  },
+  "negatives_overlap_in_messages_with_targets": {
+   "zero": 0.7882,
+   "pairs": 14745
+  },
+  "top5_by_overlap": {
+   "original_NO_review_NO": 4038,
+   "original_NO_review_UNCERTAIN": 73,
+   "original_NO_review_YES": 22,
+   "original_YES_review_NO": 5,
+   "original_YES_review_UNCERTAIN": 9,
+   "original_YES_review_YES": 708
+  },
+  "outside_top5": {
+   "original_NO_review_NO": 18300,
+   "original_NO_review_UNCERTAIN": 76,
+   "original_NO_review_YES": 12,
+   "original_YES_review_UNCERTAIN": 3,
+   "original_YES_review_YES": 58
+  },
+  "top5_negative_noise": {
+   "negatives": 4133,
+   "review_yes": 22,
+   "review_uncertain": 73,
+   "yes_rate": 0.0053,
+   "yes_or_uncertain_rate": 0.023
+  },
+  "outside_top5_negative_noise": {
+   "negatives": 18388,
+   "review_yes": 12,
+   "review_uncertain": 76,
+   "yes_or_uncertain_rate": 0.0048
+  },
+  "query_pattern_share_by_kind": {
+   "favorite": {
+    "d": 0.0,
+    "i": 0.009,
+    "m": 0.009,
+    "s": 0.0,
+    "t": 0.0,
+    "u": 0.136
+   },
+   "how_much_many": {
+    "d": 0.07,
+    "i": 0.009,
+    "m": 0.028,
+    "s": 0.0,
+    "t": 0.006,
+    "u": 0.265
+   },
+   "past_event": {
+    "d": 0.0,
+    "i": 0.0,
+    "m": 0.0,
+    "s": 0.012,
+    "t": 0.0,
+    "u": 0.117
+   },
+   "imperative_opener": {
+    "d": 0.0,
+    "i": 0.0,
+    "m": 0.0,
+    "s": 0.0,
+    "t": 0.95,
+    "u": 0.0
+   },
+   "two_part": {
+    "d": 0.011,
+    "i": 0.37,
+    "m": 0.843,
+    "s": 0.0,
+    "t": 0.031,
+    "u": 0.0
+   }
+  },
+  "small_talk_with_any_overlap": 0.642,
+  "unanswerable_with_overlap_at_least_0_3": 0.228,
+  "original_positives_by_overlap_bucket": {
+   "d": {
+    ">=0.3": 223,
+    "0.1-0.3": 38,
+    "0": 9
+   },
+   "i": {
+    "0.1-0.3": 55,
+    ">=0.3": 22,
+    "0-0.1": 17,
+    "0": 14
+   },
+   "m": {
+    "0.1-0.3": 114,
+    ">=0.3": 72,
+    "0-0.1": 18,
+    "0": 14
+   },
+   "t": {
+    "0.1-0.3": 81,
+    ">=0.3": 82,
+    "0-0.1": 14,
+    "0": 10
+   }
+  },
+  "original_positives_low_overlap_total": 96,
+  "original_negatives_high_overlap_total": 579,
+  "review_yes_by_overlap_bucket": {
+   "0": {
+    "YES": 45,
+    "NO": 9,
+    "original_yes_share": 0.833
+   },
+   "0-0.1": {
+    "NO": 7,
+    "YES": 49,
+    "original_yes_share": 0.875
+   },
+   "0.1-0.3": {
+    "YES": 280,
+    "NO": 13,
+    "original_yes_share": 0.956
+   },
+   ">=0.3": {
+    "YES": 392,
+    "NO": 5,
+    "original_yes_share": 0.987
+   }
+  },
+  "keywords_per_fact": {
+   "6": 647,
+   "7": 1
+  },
+  "keyword_only_bridge": {
+   "YES": 0.1456,
+   "NO": 0.004
+  },
+  "keyword_only_bridge_positive_by_kind": {
+   "d": 0.1444,
+   "m": 0.1468,
+   "i": 0.1204,
+   "t": 0.1604
+  },
+  "attribute_template_share_by_kind": {
+   "d": 0.07,
+   "i": 0.019,
+   "m": 0.037,
+   "s": 0.012,
+   "t": 0.006,
+   "u": 0.475
+  },
+  "query_length_over_100_chars": 0,
+  "fact_length_max_chars": 433
+ },
+ "adjudication": {
+  "verdicts": {
+   "原标遗漏·倾向": 19,
+   "原标遗漏·明确": 12,
+   "有争议": 3,
+   "原标错配·明确": 1,
+   "原标偏弱": 3,
+   "有争议·原标可辩护": 2,
+   "原标可辩护": 5,
+   "原标可辩护但标准不一": 2,
+   "原标可接受": 2,
+   "原标合理但与提示词字面冲突": 1,
+   "原标存疑": 1
+  },
+  "messages_with_extra_applicable_facts": 123,
+  "positives_with_keyword_only_bridge": 114
+ }
+}

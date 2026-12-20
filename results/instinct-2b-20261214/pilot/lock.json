@@ -1,0 +1,61 @@
+{
+  "train": {
+    "orig": "0743acc9b83b43604656afaa6dafd29cd1430b02f90b1932a7e2de93ccaaae53",
+    "sha256": "cfd951d89b14c348e3723ab643c7292dce8ccff7d210fa239611726b0bf2ec9d",
+    "tokens": 277,
+    "rows": 29265,
+    "ones": 3345,
+    "schedules": [
+      {
+        "steps": 1830,
+        "longest_new_segment": 752,
+        "sha256": "d3d0614a071ff6fdd570ecbadcc32373ff5e49b872c452d642ff3e385bcaa09d"
+      },
+      {
+        "steps": 1830,
+        "longest_new_segment": 592,
+        "sha256": "4936ee04989347427a7af7a4c6b99ca9cfa11bcdb72b11822b43e4c626aa20b0"
+      },
+      {
+        "steps": 1830,
+        "longest_new_segment": 944,
+        "sha256": "01fecc5f72ba244b2bedee716e013335d176180cd20a3f8ad699d40d218a3aca"
+      }
+    ],
+    "script": "2968223211b1768fd905e7a17419356f28f4877ef5e1dfbe2891f00f85f06355",
+    "encoded": "bb3a8956454ea0373ed4c1a15e5badc15a0596611ed4e3c815c2da64b8b5f806"
+  },
+  "versions": [
+    "2.9.1+cu128",
+    "3.12.3"
+  ],
+  "gpu": "NVIDIA GeForce RTX 3080",
+  "files": {
+    "trial.py": "922abac96c43d57be11f2f46c36c4577ad6b337f6b6c5fc893087c6f5d96a6d1",
+    "quant.py": "c82c5983c50273b9d48b7262e42238a159a5b35364135426a97896ae808c2042",
+    "features.py": "0b79b351bdcb69603197314522dda57dd6bb973f89c88a97219592ade2b6025f",
+    "train-input.json": "09c55814d6e7c54f6d305d6b5630e0d7aa5456883373dea43bcf4448ce757b21",
+    "capture.py": "103ef6b79cc565a01710f2f8d93da4b963b940897385a6295d51070fc3bbfc46",
+    "measure.py": "bb7018452742ac145786533b100bddae066d3ee8b6486c449c8902028f6adedb"
+  },
+  "recipe": {
+    "rank": 16,
+    "alpha": 16,
+    "dropout": 0,
+    "modules": [
+      "model.layers.23.mlp.gate_proj",
+      "model.layers.23.mlp.up_proj",
+      "model.layers.23.mlp.down_proj"
+    ],
+    "loss": "CE(plain no, plain yes)",
+    "lr": 0.0001,
+    "seed": 0,
+    "optimizer": "AdamW",
+    "weight_decay": 0.0,
+    "epochs": 3,
+    "batch": 16,
+    "precision": "BF16 frozen, FP32 LoRA",
+    "selection": "Diagnostic only. Apply B2 limits, no release.",
+    "evaluation": "Each epoch with BF16, W8A16 and W4A16 base, separate LoRA. Single token primary."
+  }
+}

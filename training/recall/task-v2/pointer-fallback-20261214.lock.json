@@ -1,0 +1,17 @@
+{
+  "files": {
+    "scores.json": "5339014948b45e9b74cb57d7f98ffabedc03abd738e12eedf48d2a16a5500c49",
+    "dev_scores.json": "4b930281cca7316f53e2bf97032cadb47dede38728f2b377223e35badc764c82",
+    "gate-history-1797229103809908652.json": "0c85e805e47855f3b11aad6e3bc9f166d7b95ed7b408a1921b581240119be7d5",
+    "gate-service-1797229653411337700.json": "a7415fa3dc485c2f0643258995ba51e3aa652844fec9e232d90ee6a4252d51ee",
+    "judged_recall.py": "40267b728600e58014191403002fb9cd44ffebae0747ea46f952f7e625345ba9",
+    "pointer_fallback.py": "ecc9093d25de90bcdad7ac705a18149acef0735852e30789c886aa9ef9f66f14"
+  },
+  "rule": {
+    "strict": -4.0,
+    "cos": 0.5,
+    "gap": 0.05,
+    "max_total": 2
+  },
+  "evaluation": "J-dev exploratory. Fixed pair + empty solo on both A and R. No new unrelated pointers, no displacement. Count allowed separately. J-H, J-T and isolated service are regression checks only."
+}

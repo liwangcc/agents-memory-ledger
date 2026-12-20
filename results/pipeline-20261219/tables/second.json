@@ -1,0 +1,228 @@
+{
+ "lme": {
+  "full_vs_first": {
+   "gained": 0,
+   "lost": 2,
+   "p": 0.5
+  },
+  "hit_vs_first": {
+   "gained": 0,
+   "lost": 0,
+   "p": 1.0
+  },
+  "rows": [
+   {
+    "extra": 217,
+    "found": 143,
+    "full": 71,
+    "hit": 72,
+    "hit1": 54,
+    "latest": 71,
+    "many_found": 141,
+    "many_full": 69,
+    "mrr": 0.8681,
+    "n": 72,
+    "name": "first reading, five",
+    "shown": 360
+   },
+   {
+    "extra": 219,
+    "found": 141,
+    "full": 69,
+    "hit": 72,
+    "hit1": 54,
+    "latest": 69,
+    "many_found": 139,
+    "many_full": 67,
+    "mrr": 0.8669,
+    "n": 72,
+    "name": "2 of the first + 3 by the second",
+    "shown": 360
+   },
+   {
+    "extra": 64,
+    "found": 130,
+    "full": 58,
+    "hit": 72,
+    "hit1": 54,
+    "latest": 65,
+    "many_found": 128,
+    "many_full": 56,
+    "mrr": 0.8681,
+    "n": 72,
+    "name": "first reading, gap 2",
+    "shown": 194
+   },
+   {
+    "extra": 64,
+    "found": 130,
+    "full": 58,
+    "hit": 72,
+    "hit1": 54,
+    "latest": 65,
+    "many_found": 128,
+    "many_full": 56,
+    "mrr": 0.8681,
+    "n": 72,
+    "name": "gap 2, then second reading from 5",
+    "shown": 194
+   },
+   {
+    "extra": 65,
+    "found": 130,
+    "full": 58,
+    "hit": 72,
+    "hit1": 54,
+    "latest": 65,
+    "many_found": 128,
+    "many_full": 56,
+    "mrr": 0.8681,
+    "n": 72,
+    "name": "gap 2, then second reading from 4",
+    "shown": 195
+   },
+   {
+    "extra": 69,
+    "found": 131,
+    "full": 59,
+    "hit": 72,
+    "hit1": 54,
+    "latest": 66,
+    "many_found": 129,
+    "many_full": 57,
+    "mrr": 0.8681,
+    "n": 72,
+    "name": "gap 2, then second reading from 3",
+    "shown": 200
+   },
+   {
+    "extra": 82,
+    "found": 133,
+    "full": 61,
+    "hit": 72,
+    "hit1": 54,
+    "latest": 67,
+    "many_found": 131,
+    "many_full": 59,
+    "mrr": 0.8681,
+    "n": 72,
+    "name": "gap 2, then second reading from 2",
+    "shown": 215
+   }
+  ],
+  "several": 70
+ },
+ "locomo": {
+  "full_vs_first": {
+   "gained": 21,
+   "lost": 15,
+   "p": 0.405
+  },
+  "hit_vs_first": {
+   "gained": 22,
+   "lost": 20,
+   "p": 0.8776
+  },
+  "rows": [
+   {
+    "extra": 6069,
+    "found": 1566,
+    "full": 1111,
+    "hit": 1327,
+    "hit1": 1061,
+    "latest": 0,
+    "many_found": 576,
+    "many_full": 121,
+    "mrr": 0.7667,
+    "n": 1527,
+    "name": "first reading, five",
+    "shown": 7635
+   },
+   {
+    "extra": 6071,
+    "found": 1564,
+    "full": 1117,
+    "hit": 1329,
+    "hit1": 1061,
+    "latest": 0,
+    "many_found": 568,
+    "many_full": 121,
+    "mrr": 0.7664,
+    "n": 1527,
+    "name": "2 of the first + 3 by the second",
+    "shown": 7635
+   },
+   {
+    "extra": 2413,
+    "found": 1467,
+    "full": 1048,
+    "hit": 1293,
+    "hit1": 1061,
+    "latest": 0,
+    "many_found": 502,
+    "many_full": 83,
+    "mrr": 0.7593,
+    "n": 1527,
+    "name": "first reading, gap 2",
+    "shown": 3880
+   },
+   {
+    "extra": 2416,
+    "found": 1471,
+    "full": 1052,
+    "hit": 1297,
+    "hit1": 1061,
+    "latest": 0,
+    "many_found": 502,
+    "many_full": 83,
+    "mrr": 0.7605,
+    "n": 1527,
+    "name": "gap 2, then second reading from 5",
+    "shown": 3887
+   },
+   {
+    "extra": 2444,
+    "found": 1474,
+    "full": 1054,
+    "hit": 1299,
+    "hit1": 1061,
+    "latest": 0,
+    "many_found": 503,
+    "many_full": 83,
+    "mrr": 0.7609,
+    "n": 1527,
+    "name": "gap 2, then second reading from 4",
+    "shown": 3918
+   },
+   {
+    "extra": 2634,
+    "found": 1484,
+    "full": 1062,
+    "hit": 1304,
+    "hit1": 1061,
+    "latest": 0,
+    "many_found": 508,
+    "many_full": 86,
+    "mrr": 0.762,
+    "n": 1527,
+    "name": "gap 2, then second reading from 3",
+    "shown": 4118
+   },
+   {
+    "extra": 3178,
+    "found": 1508,
+    "full": 1074,
+    "hit": 1310,
+    "hit1": 1061,
+    "latest": 0,
+    "many_found": 527,
+    "many_full": 93,
+    "mrr": 0.7633,
+    "n": 1527,
+    "name": "gap 2, then second reading from 2",
+    "shown": 4686
+   }
+  ],
+  "several": 405
+ }
+}

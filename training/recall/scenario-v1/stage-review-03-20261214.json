@@ -1,0 +1,258 @@
+{
+  "actual_reviewers": {
+    "gpt": "GPT"
+  },
+  "author_annotation": [
+    "rewrite-03/private/annotation.json",
+    "148058109fdd9ccdc9a70dadfde7f45ce8abc93e20db0ef329b9674103b77639"
+  ],
+  "by_author": {
+    "gemini": {
+      "facts": 313,
+      "labels": {
+        "NO": 916,
+        "YES": 416
+      },
+      "pairs": 1332,
+      "queries": 384,
+      "scenes": 90,
+      "targets": {
+        "multi": 110,
+        "one": 182,
+        "zero": 92
+      },
+      "types": {
+        "aggregate": 24,
+        "combine": 29,
+        "comparison": 25,
+        "constraints": 25
+      }
+    },
+    "gpt": {
+      "facts": 350,
+      "labels": {
+        "NO": 1006,
+        "YES": 494
+      },
+      "pairs": 1500,
+      "queries": 430,
+      "scenes": 100,
+      "targets": {
+        "multi": 156,
+        "one": 173,
+        "zero": 101
+      },
+      "types": {
+        "aggregate": 28,
+        "combine": 31,
+        "comparison": 40,
+        "constraints": 31
+      }
+    }
+  },
+  "carry": [
+    "review-02/combined/private/decision.json",
+    "41df958a4d68b6ae3c42d5e5ecdd663183e4ec4fd4ad7457f5056409d7a7ad5a"
+  ],
+  "date": "2026-12-14",
+  "decision": [
+    "review-03/combined/private/decision.json",
+    "097560158bffb73fae96f1a8a3cae7cfd70462a4ded0799b8a6e2425e874ebe5"
+  ],
+  "delta": {
+    "accepted": {
+      "facts": 58,
+      "labels": {
+        "NO": 174,
+        "YES": 81
+      },
+      "pairs": 255,
+      "queries": 79,
+      "scenes": 18,
+      "targets": {
+        "multi": 21,
+        "one": 39,
+        "zero": 19
+      },
+      "types": {
+        "aggregate": 4,
+        "combine": 7,
+        "comparison": 4,
+        "constraints": 6
+      }
+    },
+    "by_author": {
+      "gemini": {
+        "facts": 58,
+        "labels": {
+          "NO": 174,
+          "YES": 81
+        },
+        "pairs": 255,
+        "queries": 79,
+        "scenes": 18,
+        "targets": {
+          "multi": 21,
+          "one": 39,
+          "zero": 19
+        },
+        "types": {
+          "aggregate": 4,
+          "combine": 7,
+          "comparison": 4,
+          "constraints": 6
+        }
+      },
+      "gpt": {
+        "facts": 0,
+        "labels": {},
+        "pairs": 0,
+        "queries": 0,
+        "scenes": 0,
+        "targets": {
+          "multi": 0,
+          "one": 0,
+          "zero": 0
+        },
+        "types": {}
+      }
+    },
+    "explicit_disagreements": 0,
+    "labels": {
+      "gemini/NO/NO": 285,
+      "gemini/NO/UNCERTAIN": 3,
+      "gemini/YES/UNCERTAIN": 4,
+      "gemini/YES/YES": 131
+    },
+    "pairs": 423,
+    "reason_conflicts": 6,
+    "reason_reviewed_pairs": 329,
+    "scenes": 28,
+    "uncertain": 7
+  },
+  "files": {
+    "models/keep-lora/adapter_model.safetensors": "2f1e044da58070ccf9df9f712c6e639eab399863a205171e77198ead15ea7db6",
+    "models/recall-lora/adapter.safetensors": "5cbe35ca4e4d38bc4dcbdfc607f1e7b8d12d59f9b73cde74e7eef1569e12bde8",
+    "tests/unit/test_scenario_round3.py": "3ff89fbc08a3eeba69bac24ae780fd0295c58dadb4dd17dbc8054f324aabcf6d",
+    "training/recall/labeling-standard-20261214.md": "ec71f11f51358c38d7edae086d39dfa21b5a2b3f6ffa1b655c0452ae02c449f5",
+    "training/recall/scenario-v1/review-03/combined/gemini/packet.jsonl": "c86601ffe1ae4b0d9369bb9f086b826c4816cfdcc66ec5ea0a5ff2c641e63329",
+    "training/recall/scenario-v1/review-03/combined/gemini/review.jsonl": "274b7bde4e4bfd1c3b33b0249ac811dc17e5dccdd60357dcc99b920d7ec64bb8",
+    "training/recall/scenario-v1/review-03/combined/gpt/packet.jsonl": "f5a1f6a39abdc89b12e6321af4a5ae3b38b3c072c7b530bac80dad25c85b5e26",
+    "training/recall/scenario-v1/review-03/combined/gpt/review.jsonl": "04f3910e6df9239d3ed0f73529b1ccbadfdbffe0bd0191de0f00f230b866207d",
+    "training/recall/scenario-v1/review-03/combined/private/audit.json": "8973e1bb2373a9a287aa14d35b8e05c8d5b68c543d5a6fbca644aa4f152a31a0",
+    "training/recall/scenario-v1/review-03/combined/private/checked-0.jsonl": "76ded92cb279dcc31705bba9f14966cfdc99c19968f4f0cd8f358243a00e3e22",
+    "training/recall/scenario-v1/review-03/combined/private/checked-1.jsonl": "4caa0c8cf53f0dae39f6ee9c9f987c8d6877592dc046023921fa98d48fb7a596",
+    "training/recall/scenario-v1/review-03/combined/private/checked-2.jsonl": "857bc68c6c78fc8e246e1e39a3ff624b295726ba2fdeb86ca4500ccc7446fb30",
+    "training/recall/scenario-v1/review-03/combined/private/decision.json": "097560158bffb73fae96f1a8a3cae7cfd70462a4ded0799b8a6e2425e874ebe5",
+    "training/recall/scenario-v1/review-03/combined/private/gemini-map.json": "1f7d30462f3c9c585c69ceb77388fb118d2ca2bcf5371def9a42af40df423312",
+    "training/recall/scenario-v1/review-03/combined/private/gpt-map.json": "a9a24b1b769d8db89407767c9aaf480019d7f59f8123ad23ae05002d54491d7b",
+    "training/recall/scenario-v1/review-03/combined/private/reasons-0.jsonl": "49319190bc664bac872eb33646f5563e9b3272d22e180267208b2cf7b9e4eff9",
+    "training/recall/scenario-v1/review-03/combined/private/reasons-1.jsonl": "d867ab76d7c25b72c9f8b6fb84e3833369434640093423b8b527532d8f3fa632",
+    "training/recall/scenario-v1/review-03/combined/private/reasons-2.jsonl": "9770c0a447bca52eb93be3ac7f2d2df570578deeae3b6b8798cebd236b7476d9",
+    "training/recall/scenario-v1/review-03/combined/private/reconciliation.json": "1d1e6e63ef317e4ed5e2298a3465e6f2f063b64060585cd71a662aa9d610ce85",
+    "training/recall/scenario-v1/review-03/combined/private/returns.jsonl": "c688296388cd9066604396fec9d76445c669d3f34c5b2a749411511797344ed3",
+    "training/recall/scenario-v1/review-03/combined/private/state.json": "7d957474da2f948e8e4dc653275af476dd5c17ac10d5166e3629fe7017c215d6",
+    "training/recall/scenario-v1/review-03/gpt/packet.jsonl": "68155002b1d94786e048e4cd4882929ae8e68ed422beee56a963370088b8c6e3",
+    "training/recall/scenario-v1/review-03/gpt/part-0/packet.jsonl": "c4942c33251487c571c61f03e5828e5dacf15a6b83964b3411256d8e515a83b6",
+    "training/recall/scenario-v1/review-03/gpt/part-0/review.jsonl": "f768a6e68f45b4165ff6e0a66b54659aae55bdc819939f4269450cbd91d6cc39",
+    "training/recall/scenario-v1/review-03/gpt/part-1/packet.jsonl": "329c66be38c61337778250235611c6a1a07e289a9099fa4e95fb84faafa86508",
+    "training/recall/scenario-v1/review-03/gpt/part-1/review.jsonl": "820d29d879c55718948348fe7957c307d18645bf6e015e35600200b92a032a8b",
+    "training/recall/scenario-v1/review-03/gpt/part-2/packet.jsonl": "46c692d0ab970c595605a3f8ce5cdf90fb07328936ba26b9c5bcde600a78b495",
+    "training/recall/scenario-v1/review-03/gpt/part-2/review.jsonl": "15c5d2ff85c4947ac1ff9e679a5cd5678046812500da4f18769855bf166d5eb0",
+    "training/recall/scenario-v1/review-03/gpt/review-manifest.json": "a4d0c0fae3b8a48f76f300de363b5042c4e349ceecbc937321f8d364b777b3fb",
+    "training/recall/scenario-v1/review-03/gpt/review.jsonl": "03dbddb70c376041fb13833d816ace3291f4002e1ae8c9a658bbbcf4a7344501",
+    "training/recall/scenario-v1/review-03/private/encoding.json": "6135482ed9e8059c8a806dd7faa22c95307eab6547d4b0dfb62ab968c63b4e5c",
+    "training/recall/scenario-v1/review-03/private/gemini.jsonl": "aa2b2686418f0938ec2527c720a7fe95801162f04790ce3e89a56be471382d54",
+    "training/recall/scenario-v1/review-03/private/gpt-map.json": "e5ce869c545a77183ab7d3b80f82f81c16a7365c0c320b65214fe5be987f2466",
+    "training/recall/scenario-v1/review-03/private/gpt.jsonl": "a76079763ef3d2c5c0abe5a2b61de7708d52916e884a0cfd96c6d1ea9040663c",
+    "training/recall/scenario-v1/review-03/private/isolation.json": "17051d91b57052e31e63669f3f9adb8cde323defc82b7089261db895afea6516",
+    "training/recall/scenario-v1/review-03/private/review-lock.json": "3df51763a632d6b48538b3eb16ed7f4c7969d0df7b5c3eff39991f68e7c4bcee",
+    "training/recall/scenario-v1/review-03/private/revision.json": "af922586dc642b5e7da67fdea4ebe653e0f565f3469e508653cae242e5667a54",
+    "training/recall/scenario-v1/review-03/report.md": "ce9d6d526fe41aeb6b6e2083df09546e72396c37919f0a936b155bb2ce30f1f9",
+    "training/recall/scenario-v1/rewrite-03/gemini/START.md": "3f3fef6311a66be50f47163fb9251526828bd0faa3fb236ee50321e325bb9095",
+    "training/recall/scenario-v1/rewrite-03/gemini/assignments.jsonl": "5a4d75154f0bc7c1eb807076af5dbce127d37b784bcd9e97e715afaf0bf465fe",
+    "training/recall/scenario-v1/rewrite-03/gemini/manifest.md": "c68fdcf64395a8cd3e6ac60f4b881e51b0d803d0ca4a138d04e7824037324d82",
+    "training/recall/scenario-v1/rewrite-03/gemini/replacements.jsonl": "393c97a8a7e3bd793fa3e57adf75f095c5942bd13d47c58f1f217e8d907c60bf",
+    "training/recall/scenario-v1/rewrite-03/private/annotated.jsonl": "c3e9bb49287d2a18e932ffa350e22aa7ac72fbbcfa58e6a9d48c25ce6d98248e",
+    "training/recall/scenario-v1/rewrite-03/private/annotation.json": "148058109fdd9ccdc9a70dadfde7f45ce8abc93e20db0ef329b9674103b77639",
+    "training/recall/scenario-v1/rewrite-04/gemini/START.md": "497b211b4df9d5f29aa6c47a9828e413401193c66ef085a51af73030b8ab9f73",
+    "training/recall/scenario-v1/rewrite-04/gemini/assignments.jsonl": "bc90524b4dd154770f3fb8ace509dfe9ee7747fad2e22ff6ebd6c424f51cf2a9",
+    "training/recall/scenario-v1/scenario.schema.json": "d6f41ffe346126c6da8fbea7815d19119b905f0f75ab726fdef9ddc057563662",
+    "training/recall/scenario-v1/stage-b1-20261214.json": "aa4c8269e3fbe88dcf6527602050d4085b9c69fc4af8ba0a8ef31801bf296e51",
+    "training/recall/scenario-v1/stage-review-01-20261214.json": "eebf97fead63f7d167c0bd8af36debe96dd44ac956827867c7d6e180aa943545",
+    "training/recall/scenario-v1/stage-review-02-20261214.json": "d0f9f61fa758fcbf7047a23509df867730f5797c63027ee9d25d18f3a6a8c2ee",
+    "training/recall/scenario-v1/stage-review-02-preflight-20261214.json": "1291be1b3527bcdd40b8d5cfae8b117b7649b1d05719dcbd336483eb0d7d6732",
+    "training/recall/scenario-v1/writer-spec.md": "efa78f0e261db6324c9a00d2c5ed2b5053593e9a7121e59563e30ce32b67f7ec",
+    "training/scenario_4060.py": "6134dfbb06a6be0148e567d96bee55cd813d9cb3d552306e66e8dec367fee19c",
+    "training/scenario_data.py": "2a9cd9651701951e123d4176e837dcad88d6baace9f22b8a2016dc0c1a7b39a9",
+    "training/scenario_isolate.py": "1bf84f5351e5e47a2f542ffc4c11e686d4c99782a5cdfb719fd7adc60c522fa6",
+    "training/scenario_receipts.py": "b6d12414f5bf381e38ee05e00c5e754d5b16f72dfd4ad942c1b9f574995ec668",
+    "training/scenario_revision.py": "bb1785c8ab6e7f504903f071ff2a0b41caf54bcf932a79d8e4ea901d7d72ca54",
+    "training/scenario_seal.py": "8badf7224e8b3ec86e85deb8ab8738732181862f0037f4243b952216c34f2da1"
+  },
+  "retained": {
+    "facts": 663,
+    "labels": {
+      "NO": 1922,
+      "YES": 910
+    },
+    "pairs": 2832,
+    "queries": 814,
+    "scenes": 190,
+    "targets": {
+      "multi": 266,
+      "one": 355,
+      "zero": 193
+    },
+    "types": {
+      "aggregate": 52,
+      "combine": 60,
+      "comparison": 65,
+      "constraints": 56
+    }
+  },
+  "reverified": {
+    "stage-b1-20261214.json": 87,
+    "stage-review-01-20261214.json": 41,
+    "stage-review-02-20261214.json": 59,
+    "stage-review-02-preflight-20261214.json": 24
+  },
+  "review_lock": [
+    "review-03/private/review-lock.json",
+    "3df51763a632d6b48538b3eb16ed7f4c7969d0df7b5c3eff39991f68e7c4bcee"
+  ],
+  "rewrite": {
+    "facts": 37,
+    "for_labels": 5,
+    "for_reasons": 5,
+    "gemini": [
+      "rewrite-04/gemini/assignments.jsonl",
+      "bc90524b4dd154770f3fb8ace509dfe9ee7747fad2e22ff6ebd6c424f51cf2a9"
+    ],
+    "instructions": [
+      "rewrite-04/gemini/START.md",
+      "497b211b4df9d5f29aa6c47a9828e413401193c66ef085a51af73030b8ab9f73"
+    ],
+    "pairs": 168,
+    "queries": 46,
+    "reviewer": "gpt",
+    "scenes": 10
+  },
+  "sealing_complete": false,
+  "seeds": {
+    "bge": 0,
+    "gemini_generation": null,
+    "gemini_order": 20261214,
+    "gpt_reason_review": null,
+    "gpt_review": null,
+    "planned_next_review": 3,
+    "planned_split": 0,
+    "planned_training": 0,
+    "review_shuffle": 2
+  },
+  "stage": "B2_REVIEW_03",
+  "status": "AWAITING_GEMINI_REWRITE_04",
+  "tests_passed": 126,
+  "training_started": false,
+  "version": "scenario-v1"
+}

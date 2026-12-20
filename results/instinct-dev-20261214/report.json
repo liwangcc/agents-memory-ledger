@@ -1,0 +1,2868 @@
+{
+  "timings": {
+    "win-instinct": {
+      "peak_MiB": 1797.0341796875,
+      "versions": {
+        "torch": "2.11.0+cu128",
+        "transformers": "5.8.1",
+        "peft": "0.22.0"
+      },
+      "jdev": {
+        "n": 61,
+        "p50": 276.65780000006635,
+        "p95": 340.1762000000872
+      },
+      "sdev": {
+        "n": 25,
+        "p50": 176.85059999985242,
+        "p95": 185.82519999995384
+      }
+    },
+    "win-live": {
+      "peak_MiB": 1235.8974609375,
+      "versions": {
+        "torch": "2.11.0+cu128",
+        "transformers": "5.8.1",
+        "peft": "0.22.0"
+      },
+      "jdev": {
+        "n": 61,
+        "p50": 129.21449999998913,
+        "p95": 167.373600000019
+      },
+      "sdev": {
+        "n": 25,
+        "p50": 57.46780000004037,
+        "p95": 75.56847999999263
+      }
+    },
+    "wsl-base": {
+      "peak_MiB": 1242.5869140625,
+      "versions": {
+        "torch": "2.15.0",
+        "transformers": "5.24.0",
+        "peft": "0.22.0"
+      },
+      "jdev": {
+        "n": 241,
+        "p50": 107.17532600006052,
+        "p95": 142.8118619999168
+      },
+      "sdev": {
+        "n": 88,
+        "p50": 47.46836699996493,
+        "p95": 58.87686920008263
+      }
+    },
+    "wsl-instinct": {
+      "peak_MiB": 1699.99560546875,
+      "versions": {
+        "torch": "2.15.0",
+        "transformers": "5.24.0",
+        "peft": "0.22.0"
+      },
+      "jdev": {
+        "n": 241,
+        "p50": 111.73365900003773,
+        "p95": 150.7312850001199
+      },
+      "sdev": {
+        "n": 88,
+        "p50": 52.020439499983695,
+        "p95": 66.95613160006815
+      }
+    },
+    "wsl-live": {
+      "peak_MiB": 1265.39892578125,
+      "versions": {
+        "torch": "2.15.0",
+        "transformers": "5.24.0",
+        "peft": "0.22.0"
+      },
+      "jdev": {
+        "n": 241,
+        "p50": 120.7285950001733,
+        "p95": 162.99439700014773
+      },
+      "sdev": {
+        "n": 88,
+        "p50": 51.16799899997204,
+        "p95": 65.76832764989149
+      }
+    }
+  },
+  "input_sha256": "c7679863b74bc38df30d5081f19336a1f1609bfb68c60c55a6bc3aa60950d0ec",
+  "receipts": {
+    "win-instinct.json": "edee238dec858ce8c6e6afd2c4d2de103f975d69e928a5e135268333a2abd03d",
+    "win-live.json": "96efb1b10295185e67d0f22508fad0e0e70ffd40902d19ad4bae089dcb487940",
+    "wsl-base.json": "ff45826d62deb9732b17aa97573ec9025cdc5d4f49410ef543e3e542d7af83be",
+    "wsl-instinct.json": "133d56e168f5173cd70768f0fa66e46ffe3a100f22bd0f6efbee84feab91087f",
+    "wsl-live.json": "40de4967735385e51271027e1d82488781d6a7594370b20b02540481526eadd2"
+  },
+  "padding": {
+    "single": {
+      "n": 47,
+      "median": 0.0625,
+      "max": 0.125,
+      "flips": 0
+    },
+    "merged": {
+      "n": 47,
+      "median": 0.02329475908535983,
+      "max": 0.14870470276811965,
+      "flips": 0
+    }
+  },
+  "live_diff": {
+    "internal": {
+      "n": 2932,
+      "maximum": 0.0,
+      "changed": 0
+    },
+    "jdev": {
+      "n": 2521,
+      "maximum": 0.0,
+      "changed": 0
+    },
+    "sdev": {
+      "n": 286,
+      "maximum": 0.0,
+      "changed": 0
+    }
+  },
+  "platform_windows": {
+    "live": {
+      "jdev": {
+        "n": 65,
+        "changed_list": 0,
+        "changed_set": 0,
+        "differences": []
+      },
+      "sdev": {
+        "n": 25,
+        "changed_list": 0,
+        "changed_set": 0,
+        "differences": []
+      }
+    },
+    "instinct": {
+      "jdev": {
+        "n": 65,
+        "changed_list": 1,
+        "changed_set": 1,
+        "differences": [
+          {
+            "key": "household|en|q020",
+            "doc": "wedding_day",
+            "windows": -3.8125,
+            "wsl": -3.875
+          }
+        ]
+      },
+      "sdev": {
+        "n": 25,
+        "changed_list": 0,
+        "changed_set": 0,
+        "differences": []
+      }
+    }
+  },
+  "blends": {
+    "live+instinct": {
+      "jdev": {
+        "rows": 258,
+        "positive": 135,
+        "multi": 21,
+        "H": 119,
+        "W": 29,
+        "E": 205,
+        "Zany": 16,
+        "wrong_pointer": 12,
+        "M": 10,
+        "Z": 16,
+        "U": 129
+      },
+      "sdev": {
+        "rows": 88,
+        "positive": 68,
+        "multi": 29,
+        "H": 67,
+        "W": 57,
+        "E": 41,
+        "Zany": 15,
+        "wrong_pointer": 35,
+        "M": 27,
+        "Z": 15,
+        "U": 94
+      }
+    },
+    "B2-2+instinct": {
+      "jdev": {
+        "rows": 258,
+        "positive": 135,
+        "multi": 21,
+        "H": 115,
+        "W": 15,
+        "E": 211,
+        "Zany": 9,
+        "wrong_pointer": 8,
+        "M": 9,
+        "Z": 9,
+        "U": 124
+      },
+      "sdev": {
+        "rows": 88,
+        "positive": 68,
+        "multi": 29,
+        "H": 67,
+        "W": 27,
+        "E": 63,
+        "Zany": 9,
+        "wrong_pointer": 16,
+        "M": 27,
+        "Z": 9,
+        "U": 94
+      }
+    },
+    "live+B2-2": {
+      "jdev": {
+        "rows": 258,
+        "positive": 135,
+        "multi": 21,
+        "H": 118,
+        "W": 19,
+        "E": 216,
+        "Zany": 8,
+        "wrong_pointer": 6,
+        "M": 13,
+        "Z": 8,
+        "U": 131
+      },
+      "sdev": {
+        "rows": 88,
+        "positive": 68,
+        "multi": 29,
+        "H": 68,
+        "W": 33,
+        "E": 60,
+        "Zany": 10,
+        "wrong_pointer": 23,
+        "M": 27,
+        "Z": 10,
+        "U": 95
+      }
+    }
+  },
+  "arms": {
+    "archived": {
+      "old_loss": 0.018098593010078465,
+      "false_negative": 10,
+      "false_positive": 8,
+      "same_query": {
+        "n": 68,
+        "wins": 67,
+        "ties": 0,
+        "median_gap": 8.1875,
+        "correct": 55,
+        "both": 6,
+        "neither": 7
+      },
+      "same_document": {
+        "n": 170,
+        "wins": 152,
+        "ties": 1,
+        "median_gap": 7.40625,
+        "correct": 113,
+        "both": 26,
+        "neither": 28
+      },
+      "internal_calibration": {
+        "scale": 0.7524824871772607,
+        "offset": -0.040583987319671756,
+        "jdev": {
+          "rows": 258,
+          "positive": 135,
+          "multi": 21,
+          "H": 120,
+          "W": 31,
+          "E": 210,
+          "Zany": 16,
+          "wrong_pointer": 20,
+          "M": 13,
+          "Z": 16,
+          "U": 133
+        },
+        "sdev": {
+          "rows": 88,
+          "positive": 68,
+          "multi": 29,
+          "H": 68,
+          "W": 64,
+          "E": 36,
+          "Zany": 16,
+          "wrong_pointer": 34,
+          "M": 27,
+          "Z": 16,
+          "U": 95
+        }
+      },
+      "jdev": {
+        "default": {
+          "rows": 258,
+          "positive": 135,
+          "multi": 21,
+          "H": 119,
+          "W": 25,
+          "E": 216,
+          "Zany": 10,
+          "wrong_pointer": 16,
+          "M": 14,
+          "Z": 10,
+          "U": 133
+        },
+        "languages": {
+          "en": {
+            "rows": 81,
+            "positive": 41,
+            "multi": 7,
+            "H": 39,
+            "W": 8,
+            "E": 68,
+            "Zany": 3,
+            "wrong_pointer": 6,
+            "M": 3,
+            "Z": 3,
+            "U": 42
+          },
+          "ru": {
+            "rows": 70,
+            "positive": 33,
+            "multi": 7,
+            "H": 28,
+            "W": 10,
+            "E": 55,
+            "Zany": 4,
+            "wrong_pointer": 5,
+            "M": 5,
+            "Z": 4,
+            "U": 33
+          },
+          "zh": {
+            "rows": 107,
+            "positive": 61,
+            "multi": 7,
+            "H": 52,
+            "W": 7,
+            "E": 93,
+            "Zany": 3,
+            "wrong_pointer": 5,
+            "M": 6,
+            "Z": 3,
+            "U": 58
+          }
+        },
+        "raw_half": {
+          "rows": 258,
+          "positive": 135,
+          "multi": 21,
+          "H": 111,
+          "W": 27,
+          "E": 204,
+          "Zany": 7,
+          "wrong_pointer": 9,
+          "M": 14,
+          "Z": 6,
+          "U": 125
+        },
+        "best_target": {
+          "n": 135,
+          "wins": 123,
+          "ties": 0,
+          "median_gap": 7.625,
+          "correct": 92,
+          "both": 20,
+          "neither": 23
+        },
+        "weakest_target": {
+          "n": 135,
+          "wins": 121,
+          "ties": 0,
+          "median_gap": 7.3125,
+          "correct": 88,
+          "both": 19,
+          "neither": 27
+        },
+        "same_query_pairs": {
+          "n": 1443,
+          "wins": 1416,
+          "ties": 1,
+          "shown": {
+            "correct": 1221,
+            "both": 14,
+            "neither": 203,
+            "reverse": 5
+          }
+        },
+        "empty_bodies": {
+          "total": 10,
+          "closest": 10,
+          "closest_below_zero": 5
+        },
+        "no_closest": {
+          "rows": 258,
+          "positive": 135,
+          "multi": 21,
+          "H": 104,
+          "W": 16,
+          "E": 208,
+          "Zany": 6,
+          "wrong_pointer": 19,
+          "M": 13,
+          "Z": 3,
+          "U": 117
+        },
+        "half_closest": {
+          "rows": 258,
+          "positive": 135,
+          "multi": 21,
+          "H": 111,
+          "W": 19,
+          "E": 213,
+          "Zany": 6,
+          "wrong_pointer": 16,
+          "M": 14,
+          "Z": 6,
+          "U": 125
+        },
+        "delta_vs_archived": {
+          "lost_question": 0,
+          "gained_question": 0,
+          "lost_item": 0,
+          "gained_item": 0,
+          "changed": 0
+        }
+      },
+      "locations": [
+        {
+          "key": "household|en|q023",
+          "target": "walk_dog_neighbour",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q036",
+          "target": "lena_reads",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q037",
+          "target": "andrey_run",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q040",
+          "target": "wifi_password_note",
+          "where": "full"
+        },
+        {
+          "key": "household|ru|q019",
+          "target": "sonia_swim",
+          "where": "full"
+        },
+        {
+          "key": "household|ru|q025",
+          "target": "lena_license",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q022",
+          "target": "pavel_bd",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "andrey_license",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "lena_license",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q033",
+          "target": "dima_hates",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q038",
+          "target": "irina_bread",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q040",
+          "target": "wifi_password_note",
+          "where": "full"
+        },
+        {
+          "key": "synthetic_zh|zh|P4",
+          "target": "4",
+          "where": "full"
+        },
+        {
+          "key": "synthetic_zh|zh|P7",
+          "target": "8",
+          "where": "full"
+        },
+        {
+          "key": "synthetic_zh|zh|P10",
+          "target": "29",
+          "where": "full"
+        }
+      ],
+      "upper": {
+        "W25": {
+          "H": 119,
+          "E": 216,
+          "M": 14,
+          "W": 25,
+          "Z": 10,
+          "cut": 0.2
+        },
+        "Z10": {
+          "H": 119,
+          "E": 216,
+          "M": 14,
+          "W": 25,
+          "Z": 10,
+          "cut": 0.2
+        },
+        "W25_Z10": {
+          "H": 119,
+          "E": 216,
+          "M": 14,
+          "W": 25,
+          "Z": 10,
+          "cut": 0.2
+        }
+      },
+      "sdev": {
+        "default": {
+          "rows": 88,
+          "positive": 68,
+          "multi": 29,
+          "H": 68,
+          "W": 72,
+          "E": 32,
+          "Zany": 15,
+          "wrong_pointer": 22,
+          "M": 27,
+          "Z": 15,
+          "U": 95
+        },
+        "languages": {
+          "en": {
+            "rows": 23,
+            "positive": 18,
+            "multi": 7,
+            "H": 18,
+            "W": 21,
+            "E": 7,
+            "Zany": 4,
+            "wrong_pointer": 5,
+            "M": 6,
+            "Z": 4,
+            "U": 24
+          },
+          "zh": {
+            "rows": 65,
+            "positive": 50,
+            "multi": 22,
+            "H": 50,
+            "W": 51,
+            "E": 25,
+            "Zany": 11,
+            "wrong_pointer": 17,
+            "M": 21,
+            "Z": 11,
+            "U": 71
+          }
+        },
+        "raw_half": {
+          "rows": 88,
+          "positive": 68,
+          "multi": 29,
+          "H": 67,
+          "W": 77,
+          "E": 30,
+          "Zany": 12,
+          "wrong_pointer": 13,
+          "M": 29,
+          "Z": 11,
+          "U": 96
+        },
+        "best_target": {
+          "n": 68,
+          "wins": 63,
+          "ties": 0,
+          "median_gap": 4.6875,
+          "correct": 21,
+          "both": 46,
+          "neither": 1
+        },
+        "weakest_target": {
+          "n": 68,
+          "wins": 60,
+          "ties": 0,
+          "median_gap": 4.5625,
+          "correct": 21,
+          "both": 46,
+          "neither": 1
+        },
+        "same_query_pairs": {
+          "n": 162,
+          "wins": 152,
+          "ties": 0,
+          "shown": {
+            "correct": 88,
+            "both": 71,
+            "neither": 1,
+            "reverse": 2
+          }
+        },
+        "empty_bodies": {
+          "total": 21,
+          "closest": 15,
+          "closest_below_zero": 5
+        },
+        "no_closest": {
+          "rows": 88,
+          "positive": 68,
+          "multi": 29,
+          "H": 67,
+          "W": 67,
+          "E": 36,
+          "Zany": 12,
+          "wrong_pointer": 23,
+          "M": 27,
+          "Z": 10,
+          "U": 94
+        },
+        "half_closest": {
+          "rows": 88,
+          "positive": 68,
+          "multi": 29,
+          "H": 67,
+          "W": 68,
+          "E": 35,
+          "Zany": 12,
+          "wrong_pointer": 22,
+          "M": 27,
+          "Z": 11,
+          "U": 94
+        },
+        "same_doc_pairs": {
+          "n": 274,
+          "wins": 250,
+          "ties": 1,
+          "shown": {
+            "correct": 160,
+            "both": 108,
+            "neither": 3,
+            "reverse": 3
+          }
+        },
+        "delta_vs_archived": {
+          "lost_question": 0,
+          "gained_question": 0,
+          "lost_item": 0,
+          "gained_item": 0,
+          "changed": 0
+        }
+      },
+      "same_query_s": {
+        "n": 162,
+        "wins": 152,
+        "ties": 0,
+        "median_gap": 6.21875,
+        "correct": 78,
+        "both": 82,
+        "neither": 2
+      }
+    },
+    "B2-2": {
+      "old_loss": 0.024608021418333913,
+      "false_negative": 13,
+      "false_positive": 5,
+      "same_query": {
+        "n": 68,
+        "wins": 68,
+        "ties": 0,
+        "median_gap": 16.25,
+        "correct": 64,
+        "both": 1,
+        "neither": 3
+      },
+      "same_document": {
+        "n": 170,
+        "wins": 170,
+        "ties": 0,
+        "median_gap": 15.5625,
+        "correct": 151,
+        "both": 5,
+        "neither": 14
+      },
+      "internal_calibration": {
+        "scale": 0.681472263070084,
+        "offset": 0.5195084379186956,
+        "jdev": {
+          "rows": 258,
+          "positive": 135,
+          "multi": 21,
+          "H": 120,
+          "W": 24,
+          "E": 211,
+          "Zany": 14,
+          "wrong_pointer": 15,
+          "M": 13,
+          "Z": 14,
+          "U": 133
+        },
+        "sdev": {
+          "rows": 88,
+          "positive": 68,
+          "multi": 29,
+          "H": 68,
+          "W": 28,
+          "E": 62,
+          "Zany": 10,
+          "wrong_pointer": 16,
+          "M": 26,
+          "Z": 10,
+          "U": 94
+        }
+      },
+      "jdev": {
+        "default": {
+          "rows": 258,
+          "positive": 135,
+          "multi": 21,
+          "H": 112,
+          "W": 13,
+          "E": 214,
+          "Zany": 7,
+          "wrong_pointer": 13,
+          "M": 12,
+          "Z": 7,
+          "U": 124
+        },
+        "languages": {
+          "en": {
+            "rows": 81,
+            "positive": 41,
+            "multi": 7,
+            "H": 37,
+            "W": 4,
+            "E": 70,
+            "Zany": 2,
+            "wrong_pointer": 4,
+            "M": 4,
+            "Z": 2,
+            "U": 41
+          },
+          "ru": {
+            "rows": 70,
+            "positive": 33,
+            "multi": 7,
+            "H": 28,
+            "W": 7,
+            "E": 55,
+            "Zany": 4,
+            "wrong_pointer": 3,
+            "M": 4,
+            "Z": 4,
+            "U": 32
+          },
+          "zh": {
+            "rows": 107,
+            "positive": 61,
+            "multi": 7,
+            "H": 47,
+            "W": 2,
+            "E": 89,
+            "Zany": 1,
+            "wrong_pointer": 6,
+            "M": 4,
+            "Z": 1,
+            "U": 51
+          }
+        },
+        "raw_half": {
+          "rows": 258,
+          "positive": 135,
+          "multi": 21,
+          "H": 100,
+          "W": 14,
+          "E": 204,
+          "Zany": 4,
+          "wrong_pointer": 9,
+          "M": 11,
+          "Z": 4,
+          "U": 111
+        },
+        "best_target": {
+          "n": 135,
+          "wins": 123,
+          "ties": 0,
+          "median_gap": 9.75,
+          "correct": 92,
+          "both": 9,
+          "neither": 33
+        },
+        "weakest_target": {
+          "n": 135,
+          "wins": 122,
+          "ties": 0,
+          "median_gap": 9.5,
+          "correct": 87,
+          "both": 8,
+          "neither": 38
+        },
+        "same_query_pairs": {
+          "n": 1443,
+          "wins": 1413,
+          "ties": 2,
+          "shown": {
+            "correct": 1149,
+            "both": 6,
+            "neither": 288,
+            "reverse": 0
+          }
+        },
+        "empty_bodies": {
+          "total": 7,
+          "closest": 7,
+          "closest_below_zero": 4
+        },
+        "no_closest": {
+          "rows": 258,
+          "positive": 135,
+          "multi": 21,
+          "H": 96,
+          "W": 6,
+          "E": 206,
+          "Zany": 3,
+          "wrong_pointer": 16,
+          "M": 11,
+          "Z": 2,
+          "U": 107
+        },
+        "half_closest": {
+          "rows": 258,
+          "positive": 135,
+          "multi": 21,
+          "H": 104,
+          "W": 9,
+          "E": 211,
+          "Zany": 3,
+          "wrong_pointer": 13,
+          "M": 11,
+          "Z": 3,
+          "U": 115
+        },
+        "delta_vs_archived": {
+          "lost_question": 10,
+          "gained_question": 3,
+          "lost_item": 15,
+          "gained_item": 6,
+          "changed": 48
+        }
+      },
+      "locations": [
+        {
+          "key": "household|en|q023",
+          "target": "walk_dog_neighbour",
+          "where": "pointer"
+        },
+        {
+          "key": "household|en|q036",
+          "target": "lena_reads",
+          "where": "absent"
+        },
+        {
+          "key": "household|en|q037",
+          "target": "andrey_run",
+          "where": "absent"
+        },
+        {
+          "key": "household|en|q040",
+          "target": "wifi_password_note",
+          "where": "absent"
+        },
+        {
+          "key": "household|ru|q019",
+          "target": "sonia_swim",
+          "where": "pointer"
+        },
+        {
+          "key": "household|ru|q025",
+          "target": "lena_license",
+          "where": "absent"
+        },
+        {
+          "key": "household|zh|q022",
+          "target": "pavel_bd",
+          "where": "pointer"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "andrey_license",
+          "where": "absent"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "lena_license",
+          "where": "absent"
+        },
+        {
+          "key": "household|zh|q033",
+          "target": "dima_hates",
+          "where": "absent"
+        },
+        {
+          "key": "household|zh|q038",
+          "target": "irina_bread",
+          "where": "absent"
+        },
+        {
+          "key": "household|zh|q040",
+          "target": "wifi_password_note",
+          "where": "absent"
+        },
+        {
+          "key": "synthetic_zh|zh|P4",
+          "target": "4",
+          "where": "pointer"
+        },
+        {
+          "key": "synthetic_zh|zh|P7",
+          "target": "8",
+          "where": "absent"
+        },
+        {
+          "key": "synthetic_zh|zh|P10",
+          "target": "29",
+          "where": "absent"
+        }
+      ],
+      "upper": {
+        "W25": {
+          "H": 118,
+          "E": 213,
+          "M": 14,
+          "W": 25,
+          "Z": 11,
+          "cut": 0.10986947880918947
+        },
+        "Z10": {
+          "H": 117,
+          "E": 213,
+          "M": 14,
+          "W": 23,
+          "Z": 10,
+          "cut": 0.1167781947450505
+        },
+        "W25_Z10": {
+          "H": 117,
+          "E": 213,
+          "M": 14,
+          "W": 23,
+          "Z": 10,
+          "cut": 0.1167781947450505
+        }
+      },
+      "sdev": {
+        "default": {
+          "rows": 88,
+          "positive": 68,
+          "multi": 29,
+          "H": 68,
+          "W": 24,
+          "E": 65,
+          "Zany": 8,
+          "wrong_pointer": 12,
+          "M": 26,
+          "Z": 8,
+          "U": 94
+        },
+        "languages": {
+          "en": {
+            "rows": 23,
+            "positive": 18,
+            "multi": 7,
+            "H": 18,
+            "W": 7,
+            "E": 17,
+            "Zany": 2,
+            "wrong_pointer": 2,
+            "M": 6,
+            "Z": 2,
+            "U": 24
+          },
+          "zh": {
+            "rows": 65,
+            "positive": 50,
+            "multi": 22,
+            "H": 50,
+            "W": 17,
+            "E": 48,
+            "Zany": 6,
+            "wrong_pointer": 10,
+            "M": 20,
+            "Z": 6,
+            "U": 70
+          }
+        },
+        "raw_half": {
+          "rows": 88,
+          "positive": 68,
+          "multi": 29,
+          "H": 67,
+          "W": 21,
+          "E": 68,
+          "Zany": 6,
+          "wrong_pointer": 10,
+          "M": 27,
+          "Z": 4,
+          "U": 94
+        },
+        "best_target": {
+          "n": 68,
+          "wins": 64,
+          "ties": 0,
+          "median_gap": 10.625,
+          "correct": 53,
+          "both": 14,
+          "neither": 1
+        },
+        "weakest_target": {
+          "n": 68,
+          "wins": 61,
+          "ties": 0,
+          "median_gap": 10.375,
+          "correct": 52,
+          "both": 13,
+          "neither": 2
+        },
+        "same_query_pairs": {
+          "n": 162,
+          "wins": 154,
+          "ties": 0,
+          "shown": {
+            "correct": 138,
+            "both": 20,
+            "neither": 3,
+            "reverse": 1
+          }
+        },
+        "empty_bodies": {
+          "total": 9,
+          "closest": 8,
+          "closest_below_zero": 5
+        },
+        "no_closest": {
+          "rows": 88,
+          "positive": 68,
+          "multi": 29,
+          "H": 65,
+          "W": 17,
+          "E": 67,
+          "Zany": 6,
+          "wrong_pointer": 14,
+          "M": 26,
+          "Z": 4,
+          "U": 91
+        },
+        "half_closest": {
+          "rows": 88,
+          "positive": 68,
+          "multi": 29,
+          "H": 67,
+          "W": 19,
+          "E": 67,
+          "Zany": 6,
+          "wrong_pointer": 12,
+          "M": 26,
+          "Z": 6,
+          "U": 93
+        },
+        "same_doc_pairs": {
+          "n": 274,
+          "wins": 264,
+          "ties": 1,
+          "shown": {
+            "correct": 230,
+            "both": 35,
+            "neither": 6,
+            "reverse": 3
+          }
+        },
+        "delta_vs_archived": {
+          "lost_question": 0,
+          "gained_question": 0,
+          "lost_item": 1,
+          "gained_item": 0,
+          "changed": 57
+        }
+      },
+      "same_query_s": {
+        "n": 162,
+        "wins": 154,
+        "ties": 0,
+        "median_gap": 12.5,
+        "correct": 135,
+        "both": 23,
+        "neither": 3
+      }
+    },
+    "base": {
+      "old_loss": 0.0329183694304634,
+      "false_negative": 14,
+      "false_positive": 13,
+      "same_query": {
+        "n": 68,
+        "wins": 68,
+        "ties": 0,
+        "median_gap": 6.21875,
+        "correct": 50,
+        "both": 18,
+        "neither": 0
+      },
+      "same_document": {
+        "n": 170,
+        "wins": 152,
+        "ties": 0,
+        "median_gap": 5.9375,
+        "correct": 104,
+        "both": 47,
+        "neither": 15
+      },
+      "internal_calibration": {
+        "scale": 0.6965967186034818,
+        "offset": -0.1777502629619791,
+        "jdev": {
+          "rows": 258,
+          "positive": 135,
+          "multi": 21,
+          "H": 121,
+          "W": 58,
+          "E": 189,
+          "Zany": 33,
+          "wrong_pointer": 45,
+          "M": 12,
+          "Z": 32,
+          "U": 133
+        },
+        "sdev": {
+          "rows": 88,
+          "positive": 68,
+          "multi": 29,
+          "H": 67,
+          "W": 85,
+          "E": 28,
+          "Zany": 18,
+          "wrong_pointer": 51,
+          "M": 28,
+          "Z": 18,
+          "U": 95
+        }
+      },
+      "jdev": {
+        "default": {
+          "rows": 258,
+          "positive": 135,
+          "multi": 21,
+          "H": 121,
+          "W": 52,
+          "E": 199,
+          "Zany": 26,
+          "wrong_pointer": 41,
+          "M": 13,
+          "Z": 23,
+          "U": 134
+        },
+        "languages": {
+          "en": {
+            "rows": 81,
+            "positive": 41,
+            "multi": 7,
+            "H": 39,
+            "W": 22,
+            "E": 63,
+            "Zany": 9,
+            "wrong_pointer": 13,
+            "M": 4,
+            "Z": 8,
+            "U": 43
+          },
+          "ru": {
+            "rows": 70,
+            "positive": 33,
+            "multi": 7,
+            "H": 29,
+            "W": 12,
+            "E": 53,
+            "Zany": 5,
+            "wrong_pointer": 10,
+            "M": 4,
+            "Z": 5,
+            "U": 33
+          },
+          "zh": {
+            "rows": 107,
+            "positive": 61,
+            "multi": 7,
+            "H": 53,
+            "W": 18,
+            "E": 83,
+            "Zany": 12,
+            "wrong_pointer": 18,
+            "M": 5,
+            "Z": 10,
+            "U": 58
+          }
+        },
+        "raw_half": {
+          "rows": 258,
+          "positive": 135,
+          "multi": 21,
+          "H": 108,
+          "W": 53,
+          "E": 186,
+          "Zany": 21,
+          "wrong_pointer": 33,
+          "M": 10,
+          "Z": 17,
+          "U": 118
+        },
+        "best_target": {
+          "n": 135,
+          "wins": 124,
+          "ties": 0,
+          "median_gap": 6.0,
+          "correct": 89,
+          "both": 20,
+          "neither": 24
+        },
+        "weakest_target": {
+          "n": 135,
+          "wins": 123,
+          "ties": 0,
+          "median_gap": 5.875,
+          "correct": 82,
+          "both": 19,
+          "neither": 31
+        },
+        "same_query_pairs": {
+          "n": 1443,
+          "wins": 1422,
+          "ties": 0,
+          "shown": {
+            "correct": 1217,
+            "both": 26,
+            "neither": 195,
+            "reverse": 5
+          }
+        },
+        "empty_bodies": {
+          "total": 25,
+          "closest": 21,
+          "closest_below_zero": 12
+        },
+        "no_closest": {
+          "rows": 258,
+          "positive": 135,
+          "multi": 21,
+          "H": 100,
+          "W": 31,
+          "E": 193,
+          "Zany": 20,
+          "wrong_pointer": 51,
+          "M": 10,
+          "Z": 8,
+          "U": 110
+        },
+        "half_closest": {
+          "rows": 258,
+          "positive": 135,
+          "multi": 21,
+          "H": 114,
+          "W": 44,
+          "E": 199,
+          "Zany": 22,
+          "wrong_pointer": 42,
+          "M": 13,
+          "Z": 17,
+          "U": 127
+        },
+        "delta_vs_archived": {
+          "lost_question": 1,
+          "gained_question": 3,
+          "lost_item": 4,
+          "gained_item": 5,
+          "changed": 61
+        }
+      },
+      "locations": [
+        {
+          "key": "household|en|q023",
+          "target": "walk_dog_neighbour",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q036",
+          "target": "lena_reads",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q037",
+          "target": "andrey_run",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q040",
+          "target": "wifi_password_note",
+          "where": "full"
+        },
+        {
+          "key": "household|ru|q019",
+          "target": "sonia_swim",
+          "where": "absent"
+        },
+        {
+          "key": "household|ru|q025",
+          "target": "lena_license",
+          "where": "pointer"
+        },
+        {
+          "key": "household|zh|q022",
+          "target": "pavel_bd",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "andrey_license",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "lena_license",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q033",
+          "target": "dima_hates",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q038",
+          "target": "irina_bread",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q040",
+          "target": "wifi_password_note",
+          "where": "full"
+        },
+        {
+          "key": "synthetic_zh|zh|P4",
+          "target": "4",
+          "where": "full"
+        },
+        {
+          "key": "synthetic_zh|zh|P7",
+          "target": "8",
+          "where": "full"
+        },
+        {
+          "key": "synthetic_zh|zh|P10",
+          "target": "29",
+          "where": "full"
+        }
+      ],
+      "upper": {
+        "W25": {
+          "H": 110,
+          "E": 199,
+          "M": 5,
+          "W": 25,
+          "Z": 15,
+          "cut": 0.441481900892438
+        },
+        "Z10": {
+          "H": 101,
+          "E": 201,
+          "M": 3,
+          "W": 14,
+          "Z": 10,
+          "cut": 0.6009589894313975
+        },
+        "W25_Z10": {
+          "H": 101,
+          "E": 201,
+          "M": 3,
+          "W": 14,
+          "Z": 10,
+          "cut": 0.6009589894313975
+        }
+      },
+      "sdev": {
+        "default": {
+          "rows": 88,
+          "positive": 68,
+          "multi": 29,
+          "H": 67,
+          "W": 102,
+          "E": 24,
+          "Zany": 17,
+          "wrong_pointer": 32,
+          "M": 29,
+          "Z": 17,
+          "U": 96
+        },
+        "languages": {
+          "en": {
+            "rows": 23,
+            "positive": 18,
+            "multi": 7,
+            "H": 18,
+            "W": 25,
+            "E": 7,
+            "Zany": 5,
+            "wrong_pointer": 10,
+            "M": 7,
+            "Z": 5,
+            "U": 25
+          },
+          "zh": {
+            "rows": 65,
+            "positive": 50,
+            "multi": 22,
+            "H": 49,
+            "W": 77,
+            "E": 17,
+            "Zany": 12,
+            "wrong_pointer": 22,
+            "M": 22,
+            "Z": 12,
+            "U": 71
+          }
+        },
+        "raw_half": {
+          "rows": 88,
+          "positive": 68,
+          "multi": 29,
+          "H": 68,
+          "W": 120,
+          "E": 20,
+          "Zany": 15,
+          "wrong_pointer": 12,
+          "M": 29,
+          "Z": 15,
+          "U": 97
+        },
+        "best_target": {
+          "n": 68,
+          "wins": 62,
+          "ties": 0,
+          "median_gap": 2.5,
+          "correct": 15,
+          "both": 53,
+          "neither": 0
+        },
+        "weakest_target": {
+          "n": 68,
+          "wins": 60,
+          "ties": 0,
+          "median_gap": 2.1875,
+          "correct": 15,
+          "both": 53,
+          "neither": 0
+        },
+        "same_query_pairs": {
+          "n": 162,
+          "wins": 151,
+          "ties": 1,
+          "shown": {
+            "correct": 71,
+            "both": 89,
+            "neither": 1,
+            "reverse": 1
+          }
+        },
+        "empty_bodies": {
+          "total": 35,
+          "closest": 17,
+          "closest_below_zero": 2
+        },
+        "no_closest": {
+          "rows": 88,
+          "positive": 68,
+          "multi": 29,
+          "H": 67,
+          "W": 98,
+          "E": 27,
+          "Zany": 15,
+          "wrong_pointer": 34,
+          "M": 29,
+          "Z": 14,
+          "U": 96
+        },
+        "half_closest": {
+          "rows": 88,
+          "positive": 68,
+          "multi": 29,
+          "H": 67,
+          "W": 100,
+          "E": 26,
+          "Zany": 15,
+          "wrong_pointer": 32,
+          "M": 29,
+          "Z": 15,
+          "U": 96
+        },
+        "same_doc_pairs": {
+          "n": 274,
+          "wins": 252,
+          "ties": 1,
+          "shown": {
+            "correct": 114,
+            "both": 158,
+            "neither": 2,
+            "reverse": 0
+          }
+        },
+        "delta_vs_archived": {
+          "lost_question": 1,
+          "gained_question": 0,
+          "lost_item": 1,
+          "gained_item": 2,
+          "changed": 49
+        }
+      },
+      "same_query_s": {
+        "n": 162,
+        "wins": 151,
+        "ties": 1,
+        "median_gap": 3.34375,
+        "correct": 51,
+        "both": 111,
+        "neither": 0
+      }
+    },
+    "instinct": {
+      "old_loss": 0.037952207071768024,
+      "false_negative": 27,
+      "false_positive": 6,
+      "same_query": {
+        "n": 68,
+        "wins": 68,
+        "ties": 0,
+        "median_gap": 5.96875,
+        "correct": 62,
+        "both": 2,
+        "neither": 4
+      },
+      "same_document": {
+        "n": 170,
+        "wins": 158,
+        "ties": 0,
+        "median_gap": 5.25,
+        "correct": 121,
+        "both": 16,
+        "neither": 31
+      },
+      "internal_calibration": {
+        "scale": 1.3748702528605061,
+        "offset": 0.617402265464674,
+        "jdev": {
+          "rows": 258,
+          "positive": 135,
+          "multi": 21,
+          "H": 119,
+          "W": 44,
+          "E": 196,
+          "Zany": 29,
+          "wrong_pointer": 27,
+          "M": 11,
+          "Z": 28,
+          "U": 130
+        },
+        "sdev": {
+          "rows": 88,
+          "positive": 68,
+          "multi": 29,
+          "H": 66,
+          "W": 61,
+          "E": 38,
+          "Zany": 14,
+          "wrong_pointer": 41,
+          "M": 27,
+          "Z": 14,
+          "U": 93
+        }
+      },
+      "jdev": {
+        "default": {
+          "rows": 258,
+          "positive": 135,
+          "multi": 21,
+          "H": 119,
+          "W": 39,
+          "E": 196,
+          "Zany": 29,
+          "wrong_pointer": 26,
+          "M": 7,
+          "Z": 29,
+          "U": 126
+        },
+        "languages": {
+          "en": {
+            "rows": 81,
+            "positive": 41,
+            "multi": 7,
+            "H": 39,
+            "W": 13,
+            "E": 63,
+            "Zany": 9,
+            "wrong_pointer": 7,
+            "M": 2,
+            "Z": 9,
+            "U": 41
+          },
+          "ru": {
+            "rows": 70,
+            "positive": 33,
+            "multi": 7,
+            "H": 30,
+            "W": 11,
+            "E": 53,
+            "Zany": 8,
+            "wrong_pointer": 6,
+            "M": 2,
+            "Z": 8,
+            "U": 32
+          },
+          "zh": {
+            "rows": 107,
+            "positive": 61,
+            "multi": 7,
+            "H": 50,
+            "W": 15,
+            "E": 80,
+            "Zany": 12,
+            "wrong_pointer": 13,
+            "M": 3,
+            "Z": 12,
+            "U": 53
+          }
+        },
+        "raw_half": {
+          "rows": 258,
+          "positive": 135,
+          "multi": 21,
+          "H": 83,
+          "W": 18,
+          "E": 186,
+          "Zany": 9,
+          "wrong_pointer": 23,
+          "M": 7,
+          "Z": 5,
+          "U": 90
+        },
+        "best_target": {
+          "n": 135,
+          "wins": 126,
+          "ties": 2,
+          "median_gap": 4.8125,
+          "correct": 74,
+          "both": 10,
+          "neither": 51
+        },
+        "weakest_target": {
+          "n": 135,
+          "wins": 125,
+          "ties": 2,
+          "median_gap": 4.5,
+          "correct": 69,
+          "both": 10,
+          "neither": 56
+        },
+        "same_query_pairs": {
+          "n": 1443,
+          "wins": 1430,
+          "ties": 2,
+          "shown": {
+            "correct": 1168,
+            "both": 7,
+            "neither": 264,
+            "reverse": 4
+          }
+        },
+        "empty_bodies": {
+          "total": 29,
+          "closest": 29,
+          "closest_below_zero": 25
+        },
+        "no_closest": {
+          "rows": 258,
+          "positive": 135,
+          "multi": 21,
+          "H": 74,
+          "W": 9,
+          "E": 184,
+          "Zany": 8,
+          "wrong_pointer": 30,
+          "M": 6,
+          "Z": 2,
+          "U": 80
+        },
+        "half_closest": {
+          "rows": 258,
+          "positive": 135,
+          "multi": 21,
+          "H": 101,
+          "W": 16,
+          "E": 201,
+          "Zany": 12,
+          "wrong_pointer": 27,
+          "M": 7,
+          "Z": 8,
+          "U": 108
+        },
+        "delta_vs_archived": {
+          "lost_question": 5,
+          "gained_question": 5,
+          "lost_item": 12,
+          "gained_item": 5,
+          "changed": 69
+        }
+      },
+      "locations": [
+        {
+          "key": "household|en|q023",
+          "target": "walk_dog_neighbour",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q036",
+          "target": "lena_reads",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q037",
+          "target": "andrey_run",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q040",
+          "target": "wifi_password_note",
+          "where": "full"
+        },
+        {
+          "key": "household|ru|q019",
+          "target": "sonia_swim",
+          "where": "pointer"
+        },
+        {
+          "key": "household|ru|q025",
+          "target": "lena_license",
+          "where": "absent"
+        },
+        {
+          "key": "household|zh|q022",
+          "target": "pavel_bd",
+          "where": "absent"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "andrey_license",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "lena_license",
+          "where": "pointer"
+        },
+        {
+          "key": "household|zh|q033",
+          "target": "dima_hates",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q038",
+          "target": "irina_bread",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q040",
+          "target": "wifi_password_note",
+          "where": "full"
+        },
+        {
+          "key": "synthetic_zh|zh|P4",
+          "target": "4",
+          "where": "absent"
+        },
+        {
+          "key": "synthetic_zh|zh|P7",
+          "target": "8",
+          "where": "full"
+        },
+        {
+          "key": "synthetic_zh|zh|P10",
+          "target": "29",
+          "where": "full"
+        }
+      ],
+      "upper": {
+        "W25": {
+          "H": 111,
+          "E": 202,
+          "M": 7,
+          "W": 25,
+          "Z": 18,
+          "cut": 0.2914168905716985
+        },
+        "Z10": {
+          "H": 104,
+          "E": 203,
+          "M": 5,
+          "W": 14,
+          "Z": 10,
+          "cut": 0.4014354797451422
+        },
+        "W25_Z10": {
+          "H": 104,
+          "E": 203,
+          "M": 5,
+          "W": 14,
+          "Z": 10,
+          "cut": 0.4014354797451422
+        }
+      },
+      "sdev": {
+        "default": {
+          "rows": 88,
+          "positive": 68,
+          "multi": 29,
+          "H": 66,
+          "W": 45,
+          "E": 46,
+          "Zany": 14,
+          "wrong_pointer": 51,
+          "M": 26,
+          "Z": 14,
+          "U": 92
+        },
+        "languages": {
+          "en": {
+            "rows": 23,
+            "positive": 18,
+            "multi": 7,
+            "H": 18,
+            "W": 16,
+            "E": 9,
+            "Zany": 4,
+            "wrong_pointer": 9,
+            "M": 7,
+            "Z": 4,
+            "U": 25
+          },
+          "zh": {
+            "rows": 65,
+            "positive": 50,
+            "multi": 22,
+            "H": 48,
+            "W": 29,
+            "E": 37,
+            "Zany": 10,
+            "wrong_pointer": 42,
+            "M": 19,
+            "Z": 10,
+            "U": 67
+          }
+        },
+        "raw_half": {
+          "rows": 88,
+          "positive": 68,
+          "multi": 29,
+          "H": 65,
+          "W": 62,
+          "E": 41,
+          "Zany": 12,
+          "wrong_pointer": 31,
+          "M": 27,
+          "Z": 8,
+          "U": 92
+        },
+        "best_target": {
+          "n": 68,
+          "wins": 65,
+          "ties": 0,
+          "median_gap": 4.625,
+          "correct": 30,
+          "both": 35,
+          "neither": 2
+        },
+        "weakest_target": {
+          "n": 68,
+          "wins": 61,
+          "ties": 0,
+          "median_gap": 3.84375,
+          "correct": 29,
+          "both": 35,
+          "neither": 3
+        },
+        "same_query_pairs": {
+          "n": 162,
+          "wins": 153,
+          "ties": 0,
+          "shown": {
+            "correct": 118,
+            "both": 35,
+            "neither": 7,
+            "reverse": 2
+          }
+        },
+        "empty_bodies": {
+          "total": 17,
+          "closest": 14,
+          "closest_below_zero": 7
+        },
+        "no_closest": {
+          "rows": 88,
+          "positive": 68,
+          "multi": 29,
+          "H": 63,
+          "W": 37,
+          "E": 52,
+          "Zany": 12,
+          "wrong_pointer": 54,
+          "M": 26,
+          "Z": 7,
+          "U": 89
+        },
+        "half_closest": {
+          "rows": 88,
+          "positive": 68,
+          "multi": 29,
+          "H": 66,
+          "W": 42,
+          "E": 49,
+          "Zany": 13,
+          "wrong_pointer": 51,
+          "M": 26,
+          "Z": 11,
+          "U": 92
+        },
+        "same_doc_pairs": {
+          "n": 274,
+          "wins": 259,
+          "ties": 1,
+          "shown": {
+            "correct": 195,
+            "both": 67,
+            "neither": 12,
+            "reverse": 0
+          }
+        },
+        "delta_vs_archived": {
+          "lost_question": 2,
+          "gained_question": 0,
+          "lost_item": 4,
+          "gained_item": 1,
+          "changed": 52
+        }
+      },
+      "same_query_s": {
+        "n": 162,
+        "wins": 153,
+        "ties": 0,
+        "median_gap": 4.9375,
+        "correct": 93,
+        "both": 61,
+        "neither": 7
+      }
+    },
+    "merged": {
+      "old_loss": 0.0387892414535927,
+      "false_negative": 27,
+      "false_positive": 5,
+      "same_query": {
+        "n": 68,
+        "wins": 68,
+        "ties": 0,
+        "median_gap": 5.776849739680541,
+        "correct": 62,
+        "both": 2,
+        "neither": 4
+      },
+      "same_document": {
+        "n": 170,
+        "wins": 157,
+        "ties": 0,
+        "median_gap": 5.051878105473823,
+        "correct": 121,
+        "both": 16,
+        "neither": 30
+      },
+      "internal_calibration": {
+        "scale": 1.4460377644998543,
+        "offset": 0.5446195349999994,
+        "jdev": {
+          "rows": 258,
+          "positive": 135,
+          "multi": 21,
+          "H": 120,
+          "W": 48,
+          "E": 196,
+          "Zany": 30,
+          "wrong_pointer": 34,
+          "M": 12,
+          "Z": 29,
+          "U": 132
+        },
+        "sdev": {
+          "rows": 88,
+          "positive": 68,
+          "multi": 29,
+          "H": 66,
+          "W": 61,
+          "E": 38,
+          "Zany": 14,
+          "wrong_pointer": 45,
+          "M": 27,
+          "Z": 14,
+          "U": 93
+        }
+      },
+      "jdev": {
+        "default": {
+          "rows": 258,
+          "positive": 135,
+          "multi": 21,
+          "H": 119,
+          "W": 48,
+          "E": 190,
+          "Zany": 35,
+          "wrong_pointer": 37,
+          "M": 8,
+          "Z": 35,
+          "U": 127
+        },
+        "languages": {
+          "en": {
+            "rows": 81,
+            "positive": 41,
+            "multi": 7,
+            "H": 39,
+            "W": 20,
+            "E": 58,
+            "Zany": 14,
+            "wrong_pointer": 12,
+            "M": 2,
+            "Z": 14,
+            "U": 41
+          },
+          "ru": {
+            "rows": 70,
+            "positive": 33,
+            "multi": 7,
+            "H": 30,
+            "W": 12,
+            "E": 52,
+            "Zany": 8,
+            "wrong_pointer": 9,
+            "M": 2,
+            "Z": 8,
+            "U": 32
+          },
+          "zh": {
+            "rows": 107,
+            "positive": 61,
+            "multi": 7,
+            "H": 50,
+            "W": 16,
+            "E": 80,
+            "Zany": 13,
+            "wrong_pointer": 16,
+            "M": 4,
+            "Z": 13,
+            "U": 54
+          }
+        },
+        "raw_half": {
+          "rows": 258,
+          "positive": 135,
+          "multi": 21,
+          "H": 89,
+          "W": 23,
+          "E": 189,
+          "Zany": 15,
+          "wrong_pointer": 32,
+          "M": 9,
+          "Z": 5,
+          "U": 98
+        },
+        "best_target": {
+          "n": 135,
+          "wins": 127,
+          "ties": 0,
+          "median_gap": 4.589040930926954,
+          "correct": 78,
+          "both": 12,
+          "neither": 45
+        },
+        "weakest_target": {
+          "n": 135,
+          "wins": 126,
+          "ties": 0,
+          "median_gap": 4.315686152248473,
+          "correct": 72,
+          "both": 12,
+          "neither": 51
+        },
+        "same_query_pairs": {
+          "n": 1443,
+          "wins": 1429,
+          "ties": 0,
+          "shown": {
+            "correct": 1174,
+            "both": 9,
+            "neither": 254,
+            "reverse": 6
+          }
+        },
+        "empty_bodies": {
+          "total": 35,
+          "closest": 34,
+          "closest_below_zero": 30
+        },
+        "no_closest": {
+          "rows": 258,
+          "positive": 135,
+          "multi": 21,
+          "H": 77,
+          "W": 12,
+          "E": 186,
+          "Zany": 15,
+          "wrong_pointer": 43,
+          "M": 7,
+          "Z": 3,
+          "U": 84
+        },
+        "half_closest": {
+          "rows": 258,
+          "positive": 135,
+          "multi": 21,
+          "H": 104,
+          "W": 20,
+          "E": 201,
+          "Zany": 18,
+          "wrong_pointer": 39,
+          "M": 8,
+          "Z": 10,
+          "U": 112
+        },
+        "delta_vs_archived": {
+          "lost_question": 5,
+          "gained_question": 5,
+          "lost_item": 11,
+          "gained_item": 5,
+          "changed": 77
+        }
+      },
+      "locations": [
+        {
+          "key": "household|en|q023",
+          "target": "walk_dog_neighbour",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q036",
+          "target": "lena_reads",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q037",
+          "target": "andrey_run",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q040",
+          "target": "wifi_password_note",
+          "where": "full"
+        },
+        {
+          "key": "household|ru|q019",
+          "target": "sonia_swim",
+          "where": "pointer"
+        },
+        {
+          "key": "household|ru|q025",
+          "target": "lena_license",
+          "where": "absent"
+        },
+        {
+          "key": "household|zh|q022",
+          "target": "pavel_bd",
+          "where": "absent"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "andrey_license",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "lena_license",
+          "where": "pointer"
+        },
+        {
+          "key": "household|zh|q033",
+          "target": "dima_hates",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q038",
+          "target": "irina_bread",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q040",
+          "target": "wifi_password_note",
+          "where": "full"
+        },
+        {
+          "key": "synthetic_zh|zh|P4",
+          "target": "4",
+          "where": "absent"
+        },
+        {
+          "key": "synthetic_zh|zh|P7",
+          "target": "8",
+          "where": "full"
+        },
+        {
+          "key": "synthetic_zh|zh|P10",
+          "target": "29",
+          "where": "full"
+        }
+      ],
+      "upper": {
+        "W25": {
+          "H": 113,
+          "E": 204,
+          "M": 7,
+          "W": 25,
+          "Z": 18,
+          "cut": 0.3191527578040079
+        },
+        "Z10": {
+          "H": 105,
+          "E": 203,
+          "M": 5,
+          "W": 14,
+          "Z": 10,
+          "cut": 0.41854828041008946
+        },
+        "W25_Z10": {
+          "H": 105,
+          "E": 203,
+          "M": 5,
+          "W": 14,
+          "Z": 10,
+          "cut": 0.41854828041008946
+        }
+      },
+      "sdev": {
+        "default": {
+          "rows": 88,
+          "positive": 68,
+          "multi": 29,
+          "H": 66,
+          "W": 50,
+          "E": 45,
+          "Zany": 15,
+          "wrong_pointer": 51,
+          "M": 26,
+          "Z": 15,
+          "U": 92
+        },
+        "languages": {
+          "en": {
+            "rows": 23,
+            "positive": 18,
+            "multi": 7,
+            "H": 18,
+            "W": 17,
+            "E": 9,
+            "Zany": 4,
+            "wrong_pointer": 9,
+            "M": 7,
+            "Z": 4,
+            "U": 25
+          },
+          "zh": {
+            "rows": 65,
+            "positive": 50,
+            "multi": 22,
+            "H": 48,
+            "W": 33,
+            "E": 36,
+            "Zany": 11,
+            "wrong_pointer": 42,
+            "M": 19,
+            "Z": 11,
+            "U": 67
+          }
+        },
+        "raw_half": {
+          "rows": 88,
+          "positive": 68,
+          "multi": 29,
+          "H": 66,
+          "W": 66,
+          "E": 42,
+          "Zany": 12,
+          "wrong_pointer": 31,
+          "M": 28,
+          "Z": 8,
+          "U": 94
+        },
+        "best_target": {
+          "n": 68,
+          "wins": 65,
+          "ties": 0,
+          "median_gap": 4.380551665363414,
+          "correct": 30,
+          "both": 36,
+          "neither": 1
+        },
+        "weakest_target": {
+          "n": 68,
+          "wins": 61,
+          "ties": 0,
+          "median_gap": 3.8388558457194186,
+          "correct": 30,
+          "both": 36,
+          "neither": 1
+        },
+        "same_query_pairs": {
+          "n": 162,
+          "wins": 153,
+          "ties": 0,
+          "shown": {
+            "correct": 115,
+            "both": 38,
+            "neither": 6,
+            "reverse": 3
+          }
+        },
+        "empty_bodies": {
+          "total": 19,
+          "closest": 15,
+          "closest_below_zero": 8
+        },
+        "no_closest": {
+          "rows": 88,
+          "positive": 68,
+          "multi": 29,
+          "H": 63,
+          "W": 41,
+          "E": 52,
+          "Zany": 12,
+          "wrong_pointer": 54,
+          "M": 26,
+          "Z": 7,
+          "U": 89
+        },
+        "half_closest": {
+          "rows": 88,
+          "positive": 68,
+          "multi": 29,
+          "H": 66,
+          "W": 48,
+          "E": 47,
+          "Zany": 14,
+          "wrong_pointer": 51,
+          "M": 26,
+          "Z": 13,
+          "U": 92
+        },
+        "same_doc_pairs": {
+          "n": 274,
+          "wins": 261,
+          "ties": 0,
+          "shown": {
+            "correct": 187,
+            "both": 75,
+            "neither": 12,
+            "reverse": 0
+          }
+        },
+        "delta_vs_archived": {
+          "lost_question": 2,
+          "gained_question": 0,
+          "lost_item": 4,
+          "gained_item": 1,
+          "changed": 51
+        }
+      },
+      "same_query_s": {
+        "n": 162,
+        "wins": 153,
+        "ties": 0,
+        "median_gap": 4.658863921567681,
+        "correct": 92,
+        "both": 66,
+        "neither": 3
+      }
+    },
+    "live": {
+      "old_loss": 0.018098593010078465,
+      "false_negative": 10,
+      "false_positive": 8,
+      "same_query": {
+        "n": 68,
+        "wins": 67,
+        "ties": 0,
+        "median_gap": 8.1875,
+        "correct": 55,
+        "both": 6,
+        "neither": 7
+      },
+      "same_document": {
+        "n": 170,
+        "wins": 152,
+        "ties": 1,
+        "median_gap": 7.40625,
+        "correct": 113,
+        "both": 26,
+        "neither": 28
+      },
+      "internal_calibration": {
+        "scale": 0.7524824871772607,
+        "offset": -0.040583987319671756,
+        "jdev": {
+          "rows": 258,
+          "positive": 135,
+          "multi": 21,
+          "H": 120,
+          "W": 31,
+          "E": 210,
+          "Zany": 16,
+          "wrong_pointer": 20,
+          "M": 13,
+          "Z": 16,
+          "U": 133
+        },
+        "sdev": {
+          "rows": 88,
+          "positive": 68,
+          "multi": 29,
+          "H": 68,
+          "W": 64,
+          "E": 36,
+          "Zany": 16,
+          "wrong_pointer": 34,
+          "M": 27,
+          "Z": 16,
+          "U": 95
+        }
+      },
+      "jdev": {
+        "default": {
+          "rows": 258,
+          "positive": 135,
+          "multi": 21,
+          "H": 119,
+          "W": 25,
+          "E": 216,
+          "Zany": 10,
+          "wrong_pointer": 16,
+          "M": 14,
+          "Z": 10,
+          "U": 133
+        },
+        "languages": {
+          "en": {
+            "rows": 81,
+            "positive": 41,
+            "multi": 7,
+            "H": 39,
+            "W": 8,
+            "E": 68,
+            "Zany": 3,
+            "wrong_pointer": 6,
+            "M": 3,
+            "Z": 3,
+            "U": 42
+          },
+          "ru": {
+            "rows": 70,
+            "positive": 33,
+            "multi": 7,
+            "H": 28,
+            "W": 10,
+            "E": 55,
+            "Zany": 4,
+            "wrong_pointer": 5,
+            "M": 5,
+            "Z": 4,
+            "U": 33
+          },
+          "zh": {
+            "rows": 107,
+            "positive": 61,
+            "multi": 7,
+            "H": 52,
+            "W": 7,
+            "E": 93,
+            "Zany": 3,
+            "wrong_pointer": 5,
+            "M": 6,
+            "Z": 3,
+            "U": 58
+          }
+        },
+        "raw_half": {
+          "rows": 258,
+          "positive": 135,
+          "multi": 21,
+          "H": 111,
+          "W": 27,
+          "E": 204,
+          "Zany": 7,
+          "wrong_pointer": 9,
+          "M": 14,
+          "Z": 6,
+          "U": 125
+        },
+        "best_target": {
+          "n": 135,
+          "wins": 123,
+          "ties": 0,
+          "median_gap": 7.625,
+          "correct": 92,
+          "both": 20,
+          "neither": 23
+        },
+        "weakest_target": {
+          "n": 135,
+          "wins": 121,
+          "ties": 0,
+          "median_gap": 7.3125,
+          "correct": 88,
+          "both": 19,
+          "neither": 27
+        },
+        "same_query_pairs": {
+          "n": 1443,
+          "wins": 1416,
+          "ties": 1,
+          "shown": {
+            "correct": 1221,
+            "both": 14,
+            "neither": 203,
+            "reverse": 5
+          }
+        },
+        "empty_bodies": {
+          "total": 10,
+          "closest": 10,
+          "closest_below_zero": 5
+        },
+        "no_closest": {
+          "rows": 258,
+          "positive": 135,
+          "multi": 21,
+          "H": 104,
+          "W": 16,
+          "E": 208,
+          "Zany": 6,
+          "wrong_pointer": 19,
+          "M": 13,
+          "Z": 3,
+          "U": 117
+        },
+        "half_closest": {
+          "rows": 258,
+          "positive": 135,
+          "multi": 21,
+          "H": 111,
+          "W": 19,
+          "E": 213,
+          "Zany": 6,
+          "wrong_pointer": 16,
+          "M": 14,
+          "Z": 6,
+          "U": 125
+        },
+        "delta_vs_archived": {
+          "lost_question": 0,
+          "gained_question": 0,
+          "lost_item": 0,
+          "gained_item": 0,
+          "changed": 0
+        }
+      },
+      "locations": [
+        {
+          "key": "household|en|q023",
+          "target": "walk_dog_neighbour",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q036",
+          "target": "lena_reads",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q037",
+          "target": "andrey_run",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q040",
+          "target": "wifi_password_note",
+          "where": "full"
+        },
+        {
+          "key": "household|ru|q019",
+          "target": "sonia_swim",
+          "where": "full"
+        },
+        {
+          "key": "household|ru|q025",
+          "target": "lena_license",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q022",
+          "target": "pavel_bd",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "andrey_license",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "lena_license",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q033",
+          "target": "dima_hates",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q038",
+          "target": "irina_bread",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q040",
+          "target": "wifi_password_note",
+          "where": "full"
+        },
+        {
+          "key": "synthetic_zh|zh|P4",
+          "target": "4",
+          "where": "full"
+        },
+        {
+          "key": "synthetic_zh|zh|P7",
+          "target": "8",
+          "where": "full"
+        },
+        {
+          "key": "synthetic_zh|zh|P10",
+          "target": "29",
+          "where": "full"
+        }
+      ],
+      "upper": {
+        "W25": {
+          "H": 119,
+          "E": 216,
+          "M": 14,
+          "W": 25,
+          "Z": 10,
+          "cut": 0.2
+        },
+        "Z10": {
+          "H": 119,
+          "E": 216,
+          "M": 14,
+          "W": 25,
+          "Z": 10,
+          "cut": 0.2
+        },
+        "W25_Z10": {
+          "H": 119,
+          "E": 216,
+          "M": 14,
+          "W": 25,
+          "Z": 10,
+          "cut": 0.2
+        }
+      },
+      "sdev": {
+        "default": {
+          "rows": 88,
+          "positive": 68,
+          "multi": 29,
+          "H": 68,
+          "W": 72,
+          "E": 32,
+          "Zany": 15,
+          "wrong_pointer": 22,
+          "M": 27,
+          "Z": 15,
+          "U": 95
+        },
+        "languages": {
+          "en": {
+            "rows": 23,
+            "positive": 18,
+            "multi": 7,
+            "H": 18,
+            "W": 21,
+            "E": 7,
+            "Zany": 4,
+            "wrong_pointer": 5,
+            "M": 6,
+            "Z": 4,
+            "U": 24
+          },
+          "zh": {
+            "rows": 65,
+            "positive": 50,
+            "multi": 22,
+            "H": 50,
+            "W": 51,
+            "E": 25,
+            "Zany": 11,
+            "wrong_pointer": 17,
+            "M": 21,
+            "Z": 11,
+            "U": 71
+          }
+        },
+        "raw_half": {
+          "rows": 88,
+          "positive": 68,
+          "multi": 29,
+          "H": 67,
+          "W": 77,
+          "E": 30,
+          "Zany": 12,
+          "wrong_pointer": 13,
+          "M": 29,
+          "Z": 11,
+          "U": 96
+        },
+        "best_target": {
+          "n": 68,
+          "wins": 63,
+          "ties": 0,
+          "median_gap": 4.6875,
+          "correct": 21,
+          "both": 46,
+          "neither": 1
+        },
+        "weakest_target": {
+          "n": 68,
+          "wins": 60,
+          "ties": 0,
+          "median_gap": 4.5625,
+          "correct": 21,
+          "both": 46,
+          "neither": 1
+        },
+        "same_query_pairs": {
+          "n": 162,
+          "wins": 152,
+          "ties": 0,
+          "shown": {
+            "correct": 88,
+            "both": 71,
+            "neither": 1,
+            "reverse": 2
+          }
+        },
+        "empty_bodies": {
+          "total": 21,
+          "closest": 15,
+          "closest_below_zero": 5
+        },
+        "no_closest": {
+          "rows": 88,
+          "positive": 68,
+          "multi": 29,
+          "H": 67,
+          "W": 67,
+          "E": 36,
+          "Zany": 12,
+          "wrong_pointer": 23,
+          "M": 27,
+          "Z": 10,
+          "U": 94
+        },
+        "half_closest": {
+          "rows": 88,
+          "positive": 68,
+          "multi": 29,
+          "H": 67,
+          "W": 68,
+          "E": 35,
+          "Zany": 12,
+          "wrong_pointer": 22,
+          "M": 27,
+          "Z": 11,
+          "U": 94
+        },
+        "same_doc_pairs": {
+          "n": 274,
+          "wins": 250,
+          "ties": 1,
+          "shown": {
+            "correct": 160,
+            "both": 108,
+            "neither": 3,
+            "reverse": 3
+          }
+        },
+        "delta_vs_archived": {
+          "lost_question": 0,
+          "gained_question": 0,
+          "lost_item": 0,
+          "gained_item": 0,
+          "changed": 0
+        }
+      },
+      "same_query_s": {
+        "n": 162,
+        "wins": 152,
+        "ties": 0,
+        "median_gap": 6.21875,
+        "correct": 78,
+        "both": 82,
+        "neither": 2
+      }
+    }
+  }
+}

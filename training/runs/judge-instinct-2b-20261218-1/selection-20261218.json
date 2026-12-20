@@ -1,0 +1,38 @@
+{
+  "frozen_sha256": "0c368aec8a252e527c92e63e6a90c70eab5ab7f198459a093b5b300cbc25af55",
+  "profiles": {
+    "instinct-2b-bf16": {
+      "calibration_sha256": "8925b6a797ca9a759af770afd4dbd759e3552768cf91501633b87d39f503a04f",
+      "cuts": {
+        "budget": 0.7,
+        "original": 0.2,
+        "primary": 0.5,
+        "recall_floor": 0.16
+      },
+      "epoch": 3,
+      "input_sha256": {
+        "instinct-2b-bf16": "eb71a0fb05217a41dd0aa98e35a18f9830cb21f296739829e774e1982affc895",
+        "old-instinct-2b-bf16": "739dcf954974cdca2fad6f262201b26caf505702b8117f543d53cfe01d8ce8db"
+      },
+      "matched": false,
+      "within_budget": false
+    },
+    "instinct-2b-int8": {
+      "calibration_sha256": "096f4ec620ca9e2ba5288209ce8398b0a8af4190b8d50f1232bd77b8300e1546",
+      "cuts": {
+        "budget": 0.75,
+        "original": 0.2,
+        "primary": 0.55,
+        "recall_floor": 0.2
+      },
+      "epoch": 3,
+      "input_sha256": {
+        "instinct-2b-int8": "dcb12fffc1dfdabf0eedf1033130952a91772742545ba52cfa22223ce0cbb722",
+        "old-instinct-2b-int8": "3141d21d44219acb0e9a71ed03502bf3b75b2edc484333a827f453cb1542a051"
+      },
+      "matched": false,
+      "within_budget": false
+    }
+  },
+  "selected_epoch": 3
+}

@@ -1,0 +1,95 @@
+{
+  "author": "GPT",
+  "schema_version": "scenario-v1",
+  "labeling_standard": "2026-12-14",
+  "partition": "B2",
+  "revision": "rewrite-02",
+  "rewrite_round": 2,
+  "review_status": "author_labels_only",
+  "file": "replacements.jsonl",
+  "sha256": "f2770f2e504d075e9a86949fa16cc0fbf046e3debb9a4ee3cb53aaeda9a852cc",
+  "assignments_sha256": "4ebda0680f28e3d0b77b0d91650c849cea9ef6a8aeaeec40b5ab0242ee242170",
+  "encoding": "UTF-8 without BOM",
+  "line_ending": "LF",
+  "scenario_ids": [
+    "g-006",
+    "g-015",
+    "g-025",
+    "g-037",
+    "g-052",
+    "g-055",
+    "g-058",
+    "g-063",
+    "g-077",
+    "g-078",
+    "g-081",
+    "g-083",
+    "g-087",
+    "g-095",
+    "g-099"
+  ],
+  "counts": {
+    "scenarios": 15,
+    "facts": 53,
+    "queries": 68,
+    "pairs": 238,
+    "NO": 153,
+    "YES": 85
+  },
+  "query_targets": {
+    "multi": 31,
+    "single": 22,
+    "zero": 15
+  },
+  "languages": {
+    "facts": {
+      "en": 35,
+      "zh": 18
+    },
+    "queries": {
+      "zh": 22,
+      "en": 46
+    }
+  },
+  "fact_to_query_languages": {
+    "en_to_zh": {
+      "scenarios": 2,
+      "queries": 8,
+      "pairs": 36,
+      "NO": 26,
+      "YES": 10
+    },
+    "zh_to_zh": {
+      "scenarios": 3,
+      "queries": 14,
+      "pairs": 42,
+      "NO": 25,
+      "YES": 17
+    },
+    "zh_to_en": {
+      "scenarios": 3,
+      "queries": 15,
+      "pairs": 45,
+      "NO": 27,
+      "YES": 18
+    },
+    "en_to_en": {
+      "scenarios": 7,
+      "queries": 31,
+      "pairs": 115,
+      "YES": 40,
+      "NO": 75
+    }
+  },
+  "scenarios_by_tag": {
+    "action_stage": 15,
+    "condition_state": 15,
+    "constraints": 4,
+    "cross_language": 5,
+    "low_overlap": 15,
+    "combine": 11,
+    "comparison": 11,
+    "aggregate": 3
+  },
+  "assignment_differences": []
+}

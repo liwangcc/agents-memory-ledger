@@ -1,0 +1,83 @@
+diff --git a/src/agents_memory_ledger/engine/semantic/__init__.py b/src/agents_memory_ledger/engine/semantic/__init__.py
+index b1d14d4..d4a6166 100644
+--- a/src/agents_memory_ledger/engine/semantic/__init__.py
++++ b/src/agents_memory_ledger/engine/semantic/__init__.py
+@@ -698,7 +698,8 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
+             return bool(f and self._not_recent(key, f, turn) and self._recallable(f)
+                         and self._retriever.names_fit(query, f))
+ 
+-        shown, listed = judged_recall.decide(rows, base, words, ask, self._sem_tau, self._sem_total_cap, addable)
++        shown, listed = judged_recall.decide(rows, base, words, ask, self._sem_tau, self._sem_total_cap, addable,
++                                             health.get("judge_profile"))
+         if self._two_hop and ask and shown and len(shown) < self._sem_total_cap and health.get("device") == "cuda":
+             remaining = timeout - (time.monotonic() - started)
+             if remaining >= 0.15:
+diff --git a/src/agents_memory_ledger/engine/semantic/judged_recall.py b/src/agents_memory_ledger/engine/semantic/judged_recall.py
+index fbfcfe6..bca8e8d 100644
+--- a/src/agents_memory_ledger/engine/semantic/judged_recall.py
++++ b/src/agents_memory_ledger/engine/semantic/judged_recall.py
+@@ -27,6 +27,9 @@ _STRICT, _WORDS, _CLOSEST, _BIAS = 0.5502, 0.5578, 2.3547, -2.1772  # round2/mod
+ # KEEP was 0.03: a fact sharing one name with a message stayed though the judge found it off it. The word stream
+ # already counts in the probability (words); on J-dev, KEEP = ADD cut the noise rows from 32 to 11 (docs/SAVING-SCOPE.md)
+ ADD, KEEP = 0.2, 0.2
++# The 2B judge (adapter-24l-e2) scores the same facts lower than the 0.6B one it was fitted on. On R-A2 (held out,
++# results/recall-acceptance-20261217) 0.10 for both matched the 0.6B judge's hits at about half its wrong full texts.
++SHOW = {"instinct-2b-int8": 0.1, "instinct-2b-bf16": 0.1}  # judge profile: ADD = KEEP
+ # Until 2026-12-12 the two closest by cosine were listed whatever the judge found, after a second (generic) reading.
+ # On J-dev (recall-lora's archived scores; not yet judged on J-H) the four closest by cosine put pointers on 98 of
+ # the 123 messages that need no fact and listed 21 of the 22 targets not shown. A floor of -3.5: 10 of 123, 11 of
+@@ -63,13 +66,15 @@ def probability(strict: float, words: bool, closest: bool) -> float:
+     return 1.0 / (1.0 + math.exp(-(_STRICT * strict + _WORDS * words + _CLOSEST * closest + _BIAS)))
+ 
+ 
+-def decide(facts: list, base: list, words: set, ask: bool, tau: float, cap: int, addable) -> tuple[list, list]:
++def decide(facts: list, base: list, words: set, ask: bool, tau: float, cap: int, addable,
++           profile: str | None = None) -> tuple[list, list]:
+     """(fact ids shown in full, best first; fact ids listed as pointers).
+ 
+     *facts*: /judge rows (fact_id, cos, rank; strict where the judge read the fact)
+     of the base's block and the closest facts, in that order; *base*: the block's ids; *words*: the ids the word stream admitted; *ask*: the
+     message is worth a semantic look; *addable(fact_id)*: the base's checks for a fact it did not show (asked only
+-    when needed)."""
++    when needed); *profile*: the sidecar's judge_profile, for its own threshold (SHOW)."""
++    add_at, keep_at = (SHOW[profile],) * 2 if profile in SHOW else (ADD, KEEP)
+     block, room = set(base), len(base) < cap
+     shown = []
+     for f in facts:
+@@ -79,10 +84,10 @@ def decide(facts: list, base: list, words: set, ask: bool, tau: float, cap: int,
+             continue
+         p = probability(f["strict"], f["fact_id"] in words, f.get("rank") == 0)
+         if f["fact_id"] in block:
+-            keep = p >= KEEP
++            keep = p >= keep_at
+         else:
+             today = room and f.get("rank") == 0 and (f.get("cos") or 0.0) >= tau  # what recall appends unjudged
+-            keep = ask and (p >= ADD or (today and p >= KEEP)) and addable(f["fact_id"])
++            keep = ask and (p >= add_at or (today and p >= keep_at)) and addable(f["fact_id"])
+         if keep:
+             shown.append((p, f["fact_id"]))
+     shown.sort(key=lambda item: -item[0])
+diff --git a/tests/unit/test_sidecar_judge.py b/tests/unit/test_sidecar_judge.py
+index 83a5a20..d03104d 100644
+--- a/tests/unit/test_sidecar_judge.py
++++ b/tests/unit/test_sidecar_judge.py
+@@ -124,6 +124,19 @@ def test_the_pointers_are_the_two_best_near_misses_of_the_strict_reading():
+     assert pointers(9.0, -9.0, -0.5) == ([1], [3])
+ 
+ 
++def test_the_2b_judge_shows_from_its_own_threshold():
++    """p ≈ 0.15 (strict 0.8, no word or closest bonus): under the 0.6B judge's 0.2, over the 2B judge's 0.1."""
++    rule = load("judged_recall")
++    rows = [{"fact_id": 1, "cos": 0.3, "rank": 1, "strict": 0.8}]
++    decide = lambda profile: rule.decide(rows, [], set(), True, 0.55, 7, lambda _: True, profile)
++    assert decide(None) == decide("standard") == ([], [])
++    assert decide("instinct-2b-int8") == decide("instinct-2b-bf16") == ([1], [])
++    # a block fact stays from the same threshold
++    block = [{"fact_id": 1, "cos": 0.3, "rank": 1, "strict": 0.8}]
++    assert rule.decide(block, [1], set(), True, 0.55, 7, lambda _: True, None)[0] == []
++    assert rule.decide(block, [1], set(), True, 0.55, 7, lambda _: True, "instinct-2b-int8")[0] == [1]
++
++
+ def test_a_full_block_keeps_a_near_miss_as_a_pointer_only_on_semantic_queries():
+     rule = load("judged_recall")
+     base = [1, 2, 3, 4, 5]

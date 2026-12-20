@@ -1,0 +1,75 @@
+{
+  "annotation": [
+    "rewrite-03/private/annotation.json",
+    "148058109fdd9ccdc9a70dadfde7f45ce8abc93e20db0ef329b9674103b77639"
+  ],
+  "author_manifest": [
+    "rewrite-03/gemini/manifest.md",
+    "c68fdcf64395a8cd3e6ac60f4b881e51b0d803d0ca4a138d04e7824037324d82"
+  ],
+  "author_model": "Gemini 4 Neon (Medium)",
+  "encoding": [
+    "review-03/private/encoding.json",
+    "6135482ed9e8059c8a806dd7faa22c95307eab6547d4b0dfb62ab968c63b4e5c"
+  ],
+  "generation_seed": null,
+  "independent_contexts": 3,
+  "isolation": [
+    "review-03/private/isolation.json",
+    "17051d91b57052e31e63669f3f9adb8cde323defc82b7089261db895afea6516"
+  ],
+  "model": {
+    "gpt": "GPT"
+  },
+  "packets": [
+    [
+      "review-03/gpt/part-0/packet.jsonl",
+      "c4942c33251487c571c61f03e5828e5dacf15a6b83964b3411256d8e515a83b6"
+    ],
+    [
+      "review-03/gpt/part-1/packet.jsonl",
+      "329c66be38c61337778250235611c6a1a07e289a9099fa4e95fb84faafa86508"
+    ],
+    [
+      "review-03/gpt/part-2/packet.jsonl",
+      "46c692d0ab970c595605a3f8ce5cdf90fb07328936ba26b9c5bcde600a78b495"
+    ]
+  ],
+  "parts": [
+    [
+      "review-03/gpt/part-0/review.jsonl",
+      "f768a6e68f45b4165ff6e0a66b54659aae55bdc819939f4269450cbd91d6cc39"
+    ],
+    [
+      "review-03/gpt/part-1/review.jsonl",
+      "820d29d879c55718948348fe7957c307d18645bf6e015e35600200b92a032a8b"
+    ],
+    [
+      "review-03/gpt/part-2/review.jsonl",
+      "15c5d2ff85c4947ac1ff9e679a5cd5678046812500da4f18769855bf166d5eb0"
+    ]
+  ],
+  "previous": [
+    "review-02/combined/private/decision.json",
+    "41df958a4d68b6ae3c42d5e5ecdd663183e4ec4fd4ad7457f5056409d7a7ad5a"
+  ],
+  "receipt": [
+    "review-03/gpt/review-manifest.json",
+    "a4d0c0fae3b8a48f76f300de363b5042c4e349ceecbc937321f8d364b777b3fb"
+  ],
+  "reviews": {
+    "gpt": [
+      "review-03/gpt/review.jsonl",
+      "03dbddb70c376041fb13833d816ace3291f4002e1ae8c9a658bbbcf4a7344501"
+    ]
+  },
+  "shuffle_seed": 2,
+  "source": [
+    "rewrite-03/gemini/replacements.jsonl",
+    "393c97a8a7e3bd793fa3e57adf75f095c5942bd13d47c58f1f217e8d907c60bf"
+  ],
+  "version": [
+    "review-03/private/revision.json",
+    "af922586dc642b5e7da67fdea4ebe653e0f565f3469e508653cae242e5667a54"
+  ]
+}

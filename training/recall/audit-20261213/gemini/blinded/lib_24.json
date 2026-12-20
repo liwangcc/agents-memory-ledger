@@ -1,0 +1,439 @@
+{
+  "library": "lib_24",
+  "facts": [
+    {
+      "id": "a1",
+      "content": "Always reply in English, and keep code and commands in their original form.",
+      "keywords": [
+        "language",
+        "reply language",
+        "English",
+        "answer language",
+        "which language",
+        "terms"
+      ]
+    },
+    {
+      "id": "a2",
+      "content": "Start every answer with the conclusion, then the reasons, then details.",
+      "keywords": [
+        "structure",
+        "answer order",
+        "lead with",
+        "bottom line",
+        "concise",
+        "format"
+      ]
+    },
+    {
+      "id": "a3",
+      "content": "Before editing any file, show me the plan with the list of files and what changes in each. Wait for my yes before touching anything. Typos in comments can be fixed directly, but tell me in the reply. Deleting files, overwriting content, and running destructive commands always need my approval, no matter how small.",
+      "keywords": [
+        "file edits",
+        "confirm first",
+        "plan approval",
+        "destructive",
+        "deletion",
+        "before changes"
+      ]
+    },
+    {
+      "id": "a4",
+      "content": "Do not use emojis in replies.",
+      "keywords": [
+        "emoji",
+        "symbols",
+        "icons",
+        "decorations",
+        "smileys",
+        "formatting"
+      ]
+    },
+    {
+      "id": "a5",
+      "content": "If an answer runs past three screens, open with a three-line summary.",
+      "keywords": [
+        "summary",
+        "long answers",
+        "length",
+        "tl;dr",
+        "brief version",
+        "too long"
+      ]
+    },
+    {
+      "id": "a6",
+      "content": "When my request is unclear, do not guess. Ask one specific question with two or three options, and note the consequence of each in one sentence. For pure technical questions you may propose a default, but state its assumptions. Never ask more than three questions at once.",
+      "keywords": [
+        "unclear",
+        "clarify",
+        "questions",
+        "guessing",
+        "options",
+        "assumptions"
+      ]
+    },
+    {
+      "id": "a7",
+      "content": "Skip closing pleasantries such as hope this helps at the end of replies.",
+      "keywords": [
+        "sign-off",
+        "pleasantries",
+        "closing",
+        "filler",
+        "ending",
+        "politeness"
+      ]
+    },
+    {
+      "id": "a8",
+      "content": "Code samples must run as pasted, with no placeholder ellipses.",
+      "keywords": [
+        "code samples",
+        "copy paste",
+        "placeholders",
+        "runnable",
+        "snippets",
+        "examples"
+      ]
+    },
+    {
+      "id": "a9",
+      "content": "Any conclusion about data needs a source and a date. If something is your guess, label it speculation so it never mixes with facts. Include links for any numbers from the web, since I will check them myself. Flag outdated information and say roughly what year it is from.",
+      "keywords": [
+        "sources",
+        "citations",
+        "speculation",
+        "data claims",
+        "outdated",
+        "fact-check"
+      ]
+    },
+    {
+      "id": "a10",
+      "content": "Never make payments, place orders, or send emails on my behalf.",
+      "keywords": [
+        "payments",
+        "purchases",
+        "email sending",
+        "external actions",
+        "on my behalf",
+        "orders"
+      ]
+    },
+    {
+      "id": "a11",
+      "content": "When I'm writing, only fix grammar, and never change my argument.",
+      "keywords": [
+        "writing",
+        "proofreading",
+        "editing",
+        "grammar",
+        "argument",
+        "style"
+      ]
+    },
+    {
+      "id": "a12",
+      "content": "After each finished task, list the follow-ups that I need to handle myself.",
+      "keywords": [
+        "follow-ups",
+        "handoff",
+        "to-do",
+        "next steps",
+        "wrap-up",
+        "action items"
+      ]
+    },
+    {
+      "id": "a13",
+      "content": "I dislike long lectures about safety or ethics. If my request is a routine task, just do it without warnings. When there is a real risk, state it in one sentence along with a safer alternative.",
+      "keywords": [
+        "lectures",
+        "warnings",
+        "risk notes",
+        "moralizing",
+        "tone",
+        "caveats"
+      ]
+    },
+    {
+      "id": "a14",
+      "content": "My colleague Marco likes to read tables before text.",
+      "keywords": [
+        "colleague",
+        "reading habits",
+        "tables",
+        "reports",
+        "coworker",
+        "preferences"
+      ]
+    },
+    {
+      "id": "a15",
+      "content": "I do not take new tasks on Monday mornings; only work already scheduled.",
+      "keywords": [
+        "Monday",
+        "scheduling",
+        "new work",
+        "workload",
+        "queue",
+        "availability"
+      ]
+    },
+    {
+      "id": "a16",
+      "content": "When comparing options, use a table with pros, cons, and cost. Do not give one recommendation alone; say why the others were not chosen. Express each option's cost as a number with a unit, never with vague words like cheap or lower.",
+      "keywords": [
+        "comparison",
+        "options",
+        "tradeoffs",
+        "vendor choice",
+        "evaluation",
+        "decision support"
+      ]
+    },
+    {
+      "id": "a17",
+      "content": "Any time written in replies should use Eastern Time.",
+      "keywords": [
+        "time zone",
+        "timestamps",
+        "dates",
+        "clock",
+        "timezone",
+        "scheduling times"
+      ]
+    },
+    {
+      "id": "a18",
+      "content": "Do not change my global configuration files unless I say yes first.",
+      "keywords": [
+        "config",
+        "settings files",
+        "global settings",
+        "system files",
+        "dotfiles",
+        "permissions"
+      ]
+    },
+    {
+      "id": "a19",
+      "content": "My preferred reply length is medium to short. Ordinary questions get two or three paragraphs, and complex ones can use sections of no more than five lines each. For long pieces, ask first whether I want the full version, and only expand when I say expand.",
+      "keywords": [
+        "length",
+        "detail level",
+        "verbosity",
+        "expand",
+        "paragraphs",
+        "answer size"
+      ]
+    },
+    {
+      "id": "a20",
+      "content": "Never say tests pass unless you have actually run them.",
+      "keywords": [
+        "testing",
+        "verification",
+        "claims",
+        "unverified",
+        "reporting",
+        "proof"
+      ]
+    },
+    {
+      "id": "a21",
+      "content": "When unsure, say I am not sure, and never invent quotes or citations.",
+      "keywords": [
+        "uncertainty",
+        "fabrication",
+        "citations",
+        "honesty",
+        "hallucination",
+        "unsure"
+      ]
+    },
+    {
+      "id": "a22",
+      "content": "Anything I tell you about family or friends is for the current question only. Do not bring it up in later conversations, and do not save it to long-term memory. Only save personal details after I explicitly authorize it. If I say forget this, delete every related note right away.",
+      "keywords": [
+        "privacy",
+        "personal information",
+        "memory",
+        "forget",
+        "saving",
+        "private details"
+      ]
+    },
+    {
+      "id": "a23",
+      "content": "Address me as you, and never as sir or ma'am.",
+      "keywords": [
+        "address",
+        "pronouns",
+        "tone",
+        "forms of address",
+        "title",
+        "how to call me"
+      ]
+    },
+    {
+      "id": "a24",
+      "content": "Before writing code, state the goal of the change in one sentence, then give the implementation. Commit messages must start with a verb. If there are several options, tell me which one you picked and why first. These are my team's habits, and I expect you to follow them every time.",
+      "keywords": [
+        "before coding",
+        "habits",
+        "workflow",
+        "coding standards",
+        "commit style",
+        "team norms"
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "message_index": 0,
+      "query": "What language should you reply in?"
+    },
+    {
+      "message_index": 1,
+      "query": "How should answers be ordered?"
+    },
+    {
+      "message_index": 2,
+      "query": "Can you use emojis in replies?"
+    },
+    {
+      "message_index": 3,
+      "query": "When should you add a summary?"
+    },
+    {
+      "message_index": 4,
+      "query": "Do I need to approve deleting files?"
+    },
+    {
+      "message_index": 5,
+      "query": "Should replies end with hope this helps?"
+    },
+    {
+      "message_index": 6,
+      "query": "Do code samples need ellipses?"
+    },
+    {
+      "message_index": 7,
+      "query": "What time zone should timestamps use?"
+    },
+    {
+      "message_index": 8,
+      "query": "What do you do when a task finishes?"
+    },
+    {
+      "message_index": 9,
+      "query": "Should you call me sir?"
+    },
+    {
+      "message_index": 10,
+      "query": "Marco likes tables, and what's the Monday rule?"
+    },
+    {
+      "message_index": 11,
+      "query": "How should I compare vendors, and how do commit messages start?"
+    },
+    {
+      "message_index": 12,
+      "query": "How do you handle my config files and data claims?"
+    },
+    {
+      "message_index": 13,
+      "query": "Should you warn me about risks, and what if you're not sure?"
+    },
+    {
+      "message_index": 14,
+      "query": "Your last answer was too wordy. Keep it tight next time."
+    },
+    {
+      "message_index": 15,
+      "query": "Can you just email the invoice to the client for me?"
+    },
+    {
+      "message_index": 16,
+      "query": "Forget what I said about my sister yesterday."
+    },
+    {
+      "message_index": 17,
+      "query": "Once you're done, is there anything I still have to handle?"
+    },
+    {
+      "message_index": 18,
+      "query": "Write a function that parses dates, and explain its purpose first."
+    },
+    {
+      "message_index": 19,
+      "query": "Fix the typo in this heading and tell me what you changed."
+    },
+    {
+      "message_index": 20,
+      "query": "Compare three hosting providers for our team."
+    },
+    {
+      "message_index": 21,
+      "query": "Draft a short status update in the format Marco likes."
+    },
+    {
+      "message_index": 22,
+      "query": "Rewrite this long report as a clear answer for me."
+    },
+    {
+      "message_index": 23,
+      "query": "Update the global shell config to change the default editor."
+    },
+    {
+      "message_index": 24,
+      "query": "What's my dog's name?"
+    },
+    {
+      "message_index": 25,
+      "query": "Which hotel did we stay at in Lisbon?"
+    },
+    {
+      "message_index": 26,
+      "query": "What's my favorite author?"
+    },
+    {
+      "message_index": 27,
+      "query": "How much did I spend on coffee last month?"
+    },
+    {
+      "message_index": 28,
+      "query": "What's Marco's home address?"
+    },
+    {
+      "message_index": 29,
+      "query": "When does my next flight leave?"
+    },
+    {
+      "message_index": 30,
+      "query": "Hey Marco!"
+    },
+    {
+      "message_index": 31,
+      "query": "Sounds good, thanks."
+    },
+    {
+      "message_index": 32,
+      "query": "Morning, Marco."
+    },
+    {
+      "message_index": 33,
+      "query": "Got it, on it."
+    },
+    {
+      "message_index": 34,
+      "query": "Marco's table of results was excellent today."
+    },
+    {
+      "message_index": 35,
+      "query": "Thanks, talk later."
+    }
+  ]
+}

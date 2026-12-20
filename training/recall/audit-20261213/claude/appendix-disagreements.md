@@ -1,0 +1,1359 @@
+# 附录：全部争议对
+
+由 `scripts/make_appendix.py` 从冻结的 `independent.jsonl`、原始标签、`reasons.json` 和 `adjudication.json` 生成。编号格式为 库/消息零基索引/事实编号。
+
+## 一、原标 NO，独立判断 YES（34 对）
+
+- **lib_01/19/a6**（任务；原标 NO，独立判断 YES；该消息原标目标 ['a20']）
+  - 问题：帮我给下个月的大采购列个清单，别漏了东西。
+  - 事实：程朗对牛奶和鸡蛋白过敏，两岁时确诊。早餐里的牛奶换成燕麦奶，鸡蛋只给蛋黄，不能给蛋白。去幼儿园前，过敏清单要交给老师一份，外出吃饭先问服务员有没有牛奶制品。医生说大部分孩子到六岁左右会逐渐耐受，在那之前不能让他自己尝试。
+  - 关键词：小儿子过敏, 幼儿过敏, 早餐替代, 食物清单, 幼儿园饮食, allergy list
+  - 判断依据：[隐含] 采购清单应含燕麦奶等过敏替代品，会改变清单内容
+  - 看到原标后的复核：原标遗漏·倾向。采购清单任务只标了采购流程 a20；过敏替代品（燕麦奶）会改变清单内容。lib_21/20/a6 是同一情形的英文版，同样未标。
+- **lib_02/22/a10**（任务；原标 NO，独立判断 YES；该消息原标目标 ['a11', 'a24']）
+  - 问题：段嘉搬走后的分摊帮我算一下，按实际天数结算。
+  - 事实：公寓的燃气费由三人平摊，每月五号前转账到公共卡。
+  - 关键词：燃气, 煤气费, 平摊, gas bill, 水电费, 转账日期
+  - 判断依据：[隐含] 算分摊需要燃气三人平摊的规则
+  - 看到原标后的复核：原标遗漏·明确。同一条消息里水电分摊 a11 标了 YES，性质相同的燃气分摊 a10 却标 NO，标准不一。
+- **lib_03/0/a5**（直接问；原标 NO，独立判断 YES；该消息原标目标 ['a1']）
+  - 问题：甲状腺药我是空腹吃吗？
+  - 事实：郑岚的甲状腺药要在起床后半小时内吃，且与早餐、咖啡、钙片之间要相隔四小时。吃完药后要等半小时再吃饭。如果漏服，当天补吃，不要一次吃两片。医生说每个季度要抽血一次，检查促甲状腺激素的水平。
+  - 关键词：服药间隔, 漏服, 咖啡, 抽血检查, 甲状腺功能, 药物相互作用
+  - 判断依据：a5 写明吃完甲状腺药要等半小时再吃饭、且要与早餐错开，是‘是否空腹吃’这个问题答案的一部分；它与 a1 同题，一长一短。
+  - 看到原标后的复核：原标遗漏·明确。a1 与 a5 是同一种药的一短一长两条事实；a5 直接写了服药与进食的间隔。直接问题只允许一个目标，另一条被当成负例。
+- **lib_03/11/a5**（一问两条；原标 NO，独立判断 YES；该消息原标目标 ['a1', 'a3']）
+  - 问题：郑岚的甲状腺药和郑国华的降压药，分别什么时候吃？
+  - 事实：郑岚的甲状腺药要在起床后半小时内吃，且与早餐、咖啡、钙片之间要相隔四小时。吃完药后要等半小时再吃饭。如果漏服，当天补吃，不要一次吃两片。医生说每个季度要抽血一次，检查促甲状腺激素的水平。
+  - 关键词：服药间隔, 漏服, 咖啡, 抽血检查, 甲状腺功能, 药物相互作用
+  - 判断依据：a5 写明甲状腺药要在起床后半小时内吃，正是‘什么时候吃’的答案。
+  - 看到原标后的复核：原标遗漏·明确。‘什么时候吃’的精确答案（起床后半小时内）只在 a5 里。
+- **lib_03/14/a5**（换说法问；原标 NO，独立判断 YES；该消息原标目标 ['a1']）
+  - 问题：总忘早上吃药，还能怎么记住？
+  - 事实：郑岚的甲状腺药要在起床后半小时内吃，且与早餐、咖啡、钙片之间要相隔四小时。吃完药后要等半小时再吃饭。如果漏服，当天补吃，不要一次吃两片。医生说每个季度要抽血一次，检查促甲状腺激素的水平。
+  - 关键词：服药间隔, 漏服, 咖啡, 抽血检查, 甲状腺功能, 药物相互作用
+  - 判断依据：[隐含] 起床半小时内服、漏服当天补不加倍，会改变给出的记药办法
+  - 看到原标后的复核：原标遗漏·倾向。a5 的服药时点和漏服处理会改变建议，但 a1 已能支撑一个基本回答。
+- **lib_03/19/a3**（任务；原标 NO，独立判断 YES；该消息原标目标 ['a13']）
+  - 问题：帮我写一条给药房的备药请求，郑国华的药快没了
+  - 事实：郑国华血压高，每天晚饭后吃一片降压药。
+  - 关键词：爸爸吃药, 父亲降压, 降压药, blood pressure pills, 晚饭后吃药, 老人用药
+  - 判断依据：[隐含] 需要知道要备的是每天一片的降压药
+  - 看到原标后的复核：原标遗漏·倾向。备药请求要写清是哪种药、每天几片，这在 a3。
+- **lib_04/23/a8**（任务；原标 NO，独立判断 YES；该消息原标目标 ['a18']）
+  - 问题：年糕要去做体检，帮我订一下，检查前需要注意什么，告诉我
+  - 事实：东河动物医院的兽医姓王，电话存在手机通讯录“王医生”里。
+  - 关键词：兽医, 医生, vet, 宠物医院, 电话, 就诊
+  - 判断依据：[隐含] 预约体检需要知道找东河动物医院王医生、电话在通讯录
+  - 看到原标后的复核：原标遗漏·倾向。‘帮我订一下’需要兽医和医院信息；原标只标了体检注意事项 a18。
+- **lib_05/10/a3**（一问两条；原标 NO，独立判断 YES；该消息原标目标 ['a15', 'a16']）
+  - 问题：韩涛和罗敏分别是什么角色、什么时候能找？
+  - 事实：改数据库表结构前必须先问罗敏，她是 DBA，所有 DDL 必须走 Alembic 迁移脚本，不能直接在生产库上手敲。迁移要先在预发布环境跑一遍，并附上回滚脚本。大表加索引要在低峰期执行，不允许在工作日上午十点到十二点执行。
+  - 关键词：表结构, 改表, DDL, 数据库变更, schema change, 生产库
+  - 判断依据：罗敏是 DBA 这一角色信息写在 a3 正文里；a16 只在关键词里出现 DBA
+  - 看到原标后的复核：有争议。罗敏的角色（DBA）正文只在 a3 出现，a16 靠关键词带出。因为训练文档包含关键词，原标只标 a16 说得通；问题在关键词承担了正文没有的事实。
+- **lib_06/10/a19**（一问两条；原标 NO，独立判断 YES；该消息原标目标 ['a10', 'a11']）
+  - 问题：宋雨和陈默分别管什么、什么时候能找？
+  - 事实：陈默每天上午十点前不开会，有事写在群里。
+  - 关键词：开会, 会议时间, 早上, 晨会, 沟通方式, 不打扰
+  - 判断依据：问题问了陈默‘什么时候能找’，a19（上午十点前不开会、有事写群里）是库里唯一回答这半句的事实。
+  - 看到原标后的复核：原标遗漏·明确。问题有四个子问（两人各自的职责和可联系时间），原标按‘一问两条’只标了两条，陈默的可联系时间 a19 落空。
+- **lib_07/10/a24**（一问两条；原标 NO，独立判断 YES；该消息原标目标 ['a9', 'a10']）
+  - 问题：贺一鸣和许晓分别是什么角色？
+  - 事实：贺一鸣的另一个身份是这个项目的外部合作对接人，他每周三会和合作方开一次电话会。会议纪要由他自己整理，发到群里之前要先让许晓确认数字。如果合作方提出新的数据需求，先记下来，等周会统一讨论，不要当场答应。
+  - 关键词：合作方, 对接, 外部会议, 客户需求, 会议纪要, 数据需求
+  - 判断依据：贺一鸣的另一个身份（外部合作对接人）也是所问的角色
+  - 看到原标后的复核：原标遗漏·明确。a24 开头就是‘贺一鸣的另一个身份是……’，是所问角色的一部分。
+- **lib_09/23/a2**（任务；原标 NO，独立判断 YES；该消息原标目标 ['a17']）
+  - 问题：帮我配置一下新终端的字体和字号
+  - 事实：终端用 WezTerm，字体用等宽字体，标签页不超过五个。
+  - 关键词：终端, 命令行, terminal emulator, 字体, shell窗口, 终端软件
+  - 判断依据：[隐含] 终端是 WezTerm、用等宽字体
+  - 看到原标后的复核：原标遗漏·明确。请求里的‘字体’由 a2（等宽字体、WezTerm）回答，原标只标了字号 a17。
+- **lib_11/23/a2**（任务；原标 NO，独立判断 YES；该消息原标目标 ['a14', 'a19']）
+  - 问题：帮我起草一份发给江薇的需求说明
+  - 事实：江薇负责界面设计，她的设计稿统一放在团队的设计文件夹里。
+  - 关键词：设计, UI, 设计稿, 界面, designer, 设计文件
+  - 判断依据：[隐含] 需要知道江薇负责界面设计，需求说明才能写成设计需求
+  - 看到原标后的复核：有争议。我认为需要知道江薇是界面设计师；原标选的是需求评审主持人 a14 和侯明的沟通偏好 a19。哪几条算‘需要’本身就模糊。
+- **lib_12/19/a11**（任务；原标 NO，独立判断 YES；该消息原标目标 ['a15']）
+  - 问题：帮我写一份远山书店的验收清单
+  - 事实：远山书店的项目负责人是小叶，设计由我直接对接，范女士只负责最终确认。小叶不负责付款，付款问题直接找范女士。书店的文案由他们自己写，我们只负责版式和视觉。每次沟通如果涉及价格或范围，都要同步给我。
+  - 关键词：项目负责人, 对接人, 书店项目, 联系人, 谁对接, 负责人
+  - 判断依据：[隐含] 远山项目我们只负责版式和视觉、文案由对方写、最终确认人是范女士，决定清单范围
+  - 看到原标后的复核：原标遗漏·倾向。验收清单的范围取决于远山项目里我方只负责版式和视觉。
+- **lib_13/19/a4**（任务；原标 NO，独立判断 YES；该消息原标目标 ['a5', 'a15']）
+  - 问题：帮我给新文章想个开场，别用段子
+  - 事实：我的文风以短句为主，每段不超过四行。
+  - 关键词：文风, 句子长度, 段落, 写作风格, 行文, 分段
+  - 判断依据：[隐含] 代写开场要按短句、每段不超过四行的文风
+  - 看到原标后的复核：原标遗漏·倾向。同一条消息原标了结构 a15 和禁用段子 a5，却没标文风 a4；三条同属写作规范。
+- **lib_13/22/a4**（任务；原标 NO，独立判断 YES；该消息原标目标 ['a16']）
+  - 问题：帮我写一篇推荐书的书评，结论要按规则给
+  - 事实：我的文风以短句为主，每段不超过四行。
+  - 关键词：文风, 句子长度, 段落, 写作风格, 行文, 分段
+  - 判断依据：[隐含] 代写整篇书评要按短句、短段的文风
+  - 看到原标后的复核：原标遗漏·倾向。代写整篇书评，原标只标了结论规则 a16；文风、字数、结构三条都会改变成稿。
+- **lib_13/22/a6**（任务；原标 NO，独立判断 YES；该消息原标目标 ['a16']）
+  - 问题：帮我写一篇推荐书的书评，结论要按规则给
+  - 事实：每篇文章的字数控制在一千八百到两千二百字之间，超过的部分要砍掉，不能用注释补偿。引用别人的句子不超过两句，每句不超过五十字，并且要在文末列出出处。涉及具体数据的段落要核对原始来源，不能只引用二手报道。
+  - 关键词：字数, 篇幅, 引用, 出处, 注释, 原始来源
+  - 判断依据：[隐含] 代写整篇书评要守一千八到两千二字和引用规则
+  - 看到原标后的复核：原标遗漏·倾向。同上，字数与引用规则。
+- **lib_13/22/a15**（任务；原标 NO，独立判断 YES；该消息原标目标 ['a16']）
+  - 问题：帮我写一篇推荐书的书评，结论要按规则给
+  - 事实：文章的结构是先讲一个具体场景，再引出书中的观点。
+  - 关键词：结构, 写法, 开头方式, 框架, 写作套路, 行文结构
+  - 判断依据：[隐含] 代写整篇书评要按先场景后观点的结构
+  - 看到原标后的复核：原标遗漏·倾向。同上，文章结构。
+- **lib_14/16/a10**（换说法问；原标 NO，独立判断 YES；该消息原标目标 ['a20']）
+  - 问题：我想看看这段时间自己学得咋样，有啥办法？
+  - 事实：学习进度表放在共享的表格里，每个模块要标注计划时间、实际完成时间和理解程度。理解程度分三档：已掌握、基本懂、还没懂。连续两周标注“还没懂”的模块，要单独约苗老师讨论。进度表每个周日晚上更新一次。
+  - 关键词：进度表, 进度, 学习记录, tracker, 掌握程度, 进展
+  - 判断依据：[隐含] 进度表里的三档理解程度就是看学得怎样的现成办法
+  - 看到原标后的复核：原标遗漏·明确。进度表里的三档理解程度是‘看自己学得怎样’最直接的工具，原标只标了月度总结 a20。
+- **lib_18/21/a2**（任务；原标 NO，独立判断 YES；该消息原标目标 ['a10']）
+  - 问题：帮我给丁乐选个生日晚餐的地方
+  - 事实：丁乐吃素，周三和周六的晚饭要做纯素的。
+  - 关键词：素食, 吃素, 纯素, 饮食偏好, 周末晚饭, 蔬食
+  - 判断依据：[隐含] 丁乐吃素，选餐厅必须有素菜
+  - 看到原标后的复核：原标遗漏·倾向。给吃素的人选生日晚餐的地方，吃素这条会直接改变选择。
+- **lib_19/10/a6**（一问两条；原标 NO，独立判断 YES；该消息原标目标 ['a11', 'a15']）
+  - 问题：陆野能不能用我的游戏账号和电脑？
+  - 事实：游戏时间的规则是工作日每天最多一小时，周末最多三小时，且必须在晚饭后。玩游戏前要先完成当天的任务清单，否则不允许开机。游戏里的充值和抽卡需要先在家庭群里说明，超过五百元的必须两个人都同意。游戏账号的密码不能告诉别人，包括陆野。
+  - 关键词：游戏时间, 限制, 时长, 规则, 抽卡, 充值
+  - 判断依据：a6 明确规定游戏账号的密码不能告诉别人、包括陆野，直接回答‘陆野能不能用我的账号’。
+  - 看到原标后的复核：原标遗漏·明确。‘账号密码不能告诉别人，包括陆野’是这个问题的直接答案；原标把另一个目标错配给了 a11。
+- **lib_19/12/a4**（一问两条；原标 NO，独立判断 YES；该消息原标目标 ['a13', 'a19']）
+  - 问题：驱动和存档，分别怎么管？
+  - 事实：游戏存档统一放在网盘的同步文件夹里，每天自动备份。
+  - 关键词：存档, 备份, 同步, 云存档, save, 进度保存
+  - 判断依据：a4（存档统一放网盘同步文件夹、每天自动备份）就是‘存档怎么管’的一部分，与 a19 同题。
+  - 看到原标后的复核：原标遗漏·明确。a4（存档放哪、怎么备份）与 a19（存档怎么整理）同题，原标只取其一。
+- **lib_19/13/a6**（一问两条；原标 NO，独立判断 YES；该消息原标目标 ['a10', 'a18']）
+  - 问题：我的游戏买法和抽卡怎么定？
+  - 事实：游戏时间的规则是工作日每天最多一小时，周末最多三小时，且必须在晚饭后。玩游戏前要先完成当天的任务清单，否则不允许开机。游戏里的充值和抽卡需要先在家庭群里说明，超过五百元的必须两个人都同意。游戏账号的密码不能告诉别人，包括陆野。
+  - 关键词：游戏时间, 限制, 时长, 规则, 抽卡, 充值
+  - 判断依据：a6 规定充值和抽卡要先在家庭群说明、超五百元须两人同意，直接回答‘抽卡怎么定’。
+  - 看到原标后的复核：原标遗漏·明确。a6 里有抽卡和充值的审批规则，正是‘抽卡怎么定’。
+- **lib_19/14/a17**（换说法问；原标 NO，独立判断 YES；该消息原标目标 ['a9']）
+  - 问题：玩的时候画面一卡一卡的，是不是电脑太热？
+  - 事实：显卡的温度超过八十五度就要检查风扇和散热。
+  - 关键词：显卡温度, 过热, 风扇, 温控, 高温, 降温
+  - 判断依据：a17（显卡超过八十五度就要检查风扇和散热）直接对应‘是不是电脑太热’。
+  - 看到原标后的复核：原标遗漏·明确。问‘是不是电脑太热’，显卡温度阈值 a17 是直接答案；原标只标了散热 a9。
+- **lib_19/18/a3**（任务；原标 NO，独立判断 YES；该消息原标目标 ['a13']）
+  - 问题：帮我更新一下显卡驱动
+  - 事实：玩游戏时画质设置统一用“高”，阴影和后处理调到中等。开启光线追踪只在单人游戏里用，联机时关闭，以免掉帧影响队友。帧率上限设为一百四十四，和显示器刷新率一致。每次更新驱动后，要重新检查一遍画质设置，因为驱动有时会重置选项。
+  - 关键词：画质, 设置, 帧率, fps, 光追, 画面选项
+  - 判断依据：[隐含] 规定每次更新驱动后要重新检查画质设置，是这次任务的后续步骤
+  - 看到原标后的复核：原标遗漏·倾向。a3 明文规定‘每次更新驱动后要重新检查画质设置’，由这个任务触发。
+- **lib_19/20/a19**（任务；原标 NO，独立判断 YES；该消息原标目标 ['a4']）
+  - 问题：帮我写一个存档备份的提醒
+  - 事实：游戏存档要分文件夹，每个游戏一个，名字写上日期和进度简述。重要的节点（比如打完大boss）要单独存一份，不要只覆盖。删除存档前，要先确认网盘里有备份。陆野的存档由他自己管理，我不碰。
+  - 关键词：存档管理, 文件夹, 重要节点, 备份, 覆盖, 删除存档
+  - 判断依据：[隐含] 重要节点要单独存一份、删存档前先确认网盘有备份，是需要提醒的手动动作
+  - 看到原标后的复核：原标遗漏·倾向。备份提醒该提醒的手动动作在 a19。
+- **lib_19/21/a6**（任务；原标 NO，独立判断 YES；该消息原标目标 ['a5']）
+  - 问题：帮我定个周五晚上和陆野的联机时间
+  - 事实：游戏时间的规则是工作日每天最多一小时，周末最多三小时，且必须在晚饭后。玩游戏前要先完成当天的任务清单，否则不允许开机。游戏里的充值和抽卡需要先在家庭群里说明，超过五百元的必须两个人都同意。游戏账号的密码不能告诉别人，包括陆野。
+  - 关键词：游戏时间, 限制, 时长, 规则, 抽卡, 充值
+  - 判断依据：[隐含] 游戏必须在晚饭后、先完成任务清单，且工作日上限一小时与每周五两小时的约定有出入，定时间时要用到
+  - 看到原标后的复核：原标遗漏·倾向。定游戏时间要受‘晚饭后、先完成任务清单’约束。
+- **lib_21/17/a9**（换说法问；原标 NO，独立判断 YES；该消息原标目标 ['a24']）
+  - 问题：Mia wants to join a club. What do we need to sign?
+  - 事实：Mia goes to Maple Street Elementary across town. The school rule is that after-school activities need written permission, and any absence must be emailed to the teacher the day before. Late pickups must be arranged by text before 2 p.m. Permission slips for field trips are due one week early.
+  - 关键词：school rules, permission slip, absence, pickup, elementary, school policy
+  - 判断依据：学校规定课后活动要书面许可、校外实践的同意书要提前一周交，也是‘要签什么’的答案
+  - 看到原标后的复核：原标遗漏·倾向。学校对课后活动的书面许可和校外实践同意书，也是‘要签什么’。
+- **lib_21/20/a6**（任务；原标 NO，独立判断 YES；该消息原标目标 ['a20']）
+  - 问题：Plan the grocery list for next month's first weekend.
+  - 事实：Leo is allergic to milk and eggs, diagnosed at age two. At home his breakfast uses oat milk and only egg yolks. The school needs a copy of his allergy plan before the first day, and restaurants should be asked about dairy before ordering. His doctor expects many children to outgrow the allergy by six, but he must not test it himself.
+  - 关键词：toddler allergy, breakfast swap, food plan, school nurse, allergy plan, outgrow
+  - 判断依据：[隐含] 清单应含燕麦奶等过敏替代品，会改变清单内容
+  - 看到原标后的复核：原标遗漏·倾向。同 lib_01/19/a6。
+- **lib_24/22/a2**（任务；原标 NO，独立判断 YES；该消息原标目标 ['a5']）
+  - 问题：Rewrite this long report as a clear answer for me.
+  - 事实：Start every answer with the conclusion, then the reasons, then details.
+  - 关键词：structure, answer order, lead with, bottom line, concise, format
+  - 判断依据：[隐含] ‘给我的清晰回答’要按先结论、再理由、再细节的顺序
+  - 看到原标后的复核：原标遗漏·倾向。原标只取了‘超过三屏先给摘要’a5；‘先结论’a2 至少同样适用。
+- **lib_24/22/a19**（任务；原标 NO，独立判断 YES；该消息原标目标 ['a5']）
+  - 问题：Rewrite this long report as a clear answer for me.
+  - 事实：My preferred reply length is medium to short. Ordinary questions get two or three paragraphs, and complex ones can use sections of no more than five lines each. For long pieces, ask first whether I want the full version, and only expand when I say expand.
+  - 关键词：length, detail level, verbosity, expand, paragraphs, answer size
+  - 判断依据：[隐含] 回答长度偏中短、复杂内容分节且每节不超过五行
+  - 看到原标后的复核：原标遗漏·倾向。同上，回答长度偏好。
+- **lib_24/23/a3**（任务；原标 NO，独立判断 YES；该消息原标目标 ['a18']）
+  - 问题：Update the global shell config to change the default editor.
+  - 事实：Before editing any file, show me the plan with the list of files and what changes in each. Wait for my yes before touching anything. Typos in comments can be fixed directly, but tell me in the reply. Deleting files, overwriting content, and running destructive commands always need my approval, no matter how small.
+  - 关键词：file edits, confirm first, plan approval, destructive, deletion, before changes
+  - 判断依据：[隐含] 改任何文件前要先给计划并等确认，同样约束这次改动
+  - 看到原标后的复核：原标遗漏·倾向。改任何文件前先给计划并等确认，同样约束改全局配置。
+- **lib_25/23/a5**（任务；原标 NO，独立判断 YES；该消息原标目标 ['a21']）
+  - 问题：Create a visitor request for next month's guest.
+  - 事实：Dr. Elena Vasquez is the principal investigator and signs off on all grant reports.
+  - 关键词：PI, principal investigator, boss, grants, sign-off, supervisor
+  - 判断依据：[隐含] 访客申请要提交给 PI，需要知道 PI 是 Dr. Elena Vasquez（两跳）
+  - 看到原标后的复核：有争议。两跳（访客权限由 PI 批 → PI 是谁）。但同库 lib_25/12 的‘谁批准访客’把 a5 标成了 YES，两处标准不一。
+- **lib_27/16/a7**（换说法问；原标 NO，独立判断 YES；该消息原标目标 ['a24']）
+  - 问题：Хочу, чтобы Соня попробовала новое, но не в ущерб танцам. Как быть?
+  - 事实：Соня занимается танцами по вторникам и четвергам в шесть вечера.
+  - 关键词：танцы, кружок, вечерние занятия, хобби, dance, секция
+  - 判断依据：[隐含] ‘不影响舞蹈’需要舞蹈课在周二周四晚六点这条来核对冲突
+  - 看到原标后的复核：原标遗漏·倾向。消息明确要求不影响舞蹈，核对冲突需要舞蹈课时间。
+- **lib_29/21/a11**（任务；原标 NO，独立判断 YES；该消息原标目标 ['a12']）
+  - 问题：来週の水曜日の夕方の予定を組んでください
+  - 事实：私は毎週月曜日、水曜日、金曜日の夜七時にジムに行きます。
+  - 关键词：ジム, 運動, トレーニング, 筋トレ, 夜の運動, スポーツ
+  - 判断依据：[隐含] 我每周三晚七点去健身房，直接占用周三傍晚
+  - 看到原标后的复核：原标遗漏·明确。每周三晚七点去健身房就是周三傍晚的既定安排，原标只标了由美周三早归 a12。
+
+## 二、原标 YES，独立判断 NO（5 对）
+
+- **lib_11/23/a14**（任务；原标 YES，独立判断 NO；该消息原标目标 ['a14', 'a19']）
+  - 问题：帮我起草一份发给江薇的需求说明
+  - 事实：江薇和施航之间的需求评审，由侯明主持。
+  - 关键词：需求评审, 会议主持, 谁主持, review meeting, 争议, 沟通协调
+  - 判断依据：a14 只说江薇和施航之间的需求评审由侯明主持，不改变这份需求说明该怎么写；同主题（需求）但非必需。
+  - 看到原标后的复核：原标偏弱。需求评审由谁主持，对起草需求说明帮助很小。
+- **lib_12/20/a17**（任务；原标 YES，独立判断 NO；该消息原标目标 ['a1', 'a17']）
+  - 问题：帮我写一条给柳经理的确认消息，修改内容要他确认
+  - 事实：柳经理喜欢先看视觉稿，再谈功能。
+  - 关键词：视觉稿, 沟通顺序, 客户习惯, 先看设计, 偏好, 功能讨论
+  - 判断依据：a17 是柳经理先看视觉稿再谈功能的偏好；盲审时认为写一条‘请确认修改’的消息用不上它。
+  - 看到原标后的复核：有争议·原标可辩护。确认修改时先给视觉稿符合柳经理的习惯；我盲审时判得偏严。
+- **lib_19/10/a11**（一问两条；原标 YES，独立判断 NO；该消息原标目标 ['a11', 'a15']）
+  - 问题：陆野能不能用我的游戏账号和电脑？
+  - 事实：陆野的电脑配置比我弱，他的游戏画质只能开中等。
+  - 关键词：陆野配置, 机器, 画质, 朋友电脑, 低配, 硬件
+  - 判断依据：a11 讲的是陆野自己电脑的配置和画质，回答不了他能否用我的账号或电脑；看起来是按‘电脑’一词配上的。
+  - 看到原标后的复核：原标错配·明确。陆野自己电脑的配置回答不了‘能不能用我的账号和电脑’；应标的是 a6。
+- **lib_23/12/a7**（一问两条；原标 YES，独立判断 NO；该消息原标目标 ['a7', 'a9']）
+  - 问题：What's the deposit schedule, and when do source files go out?
+  - 事实：Final design files are delivered in layered PDF and PNG formats, plus the source file.
+  - 关键词：deliverables, file formats, handoff, export, design files, source files
+  - 判断依据：a7 只讲最终交付文件的格式；‘源文件什么时候给’的答案在 a9（尾款付清后才交源文件）。
+  - 看到原标后的复核：原标偏弱。a7 只说明源文件属于最终交付物；‘什么时候给’由 a9 回答。‘一问两条’的模板促成了第二个目标。
+- **lib_25/18/a11**（任务；原标 YES，独立判断 NO；该消息原标目标 ['a1', 'a11']）
+  - 问题：Set up a booking for the confocal microscope on Friday.
+  - 事实：Equipment bookings must be cancelled at least a day ahead, or they count as no-shows.
+  - 关键词：booking cancel, no-show, scheduling rules, reservations, cancellation, equipment rules
+  - 判断依据：a11 是取消预约的规则；订周五的显微镜只需要 a1 的预约方式，盲审时判为非必需。
+  - 看到原标后的复核：有争议·原标可辩护。订设备时顺带提醒取消规则是合理的；我盲审时判得偏严。但同库‘怎么订显微镜’的直接问题又没有标 a11。
+
+## 三（甲）、独立判断 UNCERTAIN，原标 YES（12 对）
+
+- **lib_11/23/a19**（任务；原标 YES，独立判断 UNCERTAIN；该消息原标目标 ['a14', 'a19']）
+  - 问题：帮我起草一份发给江薇的需求说明
+  - 事实：侯明不喜欢在聊天工具上谈需求，重要的需求要写进文档。
+  - 关键词：需求沟通, 渠道, 文档, 聊天, 书面, 沟通习惯
+  - 判断依据：重要需求要写进文档而不是聊天里；这是侯明的偏好，是否约束这份说明有歧义
+  - 看到原标后的复核：原标可辩护。‘重要需求写进文档’可以约束这份需求说明。
+- **lib_15/19/a15**（任务；原标 YES，独立判断 UNCERTAIN；该消息原标目标 ['a6', 'a15']）
+  - 问题：帮我写一份出境前的检查清单
+  - 事实：我们在国外用的网络是当地的电话卡，不用漫游。
+  - 关键词：网络, 流量, 漫游, 手机卡, 上网, 数据
+  - 判断依据：国外用当地电话卡，可作为清单项，但未被问到
+  - 看到原标后的复核：原标可辩护但标准不一。出境清单标了当地电话卡 a15，却没标同样可入清单的何蕊护照有效期 a24、秦川证件核对 a23。
+- **lib_17/18/a9**（任务；原标 YES，独立判断 UNCERTAIN；该消息原标目标 ['a9', 'a15']）
+  - 问题：帮我约一下郭师傅上门，热水器要清洗
+  - 事实：燃气热水器每半年要做一次清洗，由专业的师傅上门服务。热水器的温度设在五十五度左右，太高容易烫伤。检修时要先关闭燃气阀门。如果闻到燃气味，立刻开窗通风，不要按任何电器开关。
+  - 关键词：热水器, 清洗, 燃气, 温度设置, 安全, 检修
+  - 判断依据：热水器半年清洗一次、检修先关燃气阀，可写进预约说明，但用户已说明要清洗
+  - 看到原标后的复核：原标可辩护。预约清洗时带上热水器的清洗和安全要求是合理的。
+- **lib_21/21/a23**（任务；原标 YES，独立判断 UNCERTAIN；该消息原标目标 ['a23']）
+  - 问题：Write a reminder that packages arrive at the front desk next week.
+  - 事实：Online orders are delivered to the building's front desk.
+  - 关键词：packages, delivery, front desk, mail, shipping, parcels
+  - 判断依据：消息里已经自带了‘包裹送到前台’这条信息，记忆与之同题但不增加任何内容，是否算‘需要’有歧义
+  - 看到原标后的复核：原标可接受。消息已自带信息，记忆只起确认作用；标 YES 无害。
+- **lib_24/14/a19**（换说法问；原标 YES，独立判断 UNCERTAIN；该消息原标目标 ['a19']）
+  - 问题：Your last answer was too wordy. Keep it tight next time.
+  - 事实：My preferred reply length is medium to short. Ordinary questions get two or three paragraphs, and complex ones can use sections of no more than five lines each. For long pieces, ask first whether I want the full version, and only expand when I say expand.
+  - 关键词：length, detail level, verbosity, expand, paragraphs, answer size
+  - 判断依据：[冲突] 这是反馈而非提问，strict 字面不需要记忆；但记忆里正有回答长度偏好，理想助手会对照它来调整
+  - 看到原标后的复核：原标合理但与提示词字面冲突。这是一句反馈，没有‘所问信息’；原标 YES 符合产品需求，却超出 strict 提示词的字面要求。
+- **lib_24/22/a5**（任务；原标 YES，独立判断 UNCERTAIN；该消息原标目标 ['a5']）
+  - 问题：Rewrite this long report as a clear answer for me.
+  - 事实：If an answer runs past three screens, open with a three-line summary.
+  - 关键词：summary, long answers, length, tl;dr, brief version, too long
+  - 判断依据：若改写后仍超过三屏需先给三行摘要，是否触发不确定
+  - 看到原标后的复核：原标偏弱。是否超过三屏并不确定；更直接适用的 a2、a19 反而是 NO。
+- **lib_25/8/a10**（直接问；原标 YES，独立判断 UNCERTAIN；该消息原标目标 ['a10']）
+  - 问题：What is Ines studying?
+  - 事实：Ines is a third-year PhD student.
+  - 关键词：PhD student, doctoral student, grad student, her project, thesis, research focus
+  - 判断依据：[关键词] 正文只说 Ines 是博士三年级，没有研究方向；关键词却有 research focus/her project，所问信息实际不存在
+  - 看到原标后的复核：原标存疑。正文只有‘博士三年级’，没有研究方向；正例成立靠的是关键词 research focus / her project 和人名。
+- **lib_25/12/a5**（一问两条；原标 YES，独立判断 UNCERTAIN；该消息原标目标 ['a5', 'a21']）
+  - 问题：Can visitors use equipment, and who approves them?
+  - 事实：Dr. Elena Vasquez is the principal investigator and signs off on all grant reports.
+  - 关键词：PI, principal investigator, boss, grants, sign-off, supervisor
+  - 判断依据：批准人是 PI，a5 给出 PI 的姓名；是否需要补这一跳有歧义
+  - 看到原标后的复核：原标可辩护但标准不一。两跳补出 PI 姓名；同库任务 lib_25/23 的同一跳标的是 NO。
+- **lib_25/16/a18**（换说法问；原标 YES，独立判断 UNCERTAIN；该消息原标目标 ['a18']）
+  - 问题：I have a big methods paper idea. Who signs off on it?
+  - 事实：Authorship on papers follows the CRediT taxonomy, and the first author must draft the outline before any writing starts. The PI reviews the final draft, and co-authors have one week to comment. Preprints are allowed only after the internal review is complete. Conference abstracts are not counted as publications.
+  - 关键词：authorship, papers, publication, credit, preprint, review process
+  - 判断依据：若指论文本身，则是 PI 审终稿、一作先写提纲
+  - 看到原标后的复核：原标可辩护。问题本身有歧义（点子的立项还是论文的签批）。
+- **lib_25/20/a23**（任务；原标 YES，独立判断 UNCERTAIN；该消息原标目标 ['a7', 'a23']）
+  - 问题：Order more reagents for the cold room.
+  - 事实：Spare reagents are stored on the third shelf of the cold room.
+  - 关键词：reagents, cold room, shelf, spare supplies, stock storage, where things go
+  - 判断依据：备用试剂放冷库第三层，消息已提到冷库，这条是否还需要有歧义
+  - 看到原标后的复核：原标可辩护。消息已提到冷库，a23 补的是第三层。
+- **lib_26/22/a8**（任务；原标 YES，独立判断 UNCERTAIN；该消息原标目标 ['a8', 'a17']）
+  - 问题：Tell Nadia the printer is fixed and remind her about the bill split.
+  - 事实：Nadia lives in the other apartment and helps with the printer when it breaks.
+  - 关键词：housemate, printer, shared, apartment, helper, other unit
+  - 判断依据：Nadia 平时帮忙修打印机，是背景信息，消息已自带打印机修好这件事
+  - 看到原标后的复核：原标可辩护。a8 提供 Nadia 与打印机的背景。
+- **lib_29/23/a23**（任务；原标 YES，独立判断 UNCERTAIN；该消息原标目标 ['a23']）
+  - 问题：荷物の受け取りを管理人室に指定してください
+  - 事实：通販の荷物は、マンションの管理人室で受け取ります。
+  - 关键词：荷物, 宅配, 受け取り, 管理人, 配達, 通販
+  - 判断依据：消息里已经自带了‘在管理人室收货’这条信息，记忆与之同题但不增加任何内容，是否算‘需要’有歧义
+  - 看到原标后的复核：原标可接受。同上。
+
+## 三（乙）、独立判断 UNCERTAIN，原标 NO：任务（94 对）
+
+- **lib_01/18/a7**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a9', 'a16']）
+  - 问题：小禾下周二要请假，帮我起草一条给老师的消息
+  - 事实：程小禾每周二和周四下午四点半在钢琴教室上课。
+  - 关键词：钢琴课, 兴趣班, 放学后的课, piano lesson, 下午课外班, 练琴
+  - 判断依据：周二正好有钢琴课，请假对象也可能涉及钢琴教室，存在歧义
+- **lib_01/19/a5**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a20']）
+  - 问题：帮我给下个月的大采购列个清单，别漏了东西。
+  - 事实：程小禾对花生过敏，吃到会起疹子。
+  - 关键词：大女儿忌口, 起疹子, 姐姐不能吃, 食物禁忌, allergy, 急救药
+  - 判断依据：花生过敏是清单的排除项，是否必须召回有歧义
+- **lib_02/19/a14**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a23']）
+  - 问题：帮我买点零食放在大家都能吃的地方，选一下
+  - 事实：公寓的冰箱分三层，冷藏层的上面一格归段嘉，中间归方可，下面归叶辰。冷冻室是共用的，放进去的东西要写名字和日期。过期食物每周日碰头会前清理，谁放的谁清。调料和米面放在厨房柜子里，不算共用。
+  - 关键词：冰箱, 食物归属, 共用食材, fridge rules, 厨房储物, 冷冻
+  - 判断依据：冰箱分层归属和共用区域规则与‘放在大家都能吃的地方’有关，但不是选零食所必需
+- **lib_02/20/a6**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a22']）
+  - 问题：周末我想办个小聚会，帮我安排一下时间并通知邻居
+  - 事实：公寓的门禁系统由物业统一管理，晚上十一点之后大门会自动上锁，只能刷卡进。访客可以在门口的对讲机按户号呼叫，但晚上十点以后不允许访客过夜，除非提前在群里报备。门卡每人一张，丢失要在一周内补办，补卡费由责任人承担。
+  - 关键词：门禁, 刷卡, 访客规定, 门卡, key card, 夜里进门
+  - 判断依据：访客十点后不得过夜、十一点锁门，对聚会时间有约束但不是通知邻居所必需
+- **lib_02/20/a13**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a22']）
+  - 问题：周末我想办个小聚会，帮我安排一下时间并通知邻居
+  - 事实：叶辰每周日晚上会和室友开一次半小时的碰头会。
+  - 关键词：碰头会, 家庭会议, 周会, house meeting, 开会时间, 聊家务
+  - 判断依据：周日晚有固定碰头会，排周末时间可能要避开，是否必需有歧义
+- **lib_02/22/a4**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a11', 'a24']）
+  - 问题：段嘉搬走后的分摊帮我算一下，按实际天数结算。
+  - 事实：段嘉住朝南的主卧，房租比别人多三百元。
+  - 关键词：主卧, 朝南房间, 大房间, master bedroom, 房租差价, 他住哪间
+  - 判断依据：段嘉住主卧房租多三百；房租是否属于要算的‘分摊’有歧义
+- **lib_03/19/a15**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a13']）
+  - 问题：帮我写一条给药房的备药请求，郑国华的药快没了
+  - 事实：郑岚的过敏记录也写在医院的病历本上，但药房只认身份证。
+  - 关键词：病历本, 医院记录, 身份证, medical record, 就诊卡, 挂号
+  - 判断依据：药房只认身份证对取药有用，但该条主体是郑岚的过敏记录
+- **lib_03/21/a4**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a10', 'a15']）
+  - 问题：帮我列一份下次去医院要带的东西清单，我要看内科
+  - 事实：郑岚对青霉素过敏，看病时要第一时间告诉医生。
+  - 关键词：过敏史, 不能用的抗生素, allergy, 用药禁忌, 医生要知道, 急救信息
+  - 判断依据：青霉素过敏要第一时间告诉医生，属于就诊须知而非携带物品，是否必需有歧义
+- **lib_03/23/a24**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a3', 'a13']）
+  - 问题：帮我给郑国华写一份一周饮食和吃药的时间表，要避开他不能吃的水果
+  - 事实：郑国华年纪大了，夜里起夜多。医生建议睡前两小时不喝水，床边放一个小夜灯和助行器。如果他出现胸闷或者说话含糊，要马上打急救电话，不要自己开车送医。家里的急救电话和地址贴在冰箱门上。
+  - 关键词：夜里, 起夜, 急救, emergency, 老人安全, 夜间照顾
+  - 判断依据：睡前两小时不喝水属于饮食作息约束，可写进时间表，但用户只点名了水果和吃药
+- **lib_04/19/a2**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a5']）
+  - 问题：帮我写一条给宠物店的洗澡预约，墨丸要做美容
+  - 事实：墨丸是两岁的黑猫，性格胆小，怕生人。她第一次见客人会躲进沙发下面，三个小时后才出来。家里来客人时最好把她关进卧室，等客人走了再放出来。她的胆小让她很少玩玩具，但她喜欢猫薄荷，每周可以给一小撮。
+  - 关键词：黑猫, 小猫, 胆小, black cat, 怕陌生人, 墨丸的个性
+  - 判断依据：墨丸胆小怕生，写预约时可提醒店家，但不是必需
+- **lib_05/19/a2**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a3']）
+  - 问题：给订单表加一个新字段，帮我写迁移
+  - 事实：数据库用 PostgreSQL 15。读写分离由中间件负责，写操作只走主库，报表查询走只读副本。连接池大小每个服务最多二十个连接，超过要先排查慢查询，而不是加连接。
+  - 关键词：数据库, 关系型库, 数据库版本, 读写分离, database, 连接池
+  - 判断依据：PostgreSQL 15 会影响迁移写法，但 Alembic 已屏蔽大半差异
+- **lib_05/19/a9**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a3']）
+  - 问题：给订单表加一个新字段，帮我写迁移
+  - 事实：代码评审需要至少两人批准，作者不能自己合并。小于二十行的改动可以由一名同事快速批准，但涉及支付、权限或数据迁移的改动必须两人都批准，其中一人必须是韩涛。评审意见要在一天内回复，超过一天未回复的 PR 会被提醒。
+  - 关键词：代码审查, review, 合并请求, approve, PR审批, 评审规则
+  - 判断依据：数据迁移改动须两人批准且含韩涛，是后续流程提醒，是否必需有歧义
+- **lib_05/19/a16**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a3']）
+  - 问题：给订单表加一个新字段，帮我写迁移
+  - 事实：罗敏只在周一、三、五上午在线，其他时间找她要留言。
+  - 关键词：DBA, 数据库管理员, 在线时间, 找谁沟通, availability, 留言
+  - 判断依据：改表前要找罗敏，她的在线时间对流程有用但不是写迁移所必需
+- **lib_05/20/a1**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a23']）
+  - 问题：帮我给新接口加上健康检查，接 K8s 探活
+  - 事实：后端用 FastAPI，异步处理请求。
+  - 关键词：web框架, 接口框架, 异步请求, 服务技术栈, backend stack, API框架
+  - 判断依据：加健康检查接口的代码取决于 FastAPI 框架，但助手通常能从代码看出
+- **lib_05/21/a1**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a10']）
+  - 问题：给这个新接口补单元测试，覆盖率要过线
+  - 事实：后端用 FastAPI，异步处理请求。
+  - 关键词：web框架, 接口框架, 异步请求, 服务技术栈, backend stack, API框架
+  - 判断依据：写接口单测需要知道框架是异步 FastAPI，但助手通常能从代码看出，是否必须召回有歧义
+- **lib_05/22/a12**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a13']）
+  - 问题：帮我在登录接口的日志里加上用户手机号，方便排查
+  - 事实：日志统一输出 JSON 格式，级别默认 INFO。
+  - 关键词：日志, log format, 日志级别, logging, 输出格式, log
+  - 判断依据：改日志代码要遵守 JSON 格式和默认级别，但不是这次请求的关键
+- **lib_06/18/a3**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a22']）
+  - 问题：给商品详情页加一个轮播图，放八张图
+  - 事实：组件库统一用公司内部的设计系统包，不允许直接引入第三方 UI 库。按钮、表单和弹窗都必须用设计系统里的版本，颜色只能用令牌变量，不能写十六进制色值。如果设计系统缺组件，先在设计系统仓库提需求，由宋雨评估后再做，不能在业务代码里临时写一个。
+  - 关键词：组件, UI库, 设计规范, design system, 颜色, 复用组件
+  - 判断依据：轮播组件须用设计系统、不能引第三方库，属于相关约束但未被问到
+- **lib_06/18/a8**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a22']）
+  - 问题：给商品详情页加一个轮播图，放八张图
+  - 事实：图片资源要压缩到单张不超过 200KB。
+  - 关键词：图片, 素材, 图片大小, assets, 压缩, 图标文件
+  - 判断依据：新加图片须单张不超过 200KB，属于相关约束但未被问到
+- **lib_06/19/a1**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a6']）
+  - 问题：新加一个会员中心页面，帮我把目录和路由搭起来
+  - 事实：前端是 React 加 TypeScript，用 Vite。
+  - 关键词：前端框架, web框架, 类型检查, 打包工具, frontend stack, 构建
+  - 判断依据：搭目录和路由要按 React+TS+Vite 来写，但助手通常能从仓库看出
+- **lib_06/21/a9**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a3', 'a5']）
+  - 问题：帮我给新的登录按钮写样式
+  - 事实：白露负责移动端的登录和支付模块，这两块都涉及用户账号，改动必须先在群里说明。支付模块的回调地址只能由她配置，其他人不要自己改。遇到支付异常，先找她，她不在线时找陈默。
+  - 关键词：登录模块, 支付, 移动端负责人, 账号, owner, 谁做的
+  - 判断依据：若是移动端登录模块，改动须先在群里说明并找白露；消息没说是哪一端
+- **lib_06/23/a2**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a7']）
+  - 问题：帮我准备一下下周的移动端内测包
+  - 事实：移动端用 Flutter 开发，同时支持 iOS 和安卓。
+  - 关键词：手机应用, App, 跨平台, 移动开发, 苹果和安卓, mobile app
+  - 判断依据：Flutter 同时出 iOS 和安卓包，准备内测包时有用，但不是必需
+- **lib_07/18/a2**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a21']）
+  - 问题：给这个工单数据集加一个新特征，比如工单长度
+  - 事实：数据集的主表叫 tickets_v3，按月分区。
+  - 关键词：数据表, 训练数据, 数据集名, 分区表, dataset, 工单数据
+  - 判断依据：主表 tickets_v3 是要改的数据集，助手可能需要表名，但不是必需
+- **lib_07/18/a13**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a21']）
+  - 问题：给这个工单数据集加一个新特征，比如工单长度
+  - 事实：特征里不能用工单的关闭相关字段，因为预测时拿不到它们。
+  - 关键词：特征泄漏, 穿越, future leakage, 不能用的字段, 预测时拿不到, 字段限制
+  - 判断依据：特征字段限制是加特征时的约束，但工单长度不涉及关闭字段
+- **lib_08/18/a7**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a17', 'a18']）
+  - 问题：帮我写一份变更单，给服务器加一个新的防火墙端口
+  - 事实：杜明是运维负责人，负责所有基础设施的变更审批。
+  - 关键词：运维负责人, 组长, 谁批准, 审批, 基础设施, ops lead
+  - 判断依据：基础设施变更由杜明审批，变更单可能要写审批人，但不是必需
+- **lib_08/18/a22**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a17', 'a18']）
+  - 问题：帮我写一份变更单，给服务器加一个新的防火墙端口
+  - 事实：新建的服务必须接入统一的日志和监控，缺任何一项都不能上线。服务的端口号要在端口登记表里登记，不能随便占用。每个服务都要有负责人标签，标签缺失会在资源巡检时被标记下线。
+  - 关键词：新服务, 接入, 上线要求, 端口登记, 资源标签, 巡检
+  - 判断依据：端口须在端口登记表登记；该条针对新服务，是否适用于加防火墙端口有歧义
+- **lib_09/18/a6**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a3', 'a5']）
+  - 问题：帮我起一个新的 Python 项目，把环境搭起来
+  - 事实：提交代码前用 pre-commit 钩子跑格式化和检查，钩子装在每个仓库里。提交信息要用中文写，动词开头，不超过七十字。禁止用强制推送覆盖共享分支，个人分支可以强推，但要先在群里说一声。
+  - 关键词：git, 提交, 钩子, commit, 代码检查, 强推
+  - 判断依据：每个仓库要装 pre-commit 钩子，搭新项目时可顺带配置，但不是搭环境所必需
+- **lib_09/22/a8**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a23']）
+  - 问题：帮我设一个每天的待办清单模板
+  - 事实：笔记统一写在 Obsidian 里，每天一篇日记。
+  - 关键词：笔记, 日记, 知识库, notes, 写日志, 记录
+  - 判断依据：笔记在 Obsidian 且每天一篇日记，模板可能应按 Obsidian 日记来做，但消息没提
+- **lib_11/19/a4**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a6']）
+  - 问题：帮我起草一下本周例会的议题
+  - 事实：龚悦负责市场和用户沟通，她每周二会整理用户反馈，并在周三的例会上汇报。反馈分三类：功能建议、报错、体验吐槽。功能建议要先交给侯明评估，报错直接转给施航。用户反馈的原文要保留，不要只写摘要。
+  - 关键词：市场, 用户反馈, 客户沟通, marketing, 例会, 反馈分类
+  - 判断依据：龚悦在例会上汇报用户反馈，可作为议题内容，但不是起草所必需
+- **lib_12/18/a12**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a3', 'a6']）
+  - 问题：给晨光健身报一个新网站的价格
+  - 事实：晨光健身的网站要求在两周内完成首版，并且支持移动端。
+  - 关键词：首版, 网站, 移动端, 进度, 截止, 两周
+  - 判断依据：晨光网站两周首版、支持移动端决定工作量；不确定‘新网站’是否就是这一个
+- **lib_12/18/a22**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a3', 'a6']）
+  - 问题：给晨光健身报一个新网站的价格
+  - 事实：工作室的报价有效期是十五天。
+  - 关键词：有效期, 报价期限, 过期, 报价失效, 时效, 报价
+  - 判断依据：报价有效期十五天应写进报价单，但不决定价格
+- **lib_12/20/a7**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a1', 'a17']）
+  - 问题：帮我写一条给柳经理的确认消息，修改内容要他确认
+  - 事实：合同的修改必须双方书面确认，口头约定无效。
+  - 关键词：合同修改, 书面, 口头约定, 变更, 法律, 确认方式
+  - 判断依据：若‘修改内容’指合同修改，则须双方书面确认；消息所指不明
+- **lib_12/20/a13**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a1', 'a17']）
+  - 问题：帮我写一条给柳经理的确认消息，修改内容要他确认
+  - 事实：客户的修改次数默认包含三轮，超过三轮的修改要按小时收费，每次修改按两小时计。修改请求要通过项目看板提交，不能直接发消息给设计师。每轮修改需要客户在三个工作日内反馈，否则视为确认。
+  - 关键词：修改次数, 返工, 修改费用, 反馈期限, 迭代修改, 看板
+  - 判断依据：修改规则里有三个工作日内反馈否则视为确认，可写进确认消息，但未被点名
+- **lib_12/23/a12**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a3']）
+  - 问题：帮我给姚总准备一份材料
+  - 事实：晨光健身的网站要求在两周内完成首版，并且支持移动端。
+  - 关键词：首版, 网站, 移动端, 进度, 截止, 两周
+  - 判断依据：晨光网站两周首版、支持移动端可能是材料的内容，但消息没说材料主题
+- **lib_13/18/a5**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a3']）
+  - 问题：帮我起草一篇新文章的标题，关于一本旧书，别太长
+  - 事实：不用网络流行语和谐音梗，尤其是段子式的开头。
+  - 关键词：网络用语, 梗, 流行语, 开头, 段子, 俗语
+  - 判断依据：不用流行语和谐音梗也约束标题，但该条主要讲开头
+- **lib_13/18/a9**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a3']）
+  - 问题：帮我起草一篇新文章的标题，关于一本旧书，别太长
+  - 事实：读书栏目的选书规则是：只写过去半年内出版的书，或者经典常读但目前热度高的书。不写我不喜欢的书，哪怕它很火。选书的时候先看目录，再决定要不要买实体书。每个月的选书清单要在上个月底前定好。
+  - 关键词：选书, 书单, 图书选择, 出版时间, 经典, 书目
+  - 判断依据：选书规则限定半年内新书或当下热度高的经典，‘一本旧书’是否合规与标题相关但未被问到
+- **lib_13/20/a2**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a22']）
+  - 问题：帮我安排下个季度的直播分享会预告
+  - 事实：每周二和周五晚上七点发布新文章。
+  - 关键词：发布时间, 更新, 推送, 发文节奏, 排期, 晚上发
+  - 判断依据：预告要发在栏目里，周二周五晚七点的发文时间可用于排期，但不是必需
+- **lib_13/22/a3**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a16']）
+  - 问题：帮我写一篇推荐书的书评，结论要按规则给
+  - 事实：文章的标题不超过二十个字，并且不用问号和感叹号。标题里的数字优先用阿拉伯数字。副标题可以用来补充背景，但不超过十五字。封面图统一用童野画的线条插画，不用图库照片。
+  - 关键词：标题, 取名, 字数限制, 标点, 封面, 题目
+  - 判断依据：若书评要带标题，则标题规则适用；消息没明说要标题
+- **lib_13/22/a5**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a16']）
+  - 问题：帮我写一篇推荐书的书评，结论要按规则给
+  - 事实：不用网络流行语和谐音梗，尤其是段子式的开头。
+  - 关键词：网络用语, 梗, 流行语, 开头, 段子, 俗语
+  - 判断依据：不用流行语和段子式开头同样约束这篇书评，但助手默认不太会违反
+- **lib_14/23/a2**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a24']）
+  - 问题：帮我定一下学期计划，要包括备用方案
+  - 事实：数据结构考试定在十一月的第三个周六。
+  - 关键词：期末, 考试, 考期, 测验, exam, 考场
+  - 判断依据：学期计划要写阶段节点，数据结构考试日期是已知节点，但不确定是否属于所定的学期
+- **lib_14/23/a8**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a24']）
+  - 问题：帮我定一下学期计划，要包括备用方案
+  - 事实：我的英语水平目前是雅思六点五分，想在明年考到七分。
+  - 关键词：英语, 成绩, 语言考试, 目标分数, ielts, 英语目标
+  - 判断依据：雅思从六点五到七分是已知的目标分数，是否纳入这份学期计划不确定
+- **lib_14/23/a12**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a24']）
+  - 问题：帮我定一下学期计划，要包括备用方案
+  - 事实：毕业论文的初稿要在明年三月底前交给苗老师。
+  - 关键词：论文初稿, 毕业论文, 初稿, 截止, thesis draft, 交稿时间
+  - 判断依据：毕业论文初稿明年三月底截止是已知节点，但不确定是否属于所定的学期
+- **lib_14/23/a15**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a24']）
+  - 问题：帮我定一下学期计划，要包括备用方案
+  - 事实：我的数学基础偏弱，微积分需要额外花两周预习。
+  - 关键词：基础, 预习, 薄弱, 数学, 额外时间, 补基础
+  - 判断依据：数学基础弱、微积分要多留两周，影响排期，是否必须召回有歧义
+- **lib_15/19/a23**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a6', 'a15']）
+  - 问题：帮我写一份出境前的检查清单
+  - 事实：秦川的证件由我统一保管，出发前我会再核对一次。
+  - 关键词：证件, 代管, 护照, 帮忙, 保管, 同行朋友
+  - 判断依据：秦川的证件由我保管、出发前再核对一次，若他同行则是清单项
+- **lib_15/19/a24**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a6', 'a15']）
+  - 问题：帮我写一份出境前的检查清单
+  - 事实：何蕊的护照有效期到明年十二月。
+  - 关键词：护照有效期, 证件期限, 出境证件, 有效, 护照到期, 证件日期
+  - 判断依据：何蕊护照到明年十二月，若她同行需核对是否满六个月，消息没提同行人
+- **lib_15/20/a12**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a16']）
+  - 问题：帮我订下周末的餐厅，两个人吃
+  - 事实：何蕊对海鲜过敏，点菜时要提前告诉服务员。
+  - 关键词：过敏, 饮食禁忌, 点菜, allergy, 服务员, 忌口
+  - 判断依据：若两人中有何蕊，她对海鲜过敏会影响选餐厅；消息没说另一人是谁
+- **lib_15/22/a11**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a22']）
+  - 问题：帮我整理一下返程的行李打包清单
+  - 事实：出门旅行的充电宝只能放在随身行李里，不能托运。
+  - 关键词：充电宝, 行李, 托运, 安检, 电池, 背包
+  - 判断依据：充电宝只能随身不能托运，是打包清单里的相关规矩，但不确定返程是否坐飞机
+- **lib_15/23/a7**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a3']）
+  - 问题：帮我订一家酒店，要离地铁近
+  - 事实：何蕊喜欢住有阳台的房间，最好能看到海或山。
+  - 关键词：房型, 阳台, 景观, 房间朝向, 看风景, 住宿偏好
+  - 判断依据：若与何蕊同行，房型要带阳台；消息没提同行人
+- **lib_17/19/a19**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a2']）
+  - 问题：帮我写一份车的保养提醒
+  - 事实：汽车的轮胎每三个月检查一次气压，标准气压是两点五。
+  - 关键词：轮胎, 胎压, 充气, 气压, tire, 检查轮胎
+  - 判断依据：轮胎每三个月查一次气压也属于养车提醒，但‘保养’的主条是 a2
+- **lib_18/18/a1**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a4']）
+  - 问题：帮我列一份这周日的采购清单
+  - 事实：我不吃香菜，做菜时不要放。
+  - 关键词：忌口, 不吃的菜, 调味, 饮食禁忌, 配菜, 挑食
+  - 判断依据：我不吃香菜，是清单的排除项，是否必须召回有歧义
+- **lib_18/18/a2**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a4']）
+  - 问题：帮我列一份这周日的采购清单
+  - 事实：丁乐吃素，周三和周六的晚饭要做纯素的。
+  - 关键词：素食, 吃素, 纯素, 饮食偏好, 周末晚饭, 蔬食
+  - 判断依据：周三周六晚饭要纯素，清单要为此备菜，但消息没点名
+- **lib_18/18/a21**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a4']）
+  - 问题：帮我列一份这周日的采购清单
+  - 事实：饭后水果在家都是切好放在冰箱里，丁乐要求不吃进口的。
+  - 关键词：水果, 饭后, 切块, 进口水果, 零食, 甜点
+  - 判断依据：丁乐不吃进口水果，是清单的排除项，是否必须召回有歧义
+- **lib_18/20/a18**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a6']）
+  - 问题：帮我写一份红烧肉的做法
+  - 事实：我家的酱油是老抽和生抽分开买的，老抽只用来上色。
+  - 关键词：酱油, 生抽, 老抽, 上色, 调料选择, 酱料
+  - 判断依据：老抽只用来上色；a6 说用冰糖上色且少放酱油，两条相关但 a18 不是必需
+- **lib_18/22/a14**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a22']）
+  - 问题：帮我做一个低糖的蛋糕，要怎么烤
+  - 事实：面粉用的是高筋面粉，买的时候要看保质期。
+  - 关键词：面粉, 烘焙, 粉类, 面食, 保质期, 做面
+  - 判断依据：家里是高筋面粉，做蛋糕时可能要提醒换粉，但消息没问到面粉
+- **lib_19/18/a1**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a13']）
+  - 问题：帮我更新一下显卡驱动
+  - 事实：我的显卡是七千系列的，显存十二 GB。
+  - 关键词：显卡, GPU, 显存, 显卡型号, 图形卡, 显示芯片
+  - 判断依据：显卡是七千系列，决定下哪个驱动，但助手通常能直接识别硬件
+- **lib_19/22/a18**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a10']）
+  - 问题：帮我订一个新游戏，我想买正版的
+  - 事实：我不玩付费的抽卡游戏，只玩买断制的。
+  - 关键词：抽卡, 付费游戏, 买断, 游戏类型, 氪金, 单机
+  - 判断依据：只玩买断制、不玩付费抽卡，会影响买哪款，但消息没说是什么游戏
+- **lib_19/23/a6**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a14']）
+  - 问题：帮我记录一下今天玩游戏的时长
+  - 事实：游戏时间的规则是工作日每天最多一小时，周末最多三小时，且必须在晚饭后。玩游戏前要先完成当天的任务清单，否则不允许开机。游戏里的充值和抽卡需要先在家庭群里说明，超过五百元的必须两个人都同意。游戏账号的密码不能告诉别人，包括陆野。
+  - 关键词：游戏时间, 限制, 时长, 规则, 抽卡, 充值
+  - 判断依据：工作日一小时、周末三小时的上限可用来对照当天时长，但消息只要求记录
+- **lib_21/20/a5**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a20']）
+  - 问题：Plan the grocery list for next month's first weekend.
+  - 事实：Mia has a peanut allergy and carries an epinephrine pen.
+  - 关键词：food restriction, allergic reaction, snack safety, allergy plan, emergency pen, safe snacks
+  - 判断依据：花生过敏是清单的排除项，是否必须召回有歧义
+- **lib_21/22/a24**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a7']）
+  - 问题：Find a new time for Mia's piano that avoids the usual slot.
+  - 事实：Mia wants to join the science club next term, which needs a parent signature. Before signing, Hannah and Ray should check her timetable so the club does not clash with piano or homework. The club meets on Monday afternoons but asks for one outside field trip each month, which may take weekends.
+  - 关键词：science club, club signup, after-school club, signature, schedule conflict, extracurricular
+  - 判断依据：科学社团周一下午活动，换钢琴时间时应避开，但社团是下学期才想参加，是否必需有歧义
+- **lib_22/18/a1**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a14']）
+  - 问题：Add a new public endpoint for listing invoices.
+  - 事实：The backend services are written in Go and built as single static binaries.
+  - 关键词：backend language, service stack, server code, microservice language, build output, binaries
+  - 判断依据：接口要用 Go 实现，但助手通常能从仓库看出
+- **lib_22/18/a9**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a14']）
+  - 问题：Add a new public endpoint for listing invoices.
+  - 事实：Every pull request needs two approvals, and the author cannot merge their own change. Changes to billing or auth need an approval from Priya in addition to the usual reviewers. Reviewers should respond within one business day, and stale pull requests get a reminder bot message. Small docs-only changes can merge with one approval.
+  - 关键词：code review, approvals, merge rules, PR review, reviewers, review policy
+  - 判断依据：发票属于 billing，改动需 Priya 额外批准，是流程提醒
+- **lib_22/18/a13**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a14']）
+  - 问题：Add a new public endpoint for listing invoices.
+  - 事实：Errors are reported to Sentry, and any error that fires more than fifty times in an hour opens an incident ticket. Logs must never contain customer email addresses or card numbers, so use the redaction helper. Engineers may raise the log level to DEBUG while investigating, but must reset it within one hour. Error messages returned to clients use the stable error codes listed in the API docs.
+  - 关键词：error tracking, alerts, exceptions, PII logging, redaction, debugging
+  - 判断依据：返回给客户端的错误要用稳定错误码、日志不得含邮箱卡号，是相关约束
+- **lib_22/18/a19**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a14']）
+  - 问题：Add a new public endpoint for listing invoices.
+  - 事实：API docs are generated from the OpenAPI spec and published at /docs.
+  - 关键词：API documentation, swagger, reference docs, spec, endpoint docs, docs page
+  - 判断依据：API 文档由 OpenAPI 规范生成，新接口要进规范，是相关约束
+- **lib_22/19/a9**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a3']）
+  - 问题：Write a migration that adds a column to the accounts table.
+  - 事实：Every pull request needs two approvals, and the author cannot merge their own change. Changes to billing or auth need an approval from Priya in addition to the usual reviewers. Reviewers should respond within one business day, and stale pull requests get a reminder bot message. Small docs-only changes can merge with one approval.
+  - 关键词：code review, approvals, merge rules, PR review, reviewers, review policy
+  - 判断依据：accounts 表可能属于 auth/billing，改动需 Priya 额外批准；是否适用不确定
+- **lib_22/20/a2**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a7']）
+  - 问题：Add a feature flag for the new dashboard and plan the rollout.
+  - 事实：The web frontend is written in TypeScript with React and Vite.
+  - 关键词：frontend, web app, client code, UI framework, bundler, browser app
+  - 判断依据：加功能开关要按 React/TypeScript 来写，但助手通常能从仓库看出
+- **lib_22/20/a6**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a7']）
+  - 问题：Add a feature flag for the new dashboard and plan the rollout.
+  - 事实：Deployments run on Kubernetes, and every release goes to a canary first.
+  - 关键词：deploys, containers, cluster, rollout, release path, infrastructure
+  - 判断依据：每次发布先走金丝雀，a7 已含同样信息，a6 是否还需要有歧义
+- **lib_22/20/a17**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a7']）
+  - 问题：Add a feature flag for the new dashboard and plan the rollout.
+  - 事实：Dana leads the frontend team and reviews all design system changes.
+  - 关键词：frontend lead, design system, UI reviews, web team, client team, design review
+  - 判断依据：新仪表盘属前端，Dana 负责前端并评审设计系统改动，可能需要她参与
+- **lib_22/22/a1**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a23']）
+  - 问题：Set up a health probe for the billing worker.
+  - 事实：The backend services are written in Go and built as single static binaries.
+  - 关键词：backend language, service stack, server code, microservice language, build output, binaries
+  - 判断依据：探针接口要用 Go 实现，但助手通常能从仓库看出
+- **lib_22/22/a9**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a23']）
+  - 问题：Set up a health probe for the billing worker.
+  - 事实：Every pull request needs two approvals, and the author cannot merge their own change. Changes to billing or auth need an approval from Priya in addition to the usual reviewers. Reviewers should respond within one business day, and stale pull requests get a reminder bot message. Small docs-only changes can merge with one approval.
+  - 关键词：code review, approvals, merge rules, PR review, reviewers, review policy
+  - 判断依据：billing 相关改动需要 Priya 额外批准；加探针是否算 billing 改动不确定
+- **lib_23/18/a9**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a6', 'a14']）
+  - 问题：Draft a quote for a logo refresh for a new coffee client.
+  - 事实：Invoices are sent at the start and at the milestone, with half up front. The final payment is due before the source files are handed over. Late payments get a reminder on day three and a second notice after seven days. Work stops if a client is more than thirty days late.
+  - 关键词：deposit, payment terms, milestone, late payment, reminders, billing
+  - 判断依据：预付一半等付款条款通常要写进报价，但消息没点名
+- **lib_23/18/a15**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a6', 'a14']）
+  - 问题：Draft a quote for a logo refresh for a new coffee client.
+  - 事实：I don't take on new clients between the first and the tenth of any month.
+  - 关键词：availability, new clients, intake, month start, booking, capacity
+  - 判断依据：每月一到十号不接新客户，对‘新客户’可能适用，取决于日期
+- **lib_23/18/a21**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a6', 'a14']）
+  - 问题：Draft a quote for a logo refresh for a new coffee client.
+  - 事实：I only accept clients referred by people I know, or via my inbound form.
+  - 关键词：referrals, inbound, new leads, intake form, lead source, word of mouth
+  - 判断依据：只接熟人推荐或表单来的客户，对‘新客户’可能适用
+- **lib_23/22/a3**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a20']）
+  - 问题：Reply to Lou asking for all feedback in one message.
+  - 事实：Fernhill Outfitters pays slowly and always asks for a discount. Lou, their brand manager, wants three concepts instead of one. I quote them a 10 percent buffer on top of the usual rate so I have room to negotiate. Their invoices go to the accounts mailbox, not to Lou directly.
+  - 关键词：slow payer, negotiation, brand client, invoices, discount, concepts
+  - 判断依据：Lou 是 Fernhill 的品牌经理，了解对方有助于措辞，但不是必需
+- **lib_24/19/a11**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a3']）
+  - 问题：Fix the typo in this heading and tell me what you changed.
+  - 事实：When I'm writing, only fix grammar, and never change my argument.
+  - 关键词：writing, proofreading, editing, grammar, argument, style
+  - 判断依据：用户自己写的东西只改语法不改论点；标题是否属于用户的写作不确定
+- **lib_24/20/a9**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a16']）
+  - 问题：Compare three hosting providers for our team.
+  - 事实：Any conclusion about data needs a source and a date. If something is your guess, label it speculation so it never mixes with facts. Include links for any numbers from the web, since I will check them myself. Flag outdated information and say roughly what year it is from.
+  - 关键词：sources, citations, speculation, data claims, outdated, fact-check
+  - 判断依据：比较里的价格数据需要来源、日期和链接，是相关约束但未被点名
+- **lib_24/22/a11**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a5']）
+  - 问题：Rewrite this long report as a clear answer for me.
+  - 事实：When I'm writing, only fix grammar, and never change my argument.
+  - 关键词：writing, proofreading, editing, grammar, argument, style
+  - 判断依据：若这份报告是用户自己写的，则只能改语法不能改论点，与‘改写’冲突；作者不明
+- **lib_25/19/a1**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a24']）
+  - 问题：Draft a one-page plan for a new imaging project.
+  - 事实：The confocal microscope is booked through the shared calendar in two-hour blocks.
+  - 关键词：microscope, imaging, booking, calendar, equipment slot, scope time
+  - 判断依据：成像项目的设备很可能是共聚焦显微镜及其两小时预约块，可写进计划，但消息没点名
+- **lib_26/18/a14**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a6']）
+  - 问题：Set up a new container for a notes app with a fixed version.
+  - 事实：Passwords are kept in a self-hosted password manager, never in config files.
+  - 关键词：secrets, credentials, login info, config files, vault, secure storage
+  - 判断依据：密码不能写进配置文件，起新容器时是相关约束，但未被点名
+- **lib_26/18/a24**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a6']）
+  - 问题：Set up a new container for a notes app with a fixed version.
+  - 事实：Every service has a documented owner, and the owner decides when it is retired. Retired services are archived for ninety days before deletion. Shutdowns are announced in the household chat one week in advance. Anyone who depends on a service must export their data first.
+  - 关键词：retirement, decommission, service owner, shutdown, archive, deletion
+  - 判断依据：每个服务都要有登记的负责人，新服务可能需要补登记，但未被点名
+- **lib_26/19/a2**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a3']）
+  - 问题：Write a restore test plan for the backups.
+  - 事实：The NAS uses ZFS with two mirrored drives and is named bunker.
+  - 关键词：storage, NAS, file server, disks, RAID, backup target
+  - 判断依据：备份目标是名为 bunker 的 ZFS 镜像 NAS，可写进计划，但不是必需
+- **lib_26/19/a21**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a3']）
+  - 问题：Write a restore test plan for the backups.
+  - 事实：The lab rule is that I do not experiment on the main server during working hours; I use the test VM instead. Changes to the router are scheduled for Saturday mornings. Before any experiment, I write a rollback plan in the notes. If an experiment causes an outage, I post in the household chat within fifteen minutes.
+  - 关键词：experiments, testing, change windows, rollback plan, outage, maintenance window
+  - 判断依据：做实验前要写回滚计划、工作时间不动主服务器，恢复测试可能适用
+- **lib_26/21/a4**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a20']）
+  - 问题：Update the ad blocking lists for this month.
+  - 事实：DNS for the home network runs on a Raspberry Pi with Pi-hole.
+  - 关键词：DNS, ad blocking, network names, domain resolver, small computer, adblock
+  - 判断依据：拦截列表在树莓派的 Pi-hole 上，执行更新时要用到；a20 已提到 Pi，是否还需 a4 有歧义
+- **lib_27/19/a5**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a20']）
+  - 问题：Составь список покупок на первые выходные месяца
+  - 事实：Соня не ест орехи: у неё аллергия на арахис.
+  - 关键词：аллергия, не ест, питание, allergy, еда, запрещённая еда
+  - 判断依据：Соня 花生过敏，是清单的排除项，是否必须召回有歧义
+- **lib_27/19/a6**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a20']）
+  - 问题：Составь список покупок на первые выходные месяца
+  - 事实：Артём с трёх лет ходит в группу полного дня. Он плохо переносит молоко: при нём не давать молочные продукты до обеда. Воспитатели знают про это, но проверяйте меню. Утренний сок и печенье детский сад выдаёт без молока. Врач сказал, что со временем аллергия может пройти, но проверять это без врача нельзя.
+  - 关键词：детский сад, питание, молочное, аллергия малыша, меню, садик
+  - 判断依据：Артём 不耐受牛奶，是清单的约束项，但没有具体替代品，是否必须召回有歧义
+- **lib_28/18/a1**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a14']）
+  - 问题：Schreib einen neuen öffentlichen Endpunkt für die Rechnungsliste.
+  - 事实：Das Backend ist in Kotlin geschrieben und läuft mit Spring Boot.
+  - 关键词：Backend, Serverseite, Programmiersprache, Framework, Dienst, JVM
+  - 判断依据：接口要用 Kotlin/Spring Boot 实现，但助手通常能从仓库看出
+- **lib_28/18/a9**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a14']）
+  - 问题：Schreib einen neuen öffentlichen Endpunkt für die Rechnungsliste.
+  - 事实：Jeder Pull Request braucht zwei Freigaben, und der Autor darf seine Änderung nicht selbst mergen. Änderungen an Abrechnung oder Authentifizierung benötigen zusätzlich die Freigabe von Jonas. Reviewer antworten innerhalb eines Werktags, liegende Pull Requests bekommen eine Erinnerung. Reine Dokumentationsänderungen dürfen mit einer Freigabe gemergt werden.
+  - 关键词：Code-Review, Freigabe, Merge, Pull Request, Reviewer, Review-Regeln
+  - 判断依据：账单属于计费，改动需 Jonas 额外批准，是流程提醒
+- **lib_28/18/a13**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a14']）
+  - 问题：Schreib einen neuen öffentlichen Endpunkt für die Rechnungsliste.
+  - 事实：Fehler werden an Sentry gemeldet; tritt derselbe Fehler mehr als fünfzigmal pro Stunde auf, wird ein Incident-Ticket eröffnet. Logs dürfen nie E-Mail-Adressen oder Kartennummern enthalten und müssen die Maskierungsfunktion nutzen. Während einer Analyse darf das Log-Level auf DEBUG gesetzt werden, es muss aber innerhalb einer Stunde zurückgesetzt werden. Fehlermeldungen an Clients verwenden die dokumentierten stabilen Fehlercodes.
+  - 关键词：Fehlerüberwachung, Alarm, Ausnahmen, Maskierung, Debugging, Fehlerbehandlung
+  - 判断依据：返回给客户端的错误要用稳定错误码、日志须脱敏，是相关约束
+- **lib_28/18/a19**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a14']）
+  - 问题：Schreib einen neuen öffentlichen Endpunkt für die Rechnungsliste.
+  - 事实：Die API-Dokumentation wird aus der OpenAPI-Spezifikation erzeugt und unter /docs veröffentlicht.
+  - 关键词：API-Doku, Schnittstellendoku, Referenz, Spezifikation, Dokumentationsseite, automatisch
+  - 判断依据：API 文档由 OpenAPI 规范生成，新接口要进规范，是相关约束
+- **lib_28/19/a9**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a3']）
+  - 问题：Schreib eine Migration, die eine Spalte in die Accounts-Tabelle einfügt.
+  - 事实：Jeder Pull Request braucht zwei Freigaben, und der Autor darf seine Änderung nicht selbst mergen. Änderungen an Abrechnung oder Authentifizierung benötigen zusätzlich die Freigabe von Jonas. Reviewer antworten innerhalb eines Werktags, liegende Pull Requests bekommen eine Erinnerung. Reine Dokumentationsänderungen dürfen mit einer Freigabe gemergt werden.
+  - 关键词：Code-Review, Freigabe, Merge, Pull Request, Reviewer, Review-Regeln
+  - 判断依据：Accounts 表可能属于认证/计费，改动需 Jonas 额外批准；是否适用不确定
+- **lib_28/20/a6**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a7']）
+  - 问题：Plane den Rollout eines neuen Dashboards.
+  - 事实：Deployments laufen in Containern auf einem Cluster, jede neue Version startet zuerst als Canary.
+  - 关键词：Deployment, Container, Cluster, Rollout, Release-Weg, Infrastruktur
+  - 判断依据：每个新版本先走金丝雀，a7 已含同样信息，a6 是否还需要有歧义
+- **lib_28/20/a17**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a7']）
+  - 问题：Plane den Rollout eines neuen Dashboards.
+  - 事实：Die Änderungen am Designsystem prüft die Frontend-Leitung, Sabine Roth.
+  - 关键词：Designsystem, UI-Review, Frontend-Leitung, Oberflächenprüfung, Designfragen, Design
+  - 判断依据：新仪表盘属前端，Sabine Roth 负责评审设计系统改动，可能需要她参与
+- **lib_28/22/a1**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a23']）
+  - 问题：Richte eine Health-Probe für den Billing-Worker ein.
+  - 事实：Das Backend ist in Kotlin geschrieben und läuft mit Spring Boot.
+  - 关键词：Backend, Serverseite, Programmiersprache, Framework, Dienst, JVM
+  - 判断依据：探针接口要用 Kotlin/Spring Boot 实现，但助手通常能从仓库看出
+- **lib_28/22/a9**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a23']）
+  - 问题：Richte eine Health-Probe für den Billing-Worker ein.
+  - 事实：Jeder Pull Request braucht zwei Freigaben, und der Autor darf seine Änderung nicht selbst mergen. Änderungen an Abrechnung oder Authentifizierung benötigen zusätzlich die Freigabe von Jonas. Reviewer antworten innerhalb eines Werktags, liegende Pull Requests bekommen eine Erinnerung. Reine Dokumentationsänderungen dürfen mit einer Freigabe gemergt werden.
+  - 关键词：Code-Review, Freigabe, Merge, Pull Request, Reviewer, Review-Regeln
+  - 判断依据：计费相关改动需要 Jonas 额外批准；加探针是否算计费改动不确定
+- **lib_29/21/a15**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a12']）
+  - 问题：来週の水曜日の夕方の予定を組んでください
+  - 事实：夕食は七時頃から食べ始めます。料理は由美が作り、私が皿洗いをします。さくらは陽太が食べ終わったら、食器を片付けるのを手伝います。週末に外出する人がいる場合、夕食は家にいる人が作ります。食卓ではスマートフォンを使わず、一日の良かったことを一つずつ話すのが家の決まりです。
+  - 关键词：夕食, 家事, 食事のルール, 皿洗い, 食卓, 習慣
+  - 判断依据：晚饭七点左右开始，是每天傍晚的固定项且与健身时间相撞，是否必须召回有歧义
+- **lib_29/21/a18**（任务；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a12']）
+  - 问题：来週の水曜日の夕方の予定を組んでください
+  - 事实：さくらは平日は夜九時までに寝ます。週末は三十分遅くまで起きていてもいいことになっています。寝る前に二十分本を読み、読み終わったらタブレットを使ってもいいです。明日テストがあっても、寝る時間は変えません。タブレットは夜九時には片付けます。
+  - 关键词：寝る時間, 生活リズム, 就寝, 読書, タブレット, 夜の習慣
+  - 判断依据：さくら平日九点前睡觉，是傍晚安排的边界，是否必须召回有歧义
+
+## 三（乙）、独立判断 UNCERTAIN，原标 NO：换说法问（23 对）
+
+- **lib_01/17/a7**（换说法问；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a24']）
+  - 问题：下学期小禾想参加科学社团，签字前我们得先想什么？
+  - 事实：程小禾每周二和周四下午四点半在钢琴教室上课。
+  - 关键词：钢琴课, 兴趣班, 放学后的课, piano lesson, 下午课外班, 练琴
+  - 判断依据：a24 要求确认与钢琴课不冲突，钢琴课时间(a7)能帮助实际核对，但问题只问签字前要想什么
+- **lib_03/14/a18**（换说法问；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a1']）
+  - 问题：总忘早上吃药，还能怎么记住？
+  - 事实：所有药都放在厨房上方的柜子里，儿童够不到。药盒按星期分格，每周日晚上由郑岚统一分装。过期的药不要直接扔进垃圾桶，要放进小区的回收箱。分装时如果发现药名模糊不清，先拍照发给药房确认。
+  - 关键词：药箱, 收纳, 过期药, 药品回收, pill organizer, 放药的地方
+  - 判断依据：按星期分格的药盒本身是防漏服手段，可用于建议，但不是必需
+- **lib_04/14/a2**（换说法问；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a15']）
+  - 问题：墨丸老躲床底，我要怎么把她弄出来？
+  - 事实：墨丸是两岁的黑猫，性格胆小，怕生人。她第一次见客人会躲进沙发下面，三个小时后才出来。家里来客人时最好把她关进卧室，等客人走了再放出来。她的胆小让她很少玩玩具，但她喜欢猫薄荷，每周可以给一小撮。
+  - 关键词：黑猫, 小猫, 胆小, black cat, 怕陌生人, 墨丸的个性
+  - 判断依据：墨丸胆小、喜欢猫薄荷，可作为引她出来的补充，但直接答案在 a15
+- **lib_05/14/a22**（换说法问；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a4']）
+  - 问题：查询老被同样的请求重复打，有啥现成的办法？
+  - 事实：服务的限流阈值是每秒一千次请求，超过后返回 429。客户端要实现指数退避，不能一直重试。限流规则写在网关配置里，修改它需要两人审批。大促前一周要提前把阈值调高，并通知运维。
+  - 关键词：限流, 请求频率, rate limit, 重试, 网关, 大促
+  - 判断依据：‘同样的请求重复打’也可理解为客户端重试，此时限流和退避规则相关
+- **lib_07/17/a7**（换说法问；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a18']）
+  - 问题：这周老板想看进度，我该准备啥？
+  - 事实：每次实验都要在实验平台登记，包括超参数、数据版本、随机种子和指标结果。没有登记的实验不进入周会讨论。实验名称统一格式为日期加简短描述。失败的实验也要保留记录，并写一句失败的原因。
+  - 关键词：实验记录, 登记, 超参数, experiment tracking, 随机种子, 周会
+  - 判断依据：未登记的实验不进周会，准备进度时相关，但不是直接答案
+- **lib_12/17/a3**（换说法问；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a23']）
+  - 问题：项目可能要延期，我该怎么跟客户说？
+  - 事实：晨光健身的姚总对价格敏感，每次报价都会要求降价，所以报价时要预留百分之十的空间。姚总不接受按小时计费，只能按项目总价签。他很在意交付日期，延期一天他会要求扣款。跟他开会时最好准备两页的材料，他不看太长的文档。
+  - 关键词：报价, 价格谈判, 议价, 客户性格, 付款方式, 交付日期
+  - 判断依据：若客户是姚总，延期一天会被要求扣款；消息没说是哪位客户
+- **lib_13/14/a6**（换说法问；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a4']）
+  - 问题：最近老觉得写的东西太啰嗦，怎么改？
+  - 事实：每篇文章的字数控制在一千八百到两千二百字之间，超过的部分要砍掉，不能用注释补偿。引用别人的句子不超过两句，每句不超过五十字，并且要在文末列出出处。涉及具体数据的段落要核对原始来源，不能只引用二手报道。
+  - 关键词：字数, 篇幅, 引用, 出处, 注释, 原始来源
+  - 判断依据：字数上限两千二、超出要砍，也与啰嗦相关，但更偏篇幅规则
+- **lib_14/14/a10**（换说法问；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a19']）
+  - 问题：这个知识点我卡了好久，我该先干啥？
+  - 事实：学习进度表放在共享的表格里，每个模块要标注计划时间、实际完成时间和理解程度。理解程度分三档：已掌握、基本懂、还没懂。连续两周标注“还没懂”的模块，要单独约苗老师讨论。进度表每个周日晚上更新一次。
+  - 关键词：进度表, 进度, 学习记录, tracker, 掌握程度, 进展
+  - 判断依据：连续两周‘还没懂’要单独约苗老师；‘卡了好久’是否已触发这条不确定
+- **lib_14/15/a4**（换说法问；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a24']）
+  - 问题：我的计划好像不现实了，该找谁、怎么调？
+  - 事实：我的导师是苗老师，她每两周一次一对一面谈，时间在周四下午。
+  - 关键词：导师, 指导老师, 面谈, mentor, 约谈, 研究指导
+  - 判断依据：要找的人是苗老师，她两周一次周四下午面谈的时间有助于‘怎么找’，但规则本身在 a24
+- **lib_15/15/a16**（换说法问；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a19']）
+  - 问题：出去玩想省钱，我每天要做什么？
+  - 事实：行程里的餐厅最好提前订，尤其是周末的晚餐。我不吃路边的摊位，除非有朋友推荐。点餐时要先问推荐菜，不要点太多，剩饭在旅行中是浪费。每次吃饭的预算不超过一百五十元，超出就换一家。
+  - 关键词：餐厅, 吃饭, 美食, 订餐, 饮食, 点菜
+  - 判断依据：每顿饭不超过一百五十元也是每天的省钱规矩，但主体是餐厅选择
+- **lib_16/17/a17**（换说法问；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a3']）
+  - 问题：我怕以后用钱紧，该怎么留点底？
+  - 事实：我的年终奖原则上不进日常账户，全部转进应急金。
+  - 关键词：年终奖, 奖金, 收入去向, 年底, 额外收入, 一次性收入
+  - 判断依据：年终奖全部转进应急金是现成的‘留底’办法，但不是直接答案
+- **lib_17/14/a3**（换说法问；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a14']）
+  - 问题：车一踩刹车有声音，是不是该换了？
+  - 事实：汽车的质保期是三年或十万公里，以先到者为准。质保内的维修必须去四店，自己去小店修会失去保修。轮胎、电瓶和刹车片不在质保范围内。保修的凭证是车辆的购车发票，发票要和保修卡放在一起。
+  - 关键词：质保, 保修, 保修期, warranty, 厂家保修, 售后
+  - 判断依据：刹车片不在质保范围内，对换不换、去哪换有用，但不是直接答案
+- **lib_18/15/a4**（换说法问；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a16']）
+  - 问题：家里的菜总是剩很多，怎么办？
+  - 事实：每周日下午的采购，我会先看冰箱里还有什么，再列清单。鸡蛋和豆腐是固定要买的，蔬菜挑当季的，价格贵的菜不买。肉类一次不买超过三天的量。采购回来后，先分类放进冰箱，生的放下层。
+  - 关键词：采购, 超市, 买菜, 购物, 周日, 食材清单
+  - 判断依据：采购时先看冰箱、肉不超过三天的量，可从源头减少剩菜，但不是直接答案
+- **lib_18/16/a17**（换说法问；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a2']）
+  - 问题：我想给丁乐做份不带肉的晚饭，咋安排？
+  - 事实：丁乐对辣椒没有特别的要求，但她讨厌太甜的甜品。
+  - 关键词：辣, 甜品, 甜度, 口味, 饮食喜好, 甜
+  - 判断依据：丁乐对辣没要求、讨厌太甜，可用于配菜，但消息只说不带肉
+- **lib_22/14/a4**（换说法问；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a5']）
+  - 问题：Users keep typing in the search box and it's slow. What should I build on?
+  - 事实：Hot read queries are cached in Redis for ten minutes by default.
+  - 关键词：caching, slow queries, hot reads, cache TTL, read speed, memory cache
+  - 判断依据：热点读查询走 Redis 缓存也可缓解搜索慢，但主答案是 a5
+- **lib_25/16/a5**（换说法问；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a18']）
+  - 问题：I have a big methods paper idea. Who signs off on it?
+  - 事实：Dr. Elena Vasquez is the principal investigator and signs off on all grant reports.
+  - 关键词：PI, principal investigator, boss, grants, sign-off, supervisor
+  - 判断依据：‘signs off’字面上对应 PI 签批，但 a5 说的是基金报告而非论文
+- **lib_25/16/a24**（换说法问；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a18']）
+  - 问题：I have a big methods paper idea. Who signs off on it?
+  - 事实：New projects need a one-page plan that lists the question, the expected outcome, the equipment, and the budget. The plan is reviewed at the next lab meeting. If a project is dropped, the data and notes are archived in the project folder. Students must update the plan every semester with a short status note.
+  - 关键词：project plan, new project, proposal, budget, review, archive
+  - 判断依据：若把‘论文点子’当新项目，则需要一页计划并在组会上评审
+- **lib_26/14/a13**（换说法问；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a5']）
+  - 问题：Why can't I reach my dashboard from my phone when I'm away from home?
+  - 事实：Public domains point to the home IP through a dynamic DNS record that updates every fifteen minutes. If the IP changes, the old record stays cached for an hour. Certificates for public domains are issued through the DNS challenge. Never publish internal hostnames in public DNS.
+  - 关键词：dynamic IP, domain, hostnames, public DNS, record update, IP address
+  - 判断依据：动态 DNS 的 IP 变更缓存一小时也可能导致连不上，但主因是 a5
+- **lib_26/15/a2**（换说法问；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a18']）
+  - 问题：A drive is starting to make clicking noises. What should I do?
+  - 事实：The NAS uses ZFS with two mirrored drives and is named bunker.
+  - 关键词：storage, NAS, file server, disks, RAID, backup target
+  - 判断依据：NAS 是两盘镜像，决定坏一块盘的风险和换盘做法，但不确定响的是哪块盘
+- **lib_26/15/a3**（换说法问；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a18']）
+  - 问题：A drive is starting to make clicking noises. What should I do?
+  - 事实：Backups run nightly at 2 a.m. to the NAS, and a weekly copy goes to an offsite cloud bucket. Retention is thirty daily snapshots and twelve monthly ones. Restore tests happen every quarter on a spare VM. A backup does not count until a restore has been tested.
+  - 关键词：backups, snapshots, restore test, disaster recovery, offsite, retention
+  - 判断依据：换盘前确认备份可恢复是合理步骤，但未被问到
+- **lib_26/17/a23**（换说法问；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a21']）
+  - 问题：I'm planning a risky config change. Where should I test it?
+  - 事实：Old laptops are used as spare test machines and are wiped every six months.
+  - 关键词：old laptops, spare machines, test hardware, wipe, reuse, devices
+  - 判断依据：旧笔记本也是备用测试机，同样回答‘在哪测’，但规矩主条是 a21
+- **lib_28/14/a4**（换说法问；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a5']）
+  - 问题：Die Suche im Shop ist träge, worauf sollte ich aufbauen?
+  - 事实：Häufige Leseabfragen werden standardmäßig zehn Minuten im Cache gehalten.
+  - 关键词：Cache, Abfragen, Performance, Zwischenspeicher, Lesezugriffe, Caching
+  - 判断依据：高频读查询缓存十分钟也可缓解搜索慢，但主答案是 a5
+- **lib_29/16/a7**（换说法问；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a24']）
+  - 问题：さくらが新しいクラブに入りたいと言っています。何を確認すればいい？
+  - 事实：さくらは火曜日と木曜日の夕方六時にピアノ教室に通っています。
+  - 关键词：ピアノ, 習い事, 稽古, 教室, 放課後, お稽古
+  - 判断依据：a24 要求确认与钢琴课不冲突，钢琴课时间(a7)能帮助实际核对，但问题只问要确认什么
+
+## 三（乙）、独立判断 UNCERTAIN，原标 NO：直接问（9 对）
+
+- **lib_02/5/a21**（直接问；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a6']）
+  - 问题：晚上十一点后门怎么进？
+  - 事实：公寓的大门备用钥匙存放在门卫室，只有在紧急情况下才能使用。
+  - 关键词：备用钥匙, 门卫, spare key, 紧急进门, 钥匙备份, 锁门
+  - 判断依据：备用钥匙仅限紧急情况，可作为没带门卡时的补充，但问题的直接答案在 a6
+- **lib_06/6/a22**（直接问；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a17']）
+  - 问题：图标要用什么格式
+  - 事实：首屏加载的图片要用懒加载，并且要预留占位尺寸，避免页面跳动。轮播图最多只能放五张，超过就要做成手动翻页。图标字体已经废弃，新页面不要再引用，统一换成 SVG。旧页面如果有改动，顺手替换，不单独开任务。
+  - 关键词：懒加载, 首屏, 占位, 轮播, 页面跳动, 性能优化
+  - 判断依据：a22 里也写了图标字体废弃、统一换 SVG，含所问信息，但主体是首屏图片规则
+- **lib_11/0/a14**（直接问；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a1']）
+  - 问题：侯明负责什么？
+  - 事实：江薇和施航之间的需求评审，由侯明主持。
+  - 关键词：需求评审, 会议主持, 谁主持, review meeting, 争议, 沟通协调
+  - 判断依据：侯明主持需求评审，也属于他‘负责什么’，但角色主条是 a1
+- **lib_11/2/a13**（直接问；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a3']）
+  - 问题：施航负责什么？
+  - 事实：项目里的代码仓库和设计文件，由施航负责权限设置。新人加入时，需要在群里说明负责的模块，施航统一开通权限。离开团队的成员，权限要在最后一天下班前回收。外部合作方的访问权限最多三十天，到期自动关闭。
+  - 关键词：权限, 访问, 账号开通, access, 离职, 外部访问
+  - 判断依据：施航负责仓库和设计文件的权限设置，也属于他‘负责什么’，但角色主条是 a3
+- **lib_16/0/a5**（直接问；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a1']）
+  - 问题：工资卡是干什么用的？
+  - 事实：房贷每月十五号从工资卡自动扣款。
+  - 关键词：房贷, 按揭, 月供, 还贷, 扣款日, 房子还款
+  - 判断依据：房贷每月从工资卡自动扣款，也是工资卡的实际用途，但直接答案在 a1
+- **lib_19/3/a19**（直接问；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a4']）
+  - 问题：游戏存档放哪里？
+  - 事实：游戏存档要分文件夹，每个游戏一个，名字写上日期和进度简述。重要的节点（比如打完大boss）要单独存一份，不要只覆盖。删除存档前，要先确认网盘里有备份。陆野的存档由他自己管理，我不碰。
+  - 关键词：存档管理, 文件夹, 重要节点, 备份, 覆盖, 删除存档
+  - 判断依据：存档按游戏分文件夹也是‘放哪里’的一部分，但直接答案是 a4 的网盘同步文件夹
+- **lib_23/8/a21**（直接问；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a15']）
+  - 问题：When do you take on new clients?
+  - 事实：I only accept clients referred by people I know, or via my inbound form.
+  - 关键词：referrals, inbound, new leads, intake form, lead source, word of mouth
+  - 判断依据：只接推荐或表单来的客户是接新客户的条件之一，但所问是‘什么时候’
+- **lib_24/1/a5**（直接问；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a2']）
+  - 问题：How should answers be ordered?
+  - 事实：If an answer runs past three screens, open with a three-line summary.
+  - 关键词：summary, long answers, length, tl;dr, brief version, too long
+  - 判断依据：超过三屏先给三行摘要也涉及回答的先后顺序，但主条是 a2
+- **lib_25/1/a11**（直接问；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a1']）
+  - 问题：How do I book the confocal microscope?
+  - 事实：Equipment bookings must be cancelled at least a day ahead, or they count as no-shows.
+  - 关键词：booking cancel, no-show, scheduling rules, reservations, cancellation, equipment rules
+  - 判断依据：取消须提前一天否则算爽约，是预约的配套规则，但所问是怎么订
+
+## 三（乙）、独立判断 UNCERTAIN，原标 NO：一问两条（15 对）
+
+- **lib_03/12/a22**（一问两条；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a4', 'a9']）
+  - 问题：我的过敏和头痛分别要注意什么？
+  - 事实：郑岚在某些情况下不能开车：服用镇静类药物的当天，或者头痛剧烈时。出门前要确认药效过了，如果还没过，请别人接送。驾照的体检证明每五年换一次，换证前要先到社区体检点测视力。
+  - 关键词：开车, 驾驶, 镇静药, driving restriction, 驾照, 出门交通
+  - 判断依据：头痛剧烈时不能开车，也属于头痛注意事项，但主体是开车限制
+- **lib_04/13/a4**（一问两条；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a15', 'a19']）
+  - 问题：年糕和墨丸的碗分别怎么放，墨丸的碗是什么材质？
+  - 事实：年糕每天吃两顿猫粮，早上七点和晚上七点各一次，粮要用定量的小碗盛，不能无限量放。它有轻微的肾脏问题，所以湿粮只在周末加一次。喝水的碗放在窗台边，每天换水。如果它连续两天不吃东西，要马上联系兽医。
+  - 关键词：喂食, 猫粮, 饮食量, cat food, 湿粮, 喂猫规矩
+  - 判断依据：a4 写了年糕的水碗放在窗台边，和‘碗怎么放’沾边，但主体是喂食规矩
+- **lib_06/10/a20**（一问两条；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a10', 'a11']）
+  - 问题：宋雨和陈默分别管什么、什么时候能找？
+  - 事实：国际化文案统一放在 locales 目录，支持中文和英文两种语言，新增文案必须两种语言同时提交。不能在代码里写死中文字符串。翻译由宋雨负责校对，校对完才能合并。如果翻译没有完成，可以先用英文占位，但要在任务里标记。
+  - 关键词：多语言, 翻译, 文案, i18n, 语言包, 本地化
+  - 判断依据：宋雨负责翻译校对，也属于她‘管什么’，但该条主体是国际化规范
+- **lib_06/10/a23**（一问两条；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a10', 'a11']）
+  - 问题：宋雨和陈默分别管什么、什么时候能找？
+  - 事实：前端的依赖包由陈默统一升级，每个月只升一次。
+  - 关键词：依赖升级, npm包, 升级频率, 依赖包, 版本, packages
+  - 判断依据：陈默统一升级依赖，也属于他‘管什么’，但角色主条是 a10
+- **lib_06/10/a24**（一问两条；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a10', 'a11']）
+  - 问题：宋雨和陈默分别管什么、什么时候能找？
+  - 事实：新功能上线前要在 staging 环境让宋雨验收，验收通过后才能发布到生产。验收时要对照设计稿逐像素检查，偏差超过两像素就要返工。验收单写在项目看板的“待验收”列里，由宋雨本人勾选。
+  - 关键词：验收, 上线前, staging, 设计还原, 验收单, 看板
+  - 判断依据：宋雨负责 staging 验收，也属于她‘管什么’，但角色主条是 a11
+- **lib_07/12/a13**（一问两条；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a16', 'a21']）
+  - 问题：新特征和手机号字段能不能直接用？
+  - 事实：特征里不能用工单的关闭相关字段，因为预测时拿不到它们。
+  - 关键词：特征泄漏, 穿越, future leakage, 不能用的字段, 预测时拿不到, 字段限制
+  - 判断依据：关闭相关字段不能做特征，也是‘新特征能不能直接用’的限制之一，但没被点名
+- **lib_08/10/a3**（一问两条；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a7', 'a8']）
+  - 问题：邹婷和杜明分别负责什么？
+  - 事实：备份恢复演练每季度做一次，由杜明主持。演练时要把备份还原到独立的测试环境，计时并记录恢复时间。如果恢复超过两小时，要写一份改进方案，下一季度再演练。从来没有演练过的备份，不算有效备份。
+  - 关键词：恢复演练, 灾备, 还原, disaster recovery, 恢复时间, 演练
+  - 判断依据：杜明主持季度恢复演练，也属于他‘负责什么’，但角色主条是 a7
+- **lib_08/10/a24**（一问两条；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a7', 'a8']）
+  - 问题：邹婷和杜明分别负责什么？
+  - 事实：每个月的月底要做一次成本复盘，由杜明汇总云资源账单。闲置的虚拟机超过两周就要关闭，恢复前要重新申请。复盘结果发在运维群，并附上节省的金额和下个月的预算。如果某项支出连续三个月超标，要单独写一份说明，由杜明决定是否保留。
+  - 关键词：成本, 账单, 云费用, 资源浪费, 预算, 闲置资源
+  - 判断依据：杜明汇总月度成本复盘，也属于他‘负责什么’，但角色主条是 a7
+- **lib_09/10/a19**（一问两条；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a1', 'a2']）
+  - 问题：我的编辑器和终端分别用什么？
+  - 事实：终端默认启动 PowerShell 7，不用旧版。
+  - 关键词：shell, 终端默认, 脚本环境, 启动终端, 命令行解释器, 默认shell
+  - 判断依据：终端默认启动 PowerShell 7 也可算‘终端用什么’的一部分，但所问更像终端软件
+- **lib_12/13/a17**（一问两条；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a1', 'a2']）
+  - 问题：柳经理和范女士分别习惯什么沟通方式？
+  - 事实：柳经理喜欢先看视觉稿，再谈功能。
+  - 关键词：视觉稿, 沟通顺序, 客户习惯, 先看设计, 偏好, 功能讨论
+  - 判断依据：柳经理喜欢先看视觉稿再谈功能，也是沟通习惯，但所问更像沟通渠道
+- **lib_15/12/a7**（一问两条；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a3', 'a16']）
+  - 问题：酒店和餐厅分别怎么选？
+  - 事实：何蕊喜欢住有阳台的房间，最好能看到海或山。
+  - 关键词：房型, 阳台, 景观, 房间朝向, 看风景, 住宿偏好
+  - 判断依据：何蕊想要带阳台、看海或山的房间，若与她同行会影响选酒店，但消息没提同行人
+- **lib_16/10/a5**（一问两条；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a1', 'a3']）
+  - 问题：工资卡和应急金分别是干什么用的？
+  - 事实：房贷每月十五号从工资卡自动扣款。
+  - 关键词：房贷, 按揭, 月供, 还贷, 扣款日, 房子还款
+  - 判断依据：房贷每月从工资卡自动扣款，也是工资卡的实际用途，但直接答案在 a1
+- **lib_17/12/a2**（一问两条；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a14', 'a19']）
+  - 问题：车的刹车和轮胎分别怎么检查？
+  - 事实：汽车的保养周期是每一万公里或半年做一次，以先到者为准。机油用全合成，每次保养都要换机滤。刹车油每两年换一次，换的时候要检查刹车片厚度。空调滤芯夏天前要换，过了夏天可以不换。保养记录要保存在车里的小本子上。
+  - 关键词：保养, 机油, 周期, 维护, 刹车油, 养车
+  - 判断依据：a2 里有换刹车油时检查刹车片厚度，也含刹车检查信息，但主体是保养周期
+- **lib_18/11/a2**（一问两条；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a5', 'a17']）
+  - 问题：沈帆和丁乐在口味上分别有什么忌讳？
+  - 事实：丁乐吃素，周三和周六的晚饭要做纯素的。
+  - 关键词：素食, 吃素, 纯素, 饮食偏好, 周末晚饭, 蔬食
+  - 判断依据：丁乐吃素算不算‘口味上的忌讳’有歧义
+- **lib_18/11/a21**（一问两条；原标 NO，独立判断 UNCERTAIN；该消息原标目标 ['a5', 'a17']）
+  - 问题：沈帆和丁乐在口味上分别有什么忌讳？
+  - 事实：饭后水果在家都是切好放在冰箱里，丁乐要求不吃进口的。
+  - 关键词：水果, 饭后, 切块, 进口水果, 零食, 甜点
+  - 判断依据：丁乐不吃进口水果算不算‘口味上的忌讳’有歧义
+
+## 三（乙）、独立判断 UNCERTAIN，原标 NO：库里没有答案（8 对）
+
+- **lib_03/29/a1**（库里没有答案；原标 NO，独立判断 UNCERTAIN；该消息原标目标 无）
+  - 问题：郑岚的头发为什么掉得厉害？
+  - 事实：郑岚每天早上空腹吃一片甲状腺素片。
+  - 关键词：甲状腺, 早上吃药, 空腹服药, thyroid pill, 每日用药, 晨间药
+  - 判断依据：库里没有脱发的直接事实，但甲状腺问题是脱发常见原因，理想助手可能会用到
+- **lib_03/29/a5**（库里没有答案；原标 NO，独立判断 UNCERTAIN；该消息原标目标 无）
+  - 问题：郑岚的头发为什么掉得厉害？
+  - 事实：郑岚的甲状腺药要在起床后半小时内吃，且与早餐、咖啡、钙片之间要相隔四小时。吃完药后要等半小时再吃饭。如果漏服，当天补吃，不要一次吃两片。医生说每个季度要抽血一次，检查促甲状腺激素的水平。
+  - 关键词：服药间隔, 漏服, 咖啡, 抽血检查, 甲状腺功能, 药物相互作用
+  - 判断依据：同 a1：季度查促甲状腺激素与脱发原因可能相关，属推断
+- **lib_04/27/a7**（库里没有答案；原标 NO，独立判断 UNCERTAIN；该消息原标目标 无）
+  - 问题：豆包上次打疫苗是哪天？
+  - 事实：每只动物的疫苗记录都放在宠物医院的小册子里。年糕的狂犬疫苗每年四月打一次，豆包的每年要做两种疫苗，分别在春秋两季。墨丸的疫苗在她满两岁时已经全部完成，之后只需每年做一次体检。换医院时要带上小册子，原来的医院会给复印件。
+  - 关键词：疫苗, 打针, vaccine, 免疫, 接种记录, 宠物本
+  - 判断依据：[冲突] 记忆没有上次接种的具体日期，但写了豆包春秋两季各一次、记录在医院小册子里；理想助手会用它指路，strict 字面不含所问信息
+- **lib_05/29/a7**（库里没有答案；原标 NO，独立判断 UNCERTAIN；该消息原标目标 无）
+  - 问题：前端的同学几点发版？
+  - 事实：生产发布只在周二和周四的上午十点到十二点之间进行，其他时间不发。紧急修复可以例外，但需要韩涛在群里确认，并且要写一条事故说明。发布后要盯监控半小时，错误率超过千分之一就回滚。发布说明统一写在 wiki 的发布日志页面。
+  - 关键词：发布窗口, 上线时间, 紧急修复, hotfix, 回滚条件, 发布日志
+  - 判断依据：生产发布窗口可能同样约束前端，但本库记的是后端团队规范，是否适用无法确定
+- **lib_09/26/a1**（库里没有答案；原标 NO，独立判断 UNCERTAIN；该消息原标目标 无）
+  - 问题：我的 Vim 插件装了几个？
+  - 事实：编辑器用 Neovim，配置放在 dotfiles 仓库里。
+  - 关键词：编辑器, vim, 文本编辑, 配置文件, editor, 写代码的工具
+  - 判断依据：[冲突] 记忆没有插件数量，但写了 Neovim 配置在 dotfiles 仓库，理想助手可据此去查；strict 字面不含所问信息
+- **lib_11/25/a24**（库里没有答案；原标 NO，独立判断 UNCERTAIN；该消息原标目标 无）
+  - 问题：龚悦的客户里哪个最大？
+  - 事实：龚悦负责的客户名单在共享表格里，任何人都不能私下联系客户，除非经过她同意。跟客户的承诺一定要记录到表格的备注栏。如果客户提出超出范围的要求，要先告诉侯明，由他判断是否接受，不能直接答应。
+  - 关键词：客户, 名单, 承诺, 对外沟通, 超范围, 客户要求
+  - 判断依据：[冲突] 记忆没有哪个客户最大，但写了客户名单在共享表格里，理想助手可据此指路；strict 字面不含所问信息
+- **lib_19/25/a22**（库里没有答案；原标 NO，独立判断 UNCERTAIN；该消息原标目标 无）
+  - 问题：我下个月会不会买新主机？
+  - 事实：每年的九月是我的“硬件升级季”，升级的优先顺序是：先换显示器，再换显卡，最后才考虑内存。预算超过五千元的升级要先写到计划里，并和陆野讨论是否值得。旧硬件不要直接扔，留给家里的老电脑当备用。
+  - 关键词：升级, 预算, 硬件计划, 换新, 旧硬件, 优先级
+  - 判断依据：[冲突] 这是无法回答的预测题，但记忆里有每年九月硬件升级季和优先顺序，理想助手可据此说明目前的计划；strict 字面不含所问信息
+- **lib_25/29/a10**（库里没有答案；原标 NO，独立判断 UNCERTAIN；该消息原标目标 无）
+  - 问题：When does Ines plan to finish her PhD?
+  - 事实：Ines is a third-year PhD student.
+  - 关键词：PhD student, doctoral student, grad student, her project, thesis, research focus
+  - 判断依据：[冲突] 记忆没有毕业计划，只有‘博士三年级’，可据此粗略推断但不含所问信息
+
+## 四、一问多条：原标已有目标，独立判断认为还有其他适用事实的消息
+
+只列原标至少有一个目标的消息。“另判 YES”是原标 NO 而独立判断 YES 的事实，“另判 UNCERTAIN”同理。
+
+- lib_01/17（换说法问）原标 ['a24']；另判 YES 无；另判 UNCERTAIN ['a7']｜下学期小禾想参加科学社团，签字前我们得先想什么？
+- lib_01/18（任务）原标 ['a9', 'a16']；另判 YES 无；另判 UNCERTAIN ['a7']｜小禾下周二要请假，帮我起草一条给老师的消息
+- lib_01/19（任务）原标 ['a20']；另判 YES ['a6']；另判 UNCERTAIN ['a5']｜帮我给下个月的大采购列个清单，别漏了东西。
+- lib_02/5（直接问）原标 ['a6']；另判 YES 无；另判 UNCERTAIN ['a21']｜晚上十一点后门怎么进？
+- lib_02/19（任务）原标 ['a23']；另判 YES 无；另判 UNCERTAIN ['a14']｜帮我买点零食放在大家都能吃的地方，选一下
+- lib_02/20（任务）原标 ['a22']；另判 YES 无；另判 UNCERTAIN ['a6', 'a13']｜周末我想办个小聚会，帮我安排一下时间并通知邻居
+- lib_02/22（任务）原标 ['a11', 'a24']；另判 YES ['a10']；另判 UNCERTAIN ['a4']｜段嘉搬走后的分摊帮我算一下，按实际天数结算。
+- lib_03/0（直接问）原标 ['a1']；另判 YES ['a5']；另判 UNCERTAIN 无｜甲状腺药我是空腹吃吗？
+- lib_03/11（一问两条）原标 ['a1', 'a3']；另判 YES ['a5']；另判 UNCERTAIN 无｜郑岚的甲状腺药和郑国华的降压药，分别什么时候吃？
+- lib_03/12（一问两条）原标 ['a4', 'a9']；另判 YES 无；另判 UNCERTAIN ['a22']｜我的过敏和头痛分别要注意什么？
+- lib_03/14（换说法问）原标 ['a1']；另判 YES ['a5']；另判 UNCERTAIN ['a18']｜总忘早上吃药，还能怎么记住？
+- lib_03/19（任务）原标 ['a13']；另判 YES ['a3']；另判 UNCERTAIN ['a15']｜帮我写一条给药房的备药请求，郑国华的药快没了
+- lib_03/21（任务）原标 ['a10', 'a15']；另判 YES 无；另判 UNCERTAIN ['a4']｜帮我列一份下次去医院要带的东西清单，我要看内科
+- lib_03/23（任务）原标 ['a3', 'a13']；另判 YES 无；另判 UNCERTAIN ['a24']｜帮我给郑国华写一份一周饮食和吃药的时间表，要避开他不能吃的水果
+- lib_04/13（一问两条）原标 ['a15', 'a19']；另判 YES 无；另判 UNCERTAIN ['a4']｜年糕和墨丸的碗分别怎么放，墨丸的碗是什么材质？
+- lib_04/14（换说法问）原标 ['a15']；另判 YES 无；另判 UNCERTAIN ['a2']｜墨丸老躲床底，我要怎么把她弄出来？
+- lib_04/19（任务）原标 ['a5']；另判 YES 无；另判 UNCERTAIN ['a2']｜帮我写一条给宠物店的洗澡预约，墨丸要做美容
+- lib_04/23（任务）原标 ['a18']；另判 YES ['a8']；另判 UNCERTAIN 无｜年糕要去做体检，帮我订一下，检查前需要注意什么，告诉我
+- lib_05/10（一问两条）原标 ['a15', 'a16']；另判 YES ['a3']；另判 UNCERTAIN 无｜韩涛和罗敏分别是什么角色、什么时候能找？
+- lib_05/14（换说法问）原标 ['a4']；另判 YES 无；另判 UNCERTAIN ['a22']｜查询老被同样的请求重复打，有啥现成的办法？
+- lib_05/19（任务）原标 ['a3']；另判 YES 无；另判 UNCERTAIN ['a2', 'a9', 'a16']｜给订单表加一个新字段，帮我写迁移
+- lib_05/20（任务）原标 ['a23']；另判 YES 无；另判 UNCERTAIN ['a1']｜帮我给新接口加上健康检查，接 K8s 探活
+- lib_05/21（任务）原标 ['a10']；另判 YES 无；另判 UNCERTAIN ['a1']｜给这个新接口补单元测试，覆盖率要过线
+- lib_05/22（任务）原标 ['a13']；另判 YES 无；另判 UNCERTAIN ['a12']｜帮我在登录接口的日志里加上用户手机号，方便排查
+- lib_06/6（直接问）原标 ['a17']；另判 YES 无；另判 UNCERTAIN ['a22']｜图标要用什么格式
+- lib_06/10（一问两条）原标 ['a10', 'a11']；另判 YES ['a19']；另判 UNCERTAIN ['a20', 'a23', 'a24']｜宋雨和陈默分别管什么、什么时候能找？
+- lib_06/18（任务）原标 ['a22']；另判 YES 无；另判 UNCERTAIN ['a3', 'a8']｜给商品详情页加一个轮播图，放八张图
+- lib_06/19（任务）原标 ['a6']；另判 YES 无；另判 UNCERTAIN ['a1']｜新加一个会员中心页面，帮我把目录和路由搭起来
+- lib_06/21（任务）原标 ['a3', 'a5']；另判 YES 无；另判 UNCERTAIN ['a9']｜帮我给新的登录按钮写样式
+- lib_06/23（任务）原标 ['a7']；另判 YES 无；另判 UNCERTAIN ['a2']｜帮我准备一下下周的移动端内测包
+- lib_07/10（一问两条）原标 ['a9', 'a10']；另判 YES ['a24']；另判 UNCERTAIN 无｜贺一鸣和许晓分别是什么角色？
+- lib_07/12（一问两条）原标 ['a16', 'a21']；另判 YES 无；另判 UNCERTAIN ['a13']｜新特征和手机号字段能不能直接用？
+- lib_07/17（换说法问）原标 ['a18']；另判 YES 无；另判 UNCERTAIN ['a7']｜这周老板想看进度，我该准备啥？
+- lib_07/18（任务）原标 ['a21']；另判 YES 无；另判 UNCERTAIN ['a2', 'a13']｜给这个工单数据集加一个新特征，比如工单长度
+- lib_08/10（一问两条）原标 ['a7', 'a8']；另判 YES 无；另判 UNCERTAIN ['a3', 'a24']｜邹婷和杜明分别负责什么？
+- lib_08/18（任务）原标 ['a17', 'a18']；另判 YES 无；另判 UNCERTAIN ['a7', 'a22']｜帮我写一份变更单，给服务器加一个新的防火墙端口
+- lib_09/10（一问两条）原标 ['a1', 'a2']；另判 YES 无；另判 UNCERTAIN ['a19']｜我的编辑器和终端分别用什么？
+- lib_09/18（任务）原标 ['a3', 'a5']；另判 YES 无；另判 UNCERTAIN ['a6']｜帮我起一个新的 Python 项目，把环境搭起来
+- lib_09/22（任务）原标 ['a23']；另判 YES 无；另判 UNCERTAIN ['a8']｜帮我设一个每天的待办清单模板
+- lib_09/23（任务）原标 ['a17']；另判 YES ['a2']；另判 UNCERTAIN 无｜帮我配置一下新终端的字体和字号
+- lib_11/0（直接问）原标 ['a1']；另判 YES 无；另判 UNCERTAIN ['a14']｜侯明负责什么？
+- lib_11/2（直接问）原标 ['a3']；另判 YES 无；另判 UNCERTAIN ['a13']｜施航负责什么？
+- lib_11/19（任务）原标 ['a6']；另判 YES 无；另判 UNCERTAIN ['a4']｜帮我起草一下本周例会的议题
+- lib_11/23（任务）原标 ['a14', 'a19']；另判 YES ['a2']；另判 UNCERTAIN 无｜帮我起草一份发给江薇的需求说明
+- lib_12/13（一问两条）原标 ['a1', 'a2']；另判 YES 无；另判 UNCERTAIN ['a17']｜柳经理和范女士分别习惯什么沟通方式？
+- lib_12/17（换说法问）原标 ['a23']；另判 YES 无；另判 UNCERTAIN ['a3']｜项目可能要延期，我该怎么跟客户说？
+- lib_12/18（任务）原标 ['a3', 'a6']；另判 YES 无；另判 UNCERTAIN ['a12', 'a22']｜给晨光健身报一个新网站的价格
+- lib_12/19（任务）原标 ['a15']；另判 YES ['a11']；另判 UNCERTAIN 无｜帮我写一份远山书店的验收清单
+- lib_12/20（任务）原标 ['a1', 'a17']；另判 YES 无；另判 UNCERTAIN ['a7', 'a13']｜帮我写一条给柳经理的确认消息，修改内容要他确认
+- lib_12/23（任务）原标 ['a3']；另判 YES 无；另判 UNCERTAIN ['a12']｜帮我给姚总准备一份材料
+- lib_13/14（换说法问）原标 ['a4']；另判 YES 无；另判 UNCERTAIN ['a6']｜最近老觉得写的东西太啰嗦，怎么改？
+- lib_13/18（任务）原标 ['a3']；另判 YES 无；另判 UNCERTAIN ['a5', 'a9']｜帮我起草一篇新文章的标题，关于一本旧书，别太长
+- lib_13/19（任务）原标 ['a5', 'a15']；另判 YES ['a4']；另判 UNCERTAIN 无｜帮我给新文章想个开场，别用段子
+- lib_13/20（任务）原标 ['a22']；另判 YES 无；另判 UNCERTAIN ['a2']｜帮我安排下个季度的直播分享会预告
+- lib_13/22（任务）原标 ['a16']；另判 YES ['a4', 'a6', 'a15']；另判 UNCERTAIN ['a3', 'a5']｜帮我写一篇推荐书的书评，结论要按规则给
+- lib_14/14（换说法问）原标 ['a19']；另判 YES 无；另判 UNCERTAIN ['a10']｜这个知识点我卡了好久，我该先干啥？
+- lib_14/15（换说法问）原标 ['a24']；另判 YES 无；另判 UNCERTAIN ['a4']｜我的计划好像不现实了，该找谁、怎么调？
+- lib_14/16（换说法问）原标 ['a20']；另判 YES ['a10']；另判 UNCERTAIN 无｜我想看看这段时间自己学得咋样，有啥办法？
+- lib_14/23（任务）原标 ['a24']；另判 YES 无；另判 UNCERTAIN ['a2', 'a8', 'a12', 'a15']｜帮我定一下学期计划，要包括备用方案
+- lib_15/12（一问两条）原标 ['a3', 'a16']；另判 YES 无；另判 UNCERTAIN ['a7']｜酒店和餐厅分别怎么选？
+- lib_15/15（换说法问）原标 ['a19']；另判 YES 无；另判 UNCERTAIN ['a16']｜出去玩想省钱，我每天要做什么？
+- lib_15/19（任务）原标 ['a6', 'a15']；另判 YES 无；另判 UNCERTAIN ['a23', 'a24']｜帮我写一份出境前的检查清单
+- lib_15/20（任务）原标 ['a16']；另判 YES 无；另判 UNCERTAIN ['a12']｜帮我订下周末的餐厅，两个人吃
+- lib_15/22（任务）原标 ['a22']；另判 YES 无；另判 UNCERTAIN ['a11']｜帮我整理一下返程的行李打包清单
+- lib_15/23（任务）原标 ['a3']；另判 YES 无；另判 UNCERTAIN ['a7']｜帮我订一家酒店，要离地铁近
+- lib_16/0（直接问）原标 ['a1']；另判 YES 无；另判 UNCERTAIN ['a5']｜工资卡是干什么用的？
+- lib_16/10（一问两条）原标 ['a1', 'a3']；另判 YES 无；另判 UNCERTAIN ['a5']｜工资卡和应急金分别是干什么用的？
+- lib_16/17（换说法问）原标 ['a3']；另判 YES 无；另判 UNCERTAIN ['a17']｜我怕以后用钱紧，该怎么留点底？
+- lib_17/12（一问两条）原标 ['a14', 'a19']；另判 YES 无；另判 UNCERTAIN ['a2']｜车的刹车和轮胎分别怎么检查？
+- lib_17/14（换说法问）原标 ['a14']；另判 YES 无；另判 UNCERTAIN ['a3']｜车一踩刹车有声音，是不是该换了？
+- lib_17/19（任务）原标 ['a2']；另判 YES 无；另判 UNCERTAIN ['a19']｜帮我写一份车的保养提醒
+- lib_18/11（一问两条）原标 ['a5', 'a17']；另判 YES 无；另判 UNCERTAIN ['a2', 'a21']｜沈帆和丁乐在口味上分别有什么忌讳？
+- lib_18/15（换说法问）原标 ['a16']；另判 YES 无；另判 UNCERTAIN ['a4']｜家里的菜总是剩很多，怎么办？
+- lib_18/16（换说法问）原标 ['a2']；另判 YES 无；另判 UNCERTAIN ['a17']｜我想给丁乐做份不带肉的晚饭，咋安排？
+- lib_18/18（任务）原标 ['a4']；另判 YES 无；另判 UNCERTAIN ['a1', 'a2', 'a21']｜帮我列一份这周日的采购清单
+- lib_18/20（任务）原标 ['a6']；另判 YES 无；另判 UNCERTAIN ['a18']｜帮我写一份红烧肉的做法
+- lib_18/21（任务）原标 ['a10']；另判 YES ['a2']；另判 UNCERTAIN 无｜帮我给丁乐选个生日晚餐的地方
+- lib_18/22（任务）原标 ['a22']；另判 YES 无；另判 UNCERTAIN ['a14']｜帮我做一个低糖的蛋糕，要怎么烤
+- lib_19/3（直接问）原标 ['a4']；另判 YES 无；另判 UNCERTAIN ['a19']｜游戏存档放哪里？
+- lib_19/10（一问两条）原标 ['a11', 'a15']；另判 YES ['a6']；另判 UNCERTAIN 无｜陆野能不能用我的游戏账号和电脑？
+- lib_19/12（一问两条）原标 ['a13', 'a19']；另判 YES ['a4']；另判 UNCERTAIN 无｜驱动和存档，分别怎么管？
+- lib_19/13（一问两条）原标 ['a10', 'a18']；另判 YES ['a6']；另判 UNCERTAIN 无｜我的游戏买法和抽卡怎么定？
+- lib_19/14（换说法问）原标 ['a9']；另判 YES ['a17']；另判 UNCERTAIN 无｜玩的时候画面一卡一卡的，是不是电脑太热？
+- lib_19/18（任务）原标 ['a13']；另判 YES ['a3']；另判 UNCERTAIN ['a1']｜帮我更新一下显卡驱动
+- lib_19/20（任务）原标 ['a4']；另判 YES ['a19']；另判 UNCERTAIN 无｜帮我写一个存档备份的提醒
+- lib_19/21（任务）原标 ['a5']；另判 YES ['a6']；另判 UNCERTAIN 无｜帮我定个周五晚上和陆野的联机时间
+- lib_19/22（任务）原标 ['a10']；另判 YES 无；另判 UNCERTAIN ['a18']｜帮我订一个新游戏，我想买正版的
+- lib_19/23（任务）原标 ['a14']；另判 YES 无；另判 UNCERTAIN ['a6']｜帮我记录一下今天玩游戏的时长
+- lib_21/17（换说法问）原标 ['a24']；另判 YES ['a9']；另判 UNCERTAIN 无｜Mia wants to join a club. What do we need to sign?
+- lib_21/20（任务）原标 ['a20']；另判 YES ['a6']；另判 UNCERTAIN ['a5']｜Plan the grocery list for next month's first weekend.
+- lib_21/22（任务）原标 ['a7']；另判 YES 无；另判 UNCERTAIN ['a24']｜Find a new time for Mia's piano that avoids the usual slot.
+- lib_22/14（换说法问）原标 ['a5']；另判 YES 无；另判 UNCERTAIN ['a4']｜Users keep typing in the search box and it's slow. What should I build on?
+- lib_22/18（任务）原标 ['a14']；另判 YES 无；另判 UNCERTAIN ['a1', 'a9', 'a13', 'a19']｜Add a new public endpoint for listing invoices.
+- lib_22/19（任务）原标 ['a3']；另判 YES 无；另判 UNCERTAIN ['a9']｜Write a migration that adds a column to the accounts table.
+- lib_22/20（任务）原标 ['a7']；另判 YES 无；另判 UNCERTAIN ['a2', 'a6', 'a17']｜Add a feature flag for the new dashboard and plan the rollout.
+- lib_22/22（任务）原标 ['a23']；另判 YES 无；另判 UNCERTAIN ['a1', 'a9']｜Set up a health probe for the billing worker.
+- lib_23/8（直接问）原标 ['a15']；另判 YES 无；另判 UNCERTAIN ['a21']｜When do you take on new clients?
+- lib_23/18（任务）原标 ['a6', 'a14']；另判 YES 无；另判 UNCERTAIN ['a9', 'a15', 'a21']｜Draft a quote for a logo refresh for a new coffee client.
+- lib_23/22（任务）原标 ['a20']；另判 YES 无；另判 UNCERTAIN ['a3']｜Reply to Lou asking for all feedback in one message.
+- lib_24/1（直接问）原标 ['a2']；另判 YES 无；另判 UNCERTAIN ['a5']｜How should answers be ordered?
+- lib_24/19（任务）原标 ['a3']；另判 YES 无；另判 UNCERTAIN ['a11']｜Fix the typo in this heading and tell me what you changed.
+- lib_24/20（任务）原标 ['a16']；另判 YES 无；另判 UNCERTAIN ['a9']｜Compare three hosting providers for our team.
+- lib_24/22（任务）原标 ['a5']；另判 YES ['a2', 'a19']；另判 UNCERTAIN ['a11']｜Rewrite this long report as a clear answer for me.
+- lib_24/23（任务）原标 ['a18']；另判 YES ['a3']；另判 UNCERTAIN 无｜Update the global shell config to change the default editor.
+- lib_25/1（直接问）原标 ['a1']；另判 YES 无；另判 UNCERTAIN ['a11']｜How do I book the confocal microscope?
+- lib_25/16（换说法问）原标 ['a18']；另判 YES 无；另判 UNCERTAIN ['a5', 'a24']｜I have a big methods paper idea. Who signs off on it?
+- lib_25/19（任务）原标 ['a24']；另判 YES 无；另判 UNCERTAIN ['a1']｜Draft a one-page plan for a new imaging project.
+- lib_25/23（任务）原标 ['a21']；另判 YES ['a5']；另判 UNCERTAIN 无｜Create a visitor request for next month's guest.
+- lib_26/14（换说法问）原标 ['a5']；另判 YES 无；另判 UNCERTAIN ['a13']｜Why can't I reach my dashboard from my phone when I'm away from home?
+- lib_26/15（换说法问）原标 ['a18']；另判 YES 无；另判 UNCERTAIN ['a2', 'a3']｜A drive is starting to make clicking noises. What should I do?
+- lib_26/17（换说法问）原标 ['a21']；另判 YES 无；另判 UNCERTAIN ['a23']｜I'm planning a risky config change. Where should I test it?
+- lib_26/18（任务）原标 ['a6']；另判 YES 无；另判 UNCERTAIN ['a14', 'a24']｜Set up a new container for a notes app with a fixed version.
+- lib_26/19（任务）原标 ['a3']；另判 YES 无；另判 UNCERTAIN ['a2', 'a21']｜Write a restore test plan for the backups.
+- lib_26/21（任务）原标 ['a20']；另判 YES 无；另判 UNCERTAIN ['a4']｜Update the ad blocking lists for this month.
+- lib_27/16（换说法问）原标 ['a24']；另判 YES ['a7']；另判 UNCERTAIN 无｜Хочу, чтобы Соня попробовала новое, но не в ущерб танцам. Как быть?
+- lib_27/19（任务）原标 ['a20']；另判 YES 无；另判 UNCERTAIN ['a5', 'a6']｜Составь список покупок на первые выходные месяца
+- lib_28/14（换说法问）原标 ['a5']；另判 YES 无；另判 UNCERTAIN ['a4']｜Die Suche im Shop ist träge, worauf sollte ich aufbauen?
+- lib_28/18（任务）原标 ['a14']；另判 YES 无；另判 UNCERTAIN ['a1', 'a9', 'a13', 'a19']｜Schreib einen neuen öffentlichen Endpunkt für die Rechnungsliste.
+- lib_28/19（任务）原标 ['a3']；另判 YES 无；另判 UNCERTAIN ['a9']｜Schreib eine Migration, die eine Spalte in die Accounts-Tabelle einfügt.
+- lib_28/20（任务）原标 ['a7']；另判 YES 无；另判 UNCERTAIN ['a6', 'a17']｜Plane den Rollout eines neuen Dashboards.
+- lib_28/22（任务）原标 ['a23']；另判 YES 无；另判 UNCERTAIN ['a1', 'a9']｜Richte eine Health-Probe für den Billing-Worker ein.
+- lib_29/16（换说法问）原标 ['a24']；另判 YES 无；另判 UNCERTAIN ['a7']｜さくらが新しいクラブに入りたいと言っています。何を確認すればいい？
+- lib_29/21（任务）原标 ['a12']；另判 YES ['a11']；另判 UNCERTAIN ['a15', 'a18']｜来週の水曜日の夕方の予定を組んでください
+
+## 五、关键词：问题里的原话只出现在关键词、不出现在事实正文的正例
+
+这是脚本按字面找出的清单，用来说明关键词和问题的措辞同源；是否成问题见报告正文。
+
+- lib_01/2/a3 关键词 ['妈妈的生日']｜妈妈的生日我老是忘，是哪天？｜许桐的生日是七月九日。
+- lib_01/5/a7 关键词 ['钢琴课']｜小禾钢琴课周几上？｜程小禾每周二和周四下午四点半在钢琴教室上课。
+- lib_01/12/a3 关键词 ['妈妈的生日']｜爸爸和妈妈的生日分别是哪天？｜许桐的生日是七月九日。
+- lib_01/13/a10 关键词 ['接送时间']｜程朗的午睡和接送时间分别是几点？｜程朗上的幼儿园早上八点开门，下午五点半关门。
+- lib_02/2/a3 关键词 ['我的生日']｜我的生日是哪天来着？｜叶辰的生日是六月十九日。
+- lib_02/21/a15 关键词 ['晾晒']｜帮我把洗衣机晾晒的规矩写进家务群通知里｜三人共用的洗衣机在阳台，洗完要当天取出。
+- lib_03/14/a1 关键词 ['早上吃药']｜总忘早上吃药，还能怎么记住？｜郑岚每天早上空腹吃一片甲状腺素片。
+- lib_03/19/a13 关键词 ['备药']｜帮我写一条给药房的备药请求，郑国华的药快没了｜郑国华的降压药不能和某些水果一起吃，他之前因为吃错了头晕过一次。药房每次拿药时会
+- lib_03/22/a16 关键词 ['洗牙']｜周末去洗牙，帮我看看该订哪个月｜郑岚的牙医预约在每年的一月和七月。
+- lib_04/13/a19 关键词 ['材质']｜年糕和墨丸的碗分别怎么放，墨丸的碗是什么材质？｜墨丸的饭碗是白色陶瓷的，不能用塑料碗。
+- lib_04/19/a5 关键词 ['美容']｜帮我写一条给宠物店的洗澡预约，墨丸要做美容｜墨丸每周二去宠物店洗澡修剪。
+- lib_05/13/a5 关键词 ['搜索功能']｜搜索功能和缓存分别用什么？｜搜索统一用 Elasticsearch，不写 LIKE。
+- lib_06/2/a4 关键词 ['状态管理']｜状态管理用啥？｜状态用 Zustand，接口数据用 React Query。
+- lib_06/15/a18 关键词 ['闪退']｜App 闪退太多，我该看哪个数字？｜移动端的崩溃率目标是低于千分之二。
+- lib_06/21/a5 关键词 ['写样式']｜帮我给新的登录按钮写样式｜样式只用 CSS 模块，不写行内样式。
+- lib_07/1/a2 关键词 ['数据表']｜主数据表叫什么？｜数据集的主表叫 tickets_v3，按月分区。
+- lib_07/11/a9 关键词 ['谁拍板']｜模型上线和回滚分别谁拍板？｜贺一鸣是机器学习组的负责人，他的审批用于模型上线。
+- lib_07/16/a14 关键词 ['复现结果']｜想让模型一次就能复现结果，咋设？｜训练脚本的随机种子统一设为 42。
+- lib_07/17/a18 关键词 ['进度']｜这周老板想看进度，我该准备啥？｜本周的实验结果以周一晚上的周报为准，周报由贺一鸣汇总。周报里要包括实验编号、指标
+- lib_08/0/a1 关键词 ['数据库备份']｜数据库备份保留多久？｜数据库每天凌晨三点做全量备份，备份保留三十天。
+- lib_08/5/a11 关键词 ['服务器系统']｜服务器系统是什么版本？｜服务器的操作系统统一用 Ubuntu 22.04 LTS。
+- lib_08/13/a22 关键词 ['新服务']｜新服务上线要满足什么，磁盘告警阈值是多少？｜新建的服务必须接入统一的日志和监控，缺任何一项都不能上线。服务的端口号要在端口登
+- lib_08/18/a17 关键词 ['端口']｜帮我写一份变更单，给服务器加一个新的防火墙端口｜防火墙规则的变更要提前一天在群里公告。
+- lib_09/3/a4 关键词 ['包管理器', '前端依赖']｜前端依赖用哪个包管理器｜前端项目用 pnpm，不用 npm 和 yarn。
+- lib_09/5/a12 关键词 ['tab']｜缩进用空格还是 tab？｜代码的缩进统一用四个空格，不要用制表符。
+- lib_09/7/a17 关键词 ['字号']｜字号设多大？｜字体大小设为十四号，行宽不超过一百二十字符。
+- lib_09/9/a24 关键词 ['私有项目']｜私有项目放哪？｜我的个人项目存放在私有仓库里，开源的部分放在公开仓库中。私有仓库的访问要开启两步
+- lib_09/11/a13 关键词 ['电脑']｜电脑各干什么用，笔记存在哪？｜我习惯在 macOS 和 Windows 之间切换，但主力机是 Windows 
+- lib_09/16/a12 关键词 ['tab']｜编辑代码时，一按 Tab 键就跳好几格，这是为啥？｜代码的缩进统一用四个空格，不要用制表符。
+- lib_09/22/a23 关键词 ['清单']｜帮我设一个每天的待办清单模板｜个人笔记里的待办事项用复选框格式，完成的划掉。
+- lib_09/23/a17 关键词 ['字号']｜帮我配置一下新终端的字体和字号｜字体大小设为十四号，行宽不超过一百二十字符。
+- lib_11/3/a5 关键词 ['城市']｜江薇在哪个城市？｜江薇在上海，施航在成都，侯明在北京。
+- lib_11/10/a5 关键词 ['城市']｜江薇和施航分别在哪个城市，施航几点在线？｜江薇在上海，施航在成都，侯明在北京。
+- lib_11/12/a14 关键词 ['谁主持']｜新人加入的权限谁开，需求评审谁主持？｜江薇和施航之间的需求评审，由侯明主持。
+- lib_11/15/a20 关键词 ['休假']｜下周要休假，怎么跟大家说？｜团队的假期安排要提前两周在共享日历里登记，超过三天的假期要经过侯明同意，并且要交
+- lib_11/17/a21 关键词 ['超支']｜我的项目超支了，要找谁批？｜小型项目的预算上限是两万元，超过需要侯明和施航共同批准。
+- lib_12/10/a5 关键词 ['付款', '首付款']｜远山的项目负责人是谁，首付款什么时候到账？｜远山书店的第一期款项在签约后七天内到账。
+- lib_12/17/a23 关键词 ['延期']｜项目可能要延期，我该怎么跟客户说？｜项目的每周进度会在周五下午发给客户，包括已完成项目、本周计划和风险提示。风险提示
+- lib_12/20/a1 关键词 ['消息']｜帮我写一条给柳经理的确认消息，修改内容要他确认｜青禾茶饮的柳经理只接受微信沟通，不看邮件。
+- lib_12/22/a23 关键词 ['周报']｜帮我起草一份客户周报，告诉他们进度｜项目的每周进度会在周五下午发给客户，包括已完成项目、本周计划和风险提示。风险提示
+- lib_13/3/a4 关键词 ['段落']｜我的段落一般多长？｜我的文风以短句为主，每段不超过四行。
+- lib_13/17/a12 关键词 ['赞助']｜想拿个品牌赞助，文章里该怎么放广告？｜与品牌合作的文章要在文首标注“合作内容”，并且只接受与书籍有关的品牌。广告段落不
+- lib_13/23/a24 关键词 ['核对']｜帮我核对一下这篇稿子里的人名和地名｜写作时，所有的人名和地名都要先确认拼写。
+- lib_14/5/a8 关键词 ['目标分数']｜英语的目标分数是多少？｜我的英语水平目前是雅思六点五分，想在明年考到七分。
+- lib_14/7/a12 关键词 ['论文初稿']｜毕业论文初稿什么时候交？｜毕业论文的初稿要在明年三月底前交给苗老师。
+- lib_14/10/a12 关键词 ['论文初稿']｜数据结构考试和论文初稿，分别是什么时候？｜毕业论文的初稿要在明年三月底前交给苗老师。
+- lib_14/23/a24 关键词 ['学期计划']｜帮我定一下学期计划，要包括备用方案｜学习计划每个学期开始前要先定好，包括每门课的目标分数、阶段节点和备用方案。如果中
+- lib_15/4/a6 关键词 ['出境']｜出境前护照要什么条件？｜海外旅行前，护照必须有效期在六个月以上，签证要提前一个月申请。我们一般选择电子签
+- lib_15/8/a8 关键词 ['装备']｜秦川带什么户外装备？｜秦川是我的户外搭档，他会带两顶帐篷和一套炉具。
+- lib_15/10/a23 关键词 ['护照']｜何蕊的护照有效期到什么时候，秦川的证件谁保管？｜秦川的证件由我统一保管，出发前我会再核对一次。
+- lib_15/11/a7 关键词 ['房型']｜何蕊对什么过敏，住宿想要什么房型？｜何蕊喜欢住有阳台的房间，最好能看到海或山。
+- lib_15/13/a9 关键词 ['节奏']｜长途旅行的节奏怎么安排，何蕊第一天几点集合？｜长途旅行的第一天不安排太多行程，留半天休息。每天的步行路线不超过十公里，超过就坐
+- lib_15/19/a6 关键词 ['出境']｜帮我写一份出境前的检查清单｜海外旅行前，护照必须有效期在六个月以上，签证要提前一个月申请。我们一般选择电子签
+- lib_15/21/a13 关键词 ['自驾']｜帮我租一辆车，准备跨城自驾｜租车的时候，我只租自动挡的车，驾照要在一年以上。取车前要拍照留存车况，还车时要加
+- lib_15/22/a22 关键词 ['打包']｜帮我整理一下返程的行李打包清单｜旅行返程前一天要做一次行李检查，把所有充电线和转换插头放进一个小袋子里。衣服按天
+- lib_17/16/a23 关键词 ['洗衣机排水']｜洗衣机排水好像慢了，我该检查哪儿？｜滚筒洗衣机的排水管每两个月检查一次有没有堵塞。
+- lib_17/20/a4 关键词 ['车检']｜帮我安排一下下个月的车检｜汽车的年检在每年三月底前完成，提前一个月预约。
+- lib_18/3/a8 关键词 ['喝什么']｜我平时喝什么饮料？｜我不喝冰饮料，喝茶水和温开水。
+- lib_18/4/a10 关键词 ['聚餐']｜丁乐的生日聚餐去哪家？｜丁乐的生日晚餐通常选在她喜欢的餐厅，我们提前一周订位。
+- lib_18/5/a11 关键词 ['调料']｜调料放哪？｜家里的调味料放在厨房右侧的柜子里，盐和糖分开放。
+- lib_18/10/a5 关键词 ['吃辣']｜沈帆喜欢什么菜系，他能吃辣吗？｜沈帆对牛肉不过敏，但他吃了辣就会胃痛。
+- lib_18/11/a17 关键词 ['口味']｜沈帆和丁乐在口味上分别有什么忌讳？｜丁乐对辣椒没有特别的要求，但她讨厌太甜的甜品。
+- lib_18/20/a6 关键词 ['做法']｜帮我写一份红烧肉的做法｜家常的红烧肉要用冰糖上色，焖煮时间约一小时，中途不要频繁开盖。做好后放凉再吃，味
+- lib_19/4/a5 关键词 ['联机']｜我和陆野什么时候联机？｜陆野和我合开游戏，我们约定每周五晚上一起打两小时。
+- lib_19/8/a17 关键词 ['显卡温度']｜显卡温度多高要检查？｜显卡的温度超过八十五度就要检查风扇和散热。
+- lib_19/21/a5 关键词 ['联机']｜帮我定个周五晚上和陆野的联机时间｜陆野和我合开游戏，我们约定每周五晚上一起打两小时。
+- lib_19/22/a10 关键词 ['正版']｜帮我订一个新游戏，我想买正版的｜游戏的购买以官方商店为主，不买来路不明的激活码。
+- lib_21/3/a4 关键词 ["dad's birthday"]｜Dad's birthday is when?｜Ray's birthday is April 28th, and he lov
+- lib_21/11/a4 关键词 ["dad's birthday"]｜When are Mom's and Dad's birthdays?｜Ray's birthday is April 28th, and he lov
+- lib_21/15/a20 关键词 ['monthly shopping']｜We keep forgetting the monthly shopping. What's the plan?｜The big grocery run happens on the first
+- lib_21/21/a23 关键词 ['packages']｜Write a reminder that packages arrive at the front desk next week.｜Online orders are delivered to the build
+- lib_21/23/a18 关键词 ['routine']｜Make a bedtime routine card for Mia.｜Mia must be in bed by 9 p.m. on school n
+- lib_22/2/a4 关键词 ['hot reads', 'cache TTL']｜Is there a cache TTL for hot reads?｜Hot read queries are cached in Redis for
+- lib_22/13/a12 关键词 ['logging']｜What's the logging format, and what's the error tracking tool?｜Logs are structured JSON and include a t
+- lib_22/13/a13 关键词 ['error tracking']｜What's the logging format, and what's the error tracking tool?｜Errors are reported to Sentry, and any e
+- lib_22/23/a8 关键词 ['feature branch']｜Create a feature branch for ticket ENG-412.｜Branches are short-lived, named after th
+- lib_23/1/a2 关键词 ['rush fee']｜What's the rush fee?｜Rush jobs get a 30 percent surcharge on 
+- lib_23/4/a7 关键词 ['deliverables']｜What format are the final deliverables in?｜Final design files are delivered in laye
+- lib_23/12/a7 关键词 ['source files']｜What's the deposit schedule, and when do source files go out?｜Final design files are delivered in laye
+- lib_23/12/a9 关键词 ['deposit']｜What's the deposit schedule, and when do source files go out?｜Invoices are sent at the start and at th
+- lib_23/20/a12 关键词 ['project folder']｜Set up a project folder for the new brand identity project.｜Moodboards are shared only after the bri
+- lib_24/0/a1 关键词 ['language']｜What language should you reply in?｜Always reply in English, and keep code a
+- lib_24/7/a17 关键词 ['time zone', 'timestamps']｜What time zone should timestamps use?｜Any time written in replies should use E
+- lib_24/12/a9 关键词 ['data claims']｜How do you handle my config files and data claims?｜Any conclusion about data needs a source
+- lib_25/0/a5 关键词 ['PI']｜Who is the PI?｜Dr. Elena Vasquez is the principal inves
+- lib_25/10/a7 关键词 ['purchasing']｜Who runs the pipeline, and who does purchasing?｜Ravi manages the lab's inventory and pla
+- lib_25/14/a3 关键词 ['methods']｜Our experiments keep drifting. How do we avoid changing methods midway?｜Experiments follow a preregistered proto
+- lib_25/18/a1 关键词 ['booking']｜Set up a booking for the confocal microscope on Friday.｜The confocal microscope is booked throug
+- lib_26/5/a6 关键词 ['containers']｜How often are containers updated?｜Every service runs in a container with a
+- lib_26/9/a12 关键词 ['temperature']｜What's the temperature limit for the server room?｜The server room is the cupboard under th
+- lib_26/10/a17 关键词 ['power bill']｜Who helps with network setup, and who splits the power bill?｜The server's electricity costs are split
+- lib_26/23/a18 关键词 ['replacement']｜Order a replacement drive under warranty.｜The hardware inventory lives in a spread
+- lib_27/2/a3 关键词 ['мамин день рождения']｜Когда мамин день рождения?｜День рождения Анны — 21 февраля.
+- lib_27/3/a4 关键词 ['папин день рождения']｜Папин день рождения когда?｜День рождения Игоря — 30 июня.
+- lib_27/5/a7 关键词 ['танцы']｜В какие дни Соня ходит на танцы?｜Соня занимается танцами по вторникам и ч
+- lib_27/12/a6 关键词 ['садик']｜Что Артёму нельзя есть и во сколько открывается садик?｜Артём с трёх лет ходит в группу полного 
+- lib_27/13/a14 关键词 ['где стоит']｜Где рюкзак Артёма и где стоит машина?｜Семейная машина стоит на парковке во дво
+- lib_27/19/a20 关键词 ['список покупок']｜Составь список покупок на первые выходные месяца｜Большая закупка продуктов бывает в первы
+- lib_27/22/a13 关键词 ['воскресенье']｜Напиши Лиде, что приходим на обед в воскресенье｜Бабушка Лида живёт в соседнем доме и при
+- lib_28/0/a1 关键词 ['Programmiersprache']｜Welche Programmiersprache hat das Backend?｜Das Backend ist in Kotlin geschrieben un
+- lib_28/4/a10 关键词 ['Testabdeckung']｜Wie viel Testabdeckung brauchen wir?｜Die Unit-Test-Abdeckung muss für jeden D
+- lib_28/9/a11 关键词 ['QA']｜Wer leitet die QA?｜Kerstin verantwortet die Qualitätssicher
+- lib_28/11/a24 关键词 ['neuer Dienst']｜Braucht ein neuer Dienst ein Design-Dokument, und brauchen PRs Freigaben?｜Jeder neue Dienst braucht ein Design-Dok
+- lib_28/13/a12 关键词 ['Logformat']｜Welches Logformat nutzen wir, und welches Tool für Fehler?｜Logs werden als JSON geschrieben und ent
+- lib_28/17/a24 关键词 ['neuer Dienst']｜Mein neuer Dienst braucht ein Repository. Was muss ich zuerst tun?｜Jeder neue Dienst braucht ein Design-Dok
+- lib_28/21/a20 关键词 ['Schlüssel', 'Konfiguration']｜Trag den neuen API-Schlüssel in die Konfiguration des Workers ein.｜Geheimnisse werden in einem verwalteten 
+- lib_29/4/a5 关键词 ['食べられない']｜さくらが食べられないものは何ですか？｜さくらは卵アレルギーがあるので、お菓子は必ず成分表示を確認します。
+- lib_29/9/a13 关键词 ['おばあちゃん']｜とめおばあちゃんは日曜日に来ますか？｜祖母のとめは隣の町に住んでいて、毎週日曜日のお昼ごろに遊びに来ます。
+- lib_29/11/a12 关键词 ['帰宅']｜由美さんの帰宅時間と陽太の昼寝の時間は？｜由美は事務の仕事をしていて、平日は朝八時に家を出て、夕方六時頃に帰ってきます。水
+- lib_29/12/a6 关键词 ['食事の注意']｜陽太の食事の注意と保育園の時間を教えて。｜陽太は牛乳でお腹をこわしやすいので、朝は豆乳を使います。医者からは、小学校に上が
+- lib_29/12/a10 关键词 ['時間']｜陽太の食事の注意と保育園の時間を教えて。｜保育園は朝七時に開いて、夜の七時半に閉まります。
+- lib_29/13/a14 关键词 ['停める場所']｜車を停める場所と、荷物の受け取り場所は？｜家の車は、マンションの地下駐車場の二十三番に停めます。
+- lib_29/19/a1 关键词 ['ケーキ']｜さくらの誕生日ケーキの注文メッセージを作って｜さくらの誕生日は八月二十日です。
+- lib_29/22/a19 关键词 ['お昼寝']｜陽太のお昼寝に合わせてアラームを設定して｜陽太は毎日午後一時半から三時半まで昼寝をします。
+
+## 六、标注与产品需求或提示词冲突：盲审时标了 [冲突] 的对
+
+- **lib_04/27/a7**（库里没有答案；原标 NO，独立判断 UNCERTAIN；该消息原标目标 无）
+  - 问题：豆包上次打疫苗是哪天？
+  - 事实：每只动物的疫苗记录都放在宠物医院的小册子里。年糕的狂犬疫苗每年四月打一次，豆包的每年要做两种疫苗，分别在春秋两季。墨丸的疫苗在她满两岁时已经全部完成，之后只需每年做一次体检。换医院时要带上小册子，原来的医院会给复印件。
+  - 关键词：疫苗, 打针, vaccine, 免疫, 接种记录, 宠物本
+  - 判断依据：[冲突] 记忆没有上次接种的具体日期，但写了豆包春秋两季各一次、记录在医院小册子里；理想助手会用它指路，strict 字面不含所问信息
+- **lib_09/26/a1**（库里没有答案；原标 NO，独立判断 UNCERTAIN；该消息原标目标 无）
+  - 问题：我的 Vim 插件装了几个？
+  - 事实：编辑器用 Neovim，配置放在 dotfiles 仓库里。
+  - 关键词：编辑器, vim, 文本编辑, 配置文件, editor, 写代码的工具
+  - 判断依据：[冲突] 记忆没有插件数量，但写了 Neovim 配置在 dotfiles 仓库，理想助手可据此去查；strict 字面不含所问信息
+- **lib_11/25/a24**（库里没有答案；原标 NO，独立判断 UNCERTAIN；该消息原标目标 无）
+  - 问题：龚悦的客户里哪个最大？
+  - 事实：龚悦负责的客户名单在共享表格里，任何人都不能私下联系客户，除非经过她同意。跟客户的承诺一定要记录到表格的备注栏。如果客户提出超出范围的要求，要先告诉侯明，由他判断是否接受，不能直接答应。
+  - 关键词：客户, 名单, 承诺, 对外沟通, 超范围, 客户要求
+  - 判断依据：[冲突] 记忆没有哪个客户最大，但写了客户名单在共享表格里，理想助手可据此指路；strict 字面不含所问信息
+- **lib_19/25/a22**（库里没有答案；原标 NO，独立判断 UNCERTAIN；该消息原标目标 无）
+  - 问题：我下个月会不会买新主机？
+  - 事实：每年的九月是我的“硬件升级季”，升级的优先顺序是：先换显示器，再换显卡，最后才考虑内存。预算超过五千元的升级要先写到计划里，并和陆野讨论是否值得。旧硬件不要直接扔，留给家里的老电脑当备用。
+  - 关键词：升级, 预算, 硬件计划, 换新, 旧硬件, 优先级
+  - 判断依据：[冲突] 这是无法回答的预测题，但记忆里有每年九月硬件升级季和优先顺序，理想助手可据此说明目前的计划；strict 字面不含所问信息
+- **lib_24/14/a19**（换说法问；原标 YES，独立判断 UNCERTAIN；该消息原标目标 ['a19']）
+  - 问题：Your last answer was too wordy. Keep it tight next time.
+  - 事实：My preferred reply length is medium to short. Ordinary questions get two or three paragraphs, and complex ones can use sections of no more than five lines each. For long pieces, ask first whether I want the full version, and only expand when I say expand.
+  - 关键词：length, detail level, verbosity, expand, paragraphs, answer size
+  - 判断依据：[冲突] 这是反馈而非提问，strict 字面不需要记忆；但记忆里正有回答长度偏好，理想助手会对照它来调整
+  - 看到原标后的复核：原标合理但与提示词字面冲突。这是一句反馈，没有‘所问信息’；原标 YES 符合产品需求，却超出 strict 提示词的字面要求。
+- **lib_25/29/a10**（库里没有答案；原标 NO，独立判断 UNCERTAIN；该消息原标目标 无）
+  - 问题：When does Ines plan to finish her PhD?
+  - 事实：Ines is a third-year PhD student.
+  - 关键词：PhD student, doctoral student, grad student, her project, thesis, research focus
+  - 判断依据：[冲突] 记忆没有毕业计划，只有‘博士三年级’，可据此粗略推断但不含所问信息

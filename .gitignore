@@ -35,3 +35,15 @@ dist/
 /training/runs/**/*.started
 /benchmarks/*-results/
 /benchmarks/results/*/
+# labeler pilot: set text handed to an outside labeler (Gemini, GPT), deleted after merge
+results/labeler-pilot-20261217/blind-*/
+# old-label audit: set text handed to GPT / Qwen checkers, deleted after merge
+results/old-label-audit-20261218/blind-*/
+# new-data cross-check: drafts handed to the other writer, deleted after merge
+training/recall/new-20261218/blind-*/
+# R-A3: question text while Gemini writes, moved to the keeper and deleted after each step
+results/recall-acceptance-20261218/private/
+# video work stays on this machine
+/video/
+# rebuilt by results/recall-full-20261215/bundle.py; holds copies of the tracked adapters
+/results/recall-full-20261215/service.zip

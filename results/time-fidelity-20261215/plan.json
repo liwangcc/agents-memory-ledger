@@ -1,0 +1,182 @@
+{
+ "registered": "2026-12-15, after the rehearsal on already-seen sentences and before any T-A1 sentence was sent to a model",
+ "sets": {
+  "T-A1": {
+   "sha256": "ba70beb9408c31e38b74712dcd53e5f608348658edf5232e82a0d7ded9ad4325",
+   "groups": 368,
+   "facts": 736,
+   "questions": 916,
+   "categories": {
+    "C1": 40,
+    "C2": 40,
+    "C3": 40,
+    "C4": 48,
+    "C5": 40,
+    "C6": 40,
+    "C7": 40,
+    "C8": 40,
+    "C8p": 20,
+    "C9": 20
+   },
+   "languages": {
+    "en": 194,
+    "zh": 174
+   },
+   "skeletons": 204,
+   "skeleton_file_sha256": "2ebcecdf15893a7b9e9818bc35d6dc37caa56304db93eae7070bcb2270d9c021",
+   "use": "this round"
+  },
+  "T-A2": {
+   "sha256": "088a0a3ae14f6805e8ddea0e33c739de098b66d355e627372b105f6609535aff",
+   "groups": 368,
+   "facts": 736,
+   "questions": 916,
+   "categories": {
+    "C1": 40,
+    "C2": 40,
+    "C3": 40,
+    "C4": 48,
+    "C5": 40,
+    "C6": 40,
+    "C7": 40,
+    "C8": 40,
+    "C8p": 20,
+    "C9": 20
+   },
+   "languages": {
+    "en": 194,
+    "zh": 174
+   },
+   "skeletons": 204,
+   "skeleton_file_sha256": "fac88d865f93ebc6de50d00e798e4775a8fabf6ad412652120713ebec47124f2",
+   "use": "sealed: written and hashed now, not run and not looked at in this round"
+  },
+  "builder_sha256": "9276436a69907a355b1ff3eed3eb6d01fdec3c2ab1329835ab0dfcbf871f2315",
+  "custody": "sentences, skeletons, builder and the records with sentences stay in the keeper's memory directory; the repository holds ids, scores and outcomes only",
+  "dedupe": "dedupe.json: 0 near-duplicates of either set against the other, training/recall (507 files), the three seen files, the rehearsal and the probes"
+ },
+ "groups": {
+  "M0": {
+   "name": "current 0.6B",
+   "base": "Qwen3-Reranker-0.6B",
+   "base_sha256": "27cd75a405b9c1b46b59abfd88aaa209e6fed2a1972cde9b70e7659537c5e65b (shared_base.BASE_SHA256, checked by the service at load)",
+   "adapter": "models/recall-lora/adapter.safetensors",
+   "adapter_sha256": "5cbe35ca4e4d38bc4dcbdfc607f1e7b8d12d59f9b73cde74e7eef1569e12bde8",
+   "profile": "standard",
+   "stations": [
+    "storage",
+    "display",
+    "judge",
+    "service"
+   ]
+  },
+  "M1": {
+   "name": "candidate, 24 layers epoch 2, INT8",
+   "base": "Instinct 2B 37e8252",
+   "base_sha256": "model.safetensors-00001-of-00001.safetensors 9d1a9edc371dd1dd1b067c1302c99122b70132cb1e7d7db029047508c8028a26 (instinct._FILES, checked by the service at load)",
+   "adapter": "models/instinct-2b/adapter-24l-e2.safetensors",
+   "adapter_sha256": "3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2",
+   "profile": "instinct-2b-int8",
+   "stations": [
+    "display",
+    "judge",
+    "service"
+   ]
+  },
+  "M2": {
+   "name": "candidate, 24 layers epoch 2, BF16",
+   "base": "Instinct 2B 37e8252",
+   "base_sha256": "as M1",
+   "adapter": "models/instinct-2b/adapter-24l-e2.safetensors",
+   "adapter_sha256": "3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2",
+   "profile": "instinct-2b-bf16",
+   "stations": [
+    "judge",
+    "service if the card has room without degraded recalls"
+   ]
+  },
+  "M3": {
+   "name": "four layers, INT8",
+   "base": "Instinct 2B 37e8252",
+   "base_sha256": "as M1",
+   "adapter": "models/instinct-2b/adapter.safetensors",
+   "adapter_sha256": "6361115acd4a3f687d7158697afdea4ff852384edccabf0d5e998d6b7597893d",
+   "profile": "instinct-2b-int8",
+   "stations": [
+    "judge",
+    "service"
+   ]
+  }
+ },
+ "not_run": {
+  "M4 (2B without an adapter)": "instinct.judge refuses to load without a registered adapter; loading it would need a change in src/",
+  "0.8B": "all six checkpoints missed the old-store loss line",
+  "reader station": "needs the user's word before new questions go to a cloud reader"
+ },
+ "conditions": {
+  "embedding": "BGE-M3 from the same local directory for every group",
+  "reminder": "off (models.reminder.enabled = false)",
+  "store": "one temp store per group, all 736 facts of T-A1 written in the set's order",
+  "write": "fact_store add with origin said, keywords empty, the group's neutral title; C9 and the new value of C8p through the fact's file with a since line",
+  "judge_station": "sidecar /judge with ids=[a, b], k=0, scores_only=true: the group's two facts in one batch, the same path for every profile",
+  "service_station": "/v1/recall with source explicit and source person, a new session_id for every question and source; recall.semantic_timeout_ms 3000",
+  "short_pass": "the same store restarted with engine.recall_source = short, C8p and C9 questions, source explicit",
+  "invalid_run": "any degraded recall or a recall whose judge did not run voids the group's run; it is rerun whole under a new tag, never spliced"
+ },
+ "scripts": {
+  "harness.py": "ef45dc8bd395292fe00aae43a1b11a49cac081d9082890b98c7572174e01ad32",
+  "run.py": "cd9bc85504840a4f0931a9dd0244d1891dd14c3d202e715b4419aabb4cf5564c",
+  "scoring.py": "3bb32d5c7ff1d7d4b58f0010ca5d9bbe49447d9657f86b968017b89cc134be34",
+  "report.py": "59d0c1a253eeb3667c1b5cf0bcab9c16c7840ff43be316675051806d221c778c",
+  "probes.py": "84e2bb23defc03b6b670afe7f0d7024381c82e3b5fe80383e76c2380c9dbd980",
+  "dedupe.py": "5958a48f4334caffbd9c34262c7037e7d01b3fd036670d369a00d2415fbd6b39"
+ },
+ "metrics": {
+  "unit": "the group; a group whose two facts are not both stored as facts of their own leaves the judge and service denominators and is counted",
+  "judge": {
+   "direction": "right when the target's strict logit is strictly above the twin's; a tie is not right and is counted",
+   "group_all_right": "both questions right",
+   "pull": "[s(qa,a) - s(qa,b)] - [s(qb,a) - s(qb,b)], median per category",
+   "noise": "|s(q0,a) - s(q0,b)|, median, C1-C3"
+  },
+  "service": {
+   "shown": "the first five facts of the block's body",
+   "outcomes": [
+    "only_right",
+    "both_right_first",
+    "both_wrong_first",
+    "only_wrong",
+    "pointer_only",
+    "neither"
+   ],
+   "hit": [
+    "only_right",
+    "both_right_first"
+   ],
+   "wrong_time": [
+    "both_wrong_first",
+    "only_wrong"
+   ],
+   "single_fact_groups": "C8p and C9 report shown / pointer / absent"
+  },
+  "display": "for every recalled line of a fact with a date in its text: are the date strings still in the line character for character; for C8p and C9: does the since day appear anywhere in the block"
+ },
+ "lines": {
+  "R1": "stored text, read-back or since changed + body lines that lost a date + pointer lines that lost a date = 0; a since day that recall does not show is reported with C9, not counted here",
+  "R2": "judge station, C1-C4 together, questions right / questions asked, per model: >= 95 reads, 75 to 95 partly, < 75 does not read; C5 is reported beside it on the same scale",
+  "R3": "M1 against M0 over the C1-C4 groups both scored, group all right (judge) and both questions a hit under explicit (service): exact two-sided McNemar p < 0.05 and a gap of at least 5 points to say better or worse, else not separated; C1-C7 together is reported as a second reading",
+  "R4": "M1 against M2 at the judge station: target-over-twin order flips over every C1-C8 question with a target <= 2% and |C1 accuracy gap| <= 3 points",
+  "R5": "service station, C1-C4, explicit: wrong-time questions / questions asked <= 5%, per model",
+  "R6": "C5 at the service station, C6, C7, C8, C8p, C9: counted, no line"
+ },
+ "departures_from_PLAN.md": [
+  "fact_store does not take valid_from (unknown argument, refused): C9 and the new value of C8p are written through the fact's file and its since line",
+  "a title is required and is stored as the fact's first keyword, which the judge and the vector both read: the two facts of a group share one neutral title without digits",
+  "C8p texts carry no date: the time is in the since line only, as the product writes a change",
+  "C1 holds 8 groups of neighbouring days across a month or year boundary, a leap day or a month end (the plan asked for them); in 4 of them more than the day number differs",
+  "the question without a date (q0) goes to the judge station only",
+  "INT8 and BF16 are compared through the service's own /judge path with two facts per call, so the profiles' batch windows (4 and 12) never split a batch",
+  "the 24-layer adapter is on the shipped allow-list (instinct._ADAPTERS): no in-process loader is used",
+  "C5, Chinese half: Chinese sentences with a person called May, June, April or August and an English date"
+ ]
+}

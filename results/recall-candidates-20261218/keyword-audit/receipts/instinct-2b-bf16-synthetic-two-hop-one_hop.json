@@ -1,0 +1,136 @@
+{
+  "arm": "one_hop",
+  "docs_sha256": "203e55647203d307023a9b007e6b0c149c78f73dfac8e5fbe1e8cbb89c95e014",
+  "frozen_sha256": "0c368aec8a252e527c92e63e6a90c70eab5ab7f198459a093b5b300cbc25af55",
+  "inputs_sha256": "232288a21856738c9ccb64c1648679116b65143c98b32222f6ac71c1a4711eb6",
+  "metrics": {
+    "all": 3,
+    "answerable": 6,
+    "bodies": 6,
+    "empty": 3,
+    "exact": 6,
+    "extra": 0,
+    "extra_answerable": 0,
+    "found": 6,
+    "hit": 6,
+    "multi": 3,
+    "multi_all": 0,
+    "n": 9,
+    "noise_rows": 0,
+    "off_target_pointers": 0,
+    "pointers": 1,
+    "targets": 9
+  },
+  "model_sha256": "db39cba3acb750d7c20de26e97455668d32105022afe242c70142392b902e01e",
+  "profile": "instinct-2b-bf16",
+  "rows": {
+    "blue-logo": {
+      "pointers": [],
+      "shown": [],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "blue-port": {
+      "pointers": [],
+      "shown": [
+        "blue-db"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "direct-address": {
+      "pointers": [],
+      "shown": [
+        "printer-address"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "direct-invoice": {
+      "pointers": [],
+      "shown": [
+        "amber-invoice"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "direct-owner": {
+      "pointers": [],
+      "shown": [
+        "maple-owner"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "gallery-due": {
+      "pointers": [
+        "printer-deadline"
+      ],
+      "shown": [
+        "gallery"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "gallery-ticket": {
+      "pointers": [],
+      "shown": [],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "green-port": {
+      "pointers": [],
+      "shown": [
+        "green-db"
+      ],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    },
+    "green-room": {
+      "pointers": [],
+      "shown": [],
+      "stages": {
+        "judge": "ran",
+        "lexical": "ran",
+        "semantic": "ran"
+      },
+      "tail": []
+    }
+  },
+  "script_sha256": "c1fbfccf111c566027c93ee0e35752b92caebf1285ae921dac7fdce02b005f72",
+  "source_sha256": "4ef5c1b7c822898cf4d751d6f6202c54b7c133c0d20bbdbbba5c8c094dc2c0d1",
+  "suite": "synthetic-two-hop",
+  "threshold": 0.5
+}

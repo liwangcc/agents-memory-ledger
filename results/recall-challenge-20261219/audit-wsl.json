@@ -1,0 +1,98 @@
+{
+  "suites": {
+    "lme": {
+      "ceiling_with_fixed_native_prefix": 71,
+      "conversations": [],
+      "gate": {
+        "names_fit": 1
+      },
+      "recovered": {
+        "pointer": 4,
+        "scored": 1
+      },
+      "remaining": {
+        "pointer": 1
+      },
+      "remaining_by_access": {
+        "ineligible": 1
+      }
+    },
+    "locomo": {
+      "ceiling_with_fixed_native_prefix": 1229,
+      "conversations": [
+        {
+          "challenge": 118,
+          "daily": 105,
+          "leader": 118
+        },
+        {
+          "challenge": 62,
+          "daily": 60,
+          "leader": 63
+        },
+        {
+          "challenge": 130,
+          "daily": 124,
+          "leader": 125
+        },
+        {
+          "challenge": 146,
+          "daily": 137,
+          "leader": 158
+        },
+        {
+          "challenge": 143,
+          "daily": 133,
+          "leader": 161
+        },
+        {
+          "challenge": 91,
+          "daily": 85,
+          "leader": 101
+        },
+        {
+          "challenge": 118,
+          "daily": 110,
+          "leader": 126
+        },
+        {
+          "challenge": 153,
+          "daily": 142,
+          "leader": 163
+        },
+        {
+          "challenge": 123,
+          "daily": 108,
+          "leader": 129
+        },
+        {
+          "challenge": 121,
+          "daily": 108,
+          "leader": 121
+        }
+      ],
+      "gate": {
+        "names_fit": 71,
+        "query": 2
+      },
+      "recovered": {
+        "not_scored": 2,
+        "pointer": 60,
+        "scored": 31
+      },
+      "remaining": {
+        "not_scored": 216,
+        "pointer": 53,
+        "scored": 48,
+        "tail": 5
+      },
+      "remaining_by_access": {
+        "eligible_with_room": 24,
+        "ineligible": 73,
+        "native_already_full": 3,
+        "no_supplement_candidate": 222
+      }
+    }
+  },
+  "summary_sha256": "4704bc753f663af285375822785b140f01173c1582ef99d1c64fa61ceebf28a0"
+}

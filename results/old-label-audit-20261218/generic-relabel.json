@@ -1,0 +1,683 @@
+{
+ "source": "training/recall/task-v2/reviewed/rows.jsonl",
+ "change": "the 'no' question of these rows: label NO -> YES",
+ "basis": "GPT and Qwen (Qoder qwen4max) both judged YES under labeling-standard-addendum-20261218; user checked 10 of them, 10/10 YES",
+ "rows": [
+  {
+   "id": "C0317",
+   "split": "train"
+  },
+  {
+   "id": "C0327",
+   "split": "train"
+  },
+  {
+   "id": "C0466",
+   "split": "train"
+  },
+  {
+   "id": "Q0301",
+   "split": "train"
+  },
+  {
+   "id": "Q0302",
+   "split": "train"
+  },
+  {
+   "id": "Q0303",
+   "split": "train"
+  },
+  {
+   "id": "Q0304",
+   "split": "train"
+  },
+  {
+   "id": "Q0305",
+   "split": "train"
+  },
+  {
+   "id": "Q0306",
+   "split": "train"
+  },
+  {
+   "id": "Q0307",
+   "split": "train"
+  },
+  {
+   "id": "Q0309",
+   "split": "train"
+  },
+  {
+   "id": "Q0310",
+   "split": "train"
+  },
+  {
+   "id": "Q0311",
+   "split": "train"
+  },
+  {
+   "id": "Q0312",
+   "split": "train"
+  },
+  {
+   "id": "Q0313",
+   "split": "dev"
+  },
+  {
+   "id": "Q0314",
+   "split": "train"
+  },
+  {
+   "id": "Q0316",
+   "split": "train"
+  },
+  {
+   "id": "Q0317",
+   "split": "train"
+  },
+  {
+   "id": "Q0318",
+   "split": "train"
+  },
+  {
+   "id": "Q0319",
+   "split": "train"
+  },
+  {
+   "id": "Q0320",
+   "split": "train"
+  },
+  {
+   "id": "Q0321",
+   "split": "dev"
+  },
+  {
+   "id": "Q0322",
+   "split": "train"
+  },
+  {
+   "id": "Q0323",
+   "split": "train"
+  },
+  {
+   "id": "Q0324",
+   "split": "train"
+  },
+  {
+   "id": "Q0325",
+   "split": "train"
+  },
+  {
+   "id": "Q0326",
+   "split": "train"
+  },
+  {
+   "id": "Q0327",
+   "split": "train"
+  },
+  {
+   "id": "Q0328",
+   "split": "train"
+  },
+  {
+   "id": "Q0331",
+   "split": "train"
+  },
+  {
+   "id": "Q0332",
+   "split": "train"
+  },
+  {
+   "id": "Q0333",
+   "split": "train"
+  },
+  {
+   "id": "Q0334",
+   "split": "train"
+  },
+  {
+   "id": "Q0335",
+   "split": "train"
+  },
+  {
+   "id": "Q0336",
+   "split": "train"
+  },
+  {
+   "id": "Q0337",
+   "split": "train"
+  },
+  {
+   "id": "Q0338",
+   "split": "train"
+  },
+  {
+   "id": "Q0339",
+   "split": "train"
+  },
+  {
+   "id": "Q0340",
+   "split": "train"
+  },
+  {
+   "id": "Q0341",
+   "split": "train"
+  },
+  {
+   "id": "Q0342",
+   "split": "dev"
+  },
+  {
+   "id": "Q0343",
+   "split": "train"
+  },
+  {
+   "id": "Q0344",
+   "split": "train"
+  },
+  {
+   "id": "Q0345",
+   "split": "train"
+  },
+  {
+   "id": "Q0346",
+   "split": "dev"
+  },
+  {
+   "id": "Q0347",
+   "split": "train"
+  },
+  {
+   "id": "Q0348",
+   "split": "train"
+  },
+  {
+   "id": "Q0349",
+   "split": "train"
+  },
+  {
+   "id": "Q0350",
+   "split": "train"
+  },
+  {
+   "id": "Q0353",
+   "split": "train"
+  },
+  {
+   "id": "Q0355",
+   "split": "train"
+  },
+  {
+   "id": "Q0356",
+   "split": "train"
+  },
+  {
+   "id": "Q0357",
+   "split": "train"
+  },
+  {
+   "id": "Q0359",
+   "split": "train"
+  },
+  {
+   "id": "Q0360",
+   "split": "train"
+  },
+  {
+   "id": "Q0362",
+   "split": "train"
+  },
+  {
+   "id": "Q0363",
+   "split": "train"
+  },
+  {
+   "id": "Q0364",
+   "split": "train"
+  },
+  {
+   "id": "Q0365",
+   "split": "train"
+  },
+  {
+   "id": "Q0366",
+   "split": "train"
+  },
+  {
+   "id": "Q0367",
+   "split": "train"
+  },
+  {
+   "id": "Q0368",
+   "split": "train"
+  },
+  {
+   "id": "Q0369",
+   "split": "dev"
+  },
+  {
+   "id": "Q0370",
+   "split": "train"
+  },
+  {
+   "id": "Q0371",
+   "split": "train"
+  },
+  {
+   "id": "Q0372",
+   "split": "train"
+  },
+  {
+   "id": "Q0373",
+   "split": "train"
+  },
+  {
+   "id": "Q0374",
+   "split": "train"
+  },
+  {
+   "id": "Q0375",
+   "split": "train"
+  },
+  {
+   "id": "Q0376",
+   "split": "dev"
+  },
+  {
+   "id": "Q0377",
+   "split": "train"
+  },
+  {
+   "id": "Q0378",
+   "split": "train"
+  },
+  {
+   "id": "Q0379",
+   "split": "train"
+  },
+  {
+   "id": "Q0380",
+   "split": "train"
+  },
+  {
+   "id": "Q0381",
+   "split": "train"
+  },
+  {
+   "id": "Q0382",
+   "split": "train"
+  },
+  {
+   "id": "Q0383",
+   "split": "train"
+  },
+  {
+   "id": "Q0384",
+   "split": "train"
+  },
+  {
+   "id": "Q0386",
+   "split": "train"
+  },
+  {
+   "id": "Q0387",
+   "split": "train"
+  },
+  {
+   "id": "Q0388",
+   "split": "train"
+  },
+  {
+   "id": "Q0389",
+   "split": "train"
+  },
+  {
+   "id": "Q0391",
+   "split": "train"
+  },
+  {
+   "id": "Q0392",
+   "split": "train"
+  },
+  {
+   "id": "Q0393",
+   "split": "train"
+  },
+  {
+   "id": "Q0394",
+   "split": "train"
+  },
+  {
+   "id": "Q0395",
+   "split": "train"
+  },
+  {
+   "id": "Q0396",
+   "split": "train"
+  },
+  {
+   "id": "Q0397",
+   "split": "train"
+  },
+  {
+   "id": "Q0398",
+   "split": "train"
+  },
+  {
+   "id": "Q0399",
+   "split": "train"
+  },
+  {
+   "id": "Q0400",
+   "split": "train"
+  },
+  {
+   "id": "Q0405",
+   "split": "dev"
+  },
+  {
+   "id": "Q0407",
+   "split": "dev"
+  },
+  {
+   "id": "Q0410",
+   "split": "train"
+  },
+  {
+   "id": "Q0411",
+   "split": "dev"
+  },
+  {
+   "id": "Q0412",
+   "split": "train"
+  },
+  {
+   "id": "Q0413",
+   "split": "train"
+  },
+  {
+   "id": "Q0414",
+   "split": "train"
+  },
+  {
+   "id": "Q0416",
+   "split": "train"
+  },
+  {
+   "id": "Q0417",
+   "split": "dev"
+  },
+  {
+   "id": "Q0418",
+   "split": "train"
+  },
+  {
+   "id": "Q0420",
+   "split": "train"
+  },
+  {
+   "id": "Q0422",
+   "split": "train"
+  },
+  {
+   "id": "Q0423",
+   "split": "train"
+  },
+  {
+   "id": "Q0424",
+   "split": "train"
+  },
+  {
+   "id": "Q0425",
+   "split": "train"
+  },
+  {
+   "id": "Q0426",
+   "split": "train"
+  },
+  {
+   "id": "Q0427",
+   "split": "train"
+  },
+  {
+   "id": "Q0429",
+   "split": "dev"
+  },
+  {
+   "id": "Q0430",
+   "split": "train"
+  },
+  {
+   "id": "Q0431",
+   "split": "train"
+  },
+  {
+   "id": "Q0432",
+   "split": "train"
+  },
+  {
+   "id": "Q0433",
+   "split": "train"
+  },
+  {
+   "id": "Q0434",
+   "split": "train"
+  },
+  {
+   "id": "Q0438",
+   "split": "train"
+  },
+  {
+   "id": "Q0439",
+   "split": "train"
+  },
+  {
+   "id": "Q0440",
+   "split": "train"
+  },
+  {
+   "id": "Q0443",
+   "split": "train"
+  },
+  {
+   "id": "Q0444",
+   "split": "train"
+  },
+  {
+   "id": "Q0445",
+   "split": "train"
+  },
+  {
+   "id": "Q0450",
+   "split": "train"
+  },
+  {
+   "id": "Q0451",
+   "split": "train"
+  },
+  {
+   "id": "Q0452",
+   "split": "train"
+  },
+  {
+   "id": "Q0453",
+   "split": "train"
+  },
+  {
+   "id": "Q0454",
+   "split": "train"
+  },
+  {
+   "id": "Q0455",
+   "split": "dev"
+  },
+  {
+   "id": "Q0456",
+   "split": "dev"
+  },
+  {
+   "id": "Q0457",
+   "split": "dev"
+  },
+  {
+   "id": "Q0458",
+   "split": "train"
+  },
+  {
+   "id": "Q0459",
+   "split": "train"
+  },
+  {
+   "id": "Q0460",
+   "split": "train"
+  },
+  {
+   "id": "Q0461",
+   "split": "train"
+  },
+  {
+   "id": "Q0462",
+   "split": "train"
+  },
+  {
+   "id": "Q0463",
+   "split": "train"
+  },
+  {
+   "id": "Q0465",
+   "split": "train"
+  },
+  {
+   "id": "Q0466",
+   "split": "train"
+  },
+  {
+   "id": "Q0467",
+   "split": "dev"
+  },
+  {
+   "id": "Q0468",
+   "split": "train"
+  },
+  {
+   "id": "Q0469",
+   "split": "train"
+  },
+  {
+   "id": "Q0470",
+   "split": "train"
+  },
+  {
+   "id": "Q0471",
+   "split": "train"
+  },
+  {
+   "id": "Q0472",
+   "split": "dev"
+  },
+  {
+   "id": "Q0473",
+   "split": "train"
+  },
+  {
+   "id": "Q0475",
+   "split": "train"
+  },
+  {
+   "id": "Q0477",
+   "split": "train"
+  },
+  {
+   "id": "Q0478",
+   "split": "train"
+  },
+  {
+   "id": "Q0479",
+   "split": "train"
+  },
+  {
+   "id": "Q0480",
+   "split": "train"
+  },
+  {
+   "id": "Q0481",
+   "split": "train"
+  },
+  {
+   "id": "Q0482",
+   "split": "train"
+  },
+  {
+   "id": "Q0484",
+   "split": "dev"
+  },
+  {
+   "id": "Q0485",
+   "split": "train"
+  },
+  {
+   "id": "Q0486",
+   "split": "train"
+  },
+  {
+   "id": "Q0487",
+   "split": "train"
+  },
+  {
+   "id": "Q0488",
+   "split": "dev"
+  },
+  {
+   "id": "Q0489",
+   "split": "train"
+  },
+  {
+   "id": "Q0490",
+   "split": "train"
+  },
+  {
+   "id": "Q0491",
+   "split": "dev"
+  },
+  {
+   "id": "Q0492",
+   "split": "train"
+  },
+  {
+   "id": "Q0493",
+   "split": "dev"
+  },
+  {
+   "id": "Q0494",
+   "split": "train"
+  },
+  {
+   "id": "Q0495",
+   "split": "train"
+  },
+  {
+   "id": "Q0496",
+   "split": "train"
+  },
+  {
+   "id": "Q0497",
+   "split": "train"
+  },
+  {
+   "id": "Q0498",
+   "split": "train"
+  },
+  {
+   "id": "Q0499",
+   "split": "train"
+  },
+  {
+   "id": "Q0500",
+   "split": "train"
+  }
+ ],
+ "counts": {
+  "train": 148,
+  "dev": 20
+ }
+}

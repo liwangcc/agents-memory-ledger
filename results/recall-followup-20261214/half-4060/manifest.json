@@ -1,0 +1,237 @@
+{
+  "run_id": "half-4060",
+  "recipe": "judge-scenario-v1",
+  "variant": "b2-half-development",
+  "task": "judge",
+  "seed": 0,
+  "lock_sha256": "cb5084e6323c89d469af391d547b04a7357824807ae8a01b056a51ceac02168f",
+  "data": {
+    "registration": {
+      "b1": {
+        "batch_id_sha256": [
+          "5302d811f125c8a1e05ca1e32f4622fc00b98271a35e21333103a5f20518b886",
+          "df1187a7eeb8fa220fc547f0a43766a2ce42d98165a36a2c18b45d23ea3a2542",
+          "3dde4812a2ed5ade2857530bec6318c117ee3c7bef978ccad24b9c00649d453e"
+        ],
+        "counts": {
+          "dev": {
+            "judge": 2932
+          },
+          "train": {
+            "judge": 26551
+          }
+        },
+        "encoded_rows_sha256": {
+          "dev": "d0a62efef3a28c8b5888e85089a26694522925fe7512d0ca8f5bd5818bf1ba15",
+          "train": "39cca47f97958332fdee03488f0e6e7994b9c0ca01e32f64c81c0dd0b1ac26ce"
+        },
+        "keyword_sha256": "c7dd3cb1fcbc6e207dee5a51a22cf8298281ed1a9ec1ec75e83e28d78364e67d",
+        "max_overlay_tokens": 208,
+        "split_sha256": "05b1342a565f36f223c64af3b054c860a6e2b00434900dc4d586cba49dc4c5f6",
+        "truncated": {
+          "judge": 0
+        }
+      },
+      "encoding": {
+        "count": 3000,
+        "maximum": 290,
+        "sha256": "089e371acde3ad144adf9adfa7a22402335073b41d731002c104778388500e48"
+      },
+      "pairs_sha256": "b4d74213ff4101369db7a71aba995890a7223e7ff3823c0b6176f9b957f681c2",
+      "seal": "c481d769f3d4c6cdd135e3913ab2437dcfacab24bebd4955c873d4effa0096cf"
+    },
+    "encoded_rows_sha256": {
+      "train": "bb3a8956454ea0373ed4c1a15e5badc15a0596611ed4e3c815c2da64b8b5f806",
+      "dev": "165741d257eebd1480e20c8af59b48594c79fdeede0ab25848571790ec17e6e7"
+    },
+    "schedule": [
+      {
+        "steps": 1830,
+        "longest_new_segment": 752,
+        "sha256": "d3d0614a071ff6fdd570ecbadcc32373ff5e49b872c452d642ff3e385bcaa09d"
+      },
+      {
+        "steps": 1830,
+        "longest_new_segment": 592,
+        "sha256": "4936ee04989347427a7af7a4c6b99ca9cfa11bcdb72b11822b43e4c626aa20b0"
+      },
+      {
+        "steps": 1830,
+        "longest_new_segment": 944,
+        "sha256": "01fecc5f72ba244b2bedee716e013335d176180cd20a3f8ad699d40d218a3aca"
+      }
+    ],
+    "counts": {
+      "train": 29265,
+      "dev": 3218
+    },
+    "seed": 0
+  },
+  "hyperparameters": {
+    "rank": 16,
+    "alpha": 16,
+    "dropout": 0,
+    "target_modules": [
+      "q_proj",
+      "v_proj"
+    ],
+    "effective_batch": 16,
+    "micro_batch": 16,
+    "grad_accum": 1,
+    "epochs": 3,
+    "lr": 0.0001,
+    "optimizer": "AdamW",
+    "weight_decay": 0,
+    "schedule": "constant",
+    "precision": "bf16",
+    "loss": "full_vocabulary_CE",
+    "total_steps": 5490,
+    "shuffle_seed": 0,
+    "judge_training_readings": [
+      "strict"
+    ],
+    "max_tokens": 512,
+    "init": "fresh"
+  },
+  "versions": {
+    "torch": "2.15.0",
+    "transformers": "5.24.0",
+    "peft": "0.22.0"
+  },
+  "base_sha256": "27cd75a405b9c1b46b59abfd88aaa209e6fed2a1972cde9b70e7659537c5e65b",
+  "base_revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+  "prompt_sha256": {
+    "keep": "ce003777cd2d189fd4e232c82a5118ce6aeeb1135a09109d0308845570b2d5d4",
+    "strict": "b9b57ba86281fd6353c428648d4687f373665904e5051aecf876b2dbe31b72b2",
+    "generic": "530d14b8bd99d766dfcb63b6f55032c0207b9f1ee457ec40d4009f55e83c8620"
+  },
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "status": "awaiting_selection",
+  "checkpoints": [
+    {
+      "epoch": 1,
+      "metrics": {
+        "log_loss": 0.06466130158798349,
+        "correct": 3147,
+        "n": 3218,
+        "by_task": {
+          "judge": {
+            "n": 3218,
+            "log_loss": 0.06466130158798349,
+            "hits": 326,
+            "positives": 354,
+            "false_positives": 43,
+            "errors_by_kind": {
+              "d": 4,
+              "m": 8,
+              "i": 4,
+              "t": 6,
+              "task": 5,
+              "implicit": 3,
+              "attribute": 6,
+              "cross": 2,
+              "boundary": 4,
+              "generic": 3,
+              "scenario-v1": 26
+            }
+          }
+        }
+      },
+      "files": {
+        "adapter_model.safetensors": "9a4bfa3a4daee96de68a696a219ada4e3ab2111f5a419e288ec061aece3295a7",
+        "adapter_config.json": "7aefb2b6809a56d8a1a5ed8068aaaba9397451b03ef84e8351e15965f6a27fe1",
+        "internal.json": "bbe9634224cbf9d1081108f1e95a37fd4471d4c3145b039cd9323a2b1184e23f"
+      },
+      "consistency": {
+        "n": 100,
+        "max_absolute_difference": 0.0,
+        "passed": true,
+        "adapter_sha256": "9a4bfa3a4daee96de68a696a219ada4e3ab2111f5a419e288ec061aece3295a7"
+      }
+    },
+    {
+      "epoch": 2,
+      "metrics": {
+        "log_loss": 0.06280033206668671,
+        "correct": 3154,
+        "n": 3218,
+        "by_task": {
+          "judge": {
+            "n": 3218,
+            "log_loss": 0.06280033206668671,
+            "hits": 335,
+            "positives": 354,
+            "false_positives": 45,
+            "errors_by_kind": {
+              "d": 5,
+              "m": 4,
+              "i": 3,
+              "t": 6,
+              "task": 3,
+              "generic": 3,
+              "implicit": 3,
+              "attribute": 5,
+              "boundary": 4,
+              "scenario-v1": 28
+            }
+          }
+        }
+      },
+      "files": {
+        "adapter_model.safetensors": "fa0a6b04209e796294193b50e44caf408cd157e2aea4e120f042276a652bba8e",
+        "adapter_config.json": "7aefb2b6809a56d8a1a5ed8068aaaba9397451b03ef84e8351e15965f6a27fe1",
+        "internal.json": "c71ce741eb7bd4534239ca08386db53d47773a322f344ebea17829a7377d61d9"
+      },
+      "consistency": {
+        "n": 100,
+        "max_absolute_difference": 0.0,
+        "passed": true,
+        "adapter_sha256": "fa0a6b04209e796294193b50e44caf408cd157e2aea4e120f042276a652bba8e"
+      }
+    },
+    {
+      "epoch": 3,
+      "metrics": {
+        "log_loss": 0.06627010698725606,
+        "correct": 3151,
+        "n": 3218,
+        "by_task": {
+          "judge": {
+            "n": 3218,
+            "log_loss": 0.06627010698725606,
+            "hits": 332,
+            "positives": 354,
+            "false_positives": 45,
+            "errors_by_kind": {
+              "d": 4,
+              "m": 4,
+              "i": 5,
+              "t": 9,
+              "task": 3,
+              "generic": 5,
+              "implicit": 4,
+              "attribute": 4,
+              "cross": 2,
+              "boundary": 4,
+              "scenario-v1": 23
+            }
+          }
+        }
+      },
+      "files": {
+        "adapter_model.safetensors": "b100d140b13bc1f1816b740d522c9c9402ac2112c420111bebe30eea450e48eb",
+        "adapter_config.json": "7aefb2b6809a56d8a1a5ed8068aaaba9397451b03ef84e8351e15965f6a27fe1",
+        "internal.json": "b5165ed4b7d1f3a661bc5aa4927b569729fa3f85853dd73c3834b8b79b604483"
+      },
+      "consistency": {
+        "n": 100,
+        "max_absolute_difference": 0.0,
+        "passed": true,
+        "adapter_sha256": "b100d140b13bc1f1816b740d522c9c9402ac2112c420111bebe30eea450e48eb"
+      }
+    }
+  ],
+  "train_peak_mib": 1787.0048828125,
+  "elapsed_seconds": 4545.981374317001,
+  "selected_epoch": null
+}

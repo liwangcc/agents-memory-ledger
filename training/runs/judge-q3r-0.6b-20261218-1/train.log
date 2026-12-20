@@ -1,0 +1,133 @@
+0.6b {'gpu': 'NVIDIA GeForce RTX 4060 Laptop GPU', 'python': '3.11.15', 'versions': {'torch': '2.15.0', 'transformers': '5.24.0', 'peft': '0.22.0', 'triton': '3.9.0', 'tokenizers': '0.23.3', 'accelerate': '1.16.0', 'numpy': '2.4.6', 'safetensors': '0.8.0'}, 'torch_build': '2.15.0+cu132', 'cuda': '13.2', 'kernels': {}, 'total_mib': 8187.5} {'init': 'fresh', 'seed': 0, 'epochs': 3, 'steps': 5712, 'optimizer': 'AdamW', 'lr': 0.0002, 'weight_decay': 0, 'schedule': 'constant', 'warmup': 0, 'micro_batch': 16, 'grad_accum': 1, 'max_tokens': 512, 'precision': 'bf16', 'loss': 'full_vocabulary_CE', 'logits_to_keep': 1, 'readings': ['strict'], 'gradient_checkpointing': True, 'rank': 16, 'alpha': 16, 'dropout': 0, 'target_modules': ['q_proj', 'v_proj']}
+/root/daily-test/sidecar-venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3204: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+LoRA modules per language layer: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+/root/daily-test/sidecar-venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3312: FutureWarning: `is_gradient_checkpointing` is deprecated and will be removed in v6. Use `is_activation_checkpointing` instead.
+  warnings.warn(
+initial gradients {'finite': 112, 'nonzero_B': 56, 'min_B_norm': 0.3580736219882965, 'max_B_norm': 6.080524921417236}
+epoch 1/3 batch 1/1904 seen 16 loss 2.20106 elapsed 7.4s
+epoch 1/3 batch 50/1904 seen 800 loss 0.149155 elapsed 41.3s
+epoch 1/3 batch 100/1904 seen 1591 loss 0.0660432 elapsed 74.0s
+epoch 1/3 batch 150/1904 seen 2391 loss 3.85824e-05 elapsed 110.7s
+epoch 1/3 batch 200/1904 seen 3191 loss 0.0631655 elapsed 145.4s
+epoch 1/3 batch 250/1904 seen 3991 loss 0.53379 elapsed 184.7s
+epoch 1/3 batch 300/1904 seen 4791 loss 0.0338096 elapsed 223.5s
+epoch 1/3 batch 350/1904 seen 5591 loss 0.0410301 elapsed 258.0s
+epoch 1/3 batch 400/1904 seen 6391 loss 0.000259868 elapsed 291.9s
+epoch 1/3 batch 450/1904 seen 7191 loss 0.0129409 elapsed 326.0s
+epoch 1/3 batch 500/1904 seen 7991 loss 0.000809656 elapsed 361.1s
+epoch 1/3 batch 550/1904 seen 8791 loss 0.00364749 elapsed 396.1s
+epoch 1/3 batch 600/1904 seen 9591 loss 0.0432126 elapsed 431.3s
+epoch 1/3 batch 650/1904 seen 10391 loss 0.00136873 elapsed 467.5s
+epoch 1/3 batch 700/1904 seen 11191 loss 0.0113467 elapsed 501.7s
+epoch 1/3 batch 750/1904 seen 11991 loss 0.000709063 elapsed 534.8s
+epoch 1/3 batch 800/1904 seen 12791 loss 0.0413198 elapsed 568.0s
+epoch 1/3 batch 850/1904 seen 13591 loss 0.00673767 elapsed 603.2s
+epoch 1/3 batch 900/1904 seen 14391 loss 0.00296039 elapsed 638.2s
+epoch 1/3 batch 950/1904 seen 15191 loss 0.00318568 elapsed 673.4s
+epoch 1/3 batch 1000/1904 seen 15991 loss 0.155239 elapsed 714.4s
+epoch 1/3 batch 1050/1904 seen 16791 loss 0.00826156 elapsed 753.4s
+epoch 1/3 batch 1100/1904 seen 17591 loss 0.128327 elapsed 787.2s
+epoch 1/3 batch 1150/1904 seen 18391 loss 0.000660457 elapsed 821.5s
+epoch 1/3 batch 1200/1904 seen 19191 loss 0.407799 elapsed 856.3s
+epoch 1/3 batch 1250/1904 seen 19991 loss 0.00210549 elapsed 890.3s
+epoch 1/3 batch 1300/1904 seen 20791 loss 0.00032069 elapsed 922.5s
+epoch 1/3 batch 1350/1904 seen 21591 loss 0.293784 elapsed 956.3s
+epoch 1/3 batch 1400/1904 seen 22391 loss 0.437151 elapsed 992.5s
+epoch 1/3 batch 1450/1904 seen 23191 loss 0.0117861 elapsed 1025.7s
+epoch 1/3 batch 1500/1904 seen 23991 loss 0.00210421 elapsed 1060.5s
+epoch 1/3 batch 1550/1904 seen 24791 loss 0.39462 elapsed 1095.3s
+epoch 1/3 batch 1600/1904 seen 25591 loss 0.107727 elapsed 1132.7s
+epoch 1/3 batch 1650/1904 seen 26391 loss 0.0283916 elapsed 1166.6s
+epoch 1/3 batch 1700/1904 seen 27191 loss 0.0105896 elapsed 1200.4s
+epoch 1/3 batch 1750/1904 seen 27991 loss 0.0034331 elapsed 1235.3s
+epoch 1/3 batch 1800/1904 seen 28791 loss 0.0285337 elapsed 1270.4s
+epoch 1/3 batch 1850/1904 seen 29591 loss 0.125929 elapsed 1304.5s
+epoch 1/3 batch 1900/1904 seen 30370 loss 0.0273101 elapsed 1339.9s
+epoch 1/3 batch 1904/1904 seen 30434 loss 0.0137748 elapsed 1342.7s
+saved 1 0.0820893931325323
+epoch 2/3 batch 1/1904 seen 16 loss 0.0507147 elapsed 1399.4s
+epoch 2/3 batch 50/1904 seen 800 loss 0.148777 elapsed 1432.7s
+epoch 2/3 batch 100/1904 seen 1600 loss 0.000127682 elapsed 1466.6s
+epoch 2/3 batch 150/1904 seen 2400 loss 0.0988041 elapsed 1506.2s
+epoch 2/3 batch 200/1904 seen 3200 loss 0.00156614 elapsed 1541.4s
+epoch 2/3 batch 250/1904 seen 4000 loss 0.000353954 elapsed 1576.1s
+epoch 2/3 batch 300/1904 seen 4800 loss 0.011816 elapsed 1611.5s
+epoch 2/3 batch 350/1904 seen 5600 loss 0.467518 elapsed 1644.8s
+epoch 2/3 batch 400/1904 seen 6400 loss 0.000313379 elapsed 1680.1s
+epoch 2/3 batch 450/1904 seen 7200 loss 0.0196092 elapsed 1713.8s
+epoch 2/3 batch 500/1904 seen 8000 loss 0.00102145 elapsed 1747.2s
+epoch 2/3 batch 550/1904 seen 8800 loss 0.000182287 elapsed 1782.2s
+epoch 2/3 batch 600/1904 seen 9600 loss 0.0437515 elapsed 1815.5s
+epoch 2/3 batch 650/1904 seen 10400 loss 0.0781359 elapsed 1856.5s
+epoch 2/3 batch 700/1904 seen 11200 loss 0.00357501 elapsed 1890.3s
+epoch 2/3 batch 750/1904 seen 12000 loss 0.00505285 elapsed 1925.0s
+epoch 2/3 batch 800/1904 seen 12800 loss 0.000176057 elapsed 1958.5s
+epoch 2/3 batch 850/1904 seen 13600 loss 0.208675 elapsed 1992.0s
+epoch 2/3 batch 900/1904 seen 14400 loss 0.0128968 elapsed 2025.9s
+epoch 2/3 batch 950/1904 seen 15200 loss 0.000675224 elapsed 2061.4s
+epoch 2/3 batch 1000/1904 seen 16000 loss 0.0577048 elapsed 2099.1s
+epoch 2/3 batch 1050/1904 seen 16800 loss 0.0727803 elapsed 2134.0s
+epoch 2/3 batch 1100/1904 seen 17600 loss 0.0178388 elapsed 2167.4s
+epoch 2/3 batch 1150/1904 seen 18400 loss 0.000902173 elapsed 2200.4s
+epoch 2/3 batch 1200/1904 seen 19200 loss 0.00222895 elapsed 2234.2s
+epoch 2/3 batch 1250/1904 seen 20000 loss 0.130088 elapsed 2269.9s
+epoch 2/3 batch 1300/1904 seen 20800 loss 0.00672925 elapsed 2305.2s
+epoch 2/3 batch 1350/1904 seen 21600 loss 0.0103038 elapsed 2340.5s
+epoch 2/3 batch 1400/1904 seen 22400 loss 0.00151188 elapsed 2377.4s
+epoch 2/3 batch 1450/1904 seen 23200 loss 0.0460777 elapsed 2410.8s
+epoch 2/3 batch 1500/1904 seen 24000 loss 0.00332711 elapsed 2444.9s
+epoch 2/3 batch 1550/1904 seen 24800 loss 0.452116 elapsed 2480.7s
+epoch 2/3 batch 1600/1904 seen 25600 loss 0.276888 elapsed 2516.4s
+epoch 2/3 batch 1650/1904 seen 26391 loss 0.250496 elapsed 2552.6s
+epoch 2/3 batch 1700/1904 seen 27191 loss 7.77083e-06 elapsed 2585.7s
+epoch 2/3 batch 1750/1904 seen 27991 loss 0.000159671 elapsed 2618.7s
+epoch 2/3 batch 1800/1904 seen 28791 loss 0.0335983 elapsed 2652.4s
+epoch 2/3 batch 1850/1904 seen 29585 loss 0.000299381 elapsed 2687.6s
+epoch 2/3 batch 1900/1904 seen 30370 loss 0.0879145 elapsed 2721.6s
+epoch 2/3 batch 1904/1904 seen 30434 loss 0.030626 elapsed 2724.4s
+saved 2 0.07961962823596354
+epoch 3/3 batch 1/1904 seen 16 loss 0.0275756 elapsed 2781.0s
+epoch 3/3 batch 50/1904 seen 800 loss 0.0227465 elapsed 2814.5s
+epoch 3/3 batch 100/1904 seen 1600 loss 0.0183479 elapsed 2849.4s
+epoch 3/3 batch 150/1904 seen 2400 loss 0.00146486 elapsed 2882.8s
+epoch 3/3 batch 200/1904 seen 3200 loss 0.000933799 elapsed 2917.5s
+epoch 3/3 batch 250/1904 seen 4000 loss 0.00576667 elapsed 2950.5s
+epoch 3/3 batch 300/1904 seen 4800 loss 0.0249747 elapsed 2984.5s
+epoch 3/3 batch 350/1904 seen 5600 loss 0.00815069 elapsed 3018.4s
+epoch 3/3 batch 400/1904 seen 6400 loss 0.0168776 elapsed 3062.1s
+epoch 3/3 batch 450/1904 seen 7200 loss 0.0175868 elapsed 3095.4s
+epoch 3/3 batch 500/1904 seen 8000 loss 0.00955621 elapsed 3130.6s
+epoch 3/3 batch 550/1904 seen 8800 loss 0.23388 elapsed 3165.0s
+epoch 3/3 batch 600/1904 seen 9600 loss 0.000685419 elapsed 3198.2s
+epoch 3/3 batch 650/1904 seen 10400 loss 0.000116343 elapsed 3231.5s
+epoch 3/3 batch 700/1904 seen 11200 loss 6.96056e-05 elapsed 3265.7s
+epoch 3/3 batch 750/1904 seen 12000 loss 0.0108364 elapsed 3301.1s
+epoch 3/3 batch 800/1904 seen 12800 loss 4.75181e-05 elapsed 3337.1s
+epoch 3/3 batch 850/1904 seen 13600 loss 0.00173237 elapsed 3370.5s
+epoch 3/3 batch 900/1904 seen 14400 loss 0.00358224 elapsed 3406.0s
+epoch 3/3 batch 950/1904 seen 15200 loss 0.00576626 elapsed 3438.9s
+epoch 3/3 batch 1000/1904 seen 16000 loss 3.36367e-05 elapsed 3470.7s
+epoch 3/3 batch 1050/1904 seen 16800 loss 0.0460839 elapsed 3503.7s
+epoch 3/3 batch 1100/1904 seen 17600 loss 0.00289464 elapsed 3538.6s
+epoch 3/3 batch 1150/1904 seen 18400 loss 0.00763686 elapsed 3575.0s
+epoch 3/3 batch 1200/1904 seen 19200 loss 0.0227954 elapsed 3614.6s
+epoch 3/3 batch 1250/1904 seen 20000 loss 0.0544651 elapsed 3647.3s
+epoch 3/3 batch 1300/1904 seen 20800 loss 4.44794e-06 elapsed 3680.1s
+epoch 3/3 batch 1350/1904 seen 21600 loss 0.0235702 elapsed 3712.7s
+epoch 3/3 batch 1400/1904 seen 22400 loss 0.000267542 elapsed 3745.6s
+epoch 3/3 batch 1450/1904 seen 23200 loss 0.000205352 elapsed 3777.8s
+epoch 3/3 batch 1500/1904 seen 24000 loss 0.00986928 elapsed 3811.6s
+epoch 3/3 batch 1550/1904 seen 24800 loss 0.00361006 elapsed 3842.7s
+epoch 3/3 batch 1600/1904 seen 25600 loss 0.000433587 elapsed 3875.4s
+epoch 3/3 batch 1650/1904 seen 26400 loss 0.00441659 elapsed 3908.3s
+epoch 3/3 batch 1700/1904 seen 27200 loss 4.27404e-05 elapsed 3947.5s
+epoch 3/3 batch 1750/1904 seen 27991 loss 0.00104772 elapsed 3978.6s
+epoch 3/3 batch 1800/1904 seen 28791 loss 0.00231458 elapsed 4010.9s
+epoch 3/3 batch 1850/1904 seen 29591 loss 0.0467172 elapsed 4043.1s
+epoch 3/3 batch 1900/1904 seen 30370 loss 0.000117132 elapsed 4075.8s
+epoch 3/3 batch 1904/1904 seen 30434 loss 0.0102493 elapsed 4079.0s
+saved 3 0.07276081071425816
+replayed 1 {'passed': True, 'n': 100, 'max_absolute_difference': 0.0}
+replayed 2 {'passed': True, 'n': 100, 'max_absolute_difference': 0.0}
+replayed 3 {'passed': True, 'n': 100, 'max_absolute_difference': 0.0}

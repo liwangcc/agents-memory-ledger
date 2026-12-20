@@ -1,0 +1,4468 @@
+{
+  "sha256": {
+    "independent.jsonl": "6af5938a5ca70c2c1be4975ac5275a6c24978ab884d315d49d33fa659b139208",
+    "disagreements.jsonl": "6a6f21368b53bd33b45b484f0fc5f42937519811ad8a527a1c33cea7b0b33601",
+    "priority.jsonl": "7f314b2ce31f060483adb2ef389cbfea40e815690dd73f084e8f83d2207b6807",
+    "inventory.json": "3ea0a00629e0e52340c3159bf40f2d354c99e86ede44cbacaf1963ad02ee47b5",
+    "questions.jsonl": "ab9ad583d418fde8b57f86a7e0889934abb2256c976f863c84b6b8e56c66480a"
+  },
+  "methodology": {
+    "matrix": "original_review",
+    "old_size": "2 means >=2",
+    "language": "Manual main language of message and fact body by library. Loanwords and terms ignored.",
+    "word_features": "NFKC/casefold/alnum. tag: query contains an entire normalized keyword of length >=2. body: any shared normalized character bigram. Not production words().",
+    "near": "NFKC/casefold/alnum then Jaccard on distinct character trigrams >=0.70, excluding exact matches.",
+    "lengths": "Unicode code points including punctuation. Pair-weighted, except by_kind_query counted once per question.",
+    "evidence": "Post-review triage only. direct and constraint are selected for priority adjudication, not gold labels."
+  },
+  "total": {
+    "questions": 971,
+    "pairs": 23304,
+    "original_yes": 783,
+    "original_no": 22521,
+    "review_yes": 894,
+    "review_no": 22277,
+    "matrix": {
+      "YES_YES": 769,
+      "YES_NO": 3,
+      "YES_UNCERTAIN": 11,
+      "NO_YES": 125,
+      "NO_NO": 22274,
+      "NO_UNCERTAIN": 122
+    },
+    "original_targets": {
+      "0": 324,
+      "1": 513,
+      "2": 132,
+      "3": 2
+    },
+    "review_targets_excluding_uncertain": {
+      "0": 325,
+      "1": 449,
+      "2": 159,
+      "3": 27,
+      "4": 9,
+      "5": 2
+    },
+    "evidence": {
+      "constraint": 27,
+      "direct": 17,
+      "reverse": 3,
+      "scope": 81,
+      "uncertain": 133
+    },
+    "questions_any_queue": 158,
+    "questions_opposite": 93,
+    "questions_uncertain": 106,
+    "questions_added": 92,
+    "questions_priority_added": 35,
+    "questions_removed": 3,
+    "questions_strict_superset": 87,
+    "questions_original_multi": 134,
+    "original_multi_with_addition": 20,
+    "original_multi_with_priority_addition": 14,
+    "review_multi": 197,
+    "review_multi_with_addition": 89,
+    "single_to_multi": 70,
+    "originally_single_with_priority_addition": 21,
+    "original_and_added": 91,
+    "original_retained_and_added": 88,
+    "paired_label_excess": 120
+  },
+  "by_kind": {
+    "d": {
+      "questions": 270,
+      "pairs": 6480,
+      "original_yes": 270,
+      "original_no": 6210,
+      "review_yes": 280,
+      "review_no": 6192,
+      "matrix": {
+        "YES_YES": 269,
+        "YES_NO": 0,
+        "YES_UNCERTAIN": 1,
+        "NO_YES": 11,
+        "NO_NO": 6192,
+        "NO_UNCERTAIN": 7
+      },
+      "original_targets": {
+        "1": 270
+      },
+      "review_targets_excluding_uncertain": {
+        "0": 1,
+        "1": 260,
+        "2": 8,
+        "4": 1
+      },
+      "evidence": {
+        "direct": 4,
+        "scope": 7,
+        "uncertain": 8
+      },
+      "questions_any_queue": 12,
+      "questions_opposite": 9,
+      "questions_uncertain": 5,
+      "questions_added": 9,
+      "questions_priority_added": 4,
+      "questions_removed": 0,
+      "questions_strict_superset": 9,
+      "questions_original_multi": 0,
+      "original_multi_with_addition": 0,
+      "original_multi_with_priority_addition": 0,
+      "review_multi": 9,
+      "review_multi_with_addition": 9,
+      "single_to_multi": 9,
+      "originally_single_with_priority_addition": 4,
+      "original_and_added": 9,
+      "original_retained_and_added": 9,
+      "paired_label_excess": 11
+    },
+    "m": {
+      "questions": 108,
+      "pairs": 2592,
+      "original_yes": 218,
+      "original_no": 2374,
+      "review_yes": 228,
+      "review_no": 2349,
+      "matrix": {
+        "YES_YES": 215,
+        "YES_NO": 2,
+        "YES_UNCERTAIN": 1,
+        "NO_YES": 13,
+        "NO_NO": 2347,
+        "NO_UNCERTAIN": 14
+      },
+      "original_targets": {
+        "2": 106,
+        "3": 2
+      },
+      "review_targets_excluding_uncertain": {
+        "1": 2,
+        "2": 93,
+        "3": 12,
+        "4": 1
+      },
+      "evidence": {
+        "direct": 11,
+        "reverse": 2,
+        "scope": 2,
+        "uncertain": 15
+      },
+      "questions_any_queue": 24,
+      "questions_opposite": 13,
+      "questions_uncertain": 13,
+      "questions_added": 12,
+      "questions_priority_added": 10,
+      "questions_removed": 2,
+      "questions_strict_superset": 11,
+      "questions_original_multi": 108,
+      "original_multi_with_addition": 12,
+      "original_multi_with_priority_addition": 10,
+      "review_multi": 106,
+      "review_multi_with_addition": 12,
+      "single_to_multi": 0,
+      "originally_single_with_priority_addition": 0,
+      "original_and_added": 12,
+      "original_retained_and_added": 12,
+      "paired_label_excess": 12
+    },
+    "i": {
+      "questions": 108,
+      "pairs": 2592,
+      "original_yes": 108,
+      "original_no": 2484,
+      "review_yes": 122,
+      "review_no": 2452,
+      "matrix": {
+        "YES_YES": 107,
+        "YES_NO": 0,
+        "YES_UNCERTAIN": 1,
+        "NO_YES": 15,
+        "NO_NO": 2452,
+        "NO_UNCERTAIN": 17
+      },
+      "original_targets": {
+        "1": 108
+      },
+      "review_targets_excluding_uncertain": {
+        "0": 1,
+        "1": 93,
+        "2": 13,
+        "3": 1
+      },
+      "evidence": {
+        "direct": 1,
+        "scope": 14,
+        "uncertain": 18
+      },
+      "questions_any_queue": 28,
+      "questions_opposite": 14,
+      "questions_uncertain": 18,
+      "questions_added": 14,
+      "questions_priority_added": 1,
+      "questions_removed": 0,
+      "questions_strict_superset": 14,
+      "questions_original_multi": 0,
+      "original_multi_with_addition": 0,
+      "original_multi_with_priority_addition": 0,
+      "review_multi": 14,
+      "review_multi_with_addition": 14,
+      "single_to_multi": 14,
+      "originally_single_with_priority_addition": 1,
+      "original_and_added": 14,
+      "original_retained_and_added": 14,
+      "paired_label_excess": 15
+    },
+    "t": {
+      "questions": 161,
+      "pairs": 3864,
+      "original_yes": 187,
+      "original_no": 3677,
+      "review_yes": 263,
+      "review_no": 3512,
+      "matrix": {
+        "YES_YES": 178,
+        "YES_NO": 1,
+        "YES_UNCERTAIN": 8,
+        "NO_YES": 85,
+        "NO_NO": 3511,
+        "NO_UNCERTAIN": 81
+      },
+      "original_targets": {
+        "1": 135,
+        "2": 26
+      },
+      "review_targets_excluding_uncertain": {
+        "1": 93,
+        "2": 45,
+        "3": 14,
+        "4": 7,
+        "5": 2
+      },
+      "evidence": {
+        "constraint": 27,
+        "direct": 1,
+        "reverse": 1,
+        "scope": 57,
+        "uncertain": 89
+      },
+      "questions_any_queue": 90,
+      "questions_opposite": 56,
+      "questions_uncertain": 67,
+      "questions_added": 56,
+      "questions_priority_added": 20,
+      "questions_removed": 1,
+      "questions_strict_superset": 52,
+      "questions_original_multi": 26,
+      "original_multi_with_addition": 8,
+      "original_multi_with_priority_addition": 4,
+      "review_multi": 68,
+      "review_multi_with_addition": 54,
+      "single_to_multi": 47,
+      "originally_single_with_priority_addition": 16,
+      "original_and_added": 56,
+      "original_retained_and_added": 53,
+      "paired_label_excess": 81
+    },
+    "u": {
+      "questions": 162,
+      "pairs": 3888,
+      "original_yes": 0,
+      "original_no": 3888,
+      "review_yes": 1,
+      "review_no": 3884,
+      "matrix": {
+        "YES_YES": 0,
+        "YES_NO": 0,
+        "YES_UNCERTAIN": 0,
+        "NO_YES": 1,
+        "NO_NO": 3884,
+        "NO_UNCERTAIN": 3
+      },
+      "original_targets": {
+        "0": 162
+      },
+      "review_targets_excluding_uncertain": {
+        "0": 161,
+        "1": 1
+      },
+      "evidence": {
+        "scope": 1,
+        "uncertain": 3
+      },
+      "questions_any_queue": 4,
+      "questions_opposite": 1,
+      "questions_uncertain": 3,
+      "questions_added": 1,
+      "questions_priority_added": 0,
+      "questions_removed": 0,
+      "questions_strict_superset": 1,
+      "questions_original_multi": 0,
+      "original_multi_with_addition": 0,
+      "original_multi_with_priority_addition": 0,
+      "review_multi": 0,
+      "review_multi_with_addition": 0,
+      "single_to_multi": 0,
+      "originally_single_with_priority_addition": 0,
+      "original_and_added": 0,
+      "original_retained_and_added": 0,
+      "paired_label_excess": 1
+    },
+    "s": {
+      "questions": 162,
+      "pairs": 3888,
+      "original_yes": 0,
+      "original_no": 3888,
+      "review_yes": 0,
+      "review_no": 3888,
+      "matrix": {
+        "YES_YES": 0,
+        "YES_NO": 0,
+        "YES_UNCERTAIN": 0,
+        "NO_YES": 0,
+        "NO_NO": 3888,
+        "NO_UNCERTAIN": 0
+      },
+      "original_targets": {
+        "0": 162
+      },
+      "review_targets_excluding_uncertain": {
+        "0": 162
+      },
+      "evidence": {},
+      "questions_any_queue": 0,
+      "questions_opposite": 0,
+      "questions_uncertain": 0,
+      "questions_added": 0,
+      "questions_priority_added": 0,
+      "questions_removed": 0,
+      "questions_strict_superset": 0,
+      "questions_original_multi": 0,
+      "original_multi_with_addition": 0,
+      "original_multi_with_priority_addition": 0,
+      "review_multi": 0,
+      "review_multi_with_addition": 0,
+      "single_to_multi": 0,
+      "originally_single_with_priority_addition": 0,
+      "original_and_added": 0,
+      "original_retained_and_added": 0,
+      "paired_label_excess": 0
+    }
+  },
+  "by_original_size": {
+    "1": {
+      "questions": 513,
+      "pairs": 12312,
+      "original_yes": 513,
+      "original_no": 11799,
+      "review_yes": 608,
+      "review_no": 11610,
+      "matrix": {
+        "YES_YES": 509,
+        "YES_NO": 0,
+        "YES_UNCERTAIN": 4,
+        "NO_YES": 99,
+        "NO_NO": 11610,
+        "NO_UNCERTAIN": 90
+      },
+      "original_targets": {
+        "1": 513
+      },
+      "review_targets_excluding_uncertain": {
+        "0": 2,
+        "1": 441,
+        "2": 51,
+        "3": 12,
+        "4": 6,
+        "5": 1
+      },
+      "evidence": {
+        "constraint": 22,
+        "direct": 6,
+        "scope": 71,
+        "uncertain": 94
+      },
+      "questions_any_queue": 111,
+      "questions_opposite": 71,
+      "questions_uncertain": 74,
+      "questions_added": 71,
+      "questions_priority_added": 21,
+      "questions_removed": 0,
+      "questions_strict_superset": 69,
+      "questions_original_multi": 0,
+      "original_multi_with_addition": 0,
+      "original_multi_with_priority_addition": 0,
+      "review_multi": 70,
+      "review_multi_with_addition": 70,
+      "single_to_multi": 70,
+      "originally_single_with_priority_addition": 21,
+      "original_and_added": 71,
+      "original_retained_and_added": 69,
+      "paired_label_excess": 97
+    },
+    "2": {
+      "questions": 134,
+      "pairs": 3216,
+      "original_yes": 270,
+      "original_no": 2946,
+      "review_yes": 285,
+      "review_no": 2895,
+      "matrix": {
+        "YES_YES": 260,
+        "YES_NO": 3,
+        "YES_UNCERTAIN": 7,
+        "NO_YES": 25,
+        "NO_NO": 2892,
+        "NO_UNCERTAIN": 29
+      },
+      "original_targets": {
+        "2": 132,
+        "3": 2
+      },
+      "review_targets_excluding_uncertain": {
+        "1": 7,
+        "2": 108,
+        "3": 15,
+        "4": 3,
+        "5": 1
+      },
+      "evidence": {
+        "constraint": 5,
+        "direct": 11,
+        "reverse": 3,
+        "scope": 9,
+        "uncertain": 36
+      },
+      "questions_any_queue": 43,
+      "questions_opposite": 21,
+      "questions_uncertain": 29,
+      "questions_added": 20,
+      "questions_priority_added": 14,
+      "questions_removed": 3,
+      "questions_strict_superset": 17,
+      "questions_original_multi": 134,
+      "original_multi_with_addition": 20,
+      "original_multi_with_priority_addition": 14,
+      "review_multi": 127,
+      "review_multi_with_addition": 19,
+      "single_to_multi": 0,
+      "originally_single_with_priority_addition": 0,
+      "original_and_added": 20,
+      "original_retained_and_added": 19,
+      "paired_label_excess": 22
+    },
+    "0": {
+      "questions": 324,
+      "pairs": 7776,
+      "original_yes": 0,
+      "original_no": 7776,
+      "review_yes": 1,
+      "review_no": 7772,
+      "matrix": {
+        "YES_YES": 0,
+        "YES_NO": 0,
+        "YES_UNCERTAIN": 0,
+        "NO_YES": 1,
+        "NO_NO": 7772,
+        "NO_UNCERTAIN": 3
+      },
+      "original_targets": {
+        "0": 324
+      },
+      "review_targets_excluding_uncertain": {
+        "0": 323,
+        "1": 1
+      },
+      "evidence": {
+        "scope": 1,
+        "uncertain": 3
+      },
+      "questions_any_queue": 4,
+      "questions_opposite": 1,
+      "questions_uncertain": 3,
+      "questions_added": 1,
+      "questions_priority_added": 0,
+      "questions_removed": 0,
+      "questions_strict_superset": 1,
+      "questions_original_multi": 0,
+      "original_multi_with_addition": 0,
+      "original_multi_with_priority_addition": 0,
+      "review_multi": 0,
+      "review_multi_with_addition": 0,
+      "single_to_multi": 0,
+      "originally_single_with_priority_addition": 0,
+      "original_and_added": 0,
+      "original_retained_and_added": 0,
+      "paired_label_excess": 1
+    }
+  },
+  "by_language": {
+    "zh": {
+      "questions": 647,
+      "pairs": 15528,
+      "original_yes": 522,
+      "original_no": 15006,
+      "review_yes": 604,
+      "review_no": 14839,
+      "matrix": {
+        "YES_YES": 516,
+        "YES_NO": 2,
+        "YES_UNCERTAIN": 4,
+        "NO_YES": 88,
+        "NO_NO": 14837,
+        "NO_UNCERTAIN": 81
+      },
+      "original_targets": {
+        "0": 216,
+        "1": 342,
+        "2": 87,
+        "3": 2
+      },
+      "review_targets_excluding_uncertain": {
+        "0": 216,
+        "1": 297,
+        "2": 105,
+        "3": 21,
+        "4": 6,
+        "5": 2
+      },
+      "evidence": {
+        "constraint": 18,
+        "direct": 15,
+        "reverse": 2,
+        "scope": 55,
+        "uncertain": 85
+      },
+      "questions_any_queue": 107,
+      "questions_opposite": 66,
+      "questions_uncertain": 65,
+      "questions_added": 66,
+      "questions_priority_added": 27,
+      "questions_removed": 2,
+      "questions_strict_superset": 63,
+      "questions_original_multi": 89,
+      "original_multi_with_addition": 18,
+      "original_multi_with_priority_addition": 13,
+      "review_multi": 134,
+      "review_multi_with_addition": 64,
+      "single_to_multi": 47,
+      "originally_single_with_priority_addition": 14,
+      "original_and_added": 65,
+      "original_retained_and_added": 64,
+      "paired_label_excess": 85
+    },
+    "en": {
+      "questions": 216,
+      "pairs": 5184,
+      "original_yes": 174,
+      "original_no": 5010,
+      "review_yes": 194,
+      "review_no": 4954,
+      "matrix": {
+        "YES_YES": 166,
+        "YES_NO": 1,
+        "YES_UNCERTAIN": 7,
+        "NO_YES": 28,
+        "NO_NO": 4953,
+        "NO_UNCERTAIN": 29
+      },
+      "original_targets": {
+        "0": 72,
+        "1": 114,
+        "2": 30
+      },
+      "review_targets_excluding_uncertain": {
+        "0": 73,
+        "1": 100,
+        "2": 36,
+        "3": 6,
+        "4": 1
+      },
+      "evidence": {
+        "constraint": 8,
+        "direct": 2,
+        "reverse": 1,
+        "scope": 18,
+        "uncertain": 36
+      },
+      "questions_any_queue": 41,
+      "questions_opposite": 22,
+      "questions_uncertain": 32,
+      "questions_added": 21,
+      "questions_priority_added": 7,
+      "questions_removed": 1,
+      "questions_strict_superset": 19,
+      "questions_original_multi": 30,
+      "original_multi_with_addition": 2,
+      "original_multi_with_priority_addition": 1,
+      "review_multi": 43,
+      "review_multi_with_addition": 20,
+      "single_to_multi": 18,
+      "originally_single_with_priority_addition": 6,
+      "original_and_added": 21,
+      "original_retained_and_added": 19,
+      "paired_label_excess": 26
+    },
+    "ru": {
+      "questions": 36,
+      "pairs": 864,
+      "original_yes": 29,
+      "original_no": 835,
+      "review_yes": 30,
+      "review_no": 831,
+      "matrix": {
+        "YES_YES": 29,
+        "YES_NO": 0,
+        "YES_UNCERTAIN": 0,
+        "NO_YES": 1,
+        "NO_NO": 831,
+        "NO_UNCERTAIN": 3
+      },
+      "original_targets": {
+        "0": 12,
+        "1": 19,
+        "2": 5
+      },
+      "review_targets_excluding_uncertain": {
+        "0": 12,
+        "1": 18,
+        "2": 6
+      },
+      "evidence": {
+        "scope": 1,
+        "uncertain": 3
+      },
+      "questions_any_queue": 3,
+      "questions_opposite": 1,
+      "questions_uncertain": 2,
+      "questions_added": 1,
+      "questions_priority_added": 0,
+      "questions_removed": 0,
+      "questions_strict_superset": 1,
+      "questions_original_multi": 5,
+      "original_multi_with_addition": 0,
+      "original_multi_with_priority_addition": 0,
+      "review_multi": 6,
+      "review_multi_with_addition": 1,
+      "single_to_multi": 1,
+      "originally_single_with_priority_addition": 0,
+      "original_and_added": 1,
+      "original_retained_and_added": 1,
+      "paired_label_excess": 1
+    },
+    "de": {
+      "questions": 36,
+      "pairs": 864,
+      "original_yes": 28,
+      "original_no": 836,
+      "review_yes": 33,
+      "review_no": 824,
+      "matrix": {
+        "YES_YES": 28,
+        "YES_NO": 0,
+        "YES_UNCERTAIN": 0,
+        "NO_YES": 5,
+        "NO_NO": 824,
+        "NO_UNCERTAIN": 7
+      },
+      "original_targets": {
+        "0": 12,
+        "1": 20,
+        "2": 4
+      },
+      "review_targets_excluding_uncertain": {
+        "0": 12,
+        "1": 17,
+        "2": 6,
+        "4": 1
+      },
+      "evidence": {
+        "scope": 5,
+        "uncertain": 7
+      },
+      "questions_any_queue": 5,
+      "questions_opposite": 3,
+      "questions_uncertain": 5,
+      "questions_added": 3,
+      "questions_priority_added": 0,
+      "questions_removed": 0,
+      "questions_strict_superset": 3,
+      "questions_original_multi": 4,
+      "original_multi_with_addition": 0,
+      "original_multi_with_priority_addition": 0,
+      "review_multi": 7,
+      "review_multi_with_addition": 3,
+      "single_to_multi": 3,
+      "originally_single_with_priority_addition": 0,
+      "original_and_added": 3,
+      "original_retained_and_added": 3,
+      "paired_label_excess": 5
+    },
+    "ja": {
+      "questions": 36,
+      "pairs": 864,
+      "original_yes": 30,
+      "original_no": 834,
+      "review_yes": 33,
+      "review_no": 829,
+      "matrix": {
+        "YES_YES": 30,
+        "YES_NO": 0,
+        "YES_UNCERTAIN": 0,
+        "NO_YES": 3,
+        "NO_NO": 829,
+        "NO_UNCERTAIN": 2
+      },
+      "original_targets": {
+        "0": 12,
+        "1": 18,
+        "2": 6
+      },
+      "review_targets_excluding_uncertain": {
+        "0": 12,
+        "1": 17,
+        "2": 6,
+        "4": 1
+      },
+      "evidence": {
+        "constraint": 1,
+        "scope": 2,
+        "uncertain": 2
+      },
+      "questions_any_queue": 2,
+      "questions_opposite": 1,
+      "questions_uncertain": 2,
+      "questions_added": 1,
+      "questions_priority_added": 1,
+      "questions_removed": 0,
+      "questions_strict_superset": 1,
+      "questions_original_multi": 6,
+      "original_multi_with_addition": 0,
+      "original_multi_with_priority_addition": 0,
+      "review_multi": 7,
+      "review_multi_with_addition": 1,
+      "single_to_multi": 1,
+      "originally_single_with_priority_addition": 1,
+      "original_and_added": 1,
+      "original_retained_and_added": 1,
+      "paired_label_excess": 3
+    }
+  },
+  "by_library": {
+    "lib_01": {
+      "questions": 36,
+      "pairs": 864,
+      "original_yes": 30,
+      "original_no": 834,
+      "review_yes": 30,
+      "review_no": 829,
+      "matrix": {
+        "YES_YES": 30,
+        "YES_NO": 0,
+        "YES_UNCERTAIN": 0,
+        "NO_YES": 0,
+        "NO_NO": 829,
+        "NO_UNCERTAIN": 5
+      },
+      "original_targets": {
+        "0": 12,
+        "1": 18,
+        "2": 6
+      },
+      "review_targets_excluding_uncertain": {
+        "0": 12,
+        "1": 18,
+        "2": 6
+      },
+      "evidence": {
+        "uncertain": 5
+      },
+      "questions_any_queue": 4,
+      "questions_opposite": 0,
+      "questions_uncertain": 4,
+      "questions_added": 0,
+      "questions_priority_added": 0,
+      "questions_removed": 0,
+      "questions_strict_superset": 0,
+      "questions_original_multi": 6,
+      "original_multi_with_addition": 0,
+      "original_multi_with_priority_addition": 0,
+      "review_multi": 6,
+      "review_multi_with_addition": 0,
+      "single_to_multi": 0,
+      "originally_single_with_priority_addition": 0,
+      "original_and_added": 0,
+      "original_retained_and_added": 0,
+      "paired_label_excess": 0
+    },
+    "lib_02": {
+      "questions": 36,
+      "pairs": 864,
+      "original_yes": 30,
+      "original_no": 834,
+      "review_yes": 33,
+      "review_no": 829,
+      "matrix": {
+        "YES_YES": 30,
+        "YES_NO": 0,
+        "YES_UNCERTAIN": 0,
+        "NO_YES": 3,
+        "NO_NO": 829,
+        "NO_UNCERTAIN": 2
+      },
+      "original_targets": {
+        "0": 12,
+        "1": 19,
+        "2": 4,
+        "3": 1
+      },
+      "review_targets_excluding_uncertain": {
+        "0": 12,
+        "1": 18,
+        "2": 4,
+        "3": 1,
+        "4": 1
+      },
+      "evidence": {
+        "constraint": 1,
+        "scope": 2,
+        "uncertain": 2
+      },
+      "questions_any_queue": 4,
+      "questions_opposite": 2,
+      "questions_uncertain": 2,
+      "questions_added": 2,
+      "questions_priority_added": 1,
+      "questions_removed": 0,
+      "questions_strict_superset": 2,
+      "questions_original_multi": 5,
+      "original_multi_with_addition": 1,
+      "original_multi_with_priority_addition": 1,
+      "review_multi": 6,
+      "review_multi_with_addition": 2,
+      "single_to_multi": 1,
+      "originally_single_with_priority_addition": 0,
+      "original_and_added": 2,
+      "original_retained_and_added": 2,
+      "paired_label_excess": 3
+    },
+    "lib_03": {
+      "questions": 36,
+      "pairs": 864,
+      "original_yes": 30,
+      "original_no": 834,
+      "review_yes": 34,
+      "review_no": 824,
+      "matrix": {
+        "YES_YES": 30,
+        "YES_NO": 0,
+        "YES_UNCERTAIN": 0,
+        "NO_YES": 4,
+        "NO_NO": 824,
+        "NO_UNCERTAIN": 6
+      },
+      "original_targets": {
+        "0": 12,
+        "1": 18,
+        "2": 6
+      },
+      "review_targets_excluding_uncertain": {
+        "0": 12,
+        "1": 15,
+        "2": 8,
+        "3": 1
+      },
+      "evidence": {
+        "scope": 4,
+        "uncertain": 6
+      },
+      "questions_any_queue": 7,
+      "questions_opposite": 4,
+      "questions_uncertain": 4,
+      "questions_added": 4,
+      "questions_priority_added": 0,
+      "questions_removed": 0,
+      "questions_strict_superset": 4,
+      "questions_original_multi": 6,
+      "original_multi_with_addition": 1,
+      "original_multi_with_priority_addition": 0,
+      "review_multi": 9,
+      "review_multi_with_addition": 4,
+      "single_to_multi": 3,
+      "originally_single_with_priority_addition": 0,
+      "original_and_added": 4,
+      "original_retained_and_added": 4,
+      "paired_label_excess": 4
+    },
+    "lib_04": {
+      "questions": 36,
+      "pairs": 864,
+      "original_yes": 29,
+      "original_no": 835,
+      "review_yes": 33,
+      "review_no": 827,
+      "matrix": {
+        "YES_YES": 29,
+        "YES_NO": 0,
+        "YES_UNCERTAIN": 0,
+        "NO_YES": 4,
+        "NO_NO": 827,
+        "NO_UNCERTAIN": 4
+      },
+      "original_targets": {
+        "0": 12,
+        "1": 20,
+        "2": 3,
+        "3": 1
+      },
+      "review_targets_excluding_uncertain": {
+        "0": 11,
+        "1": 19,
+        "2": 4,
+        "3": 2
+      },
+      "evidence": {
+        "direct": 1,
+        "scope": 3,
+        "uncertain": 4
+      },
+      "questions_any_queue": 8,
+      "questions_opposite": 4,
+      "questions_uncertain": 4,
+      "questions_added": 4,
+      "questions_priority_added": 1,
+      "questions_removed": 0,
+      "questions_strict_superset": 4,
+      "questions_original_multi": 4,
+      "original_multi_with_addition": 1,
+      "original_multi_with_priority_addition": 1,
+      "review_multi": 6,
+      "review_multi_with_addition": 3,
+      "single_to_multi": 2,
+      "originally_single_with_priority_addition": 0,
+      "original_and_added": 3,
+      "original_retained_and_added": 3,
+      "paired_label_excess": 4
+    },
+    "lib_05": {
+      "questions": 35,
+      "pairs": 840,
+      "original_yes": 27,
+      "original_no": 813,
+      "review_yes": 31,
+      "review_no": 802,
+      "matrix": {
+        "YES_YES": 26,
+        "YES_NO": 0,
+        "YES_UNCERTAIN": 1,
+        "NO_YES": 5,
+        "NO_NO": 802,
+        "NO_UNCERTAIN": 6
+      },
+      "original_targets": {
+        "0": 12,
+        "1": 19,
+        "2": 4
+      },
+      "review_targets_excluding_uncertain": {
+        "0": 13,
+        "1": 14,
+        "2": 7,
+        "3": 1
+      },
+      "evidence": {
+        "direct": 1,
+        "scope": 4,
+        "uncertain": 7
+      },
+      "questions_any_queue": 8,
+      "questions_opposite": 5,
+      "questions_uncertain": 7,
+      "questions_added": 5,
+      "questions_priority_added": 1,
+      "questions_removed": 0,
+      "questions_strict_superset": 5,
+      "questions_original_multi": 4,
+      "original_multi_with_addition": 1,
+      "original_multi_with_priority_addition": 1,
+      "review_multi": 8,
+      "review_multi_with_addition": 5,
+      "single_to_multi": 4,
+      "originally_single_with_priority_addition": 0,
+      "original_and_added": 5,
+      "original_retained_and_added": 5,
+      "paired_label_excess": 5
+    },
+    "lib_06": {
+      "questions": 36,
+      "pairs": 864,
+      "original_yes": 29,
+      "original_no": 835,
+      "review_yes": 36,
+      "review_no": 820,
+      "matrix": {
+        "YES_YES": 29,
+        "YES_NO": 0,
+        "YES_UNCERTAIN": 0,
+        "NO_YES": 7,
+        "NO_NO": 820,
+        "NO_UNCERTAIN": 8
+      },
+      "original_targets": {
+        "0": 12,
+        "1": 19,
+        "2": 5
+      },
+      "review_targets_excluding_uncertain": {
+        "0": 12,
+        "1": 15,
+        "2": 7,
+        "3": 1,
+        "4": 1
+      },
+      "evidence": {
+        "constraint": 2,
+        "direct": 2,
+        "scope": 3,
+        "uncertain": 8
+      },
+      "questions_any_queue": 8,
+      "questions_opposite": 5,
+      "questions_uncertain": 7,
+      "questions_added": 5,
+      "questions_priority_added": 3,
+      "questions_removed": 0,
+      "questions_strict_superset": 5,
+      "questions_original_multi": 5,
+      "original_multi_with_addition": 1,
+      "original_multi_with_priority_addition": 1,
+      "review_multi": 9,
+      "review_multi_with_addition": 5,
+      "single_to_multi": 4,
+      "originally_single_with_priority_addition": 2,
+      "original_and_added": 5,
+      "original_retained_and_added": 5,
+      "paired_label_excess": 7
+    },
+    "lib_07": {
+      "questions": 36,
+      "pairs": 864,
+      "original_yes": 29,
+      "original_no": 835,
+      "review_yes": 31,
+      "review_no": 826,
+      "matrix": {
+        "YES_YES": 29,
+        "YES_NO": 0,
+        "YES_UNCERTAIN": 0,
+        "NO_YES": 2,
+        "NO_NO": 826,
+        "NO_UNCERTAIN": 7
+      },
+      "original_targets": {
+        "0": 12,
+        "1": 19,
+        "2": 5
+      },
+      "review_targets_excluding_uncertain": {
+        "0": 12,
+        "1": 18,
+        "2": 5,
+        "3": 1
+      },
+      "evidence": {
+        "direct": 1,
+        "scope": 1,
+        "uncertain": 7
+      },
+      "questions_any_queue": 7,
+      "questions_opposite": 2,
+      "questions_uncertain": 6,
+      "questions_added": 2,
+      "questions_priority_added": 1,
+      "questions_removed": 0,
+      "questions_strict_superset": 2,
+      "questions_original_multi": 5,
+      "original_multi_with_addition": 1,
+      "original_multi_with_priority_addition": 1,
+      "review_multi": 6,
+      "review_multi_with_addition": 2,
+      "single_to_multi": 1,
+      "originally_single_with_priority_addition": 0,
+      "original_and_added": 2,
+      "original_retained_and_added": 2,
+      "paired_label_excess": 2
+    },
+    "lib_08": {
+      "questions": 36,
+      "pairs": 864,
+      "original_yes": 29,
+      "original_no": 835,
+      "review_yes": 30,
+      "review_no": 830,
+      "matrix": {
+        "YES_YES": 29,
+        "YES_NO": 0,
+        "YES_UNCERTAIN": 0,
+        "NO_YES": 1,
+        "NO_NO": 830,
+        "NO_UNCERTAIN": 4
+      },
+      "original_targets": {
+        "0": 12,
+        "1": 19,
+        "2": 5
+      },
+      "review_targets_excluding_uncertain": {
+        "0": 12,
+        "1": 19,
+        "2": 4,
+        "3": 1
+      },
+      "evidence": {
+        "scope": 1,
+        "uncertain": 4
+      },
+      "questions_any_queue": 3,
+      "questions_opposite": 1,
+      "questions_uncertain": 3,
+      "questions_added": 1,
+      "questions_priority_added": 0,
+      "questions_removed": 0,
+      "questions_strict_superset": 1,
+      "questions_original_multi": 5,
+      "original_multi_with_addition": 1,
+      "original_multi_with_priority_addition": 0,
+      "review_multi": 5,
+      "review_multi_with_addition": 1,
+      "single_to_multi": 0,
+      "originally_single_with_priority_addition": 0,
+      "original_and_added": 1,
+      "original_retained_and_added": 1,
+      "paired_label_excess": 1
+    },
+    "lib_09": {
+      "questions": 36,
+      "pairs": 864,
+      "original_yes": 29,
+      "original_no": 835,
+      "review_yes": 31,
+      "review_no": 827,
+      "matrix": {
+        "YES_YES": 29,
+        "YES_NO": 0,
+        "YES_UNCERTAIN": 0,
+        "NO_YES": 2,
+        "NO_NO": 827,
+        "NO_UNCERTAIN": 6
+      },
+      "original_targets": {
+        "0": 12,
+        "1": 19,
+        "2": 5
+      },
+      "review_targets_excluding_uncertain": {
+        "0": 12,
+        "1": 17,
+        "2": 7
+      },
+      "evidence": {
+        "direct": 1,
+        "scope": 1,
+        "uncertain": 6
+      },
+      "questions_any_queue": 5,
+      "questions_opposite": 2,
+      "questions_uncertain": 4,
+      "questions_added": 2,
+      "questions_priority_added": 1,
+      "questions_removed": 0,
+      "questions_strict_superset": 2,
+      "questions_original_multi": 5,
+      "original_multi_with_addition": 0,
+      "original_multi_with_priority_addition": 0,
+      "review_multi": 7,
+      "review_multi_with_addition": 2,
+      "single_to_multi": 2,
+      "originally_single_with_priority_addition": 1,
+      "original_and_added": 2,
+      "original_retained_and_added": 2,
+      "paired_label_excess": 2
+    },
+    "lib_11": {
+      "questions": 36,
+      "pairs": 864,
+      "original_yes": 29,
+      "original_no": 835,
+      "review_yes": 33,
+      "review_no": 824,
+      "matrix": {
+        "YES_YES": 27,
+        "YES_NO": 1,
+        "YES_UNCERTAIN": 1,
+        "NO_YES": 6,
+        "NO_NO": 823,
+        "NO_UNCERTAIN": 6
+      },
+      "original_targets": {
+        "0": 12,
+        "1": 19,
+        "2": 5
+      },
+      "review_targets_excluding_uncertain": {
+        "0": 12,
+        "1": 17,
+        "2": 6,
+        "4": 1
+      },
+      "evidence": {
+        "direct": 1,
+        "reverse": 1,
+        "scope": 5,
+        "uncertain": 7
+      },
+      "questions_any_queue": 5,
+      "questions_opposite": 4,
+      "questions_uncertain": 4,
+      "questions_added": 4,
+      "questions_priority_added": 1,
+      "questions_removed": 1,
+      "questions_strict_superset": 3,
+      "questions_original_multi": 5,
+      "original_multi_with_addition": 1,
+      "original_multi_with_priority_addition": 0,
+      "review_multi": 7,
+      "review_multi_with_addition": 3,
+      "single_to_multi": 3,
+      "originally_single_with_priority_addition": 1,
+      "original_and_added": 4,
+      "original_retained_and_added": 3,
+      "paired_label_excess": 5
+    },
+    "lib_12": {
+      "questions": 36,
+      "pairs": 864,
+      "original_yes": 30,
+      "original_no": 834,
+      "review_yes": 33,
+      "review_no": 827,
+      "matrix": {
+        "YES_YES": 29,
+        "YES_NO": 0,
+        "YES_UNCERTAIN": 1,
+        "NO_YES": 4,
+        "NO_NO": 827,
+        "NO_UNCERTAIN": 3
+      },
+      "original_targets": {
+        "0": 12,
+        "1": 18,
+        "2": 6
+      },
+      "review_targets_excluding_uncertain": {
+        "0": 12,
+        "1": 17,
+        "2": 6,
+        "4": 1
+      },
+      "evidence": {
+        "constraint": 2,
+        "scope": 2,
+        "uncertain": 4
+      },
+      "questions_any_queue": 4,
+      "questions_opposite": 3,
+      "questions_uncertain": 3,
+      "questions_added": 3,
+      "questions_priority_added": 2,
+      "questions_removed": 0,
+      "questions_strict_superset": 2,
+      "questions_original_multi": 6,
+      "original_multi_with_addition": 2,
+      "original_multi_with_priority_addition": 1,
+      "review_multi": 7,
+      "review_multi_with_addition": 3,
+      "single_to_multi": 1,
+      "originally_single_with_priority_addition": 1,
+      "original_and_added": 3,
+      "original_retained_and_added": 3,
+      "paired_label_excess": 3
+    },
+    "lib_13": {
+      "questions": 36,
+      "pairs": 864,
+      "original_yes": 29,
+      "original_no": 835,
+      "review_yes": 36,
+      "review_no": 823,
+      "matrix": {
+        "YES_YES": 29,
+        "YES_NO": 0,
+        "YES_UNCERTAIN": 0,
+        "NO_YES": 7,
+        "NO_NO": 823,
+        "NO_UNCERTAIN": 5
+      },
+      "original_targets": {
+        "0": 12,
+        "1": 19,
+        "2": 5
+      },
+      "review_targets_excluding_uncertain": {
+        "0": 12,
+        "1": 16,
+        "2": 6,
+        "3": 1,
+        "5": 1
+      },
+      "evidence": {
+        "constraint": 6,
+        "scope": 1,
+        "uncertain": 5
+      },
+      "questions_any_queue": 5,
+      "questions_opposite": 4,
+      "questions_uncertain": 3,
+      "questions_added": 4,
+      "questions_priority_added": 3,
+      "questions_removed": 0,
+      "questions_strict_superset": 4,
+      "questions_original_multi": 5,
+      "original_multi_with_addition": 1,
+      "original_multi_with_priority_addition": 1,
+      "review_multi": 8,
+      "review_multi_with_addition": 4,
+      "single_to_multi": 3,
+      "originally_single_with_priority_addition": 2,
+      "original_and_added": 4,
+      "original_retained_and_added": 4,
+      "paired_label_excess": 7
+    },
+    "lib_14": {
+      "questions": 36,
+      "pairs": 864,
+      "original_yes": 29,
+      "original_no": 835,
+      "review_yes": 31,
+      "review_no": 825,
+      "matrix": {
+        "YES_YES": 28,
+        "YES_NO": 0,
+        "YES_UNCERTAIN": 1,
+        "NO_YES": 3,
+        "NO_NO": 825,
+        "NO_UNCERTAIN": 7
+      },
+      "original_targets": {
+        "0": 12,
+        "1": 19,
+        "2": 5
+      },
+      "review_targets_excluding_uncertain": {
+        "0": 12,
+        "1": 18,
+        "2": 5,
+        "3": 1
+      },
+      "evidence": {
+        "scope": 3,
+        "uncertain": 8
+      },
+      "questions_any_queue": 4,
+      "questions_opposite": 2,
+      "questions_uncertain": 3,
+      "questions_added": 2,
+      "questions_priority_added": 0,
+      "questions_removed": 0,
+      "questions_strict_superset": 2,
+      "questions_original_multi": 5,
+      "original_multi_with_addition": 0,
+      "original_multi_with_priority_addition": 0,
+      "review_multi": 6,
+      "review_multi_with_addition": 2,
+      "single_to_multi": 2,
+      "originally_single_with_priority_addition": 0,
+      "original_and_added": 2,
+      "original_retained_and_added": 2,
+      "paired_label_excess": 3
+    },
+    "lib_15": {
+      "questions": 36,
+      "pairs": 864,
+      "original_yes": 29,
+      "original_no": 835,
+      "review_yes": 35,
+      "review_no": 828,
+      "matrix": {
+        "YES_YES": 29,
+        "YES_NO": 0,
+        "YES_UNCERTAIN": 0,
+        "NO_YES": 6,
+        "NO_NO": 828,
+        "NO_UNCERTAIN": 1
+      },
+      "original_targets": {
+        "0": 12,
+        "1": 19,
+        "2": 5
+      },
+      "review_targets_excluding_uncertain": {
+        "0": 12,
+        "1": 17,
+        "2": 5,
+        "3": 1,
+        "5": 1
+      },
+      "evidence": {
+        "constraint": 3,
+        "scope": 3,
+        "uncertain": 1
+      },
+      "questions_any_queue": 4,
+      "questions_opposite": 3,
+      "questions_uncertain": 1,
+      "questions_added": 3,
+      "questions_priority_added": 2,
+      "questions_removed": 0,
+      "questions_strict_superset": 3,
+      "questions_original_multi": 5,
+      "original_multi_with_addition": 1,
+      "original_multi_with_priority_addition": 1,
+      "review_multi": 7,
+      "review_multi_with_addition": 3,
+      "single_to_multi": 2,
+      "originally_single_with_priority_addition": 1,
+      "original_and_added": 3,
+      "original_retained_and_added": 3,
+      "paired_label_excess": 6
+    },
+    "lib_16": {
+      "questions": 36,
+      "pairs": 864,
+      "original_yes": 29,
+      "original_no": 835,
+      "review_yes": 34,
+      "review_no": 829,
+      "matrix": {
+        "YES_YES": 29,
+        "YES_NO": 0,
+        "YES_UNCERTAIN": 0,
+        "NO_YES": 5,
+        "NO_NO": 829,
+        "NO_UNCERTAIN": 1
+      },
+      "original_targets": {
+        "0": 12,
+        "1": 19,
+        "2": 5
+      },
+      "review_targets_excluding_uncertain": {
+        "0": 12,
+        "1": 16,
+        "2": 6,
+        "3": 2
+      },
+      "evidence": {
+        "direct": 2,
+        "scope": 3,
+        "uncertain": 1
+      },
+      "questions_any_queue": 5,
+      "questions_opposite": 4,
+      "questions_uncertain": 1,
+      "questions_added": 4,
+      "questions_priority_added": 2,
+      "questions_removed": 0,
+      "questions_strict_superset": 4,
+      "questions_original_multi": 5,
+      "original_multi_with_addition": 1,
+      "original_multi_with_priority_addition": 1,
+      "review_multi": 8,
+      "review_multi_with_addition": 4,
+      "single_to_multi": 3,
+      "originally_single_with_priority_addition": 1,
+      "original_and_added": 4,
+      "original_retained_and_added": 4,
+      "paired_label_excess": 5
+    },
+    "lib_17": {
+      "questions": 36,
+      "pairs": 864,
+      "original_yes": 29,
+      "original_no": 835,
+      "review_yes": 33,
+      "review_no": 827,
+      "matrix": {
+        "YES_YES": 29,
+        "YES_NO": 0,
+        "YES_UNCERTAIN": 0,
+        "NO_YES": 4,
+        "NO_NO": 827,
+        "NO_UNCERTAIN": 4
+      },
+      "original_targets": {
+        "0": 12,
+        "1": 19,
+        "2": 5
+      },
+      "review_targets_excluding_uncertain": {
+        "0": 12,
+        "1": 17,
+        "2": 5,
+        "3": 2
+      },
+      "evidence": {
+        "direct": 1,
+        "scope": 3,
+        "uncertain": 4
+      },
+      "questions_any_queue": 5,
+      "questions_opposite": 3,
+      "questions_uncertain": 3,
+      "questions_added": 3,
+      "questions_priority_added": 1,
+      "questions_removed": 0,
+      "questions_strict_superset": 3,
+      "questions_original_multi": 5,
+      "original_multi_with_addition": 1,
+      "original_multi_with_priority_addition": 1,
+      "review_multi": 7,
+      "review_multi_with_addition": 3,
+      "single_to_multi": 2,
+      "originally_single_with_priority_addition": 0,
+      "original_and_added": 3,
+      "original_retained_and_added": 3,
+      "paired_label_excess": 4
+    },
+    "lib_18": {
+      "questions": 36,
+      "pairs": 864,
+      "original_yes": 28,
+      "original_no": 836,
+      "review_yes": 40,
+      "review_no": 819,
+      "matrix": {
+        "YES_YES": 28,
+        "YES_NO": 0,
+        "YES_UNCERTAIN": 0,
+        "NO_YES": 12,
+        "NO_NO": 819,
+        "NO_UNCERTAIN": 5
+      },
+      "original_targets": {
+        "0": 12,
+        "1": 20,
+        "2": 4
+      },
+      "review_targets_excluding_uncertain": {
+        "0": 12,
+        "1": 13,
+        "2": 7,
+        "3": 3,
+        "4": 1
+      },
+      "evidence": {
+        "constraint": 1,
+        "scope": 11,
+        "uncertain": 5
+      },
+      "questions_any_queue": 10,
+      "questions_opposite": 8,
+      "questions_uncertain": 5,
+      "questions_added": 8,
+      "questions_priority_added": 1,
+      "questions_removed": 0,
+      "questions_strict_superset": 8,
+      "questions_original_multi": 4,
+      "original_multi_with_addition": 1,
+      "original_multi_with_priority_addition": 0,
+      "review_multi": 11,
+      "review_multi_with_addition": 8,
+      "single_to_multi": 7,
+      "originally_single_with_priority_addition": 1,
+      "original_and_added": 8,
+      "original_retained_and_added": 8,
+      "paired_label_excess": 12
+    },
+    "lib_19": {
+      "questions": 36,
+      "pairs": 864,
+      "original_yes": 28,
+      "original_no": 836,
+      "review_yes": 40,
+      "review_no": 823,
+      "matrix": {
+        "YES_YES": 27,
+        "YES_NO": 1,
+        "YES_UNCERTAIN": 0,
+        "NO_YES": 13,
+        "NO_NO": 822,
+        "NO_UNCERTAIN": 1
+      },
+      "original_targets": {
+        "0": 12,
+        "1": 20,
+        "2": 4
+      },
+      "review_targets_excluding_uncertain": {
+        "0": 12,
+        "1": 13,
+        "2": 7,
+        "3": 3,
+        "4": 1
+      },
+      "evidence": {
+        "constraint": 3,
+        "direct": 5,
+        "reverse": 1,
+        "scope": 5,
+        "uncertain": 1
+      },
+      "questions_any_queue": 11,
+      "questions_opposite": 10,
+      "questions_uncertain": 1,
+      "questions_added": 10,
+      "questions_priority_added": 7,
+      "questions_removed": 1,
+      "questions_strict_superset": 9,
+      "questions_original_multi": 4,
+      "original_multi_with_addition": 3,
+      "original_multi_with_priority_addition": 3,
+      "review_multi": 11,
+      "review_multi_with_addition": 10,
+      "single_to_multi": 7,
+      "originally_single_with_priority_addition": 4,
+      "original_and_added": 10,
+      "original_retained_and_added": 10,
+      "paired_label_excess": 12
+    },
+    "lib_21": {
+      "questions": 36,
+      "pairs": 864,
+      "original_yes": 29,
+      "original_no": 835,
+      "review_yes": 34,
+      "review_no": 827,
+      "matrix": {
+        "YES_YES": 29,
+        "YES_NO": 0,
+        "YES_UNCERTAIN": 0,
+        "NO_YES": 5,
+        "NO_NO": 827,
+        "NO_UNCERTAIN": 3
+      },
+      "original_targets": {
+        "0": 12,
+        "1": 19,
+        "2": 5
+      },
+      "review_targets_excluding_uncertain": {
+        "0": 12,
+        "1": 15,
+        "2": 8,
+        "3": 1
+      },
+      "evidence": {
+        "constraint": 2,
+        "scope": 3,
+        "uncertain": 3
+      },
+      "questions_any_queue": 5,
+      "questions_opposite": 4,
+      "questions_uncertain": 2,
+      "questions_added": 4,
+      "questions_priority_added": 1,
+      "questions_removed": 0,
+      "questions_strict_superset": 4,
+      "questions_original_multi": 5,
+      "original_multi_with_addition": 0,
+      "original_multi_with_priority_addition": 0,
+      "review_multi": 9,
+      "review_multi_with_addition": 4,
+      "single_to_multi": 4,
+      "originally_single_with_priority_addition": 1,
+      "original_and_added": 4,
+      "original_retained_and_added": 4,
+      "paired_label_excess": 5
+    },
+    "lib_22": {
+      "questions": 36,
+      "pairs": 864,
+      "original_yes": 28,
+      "original_no": 836,
+      "review_yes": 34,
+      "review_no": 823,
+      "matrix": {
+        "YES_YES": 28,
+        "YES_NO": 0,
+        "YES_UNCERTAIN": 0,
+        "NO_YES": 6,
+        "NO_NO": 823,
+        "NO_UNCERTAIN": 7
+      },
+      "original_targets": {
+        "0": 12,
+        "1": 20,
+        "2": 4
+      },
+      "review_targets_excluding_uncertain": {
+        "0": 12,
+        "1": 17,
+        "2": 5,
+        "3": 1,
+        "4": 1
+      },
+      "evidence": {
+        "scope": 6,
+        "uncertain": 7
+      },
+      "questions_any_queue": 5,
+      "questions_opposite": 3,
+      "questions_uncertain": 5,
+      "questions_added": 3,
+      "questions_priority_added": 0,
+      "questions_removed": 0,
+      "questions_strict_superset": 3,
+      "questions_original_multi": 4,
+      "original_multi_with_addition": 0,
+      "original_multi_with_priority_addition": 0,
+      "review_multi": 7,
+      "review_multi_with_addition": 3,
+      "single_to_multi": 3,
+      "originally_single_with_priority_addition": 0,
+      "original_and_added": 3,
+      "original_retained_and_added": 3,
+      "paired_label_excess": 6
+    },
+    "lib_23": {
+      "questions": 36,
+      "pairs": 864,
+      "original_yes": 29,
+      "original_no": 835,
+      "review_yes": 31,
+      "review_no": 826,
+      "matrix": {
+        "YES_YES": 28,
+        "YES_NO": 1,
+        "YES_UNCERTAIN": 0,
+        "NO_YES": 3,
+        "NO_NO": 825,
+        "NO_UNCERTAIN": 7
+      },
+      "original_targets": {
+        "0": 12,
+        "1": 19,
+        "2": 5
+      },
+      "review_targets_excluding_uncertain": {
+        "0": 12,
+        "1": 18,
+        "2": 5,
+        "3": 1
+      },
+      "evidence": {
+        "direct": 1,
+        "reverse": 1,
+        "scope": 2,
+        "uncertain": 7
+      },
+      "questions_any_queue": 10,
+      "questions_opposite": 4,
+      "questions_uncertain": 7,
+      "questions_added": 3,
+      "questions_priority_added": 1,
+      "questions_removed": 1,
+      "questions_strict_superset": 3,
+      "questions_original_multi": 5,
+      "original_multi_with_addition": 1,
+      "original_multi_with_priority_addition": 0,
+      "review_multi": 6,
+      "review_multi_with_addition": 3,
+      "single_to_multi": 2,
+      "originally_single_with_priority_addition": 1,
+      "original_and_added": 3,
+      "original_retained_and_added": 3,
+      "paired_label_excess": 3
+    },
+    "lib_24": {
+      "questions": 36,
+      "pairs": 864,
+      "original_yes": 29,
+      "original_no": 835,
+      "review_yes": 34,
+      "review_no": 824,
+      "matrix": {
+        "YES_YES": 26,
+        "YES_NO": 0,
+        "YES_UNCERTAIN": 3,
+        "NO_YES": 8,
+        "NO_NO": 824,
+        "NO_UNCERTAIN": 3
+      },
+      "original_targets": {
+        "0": 12,
+        "1": 19,
+        "2": 5
+      },
+      "review_targets_excluding_uncertain": {
+        "0": 12,
+        "1": 16,
+        "2": 6,
+        "3": 2
+      },
+      "evidence": {
+        "constraint": 4,
+        "direct": 1,
+        "scope": 3,
+        "uncertain": 6
+      },
+      "questions_any_queue": 8,
+      "questions_opposite": 6,
+      "questions_uncertain": 6,
+      "questions_added": 6,
+      "questions_priority_added": 4,
+      "questions_removed": 0,
+      "questions_strict_superset": 4,
+      "questions_original_multi": 5,
+      "original_multi_with_addition": 1,
+      "original_multi_with_priority_addition": 1,
+      "review_multi": 8,
+      "review_multi_with_addition": 5,
+      "single_to_multi": 4,
+      "originally_single_with_priority_addition": 3,
+      "original_and_added": 6,
+      "original_retained_and_added": 4,
+      "paired_label_excess": 6
+    },
+    "lib_25": {
+      "questions": 36,
+      "pairs": 864,
+      "original_yes": 30,
+      "original_no": 834,
+      "review_yes": 29,
+      "review_no": 829,
+      "matrix": {
+        "YES_YES": 27,
+        "YES_NO": 0,
+        "YES_UNCERTAIN": 3,
+        "NO_YES": 2,
+        "NO_NO": 829,
+        "NO_UNCERTAIN": 3
+      },
+      "original_targets": {
+        "0": 12,
+        "1": 18,
+        "2": 6
+      },
+      "review_targets_excluding_uncertain": {
+        "0": 13,
+        "1": 17,
+        "2": 6
+      },
+      "evidence": {
+        "scope": 2,
+        "uncertain": 6
+      },
+      "questions_any_queue": 6,
+      "questions_opposite": 2,
+      "questions_uncertain": 6,
+      "questions_added": 2,
+      "questions_priority_added": 0,
+      "questions_removed": 0,
+      "questions_strict_superset": 2,
+      "questions_original_multi": 6,
+      "original_multi_with_addition": 0,
+      "original_multi_with_priority_addition": 0,
+      "review_multi": 6,
+      "review_multi_with_addition": 2,
+      "single_to_multi": 2,
+      "originally_single_with_priority_addition": 0,
+      "original_and_added": 2,
+      "original_retained_and_added": 2,
+      "paired_label_excess": 2
+    },
+    "lib_26": {
+      "questions": 36,
+      "pairs": 864,
+      "original_yes": 29,
+      "original_no": 835,
+      "review_yes": 32,
+      "review_no": 825,
+      "matrix": {
+        "YES_YES": 28,
+        "YES_NO": 0,
+        "YES_UNCERTAIN": 1,
+        "NO_YES": 4,
+        "NO_NO": 825,
+        "NO_UNCERTAIN": 6
+      },
+      "original_targets": {
+        "0": 12,
+        "1": 19,
+        "2": 5
+      },
+      "review_targets_excluding_uncertain": {
+        "0": 12,
+        "1": 17,
+        "2": 6,
+        "3": 1
+      },
+      "evidence": {
+        "constraint": 2,
+        "scope": 2,
+        "uncertain": 7
+      },
+      "questions_any_queue": 7,
+      "questions_opposite": 3,
+      "questions_uncertain": 6,
+      "questions_added": 3,
+      "questions_priority_added": 1,
+      "questions_removed": 0,
+      "questions_strict_superset": 3,
+      "questions_original_multi": 5,
+      "original_multi_with_addition": 0,
+      "original_multi_with_priority_addition": 0,
+      "review_multi": 7,
+      "review_multi_with_addition": 3,
+      "single_to_multi": 3,
+      "originally_single_with_priority_addition": 1,
+      "original_and_added": 3,
+      "original_retained_and_added": 3,
+      "paired_label_excess": 4
+    },
+    "lib_27": {
+      "questions": 36,
+      "pairs": 864,
+      "original_yes": 29,
+      "original_no": 835,
+      "review_yes": 30,
+      "review_no": 831,
+      "matrix": {
+        "YES_YES": 29,
+        "YES_NO": 0,
+        "YES_UNCERTAIN": 0,
+        "NO_YES": 1,
+        "NO_NO": 831,
+        "NO_UNCERTAIN": 3
+      },
+      "original_targets": {
+        "0": 12,
+        "1": 19,
+        "2": 5
+      },
+      "review_targets_excluding_uncertain": {
+        "0": 12,
+        "1": 18,
+        "2": 6
+      },
+      "evidence": {
+        "scope": 1,
+        "uncertain": 3
+      },
+      "questions_any_queue": 3,
+      "questions_opposite": 1,
+      "questions_uncertain": 2,
+      "questions_added": 1,
+      "questions_priority_added": 0,
+      "questions_removed": 0,
+      "questions_strict_superset": 1,
+      "questions_original_multi": 5,
+      "original_multi_with_addition": 0,
+      "original_multi_with_priority_addition": 0,
+      "review_multi": 6,
+      "review_multi_with_addition": 1,
+      "single_to_multi": 1,
+      "originally_single_with_priority_addition": 0,
+      "original_and_added": 1,
+      "original_retained_and_added": 1,
+      "paired_label_excess": 1
+    },
+    "lib_28": {
+      "questions": 36,
+      "pairs": 864,
+      "original_yes": 28,
+      "original_no": 836,
+      "review_yes": 33,
+      "review_no": 824,
+      "matrix": {
+        "YES_YES": 28,
+        "YES_NO": 0,
+        "YES_UNCERTAIN": 0,
+        "NO_YES": 5,
+        "NO_NO": 824,
+        "NO_UNCERTAIN": 7
+      },
+      "original_targets": {
+        "0": 12,
+        "1": 20,
+        "2": 4
+      },
+      "review_targets_excluding_uncertain": {
+        "0": 12,
+        "1": 17,
+        "2": 6,
+        "4": 1
+      },
+      "evidence": {
+        "scope": 5,
+        "uncertain": 7
+      },
+      "questions_any_queue": 5,
+      "questions_opposite": 3,
+      "questions_uncertain": 5,
+      "questions_added": 3,
+      "questions_priority_added": 0,
+      "questions_removed": 0,
+      "questions_strict_superset": 3,
+      "questions_original_multi": 4,
+      "original_multi_with_addition": 0,
+      "original_multi_with_priority_addition": 0,
+      "review_multi": 7,
+      "review_multi_with_addition": 3,
+      "single_to_multi": 3,
+      "originally_single_with_priority_addition": 0,
+      "original_and_added": 3,
+      "original_retained_and_added": 3,
+      "paired_label_excess": 5
+    },
+    "lib_29": {
+      "questions": 36,
+      "pairs": 864,
+      "original_yes": 30,
+      "original_no": 834,
+      "review_yes": 33,
+      "review_no": 829,
+      "matrix": {
+        "YES_YES": 30,
+        "YES_NO": 0,
+        "YES_UNCERTAIN": 0,
+        "NO_YES": 3,
+        "NO_NO": 829,
+        "NO_UNCERTAIN": 2
+      },
+      "original_targets": {
+        "0": 12,
+        "1": 18,
+        "2": 6
+      },
+      "review_targets_excluding_uncertain": {
+        "0": 12,
+        "1": 17,
+        "2": 6,
+        "4": 1
+      },
+      "evidence": {
+        "constraint": 1,
+        "scope": 2,
+        "uncertain": 2
+      },
+      "questions_any_queue": 2,
+      "questions_opposite": 1,
+      "questions_uncertain": 2,
+      "questions_added": 1,
+      "questions_priority_added": 1,
+      "questions_removed": 0,
+      "questions_strict_superset": 1,
+      "questions_original_multi": 6,
+      "original_multi_with_addition": 0,
+      "original_multi_with_priority_addition": 0,
+      "review_multi": 7,
+      "review_multi_with_addition": 1,
+      "single_to_multi": 1,
+      "originally_single_with_priority_addition": 1,
+      "original_and_added": 1,
+      "original_retained_and_added": 1,
+      "paired_label_excess": 3
+    }
+  },
+  "language_by_kind": {
+    "zh": {
+      "d": {
+        "questions": 180,
+        "pairs": 4320,
+        "original_yes": 180,
+        "original_no": 4140,
+        "review_yes": 190,
+        "review_no": 4123,
+        "matrix": {
+          "YES_YES": 180,
+          "YES_NO": 0,
+          "YES_UNCERTAIN": 0,
+          "NO_YES": 10,
+          "NO_NO": 4123,
+          "NO_UNCERTAIN": 7
+        },
+        "original_targets": {
+          "1": 180
+        },
+        "review_targets_excluding_uncertain": {
+          "1": 172,
+          "2": 7,
+          "4": 1
+        },
+        "evidence": {
+          "direct": 3,
+          "scope": 7,
+          "uncertain": 7
+        },
+        "questions_any_queue": 10,
+        "questions_opposite": 8,
+        "questions_uncertain": 4,
+        "questions_added": 8,
+        "questions_priority_added": 3,
+        "questions_removed": 0,
+        "questions_strict_superset": 8,
+        "questions_original_multi": 0,
+        "original_multi_with_addition": 0,
+        "original_multi_with_priority_addition": 0,
+        "review_multi": 8,
+        "review_multi_with_addition": 8,
+        "single_to_multi": 8,
+        "originally_single_with_priority_addition": 3,
+        "original_and_added": 8,
+        "original_retained_and_added": 8,
+        "paired_label_excess": 10
+      },
+      "m": {
+        "questions": 72,
+        "pairs": 1728,
+        "original_yes": 146,
+        "original_no": 1582,
+        "review_yes": 157,
+        "review_no": 1561,
+        "matrix": {
+          "YES_YES": 145,
+          "YES_NO": 1,
+          "YES_UNCERTAIN": 0,
+          "NO_YES": 12,
+          "NO_NO": 1560,
+          "NO_UNCERTAIN": 10
+        },
+        "original_targets": {
+          "2": 70,
+          "3": 2
+        },
+        "review_targets_excluding_uncertain": {
+          "2": 60,
+          "3": 11,
+          "4": 1
+        },
+        "evidence": {
+          "direct": 10,
+          "reverse": 1,
+          "scope": 2,
+          "uncertain": 10
+        },
+        "questions_any_queue": 17,
+        "questions_opposite": 11,
+        "questions_uncertain": 8,
+        "questions_added": 11,
+        "questions_priority_added": 9,
+        "questions_removed": 1,
+        "questions_strict_superset": 10,
+        "questions_original_multi": 72,
+        "original_multi_with_addition": 11,
+        "original_multi_with_priority_addition": 9,
+        "review_multi": 72,
+        "review_multi_with_addition": 11,
+        "single_to_multi": 0,
+        "originally_single_with_priority_addition": 0,
+        "original_and_added": 11,
+        "original_retained_and_added": 11,
+        "paired_label_excess": 11
+      },
+      "i": {
+        "questions": 72,
+        "pairs": 1728,
+        "original_yes": 72,
+        "original_no": 1656,
+        "review_yes": 81,
+        "review_no": 1636,
+        "matrix": {
+          "YES_YES": 71,
+          "YES_NO": 0,
+          "YES_UNCERTAIN": 1,
+          "NO_YES": 10,
+          "NO_NO": 1636,
+          "NO_UNCERTAIN": 10
+        },
+        "original_targets": {
+          "1": 72
+        },
+        "review_targets_excluding_uncertain": {
+          "0": 1,
+          "1": 62,
+          "2": 8,
+          "3": 1
+        },
+        "evidence": {
+          "direct": 1,
+          "scope": 9,
+          "uncertain": 11
+        },
+        "questions_any_queue": 18,
+        "questions_opposite": 9,
+        "questions_uncertain": 11,
+        "questions_added": 9,
+        "questions_priority_added": 1,
+        "questions_removed": 0,
+        "questions_strict_superset": 9,
+        "questions_original_multi": 0,
+        "original_multi_with_addition": 0,
+        "original_multi_with_priority_addition": 0,
+        "review_multi": 9,
+        "review_multi_with_addition": 9,
+        "single_to_multi": 9,
+        "originally_single_with_priority_addition": 1,
+        "original_and_added": 9,
+        "original_retained_and_added": 9,
+        "paired_label_excess": 10
+      },
+      "t": {
+        "questions": 107,
+        "pairs": 2568,
+        "original_yes": 124,
+        "original_no": 2444,
+        "review_yes": 175,
+        "review_no": 2339,
+        "matrix": {
+          "YES_YES": 120,
+          "YES_NO": 1,
+          "YES_UNCERTAIN": 3,
+          "NO_YES": 55,
+          "NO_NO": 2338,
+          "NO_UNCERTAIN": 51
+        },
+        "original_targets": {
+          "1": 90,
+          "2": 17
+        },
+        "review_targets_excluding_uncertain": {
+          "1": 62,
+          "2": 30,
+          "3": 9,
+          "4": 4,
+          "5": 2
+        },
+        "evidence": {
+          "constraint": 18,
+          "direct": 1,
+          "reverse": 1,
+          "scope": 36,
+          "uncertain": 54
+        },
+        "questions_any_queue": 58,
+        "questions_opposite": 37,
+        "questions_uncertain": 39,
+        "questions_added": 37,
+        "questions_priority_added": 14,
+        "questions_removed": 1,
+        "questions_strict_superset": 35,
+        "questions_original_multi": 17,
+        "original_multi_with_addition": 7,
+        "original_multi_with_priority_addition": 4,
+        "review_multi": 45,
+        "review_multi_with_addition": 36,
+        "single_to_multi": 30,
+        "originally_single_with_priority_addition": 10,
+        "original_and_added": 37,
+        "original_retained_and_added": 36,
+        "paired_label_excess": 53
+      },
+      "u": {
+        "questions": 108,
+        "pairs": 2592,
+        "original_yes": 0,
+        "original_no": 2592,
+        "review_yes": 1,
+        "review_no": 2588,
+        "matrix": {
+          "YES_YES": 0,
+          "YES_NO": 0,
+          "YES_UNCERTAIN": 0,
+          "NO_YES": 1,
+          "NO_NO": 2588,
+          "NO_UNCERTAIN": 3
+        },
+        "original_targets": {
+          "0": 108
+        },
+        "review_targets_excluding_uncertain": {
+          "0": 107,
+          "1": 1
+        },
+        "evidence": {
+          "scope": 1,
+          "uncertain": 3
+        },
+        "questions_any_queue": 4,
+        "questions_opposite": 1,
+        "questions_uncertain": 3,
+        "questions_added": 1,
+        "questions_priority_added": 0,
+        "questions_removed": 0,
+        "questions_strict_superset": 1,
+        "questions_original_multi": 0,
+        "original_multi_with_addition": 0,
+        "original_multi_with_priority_addition": 0,
+        "review_multi": 0,
+        "review_multi_with_addition": 0,
+        "single_to_multi": 0,
+        "originally_single_with_priority_addition": 0,
+        "original_and_added": 0,
+        "original_retained_and_added": 0,
+        "paired_label_excess": 1
+      },
+      "s": {
+        "questions": 108,
+        "pairs": 2592,
+        "original_yes": 0,
+        "original_no": 2592,
+        "review_yes": 0,
+        "review_no": 2592,
+        "matrix": {
+          "YES_YES": 0,
+          "YES_NO": 0,
+          "YES_UNCERTAIN": 0,
+          "NO_YES": 0,
+          "NO_NO": 2592,
+          "NO_UNCERTAIN": 0
+        },
+        "original_targets": {
+          "0": 108
+        },
+        "review_targets_excluding_uncertain": {
+          "0": 108
+        },
+        "evidence": {},
+        "questions_any_queue": 0,
+        "questions_opposite": 0,
+        "questions_uncertain": 0,
+        "questions_added": 0,
+        "questions_priority_added": 0,
+        "questions_removed": 0,
+        "questions_strict_superset": 0,
+        "questions_original_multi": 0,
+        "original_multi_with_addition": 0,
+        "original_multi_with_priority_addition": 0,
+        "review_multi": 0,
+        "review_multi_with_addition": 0,
+        "single_to_multi": 0,
+        "originally_single_with_priority_addition": 0,
+        "original_and_added": 0,
+        "original_retained_and_added": 0,
+        "paired_label_excess": 0
+      }
+    },
+    "en": {
+      "d": {
+        "questions": 60,
+        "pairs": 1440,
+        "original_yes": 60,
+        "original_no": 1380,
+        "review_yes": 60,
+        "review_no": 1379,
+        "matrix": {
+          "YES_YES": 59,
+          "YES_NO": 0,
+          "YES_UNCERTAIN": 1,
+          "NO_YES": 1,
+          "NO_NO": 1379,
+          "NO_UNCERTAIN": 0
+        },
+        "original_targets": {
+          "1": 60
+        },
+        "review_targets_excluding_uncertain": {
+          "0": 1,
+          "1": 58,
+          "2": 1
+        },
+        "evidence": {
+          "direct": 1,
+          "uncertain": 1
+        },
+        "questions_any_queue": 2,
+        "questions_opposite": 1,
+        "questions_uncertain": 1,
+        "questions_added": 1,
+        "questions_priority_added": 1,
+        "questions_removed": 0,
+        "questions_strict_superset": 1,
+        "questions_original_multi": 0,
+        "original_multi_with_addition": 0,
+        "original_multi_with_priority_addition": 0,
+        "review_multi": 1,
+        "review_multi_with_addition": 1,
+        "single_to_multi": 1,
+        "originally_single_with_priority_addition": 1,
+        "original_and_added": 1,
+        "original_retained_and_added": 1,
+        "paired_label_excess": 1
+      },
+      "m": {
+        "questions": 24,
+        "pairs": 576,
+        "original_yes": 48,
+        "original_no": 528,
+        "review_yes": 47,
+        "review_no": 524,
+        "matrix": {
+          "YES_YES": 46,
+          "YES_NO": 1,
+          "YES_UNCERTAIN": 1,
+          "NO_YES": 1,
+          "NO_NO": 523,
+          "NO_UNCERTAIN": 4
+        },
+        "original_targets": {
+          "2": 24
+        },
+        "review_targets_excluding_uncertain": {
+          "1": 2,
+          "2": 21,
+          "3": 1
+        },
+        "evidence": {
+          "direct": 1,
+          "reverse": 1,
+          "uncertain": 5
+        },
+        "questions_any_queue": 7,
+        "questions_opposite": 2,
+        "questions_uncertain": 5,
+        "questions_added": 1,
+        "questions_priority_added": 1,
+        "questions_removed": 1,
+        "questions_strict_superset": 1,
+        "questions_original_multi": 24,
+        "original_multi_with_addition": 1,
+        "original_multi_with_priority_addition": 1,
+        "review_multi": 22,
+        "review_multi_with_addition": 1,
+        "single_to_multi": 0,
+        "originally_single_with_priority_addition": 0,
+        "original_and_added": 1,
+        "original_retained_and_added": 1,
+        "paired_label_excess": 1
+      },
+      "i": {
+        "questions": 24,
+        "pairs": 576,
+        "original_yes": 24,
+        "original_no": 552,
+        "review_yes": 28,
+        "review_no": 544,
+        "matrix": {
+          "YES_YES": 24,
+          "YES_NO": 0,
+          "YES_UNCERTAIN": 0,
+          "NO_YES": 4,
+          "NO_NO": 544,
+          "NO_UNCERTAIN": 4
+        },
+        "original_targets": {
+          "1": 24
+        },
+        "review_targets_excluding_uncertain": {
+          "1": 20,
+          "2": 4
+        },
+        "evidence": {
+          "scope": 4,
+          "uncertain": 4
+        },
+        "questions_any_queue": 6,
+        "questions_opposite": 4,
+        "questions_uncertain": 4,
+        "questions_added": 4,
+        "questions_priority_added": 0,
+        "questions_removed": 0,
+        "questions_strict_superset": 4,
+        "questions_original_multi": 0,
+        "original_multi_with_addition": 0,
+        "original_multi_with_priority_addition": 0,
+        "review_multi": 4,
+        "review_multi_with_addition": 4,
+        "single_to_multi": 4,
+        "originally_single_with_priority_addition": 0,
+        "original_and_added": 4,
+        "original_retained_and_added": 4,
+        "paired_label_excess": 4
+      },
+      "t": {
+        "questions": 36,
+        "pairs": 864,
+        "original_yes": 42,
+        "original_no": 822,
+        "review_yes": 59,
+        "review_no": 779,
+        "matrix": {
+          "YES_YES": 37,
+          "YES_NO": 0,
+          "YES_UNCERTAIN": 5,
+          "NO_YES": 22,
+          "NO_NO": 779,
+          "NO_UNCERTAIN": 21
+        },
+        "original_targets": {
+          "1": 30,
+          "2": 6
+        },
+        "review_targets_excluding_uncertain": {
+          "1": 20,
+          "2": 10,
+          "3": 5,
+          "4": 1
+        },
+        "evidence": {
+          "constraint": 8,
+          "scope": 14,
+          "uncertain": 26
+        },
+        "questions_any_queue": 26,
+        "questions_opposite": 15,
+        "questions_uncertain": 22,
+        "questions_added": 15,
+        "questions_priority_added": 5,
+        "questions_removed": 0,
+        "questions_strict_superset": 13,
+        "questions_original_multi": 6,
+        "original_multi_with_addition": 1,
+        "original_multi_with_priority_addition": 0,
+        "review_multi": 16,
+        "review_multi_with_addition": 14,
+        "single_to_multi": 13,
+        "originally_single_with_priority_addition": 5,
+        "original_and_added": 15,
+        "original_retained_and_added": 13,
+        "paired_label_excess": 20
+      },
+      "u": {
+        "questions": 36,
+        "pairs": 864,
+        "original_yes": 0,
+        "original_no": 864,
+        "review_yes": 0,
+        "review_no": 864,
+        "matrix": {
+          "YES_YES": 0,
+          "YES_NO": 0,
+          "YES_UNCERTAIN": 0,
+          "NO_YES": 0,
+          "NO_NO": 864,
+          "NO_UNCERTAIN": 0
+        },
+        "original_targets": {
+          "0": 36
+        },
+        "review_targets_excluding_uncertain": {
+          "0": 36
+        },
+        "evidence": {},
+        "questions_any_queue": 0,
+        "questions_opposite": 0,
+        "questions_uncertain": 0,
+        "questions_added": 0,
+        "questions_priority_added": 0,
+        "questions_removed": 0,
+        "questions_strict_superset": 0,
+        "questions_original_multi": 0,
+        "original_multi_with_addition": 0,
+        "original_multi_with_priority_addition": 0,
+        "review_multi": 0,
+        "review_multi_with_addition": 0,
+        "single_to_multi": 0,
+        "originally_single_with_priority_addition": 0,
+        "original_and_added": 0,
+        "original_retained_and_added": 0,
+        "paired_label_excess": 0
+      },
+      "s": {
+        "questions": 36,
+        "pairs": 864,
+        "original_yes": 0,
+        "original_no": 864,
+        "review_yes": 0,
+        "review_no": 864,
+        "matrix": {
+          "YES_YES": 0,
+          "YES_NO": 0,
+          "YES_UNCERTAIN": 0,
+          "NO_YES": 0,
+          "NO_NO": 864,
+          "NO_UNCERTAIN": 0
+        },
+        "original_targets": {
+          "0": 36
+        },
+        "review_targets_excluding_uncertain": {
+          "0": 36
+        },
+        "evidence": {},
+        "questions_any_queue": 0,
+        "questions_opposite": 0,
+        "questions_uncertain": 0,
+        "questions_added": 0,
+        "questions_priority_added": 0,
+        "questions_removed": 0,
+        "questions_strict_superset": 0,
+        "questions_original_multi": 0,
+        "original_multi_with_addition": 0,
+        "original_multi_with_priority_addition": 0,
+        "review_multi": 0,
+        "review_multi_with_addition": 0,
+        "single_to_multi": 0,
+        "originally_single_with_priority_addition": 0,
+        "original_and_added": 0,
+        "original_retained_and_added": 0,
+        "paired_label_excess": 0
+      }
+    },
+    "ru": {
+      "d": {
+        "questions": 10,
+        "pairs": 240,
+        "original_yes": 10,
+        "original_no": 230,
+        "review_yes": 10,
+        "review_no": 230,
+        "matrix": {
+          "YES_YES": 10,
+          "YES_NO": 0,
+          "YES_UNCERTAIN": 0,
+          "NO_YES": 0,
+          "NO_NO": 230,
+          "NO_UNCERTAIN": 0
+        },
+        "original_targets": {
+          "1": 10
+        },
+        "review_targets_excluding_uncertain": {
+          "1": 10
+        },
+        "evidence": {},
+        "questions_any_queue": 0,
+        "questions_opposite": 0,
+        "questions_uncertain": 0,
+        "questions_added": 0,
+        "questions_priority_added": 0,
+        "questions_removed": 0,
+        "questions_strict_superset": 0,
+        "questions_original_multi": 0,
+        "original_multi_with_addition": 0,
+        "original_multi_with_priority_addition": 0,
+        "review_multi": 0,
+        "review_multi_with_addition": 0,
+        "single_to_multi": 0,
+        "originally_single_with_priority_addition": 0,
+        "original_and_added": 0,
+        "original_retained_and_added": 0,
+        "paired_label_excess": 0
+      },
+      "m": {
+        "questions": 4,
+        "pairs": 96,
+        "original_yes": 8,
+        "original_no": 88,
+        "review_yes": 8,
+        "review_no": 88,
+        "matrix": {
+          "YES_YES": 8,
+          "YES_NO": 0,
+          "YES_UNCERTAIN": 0,
+          "NO_YES": 0,
+          "NO_NO": 88,
+          "NO_UNCERTAIN": 0
+        },
+        "original_targets": {
+          "2": 4
+        },
+        "review_targets_excluding_uncertain": {
+          "2": 4
+        },
+        "evidence": {},
+        "questions_any_queue": 0,
+        "questions_opposite": 0,
+        "questions_uncertain": 0,
+        "questions_added": 0,
+        "questions_priority_added": 0,
+        "questions_removed": 0,
+        "questions_strict_superset": 0,
+        "questions_original_multi": 4,
+        "original_multi_with_addition": 0,
+        "original_multi_with_priority_addition": 0,
+        "review_multi": 4,
+        "review_multi_with_addition": 0,
+        "single_to_multi": 0,
+        "originally_single_with_priority_addition": 0,
+        "original_and_added": 0,
+        "original_retained_and_added": 0,
+        "paired_label_excess": 0
+      },
+      "i": {
+        "questions": 4,
+        "pairs": 96,
+        "original_yes": 4,
+        "original_no": 92,
+        "review_yes": 5,
+        "review_no": 90,
+        "matrix": {
+          "YES_YES": 4,
+          "YES_NO": 0,
+          "YES_UNCERTAIN": 0,
+          "NO_YES": 1,
+          "NO_NO": 90,
+          "NO_UNCERTAIN": 1
+        },
+        "original_targets": {
+          "1": 4
+        },
+        "review_targets_excluding_uncertain": {
+          "1": 3,
+          "2": 1
+        },
+        "evidence": {
+          "scope": 1,
+          "uncertain": 1
+        },
+        "questions_any_queue": 2,
+        "questions_opposite": 1,
+        "questions_uncertain": 1,
+        "questions_added": 1,
+        "questions_priority_added": 0,
+        "questions_removed": 0,
+        "questions_strict_superset": 1,
+        "questions_original_multi": 0,
+        "original_multi_with_addition": 0,
+        "original_multi_with_priority_addition": 0,
+        "review_multi": 1,
+        "review_multi_with_addition": 1,
+        "single_to_multi": 1,
+        "originally_single_with_priority_addition": 0,
+        "original_and_added": 1,
+        "original_retained_and_added": 1,
+        "paired_label_excess": 1
+      },
+      "t": {
+        "questions": 6,
+        "pairs": 144,
+        "original_yes": 7,
+        "original_no": 137,
+        "review_yes": 7,
+        "review_no": 135,
+        "matrix": {
+          "YES_YES": 7,
+          "YES_NO": 0,
+          "YES_UNCERTAIN": 0,
+          "NO_YES": 0,
+          "NO_NO": 135,
+          "NO_UNCERTAIN": 2
+        },
+        "original_targets": {
+          "1": 5,
+          "2": 1
+        },
+        "review_targets_excluding_uncertain": {
+          "1": 5,
+          "2": 1
+        },
+        "evidence": {
+          "uncertain": 2
+        },
+        "questions_any_queue": 1,
+        "questions_opposite": 0,
+        "questions_uncertain": 1,
+        "questions_added": 0,
+        "questions_priority_added": 0,
+        "questions_removed": 0,
+        "questions_strict_superset": 0,
+        "questions_original_multi": 1,
+        "original_multi_with_addition": 0,
+        "original_multi_with_priority_addition": 0,
+        "review_multi": 1,
+        "review_multi_with_addition": 0,
+        "single_to_multi": 0,
+        "originally_single_with_priority_addition": 0,
+        "original_and_added": 0,
+        "original_retained_and_added": 0,
+        "paired_label_excess": 0
+      },
+      "u": {
+        "questions": 6,
+        "pairs": 144,
+        "original_yes": 0,
+        "original_no": 144,
+        "review_yes": 0,
+        "review_no": 144,
+        "matrix": {
+          "YES_YES": 0,
+          "YES_NO": 0,
+          "YES_UNCERTAIN": 0,
+          "NO_YES": 0,
+          "NO_NO": 144,
+          "NO_UNCERTAIN": 0
+        },
+        "original_targets": {
+          "0": 6
+        },
+        "review_targets_excluding_uncertain": {
+          "0": 6
+        },
+        "evidence": {},
+        "questions_any_queue": 0,
+        "questions_opposite": 0,
+        "questions_uncertain": 0,
+        "questions_added": 0,
+        "questions_priority_added": 0,
+        "questions_removed": 0,
+        "questions_strict_superset": 0,
+        "questions_original_multi": 0,
+        "original_multi_with_addition": 0,
+        "original_multi_with_priority_addition": 0,
+        "review_multi": 0,
+        "review_multi_with_addition": 0,
+        "single_to_multi": 0,
+        "originally_single_with_priority_addition": 0,
+        "original_and_added": 0,
+        "original_retained_and_added": 0,
+        "paired_label_excess": 0
+      },
+      "s": {
+        "questions": 6,
+        "pairs": 144,
+        "original_yes": 0,
+        "original_no": 144,
+        "review_yes": 0,
+        "review_no": 144,
+        "matrix": {
+          "YES_YES": 0,
+          "YES_NO": 0,
+          "YES_UNCERTAIN": 0,
+          "NO_YES": 0,
+          "NO_NO": 144,
+          "NO_UNCERTAIN": 0
+        },
+        "original_targets": {
+          "0": 6
+        },
+        "review_targets_excluding_uncertain": {
+          "0": 6
+        },
+        "evidence": {},
+        "questions_any_queue": 0,
+        "questions_opposite": 0,
+        "questions_uncertain": 0,
+        "questions_added": 0,
+        "questions_priority_added": 0,
+        "questions_removed": 0,
+        "questions_strict_superset": 0,
+        "questions_original_multi": 0,
+        "original_multi_with_addition": 0,
+        "original_multi_with_priority_addition": 0,
+        "review_multi": 0,
+        "review_multi_with_addition": 0,
+        "single_to_multi": 0,
+        "originally_single_with_priority_addition": 0,
+        "original_and_added": 0,
+        "original_retained_and_added": 0,
+        "paired_label_excess": 0
+      }
+    },
+    "de": {
+      "d": {
+        "questions": 10,
+        "pairs": 240,
+        "original_yes": 10,
+        "original_no": 230,
+        "review_yes": 10,
+        "review_no": 230,
+        "matrix": {
+          "YES_YES": 10,
+          "YES_NO": 0,
+          "YES_UNCERTAIN": 0,
+          "NO_YES": 0,
+          "NO_NO": 230,
+          "NO_UNCERTAIN": 0
+        },
+        "original_targets": {
+          "1": 10
+        },
+        "review_targets_excluding_uncertain": {
+          "1": 10
+        },
+        "evidence": {},
+        "questions_any_queue": 0,
+        "questions_opposite": 0,
+        "questions_uncertain": 0,
+        "questions_added": 0,
+        "questions_priority_added": 0,
+        "questions_removed": 0,
+        "questions_strict_superset": 0,
+        "questions_original_multi": 0,
+        "original_multi_with_addition": 0,
+        "original_multi_with_priority_addition": 0,
+        "review_multi": 0,
+        "review_multi_with_addition": 0,
+        "single_to_multi": 0,
+        "originally_single_with_priority_addition": 0,
+        "original_and_added": 0,
+        "original_retained_and_added": 0,
+        "paired_label_excess": 0
+      },
+      "m": {
+        "questions": 4,
+        "pairs": 96,
+        "original_yes": 8,
+        "original_no": 88,
+        "review_yes": 8,
+        "review_no": 88,
+        "matrix": {
+          "YES_YES": 8,
+          "YES_NO": 0,
+          "YES_UNCERTAIN": 0,
+          "NO_YES": 0,
+          "NO_NO": 88,
+          "NO_UNCERTAIN": 0
+        },
+        "original_targets": {
+          "2": 4
+        },
+        "review_targets_excluding_uncertain": {
+          "2": 4
+        },
+        "evidence": {},
+        "questions_any_queue": 0,
+        "questions_opposite": 0,
+        "questions_uncertain": 0,
+        "questions_added": 0,
+        "questions_priority_added": 0,
+        "questions_removed": 0,
+        "questions_strict_superset": 0,
+        "questions_original_multi": 4,
+        "original_multi_with_addition": 0,
+        "original_multi_with_priority_addition": 0,
+        "review_multi": 4,
+        "review_multi_with_addition": 0,
+        "single_to_multi": 0,
+        "originally_single_with_priority_addition": 0,
+        "original_and_added": 0,
+        "original_retained_and_added": 0,
+        "paired_label_excess": 0
+      },
+      "i": {
+        "questions": 4,
+        "pairs": 96,
+        "original_yes": 4,
+        "original_no": 92,
+        "review_yes": 4,
+        "review_no": 91,
+        "matrix": {
+          "YES_YES": 4,
+          "YES_NO": 0,
+          "YES_UNCERTAIN": 0,
+          "NO_YES": 0,
+          "NO_NO": 91,
+          "NO_UNCERTAIN": 1
+        },
+        "original_targets": {
+          "1": 4
+        },
+        "review_targets_excluding_uncertain": {
+          "1": 4
+        },
+        "evidence": {
+          "uncertain": 1
+        },
+        "questions_any_queue": 1,
+        "questions_opposite": 0,
+        "questions_uncertain": 1,
+        "questions_added": 0,
+        "questions_priority_added": 0,
+        "questions_removed": 0,
+        "questions_strict_superset": 0,
+        "questions_original_multi": 0,
+        "original_multi_with_addition": 0,
+        "original_multi_with_priority_addition": 0,
+        "review_multi": 0,
+        "review_multi_with_addition": 0,
+        "single_to_multi": 0,
+        "originally_single_with_priority_addition": 0,
+        "original_and_added": 0,
+        "original_retained_and_added": 0,
+        "paired_label_excess": 0
+      },
+      "t": {
+        "questions": 6,
+        "pairs": 144,
+        "original_yes": 6,
+        "original_no": 138,
+        "review_yes": 11,
+        "review_no": 127,
+        "matrix": {
+          "YES_YES": 6,
+          "YES_NO": 0,
+          "YES_UNCERTAIN": 0,
+          "NO_YES": 5,
+          "NO_NO": 127,
+          "NO_UNCERTAIN": 6
+        },
+        "original_targets": {
+          "1": 6
+        },
+        "review_targets_excluding_uncertain": {
+          "1": 3,
+          "2": 2,
+          "4": 1
+        },
+        "evidence": {
+          "scope": 5,
+          "uncertain": 6
+        },
+        "questions_any_queue": 4,
+        "questions_opposite": 3,
+        "questions_uncertain": 4,
+        "questions_added": 3,
+        "questions_priority_added": 0,
+        "questions_removed": 0,
+        "questions_strict_superset": 3,
+        "questions_original_multi": 0,
+        "original_multi_with_addition": 0,
+        "original_multi_with_priority_addition": 0,
+        "review_multi": 3,
+        "review_multi_with_addition": 3,
+        "single_to_multi": 3,
+        "originally_single_with_priority_addition": 0,
+        "original_and_added": 3,
+        "original_retained_and_added": 3,
+        "paired_label_excess": 5
+      },
+      "u": {
+        "questions": 6,
+        "pairs": 144,
+        "original_yes": 0,
+        "original_no": 144,
+        "review_yes": 0,
+        "review_no": 144,
+        "matrix": {
+          "YES_YES": 0,
+          "YES_NO": 0,
+          "YES_UNCERTAIN": 0,
+          "NO_YES": 0,
+          "NO_NO": 144,
+          "NO_UNCERTAIN": 0
+        },
+        "original_targets": {
+          "0": 6
+        },
+        "review_targets_excluding_uncertain": {
+          "0": 6
+        },
+        "evidence": {},
+        "questions_any_queue": 0,
+        "questions_opposite": 0,
+        "questions_uncertain": 0,
+        "questions_added": 0,
+        "questions_priority_added": 0,
+        "questions_removed": 0,
+        "questions_strict_superset": 0,
+        "questions_original_multi": 0,
+        "original_multi_with_addition": 0,
+        "original_multi_with_priority_addition": 0,
+        "review_multi": 0,
+        "review_multi_with_addition": 0,
+        "single_to_multi": 0,
+        "originally_single_with_priority_addition": 0,
+        "original_and_added": 0,
+        "original_retained_and_added": 0,
+        "paired_label_excess": 0
+      },
+      "s": {
+        "questions": 6,
+        "pairs": 144,
+        "original_yes": 0,
+        "original_no": 144,
+        "review_yes": 0,
+        "review_no": 144,
+        "matrix": {
+          "YES_YES": 0,
+          "YES_NO": 0,
+          "YES_UNCERTAIN": 0,
+          "NO_YES": 0,
+          "NO_NO": 144,
+          "NO_UNCERTAIN": 0
+        },
+        "original_targets": {
+          "0": 6
+        },
+        "review_targets_excluding_uncertain": {
+          "0": 6
+        },
+        "evidence": {},
+        "questions_any_queue": 0,
+        "questions_opposite": 0,
+        "questions_uncertain": 0,
+        "questions_added": 0,
+        "questions_priority_added": 0,
+        "questions_removed": 0,
+        "questions_strict_superset": 0,
+        "questions_original_multi": 0,
+        "original_multi_with_addition": 0,
+        "original_multi_with_priority_addition": 0,
+        "review_multi": 0,
+        "review_multi_with_addition": 0,
+        "single_to_multi": 0,
+        "originally_single_with_priority_addition": 0,
+        "original_and_added": 0,
+        "original_retained_and_added": 0,
+        "paired_label_excess": 0
+      }
+    },
+    "ja": {
+      "d": {
+        "questions": 10,
+        "pairs": 240,
+        "original_yes": 10,
+        "original_no": 230,
+        "review_yes": 10,
+        "review_no": 230,
+        "matrix": {
+          "YES_YES": 10,
+          "YES_NO": 0,
+          "YES_UNCERTAIN": 0,
+          "NO_YES": 0,
+          "NO_NO": 230,
+          "NO_UNCERTAIN": 0
+        },
+        "original_targets": {
+          "1": 10
+        },
+        "review_targets_excluding_uncertain": {
+          "1": 10
+        },
+        "evidence": {},
+        "questions_any_queue": 0,
+        "questions_opposite": 0,
+        "questions_uncertain": 0,
+        "questions_added": 0,
+        "questions_priority_added": 0,
+        "questions_removed": 0,
+        "questions_strict_superset": 0,
+        "questions_original_multi": 0,
+        "original_multi_with_addition": 0,
+        "original_multi_with_priority_addition": 0,
+        "review_multi": 0,
+        "review_multi_with_addition": 0,
+        "single_to_multi": 0,
+        "originally_single_with_priority_addition": 0,
+        "original_and_added": 0,
+        "original_retained_and_added": 0,
+        "paired_label_excess": 0
+      },
+      "m": {
+        "questions": 4,
+        "pairs": 96,
+        "original_yes": 8,
+        "original_no": 88,
+        "review_yes": 8,
+        "review_no": 88,
+        "matrix": {
+          "YES_YES": 8,
+          "YES_NO": 0,
+          "YES_UNCERTAIN": 0,
+          "NO_YES": 0,
+          "NO_NO": 88,
+          "NO_UNCERTAIN": 0
+        },
+        "original_targets": {
+          "2": 4
+        },
+        "review_targets_excluding_uncertain": {
+          "2": 4
+        },
+        "evidence": {},
+        "questions_any_queue": 0,
+        "questions_opposite": 0,
+        "questions_uncertain": 0,
+        "questions_added": 0,
+        "questions_priority_added": 0,
+        "questions_removed": 0,
+        "questions_strict_superset": 0,
+        "questions_original_multi": 4,
+        "original_multi_with_addition": 0,
+        "original_multi_with_priority_addition": 0,
+        "review_multi": 4,
+        "review_multi_with_addition": 0,
+        "single_to_multi": 0,
+        "originally_single_with_priority_addition": 0,
+        "original_and_added": 0,
+        "original_retained_and_added": 0,
+        "paired_label_excess": 0
+      },
+      "i": {
+        "questions": 4,
+        "pairs": 96,
+        "original_yes": 4,
+        "original_no": 92,
+        "review_yes": 4,
+        "review_no": 91,
+        "matrix": {
+          "YES_YES": 4,
+          "YES_NO": 0,
+          "YES_UNCERTAIN": 0,
+          "NO_YES": 0,
+          "NO_NO": 91,
+          "NO_UNCERTAIN": 1
+        },
+        "original_targets": {
+          "1": 4
+        },
+        "review_targets_excluding_uncertain": {
+          "1": 4
+        },
+        "evidence": {
+          "uncertain": 1
+        },
+        "questions_any_queue": 1,
+        "questions_opposite": 0,
+        "questions_uncertain": 1,
+        "questions_added": 0,
+        "questions_priority_added": 0,
+        "questions_removed": 0,
+        "questions_strict_superset": 0,
+        "questions_original_multi": 0,
+        "original_multi_with_addition": 0,
+        "original_multi_with_priority_addition": 0,
+        "review_multi": 0,
+        "review_multi_with_addition": 0,
+        "single_to_multi": 0,
+        "originally_single_with_priority_addition": 0,
+        "original_and_added": 0,
+        "original_retained_and_added": 0,
+        "paired_label_excess": 0
+      },
+      "t": {
+        "questions": 6,
+        "pairs": 144,
+        "original_yes": 8,
+        "original_no": 136,
+        "review_yes": 11,
+        "review_no": 132,
+        "matrix": {
+          "YES_YES": 8,
+          "YES_NO": 0,
+          "YES_UNCERTAIN": 0,
+          "NO_YES": 3,
+          "NO_NO": 132,
+          "NO_UNCERTAIN": 1
+        },
+        "original_targets": {
+          "1": 4,
+          "2": 2
+        },
+        "review_targets_excluding_uncertain": {
+          "1": 3,
+          "2": 2,
+          "4": 1
+        },
+        "evidence": {
+          "constraint": 1,
+          "scope": 2,
+          "uncertain": 1
+        },
+        "questions_any_queue": 1,
+        "questions_opposite": 1,
+        "questions_uncertain": 1,
+        "questions_added": 1,
+        "questions_priority_added": 1,
+        "questions_removed": 0,
+        "questions_strict_superset": 1,
+        "questions_original_multi": 2,
+        "original_multi_with_addition": 0,
+        "original_multi_with_priority_addition": 0,
+        "review_multi": 3,
+        "review_multi_with_addition": 1,
+        "single_to_multi": 1,
+        "originally_single_with_priority_addition": 1,
+        "original_and_added": 1,
+        "original_retained_and_added": 1,
+        "paired_label_excess": 3
+      },
+      "u": {
+        "questions": 6,
+        "pairs": 144,
+        "original_yes": 0,
+        "original_no": 144,
+        "review_yes": 0,
+        "review_no": 144,
+        "matrix": {
+          "YES_YES": 0,
+          "YES_NO": 0,
+          "YES_UNCERTAIN": 0,
+          "NO_YES": 0,
+          "NO_NO": 144,
+          "NO_UNCERTAIN": 0
+        },
+        "original_targets": {
+          "0": 6
+        },
+        "review_targets_excluding_uncertain": {
+          "0": 6
+        },
+        "evidence": {},
+        "questions_any_queue": 0,
+        "questions_opposite": 0,
+        "questions_uncertain": 0,
+        "questions_added": 0,
+        "questions_priority_added": 0,
+        "questions_removed": 0,
+        "questions_strict_superset": 0,
+        "questions_original_multi": 0,
+        "original_multi_with_addition": 0,
+        "original_multi_with_priority_addition": 0,
+        "review_multi": 0,
+        "review_multi_with_addition": 0,
+        "single_to_multi": 0,
+        "originally_single_with_priority_addition": 0,
+        "original_and_added": 0,
+        "original_retained_and_added": 0,
+        "paired_label_excess": 0
+      },
+      "s": {
+        "questions": 6,
+        "pairs": 144,
+        "original_yes": 0,
+        "original_no": 144,
+        "review_yes": 0,
+        "review_no": 144,
+        "matrix": {
+          "YES_YES": 0,
+          "YES_NO": 0,
+          "YES_UNCERTAIN": 0,
+          "NO_YES": 0,
+          "NO_NO": 144,
+          "NO_UNCERTAIN": 0
+        },
+        "original_targets": {
+          "0": 6
+        },
+        "review_targets_excluding_uncertain": {
+          "0": 6
+        },
+        "evidence": {},
+        "questions_any_queue": 0,
+        "questions_opposite": 0,
+        "questions_uncertain": 0,
+        "questions_added": 0,
+        "questions_priority_added": 0,
+        "questions_removed": 0,
+        "questions_strict_superset": 0,
+        "questions_original_multi": 0,
+        "original_multi_with_addition": 0,
+        "original_multi_with_priority_addition": 0,
+        "review_multi": 0,
+        "review_multi_with_addition": 0,
+        "single_to_multi": 0,
+        "originally_single_with_priority_addition": 0,
+        "original_and_added": 0,
+        "original_retained_and_added": 0,
+        "paired_label_excess": 0
+      }
+    }
+  },
+  "fact_coverage": {
+    "total": 648,
+    "original_yes_hist": {
+      "0": 86,
+      "1": 357,
+      "2": 189,
+      "3": 16
+    },
+    "review_yes_hist": {
+      "0": 82,
+      "1": 304,
+      "2": 209,
+      "3": 42,
+      "4": 9,
+      "5": 2
+    },
+    "unused_now_positive": 9,
+    "pairs_added_from_unused": 14,
+    "keyword_counts": {
+      "6": 647,
+      "7": 1
+    }
+  },
+  "language_pairs": {
+    "zh-zh": 15528,
+    "en-en": 5184,
+    "ru-ru": 864,
+    "de-de": 864,
+    "ja-ja": 864
+  },
+  "cross_language_pairs": 0,
+  "keyword_role_examples": 18,
+  "keyword_other_examples": 20,
+  "lengths": {
+    "zh": {
+      "fact_chars": {
+        "YES": {
+          "n": 522,
+          "mean": 49.63,
+          "median": 25.0,
+          "min": 11,
+          "max": 126
+        },
+        "NO": {
+          "n": 15006,
+          "mean": 46.29,
+          "median": 24.0,
+          "min": 11,
+          "max": 126
+        }
+      },
+      "query_chars": {
+        "YES": {
+          "n": 522,
+          "mean": 14.27,
+          "median": 14.0,
+          "min": 5,
+          "max": 31
+        },
+        "NO": {
+          "n": 15006,
+          "mean": 12.06,
+          "median": 11.0,
+          "min": 3,
+          "max": 31
+        }
+      },
+      "by_kind_query": {
+        "d": {
+          "n": 180,
+          "mean": 9.53,
+          "median": 9.0,
+          "min": 5,
+          "max": 18
+        },
+        "m": {
+          "n": 72,
+          "mean": 16.44,
+          "median": 16.0,
+          "min": 11,
+          "max": 24
+        },
+        "i": {
+          "n": 72,
+          "mean": 16.5,
+          "median": 17.0,
+          "min": 12,
+          "max": 25
+        },
+        "t": {
+          "n": 107,
+          "mean": 17.16,
+          "median": 17,
+          "min": 10,
+          "max": 31
+        },
+        "u": {
+          "n": 108,
+          "mean": 11.24,
+          "median": 11.0,
+          "min": 8,
+          "max": 18
+        },
+        "s": {
+          "n": 108,
+          "mean": 6.6,
+          "median": 6.0,
+          "min": 3,
+          "max": 14
+        }
+      }
+    },
+    "en": {
+      "fact_chars": {
+        "YES": {
+          "n": 174,
+          "mean": 153.92,
+          "median": 75.5,
+          "min": 29,
+          "max": 394
+        },
+        "NO": {
+          "n": 5010,
+          "mean": 143.61,
+          "median": 75.0,
+          "min": 29,
+          "max": 394
+        }
+      },
+      "query_chars": {
+        "YES": {
+          "n": 174,
+          "mean": 46.87,
+          "median": 48.0,
+          "min": 14,
+          "max": 74
+        },
+        "NO": {
+          "n": 5010,
+          "mean": 39.22,
+          "median": 38.0,
+          "min": 8,
+          "max": 74
+        }
+      },
+      "by_kind_query": {
+        "d": {
+          "n": 60,
+          "mean": 32.22,
+          "median": 31.5,
+          "min": 14,
+          "max": 50
+        },
+        "m": {
+          "n": 24,
+          "mean": 54.5,
+          "median": 55.5,
+          "min": 35,
+          "max": 73
+        },
+        "i": {
+          "n": 24,
+          "mean": 57.25,
+          "median": 56.5,
+          "min": 43,
+          "max": 74
+        },
+        "t": {
+          "n": 36,
+          "mean": 52.36,
+          "median": 53.5,
+          "min": 36,
+          "max": 68
+        },
+        "u": {
+          "n": 36,
+          "mean": 34.81,
+          "median": 35.5,
+          "min": 20,
+          "max": 54
+        },
+        "s": {
+          "n": 36,
+          "mean": 21.47,
+          "median": 20.0,
+          "min": 8,
+          "max": 46
+        }
+      }
+    },
+    "ru": {
+      "fact_chars": {
+        "YES": {
+          "n": 29,
+          "mean": 132.69,
+          "median": 68,
+          "min": 28,
+          "max": 305
+        },
+        "NO": {
+          "n": 835,
+          "mean": 120.51,
+          "median": 60,
+          "min": 28,
+          "max": 305
+        }
+      },
+      "query_chars": {
+        "YES": {
+          "n": 29,
+          "mean": 40.41,
+          "median": 37,
+          "min": 21,
+          "max": 67
+        },
+        "NO": {
+          "n": 835,
+          "mean": 34.5,
+          "median": 34,
+          "min": 13,
+          "max": 67
+        }
+      },
+      "by_kind_query": {
+        "d": {
+          "n": 10,
+          "mean": 29,
+          "median": 28.0,
+          "min": 21,
+          "max": 37
+        },
+        "m": {
+          "n": 4,
+          "mean": 41.25,
+          "median": 42.0,
+          "min": 27,
+          "max": 54
+        },
+        "i": {
+          "n": 4,
+          "mean": 55.25,
+          "median": 53.0,
+          "min": 48,
+          "max": 67
+        },
+        "t": {
+          "n": 6,
+          "mean": 45.67,
+          "median": 46.0,
+          "min": 35,
+          "max": 57
+        },
+        "u": {
+          "n": 6,
+          "mean": 30,
+          "median": 31.5,
+          "min": 20,
+          "max": 36
+        },
+        "s": {
+          "n": 6,
+          "mean": 19.83,
+          "median": 17.0,
+          "min": 13,
+          "max": 34
+        }
+      }
+    },
+    "de": {
+      "fact_chars": {
+        "YES": {
+          "n": 28,
+          "mean": 226.93,
+          "median": 205.5,
+          "min": 59,
+          "max": 433
+        },
+        "NO": {
+          "n": 836,
+          "mean": 178.39,
+          "median": 96.0,
+          "min": 59,
+          "max": 433
+        }
+      },
+      "query_chars": {
+        "YES": {
+          "n": 28,
+          "mean": 53.57,
+          "median": 55.0,
+          "min": 18,
+          "max": 73
+        },
+        "NO": {
+          "n": 836,
+          "mean": 44.11,
+          "median": 41.0,
+          "min": 10,
+          "max": 73
+        }
+      },
+      "by_kind_query": {
+        "d": {
+          "n": 10,
+          "mean": 36.2,
+          "median": 36.0,
+          "min": 18,
+          "max": 50
+        },
+        "m": {
+          "n": 4,
+          "mean": 69,
+          "median": 72.5,
+          "min": 58,
+          "max": 73
+        },
+        "i": {
+          "n": 4,
+          "mean": 60.5,
+          "median": 61.0,
+          "min": 54,
+          "max": 66
+        },
+        "t": {
+          "n": 6,
+          "mean": 57.33,
+          "median": 58.5,
+          "min": 41,
+          "max": 72
+        },
+        "u": {
+          "n": 6,
+          "mean": 36.83,
+          "median": 38.0,
+          "min": 21,
+          "max": 54
+        },
+        "s": {
+          "n": 6,
+          "mean": 25.67,
+          "median": 23.5,
+          "min": 10,
+          "max": 52
+        }
+      }
+    },
+    "ja": {
+      "fact_chars": {
+        "YES": {
+          "n": 30,
+          "mean": 52.5,
+          "median": 28.0,
+          "min": 14,
+          "max": 138
+        },
+        "NO": {
+          "n": 834,
+          "mean": 57.42,
+          "median": 30.0,
+          "min": 14,
+          "max": 138
+        }
+      },
+      "query_chars": {
+        "YES": {
+          "n": 30,
+          "mean": 19.2,
+          "median": 20.0,
+          "min": 13,
+          "max": 33
+        },
+        "NO": {
+          "n": 834,
+          "mean": 17.01,
+          "median": 15.0,
+          "min": 7,
+          "max": 33
+        }
+      },
+      "by_kind_query": {
+        "d": {
+          "n": 10,
+          "mean": 14.8,
+          "median": 14.0,
+          "min": 13,
+          "max": 18
+        },
+        "m": {
+          "n": 4,
+          "mean": 20,
+          "median": 20.0,
+          "min": 20,
+          "max": 20
+        },
+        "i": {
+          "n": 4,
+          "mean": 25.75,
+          "median": 24.0,
+          "min": 22,
+          "max": 33
+        },
+        "t": {
+          "n": 6,
+          "mean": 20.5,
+          "median": 20.0,
+          "min": 20,
+          "max": 22
+        },
+        "u": {
+          "n": 6,
+          "mean": 15,
+          "median": 15.0,
+          "min": 11,
+          "max": 19
+        },
+        "s": {
+          "n": 6,
+          "mean": 11.83,
+          "median": 12.0,
+          "min": 7,
+          "max": 15
+        }
+      }
+    }
+  },
+  "lexical": {
+    "no_tag_body": {
+      "n": 9885,
+      "old_yes": 246,
+      "old_no": 9639,
+      "added": 76,
+      "priority_added": 31
+    },
+    "no_tag_no_body": {
+      "n": 12602,
+      "old_yes": 19,
+      "old_no": 12583,
+      "added": 35,
+      "priority_added": 8
+    },
+    "tag_body": {
+      "n": 784,
+      "old_yes": 512,
+      "old_no": 272,
+      "added": 14,
+      "priority_added": 5
+    },
+    "tag_no_body": {
+      "n": 33,
+      "old_yes": 6,
+      "old_no": 27,
+      "added": 0,
+      "priority_added": 0
+    }
+  },
+  "lexical_by_language": {
+    "zh": {
+      "no_tag_body": {
+        "n": 2896,
+        "old_yes": 145,
+        "old_no": 2751,
+        "added": 43,
+        "priority_added": 20
+      },
+      "no_tag_no_body": {
+        "n": 12091,
+        "old_yes": 19,
+        "old_no": 12072,
+        "added": 34,
+        "priority_added": 8
+      },
+      "tag_body": {
+        "n": 511,
+        "old_yes": 352,
+        "old_no": 159,
+        "added": 11,
+        "priority_added": 5
+      },
+      "tag_no_body": {
+        "n": 30,
+        "old_yes": 6,
+        "old_no": 24,
+        "added": 0,
+        "priority_added": 0
+      }
+    },
+    "en": {
+      "no_tag_body": {
+        "n": 4998,
+        "old_yes": 77,
+        "old_no": 4921,
+        "added": 26,
+        "priority_added": 10
+      },
+      "no_tag_no_body": {
+        "n": 44,
+        "old_yes": 0,
+        "old_no": 44,
+        "added": 0,
+        "priority_added": 0
+      },
+      "tag_body": {
+        "n": 142,
+        "old_yes": 97,
+        "old_no": 45,
+        "added": 2,
+        "priority_added": 0
+      }
+    },
+    "ru": {
+      "no_tag_body": {
+        "n": 783,
+        "old_yes": 10,
+        "old_no": 773,
+        "added": 1,
+        "priority_added": 0
+      },
+      "no_tag_no_body": {
+        "n": 28,
+        "old_yes": 0,
+        "old_no": 28,
+        "added": 0,
+        "priority_added": 0
+      },
+      "tag_body": {
+        "n": 53,
+        "old_yes": 19,
+        "old_no": 34,
+        "added": 0,
+        "priority_added": 0
+      }
+    },
+    "de": {
+      "no_tag_body": {
+        "n": 831,
+        "old_yes": 8,
+        "old_no": 823,
+        "added": 4,
+        "priority_added": 0
+      },
+      "no_tag_no_body": {
+        "n": 2,
+        "old_yes": 0,
+        "old_no": 2,
+        "added": 0,
+        "priority_added": 0
+      },
+      "tag_body": {
+        "n": 31,
+        "old_yes": 20,
+        "old_no": 11,
+        "added": 1,
+        "priority_added": 0
+      }
+    },
+    "ja": {
+      "no_tag_body": {
+        "n": 377,
+        "old_yes": 6,
+        "old_no": 371,
+        "added": 2,
+        "priority_added": 1
+      },
+      "no_tag_no_body": {
+        "n": 437,
+        "old_yes": 0,
+        "old_no": 437,
+        "added": 1,
+        "priority_added": 0
+      },
+      "tag_body": {
+        "n": 47,
+        "old_yes": 24,
+        "old_no": 23,
+        "added": 0,
+        "priority_added": 0
+      },
+      "tag_no_body": {
+        "n": 3,
+        "old_yes": 0,
+        "old_no": 3,
+        "added": 0,
+        "priority_added": 0
+      }
+    }
+  },
+  "lexical_by_kind": {
+    "d": {
+      "no_tag_body": {
+        "n": 2745,
+        "old_yes": 66,
+        "old_no": 2679,
+        "added": 9,
+        "priority_added": 4
+      },
+      "no_tag_no_body": {
+        "n": 3466,
+        "old_yes": 0,
+        "old_no": 3466,
+        "added": 2,
+        "priority_added": 0
+      },
+      "tag_body": {
+        "n": 261,
+        "old_yes": 203,
+        "old_no": 58,
+        "added": 0,
+        "priority_added": 0
+      },
+      "tag_no_body": {
+        "n": 8,
+        "old_yes": 1,
+        "old_no": 7,
+        "added": 0,
+        "priority_added": 0
+      }
+    },
+    "m": {
+      "no_tag_body": {
+        "n": 1179,
+        "old_yes": 75,
+        "old_no": 1104,
+        "added": 11,
+        "priority_added": 9
+      },
+      "no_tag_no_body": {
+        "n": 1217,
+        "old_yes": 3,
+        "old_no": 1214,
+        "added": 0,
+        "priority_added": 0
+      },
+      "tag_body": {
+        "n": 191,
+        "old_yes": 140,
+        "old_no": 51,
+        "added": 2,
+        "priority_added": 2
+      },
+      "tag_no_body": {
+        "n": 5,
+        "old_yes": 0,
+        "old_no": 5,
+        "added": 0,
+        "priority_added": 0
+      }
+    },
+    "i": {
+      "no_tag_body": {
+        "n": 1057,
+        "old_yes": 50,
+        "old_no": 1007,
+        "added": 10,
+        "priority_added": 1
+      },
+      "no_tag_no_body": {
+        "n": 1452,
+        "old_yes": 11,
+        "old_no": 1441,
+        "added": 5,
+        "priority_added": 0
+      },
+      "tag_body": {
+        "n": 74,
+        "old_yes": 43,
+        "old_no": 31,
+        "added": 0,
+        "priority_added": 0
+      },
+      "tag_no_body": {
+        "n": 9,
+        "old_yes": 4,
+        "old_no": 5,
+        "added": 0,
+        "priority_added": 0
+      }
+    },
+    "t": {
+      "no_tag_body": {
+        "n": 1679,
+        "old_yes": 55,
+        "old_no": 1624,
+        "added": 45,
+        "priority_added": 17
+      },
+      "no_tag_no_body": {
+        "n": 1988,
+        "old_yes": 5,
+        "old_no": 1983,
+        "added": 28,
+        "priority_added": 8
+      },
+      "tag_body": {
+        "n": 191,
+        "old_yes": 126,
+        "old_no": 65,
+        "added": 12,
+        "priority_added": 3
+      },
+      "tag_no_body": {
+        "n": 6,
+        "old_yes": 1,
+        "old_no": 5,
+        "added": 0,
+        "priority_added": 0
+      }
+    },
+    "u": {
+      "no_tag_body": {
+        "n": 1787,
+        "old_yes": 0,
+        "old_no": 1787,
+        "added": 1,
+        "priority_added": 0
+      },
+      "no_tag_no_body": {
+        "n": 2053,
+        "old_yes": 0,
+        "old_no": 2053,
+        "added": 0,
+        "priority_added": 0
+      },
+      "tag_body": {
+        "n": 43,
+        "old_yes": 0,
+        "old_no": 43,
+        "added": 0,
+        "priority_added": 0
+      },
+      "tag_no_body": {
+        "n": 5,
+        "old_yes": 0,
+        "old_no": 5,
+        "added": 0,
+        "priority_added": 0
+      }
+    },
+    "s": {
+      "no_tag_body": {
+        "n": 1438,
+        "old_yes": 0,
+        "old_no": 1438,
+        "added": 0,
+        "priority_added": 0
+      },
+      "no_tag_no_body": {
+        "n": 2426,
+        "old_yes": 0,
+        "old_no": 2426,
+        "added": 0,
+        "priority_added": 0
+      },
+      "tag_body": {
+        "n": 24,
+        "old_yes": 0,
+        "old_no": 24,
+        "added": 0,
+        "priority_added": 0
+      }
+    }
+  },
+  "duplicates": {
+    "queries": {
+      "records": 971,
+      "raw_unique": 955,
+      "normalized_unique": 955,
+      "exact_groups": [
+        [
+          "lib_02/31",
+          "lib_04/31",
+          "lib_12/31"
+        ],
+        [
+          "lib_02/33",
+          "lib_14/35"
+        ],
+        [
+          "lib_05/31",
+          "lib_06/31",
+          "lib_11/31",
+          "lib_16/31"
+        ],
+        [
+          "lib_05/33",
+          "lib_07/33"
+        ],
+        [
+          "lib_06/35",
+          "lib_19/35"
+        ],
+        [
+          "lib_07/35",
+          "lib_09/33"
+        ],
+        [
+          "lib_09/31",
+          "lib_14/31",
+          "lib_15/31",
+          "lib_17/31",
+          "lib_18/31",
+          "lib_19/31"
+        ],
+        [
+          "lib_21/31",
+          "lib_26/31"
+        ],
+        [
+          "lib_23/31",
+          "lib_24/31"
+        ]
+      ],
+      "near_pairs_excluding_exact": [
+        [
+          "lib_23/35",
+          "lib_26/35",
+          0.82353
+        ],
+        [
+          "lib_21/31",
+          "lib_23/31",
+          0.75
+        ],
+        [
+          "lib_21/31",
+          "lib_24/31",
+          0.75
+        ],
+        [
+          "lib_23/31",
+          "lib_26/31",
+          0.75
+        ],
+        [
+          "lib_24/31",
+          "lib_26/31",
+          0.75
+        ],
+        [
+          "lib_02/2",
+          "lib_09/24",
+          0.71429
+        ]
+      ]
+    },
+    "facts": {
+      "records": 648,
+      "raw_unique": 648,
+      "normalized_unique": 648,
+      "exact_groups": [],
+      "near_pairs_excluding_exact": []
+    },
+    "query_body": {
+      "unique": 23304,
+      "conflicting_groups": 0
+    },
+    "query_body_keywords": {
+      "unique": 23304,
+      "conflicting_groups": 0
+    }
+  },
+  "template": {
+    "index_kind": {
+      "0": "d",
+      "1": "d",
+      "2": "d",
+      "3": "d",
+      "4": "d",
+      "5": "d",
+      "6": "d",
+      "7": "d",
+      "8": "d",
+      "9": "d",
+      "10": "m",
+      "11": "m",
+      "12": "m",
+      "13": "m",
+      "14": "i",
+      "15": "i",
+      "16": "i",
+      "17": "i",
+      "18": "t",
+      "19": "t",
+      "20": "t",
+      "21": "t",
+      "22": "t",
+      "23": "t",
+      "24": "u",
+      "25": "u",
+      "26": "u",
+      "27": "u",
+      "28": "u",
+      "29": "u",
+      "30": "s",
+      "31": "s",
+      "32": "s",
+      "33": "s",
+      "34": "s",
+      "35": "s"
+    },
+    "same_original_fact_slots_on_indices_0_23": {
+      "1-21": [
+        15,
+        24
+      ],
+      "1-27": [
+        14,
+        24
+      ],
+      "1-29": [
+        15,
+        24
+      ],
+      "21-27": [
+        14,
+        24
+      ],
+      "21-29": [
+        13,
+        24
+      ],
+      "27-29": [
+        18,
+        24
+      ],
+      "5-22": [
+        7,
+        23
+      ],
+      "5-28": [
+        7,
+        23
+      ],
+      "22-28": [
+        24,
+        24
+      ]
+    },
+    "language": {
+      "zh": {
+        "questions": 647,
+        "tasks": 107,
+        "queries_containing_bang": 18
+      },
+      "en": {
+        "questions": 216,
+        "tasks": 36,
+        "queries_containing_bang": 9
+      },
+      "ru": {
+        "questions": 36,
+        "tasks": 6,
+        "queries_containing_bang": 2
+      },
+      "de": {
+        "questions": 36,
+        "tasks": 6,
+        "queries_containing_bang": 2
+      },
+      "ja": {
+        "questions": 36,
+        "tasks": 6,
+        "queries_containing_bang": 1
+      }
+    },
+    "substring_examples": {
+      "帮我": {
+        "n": 100,
+        "kind": {
+          "t": 100
+        },
+        "any_target": 100,
+        "multi": 16
+      },
+      "分别": {
+        "n": 43,
+        "kind": {
+          "m": 43
+        },
+        "any_target": 43,
+        "multi": 43
+      },
+      "谢谢": {
+        "n": 20,
+        "kind": {
+          "s": 20
+        },
+        "any_target": 0,
+        "multi": 0
+      },
+      "嘿": {
+        "n": 18,
+        "kind": {
+          "s": 18
+        },
+        "any_target": 0,
+        "multi": 0
+      },
+      "哈哈": {
+        "n": 7,
+        "kind": {
+          "s": 7
+        },
+        "any_target": 0,
+        "multi": 0
+      },
+      "thanks": {
+        "n": 7,
+        "kind": {
+          "s": 7
+        },
+        "any_target": 0,
+        "multi": 0
+      },
+      "hey": {
+        "n": 9,
+        "kind": {
+          "i": 1,
+          "m": 1,
+          "s": 7
+        },
+        "any_target": 2,
+        "multi": 1
+      },
+      "write": {
+        "n": 7,
+        "kind": {
+          "t": 7
+        },
+        "any_target": 7,
+        "multi": 1
+      },
+      "set up": {
+        "n": 6,
+        "kind": {
+          "d": 1,
+          "t": 5
+        },
+        "any_target": 6,
+        "multi": 1
+      },
+      "who": {
+        "n": 11,
+        "kind": {
+          "d": 3,
+          "i": 2,
+          "m": 6
+        },
+        "any_target": 11,
+        "multi": 6
+      }
+    }
+  },
+  "triage": {
+    "priority": {
+      "pairs": 47,
+      "questions": 37,
+      "facts": 39,
+      "libraries": 19,
+      "with_other_original_positive": 47,
+      "with_direct_original_positive": 31
+    },
+    "priority_added": {
+      "pairs": 44,
+      "questions": 35,
+      "facts": 36,
+      "libraries": 19,
+      "with_other_original_positive": 44,
+      "with_direct_original_positive": 29
+    },
+    "all_added": {
+      "pairs": 125,
+      "questions": 92,
+      "facts": 100,
+      "libraries": 26,
+      "with_other_original_positive": 111,
+      "with_direct_original_positive": 76
+    },
+    "task_added": {
+      "pairs": 85,
+      "questions": 56,
+      "facts": 74,
+      "libraries": 25,
+      "with_other_original_positive": 74,
+      "with_direct_original_positive": 52
+    },
+    "task_priority_added": {
+      "pairs": 28,
+      "questions": 20,
+      "facts": 25,
+      "libraries": 12,
+      "with_other_original_positive": 28,
+      "with_direct_original_positive": 17
+    },
+    "facts_with_direct_and_task_positive": 61
+  }
+}

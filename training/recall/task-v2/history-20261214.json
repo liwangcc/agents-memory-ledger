@@ -1,0 +1,485 @@
+{
+  "version": "20261214",
+  "votes_sha256": "3b638eb5651bab6f331e027d0bc20e9e6e61ba9562c7baad9f9538106f39a3ca",
+  "before": {
+    "train": "6c151af2669dc6bf104b948954c37a1fdf9097730d9dfdafee41e54466738fad",
+    "dev": "57c8049f7741799789c5ff4ceb4db1f44c288aa86e1dae542b5f5dd573663607"
+  },
+  "changes": {
+    "lib_01/17/a7": {
+      "original": "NO",
+      "action": "DROP",
+      "bucket": "all_uncertain"
+    },
+    "lib_01/18/a7": {
+      "original": "NO",
+      "action": "DROP",
+      "bucket": "all_uncertain"
+    },
+    "lib_01/19/a5": {
+      "original": "NO",
+      "action": "DROP",
+      "bucket": "all_uncertain"
+    },
+    "lib_01/19/a6": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "two_flip_one_uncertain"
+    },
+    "lib_02/20/a6": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "two_flip_one_uncertain"
+    },
+    "lib_02/22/a4": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "two_flip_one_uncertain"
+    },
+    "lib_02/22/a10": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "unanimous_flip"
+    },
+    "lib_03/0/a5": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "unanimous_flip"
+    },
+    "lib_03/11/a5": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "unanimous_flip"
+    },
+    "lib_03/14/a5": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "unanimous_flip"
+    },
+    "lib_03/19/a3": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "unanimous_flip"
+    },
+    "lib_04/13/a4": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "two_flip_one_uncertain"
+    },
+    "lib_04/19/a2": {
+      "original": "NO",
+      "action": "DROP",
+      "bucket": "all_uncertain"
+    },
+    "lib_04/23/a8": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "unanimous_flip"
+    },
+    "lib_04/27/a7": {
+      "original": "NO",
+      "action": "DROP",
+      "bucket": "all_uncertain"
+    },
+    "lib_05/10/a3": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "unanimous_flip"
+    },
+    "lib_05/19/a2": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "two_flip_one_uncertain"
+    },
+    "lib_05/20/a1": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "two_flip_one_uncertain"
+    },
+    "lib_05/21/a1": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "two_flip_one_uncertain"
+    },
+    "lib_05/22/a12": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "two_flip_one_uncertain"
+    },
+    "lib_06/6/a22": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "two_flip_one_uncertain"
+    },
+    "lib_06/10/a19": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "unanimous_flip"
+    },
+    "lib_06/10/a20": {
+      "original": "NO",
+      "action": "DROP",
+      "bucket": "all_uncertain"
+    },
+    "lib_06/10/a24": {
+      "original": "NO",
+      "action": "DROP",
+      "bucket": "all_uncertain"
+    },
+    "lib_06/18/a8": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "two_flip_one_uncertain"
+    },
+    "lib_06/19/a1": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "two_flip_one_uncertain"
+    },
+    "lib_06/21/a9": {
+      "original": "NO",
+      "action": "DROP",
+      "bucket": "all_uncertain"
+    },
+    "lib_06/23/a2": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "two_flip_one_uncertain"
+    },
+    "lib_07/10/a24": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "unanimous_flip"
+    },
+    "lib_07/12/a13": {
+      "original": "NO",
+      "action": "DROP",
+      "bucket": "all_uncertain"
+    },
+    "lib_07/17/a7": {
+      "original": "NO",
+      "action": "DROP",
+      "bucket": "all_uncertain"
+    },
+    "lib_07/18/a13": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "two_flip_one_uncertain"
+    },
+    "lib_08/18/a7": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "two_flip_one_uncertain"
+    },
+    "lib_09/18/a6": {
+      "original": "NO",
+      "action": "DROP",
+      "bucket": "all_uncertain"
+    },
+    "lib_09/22/a8": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "two_flip_one_uncertain"
+    },
+    "lib_09/23/a2": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "unanimous_flip"
+    },
+    "lib_11/19/a4": {
+      "original": "NO",
+      "action": "DROP",
+      "bucket": "all_uncertain"
+    },
+    "lib_11/23/a2": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "unanimous_flip"
+    },
+    "lib_11/23/a14": {
+      "original": "YES",
+      "action": "NO",
+      "bucket": "unanimous_flip"
+    },
+    "lib_11/23/a19": {
+      "original": "YES",
+      "action": "DROP",
+      "bucket": "all_uncertain"
+    },
+    "lib_12/18/a12": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "two_flip_one_uncertain"
+    },
+    "lib_12/18/a22": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "two_flip_one_uncertain"
+    },
+    "lib_12/19/a11": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "unanimous_flip"
+    },
+    "lib_12/20/a7": {
+      "original": "NO",
+      "action": "DROP",
+      "bucket": "all_uncertain"
+    },
+    "lib_12/20/a13": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "two_flip_one_uncertain"
+    },
+    "lib_13/14/a6": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "two_flip_one_uncertain"
+    },
+    "lib_13/19/a4": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "two_flip_one_uncertain"
+    },
+    "lib_13/22/a3": {
+      "original": "NO",
+      "action": "DROP",
+      "bucket": "all_uncertain"
+    },
+    "lib_13/22/a4": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "unanimous_flip"
+    },
+    "lib_13/22/a5": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "two_flip_one_uncertain"
+    },
+    "lib_13/22/a6": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "unanimous_flip"
+    },
+    "lib_13/22/a15": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "unanimous_flip"
+    },
+    "lib_14/16/a10": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "unanimous_flip"
+    },
+    "lib_15/19/a11": {
+      "original": "NO",
+      "action": "DROP",
+      "bucket": "two_flip_one_original"
+    },
+    "lib_15/22/a11": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "two_flip_one_uncertain"
+    },
+    "lib_16/0/a5": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "two_flip_one_uncertain"
+    },
+    "lib_17/12/a2": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "two_flip_one_uncertain"
+    },
+    "lib_18/11/a2": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "two_flip_one_uncertain"
+    },
+    "lib_18/21/a2": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "unanimous_flip"
+    },
+    "lib_19/10/a6": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "unanimous_flip"
+    },
+    "lib_19/10/a11": {
+      "original": "YES",
+      "action": "NO",
+      "bucket": "unanimous_flip"
+    },
+    "lib_19/12/a4": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "unanimous_flip"
+    },
+    "lib_19/13/a6": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "unanimous_flip"
+    },
+    "lib_19/14/a17": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "unanimous_flip"
+    },
+    "lib_19/18/a1": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "two_flip_one_uncertain"
+    },
+    "lib_19/18/a3": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "unanimous_flip"
+    },
+    "lib_19/20/a19": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "unanimous_flip"
+    },
+    "lib_19/21/a6": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "unanimous_flip"
+    },
+    "lib_19/22/a18": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "two_flip_one_uncertain"
+    },
+    "lib_21/17/a9": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "unanimous_flip"
+    },
+    "lib_21/20/a6": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "unanimous_flip"
+    },
+    "lib_22/18/a1": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "two_flip_one_uncertain"
+    },
+    "lib_22/18/a9": {
+      "original": "NO",
+      "action": "DROP",
+      "bucket": "all_uncertain"
+    },
+    "lib_22/20/a6": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "two_flip_one_uncertain"
+    },
+    "lib_23/12/a7": {
+      "original": "YES",
+      "action": "NO",
+      "bucket": "unanimous_flip"
+    },
+    "lib_23/22/a3": {
+      "original": "NO",
+      "action": "DROP",
+      "bucket": "all_uncertain"
+    },
+    "lib_24/19/a11": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "two_flip_one_uncertain"
+    },
+    "lib_24/20/a9": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "two_flip_one_uncertain"
+    },
+    "lib_24/22/a2": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "unanimous_flip"
+    },
+    "lib_24/22/a19": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "unanimous_flip"
+    },
+    "lib_24/23/a3": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "unanimous_flip"
+    },
+    "lib_25/19/a1": {
+      "original": "NO",
+      "action": "DROP",
+      "bucket": "all_uncertain"
+    },
+    "lib_25/23/a5": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "unanimous_flip"
+    },
+    "lib_26/15/a2": {
+      "original": "NO",
+      "action": "DROP",
+      "bucket": "all_uncertain"
+    },
+    "lib_26/19/a2": {
+      "original": "NO",
+      "action": "DROP",
+      "bucket": "all_uncertain"
+    },
+    "lib_26/21/a4": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "two_flip_one_uncertain"
+    },
+    "lib_27/16/a7": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "unanimous_flip"
+    },
+    "lib_27/19/a5": {
+      "original": "NO",
+      "action": "DROP",
+      "bucket": "all_uncertain"
+    },
+    "lib_27/19/a6": {
+      "original": "NO",
+      "action": "DROP",
+      "bucket": "all_uncertain"
+    },
+    "lib_28/18/a1": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "two_flip_one_uncertain"
+    },
+    "lib_28/18/a9": {
+      "original": "NO",
+      "action": "DROP",
+      "bucket": "all_uncertain"
+    },
+    "lib_28/20/a6": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "two_flip_one_uncertain"
+    },
+    "lib_29/16/a7": {
+      "original": "NO",
+      "action": "DROP",
+      "bucket": "all_uncertain"
+    },
+    "lib_29/21/a11": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "unanimous_flip"
+    },
+    "lib_29/21/a15": {
+      "original": "NO",
+      "action": "YES",
+      "bucket": "two_flip_one_uncertain"
+    }
+  }
+}

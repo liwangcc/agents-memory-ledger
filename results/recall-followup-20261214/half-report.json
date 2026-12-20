@@ -1,0 +1,5564 @@
+{
+  "diagnostics": {
+    "B2-1": {
+      "false_negative": 9,
+      "false_positive": 14,
+      "jdev": {
+        "best_target": {
+          "both": 16,
+          "correct": 93,
+          "median_gap": 6.625,
+          "n": 135,
+          "neither": 26,
+          "ties": 0,
+          "wins": 127
+        },
+        "default": {
+          "E": 208,
+          "H": 119,
+          "M": 15,
+          "U": 134,
+          "W": 31,
+          "Z": 18,
+          "Zany": 19,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 21
+        },
+        "delta_vs_archived": {
+          "changed": 48,
+          "gained_item": 8,
+          "gained_question": 4,
+          "lost_item": 7,
+          "lost_question": 4
+        },
+        "empty_bodies": {
+          "closest": 18,
+          "closest_below_zero": 13,
+          "total": 18
+        },
+        "half_closest": {
+          "E": 214,
+          "H": 113,
+          "M": 14,
+          "U": 127,
+          "W": 18,
+          "Z": 6,
+          "Zany": 9,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 22
+        },
+        "languages": {
+          "en": {
+            "E": 64,
+            "H": 39,
+            "M": 4,
+            "U": 43,
+            "W": 13,
+            "Z": 9,
+            "Zany": 10,
+            "multi": 7,
+            "positive": 41,
+            "rows": 81,
+            "wrong_pointer": 5
+          },
+          "ru": {
+            "E": 53,
+            "H": 28,
+            "M": 5,
+            "U": 33,
+            "W": 11,
+            "Z": 5,
+            "Zany": 5,
+            "multi": 7,
+            "positive": 33,
+            "rows": 70,
+            "wrong_pointer": 6
+          },
+          "zh": {
+            "E": 91,
+            "H": 52,
+            "M": 6,
+            "U": 58,
+            "W": 7,
+            "Z": 4,
+            "Zany": 4,
+            "multi": 7,
+            "positive": 61,
+            "rows": 107,
+            "wrong_pointer": 10
+          }
+        },
+        "no_closest": {
+          "E": 203,
+          "H": 101,
+          "M": 13,
+          "U": 114,
+          "W": 16,
+          "Z": 5,
+          "Zany": 9,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 24
+        },
+        "raw_half": {
+          "E": 206,
+          "H": 108,
+          "M": 14,
+          "U": 122,
+          "W": 20,
+          "Z": 7,
+          "Zany": 10,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 21
+        },
+        "same_query_pairs": {
+          "n": 1443,
+          "shown": {
+            "both": 13,
+            "correct": 1234,
+            "neither": 193,
+            "reverse": 3
+          },
+          "ties": 1,
+          "wins": 1425
+        },
+        "weakest_target": {
+          "both": 15,
+          "correct": 89,
+          "median_gap": 6.375,
+          "n": 135,
+          "neither": 30,
+          "ties": 0,
+          "wins": 126
+        }
+      },
+      "locations": [
+        {
+          "key": "household|en|q023",
+          "target": "walk_dog_neighbour",
+          "where": "pointer"
+        },
+        {
+          "key": "household|en|q036",
+          "target": "lena_reads",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q037",
+          "target": "andrey_run",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q040",
+          "target": "wifi_password_note",
+          "where": "absent"
+        },
+        {
+          "key": "household|ru|q019",
+          "target": "sonia_swim",
+          "where": "full"
+        },
+        {
+          "key": "household|ru|q025",
+          "target": "lena_license",
+          "where": "pointer"
+        },
+        {
+          "key": "household|zh|q022",
+          "target": "pavel_bd",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "andrey_license",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "lena_license",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q033",
+          "target": "dima_hates",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q038",
+          "target": "irina_bread",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q040",
+          "target": "wifi_password_note",
+          "where": "absent"
+        },
+        {
+          "key": "synthetic_zh|zh|P4",
+          "target": "4",
+          "where": "absent"
+        },
+        {
+          "key": "synthetic_zh|zh|P7",
+          "target": "8",
+          "where": "absent"
+        },
+        {
+          "key": "synthetic_zh|zh|P10",
+          "target": "29",
+          "where": "full"
+        }
+      ],
+      "loss_parts": {
+        "negative": {
+          "contribution": 0.015823653205434995,
+          "errors": 14,
+          "mean": 0.01637321720897705,
+          "n": 2505
+        },
+        "positive": {
+          "contribution": 0.008382901246087697,
+          "errors": 9,
+          "mean": 0.24975264402137137,
+          "n": 87
+        }
+      },
+      "old_loss": 0.02420655445152269,
+      "over": [
+        "old_dev_loss",
+        "J-dev noise"
+      ],
+      "recovered_15": 9,
+      "same_document": {
+        "both": 5,
+        "correct": 152,
+        "median_gap": 10.125,
+        "n": 170,
+        "neither": 13,
+        "ties": 0,
+        "wins": 170
+      },
+      "same_query": {
+        "both": 1,
+        "correct": 64,
+        "median_gap": 10.375,
+        "n": 68,
+        "neither": 3,
+        "ties": 0,
+        "wins": 68
+      },
+      "same_query_s": {
+        "both": 46,
+        "correct": 116,
+        "median_gap": 7.9375,
+        "n": 162,
+        "neither": 0,
+        "ties": 0,
+        "wins": 154
+      },
+      "sdev": {
+        "best_target": {
+          "both": 26,
+          "correct": 42,
+          "median_gap": 6.5625,
+          "n": 68,
+          "neither": 0,
+          "ties": 0,
+          "wins": 65
+        },
+        "default": {
+          "E": 55,
+          "H": 68,
+          "M": 28,
+          "U": 96,
+          "W": 36,
+          "Z": 13,
+          "Zany": 13,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 22
+        },
+        "delta_vs_archived": {
+          "changed": 48,
+          "gained_item": 1,
+          "gained_question": 0,
+          "lost_item": 0,
+          "lost_question": 0
+        },
+        "empty_bodies": {
+          "closest": 13,
+          "closest_below_zero": 9,
+          "total": 14
+        },
+        "half_closest": {
+          "E": 59,
+          "H": 68,
+          "M": 28,
+          "U": 96,
+          "W": 31,
+          "Z": 9,
+          "Zany": 9,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 22
+        },
+        "languages": {
+          "en": {
+            "E": 15,
+            "H": 18,
+            "M": 7,
+            "U": 25,
+            "W": 9,
+            "Z": 3,
+            "Zany": 3,
+            "multi": 7,
+            "positive": 18,
+            "rows": 23,
+            "wrong_pointer": 4
+          },
+          "zh": {
+            "E": 40,
+            "H": 50,
+            "M": 21,
+            "U": 71,
+            "W": 27,
+            "Z": 10,
+            "Zany": 10,
+            "multi": 22,
+            "positive": 50,
+            "rows": 65,
+            "wrong_pointer": 18
+          }
+        },
+        "no_closest": {
+          "E": 63,
+          "H": 67,
+          "M": 28,
+          "U": 95,
+          "W": 26,
+          "Z": 5,
+          "Zany": 7,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 23
+        },
+        "raw_half": {
+          "E": 57,
+          "H": 68,
+          "M": 29,
+          "U": 97,
+          "W": 39,
+          "Z": 5,
+          "Zany": 7,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 10
+        },
+        "same_doc_pairs": {
+          "n": 274,
+          "shown": {
+            "both": 58,
+            "correct": 213,
+            "neither": 3,
+            "reverse": 0
+          },
+          "ties": 1,
+          "wins": 261
+        },
+        "same_query_pairs": {
+          "n": 162,
+          "shown": {
+            "both": 30,
+            "correct": 130,
+            "neither": 2,
+            "reverse": 0
+          },
+          "ties": 0,
+          "wins": 154
+        },
+        "weakest_target": {
+          "both": 26,
+          "correct": 42,
+          "median_gap": 6.3125,
+          "n": 68,
+          "neither": 0,
+          "ties": 0,
+          "wins": 61
+        }
+      },
+      "upper": {
+        "W25": {
+          "E": 214,
+          "H": 118,
+          "M": 12,
+          "W": 20,
+          "Z": 11,
+          "cut": 0.2967390259495309
+        },
+        "W25_Z10": {
+          "E": 215,
+          "H": 117,
+          "M": 11,
+          "W": 16,
+          "Z": 9,
+          "cut": 0.31316798560427106
+        },
+        "Z10": {
+          "E": 215,
+          "H": 117,
+          "M": 11,
+          "W": 16,
+          "Z": 9,
+          "cut": 0.31316798560427106
+        }
+      }
+    },
+    "B2-2": {
+      "false_negative": 13,
+      "false_positive": 5,
+      "jdev": {
+        "best_target": {
+          "both": 9,
+          "correct": 92,
+          "median_gap": 9.75,
+          "n": 135,
+          "neither": 33,
+          "ties": 0,
+          "wins": 123
+        },
+        "default": {
+          "E": 214,
+          "H": 112,
+          "M": 12,
+          "U": 124,
+          "W": 13,
+          "Z": 7,
+          "Zany": 7,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 13
+        },
+        "delta_vs_archived": {
+          "changed": 48,
+          "gained_item": 6,
+          "gained_question": 3,
+          "lost_item": 15,
+          "lost_question": 10
+        },
+        "empty_bodies": {
+          "closest": 7,
+          "closest_below_zero": 4,
+          "total": 7
+        },
+        "half_closest": {
+          "E": 211,
+          "H": 104,
+          "M": 11,
+          "U": 115,
+          "W": 9,
+          "Z": 3,
+          "Zany": 3,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 13
+        },
+        "languages": {
+          "en": {
+            "E": 70,
+            "H": 37,
+            "M": 4,
+            "U": 41,
+            "W": 4,
+            "Z": 2,
+            "Zany": 2,
+            "multi": 7,
+            "positive": 41,
+            "rows": 81,
+            "wrong_pointer": 4
+          },
+          "ru": {
+            "E": 55,
+            "H": 28,
+            "M": 4,
+            "U": 32,
+            "W": 7,
+            "Z": 4,
+            "Zany": 4,
+            "multi": 7,
+            "positive": 33,
+            "rows": 70,
+            "wrong_pointer": 3
+          },
+          "zh": {
+            "E": 89,
+            "H": 47,
+            "M": 4,
+            "U": 51,
+            "W": 2,
+            "Z": 1,
+            "Zany": 1,
+            "multi": 7,
+            "positive": 61,
+            "rows": 107,
+            "wrong_pointer": 6
+          }
+        },
+        "no_closest": {
+          "E": 206,
+          "H": 96,
+          "M": 11,
+          "U": 107,
+          "W": 6,
+          "Z": 2,
+          "Zany": 3,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 16
+        },
+        "raw_half": {
+          "E": 204,
+          "H": 100,
+          "M": 11,
+          "U": 111,
+          "W": 14,
+          "Z": 4,
+          "Zany": 4,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 9
+        },
+        "same_query_pairs": {
+          "n": 1443,
+          "shown": {
+            "both": 6,
+            "correct": 1149,
+            "neither": 288,
+            "reverse": 0
+          },
+          "ties": 2,
+          "wins": 1413
+        },
+        "weakest_target": {
+          "both": 8,
+          "correct": 87,
+          "median_gap": 9.5,
+          "n": 135,
+          "neither": 38,
+          "ties": 0,
+          "wins": 122
+        }
+      },
+      "locations": [
+        {
+          "key": "household|en|q023",
+          "target": "walk_dog_neighbour",
+          "where": "pointer"
+        },
+        {
+          "key": "household|en|q036",
+          "target": "lena_reads",
+          "where": "absent"
+        },
+        {
+          "key": "household|en|q037",
+          "target": "andrey_run",
+          "where": "absent"
+        },
+        {
+          "key": "household|en|q040",
+          "target": "wifi_password_note",
+          "where": "absent"
+        },
+        {
+          "key": "household|ru|q019",
+          "target": "sonia_swim",
+          "where": "pointer"
+        },
+        {
+          "key": "household|ru|q025",
+          "target": "lena_license",
+          "where": "absent"
+        },
+        {
+          "key": "household|zh|q022",
+          "target": "pavel_bd",
+          "where": "pointer"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "andrey_license",
+          "where": "absent"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "lena_license",
+          "where": "absent"
+        },
+        {
+          "key": "household|zh|q033",
+          "target": "dima_hates",
+          "where": "absent"
+        },
+        {
+          "key": "household|zh|q038",
+          "target": "irina_bread",
+          "where": "absent"
+        },
+        {
+          "key": "household|zh|q040",
+          "target": "wifi_password_note",
+          "where": "absent"
+        },
+        {
+          "key": "synthetic_zh|zh|P4",
+          "target": "4",
+          "where": "pointer"
+        },
+        {
+          "key": "synthetic_zh|zh|P7",
+          "target": "8",
+          "where": "absent"
+        },
+        {
+          "key": "synthetic_zh|zh|P10",
+          "target": "29",
+          "where": "absent"
+        }
+      ],
+      "loss_parts": {
+        "negative": {
+          "contribution": 0.004704097208222293,
+          "errors": 5,
+          "mean": 0.0048674730394060615,
+          "n": 2505
+        },
+        "positive": {
+          "contribution": 0.019903924210111622,
+          "errors": 13,
+          "mean": 0.592999673018498,
+          "n": 87
+        }
+      },
+      "old_loss": 0.024608021418333913,
+      "over": [
+        "old_dev_loss"
+      ],
+      "recovered_15": 0,
+      "same_document": {
+        "both": 5,
+        "correct": 151,
+        "median_gap": 15.5625,
+        "n": 170,
+        "neither": 14,
+        "ties": 0,
+        "wins": 170
+      },
+      "same_query": {
+        "both": 1,
+        "correct": 64,
+        "median_gap": 16.25,
+        "n": 68,
+        "neither": 3,
+        "ties": 0,
+        "wins": 68
+      },
+      "same_query_s": {
+        "both": 23,
+        "correct": 135,
+        "median_gap": 12.5,
+        "n": 162,
+        "neither": 3,
+        "ties": 0,
+        "wins": 154
+      },
+      "sdev": {
+        "best_target": {
+          "both": 14,
+          "correct": 53,
+          "median_gap": 10.625,
+          "n": 68,
+          "neither": 1,
+          "ties": 0,
+          "wins": 64
+        },
+        "default": {
+          "E": 65,
+          "H": 68,
+          "M": 26,
+          "U": 94,
+          "W": 24,
+          "Z": 8,
+          "Zany": 8,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 12
+        },
+        "delta_vs_archived": {
+          "changed": 57,
+          "gained_item": 0,
+          "gained_question": 0,
+          "lost_item": 1,
+          "lost_question": 0
+        },
+        "empty_bodies": {
+          "closest": 8,
+          "closest_below_zero": 5,
+          "total": 9
+        },
+        "half_closest": {
+          "E": 67,
+          "H": 67,
+          "M": 26,
+          "U": 93,
+          "W": 19,
+          "Z": 6,
+          "Zany": 6,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 12
+        },
+        "languages": {
+          "en": {
+            "E": 17,
+            "H": 18,
+            "M": 6,
+            "U": 24,
+            "W": 7,
+            "Z": 2,
+            "Zany": 2,
+            "multi": 7,
+            "positive": 18,
+            "rows": 23,
+            "wrong_pointer": 2
+          },
+          "zh": {
+            "E": 48,
+            "H": 50,
+            "M": 20,
+            "U": 70,
+            "W": 17,
+            "Z": 6,
+            "Zany": 6,
+            "multi": 22,
+            "positive": 50,
+            "rows": 65,
+            "wrong_pointer": 10
+          }
+        },
+        "no_closest": {
+          "E": 67,
+          "H": 65,
+          "M": 26,
+          "U": 91,
+          "W": 17,
+          "Z": 4,
+          "Zany": 6,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 14
+        },
+        "raw_half": {
+          "E": 68,
+          "H": 67,
+          "M": 27,
+          "U": 94,
+          "W": 21,
+          "Z": 4,
+          "Zany": 6,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 10
+        },
+        "same_doc_pairs": {
+          "n": 274,
+          "shown": {
+            "both": 35,
+            "correct": 230,
+            "neither": 6,
+            "reverse": 3
+          },
+          "ties": 1,
+          "wins": 264
+        },
+        "same_query_pairs": {
+          "n": 162,
+          "shown": {
+            "both": 20,
+            "correct": 138,
+            "neither": 3,
+            "reverse": 1
+          },
+          "ties": 0,
+          "wins": 154
+        },
+        "weakest_target": {
+          "both": 13,
+          "correct": 52,
+          "median_gap": 10.375,
+          "n": 68,
+          "neither": 2,
+          "ties": 0,
+          "wins": 61
+        }
+      },
+      "upper": {
+        "W25": {
+          "E": 213,
+          "H": 118,
+          "M": 14,
+          "W": 25,
+          "Z": 11,
+          "cut": 0.10986947880918947
+        },
+        "W25_Z10": {
+          "E": 213,
+          "H": 117,
+          "M": 14,
+          "W": 23,
+          "Z": 10,
+          "cut": 0.1167781947450505
+        },
+        "Z10": {
+          "E": 213,
+          "H": 117,
+          "M": 14,
+          "W": 23,
+          "Z": 10,
+          "cut": 0.1167781947450505
+        }
+      }
+    },
+    "B2-3": {
+      "false_negative": 3,
+      "false_positive": 49,
+      "jdev": {
+        "best_target": {
+          "both": 39,
+          "correct": 83,
+          "median_gap": 7.25,
+          "n": 135,
+          "neither": 11,
+          "ties": 0,
+          "wins": 128
+        },
+        "default": {
+          "E": 193,
+          "H": 125,
+          "M": 19,
+          "U": 144,
+          "W": 65,
+          "Z": 25,
+          "Zany": 31,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 66
+        },
+        "delta_vs_archived": {
+          "changed": 84,
+          "gained_item": 11,
+          "gained_question": 6,
+          "lost_item": 0,
+          "lost_question": 0
+        },
+        "empty_bodies": {
+          "closest": 24,
+          "closest_below_zero": 13,
+          "total": 28
+        },
+        "half_closest": {
+          "E": 201,
+          "H": 122,
+          "M": 19,
+          "U": 141,
+          "W": 53,
+          "Z": 16,
+          "Zany": 22,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 66
+        },
+        "languages": {
+          "en": {
+            "E": 62,
+            "H": 41,
+            "M": 6,
+            "U": 47,
+            "W": 21,
+            "Z": 9,
+            "Zany": 12,
+            "multi": 7,
+            "positive": 41,
+            "rows": 81,
+            "wrong_pointer": 21
+          },
+          "ru": {
+            "E": 49,
+            "H": 29,
+            "M": 7,
+            "U": 36,
+            "W": 19,
+            "Z": 9,
+            "Zany": 10,
+            "multi": 7,
+            "positive": 33,
+            "rows": 70,
+            "wrong_pointer": 15
+          },
+          "zh": {
+            "E": 82,
+            "H": 55,
+            "M": 6,
+            "U": 61,
+            "W": 25,
+            "Z": 7,
+            "Zany": 9,
+            "multi": 7,
+            "positive": 61,
+            "rows": 107,
+            "wrong_pointer": 30
+          }
+        },
+        "no_closest": {
+          "E": 201,
+          "H": 118,
+          "M": 17,
+          "U": 135,
+          "W": 46,
+          "Z": 12,
+          "Zany": 21,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 71
+        },
+        "raw_half": {
+          "E": 188,
+          "H": 121,
+          "M": 17,
+          "U": 138,
+          "W": 71,
+          "Z": 15,
+          "Zany": 22,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 48
+        },
+        "same_query_pairs": {
+          "n": 1443,
+          "shown": {
+            "both": 36,
+            "correct": 1297,
+            "neither": 105,
+            "reverse": 5
+          },
+          "ties": 0,
+          "wins": 1429
+        },
+        "weakest_target": {
+          "both": 39,
+          "correct": 81,
+          "median_gap": 6.5,
+          "n": 135,
+          "neither": 13,
+          "ties": 0,
+          "wins": 128
+        }
+      },
+      "locations": [
+        {
+          "key": "household|en|q023",
+          "target": "walk_dog_neighbour",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q036",
+          "target": "lena_reads",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q037",
+          "target": "andrey_run",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q040",
+          "target": "wifi_password_note",
+          "where": "full"
+        },
+        {
+          "key": "household|ru|q019",
+          "target": "sonia_swim",
+          "where": "full"
+        },
+        {
+          "key": "household|ru|q025",
+          "target": "lena_license",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q022",
+          "target": "pavel_bd",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "andrey_license",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "lena_license",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q033",
+          "target": "dima_hates",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q038",
+          "target": "irina_bread",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q040",
+          "target": "wifi_password_note",
+          "where": "full"
+        },
+        {
+          "key": "synthetic_zh|zh|P4",
+          "target": "4",
+          "where": "full"
+        },
+        {
+          "key": "synthetic_zh|zh|P7",
+          "target": "8",
+          "where": "full"
+        },
+        {
+          "key": "synthetic_zh|zh|P10",
+          "target": "29",
+          "where": "full"
+        }
+      ],
+      "loss_parts": {
+        "negative": {
+          "contribution": 0.05573000538937916,
+          "errors": 49,
+          "mean": 0.05766553851068693,
+          "n": 2505
+        },
+        "positive": {
+          "contribution": 0.003971568311711961,
+          "errors": 3,
+          "mean": 0.11832534556272876,
+          "n": 87
+        }
+      },
+      "old_loss": 0.059701573701091123,
+      "over": [
+        "old_dev_loss",
+        "J-dev noise"
+      ],
+      "recovered_15": 15,
+      "same_document": {
+        "both": 22,
+        "correct": 143,
+        "median_gap": 11.5,
+        "n": 170,
+        "neither": 4,
+        "ties": 0,
+        "wins": 167
+      },
+      "same_query": {
+        "both": 8,
+        "correct": 59,
+        "median_gap": 11.625,
+        "n": 68,
+        "neither": 1,
+        "ties": 0,
+        "wins": 68
+      },
+      "same_query_s": {
+        "both": 51,
+        "correct": 111,
+        "median_gap": 8.125,
+        "n": 162,
+        "neither": 0,
+        "ties": 2,
+        "wins": 151
+      },
+      "sdev": {
+        "best_target": {
+          "both": 29,
+          "correct": 39,
+          "median_gap": 7.5,
+          "n": 68,
+          "neither": 0,
+          "ties": 2,
+          "wins": 62
+        },
+        "default": {
+          "E": 58,
+          "H": 68,
+          "M": 29,
+          "U": 97,
+          "W": 37,
+          "Z": 11,
+          "Zany": 11,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 25
+        },
+        "delta_vs_archived": {
+          "changed": 52,
+          "gained_item": 2,
+          "gained_question": 0,
+          "lost_item": 0,
+          "lost_question": 0
+        },
+        "empty_bodies": {
+          "closest": 11,
+          "closest_below_zero": 6,
+          "total": 13
+        },
+        "half_closest": {
+          "E": 62,
+          "H": 68,
+          "M": 29,
+          "U": 97,
+          "W": 32,
+          "Z": 7,
+          "Zany": 7,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 25
+        },
+        "languages": {
+          "en": {
+            "E": 15,
+            "H": 18,
+            "M": 7,
+            "U": 25,
+            "W": 10,
+            "Z": 3,
+            "Zany": 3,
+            "multi": 7,
+            "positive": 18,
+            "rows": 23,
+            "wrong_pointer": 5
+          },
+          "zh": {
+            "E": 43,
+            "H": 50,
+            "M": 22,
+            "U": 72,
+            "W": 27,
+            "Z": 8,
+            "Zany": 8,
+            "multi": 22,
+            "positive": 50,
+            "rows": 65,
+            "wrong_pointer": 20
+          }
+        },
+        "no_closest": {
+          "E": 64,
+          "H": 68,
+          "M": 29,
+          "U": 97,
+          "W": 28,
+          "Z": 6,
+          "Zany": 7,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 29
+        },
+        "raw_half": {
+          "E": 52,
+          "H": 68,
+          "M": 29,
+          "U": 97,
+          "W": 43,
+          "Z": 7,
+          "Zany": 7,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 15
+        },
+        "same_doc_pairs": {
+          "n": 274,
+          "shown": {
+            "both": 57,
+            "correct": 217,
+            "neither": 0,
+            "reverse": 0
+          },
+          "ties": 0,
+          "wins": 261
+        },
+        "same_query_pairs": {
+          "n": 162,
+          "shown": {
+            "both": 35,
+            "correct": 127,
+            "neither": 0,
+            "reverse": 0
+          },
+          "ties": 2,
+          "wins": 151
+        },
+        "weakest_target": {
+          "both": 29,
+          "correct": 39,
+          "median_gap": 7.5,
+          "n": 68,
+          "neither": 0,
+          "ties": 0,
+          "wins": 59
+        }
+      },
+      "upper": {
+        "W25": {
+          "E": 210,
+          "H": 118,
+          "M": 11,
+          "W": 24,
+          "Z": 11,
+          "cut": 0.5631300395234199
+        },
+        "W25_Z10": {
+          "E": 202,
+          "H": 108,
+          "M": 2,
+          "W": 14,
+          "Z": 10,
+          "cut": 0.7935854997450257
+        },
+        "Z10": {
+          "E": 202,
+          "H": 108,
+          "M": 2,
+          "W": 14,
+          "Z": 10,
+          "cut": 0.7935854997450257
+        }
+      }
+    },
+    "I3080-0": {
+      "false_negative": 27,
+      "false_positive": 6,
+      "jdev": {
+        "best_target": {
+          "both": 10,
+          "correct": 74,
+          "median_gap": 4.6875,
+          "n": 135,
+          "neither": 51,
+          "ties": 0,
+          "wins": 126
+        },
+        "default": {
+          "E": 196,
+          "H": 119,
+          "M": 7,
+          "U": 126,
+          "W": 40,
+          "Z": 29,
+          "Zany": 29,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 27
+        },
+        "delta_vs_archived": {
+          "changed": 71,
+          "gained_item": 5,
+          "gained_question": 5,
+          "lost_item": 12,
+          "lost_question": 5
+        },
+        "empty_bodies": {
+          "closest": 29,
+          "closest_below_zero": 25,
+          "total": 29
+        },
+        "half_closest": {
+          "E": 201,
+          "H": 101,
+          "M": 7,
+          "U": 108,
+          "W": 16,
+          "Z": 8,
+          "Zany": 11,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 27
+        },
+        "languages": {
+          "en": {
+            "E": 63,
+            "H": 39,
+            "M": 2,
+            "U": 41,
+            "W": 14,
+            "Z": 9,
+            "Zany": 9,
+            "multi": 7,
+            "positive": 41,
+            "rows": 81,
+            "wrong_pointer": 8
+          },
+          "ru": {
+            "E": 53,
+            "H": 30,
+            "M": 2,
+            "U": 32,
+            "W": 11,
+            "Z": 8,
+            "Zany": 8,
+            "multi": 7,
+            "positive": 33,
+            "rows": 70,
+            "wrong_pointer": 5
+          },
+          "zh": {
+            "E": 80,
+            "H": 50,
+            "M": 3,
+            "U": 53,
+            "W": 15,
+            "Z": 12,
+            "Zany": 12,
+            "multi": 7,
+            "positive": 61,
+            "rows": 107,
+            "wrong_pointer": 14
+          }
+        },
+        "no_closest": {
+          "E": 185,
+          "H": 74,
+          "M": 6,
+          "U": 80,
+          "W": 9,
+          "Z": 2,
+          "Zany": 7,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 30
+        },
+        "raw_half": {
+          "E": 186,
+          "H": 83,
+          "M": 7,
+          "U": 90,
+          "W": 18,
+          "Z": 5,
+          "Zany": 8,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 23
+        },
+        "same_query_pairs": {
+          "n": 1443,
+          "shown": {
+            "both": 7,
+            "correct": 1168,
+            "neither": 262,
+            "reverse": 6
+          },
+          "ties": 1,
+          "wins": 1429
+        },
+        "weakest_target": {
+          "both": 10,
+          "correct": 69,
+          "median_gap": 4.5625,
+          "n": 135,
+          "neither": 56,
+          "ties": 0,
+          "wins": 125
+        }
+      },
+      "locations": [
+        {
+          "key": "household|en|q023",
+          "target": "walk_dog_neighbour",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q036",
+          "target": "lena_reads",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q037",
+          "target": "andrey_run",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q040",
+          "target": "wifi_password_note",
+          "where": "full"
+        },
+        {
+          "key": "household|ru|q019",
+          "target": "sonia_swim",
+          "where": "pointer"
+        },
+        {
+          "key": "household|ru|q025",
+          "target": "lena_license",
+          "where": "absent"
+        },
+        {
+          "key": "household|zh|q022",
+          "target": "pavel_bd",
+          "where": "absent"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "andrey_license",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "lena_license",
+          "where": "pointer"
+        },
+        {
+          "key": "household|zh|q033",
+          "target": "dima_hates",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q038",
+          "target": "irina_bread",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q040",
+          "target": "wifi_password_note",
+          "where": "full"
+        },
+        {
+          "key": "synthetic_zh|zh|P4",
+          "target": "4",
+          "where": "absent"
+        },
+        {
+          "key": "synthetic_zh|zh|P7",
+          "target": "8",
+          "where": "full"
+        },
+        {
+          "key": "synthetic_zh|zh|P10",
+          "target": "29",
+          "where": "full"
+        }
+      ],
+      "loss_parts": {
+        "negative": {
+          "contribution": 0.013901309448650381,
+          "errors": 6,
+          "mean": 0.014384109417525664,
+          "n": 2505
+        },
+        "positive": {
+          "contribution": 0.024072029049794615,
+          "errors": 27,
+          "mean": 0.7171804516904327,
+          "n": 87
+        }
+      },
+      "old_loss": 0.037973338498444996,
+      "over": [
+        "old_dev_loss",
+        "J-dev noise"
+      ],
+      "recovered_15": 10,
+      "same_document": {
+        "both": 16,
+        "correct": 121,
+        "median_gap": 5.28125,
+        "n": 170,
+        "neither": 30,
+        "ties": 0,
+        "wins": 158
+      },
+      "same_query": {
+        "both": 2,
+        "correct": 62,
+        "median_gap": 5.9375,
+        "n": 68,
+        "neither": 4,
+        "ties": 0,
+        "wins": 68
+      },
+      "same_query_s": {
+        "both": 61,
+        "correct": 95,
+        "median_gap": 4.9375,
+        "n": 162,
+        "neither": 5,
+        "ties": 1,
+        "wins": 153
+      },
+      "sdev": {
+        "best_target": {
+          "both": 35,
+          "correct": 30,
+          "median_gap": 4.5625,
+          "n": 68,
+          "neither": 2,
+          "ties": 1,
+          "wins": 65
+        },
+        "default": {
+          "E": 46,
+          "H": 66,
+          "M": 25,
+          "U": 91,
+          "W": 43,
+          "Z": 14,
+          "Zany": 14,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 52
+        },
+        "delta_vs_archived": {
+          "changed": 53,
+          "gained_item": 0,
+          "gained_question": 0,
+          "lost_item": 4,
+          "lost_question": 2
+        },
+        "empty_bodies": {
+          "closest": 14,
+          "closest_below_zero": 7,
+          "total": 16
+        },
+        "half_closest": {
+          "E": 49,
+          "H": 66,
+          "M": 25,
+          "U": 91,
+          "W": 40,
+          "Z": 11,
+          "Zany": 13,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 52
+        },
+        "languages": {
+          "en": {
+            "E": 9,
+            "H": 18,
+            "M": 6,
+            "U": 24,
+            "W": 14,
+            "Z": 4,
+            "Zany": 4,
+            "multi": 7,
+            "positive": 18,
+            "rows": 23,
+            "wrong_pointer": 11
+          },
+          "zh": {
+            "E": 37,
+            "H": 48,
+            "M": 19,
+            "U": 67,
+            "W": 29,
+            "Z": 10,
+            "Zany": 10,
+            "multi": 22,
+            "positive": 50,
+            "rows": 65,
+            "wrong_pointer": 41
+          }
+        },
+        "no_closest": {
+          "E": 52,
+          "H": 63,
+          "M": 25,
+          "U": 88,
+          "W": 35,
+          "Z": 7,
+          "Zany": 12,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 55
+        },
+        "raw_half": {
+          "E": 42,
+          "H": 65,
+          "M": 28,
+          "U": 93,
+          "W": 62,
+          "Z": 8,
+          "Zany": 12,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 30
+        },
+        "same_doc_pairs": {
+          "n": 274,
+          "shown": {
+            "both": 63,
+            "correct": 196,
+            "neither": 14,
+            "reverse": 1
+          },
+          "ties": 1,
+          "wins": 259
+        },
+        "same_query_pairs": {
+          "n": 162,
+          "shown": {
+            "both": 34,
+            "correct": 118,
+            "neither": 8,
+            "reverse": 2
+          },
+          "ties": 1,
+          "wins": 153
+        },
+        "weakest_target": {
+          "both": 35,
+          "correct": 30,
+          "median_gap": 3.90625,
+          "n": 68,
+          "neither": 2,
+          "ties": 0,
+          "wins": 61
+        }
+      },
+      "upper": {
+        "W25": {
+          "E": 203,
+          "H": 112,
+          "M": 7,
+          "W": 25,
+          "Z": 18,
+          "cut": 0.2843673679890826
+        },
+        "W25_Z10": {
+          "E": 203,
+          "H": 105,
+          "M": 5,
+          "W": 14,
+          "Z": 10,
+          "cut": 0.39961068919282294
+        },
+        "Z10": {
+          "E": 203,
+          "H": 105,
+          "M": 5,
+          "W": 14,
+          "Z": 10,
+          "cut": 0.39961068919282294
+        }
+      }
+    },
+    "I3080-1": {
+      "false_negative": 11,
+      "false_positive": 14,
+      "jdev": {
+        "best_target": {
+          "both": 15,
+          "correct": 88,
+          "median_gap": 4.0625,
+          "n": 135,
+          "neither": 32,
+          "ties": 1,
+          "wins": 127
+        },
+        "default": {
+          "E": 184,
+          "H": 120,
+          "M": 11,
+          "U": 131,
+          "W": 60,
+          "Z": 46,
+          "Zany": 48,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 56
+        },
+        "delta_vs_archived": {
+          "changed": 96,
+          "gained_item": 6,
+          "gained_question": 6,
+          "lost_item": 8,
+          "lost_question": 5
+        },
+        "empty_bodies": {
+          "closest": 45,
+          "closest_below_zero": 41,
+          "total": 46
+        },
+        "half_closest": {
+          "E": 208,
+          "H": 111,
+          "M": 11,
+          "U": 122,
+          "W": 21,
+          "Z": 13,
+          "Zany": 23,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 58
+        },
+        "languages": {
+          "en": {
+            "E": 56,
+            "H": 39,
+            "M": 2,
+            "U": 41,
+            "W": 20,
+            "Z": 16,
+            "Zany": 17,
+            "multi": 7,
+            "positive": 41,
+            "rows": 81,
+            "wrong_pointer": 15
+          },
+          "ru": {
+            "E": 53,
+            "H": 30,
+            "M": 4,
+            "U": 34,
+            "W": 13,
+            "Z": 10,
+            "Zany": 11,
+            "multi": 7,
+            "positive": 33,
+            "rows": 70,
+            "wrong_pointer": 12
+          },
+          "zh": {
+            "E": 75,
+            "H": 51,
+            "M": 5,
+            "U": 56,
+            "W": 27,
+            "Z": 20,
+            "Zany": 20,
+            "multi": 7,
+            "positive": 61,
+            "rows": 107,
+            "wrong_pointer": 29
+          }
+        },
+        "no_closest": {
+          "E": 194,
+          "H": 86,
+          "M": 8,
+          "U": 94,
+          "W": 11,
+          "Z": 4,
+          "Zany": 21,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 62
+        },
+        "raw_half": {
+          "E": 197,
+          "H": 102,
+          "M": 12,
+          "U": 114,
+          "W": 31,
+          "Z": 7,
+          "Zany": 22,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 53
+        },
+        "same_query_pairs": {
+          "n": 1443,
+          "shown": {
+            "both": 7,
+            "correct": 1212,
+            "neither": 216,
+            "reverse": 8
+          },
+          "ties": 4,
+          "wins": 1428
+        },
+        "weakest_target": {
+          "both": 15,
+          "correct": 83,
+          "median_gap": 3.6875,
+          "n": 135,
+          "neither": 37,
+          "ties": 1,
+          "wins": 126
+        }
+      },
+      "locations": [
+        {
+          "key": "household|en|q023",
+          "target": "walk_dog_neighbour",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q036",
+          "target": "lena_reads",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q037",
+          "target": "andrey_run",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q040",
+          "target": "wifi_password_note",
+          "where": "full"
+        },
+        {
+          "key": "household|ru|q019",
+          "target": "sonia_swim",
+          "where": "full"
+        },
+        {
+          "key": "household|ru|q025",
+          "target": "lena_license",
+          "where": "absent"
+        },
+        {
+          "key": "household|zh|q022",
+          "target": "pavel_bd",
+          "where": "pointer"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "andrey_license",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "lena_license",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q033",
+          "target": "dima_hates",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q038",
+          "target": "irina_bread",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q040",
+          "target": "wifi_password_note",
+          "where": "full"
+        },
+        {
+          "key": "synthetic_zh|zh|P4",
+          "target": "4",
+          "where": "absent"
+        },
+        {
+          "key": "synthetic_zh|zh|P7",
+          "target": "8",
+          "where": "full"
+        },
+        {
+          "key": "synthetic_zh|zh|P10",
+          "target": "29",
+          "where": "full"
+        }
+      ],
+      "loss_parts": {
+        "negative": {
+          "contribution": 0.03650293086622112,
+          "errors": 14,
+          "mean": 0.03777069732744317,
+          "n": 2505
+        },
+        "positive": {
+          "contribution": 0.011836410497045183,
+          "errors": 11,
+          "mean": 0.35264340239472547,
+          "n": 87
+        }
+      },
+      "old_loss": 0.0483393413632663,
+      "over": [
+        "old_dev_loss",
+        "J-dev noise"
+      ],
+      "recovered_15": 12,
+      "same_document": {
+        "both": 32,
+        "correct": 125,
+        "median_gap": 4.5,
+        "n": 170,
+        "neither": 10,
+        "ties": 0,
+        "wins": 159
+      },
+      "same_query": {
+        "both": 7,
+        "correct": 60,
+        "median_gap": 5.15625,
+        "n": 68,
+        "neither": 1,
+        "ties": 0,
+        "wins": 68
+      },
+      "same_query_s": {
+        "both": 88,
+        "correct": 72,
+        "median_gap": 3.65625,
+        "n": 162,
+        "neither": 1,
+        "ties": 0,
+        "wins": 153
+      },
+      "sdev": {
+        "best_target": {
+          "both": 47,
+          "correct": 20,
+          "median_gap": 3.375,
+          "n": 68,
+          "neither": 0,
+          "ties": 0,
+          "wins": 65
+        },
+        "default": {
+          "E": 37,
+          "H": 67,
+          "M": 29,
+          "U": 96,
+          "W": 63,
+          "Z": 17,
+          "Zany": 17,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 59
+        },
+        "delta_vs_archived": {
+          "changed": 55,
+          "gained_item": 2,
+          "gained_question": 0,
+          "lost_item": 1,
+          "lost_question": 1
+        },
+        "empty_bodies": {
+          "closest": 17,
+          "closest_below_zero": 8,
+          "total": 22
+        },
+        "half_closest": {
+          "E": 41,
+          "H": 67,
+          "M": 29,
+          "U": 96,
+          "W": 59,
+          "Z": 13,
+          "Zany": 14,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 60
+        },
+        "languages": {
+          "en": {
+            "E": 6,
+            "H": 18,
+            "M": 7,
+            "U": 25,
+            "W": 21,
+            "Z": 5,
+            "Zany": 5,
+            "multi": 7,
+            "positive": 18,
+            "rows": 23,
+            "wrong_pointer": 9
+          },
+          "zh": {
+            "E": 31,
+            "H": 49,
+            "M": 22,
+            "U": 71,
+            "W": 42,
+            "Z": 12,
+            "Zany": 12,
+            "multi": 22,
+            "positive": 50,
+            "rows": 65,
+            "wrong_pointer": 50
+          }
+        },
+        "no_closest": {
+          "E": 47,
+          "H": 67,
+          "M": 29,
+          "U": 96,
+          "W": 53,
+          "Z": 7,
+          "Zany": 14,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 65
+        },
+        "raw_half": {
+          "E": 30,
+          "H": 67,
+          "M": 29,
+          "U": 96,
+          "W": 86,
+          "Z": 10,
+          "Zany": 14,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 34
+        },
+        "same_doc_pairs": {
+          "n": 274,
+          "shown": {
+            "both": 96,
+            "correct": 176,
+            "neither": 2,
+            "reverse": 0
+          },
+          "ties": 1,
+          "wins": 258
+        },
+        "same_query_pairs": {
+          "n": 162,
+          "shown": {
+            "both": 54,
+            "correct": 106,
+            "neither": 1,
+            "reverse": 1
+          },
+          "ties": 0,
+          "wins": 153
+        },
+        "weakest_target": {
+          "both": 47,
+          "correct": 20,
+          "median_gap": 3.0625,
+          "n": 68,
+          "neither": 0,
+          "ties": 0,
+          "wins": 61
+        }
+      },
+      "upper": {
+        "W25": {
+          "E": 206,
+          "H": 116,
+          "M": 5,
+          "W": 24,
+          "Z": 19,
+          "cut": 0.37513492152443306
+        },
+        "W25_Z10": {
+          "E": 205,
+          "H": 106,
+          "M": 3,
+          "W": 12,
+          "Z": 9,
+          "cut": 0.49469394919677123
+        },
+        "Z10": {
+          "E": 205,
+          "H": 106,
+          "M": 3,
+          "W": 12,
+          "Z": 9,
+          "cut": 0.49469394919677123
+        }
+      }
+    },
+    "I3080-2": {
+      "false_negative": 22,
+      "false_positive": 8,
+      "jdev": {
+        "best_target": {
+          "both": 5,
+          "correct": 75,
+          "median_gap": 4.875,
+          "n": 135,
+          "neither": 55,
+          "ties": 0,
+          "wins": 127
+        },
+        "default": {
+          "E": 208,
+          "H": 116,
+          "M": 6,
+          "U": 122,
+          "W": 23,
+          "Z": 17,
+          "Zany": 17,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 8
+        },
+        "delta_vs_archived": {
+          "changed": 55,
+          "gained_item": 4,
+          "gained_question": 4,
+          "lost_item": 15,
+          "lost_question": 7
+        },
+        "empty_bodies": {
+          "closest": 17,
+          "closest_below_zero": 16,
+          "total": 17
+        },
+        "half_closest": {
+          "E": 206,
+          "H": 98,
+          "M": 6,
+          "U": 104,
+          "W": 8,
+          "Z": 4,
+          "Zany": 4,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 8
+        },
+        "languages": {
+          "en": {
+            "E": 66,
+            "H": 39,
+            "M": 1,
+            "U": 40,
+            "W": 8,
+            "Z": 6,
+            "Zany": 6,
+            "multi": 7,
+            "positive": 41,
+            "rows": 81,
+            "wrong_pointer": 4
+          },
+          "ru": {
+            "E": 59,
+            "H": 28,
+            "M": 2,
+            "U": 30,
+            "W": 4,
+            "Z": 2,
+            "Zany": 2,
+            "multi": 7,
+            "positive": 33,
+            "rows": 70,
+            "wrong_pointer": 2
+          },
+          "zh": {
+            "E": 83,
+            "H": 49,
+            "M": 3,
+            "U": 52,
+            "W": 11,
+            "Z": 9,
+            "Zany": 9,
+            "multi": 7,
+            "positive": 61,
+            "rows": 107,
+            "wrong_pointer": 2
+          }
+        },
+        "no_closest": {
+          "E": 185,
+          "H": 69,
+          "M": 4,
+          "U": 73,
+          "W": 2,
+          "Z": 1,
+          "Zany": 3,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 13
+        },
+        "raw_half": {
+          "E": 193,
+          "H": 79,
+          "M": 7,
+          "U": 86,
+          "W": 7,
+          "Z": 1,
+          "Zany": 3,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 8
+        },
+        "same_query_pairs": {
+          "n": 1443,
+          "shown": {
+            "both": 3,
+            "correct": 1136,
+            "neither": 300,
+            "reverse": 4
+          },
+          "ties": 1,
+          "wins": 1428
+        },
+        "weakest_target": {
+          "both": 5,
+          "correct": 72,
+          "median_gap": 4.5625,
+          "n": 135,
+          "neither": 58,
+          "ties": 0,
+          "wins": 126
+        }
+      },
+      "locations": [
+        {
+          "key": "household|en|q023",
+          "target": "walk_dog_neighbour",
+          "where": "pointer"
+        },
+        {
+          "key": "household|en|q036",
+          "target": "lena_reads",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q037",
+          "target": "andrey_run",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q040",
+          "target": "wifi_password_note",
+          "where": "full"
+        },
+        {
+          "key": "household|ru|q019",
+          "target": "sonia_swim",
+          "where": "pointer"
+        },
+        {
+          "key": "household|ru|q025",
+          "target": "lena_license",
+          "where": "absent"
+        },
+        {
+          "key": "household|zh|q022",
+          "target": "pavel_bd",
+          "where": "absent"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "andrey_license",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "lena_license",
+          "where": "pointer"
+        },
+        {
+          "key": "household|zh|q033",
+          "target": "dima_hates",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q038",
+          "target": "irina_bread",
+          "where": "absent"
+        },
+        {
+          "key": "household|zh|q040",
+          "target": "wifi_password_note",
+          "where": "full"
+        },
+        {
+          "key": "synthetic_zh|zh|P4",
+          "target": "4",
+          "where": "absent"
+        },
+        {
+          "key": "synthetic_zh|zh|P7",
+          "target": "8",
+          "where": "full"
+        },
+        {
+          "key": "synthetic_zh|zh|P10",
+          "target": "29",
+          "where": "full"
+        }
+      ],
+      "loss_parts": {
+        "negative": {
+          "contribution": 0.009533426998743306,
+          "errors": 8,
+          "mean": 0.00986452805618469,
+          "n": 2505
+        },
+        "positive": {
+          "contribution": 0.021735227538470514,
+          "errors": 22,
+          "mean": 0.6475598825254664,
+          "n": 87
+        }
+      },
+      "old_loss": 0.03126865453721382,
+      "over": [
+        "old_dev_loss"
+      ],
+      "recovered_15": 8,
+      "same_document": {
+        "both": 14,
+        "correct": 130,
+        "median_gap": 5.875,
+        "n": 170,
+        "neither": 25,
+        "ties": 0,
+        "wins": 160
+      },
+      "same_query": {
+        "both": 0,
+        "correct": 65,
+        "median_gap": 6.625,
+        "n": 68,
+        "neither": 3,
+        "ties": 0,
+        "wins": 68
+      },
+      "same_query_s": {
+        "both": 49,
+        "correct": 110,
+        "median_gap": 4.4375,
+        "n": 162,
+        "neither": 1,
+        "ties": 0,
+        "wins": 153
+      },
+      "sdev": {
+        "best_target": {
+          "both": 31,
+          "correct": 36,
+          "median_gap": 3.875,
+          "n": 68,
+          "neither": 0,
+          "ties": 0,
+          "wins": 64
+        },
+        "default": {
+          "E": 53,
+          "H": 67,
+          "M": 26,
+          "U": 93,
+          "W": 38,
+          "Z": 14,
+          "Zany": 14,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 42
+        },
+        "delta_vs_archived": {
+          "changed": 48,
+          "gained_item": 1,
+          "gained_question": 0,
+          "lost_item": 3,
+          "lost_question": 1
+        },
+        "empty_bodies": {
+          "closest": 14,
+          "closest_below_zero": 9,
+          "total": 16
+        },
+        "half_closest": {
+          "E": 58,
+          "H": 67,
+          "M": 26,
+          "U": 93,
+          "W": 33,
+          "Z": 9,
+          "Zany": 10,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 42
+        },
+        "languages": {
+          "en": {
+            "E": 11,
+            "H": 18,
+            "M": 6,
+            "U": 24,
+            "W": 13,
+            "Z": 4,
+            "Zany": 4,
+            "multi": 7,
+            "positive": 18,
+            "rows": 23,
+            "wrong_pointer": 10
+          },
+          "zh": {
+            "E": 42,
+            "H": 49,
+            "M": 20,
+            "U": 69,
+            "W": 25,
+            "Z": 10,
+            "Zany": 10,
+            "multi": 22,
+            "positive": 50,
+            "rows": 65,
+            "wrong_pointer": 32
+          }
+        },
+        "no_closest": {
+          "E": 60,
+          "H": 66,
+          "M": 25,
+          "U": 91,
+          "W": 28,
+          "Z": 6,
+          "Zany": 8,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 45
+        },
+        "raw_half": {
+          "E": 50,
+          "H": 67,
+          "M": 28,
+          "U": 95,
+          "W": 46,
+          "Z": 6,
+          "Zany": 8,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 28
+        },
+        "same_doc_pairs": {
+          "n": 274,
+          "shown": {
+            "both": 57,
+            "correct": 208,
+            "neither": 9,
+            "reverse": 0
+          },
+          "ties": 1,
+          "wins": 258
+        },
+        "same_query_pairs": {
+          "n": 162,
+          "shown": {
+            "both": 28,
+            "correct": 128,
+            "neither": 4,
+            "reverse": 2
+          },
+          "ties": 0,
+          "wins": 153
+        },
+        "weakest_target": {
+          "both": 30,
+          "correct": 36,
+          "median_gap": 3.71875,
+          "n": 68,
+          "neither": 0,
+          "ties": 0,
+          "wins": 62
+        }
+      },
+      "upper": {
+        "W25": {
+          "E": 209,
+          "H": 118,
+          "M": 8,
+          "W": 25,
+          "Z": 19,
+          "cut": 0.18001623500213032
+        },
+        "W25_Z10": {
+          "E": 213,
+          "H": 113,
+          "M": 5,
+          "W": 12,
+          "Z": 9,
+          "cut": 0.26384818245923813
+        },
+        "Z10": {
+          "E": 213,
+          "H": 113,
+          "M": 5,
+          "W": 12,
+          "Z": 9,
+          "cut": 0.26384818245923813
+        }
+      }
+    },
+    "I3080-3": {
+      "false_negative": 20,
+      "false_positive": 9,
+      "jdev": {
+        "best_target": {
+          "both": 1,
+          "correct": 77,
+          "median_gap": 4.4375,
+          "n": 135,
+          "neither": 57,
+          "ties": 1,
+          "wins": 126
+        },
+        "default": {
+          "E": 213,
+          "H": 118,
+          "M": 5,
+          "U": 123,
+          "W": 17,
+          "Z": 13,
+          "Zany": 13,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 6
+        },
+        "delta_vs_archived": {
+          "changed": 52,
+          "gained_item": 5,
+          "gained_question": 5,
+          "lost_item": 15,
+          "lost_question": 6
+        },
+        "empty_bodies": {
+          "closest": 13,
+          "closest_below_zero": 12,
+          "total": 13
+        },
+        "half_closest": {
+          "E": 207,
+          "H": 99,
+          "M": 5,
+          "U": 104,
+          "W": 6,
+          "Z": 3,
+          "Zany": 3,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 6
+        },
+        "languages": {
+          "en": {
+            "E": 70,
+            "H": 39,
+            "M": 1,
+            "U": 40,
+            "W": 4,
+            "Z": 3,
+            "Zany": 3,
+            "multi": 7,
+            "positive": 41,
+            "rows": 81,
+            "wrong_pointer": 3
+          },
+          "ru": {
+            "E": 59,
+            "H": 30,
+            "M": 2,
+            "U": 32,
+            "W": 5,
+            "Z": 3,
+            "Zany": 3,
+            "multi": 7,
+            "positive": 33,
+            "rows": 70,
+            "wrong_pointer": 2
+          },
+          "zh": {
+            "E": 84,
+            "H": 49,
+            "M": 2,
+            "U": 51,
+            "W": 8,
+            "Z": 7,
+            "Zany": 7,
+            "multi": 7,
+            "positive": 61,
+            "rows": 107,
+            "wrong_pointer": 1
+          }
+        },
+        "no_closest": {
+          "E": 185,
+          "H": 65,
+          "M": 5,
+          "U": 70,
+          "W": 1,
+          "Z": 1,
+          "Zany": 1,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 9
+        },
+        "raw_half": {
+          "E": 193,
+          "H": 77,
+          "M": 5,
+          "U": 82,
+          "W": 2,
+          "Z": 1,
+          "Zany": 1,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 8
+        },
+        "same_query_pairs": {
+          "n": 1443,
+          "shown": {
+            "both": 2,
+            "correct": 1148,
+            "neither": 290,
+            "reverse": 3
+          },
+          "ties": 1,
+          "wins": 1430
+        },
+        "weakest_target": {
+          "both": 1,
+          "correct": 72,
+          "median_gap": 4.25,
+          "n": 135,
+          "neither": 62,
+          "ties": 1,
+          "wins": 126
+        }
+      },
+      "locations": [
+        {
+          "key": "household|en|q023",
+          "target": "walk_dog_neighbour",
+          "where": "pointer"
+        },
+        {
+          "key": "household|en|q036",
+          "target": "lena_reads",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q037",
+          "target": "andrey_run",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q040",
+          "target": "wifi_password_note",
+          "where": "full"
+        },
+        {
+          "key": "household|ru|q019",
+          "target": "sonia_swim",
+          "where": "pointer"
+        },
+        {
+          "key": "household|ru|q025",
+          "target": "lena_license",
+          "where": "absent"
+        },
+        {
+          "key": "household|zh|q022",
+          "target": "pavel_bd",
+          "where": "pointer"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "andrey_license",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "lena_license",
+          "where": "absent"
+        },
+        {
+          "key": "household|zh|q033",
+          "target": "dima_hates",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q038",
+          "target": "irina_bread",
+          "where": "absent"
+        },
+        {
+          "key": "household|zh|q040",
+          "target": "wifi_password_note",
+          "where": "full"
+        },
+        {
+          "key": "synthetic_zh|zh|P4",
+          "target": "4",
+          "where": "absent"
+        },
+        {
+          "key": "synthetic_zh|zh|P7",
+          "target": "8",
+          "where": "full"
+        },
+        {
+          "key": "synthetic_zh|zh|P10",
+          "target": "29",
+          "where": "full"
+        }
+      ],
+      "loss_parts": {
+        "negative": {
+          "contribution": 0.012028655528808134,
+          "errors": 9,
+          "mean": 0.01244641721783261,
+          "n": 2505
+        },
+        "positive": {
+          "contribution": 0.021665284747949102,
+          "errors": 20,
+          "mean": 0.6454760697320008,
+          "n": 87
+        }
+      },
+      "old_loss": 0.033693940276757234,
+      "over": [
+        "old_dev_loss"
+      ],
+      "recovered_15": 8,
+      "same_document": {
+        "both": 13,
+        "correct": 125,
+        "median_gap": 5.65625,
+        "n": 170,
+        "neither": 31,
+        "ties": 0,
+        "wins": 162
+      },
+      "same_query": {
+        "both": 0,
+        "correct": 60,
+        "median_gap": 6.46875,
+        "n": 68,
+        "neither": 8,
+        "ties": 0,
+        "wins": 68
+      },
+      "same_query_s": {
+        "both": 35,
+        "correct": 123,
+        "median_gap": 4.25,
+        "n": 162,
+        "neither": 2,
+        "ties": 1,
+        "wins": 153
+      },
+      "sdev": {
+        "best_target": {
+          "both": 21,
+          "correct": 46,
+          "median_gap": 3.65625,
+          "n": 68,
+          "neither": 0,
+          "ties": 0,
+          "wins": 64
+        },
+        "default": {
+          "E": 56,
+          "H": 67,
+          "M": 26,
+          "U": 93,
+          "W": 32,
+          "Z": 13,
+          "Zany": 14,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 38
+        },
+        "delta_vs_archived": {
+          "changed": 48,
+          "gained_item": 0,
+          "gained_question": 0,
+          "lost_item": 2,
+          "lost_question": 1
+        },
+        "empty_bodies": {
+          "closest": 13,
+          "closest_below_zero": 9,
+          "total": 14
+        },
+        "half_closest": {
+          "E": 63,
+          "H": 67,
+          "M": 26,
+          "U": 93,
+          "W": 25,
+          "Z": 6,
+          "Zany": 8,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 38
+        },
+        "languages": {
+          "en": {
+            "E": 12,
+            "H": 18,
+            "M": 5,
+            "U": 23,
+            "W": 10,
+            "Z": 4,
+            "Zany": 4,
+            "multi": 7,
+            "positive": 18,
+            "rows": 23,
+            "wrong_pointer": 11
+          },
+          "zh": {
+            "E": 44,
+            "H": 49,
+            "M": 21,
+            "U": 70,
+            "W": 22,
+            "Z": 9,
+            "Zany": 10,
+            "multi": 22,
+            "positive": 50,
+            "rows": 65,
+            "wrong_pointer": 27
+          }
+        },
+        "no_closest": {
+          "E": 61,
+          "H": 63,
+          "M": 24,
+          "U": 87,
+          "W": 21,
+          "Z": 4,
+          "Zany": 7,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 41
+        },
+        "raw_half": {
+          "E": 60,
+          "H": 67,
+          "M": 27,
+          "U": 94,
+          "W": 32,
+          "Z": 5,
+          "Zany": 7,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 31
+        },
+        "same_doc_pairs": {
+          "n": 274,
+          "shown": {
+            "both": 51,
+            "correct": 213,
+            "neither": 10,
+            "reverse": 0
+          },
+          "ties": 0,
+          "wins": 259
+        },
+        "same_query_pairs": {
+          "n": 162,
+          "shown": {
+            "both": 24,
+            "correct": 132,
+            "neither": 5,
+            "reverse": 1
+          },
+          "ties": 1,
+          "wins": 153
+        },
+        "weakest_target": {
+          "both": 20,
+          "correct": 45,
+          "median_gap": 3.5625,
+          "n": 68,
+          "neither": 1,
+          "ties": 1,
+          "wins": 62
+        }
+      },
+      "upper": {
+        "W25": {
+          "E": 214,
+          "H": 119,
+          "M": 7,
+          "W": 21,
+          "Z": 15,
+          "cut": 0.16528763414614678
+        },
+        "W25_Z10": {
+          "E": 215,
+          "H": 116,
+          "M": 5,
+          "W": 14,
+          "Z": 10,
+          "cut": 0.2183129303410184
+        },
+        "Z10": {
+          "E": 215,
+          "H": 116,
+          "M": 5,
+          "W": 14,
+          "Z": 10,
+          "cut": 0.2183129303410184
+        }
+      }
+    },
+    "I4060-0": {
+      "false_negative": 27,
+      "false_positive": 6,
+      "jdev": {
+        "best_target": {
+          "both": 10,
+          "correct": 74,
+          "median_gap": 4.8125,
+          "n": 135,
+          "neither": 51,
+          "ties": 2,
+          "wins": 126
+        },
+        "default": {
+          "E": 196,
+          "H": 119,
+          "M": 7,
+          "U": 126,
+          "W": 39,
+          "Z": 29,
+          "Zany": 29,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 26
+        },
+        "delta_vs_archived": {
+          "changed": 69,
+          "gained_item": 5,
+          "gained_question": 5,
+          "lost_item": 12,
+          "lost_question": 5
+        },
+        "empty_bodies": {
+          "closest": 29,
+          "closest_below_zero": 25,
+          "total": 29
+        },
+        "half_closest": {
+          "E": 201,
+          "H": 101,
+          "M": 7,
+          "U": 108,
+          "W": 16,
+          "Z": 8,
+          "Zany": 12,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 27
+        },
+        "languages": {
+          "en": {
+            "E": 63,
+            "H": 39,
+            "M": 2,
+            "U": 41,
+            "W": 13,
+            "Z": 9,
+            "Zany": 9,
+            "multi": 7,
+            "positive": 41,
+            "rows": 81,
+            "wrong_pointer": 7
+          },
+          "ru": {
+            "E": 53,
+            "H": 30,
+            "M": 2,
+            "U": 32,
+            "W": 11,
+            "Z": 8,
+            "Zany": 8,
+            "multi": 7,
+            "positive": 33,
+            "rows": 70,
+            "wrong_pointer": 6
+          },
+          "zh": {
+            "E": 80,
+            "H": 50,
+            "M": 3,
+            "U": 53,
+            "W": 15,
+            "Z": 12,
+            "Zany": 12,
+            "multi": 7,
+            "positive": 61,
+            "rows": 107,
+            "wrong_pointer": 13
+          }
+        },
+        "no_closest": {
+          "E": 184,
+          "H": 74,
+          "M": 6,
+          "U": 80,
+          "W": 9,
+          "Z": 2,
+          "Zany": 8,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 30
+        },
+        "raw_half": {
+          "E": 186,
+          "H": 83,
+          "M": 7,
+          "U": 90,
+          "W": 18,
+          "Z": 5,
+          "Zany": 9,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 23
+        },
+        "same_query_pairs": {
+          "n": 1443,
+          "shown": {
+            "both": 7,
+            "correct": 1168,
+            "neither": 264,
+            "reverse": 4
+          },
+          "ties": 2,
+          "wins": 1430
+        },
+        "weakest_target": {
+          "both": 10,
+          "correct": 69,
+          "median_gap": 4.5,
+          "n": 135,
+          "neither": 56,
+          "ties": 2,
+          "wins": 125
+        }
+      },
+      "locations": [
+        {
+          "key": "household|en|q023",
+          "target": "walk_dog_neighbour",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q036",
+          "target": "lena_reads",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q037",
+          "target": "andrey_run",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q040",
+          "target": "wifi_password_note",
+          "where": "full"
+        },
+        {
+          "key": "household|ru|q019",
+          "target": "sonia_swim",
+          "where": "pointer"
+        },
+        {
+          "key": "household|ru|q025",
+          "target": "lena_license",
+          "where": "absent"
+        },
+        {
+          "key": "household|zh|q022",
+          "target": "pavel_bd",
+          "where": "absent"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "andrey_license",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "lena_license",
+          "where": "pointer"
+        },
+        {
+          "key": "household|zh|q033",
+          "target": "dima_hates",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q038",
+          "target": "irina_bread",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q040",
+          "target": "wifi_password_note",
+          "where": "full"
+        },
+        {
+          "key": "synthetic_zh|zh|P4",
+          "target": "4",
+          "where": "absent"
+        },
+        {
+          "key": "synthetic_zh|zh|P7",
+          "target": "8",
+          "where": "full"
+        },
+        {
+          "key": "synthetic_zh|zh|P10",
+          "target": "29",
+          "where": "full"
+        }
+      ],
+      "loss_parts": {
+        "negative": {
+          "contribution": 0.013882715349828227,
+          "errors": 6,
+          "mean": 0.014364869535630646,
+          "n": 2505
+        },
+        "positive": {
+          "contribution": 0.024069491721939795,
+          "errors": 27,
+          "mean": 0.7171048568191718,
+          "n": 87
+        }
+      },
+      "old_loss": 0.037952207071768024,
+      "over": [
+        "old_dev_loss",
+        "J-dev noise"
+      ],
+      "recovered_15": 10,
+      "same_document": {
+        "both": 16,
+        "correct": 121,
+        "median_gap": 5.25,
+        "n": 170,
+        "neither": 31,
+        "ties": 0,
+        "wins": 158
+      },
+      "same_query": {
+        "both": 2,
+        "correct": 62,
+        "median_gap": 5.96875,
+        "n": 68,
+        "neither": 4,
+        "ties": 0,
+        "wins": 68
+      },
+      "same_query_s": {
+        "both": 61,
+        "correct": 93,
+        "median_gap": 4.9375,
+        "n": 162,
+        "neither": 7,
+        "ties": 0,
+        "wins": 153
+      },
+      "sdev": {
+        "best_target": {
+          "both": 35,
+          "correct": 30,
+          "median_gap": 4.625,
+          "n": 68,
+          "neither": 2,
+          "ties": 0,
+          "wins": 65
+        },
+        "default": {
+          "E": 46,
+          "H": 66,
+          "M": 26,
+          "U": 92,
+          "W": 45,
+          "Z": 14,
+          "Zany": 14,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 51
+        },
+        "delta_vs_archived": {
+          "changed": 52,
+          "gained_item": 1,
+          "gained_question": 0,
+          "lost_item": 4,
+          "lost_question": 2
+        },
+        "empty_bodies": {
+          "closest": 14,
+          "closest_below_zero": 7,
+          "total": 17
+        },
+        "half_closest": {
+          "E": 49,
+          "H": 66,
+          "M": 26,
+          "U": 92,
+          "W": 42,
+          "Z": 11,
+          "Zany": 13,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 51
+        },
+        "languages": {
+          "en": {
+            "E": 9,
+            "H": 18,
+            "M": 7,
+            "U": 25,
+            "W": 16,
+            "Z": 4,
+            "Zany": 4,
+            "multi": 7,
+            "positive": 18,
+            "rows": 23,
+            "wrong_pointer": 9
+          },
+          "zh": {
+            "E": 37,
+            "H": 48,
+            "M": 19,
+            "U": 67,
+            "W": 29,
+            "Z": 10,
+            "Zany": 10,
+            "multi": 22,
+            "positive": 50,
+            "rows": 65,
+            "wrong_pointer": 42
+          }
+        },
+        "no_closest": {
+          "E": 52,
+          "H": 63,
+          "M": 26,
+          "U": 89,
+          "W": 37,
+          "Z": 7,
+          "Zany": 12,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 54
+        },
+        "raw_half": {
+          "E": 41,
+          "H": 65,
+          "M": 27,
+          "U": 92,
+          "W": 62,
+          "Z": 8,
+          "Zany": 12,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 31
+        },
+        "same_doc_pairs": {
+          "n": 274,
+          "shown": {
+            "both": 67,
+            "correct": 195,
+            "neither": 12,
+            "reverse": 0
+          },
+          "ties": 1,
+          "wins": 259
+        },
+        "same_query_pairs": {
+          "n": 162,
+          "shown": {
+            "both": 35,
+            "correct": 118,
+            "neither": 7,
+            "reverse": 2
+          },
+          "ties": 0,
+          "wins": 153
+        },
+        "weakest_target": {
+          "both": 35,
+          "correct": 29,
+          "median_gap": 3.84375,
+          "n": 68,
+          "neither": 3,
+          "ties": 0,
+          "wins": 61
+        }
+      },
+      "upper": {
+        "W25": {
+          "E": 202,
+          "H": 111,
+          "M": 7,
+          "W": 25,
+          "Z": 18,
+          "cut": 0.2914168905716985
+        },
+        "W25_Z10": {
+          "E": 203,
+          "H": 104,
+          "M": 5,
+          "W": 14,
+          "Z": 10,
+          "cut": 0.4014354797451422
+        },
+        "Z10": {
+          "E": 203,
+          "H": 104,
+          "M": 5,
+          "W": 14,
+          "Z": 10,
+          "cut": 0.4014354797451422
+        }
+      }
+    },
+    "half-1": {
+      "false_negative": 11,
+      "false_positive": 11,
+      "jdev": {
+        "best_target": {
+          "both": 16,
+          "correct": 93,
+          "median_gap": 5.375,
+          "n": 135,
+          "neither": 25,
+          "ties": 0,
+          "wins": 125
+        },
+        "default": {
+          "E": 201,
+          "H": 118,
+          "M": 12,
+          "U": 130,
+          "W": 35,
+          "Z": 21,
+          "Zany": 25,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 27
+        },
+        "delta_vs_archived": {
+          "changed": 56,
+          "gained_item": 6,
+          "gained_question": 3,
+          "lost_item": 9,
+          "lost_question": 4
+        },
+        "empty_bodies": {
+          "closest": 21,
+          "closest_below_zero": 15,
+          "total": 22
+        },
+        "half_closest": {
+          "E": 208,
+          "H": 113,
+          "M": 11,
+          "U": 124,
+          "W": 22,
+          "Z": 9,
+          "Zany": 14,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 28
+        },
+        "languages": {
+          "en": {
+            "E": 65,
+            "H": 39,
+            "M": 4,
+            "U": 43,
+            "W": 12,
+            "Z": 8,
+            "Zany": 9,
+            "multi": 7,
+            "positive": 41,
+            "rows": 81,
+            "wrong_pointer": 8
+          },
+          "ru": {
+            "E": 51,
+            "H": 28,
+            "M": 4,
+            "U": 32,
+            "W": 12,
+            "Z": 6,
+            "Zany": 8,
+            "multi": 7,
+            "positive": 33,
+            "rows": 70,
+            "wrong_pointer": 10
+          },
+          "zh": {
+            "E": 85,
+            "H": 51,
+            "M": 4,
+            "U": 55,
+            "W": 11,
+            "Z": 7,
+            "Zany": 8,
+            "multi": 7,
+            "positive": 61,
+            "rows": 107,
+            "wrong_pointer": 9
+          }
+        },
+        "no_closest": {
+          "E": 202,
+          "H": 100,
+          "M": 11,
+          "U": 111,
+          "W": 16,
+          "Z": 4,
+          "Zany": 14,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 34
+        },
+        "raw_half": {
+          "E": 203,
+          "H": 108,
+          "M": 14,
+          "U": 122,
+          "W": 24,
+          "Z": 7,
+          "Zany": 15,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 27
+        },
+        "same_query_pairs": {
+          "n": 1443,
+          "shown": {
+            "both": 13,
+            "correct": 1199,
+            "neither": 228,
+            "reverse": 3
+          },
+          "ties": 2,
+          "wins": 1424
+        },
+        "weakest_target": {
+          "both": 16,
+          "correct": 88,
+          "median_gap": 5.25,
+          "n": 135,
+          "neither": 30,
+          "ties": 0,
+          "wins": 124
+        }
+      },
+      "locations": [
+        {
+          "key": "household|en|q023",
+          "target": "walk_dog_neighbour",
+          "where": "pointer"
+        },
+        {
+          "key": "household|en|q036",
+          "target": "lena_reads",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q037",
+          "target": "andrey_run",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q040",
+          "target": "wifi_password_note",
+          "where": "absent"
+        },
+        {
+          "key": "household|ru|q019",
+          "target": "sonia_swim",
+          "where": "full"
+        },
+        {
+          "key": "household|ru|q025",
+          "target": "lena_license",
+          "where": "pointer"
+        },
+        {
+          "key": "household|zh|q022",
+          "target": "pavel_bd",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "andrey_license",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "lena_license",
+          "where": "pointer"
+        },
+        {
+          "key": "household|zh|q033",
+          "target": "dima_hates",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q038",
+          "target": "irina_bread",
+          "where": "absent"
+        },
+        {
+          "key": "household|zh|q040",
+          "target": "wifi_password_note",
+          "where": "absent"
+        },
+        {
+          "key": "synthetic_zh|zh|P4",
+          "target": "4",
+          "where": "pointer"
+        },
+        {
+          "key": "synthetic_zh|zh|P7",
+          "target": "8",
+          "where": "full"
+        },
+        {
+          "key": "synthetic_zh|zh|P10",
+          "target": "29",
+          "where": "full"
+        }
+      ],
+      "loss_parts": {
+        "negative": {
+          "contribution": 0.01624566611058475,
+          "errors": 11,
+          "mean": 0.01680988684975476,
+          "n": 2505
+        },
+        "positive": {
+          "contribution": 0.009008997719679767,
+          "errors": 11,
+          "mean": 0.2684060010277006,
+          "n": 87
+        }
+      },
+      "old_loss": 0.025254663830264517,
+      "over": [
+        "old_dev_loss",
+        "J-dev noise"
+      ],
+      "recovered_15": 8,
+      "same_document": {
+        "both": 9,
+        "correct": 147,
+        "median_gap": 8.5,
+        "n": 170,
+        "neither": 14,
+        "ties": 0,
+        "wins": 169
+      },
+      "same_query": {
+        "both": 3,
+        "correct": 62,
+        "median_gap": 8.8125,
+        "n": 68,
+        "neither": 3,
+        "ties": 0,
+        "wins": 68
+      },
+      "same_query_s": {
+        "both": 22,
+        "correct": 136,
+        "median_gap": 6.625,
+        "n": 162,
+        "neither": 3,
+        "ties": 2,
+        "wins": 154
+      },
+      "sdev": {
+        "best_target": {
+          "both": 15,
+          "correct": 52,
+          "median_gap": 5.9375,
+          "n": 68,
+          "neither": 1,
+          "ties": 1,
+          "wins": 64
+        },
+        "default": {
+          "E": 60,
+          "H": 67,
+          "M": 25,
+          "U": 92,
+          "W": 28,
+          "Z": 12,
+          "Zany": 12,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 21
+        },
+        "delta_vs_archived": {
+          "changed": 53,
+          "gained_item": 0,
+          "gained_question": 0,
+          "lost_item": 3,
+          "lost_question": 1
+        },
+        "empty_bodies": {
+          "closest": 12,
+          "closest_below_zero": 9,
+          "total": 13
+        },
+        "half_closest": {
+          "E": 66,
+          "H": 67,
+          "M": 25,
+          "U": 92,
+          "W": 21,
+          "Z": 7,
+          "Zany": 8,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 21
+        },
+        "languages": {
+          "en": {
+            "E": 15,
+            "H": 18,
+            "M": 5,
+            "U": 23,
+            "W": 8,
+            "Z": 3,
+            "Zany": 3,
+            "multi": 7,
+            "positive": 18,
+            "rows": 23,
+            "wrong_pointer": 4
+          },
+          "zh": {
+            "E": 45,
+            "H": 49,
+            "M": 20,
+            "U": 69,
+            "W": 20,
+            "Z": 9,
+            "Zany": 9,
+            "multi": 22,
+            "positive": 50,
+            "rows": 65,
+            "wrong_pointer": 17
+          }
+        },
+        "no_closest": {
+          "E": 66,
+          "H": 65,
+          "M": 24,
+          "U": 89,
+          "W": 18,
+          "Z": 4,
+          "Zany": 7,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 23
+        },
+        "raw_half": {
+          "E": 67,
+          "H": 67,
+          "M": 27,
+          "U": 94,
+          "W": 22,
+          "Z": 4,
+          "Zany": 7,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 19
+        },
+        "same_doc_pairs": {
+          "n": 274,
+          "shown": {
+            "both": 40,
+            "correct": 220,
+            "neither": 11,
+            "reverse": 3
+          },
+          "ties": 0,
+          "wins": 260
+        },
+        "same_query_pairs": {
+          "n": 162,
+          "shown": {
+            "both": 19,
+            "correct": 135,
+            "neither": 6,
+            "reverse": 2
+          },
+          "ties": 2,
+          "wins": 154
+        },
+        "weakest_target": {
+          "both": 14,
+          "correct": 51,
+          "median_gap": 5.375,
+          "n": 68,
+          "neither": 2,
+          "ties": 2,
+          "wins": 61
+        }
+      },
+      "upper": {
+        "W25": {
+          "E": 207,
+          "H": 117,
+          "M": 11,
+          "W": 24,
+          "Z": 16,
+          "cut": 0.2967390259495309
+        },
+        "W25_Z10": {
+          "E": 210,
+          "H": 114,
+          "M": 9,
+          "W": 17,
+          "Z": 10,
+          "cut": 0.3730860968480159
+        },
+        "Z10": {
+          "E": 210,
+          "H": 114,
+          "M": 9,
+          "W": 17,
+          "Z": 10,
+          "cut": 0.3730860968480159
+        }
+      }
+    },
+    "half-2": {
+      "false_negative": 6,
+      "false_positive": 12,
+      "jdev": {
+        "best_target": {
+          "both": 20,
+          "correct": 97,
+          "median_gap": 8.125,
+          "n": 135,
+          "neither": 17,
+          "ties": 1,
+          "wins": 124
+        },
+        "default": {
+          "E": 213,
+          "H": 120,
+          "M": 15,
+          "U": 135,
+          "W": 26,
+          "Z": 11,
+          "Zany": 11,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 18
+        },
+        "delta_vs_archived": {
+          "changed": 41,
+          "gained_item": 7,
+          "gained_question": 4,
+          "lost_item": 5,
+          "lost_question": 3
+        },
+        "empty_bodies": {
+          "closest": 11,
+          "closest_below_zero": 6,
+          "total": 11
+        },
+        "half_closest": {
+          "E": 215,
+          "H": 117,
+          "M": 14,
+          "U": 131,
+          "W": 19,
+          "Z": 5,
+          "Zany": 5,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 18
+        },
+        "languages": {
+          "en": {
+            "E": 67,
+            "H": 38,
+            "M": 5,
+            "U": 43,
+            "W": 9,
+            "Z": 4,
+            "Zany": 4,
+            "multi": 7,
+            "positive": 41,
+            "rows": 81,
+            "wrong_pointer": 4
+          },
+          "ru": {
+            "E": 57,
+            "H": 29,
+            "M": 5,
+            "U": 34,
+            "W": 8,
+            "Z": 3,
+            "Zany": 3,
+            "multi": 7,
+            "positive": 33,
+            "rows": 70,
+            "wrong_pointer": 6
+          },
+          "zh": {
+            "E": 89,
+            "H": 53,
+            "M": 5,
+            "U": 58,
+            "W": 9,
+            "Z": 4,
+            "Zany": 4,
+            "multi": 7,
+            "positive": 61,
+            "rows": 107,
+            "wrong_pointer": 8
+          }
+        },
+        "no_closest": {
+          "E": 209,
+          "H": 110,
+          "M": 13,
+          "U": 123,
+          "W": 18,
+          "Z": 4,
+          "Zany": 5,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 19
+        },
+        "raw_half": {
+          "E": 208,
+          "H": 116,
+          "M": 15,
+          "U": 131,
+          "W": 29,
+          "Z": 6,
+          "Zany": 6,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 9
+        },
+        "same_query_pairs": {
+          "n": 1443,
+          "shown": {
+            "both": 16,
+            "correct": 1238,
+            "neither": 187,
+            "reverse": 2
+          },
+          "ties": 1,
+          "wins": 1418
+        },
+        "weakest_target": {
+          "both": 20,
+          "correct": 93,
+          "median_gap": 7.625,
+          "n": 135,
+          "neither": 21,
+          "ties": 1,
+          "wins": 123
+        }
+      },
+      "locations": [
+        {
+          "key": "household|en|q023",
+          "target": "walk_dog_neighbour",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q036",
+          "target": "lena_reads",
+          "where": "absent"
+        },
+        {
+          "key": "household|en|q037",
+          "target": "andrey_run",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q040",
+          "target": "wifi_password_note",
+          "where": "absent"
+        },
+        {
+          "key": "household|ru|q019",
+          "target": "sonia_swim",
+          "where": "full"
+        },
+        {
+          "key": "household|ru|q025",
+          "target": "lena_license",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q022",
+          "target": "pavel_bd",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "andrey_license",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "lena_license",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q033",
+          "target": "dima_hates",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q038",
+          "target": "irina_bread",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q040",
+          "target": "wifi_password_note",
+          "where": "full"
+        },
+        {
+          "key": "synthetic_zh|zh|P4",
+          "target": "4",
+          "where": "full"
+        },
+        {
+          "key": "synthetic_zh|zh|P7",
+          "target": "8",
+          "where": "absent"
+        },
+        {
+          "key": "synthetic_zh|zh|P10",
+          "target": "29",
+          "where": "full"
+        }
+      ],
+      "loss_parts": {
+        "negative": {
+          "contribution": 0.011925197358358888,
+          "errors": 12,
+          "mean": 0.01233936588936776,
+          "n": 2505
+        },
+        "positive": {
+          "contribution": 0.009067029577994974,
+          "errors": 6,
+          "mean": 0.27013495018578126,
+          "n": 87
+        }
+      },
+      "old_loss": 0.020992226936353862,
+      "over": [
+        "J-dev noise"
+      ],
+      "recovered_15": 12,
+      "same_document": {
+        "both": 8,
+        "correct": 152,
+        "median_gap": 12.3125,
+        "n": 170,
+        "neither": 10,
+        "ties": 0,
+        "wins": 168
+      },
+      "same_query": {
+        "both": 2,
+        "correct": 63,
+        "median_gap": 12.3125,
+        "n": 68,
+        "neither": 3,
+        "ties": 0,
+        "wins": 68
+      },
+      "same_query_s": {
+        "both": 29,
+        "correct": 129,
+        "median_gap": 9.625,
+        "n": 162,
+        "neither": 3,
+        "ties": 1,
+        "wins": 155
+      },
+      "sdev": {
+        "best_target": {
+          "both": 17,
+          "correct": 50,
+          "median_gap": 8.6875,
+          "n": 68,
+          "neither": 1,
+          "ties": 1,
+          "wins": 64
+        },
+        "default": {
+          "E": 63,
+          "H": 68,
+          "M": 27,
+          "U": 95,
+          "W": 27,
+          "Z": 9,
+          "Zany": 9,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 11
+        },
+        "delta_vs_archived": {
+          "changed": 54,
+          "gained_item": 1,
+          "gained_question": 0,
+          "lost_item": 1,
+          "lost_question": 0
+        },
+        "empty_bodies": {
+          "closest": 9,
+          "closest_below_zero": 6,
+          "total": 10
+        },
+        "half_closest": {
+          "E": 66,
+          "H": 67,
+          "M": 27,
+          "U": 94,
+          "W": 22,
+          "Z": 6,
+          "Zany": 6,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 11
+        },
+        "languages": {
+          "en": {
+            "E": 17,
+            "H": 18,
+            "M": 6,
+            "U": 24,
+            "W": 7,
+            "Z": 2,
+            "Zany": 2,
+            "multi": 7,
+            "positive": 18,
+            "rows": 23,
+            "wrong_pointer": 1
+          },
+          "zh": {
+            "E": 46,
+            "H": 50,
+            "M": 21,
+            "U": 71,
+            "W": 20,
+            "Z": 7,
+            "Zany": 7,
+            "multi": 22,
+            "positive": 50,
+            "rows": 65,
+            "wrong_pointer": 10
+          }
+        },
+        "no_closest": {
+          "E": 68,
+          "H": 67,
+          "M": 26,
+          "U": 93,
+          "W": 18,
+          "Z": 3,
+          "Zany": 4,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 13
+        },
+        "raw_half": {
+          "E": 65,
+          "H": 67,
+          "M": 27,
+          "U": 94,
+          "W": 25,
+          "Z": 4,
+          "Zany": 4,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 6
+        },
+        "same_doc_pairs": {
+          "n": 274,
+          "shown": {
+            "both": 40,
+            "correct": 228,
+            "neither": 4,
+            "reverse": 2
+          },
+          "ties": 0,
+          "wins": 265
+        },
+        "same_query_pairs": {
+          "n": 162,
+          "shown": {
+            "both": 23,
+            "correct": 136,
+            "neither": 2,
+            "reverse": 1
+          },
+          "ties": 1,
+          "wins": 155
+        },
+        "weakest_target": {
+          "both": 16,
+          "correct": 49,
+          "median_gap": 8.3125,
+          "n": 68,
+          "neither": 2,
+          "ties": 0,
+          "wins": 62
+        }
+      },
+      "upper": {
+        "W25": {
+          "E": 214,
+          "H": 120,
+          "M": 15,
+          "W": 25,
+          "Z": 11,
+          "cut": 0.20680381446892676
+        },
+        "W25_Z10": {
+          "E": 212,
+          "H": 117,
+          "M": 13,
+          "W": 22,
+          "Z": 9,
+          "cut": 0.2555552518192123
+        },
+        "Z10": {
+          "E": 212,
+          "H": 117,
+          "M": 13,
+          "W": 22,
+          "Z": 9,
+          "cut": 0.2555552518192123
+        }
+      }
+    },
+    "half-3": {
+      "false_negative": 6,
+      "false_positive": 16,
+      "jdev": {
+        "best_target": {
+          "both": 24,
+          "correct": 91,
+          "median_gap": 8.625,
+          "n": 135,
+          "neither": 19,
+          "ties": 0,
+          "wins": 127
+        },
+        "default": {
+          "E": 211,
+          "H": 120,
+          "M": 17,
+          "U": 137,
+          "W": 33,
+          "Z": 12,
+          "Zany": 13,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 18
+        },
+        "delta_vs_archived": {
+          "changed": 47,
+          "gained_item": 9,
+          "gained_question": 4,
+          "lost_item": 5,
+          "lost_question": 3
+        },
+        "empty_bodies": {
+          "closest": 11,
+          "closest_below_zero": 6,
+          "total": 13
+        },
+        "half_closest": {
+          "E": 210,
+          "H": 117,
+          "M": 15,
+          "U": 132,
+          "W": 27,
+          "Z": 9,
+          "Zany": 12,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 19
+        },
+        "languages": {
+          "en": {
+            "E": 67,
+            "H": 38,
+            "M": 6,
+            "U": 44,
+            "W": 11,
+            "Z": 5,
+            "Zany": 5,
+            "multi": 7,
+            "positive": 41,
+            "rows": 81,
+            "wrong_pointer": 3
+          },
+          "ru": {
+            "E": 54,
+            "H": 28,
+            "M": 5,
+            "U": 33,
+            "W": 11,
+            "Z": 4,
+            "Zany": 4,
+            "multi": 7,
+            "positive": 33,
+            "rows": 70,
+            "wrong_pointer": 5
+          },
+          "zh": {
+            "E": 90,
+            "H": 54,
+            "M": 6,
+            "U": 60,
+            "W": 11,
+            "Z": 3,
+            "Zany": 4,
+            "multi": 7,
+            "positive": 61,
+            "rows": 107,
+            "wrong_pointer": 10
+          }
+        },
+        "no_closest": {
+          "E": 208,
+          "H": 114,
+          "M": 13,
+          "U": 127,
+          "W": 24,
+          "Z": 7,
+          "Zany": 12,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 22
+        },
+        "raw_half": {
+          "E": 201,
+          "H": 114,
+          "M": 15,
+          "U": 129,
+          "W": 34,
+          "Z": 9,
+          "Zany": 12,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 12
+        },
+        "same_query_pairs": {
+          "n": 1443,
+          "shown": {
+            "both": 19,
+            "correct": 1253,
+            "neither": 168,
+            "reverse": 3
+          },
+          "ties": 1,
+          "wins": 1429
+        },
+        "weakest_target": {
+          "both": 24,
+          "correct": 87,
+          "median_gap": 8.25,
+          "n": 135,
+          "neither": 23,
+          "ties": 0,
+          "wins": 127
+        }
+      },
+      "locations": [
+        {
+          "key": "household|en|q023",
+          "target": "walk_dog_neighbour",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q036",
+          "target": "lena_reads",
+          "where": "absent"
+        },
+        {
+          "key": "household|en|q037",
+          "target": "andrey_run",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q040",
+          "target": "wifi_password_note",
+          "where": "absent"
+        },
+        {
+          "key": "household|ru|q019",
+          "target": "sonia_swim",
+          "where": "full"
+        },
+        {
+          "key": "household|ru|q025",
+          "target": "lena_license",
+          "where": "pointer"
+        },
+        {
+          "key": "household|zh|q022",
+          "target": "pavel_bd",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "andrey_license",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "lena_license",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q033",
+          "target": "dima_hates",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q038",
+          "target": "irina_bread",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q040",
+          "target": "wifi_password_note",
+          "where": "full"
+        },
+        {
+          "key": "synthetic_zh|zh|P4",
+          "target": "4",
+          "where": "full"
+        },
+        {
+          "key": "synthetic_zh|zh|P7",
+          "target": "8",
+          "where": "absent"
+        },
+        {
+          "key": "synthetic_zh|zh|P10",
+          "target": "29",
+          "where": "full"
+        }
+      ],
+      "loss_parts": {
+        "negative": {
+          "contribution": 0.01834928771568124,
+          "errors": 16,
+          "mean": 0.01898656836688454,
+          "n": 2505
+        },
+        "positive": {
+          "contribution": 0.010193193369679866,
+          "errors": 6,
+          "mean": 0.30368686453115185,
+          "n": 87
+        }
+      },
+      "old_loss": 0.028542481085361105,
+      "over": [
+        "old_dev_loss",
+        "J-dev noise"
+      ],
+      "recovered_15": 11,
+      "same_document": {
+        "both": 10,
+        "correct": 148,
+        "median_gap": 15.75,
+        "n": 170,
+        "neither": 12,
+        "ties": 0,
+        "wins": 170
+      },
+      "same_query": {
+        "both": 3,
+        "correct": 62,
+        "median_gap": 15.5,
+        "n": 68,
+        "neither": 3,
+        "ties": 0,
+        "wins": 68
+      },
+      "same_query_s": {
+        "both": 21,
+        "correct": 136,
+        "median_gap": 11.125,
+        "n": 162,
+        "neither": 4,
+        "ties": 1,
+        "wins": 157
+      },
+      "sdev": {
+        "best_target": {
+          "both": 15,
+          "correct": 53,
+          "median_gap": 9.25,
+          "n": 68,
+          "neither": 0,
+          "ties": 0,
+          "wins": 67
+        },
+        "default": {
+          "E": 67,
+          "H": 67,
+          "M": 26,
+          "U": 93,
+          "W": 20,
+          "Z": 7,
+          "Zany": 7,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 14
+        },
+        "delta_vs_archived": {
+          "changed": 57,
+          "gained_item": 1,
+          "gained_question": 0,
+          "lost_item": 3,
+          "lost_question": 1
+        },
+        "empty_bodies": {
+          "closest": 6,
+          "closest_below_zero": 4,
+          "total": 7
+        },
+        "half_closest": {
+          "E": 70,
+          "H": 67,
+          "M": 26,
+          "U": 93,
+          "W": 17,
+          "Z": 4,
+          "Zany": 5,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 14
+        },
+        "languages": {
+          "en": {
+            "E": 17,
+            "H": 18,
+            "M": 6,
+            "U": 24,
+            "W": 7,
+            "Z": 2,
+            "Zany": 2,
+            "multi": 7,
+            "positive": 18,
+            "rows": 23,
+            "wrong_pointer": 2
+          },
+          "zh": {
+            "E": 50,
+            "H": 49,
+            "M": 20,
+            "U": 69,
+            "W": 13,
+            "Z": 5,
+            "Zany": 5,
+            "multi": 22,
+            "positive": 50,
+            "rows": 65,
+            "wrong_pointer": 12
+          }
+        },
+        "no_closest": {
+          "E": 69,
+          "H": 66,
+          "M": 25,
+          "U": 91,
+          "W": 14,
+          "Z": 3,
+          "Zany": 5,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 16
+        },
+        "raw_half": {
+          "E": 67,
+          "H": 68,
+          "M": 25,
+          "U": 93,
+          "W": 19,
+          "Z": 3,
+          "Zany": 5,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 11
+        },
+        "same_doc_pairs": {
+          "n": 274,
+          "shown": {
+            "both": 29,
+            "correct": 234,
+            "neither": 8,
+            "reverse": 3
+          },
+          "ties": 0,
+          "wins": 262
+        },
+        "same_query_pairs": {
+          "n": 162,
+          "shown": {
+            "both": 16,
+            "correct": 140,
+            "neither": 4,
+            "reverse": 2
+          },
+          "ties": 1,
+          "wins": 157
+        },
+        "weakest_target": {
+          "both": 14,
+          "correct": 50,
+          "median_gap": 9.0625,
+          "n": 68,
+          "neither": 3,
+          "ties": 1,
+          "wins": 63
+        }
+      },
+      "upper": {
+        "W25": {
+          "E": 213,
+          "H": 117,
+          "M": 14,
+          "W": 24,
+          "Z": 10,
+          "cut": 0.3262214611800333
+        },
+        "W25_Z10": {
+          "E": 213,
+          "H": 117,
+          "M": 14,
+          "W": 24,
+          "Z": 10,
+          "cut": 0.3262214611800333
+        },
+        "Z10": {
+          "E": 214,
+          "H": 119,
+          "M": 16,
+          "W": 28,
+          "Z": 10,
+          "cut": 0.25722346850473204
+        }
+      }
+    },
+    "live": {
+      "false_negative": 10,
+      "false_positive": 8,
+      "jdev": {
+        "best_target": {
+          "both": 20,
+          "correct": 92,
+          "median_gap": 7.625,
+          "n": 135,
+          "neither": 23,
+          "ties": 0,
+          "wins": 123
+        },
+        "default": {
+          "E": 216,
+          "H": 119,
+          "M": 14,
+          "U": 133,
+          "W": 25,
+          "Z": 10,
+          "Zany": 10,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 16
+        },
+        "delta_vs_archived": {
+          "changed": 0,
+          "gained_item": 0,
+          "gained_question": 0,
+          "lost_item": 0,
+          "lost_question": 0
+        },
+        "empty_bodies": {
+          "closest": 10,
+          "closest_below_zero": 5,
+          "total": 10
+        },
+        "half_closest": {
+          "E": 213,
+          "H": 111,
+          "M": 14,
+          "U": 125,
+          "W": 19,
+          "Z": 6,
+          "Zany": 6,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 16
+        },
+        "languages": {
+          "en": {
+            "E": 68,
+            "H": 39,
+            "M": 3,
+            "U": 42,
+            "W": 8,
+            "Z": 3,
+            "Zany": 3,
+            "multi": 7,
+            "positive": 41,
+            "rows": 81,
+            "wrong_pointer": 6
+          },
+          "ru": {
+            "E": 55,
+            "H": 28,
+            "M": 5,
+            "U": 33,
+            "W": 10,
+            "Z": 4,
+            "Zany": 4,
+            "multi": 7,
+            "positive": 33,
+            "rows": 70,
+            "wrong_pointer": 5
+          },
+          "zh": {
+            "E": 93,
+            "H": 52,
+            "M": 6,
+            "U": 58,
+            "W": 7,
+            "Z": 3,
+            "Zany": 3,
+            "multi": 7,
+            "positive": 61,
+            "rows": 107,
+            "wrong_pointer": 5
+          }
+        },
+        "no_closest": {
+          "E": 208,
+          "H": 104,
+          "M": 13,
+          "U": 117,
+          "W": 16,
+          "Z": 3,
+          "Zany": 6,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 19
+        },
+        "raw_half": {
+          "E": 204,
+          "H": 111,
+          "M": 14,
+          "U": 125,
+          "W": 27,
+          "Z": 6,
+          "Zany": 7,
+          "multi": 21,
+          "positive": 135,
+          "rows": 258,
+          "wrong_pointer": 9
+        },
+        "same_query_pairs": {
+          "n": 1443,
+          "shown": {
+            "both": 14,
+            "correct": 1221,
+            "neither": 203,
+            "reverse": 5
+          },
+          "ties": 1,
+          "wins": 1416
+        },
+        "weakest_target": {
+          "both": 19,
+          "correct": 88,
+          "median_gap": 7.3125,
+          "n": 135,
+          "neither": 27,
+          "ties": 0,
+          "wins": 121
+        }
+      },
+      "locations": [
+        {
+          "key": "household|en|q023",
+          "target": "walk_dog_neighbour",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q036",
+          "target": "lena_reads",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q037",
+          "target": "andrey_run",
+          "where": "full"
+        },
+        {
+          "key": "household|en|q040",
+          "target": "wifi_password_note",
+          "where": "full"
+        },
+        {
+          "key": "household|ru|q019",
+          "target": "sonia_swim",
+          "where": "full"
+        },
+        {
+          "key": "household|ru|q025",
+          "target": "lena_license",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q022",
+          "target": "pavel_bd",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "andrey_license",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q025",
+          "target": "lena_license",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q033",
+          "target": "dima_hates",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q038",
+          "target": "irina_bread",
+          "where": "full"
+        },
+        {
+          "key": "household|zh|q040",
+          "target": "wifi_password_note",
+          "where": "full"
+        },
+        {
+          "key": "synthetic_zh|zh|P4",
+          "target": "4",
+          "where": "full"
+        },
+        {
+          "key": "synthetic_zh|zh|P7",
+          "target": "8",
+          "where": "full"
+        },
+        {
+          "key": "synthetic_zh|zh|P10",
+          "target": "29",
+          "where": "full"
+        }
+      ],
+      "loss_parts": {
+        "negative": {
+          "contribution": 0.005961321106959786,
+          "errors": 8,
+          "mean": 0.006168361001692521,
+          "n": 2505
+        },
+        "positive": {
+          "contribution": 0.012137271903118677,
+          "errors": 10,
+          "mean": 0.3616069973894668,
+          "n": 87
+        }
+      },
+      "old_loss": 0.018098593010078465,
+      "over": [],
+      "recovered_15": 15,
+      "same_document": {
+        "both": 26,
+        "correct": 113,
+        "median_gap": 7.40625,
+        "n": 170,
+        "neither": 28,
+        "ties": 1,
+        "wins": 152
+      },
+      "same_query": {
+        "both": 6,
+        "correct": 55,
+        "median_gap": 8.1875,
+        "n": 68,
+        "neither": 7,
+        "ties": 0,
+        "wins": 67
+      },
+      "same_query_s": {
+        "both": 82,
+        "correct": 78,
+        "median_gap": 6.21875,
+        "n": 162,
+        "neither": 2,
+        "ties": 0,
+        "wins": 152
+      },
+      "sdev": {
+        "best_target": {
+          "both": 46,
+          "correct": 21,
+          "median_gap": 4.6875,
+          "n": 68,
+          "neither": 1,
+          "ties": 0,
+          "wins": 63
+        },
+        "default": {
+          "E": 32,
+          "H": 68,
+          "M": 27,
+          "U": 95,
+          "W": 72,
+          "Z": 15,
+          "Zany": 15,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 22
+        },
+        "delta_vs_archived": {
+          "changed": 0,
+          "gained_item": 0,
+          "gained_question": 0,
+          "lost_item": 0,
+          "lost_question": 0
+        },
+        "empty_bodies": {
+          "closest": 15,
+          "closest_below_zero": 5,
+          "total": 21
+        },
+        "half_closest": {
+          "E": 35,
+          "H": 67,
+          "M": 27,
+          "U": 94,
+          "W": 68,
+          "Z": 11,
+          "Zany": 12,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 22
+        },
+        "languages": {
+          "en": {
+            "E": 7,
+            "H": 18,
+            "M": 6,
+            "U": 24,
+            "W": 21,
+            "Z": 4,
+            "Zany": 4,
+            "multi": 7,
+            "positive": 18,
+            "rows": 23,
+            "wrong_pointer": 5
+          },
+          "zh": {
+            "E": 25,
+            "H": 50,
+            "M": 21,
+            "U": 71,
+            "W": 51,
+            "Z": 11,
+            "Zany": 11,
+            "multi": 22,
+            "positive": 50,
+            "rows": 65,
+            "wrong_pointer": 17
+          }
+        },
+        "no_closest": {
+          "E": 36,
+          "H": 67,
+          "M": 27,
+          "U": 94,
+          "W": 67,
+          "Z": 10,
+          "Zany": 12,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 23
+        },
+        "raw_half": {
+          "E": 30,
+          "H": 67,
+          "M": 29,
+          "U": 96,
+          "W": 77,
+          "Z": 11,
+          "Zany": 12,
+          "multi": 29,
+          "positive": 68,
+          "rows": 88,
+          "wrong_pointer": 13
+        },
+        "same_doc_pairs": {
+          "n": 274,
+          "shown": {
+            "both": 108,
+            "correct": 160,
+            "neither": 3,
+            "reverse": 3
+          },
+          "ties": 1,
+          "wins": 250
+        },
+        "same_query_pairs": {
+          "n": 162,
+          "shown": {
+            "both": 71,
+            "correct": 88,
+            "neither": 1,
+            "reverse": 2
+          },
+          "ties": 0,
+          "wins": 152
+        },
+        "weakest_target": {
+          "both": 46,
+          "correct": 21,
+          "median_gap": 4.5625,
+          "n": 68,
+          "neither": 1,
+          "ties": 0,
+          "wins": 60
+        }
+      },
+      "upper": {
+        "W25": {
+          "E": 216,
+          "H": 119,
+          "M": 14,
+          "W": 25,
+          "Z": 10,
+          "cut": 0.2
+        },
+        "W25_Z10": {
+          "E": 216,
+          "H": 119,
+          "M": 14,
+          "W": 25,
+          "Z": 10,
+          "cut": 0.2
+        },
+        "Z10": {
+          "E": 216,
+          "H": 119,
+          "M": 14,
+          "W": 25,
+          "Z": 10,
+          "cut": 0.2
+        }
+      }
+    }
+  },
+  "drift": {
+    "B2": {
+      "1-2": {
+        "jdev_empty": {
+          "down": 103,
+          "median": -4.5,
+          "n": 106,
+          "same": 0,
+          "up": 3
+        },
+        "jdev_target": {
+          "down": 46,
+          "median": 0.875,
+          "n": 135,
+          "same": 3,
+          "up": 86
+        },
+        "sdev_empty": {
+          "down": 17,
+          "median": -3.125,
+          "n": 20,
+          "same": 0,
+          "up": 3
+        },
+        "sdev_target": {
+          "down": 12,
+          "median": 1.625,
+          "n": 68,
+          "same": 1,
+          "up": 55
+        }
+      },
+      "2-3": {
+        "jdev_empty": {
+          "down": 1,
+          "median": 5.0,
+          "n": 106,
+          "same": 0,
+          "up": 105
+        },
+        "jdev_target": {
+          "down": 30,
+          "median": 1.125,
+          "n": 135,
+          "same": 3,
+          "up": 102
+        },
+        "sdev_empty": {
+          "down": 4,
+          "median": 4.5,
+          "n": 20,
+          "same": 0,
+          "up": 16
+        },
+        "sdev_target": {
+          "down": 39,
+          "median": -0.25,
+          "n": 68,
+          "same": 2,
+          "up": 27
+        }
+      }
+    },
+    "I3080": {
+      "1-2": {
+        "jdev_empty": {
+          "down": 106,
+          "median": -2.0,
+          "n": 106,
+          "same": 0,
+          "up": 0
+        },
+        "jdev_target": {
+          "down": 135,
+          "median": -0.875,
+          "n": 135,
+          "same": 0,
+          "up": 0
+        },
+        "sdev_empty": {
+          "down": 20,
+          "median": -1.46875,
+          "n": 20,
+          "same": 0,
+          "up": 0
+        },
+        "sdev_target": {
+          "down": 68,
+          "median": -0.5625,
+          "n": 68,
+          "same": 0,
+          "up": 0
+        }
+      },
+      "2-3": {
+        "jdev_empty": {
+          "down": 59,
+          "median": -0.0625,
+          "n": 106,
+          "same": 11,
+          "up": 36
+        },
+        "jdev_target": {
+          "down": 104,
+          "median": -0.375,
+          "n": 135,
+          "same": 6,
+          "up": 25
+        },
+        "sdev_empty": {
+          "down": 19,
+          "median": -0.65625,
+          "n": 20,
+          "same": 0,
+          "up": 1
+        },
+        "sdev_target": {
+          "down": 61,
+          "median": -0.625,
+          "n": 68,
+          "same": 1,
+          "up": 6
+        }
+      }
+    },
+    "half": {
+      "1-2": {
+        "jdev_empty": {
+          "down": 101,
+          "median": -2.75,
+          "n": 106,
+          "same": 0,
+          "up": 5
+        },
+        "jdev_target": {
+          "down": 13,
+          "median": 1.75,
+          "n": 135,
+          "same": 1,
+          "up": 121
+        },
+        "sdev_empty": {
+          "down": 17,
+          "median": -1.3125,
+          "n": 20,
+          "same": 0,
+          "up": 3
+        },
+        "sdev_target": {
+          "down": 1,
+          "median": 2.0625,
+          "n": 68,
+          "same": 1,
+          "up": 66
+        }
+      },
+      "2-3": {
+        "jdev_empty": {
+          "down": 57,
+          "median": -0.125,
+          "n": 106,
+          "same": 5,
+          "up": 44
+        },
+        "jdev_target": {
+          "down": 35,
+          "median": 0.75,
+          "n": 135,
+          "same": 3,
+          "up": 97
+        },
+        "sdev_empty": {
+          "down": 16,
+          "median": -1.5625,
+          "n": 20,
+          "same": 0,
+          "up": 4
+        },
+        "sdev_target": {
+          "down": 33,
+          "median": 0.0,
+          "n": 68,
+          "same": 2,
+          "up": 33
+        }
+      }
+    }
+  },
+  "instinct_host_delta": {
+    "internal": {
+      "changed": 1554,
+      "maximum": 0.1875,
+      "n": 2932
+    },
+    "jdev": {
+      "changed": 1314,
+      "maximum": 0.25,
+      "n": 2521
+    },
+    "sdev": {
+      "changed": 144,
+      "maximum": 0.1875,
+      "n": 286
+    }
+  },
+  "selection": {
+    "B2": {
+      "lock_sha256": "0743acc9b83b43604656afaa6dafd29cd1430b02f90b1932a7e2de93ccaaae53",
+      "manifest_sha256": "d28a2020a1bf7d114147f81f9c925910e6c065d9378976b9384dd411e8478413",
+      "results": [
+        {
+          "adapter_sha256": "9ebe79ab767095067d60679cb29cecb3a75e1cff70d51159a720068ca08c110a",
+          "contrast": {
+            "both": 1,
+            "correct": 64,
+            "false_positive": 1,
+            "neither": 3,
+            "pair_ids_sha256": "5bc3afe3ff441e85a3afa5a027ee9654e31ba95273559e42054b2d2d14e1b40d",
+            "reverse": 0
+          },
+          "cross_host_flips": 0,
+          "cross_host_max": 0.125,
+          "detail_sha256": "51a123cbfa3c83937db97159a54090e076d1f08dad17b003ccc516b813564fd8",
+          "epoch": 1,
+          "jdev": {
+            "E": 208,
+            "H": 119,
+            "M": 15,
+            "U": 134,
+            "W": 31,
+            "Z": 18,
+            "multi": 21,
+            "positive": 135,
+            "rows": 258,
+            "wrong_pointer": 21
+          },
+          "old_loss": 0.02420655445152269,
+          "rejected_by": [
+            "old_dev_loss",
+            "J-dev noise"
+          ],
+          "score": 0.7777511265131554,
+          "score_fraction": "651743/837984",
+          "sdev": {
+            "E": 55,
+            "H": 68,
+            "M": 28,
+            "W": 36,
+            "multi": 29,
+            "positive": 68,
+            "rows": 88
+          }
+        },
+        {
+          "adapter_sha256": "f03b5cae5114bd9e735aaff40664e2b8967209dab82d49e00f525a4c7da0a7d8",
+          "contrast": {
+            "both": 1,
+            "correct": 64,
+            "false_positive": 1,
+            "neither": 3,
+            "pair_ids_sha256": "5bc3afe3ff441e85a3afa5a027ee9654e31ba95273559e42054b2d2d14e1b40d",
+            "reverse": 0
+          },
+          "cross_host_flips": 0,
+          "cross_host_max": 0.25,
+          "detail_sha256": "8a56753cd89fc9386fea7ba0090df4f5206d060d5f015a0cc2ecab800fea8ece",
+          "epoch": 2,
+          "jdev": {
+            "E": 214,
+            "H": 112,
+            "M": 12,
+            "U": 124,
+            "W": 13,
+            "Z": 7,
+            "multi": 21,
+            "positive": 135,
+            "rows": 258,
+            "wrong_pointer": 13
+          },
+          "old_loss": 0.024608021418333913,
+          "rejected_by": [
+            "old_dev_loss"
+          ],
+          "score": 0.7590185058859878,
+          "score_fraction": "6996499/9217824",
+          "sdev": {
+            "E": 65,
+            "H": 68,
+            "M": 26,
+            "W": 24,
+            "multi": 29,
+            "positive": 68,
+            "rows": 88
+          }
+        },
+        {
+          "adapter_sha256": "094cecb8ea0149402606c85891ff7dab171f33259ba0371c3bfe12efcb08ca6a",
+          "contrast": {
+            "both": 8,
+            "correct": 59,
+            "false_positive": 8,
+            "neither": 1,
+            "pair_ids_sha256": "5bc3afe3ff441e85a3afa5a027ee9654e31ba95273559e42054b2d2d14e1b40d",
+            "reverse": 0
+          },
+          "cross_host_flips": 0,
+          "cross_host_max": 0.25,
+          "detail_sha256": "f6f8d815378ea716fbc7c2d7addec4fdb4d426c1d611c4d4d105d301e97ec0fa",
+          "epoch": 3,
+          "jdev": {
+            "E": 193,
+            "H": 125,
+            "M": 19,
+            "U": 144,
+            "W": 65,
+            "Z": 25,
+            "multi": 21,
+            "positive": 135,
+            "rows": 258,
+            "wrong_pointer": 66
+          },
+          "old_loss": 0.059701573701091123,
+          "rejected_by": [
+            "old_dev_loss",
+            "J-dev noise"
+          ],
+          "score": 0.8279787073391724,
+          "score_fraction": "43863/52976",
+          "sdev": {
+            "E": 58,
+            "H": 68,
+            "M": 29,
+            "W": 37,
+            "multi": 29,
+            "positive": 68,
+            "rows": 88
+          }
+        }
+      ],
+      "selected_epoch": null,
+      "status": "NO_CANDIDATE"
+    },
+    "half": {
+      "lock_sha256": "cb5084e6323c89d469af391d547b04a7357824807ae8a01b056a51ceac02168f",
+      "manifest_sha256": "5f302449df3490126ced233a95f6261909e42ee37fb73155a8f1973d212450e4",
+      "results": [
+        {
+          "adapter_sha256": "9a4bfa3a4daee96de68a696a219ada4e3ab2111f5a419e288ec061aece3295a7",
+          "contrast": {
+            "both": 3,
+            "correct": 62,
+            "false_positive": 3,
+            "neither": 3,
+            "pair_ids_sha256": "5bc3afe3ff441e85a3afa5a027ee9654e31ba95273559e42054b2d2d14e1b40d",
+            "reverse": 0
+          },
+          "cross_host_flips": 0,
+          "cross_host_max": 0.125,
+          "detail_sha256": "45066edf04d72b0f8cbae55df3fed30452db8dc90a5c6784f15d4cba3bd25acf",
+          "epoch": 1,
+          "jdev": {
+            "E": 201,
+            "H": 118,
+            "M": 12,
+            "U": 130,
+            "W": 35,
+            "Z": 21,
+            "multi": 21,
+            "positive": 135,
+            "rows": 258,
+            "wrong_pointer": 27
+          },
+          "old_loss": 0.025254663830264517,
+          "rejected_by": [
+            "old_dev_loss",
+            "J-dev noise"
+          ],
+          "score": 0.7235963715514637,
+          "score_fraction": "69479/96019",
+          "sdev": {
+            "E": 60,
+            "H": 67,
+            "M": 25,
+            "W": 28,
+            "multi": 29,
+            "positive": 68,
+            "rows": 88
+          }
+        },
+        {
+          "adapter_sha256": "fa0a6b04209e796294193b50e44caf408cd157e2aea4e120f042276a652bba8e",
+          "contrast": {
+            "both": 2,
+            "correct": 63,
+            "false_positive": 2,
+            "neither": 3,
+            "pair_ids_sha256": "5bc3afe3ff441e85a3afa5a027ee9654e31ba95273559e42054b2d2d14e1b40d",
+            "reverse": 0
+          },
+          "cross_host_flips": 0,
+          "cross_host_max": 0.125,
+          "detail_sha256": "4a5b8367716ea1d4fd00017d4530c8bf593c0e04cceee50edafb39d626134fd1",
+          "epoch": 2,
+          "jdev": {
+            "E": 213,
+            "H": 120,
+            "M": 15,
+            "U": 135,
+            "W": 26,
+            "Z": 11,
+            "multi": 21,
+            "positive": 135,
+            "rows": 258,
+            "wrong_pointer": 18
+          },
+          "old_loss": 0.020992226936353862,
+          "rejected_by": [
+            "J-dev noise"
+          ],
+          "score": 0.7967026708255658,
+          "score_fraction": "2447955/3072608",
+          "sdev": {
+            "E": 63,
+            "H": 68,
+            "M": 27,
+            "W": 27,
+            "multi": 29,
+            "positive": 68,
+            "rows": 88
+          }
+        },
+        {
+          "adapter_sha256": "b100d140b13bc1f1816b740d522c9c9402ac2112c420111bebe30eea450e48eb",
+          "contrast": {
+            "both": 3,
+            "correct": 62,
+            "false_positive": 3,
+            "neither": 3,
+            "pair_ids_sha256": "5bc3afe3ff441e85a3afa5a027ee9654e31ba95273559e42054b2d2d14e1b40d",
+            "reverse": 0
+          },
+          "cross_host_flips": 0,
+          "cross_host_max": 0.25,
+          "detail_sha256": "5fb30c04b3d7bdd8b787a824e92445d6caac30dda4b8ab9c67242122bf2122ed",
+          "epoch": 3,
+          "jdev": {
+            "E": 211,
+            "H": 120,
+            "M": 17,
+            "U": 137,
+            "W": 33,
+            "Z": 12,
+            "multi": 21,
+            "positive": 135,
+            "rows": 258,
+            "wrong_pointer": 18
+          },
+          "old_loss": 0.028542481085361105,
+          "rejected_by": [
+            "old_dev_loss",
+            "J-dev noise"
+          ],
+          "score": 0.8213171568474295,
+          "score_fraction": "7570757/9217824",
+          "sdev": {
+            "E": 67,
+            "H": 67,
+            "M": 26,
+            "W": 20,
+            "multi": 29,
+            "positive": 68,
+            "rows": 88
+          }
+        }
+      ],
+      "selected_epoch": null,
+      "status": "NO_CANDIDATE"
+    }
+  }
+}

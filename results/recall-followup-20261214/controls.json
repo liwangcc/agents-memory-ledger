@@ -1,0 +1,166 @@
+{
+  "facts": [
+    {
+      "id": "D1:1",
+      "content": "2023-05-02 Alice visited the botanical garden and photographed orchids."
+    },
+    {
+      "id": "D1:2",
+      "content": "2023-05-02 Ava visited the lighthouse and counted fishing boats."
+    },
+    {
+      "id": "D1:3",
+      "content": "2023-05-22 May bought a green bicycle at the street market."
+    },
+    {
+      "id": "D1:4",
+      "content": "2023-05-23 June bought a purple kayak at the marina."
+    },
+    {
+      "id": "D1:5",
+      "content": "2023-05-24 April bought a black guitar for her band."
+    },
+    {
+      "id": "D1:6",
+      "content": "2023-06-01 Alice reported that she won the regional chess tournament yesterday (2023-05-31)."
+    },
+    {
+      "id": "D1:7",
+      "content": "2022-05-02 Alice visited the aquarium and drew the penguins."
+    },
+    {
+      "id": "D1:8",
+      "content": "2023-05-04 Alice played tennis at the park."
+    },
+    {
+      "id": "D1:9",
+      "content": "2023-05-05 Alice played volleyball on the beach."
+    },
+    {
+      "id": "D1:10",
+      "content": "2023-02-28 Bob delivered a parcel of books to June."
+    },
+    {
+      "id": "D1:11",
+      "content": "2023-06-12 Evan baked cinnamon rolls with his sister."
+    },
+    {
+      "id": "D1:12",
+      "content": "2023-04-01 Eva took a pottery lesson."
+    },
+    {
+      "id": "D1:13",
+      "content": "2023-05-02 Alicia visited an art museum with her cousins."
+    },
+    {
+      "id": "D1:14",
+      "content": "2023-05-31 John attended a mountain rescue fundraiser."
+    },
+    {
+      "id": "D1:15",
+      "content": "2023-05-07 May baked a cherry tart for June."
+    },
+    {
+      "id": "D1:16",
+      "content": "2024-02-29 Bob ran a charity race to support the library."
+    }
+  ],
+  "queries": [
+    {
+      "id": "exact",
+      "text": "Where did Alice visit on 2 May, 2023?"
+    },
+    {
+      "id": "same-name",
+      "text": "What did May buy in May 2023?"
+    },
+    {
+      "id": "wrong-person",
+      "text": "What did Mary buy in May 2023?"
+    },
+    {
+      "id": "day",
+      "text": "What did Ava count on May 2nd, 2023?"
+    },
+    {
+      "id": "cross",
+      "text": "What tournament did Alice win on 31 May 2023?"
+    },
+    {
+      "id": "other-year",
+      "text": "Where did Alice visit on May 2, 2022?"
+    },
+    {
+      "id": "month-person",
+      "text": "What did June buy in May 2023?"
+    },
+    {
+      "id": "month-person2",
+      "text": "What did April buy in May 2023?"
+    },
+    {
+      "id": "multi",
+      "text": "Which two sports did Alice play in May 2023?"
+    },
+    {
+      "id": "absent",
+      "text": "Which airline did Alice fly on May 4th, 2023?"
+    },
+    {
+      "id": "other-person",
+      "text": "Where did Alicia go on May 2, 2023?"
+    },
+    {
+      "id": "no-date",
+      "text": "What did May buy?"
+    },
+    {
+      "id": "month-only",
+      "text": "What did Alice do in May?"
+    },
+    {
+      "id": "two-dates",
+      "text": "What did Alice do on May 4, 2023 and May 5, 2023?"
+    },
+    {
+      "id": "wrong-month",
+      "text": "What did Evan bake in May 2023?"
+    },
+    {
+      "id": "wrong-day",
+      "text": "Where did Alice visit on May 14, 2023?"
+    },
+    {
+      "id": "day-2",
+      "text": "Who received the parcel from Bob on February 28, 2023?"
+    },
+    {
+      "id": "leap",
+      "text": "What event did Bob run on February 29, 2024?"
+    },
+    {
+      "id": "cross-year",
+      "text": "Where did Eva go in April 2022?"
+    },
+    {
+      "id": "two-people",
+      "text": "What did May bake for June in May 2023?"
+    },
+    {
+      "id": "wrong-event",
+      "text": "Who did Alice marry in May 2023?"
+    },
+    {
+      "id": "invalid-day",
+      "text": "What did Bob run on February 29, 2023?"
+    },
+    {
+      "id": "yearless",
+      "text": "Where did Ava go on May 2nd?"
+    },
+    {
+      "id": "unknown",
+      "text": "What did Jo buy on May 23, 2023?"
+    }
+  ]
+}

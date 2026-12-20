@@ -1,0 +1,235 @@
+<title>多大的库该用 2B？</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one reading column; the three charts sit in a row that wraps to one per line on a phone. */
+:root {
+  --plane: #f9f9f7;
+  --surface: #fcfcfb;
+  --ink: #0b0b0b;
+  --ink-2: #52514e;
+  --muted: #898781;
+  --grid: #e1e0d9;
+  --axis: #c3c2b7;
+  --ring: rgba(11, 11, 11, 0.10);
+  --s06: #2a78d6;      /* Ledger 0.6B */
+  --s2b: #eb6834;      /* Ledger 2B INT8 */
+  --gain: #1baf7a;     /* noise 2B avoids */
+  --cost: #6250d6;     /* evidence 2B loses */
+  --font: "Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --plane: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --ring: rgba(255, 255, 255, 0.10);
+    --s06: #3987e5; --s2b: #d95926; --gain: #199e70; --cost: #9085e9;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --plane: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --ring: rgba(255, 255, 255, 0.10);
+  --s06: #3987e5; --s2b: #d95926; --gain: #199e70; --cost: #9085e9;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--plane); color: var(--ink); font: 15px/1.7 var(--font);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 1060px; margin: 0 auto; padding-block: 40px 64px; display: grid; gap: 36px; }
+.col { max-width: 680px; }
+h1 { font-size: 30px; line-height: 1.25; margin: 0; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
+h2 { font-size: 19px; line-height: 1.35; margin: 0 0 10px; font-weight: 600; text-wrap: balance; }
+p { margin: 0 0 12px; color: var(--ink-2); }
+p strong { color: var(--ink); font-weight: 600; }
+.eyebrow { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.lede { font-size: 17px; color: var(--ink); margin-top: 14px; }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+figure { margin: 0; background: var(--surface); border: 1px solid var(--ring); border-radius: 8px; padding: 16px 16px 12px; position: relative; }
+figcaption { font-size: 14px; font-weight: 600; color: var(--ink); }
+figcaption small { display: block; font-weight: 400; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 10px 0 4px; font-size: 12.5px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 2px; border-radius: 1px; display: inline-block; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { font-family: var(--font); }
+.tip {
+  position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--ring);
+  border-radius: 6px; padding: 8px 10px; font-size: 12.5px; line-height: 1.5; color: var(--ink-2);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08); min-width: 150px; z-index: 2;
+}
+.tip b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.tip .row { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+.tip .k { display: inline-flex; align-items: center; gap: 6px; }
+.tip i { width: 12px; height: 2px; display: inline-block; border-radius: 1px; }
+.notes { display: grid; gap: 28px; }
+.table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--ring); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; min-width: 640px; }
+th, td { padding: 8px 12px; text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th { color: var(--muted); font-weight: 500; font-size: 12px; }
+th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+tbody tr:last-child td { border-bottom: 0; }
+ul { margin: 0 0 12px; padding-left: 20px; color: var(--ink-2); }
+li { margin-bottom: 6px; }
+code { font-size: 13px; background: var(--grid); padding: 1px 5px; border-radius: 4px; color: var(--ink); }
+@media (max-width: 480px) { h1 { font-size: 25px; } main { padding-block: 28px 48px; gap: 28px; } }
+</style>
+
+<main>
+  <header class="col">
+    <div class="eyebrow">Ledger 召回 · 库容量实验 · 2026-12-17</div>
+    <h1>多大的库该用 2B？</h1>
+    <p class="lede">库变大本身几乎不改变两档的差别。把 5,463 条别人的对话掺进库里，0.6B 每问多给的无关正文只从 2.38 条变成 2.43 条，2B 一直是 0.82 条。真正拉开差距的，是同一话题的相似内容变多。</p>
+  </header>
+
+  <section>
+    <div class="charts">
+      <figure id="c1"><figcaption>证据进正文的比例<small>可回答的问题里，标准证据至少一条出现在正文中</small></figcaption></figure>
+      <figure id="c2"><figcaption>每问多给的无关正文<small>正文里不是标准证据的条数，按全部问题平均</small></figcaption></figure>
+      <figure id="c3"><figcaption>2B 相对 0.6B，每 100 问<small>少给的无关正文按每 100 问计，少命中的证据按每 100 道可回答的题计</small></figcaption></figure>
+    </div>
+  </section>
+
+  
+  <section class="notes col">
+    <div>
+      <h2>看到了什么</h2>
+      <ul>
+        <li><strong>掺入别人的对话，几乎没有影响。</strong>库从 419 条涨到 5,882 条，0.6B 证据进正文从 74.5% 到 73.2%，2B 从 64.4% 到 62.4%；每问无关正文两档都基本不动。</li>
+        <li><strong>同一话题的内容变多，0.6B 受影响更大。</strong>从“只有证据片段”（132 条，每条都是某道题的证据）到“整段对话”（419 条，多出来的是同一批人、同一些话题的其余发言），0.6B 每问无关正文多了 0.68 条，2B 只多 0.22 条；证据进正文 0.6B 掉了 6.7 个点，2B 掉了 3.4 个点。</li>
+        <li><strong>2B 的取舍几乎是固定的。</strong>在整段对话及更大的库上，每 100 问它少给 155 到 161 条无关正文，每 100 道可回答的题少命中 10 到 11 道。</li>
+      </ul>
+    </div>
+    <div>
+      <h2>为什么别人的对话不算压力</h2>
+      <p>召回先按词和向量挑出最像的几条，再让判分模型逐条读。别人的对话讲的是别的人和别的事，很少挤进最像的那几条，挤进来也容易被判掉。难对付的是同一话题、同一批人的相似内容：一件事说过好几次，时间不同，细节不同。Ledger 自己的 R-A1 工作区库就是这种结构，2B 在那里错误全文只有 20 条，0.6B 是 82 条。</p>
+    </div>
+    <div>
+      <h2>所以怎么选</h2>
+      <ul>
+        <li><strong>不按条数选，按库里同一话题、反复修订的内容有多少选。</strong>长期做同一个项目、规则改过好几版、同类事实很多：2B 的低噪声更值。事实分散在不同话题、彼此不像：两档噪声都低，0.6B 命中更多，也快约 3 倍（这组库上每问 0.4–0.5 秒对 1.2–1.5 秒）。</li>
+        <li><strong>还要看更怕哪种错。</strong>在这组数据上，2B 每多漏一道题的证据，大约少给 20 条无关正文。只看问答得分，0.6B 略高：LoCoMo 读者词级 F1 是 41.06 对 39.66，漏证据的代价比多给噪声大。写代码时，召回到的过时规则会被照着写进代码，噪声的代价要高得多。</li>
+        <li><strong>数据风格也有影响。</strong>这组是英文日常对话，在 2B 的训练风格之外。在 Ledger 风格的中英工作区事实上，2B 命中和 0.6B 打平（R-A1：139 对 141）。</li>
+      </ul>
+    </div>
+    <div>
+      <h2>怎么测的</h2>
+      <ul>
+        <li>LoCoMo 第 0 段对话的全部 199 题（149 道可回答，47 道对抗题），问题和模型都不变，只改库：只有证据片段 132 条；整段对话 419 条；再按固定的随机顺序掺入其他 9 段对话的片段 1,000 条、2,500 条，以及全部 5,463 条。</li>
+        <li>每个库两档各跑一遍：0.6B 是 Qwen3-Reranker-0.6B 加 <code>recall-lora</code>，2B 是 ZooWork-Instinct-Reranker-2B 加 <code>adapter-24l-e2</code>，INT8。召回走 Ledger 的显式查询，等待 3,000 毫秒，没有一次降级。</li>
+        <li>事实先在不加载模型时写入，再加载模型，等向量索引写完才开始答题。和边写边索引的做法相比，同一个库的 199 题里有 3 题正文略有不同，属于数值噪声。</li>
+        <li>局限：只有一段对话；掺进去的是无关对话，测不到“同一话题越写越多”的情况，这一步只有从证据片段到整段对话这一个台阶；没有读者答题，只看正文里有什么。</li>
+      </ul>
+    </div>
+  </section>
+
+
+  <section>
+    <h2>数据</h2>
+    <div class="table-wrap"><table id="tbl"><thead><tr>
+      <th>库</th><th>模型</th><th>条数（第 0 / 第 1 段）</th><th>证据进正文</th><th>每问无关正文</th><th>正文里证据占比</th><th>对抗题空正文</th>
+    </tr></thead><tbody></tbody></table></div>
+  </section>
+</main>
+
+<script type="application/json" id="data">[{"level": 0, "label": "evidence chunks only", "store_sizes": [132], "mode": "ledger", "hit_rate": 0.8120805369127517, "wrong_per_question": 1.7035175879396984, "evidence_share": 0.2817796610169492, "adversarial_empty_rate": 0.1276595744680851, "questions": 199, "answerable": 149, "hits": 121, "wrong_bodies": 339, "bodies": 472}, {"level": 0, "label": "evidence chunks only", "store_sizes": [132], "mode": "ledger-2b-int8", "hit_rate": 0.6778523489932886, "wrong_per_question": 0.5979899497487438, "evidence_share": 0.4780701754385965, "adversarial_empty_rate": 0.5106382978723404, "questions": 199, "answerable": 149, "hits": 101, "wrong_bodies": 119, "bodies": 228}, {"level": 1, "label": "whole conversation", "store_sizes": [419], "mode": "ledger", "hit_rate": 0.7449664429530202, "wrong_per_question": 2.3768844221105527, "evidence_share": 0.19830508474576272, "adversarial_empty_rate": 0.0425531914893617, "questions": 199, "answerable": 149, "hits": 111, "wrong_bodies": 473, "bodies": 590}, {"level": 1, "label": "whole conversation", "store_sizes": [419], "mode": "ledger-2b-int8", "hit_rate": 0.6442953020134228, "wrong_per_question": 0.8241206030150754, "evidence_share": 0.376425855513308, "adversarial_empty_rate": 0.3829787234042553, "questions": 199, "answerable": 149, "hits": 96, "wrong_bodies": 164, "bodies": 263}, {"level": 2, "label": "+1,000 other chunks", "store_sizes": [1419], "mode": "ledger", "hit_rate": 0.738255033557047, "wrong_per_question": 2.371859296482412, "evidence_share": 0.19727891156462585, "adversarial_empty_rate": 0.0425531914893617, "questions": 199, "answerable": 149, "hits": 110, "wrong_bodies": 472, "bodies": 588}, {"level": 2, "label": "+1,000 other chunks", "store_sizes": [1419], "mode": "ledger-2b-int8", "hit_rate": 0.6375838926174496, "wrong_per_question": 0.8241206030150754, "evidence_share": 0.37404580152671757, "adversarial_empty_rate": 0.3829787234042553, "questions": 199, "answerable": 149, "hits": 95, "wrong_bodies": 164, "bodies": 262}, {"level": 3, "label": "+2,500 other chunks", "store_sizes": [2919], "mode": "ledger", "hit_rate": 0.7315436241610739, "wrong_per_question": 2.407035175879397, "evidence_share": 0.1936026936026936, "adversarial_empty_rate": 0.0425531914893617, "questions": 199, "answerable": 149, "hits": 109, "wrong_bodies": 479, "bodies": 594}, {"level": 3, "label": "+2,500 other chunks", "store_sizes": [2919], "mode": "ledger-2b-int8", "hit_rate": 0.6241610738255033, "wrong_per_question": 0.8140703517587939, "evidence_share": 0.37209302325581395, "adversarial_empty_rate": 0.3829787234042553, "questions": 199, "answerable": 149, "hits": 93, "wrong_bodies": 162, "bodies": 258}, {"level": 4, "label": "all ten conversations", "store_sizes": [5882], "mode": "ledger", "hit_rate": 0.7315436241610739, "wrong_per_question": 2.4271356783919598, "evidence_share": 0.19230769230769232, "adversarial_empty_rate": 0.0425531914893617, "questions": 199, "answerable": 149, "hits": 109, "wrong_bodies": 483, "bodies": 598}, {"level": 4, "label": "all ten conversations", "store_sizes": [5882], "mode": "ledger-2b-int8", "hit_rate": 0.6241610738255033, "wrong_per_question": 0.8190954773869347, "evidence_share": 0.37065637065637064, "adversarial_empty_rate": 0.3829787234042553, "questions": 199, "answerable": 149, "hits": 93, "wrong_bodies": 163, "bodies": 259}]</script>
+<script>
+(() => {
+  const rows = JSON.parse(document.getElementById("data").textContent);
+  const LEVELS = ["只有证据片段", "整段对话", "再加 1,000 条", "再加 2,500 条", "全部 10 段"];
+  const MODES = [{ key: "ledger", name: "0.6B", color: "--s06" }, { key: "ledger-2b-int8", name: "2B INT8", color: "--s2b" }];
+  const levels = [...new Set(rows.map(r => r.level))].sort((a, b) => a - b);
+  const at = (lv, mode) => rows.find(r => r.level === lv && r.mode === mode);
+  const meanSize = lv => { const s = at(lv, "ledger").store_sizes; return s.reduce((a, b) => a + b, 0) / s.length; };
+  const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const fmt = n => n.toLocaleString("en-US");
+
+  const W = 320, H = 210, M = { l: 38, r: 52, t: 14, b: 34 };
+  const xs = levels.map(meanSize), xmin = Math.log10(60), xmax = Math.log10(7000);
+  const X = v => M.l + (Math.log10(v) - xmin) / (xmax - xmin) * (W - M.l - M.r);
+  const XT = [100, 300, 1000, 3000];
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
+
+  function chart(id, series, yMax, yTicks, yFmt, legend) {
+    const fig = document.getElementById(id);
+    if (legend) {
+      const lg = document.createElement("div"); lg.className = "legend";
+      for (const s of series) { const sp = document.createElement("span"); const i = document.createElement("i"); i.style.background = `var(${s.color})`; sp.append(i, document.createTextNode(s.name)); lg.append(sp); }
+      fig.append(lg);
+    }
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": fig.querySelector("figcaption").firstChild.textContent }, fig);
+    const Y = v => M.t + (1 - v / yMax) * (H - M.t - M.b);
+    for (const t of yTicks) {
+      el("line", { x1: M.l, x2: W - M.r, y1: Y(t), y2: Y(t), stroke: "var(--grid)", "stroke-width": 1 }, svg);
+      const tx = el("text", { x: M.l - 6, y: Y(t) + 4, "text-anchor": "end", "font-size": 10.5, fill: "var(--muted)" }, svg); tx.textContent = yFmt(t);
+    }
+    el("line", { x1: M.l, x2: W - M.r, y1: Y(0), y2: Y(0), stroke: "var(--axis)", "stroke-width": 1 }, svg);
+    for (const t of XT) { const tx = el("text", { x: X(t), y: H - M.b + 16, "text-anchor": "middle", "font-size": 10.5, fill: "var(--muted)" }, svg); tx.textContent = fmt(t); }
+    const xl = el("text", { x: (M.l + W - M.r) / 2, y: H - 4, "text-anchor": "middle", "font-size": 10.5, fill: "var(--muted)" }, svg); xl.textContent = "库里的条数（对数刻度）";
+    for (const s of series) {
+      const pts = levels.map((lv, i) => [X(xs[i]), Y(s.value(lv))]);
+      el("polyline", { points: pts.map(p => p.join(",")).join(" "), fill: "none", stroke: `var(${s.color})`, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+      for (const [x, y] of pts) el("circle", { cx: x, cy: y, r: 4, fill: `var(${s.color})`, stroke: "var(--surface)", "stroke-width": 2 }, svg);
+      const [lx, ly] = pts[pts.length - 1];
+      const lab = el("text", { x: lx + 8, y: ly + 4 + (s.nudge || 0), "font-size": 11, fill: "var(--ink-2)" }, svg); lab.textContent = s.name;
+    }
+    const cross = el("line", { y1: M.t, y2: H - M.b, stroke: "var(--axis)", "stroke-width": 1, visibility: "hidden" }, svg);
+    const tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true; fig.append(tip);
+    const hit = el("rect", { x: M.l, y: M.t, width: W - M.l - M.r, height: H - M.t - M.b, fill: "transparent", tabindex: 0 }, svg);
+    let cur = levels.length - 1;
+    function show(i) {
+      cur = i; const lv = levels[i], x = X(xs[i]);
+      cross.setAttribute("x1", x); cross.setAttribute("x2", x); cross.setAttribute("visibility", "visible");
+      tip.replaceChildren();
+      const head = document.createElement("div"); head.style.marginBottom = "4px";
+      head.textContent = `${LEVELS[lv]} · ${at(lv, "ledger").store_sizes.map(fmt).join(" / ")} 条`; tip.append(head);
+      for (const s of series) {
+        const r = document.createElement("div"); r.className = "row";
+        const k = document.createElement("span"); k.className = "k"; const i2 = document.createElement("i"); i2.style.background = `var(${s.color})`; k.append(i2, document.createTextNode(s.name));
+        const b = document.createElement("b"); b.textContent = yFmt(s.value(lv), true); r.append(k, b); tip.append(r);
+      }
+      tip.hidden = false;
+      const box = svg.getBoundingClientRect(), fbox = fig.getBoundingClientRect(), px = box.left - fbox.left + x / W * box.width;
+      tip.style.top = `${box.top - fbox.top + 8}px`;
+      tip.style.left = `${Math.min(Math.max(px + 12, 8), fbox.width - tip.offsetWidth - 8)}px`;
+    }
+    const hide = () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); };
+    hit.addEventListener("pointermove", e => {
+      const box = svg.getBoundingClientRect(), vx = (e.clientX - box.left) / box.width * W;
+      let best = 0; xs.forEach((v, i) => { if (Math.abs(X(v) - vx) < Math.abs(X(xs[best]) - vx)) best = i; }); show(best);
+    });
+    hit.addEventListener("pointerleave", hide);
+    hit.addEventListener("focus", () => show(cur));
+    hit.addEventListener("blur", hide);
+    hit.addEventListener("keydown", e => { if (e.key === "ArrowLeft") show(Math.max(0, cur - 1)); if (e.key === "ArrowRight") show(Math.min(levels.length - 1, cur + 1)); });
+  }
+
+  const pct = (v, tip) => `${Math.round(v * 100)}%`;
+  chart("c1", MODES.map(m => ({ name: m.name, color: m.color, value: lv => at(lv, m.key).hit_rate })), 1, [0, 0.25, 0.5, 0.75, 1], pct, true);
+  const wMax = Math.max(...rows.map(r => r.wrong_per_question));
+  const wTop = Math.ceil(wMax * 2) / 2;
+  const wTicks = Array.from({ length: Math.round(wTop / 0.5) + 1 }, (_, i) => i * 0.5);
+  chart("c2", MODES.map(m => ({ name: m.name, color: m.color, value: lv => at(lv, m.key).wrong_per_question })), wTop, wTicks, (v, tip) => tip ? v.toFixed(2) : v.toFixed(1), true);
+  const gain = lv => (at(lv, "ledger").wrong_per_question - at(lv, "ledger-2b-int8").wrong_per_question) * 100;
+  const cost = lv => (at(lv, "ledger").hit_rate - at(lv, "ledger-2b-int8").hit_rate) * 100;
+  const gMax = Math.max(...levels.map(gain), ...levels.map(cost));
+  const gTop = Math.ceil(gMax / 50) * 50;
+  chart("c3", [{ name: "少给的无关正文", color: "--gain", value: gain }, { name: "少命中的证据", color: "--cost", value: cost, nudge: 0 }],
+        gTop, Array.from({ length: gTop / 50 + 1 }, (_, i) => i * 50), (v, tip) => tip ? v.toFixed(1) : String(Math.round(v)), true);
+
+  const tb = document.querySelector("#tbl tbody");
+  for (const lv of levels) for (const m of MODES) {
+    const r = at(lv, m.key), tr = document.createElement("tr");
+    for (const v of [LEVELS[lv], m.name, r.store_sizes.map(fmt).join(" / "), `${(r.hit_rate * 100).toFixed(1)}%（${r.hits}/${r.answerable}）`,
+                     r.wrong_per_question.toFixed(2), r.evidence_share == null ? "—" : `${(r.evidence_share * 100).toFixed(1)}%`, `${(r.adversarial_empty_rate * 100).toFixed(1)}%`]) {
+      const td = document.createElement("td"); td.textContent = v; tr.append(td);
+    }
+    tb.append(tr);
+  }
+})();
+</script>

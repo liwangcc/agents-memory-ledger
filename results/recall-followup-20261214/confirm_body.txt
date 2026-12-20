@@ -1,0 +1,49 @@
+def run_test(fixture,i):
+    queries=fixture["queries"] if i==10 else [q for q in fixture["queries"] if parse(q["text"])]
+    out=[]
+    rng=random.Random(67+i)
+    with tempfile.TemporaryDirectory() as folder,service(Path(folder)) as (srv,cfg):
+        ids=seed(srv,cfg,fixture)
+        for n,q in enumerate(queries[:3]):run_one(srv,ids,q,f'warm-{n}','base','explicit')
+        for n,q in enumerate(queries):
+            arms=["narrow","base"]
+            rng.shuffle(arms)
+            pair={a:run_one(srv,ids,q,f'check-{n}',a,'explicit') for a in arms}
+            b,r=pair['base'],pair['narrow']
+            assert all(b[k]==r[k] for k in ('ptr','orig','stage','read'))
+            if r['first']!=b['first']:
+                assert r['eligible'] and r.get('skip_extra') and not b['shown'] and r['shown']==b['ptr'][:1]
+            else:
+                assert b['shown']==r['shown'] and b['pointers']==r['pointers']
+            check_push=i==10 and n%8==0 or n==0
+            if check_push:
+                for source in ['person','unverified']:
+                    pp=[run_one(srv,ids,q,source+str(n),a,source) for a in arms]
+                    for z in pp:del z["ms"]
+                    assert pp[0]==pp[1]
+            out.append(dict(qid=q['id'],pair=pair,push=check_push))
+    log('done',i,len(out),sum(r["pair"]["narrow"].get("eligible",False) for r in out))
+    return out
+
+if __name__=='__main__':
+    parent=home/'date-lock.json'
+    assert sha(parent)=='fea4a58185986372aca73bb822c047661dfa71241f2c0b1b823bb600059ca929'
+    assert spec()==read(parent)
+    reg=dict(parent=sha(parent),labels=sys.argv[2],files={k:sha(home/k) for k in
+        ['challenge.json','confirm.py','single_service.py']},seed=67,
+        design='Original and narrow single-note. 192 new templated cases and 240 repeated date queries. Report all changes including negative cases.')
+    lock=home/'confirm-lock.json'
+    if sys.argv[1]=='register':
+        save(lock,reg)
+        print('registered',sha(lock))
+    else:
+        assert sys.argv[1]=='run' and reg==read(lock) and sha(lock)==sys.argv[3]
+        dest=home/'confirmed'
+        dest.mkdir(exist_ok=True)
+        src=read(home/"samples.json")+[read(home/"challenge.json")]
+        for i in [10,*range(10)]:
+            f=dest/f"{i}.json"
+            if not f.exists():
+                save(f,dict(index=i,lock=sha(lock),rows=run_test(src[i],i)))
+            assert read(f)['lock']==sha(lock)
+            log('sealed',i,sha(f))

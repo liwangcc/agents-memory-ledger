@@ -1,0 +1,61 @@
+{
+  "name": "06",
+  "prefix": {
+    "name": "06",
+    "source": "fc7eec85b1d5409c69d9e7cf295b566c4ed791a075c6c099180aa8e37a3fdf16",
+    "train": "277a1dbff83a3dc4e8dcb2cc99d2fc820126fa72ce5e794b87fb551c2d072629",
+    "weight": "27cd75a405b9c1b46b59abfd88aaa209e6fed2a1972cde9b70e7659537c5e65b",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "torch": "2.15.0+cu132",
+    "transformers": "5.24.0",
+    "depth": 24,
+    "seconds": 381.474853619
+  },
+  "train": "277a1dbff83a3dc4e8dcb2cc99d2fc820126fa72ce5e794b87fb551c2d072629",
+  "script": "17119c97b6c69cf582fdeb235865b7190496d7206d030afa579784f19800db03",
+  "cache": "830c9a6d3414771beebf79d875d0e9ef9722544ed8c6b8aff14c96bfd59e41e2",
+  "rank": 16,
+  "alpha": 16,
+  "batch": 16,
+  "lr": 0.0001,
+  "words": [
+    2152,
+    9693
+  ],
+  "epochs": 3,
+  "seed": 0,
+  "loss": "CE(no,yes)",
+  "layers": 4,
+  "parameters": 786432,
+  "modules": [
+    "model.layers.24.mlp.gate_proj.lora_A.weight",
+    "model.layers.24.mlp.gate_proj.lora_B.weight",
+    "model.layers.24.mlp.up_proj.lora_A.weight",
+    "model.layers.24.mlp.up_proj.lora_B.weight",
+    "model.layers.24.mlp.down_proj.lora_A.weight",
+    "model.layers.24.mlp.down_proj.lora_B.weight",
+    "model.layers.25.mlp.gate_proj.lora_A.weight",
+    "model.layers.25.mlp.gate_proj.lora_B.weight",
+    "model.layers.25.mlp.up_proj.lora_A.weight",
+    "model.layers.25.mlp.up_proj.lora_B.weight",
+    "model.layers.25.mlp.down_proj.lora_A.weight",
+    "model.layers.25.mlp.down_proj.lora_B.weight",
+    "model.layers.26.mlp.gate_proj.lora_A.weight",
+    "model.layers.26.mlp.gate_proj.lora_B.weight",
+    "model.layers.26.mlp.up_proj.lora_A.weight",
+    "model.layers.26.mlp.up_proj.lora_B.weight",
+    "model.layers.26.mlp.down_proj.lora_A.weight",
+    "model.layers.26.mlp.down_proj.lora_B.weight",
+    "model.layers.27.mlp.gate_proj.lora_A.weight",
+    "model.layers.27.mlp.gate_proj.lora_B.weight",
+    "model.layers.27.mlp.up_proj.lora_A.weight",
+    "model.layers.27.mlp.up_proj.lora_B.weight",
+    "model.layers.27.mlp.down_proj.lora_A.weight",
+    "model.layers.27.mlp.down_proj.lora_B.weight"
+  ],
+  "cache_check": {
+    "n": 80,
+    "mean": 0.077557373046875,
+    "max": 0.28125
+  }
+}

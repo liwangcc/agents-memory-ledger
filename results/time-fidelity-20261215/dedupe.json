@@ -1,0 +1,75 @@
+{
+ "rule": "char 5-gram Jaccard >= 0.6 after NFKC, casefold, single spaces",
+ "training_files": 507,
+ "seen_files": [
+  "challenge.py",
+  "controls.json",
+  "fixtures.json",
+  "rehearsal.json",
+  "probes.json"
+ ],
+ "T-A1": {
+  "sentences": 1631,
+  "against_T-A2": {
+   "near_duplicates": 0,
+   "highest": 0.4054
+  },
+  "against_training": {
+   "near_duplicates": 0,
+   "highest": 0.2917,
+   "strings_read": 2024803
+  },
+  "against_challenge.py": {
+   "near_duplicates": 0,
+   "highest": 0.1429
+  },
+  "against_controls.json": {
+   "near_duplicates": 0,
+   "highest": 0.2553
+  },
+  "against_fixtures.json": {
+   "near_duplicates": 0,
+   "highest": 0.2564
+  },
+  "against_rehearsal.json": {
+   "near_duplicates": 0,
+   "highest": 0.2727
+  },
+  "against_probes.json": {
+   "near_duplicates": 0,
+   "highest": 0.2321
+  }
+ },
+ "T-A2": {
+  "sentences": 1632,
+  "against_T-A1": {
+   "near_duplicates": 0,
+   "highest": 0.4054
+  },
+  "against_training": {
+   "near_duplicates": 0,
+   "highest": 0.25,
+   "strings_read": 2024803
+  },
+  "against_challenge.py": {
+   "near_duplicates": 0,
+   "highest": 0.1481
+  },
+  "against_controls.json": {
+   "near_duplicates": 0,
+   "highest": 0.2903
+  },
+  "against_fixtures.json": {
+   "near_duplicates": 0,
+   "highest": 0.3182
+  },
+  "against_rehearsal.json": {
+   "near_duplicates": 0,
+   "highest": 0.2857
+  },
+  "against_probes.json": {
+   "near_duplicates": 0,
+   "highest": 0.1613
+  }
+ }
+}

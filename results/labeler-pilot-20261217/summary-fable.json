@@ -1,0 +1,152 @@
+{
+ "model": "claude fable 5.2 high (Claude Code subagents)",
+ "groups": {
+  "pos_overlap": {
+   "n": 40,
+   "answered": 40,
+   "yes": 39,
+   "no": 0,
+   "uncertain": 1,
+   "same_both_orders": 40,
+   "pairs_both": 40
+  },
+  "pos_plain": {
+   "n": 40,
+   "answered": 40,
+   "yes": 33,
+   "no": 4,
+   "uncertain": 3,
+   "same_both_orders": 39,
+   "pairs_both": 40
+  },
+  "decoy": {
+   "n": 80,
+   "answered": 80,
+   "yes": 4,
+   "no": 71,
+   "uncertain": 5,
+   "same_both_orders": 77,
+   "pairs_both": 80
+  },
+  "unrelated": {
+   "n": 40,
+   "answered": 40,
+   "yes": 0,
+   "no": 40,
+   "uncertain": 0,
+   "same_both_orders": 40,
+   "pairs_both": 40
+  }
+ },
+ "unparsed": 0,
+ "auc": {
+  "needed_vs_decoy": 0.981,
+  "plain_vs_decoy": 0.964,
+  "plain_vs_unrelated": 1.0
+ },
+ "cuts": [
+  {
+   "cut": -5.0,
+   "plain_yes": 1.0,
+   "overlap_yes": 1.0,
+   "decoy_no": 0.0,
+   "unrelated_no": 0.0
+  },
+  {
+   "cut": -4.5,
+   "plain_yes": 1.0,
+   "overlap_yes": 1.0,
+   "decoy_no": 0.225,
+   "unrelated_no": 1.0
+  },
+  {
+   "cut": -4.0,
+   "plain_yes": 0.975,
+   "overlap_yes": 1.0,
+   "decoy_no": 0.388,
+   "unrelated_no": 1.0
+  },
+  {
+   "cut": -3.5,
+   "plain_yes": 0.975,
+   "overlap_yes": 1.0,
+   "decoy_no": 0.7,
+   "unrelated_no": 1.0
+  },
+  {
+   "cut": -3.0,
+   "plain_yes": 0.975,
+   "overlap_yes": 1.0,
+   "decoy_no": 0.775,
+   "unrelated_no": 1.0
+  },
+  {
+   "cut": -2.5,
+   "plain_yes": 0.925,
+   "overlap_yes": 1.0,
+   "decoy_no": 0.863,
+   "unrelated_no": 1.0
+  },
+  {
+   "cut": -1.5,
+   "plain_yes": 0.925,
+   "overlap_yes": 1.0,
+   "decoy_no": 0.875,
+   "unrelated_no": 1.0
+  },
+  {
+   "cut": -1.0,
+   "plain_yes": 0.9,
+   "overlap_yes": 1.0,
+   "decoy_no": 0.887,
+   "unrelated_no": 1.0
+  },
+  {
+   "cut": 0.0,
+   "plain_yes": 0.9,
+   "overlap_yes": 1.0,
+   "decoy_no": 0.9,
+   "unrelated_no": 1.0
+  },
+  {
+   "cut": 3.0,
+   "plain_yes": 0.825,
+   "overlap_yes": 0.975,
+   "decoy_no": 0.963,
+   "unrelated_no": 1.0
+  },
+  {
+   "cut": 3.5,
+   "plain_yes": 0.775,
+   "overlap_yes": 0.975,
+   "decoy_no": 0.988,
+   "unrelated_no": 1.0
+  },
+  {
+   "cut": 4.0,
+   "plain_yes": 0.675,
+   "overlap_yes": 0.925,
+   "decoy_no": 1.0,
+   "unrelated_no": 1.0
+  },
+  {
+   "cut": 4.5,
+   "plain_yes": 0.375,
+   "overlap_yes": 0.85,
+   "decoy_no": 1.0,
+   "unrelated_no": 1.0
+  },
+  {
+   "cut": 5.0,
+   "plain_yes": 0.225,
+   "overlap_yes": 0.675,
+   "decoy_no": 1.0,
+   "unrelated_no": 1.0
+  }
+ ],
+ "reading": "one-sided: a cut passes (0.0 .. 0.0)",
+ "tokens": {
+  "prompt_tokens": 0,
+  "completion_tokens": 0
+ }
+}

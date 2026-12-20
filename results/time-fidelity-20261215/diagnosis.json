@@ -1,0 +1,190 @@
+{
+ "note": "post-hoc: not one of the registered lines",
+ "vector": {
+  "C1": {
+   "asked": 76,
+   "cosine_right": 70,
+   "cosine_ties": 0,
+   "accuracy": 92.11,
+   "target_is_nearest": 70,
+   "twin_is_nearest": 6,
+   "both_in_nearest_five": 76,
+   "gap_median": 0.0052
+  },
+  "C2": {
+   "asked": 80,
+   "cosine_right": 74,
+   "cosine_ties": 0,
+   "accuracy": 92.5,
+   "target_is_nearest": 74,
+   "twin_is_nearest": 6,
+   "both_in_nearest_five": 80,
+   "gap_median": 0.0073
+  },
+  "C3": {
+   "asked": 80,
+   "cosine_right": 80,
+   "cosine_ties": 0,
+   "accuracy": 100.0,
+   "target_is_nearest": 80,
+   "twin_is_nearest": 0,
+   "both_in_nearest_five": 80,
+   "gap_median": 0.0277
+  },
+  "C4": {
+   "asked": 96,
+   "cosine_right": 84,
+   "cosine_ties": 0,
+   "accuracy": 87.5,
+   "target_is_nearest": 82,
+   "twin_is_nearest": 12,
+   "both_in_nearest_five": 96,
+   "gap_median": 0.0065
+  },
+  "C5": {
+   "asked": 80,
+   "cosine_right": 72,
+   "cosine_ties": 0,
+   "accuracy": 90.0,
+   "target_is_nearest": 67,
+   "twin_is_nearest": 8,
+   "both_in_nearest_five": 77,
+   "gap_median": 0.014
+  },
+  "C6": {
+   "asked": 80,
+   "cosine_right": 69,
+   "cosine_ties": 0,
+   "accuracy": 86.25,
+   "target_is_nearest": 69,
+   "twin_is_nearest": 11,
+   "both_in_nearest_five": 80,
+   "gap_median": 0.0104
+  },
+  "C7": {
+   "asked": 80,
+   "cosine_right": 70,
+   "cosine_ties": 0,
+   "accuracy": 87.5,
+   "target_is_nearest": 68,
+   "twin_is_nearest": 10,
+   "both_in_nearest_five": 78,
+   "gap_median": 0.0079
+  },
+  "C8": {
+   "asked": 120,
+   "cosine_right": 88,
+   "cosine_ties": 0,
+   "accuracy": 73.33,
+   "target_is_nearest": 88,
+   "twin_is_nearest": 32,
+   "both_in_nearest_five": 120,
+   "gap_median": 0.0327
+  },
+  "C1-C4": {
+   "asked": 332,
+   "cosine_right": 308,
+   "accuracy": 92.77,
+   "twin_is_nearest": 24
+  }
+ },
+ "runs": {
+  "M0": {
+   "judge_by_service": {
+    "judge_right/both_right_first": 305,
+    "judge_right/both_wrong_first": 19,
+    "judge_tie/both_right_first": 3,
+    "judge_wrong/both_right_first": 1,
+    "judge_wrong/both_wrong_first": 4
+   },
+   "judge_right_but_twin_first": {
+    "questions": 19,
+    "margin_median": 1.625,
+    "margin_max": 3.75,
+    "within_what_the_rule_can_outweigh": 19
+   },
+   "wrong_time_by_cause": {
+    "judge_right/twin_is_nearest": 19,
+    "judge_wrong/twin_is_nearest": 4
+   },
+   "rule_reproduces_order": {
+    "agree": 332
+   }
+  },
+  "M1": {
+   "judge_by_service": {
+    "judge_right/both_right_first": 45,
+    "judge_right/both_wrong_first": 3,
+    "judge_right/neither": 1,
+    "judge_right/only_right": 280,
+    "judge_wrong/both_right_first": 1,
+    "judge_wrong/both_wrong_first": 1,
+    "judge_wrong/neither": 1
+   },
+   "judge_right_but_twin_first": {
+    "questions": 3,
+    "margin_median": 2.875,
+    "margin_max": 2.9375,
+    "within_what_the_rule_can_outweigh": 3
+   },
+   "wrong_time_by_cause": {
+    "judge_right/twin_is_nearest": 3,
+    "judge_wrong/twin_is_nearest": 1
+   },
+   "rule_reproduces_order": {
+    "agree": 50
+   }
+  },
+  "M2": {
+   "judge_by_service": {
+    "judge_right/both_right_first": 45,
+    "judge_right/both_wrong_first": 3,
+    "judge_right/neither": 1,
+    "judge_right/only_right": 280,
+    "judge_wrong/both_right_first": 1,
+    "judge_wrong/both_wrong_first": 1,
+    "judge_wrong/neither": 1
+   },
+   "judge_right_but_twin_first": {
+    "questions": 3,
+    "margin_median": 2.625,
+    "margin_max": 2.75,
+    "within_what_the_rule_can_outweigh": 3
+   },
+   "wrong_time_by_cause": {
+    "judge_right/twin_is_nearest": 3,
+    "judge_wrong/twin_is_nearest": 1
+   },
+   "rule_reproduces_order": {
+    "agree": 50
+   }
+  },
+  "M3": {
+   "judge_by_service": {
+    "judge_right/both_right_first": 123,
+    "judge_right/both_wrong_first": 15,
+    "judge_right/only_right": 193,
+    "judge_wrong/both_right_first": 1
+   },
+   "judge_right_but_twin_first": {
+    "questions": 15,
+    "margin_median": 2.3125,
+    "margin_max": 4.1875,
+    "within_what_the_rule_can_outweigh": 15
+   },
+   "wrong_time_by_cause": {
+    "judge_right/twin_is_nearest": 15
+   },
+   "rule_reproduces_order": {
+    "agree": 139
+   }
+  }
+ },
+ "weights": {
+  "strict": 0.5502,
+  "closest": 2.3547,
+  "words": 0.5578,
+  "closest_in_logits": 4.28,
+  "closest_and_words_in_logits": 5.29
+ }
+}

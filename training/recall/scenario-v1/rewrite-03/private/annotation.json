@@ -1,0 +1,23 @@
+{
+  "annotated": "本次只核对含咖啡因的厌氧发酵挂耳包新品打样袋的标签，该条适用于所有挂耳包新品打样袋，少了它正面标签会漏掉豆种产地、烘焙日期和冲煮建议水温。",
+  "derived": [
+    "rewrite-03/private/annotated.jsonl",
+    "c3e9bb49287d2a18e932ffa350e22aa7ac72fbbcfa58e6a9d48c25ce6d98248e"
+  ],
+  "editor": "GPT intake",
+  "field": "m-069/q4/f2/reason",
+  "original": "该条适用于所有挂耳包新品打样袋，少了它正面标签会漏掉豆种产地、烘焙日期和冲煮建议水温。",
+  "scope_quote": "含咖啡因的厌氧发酵挂耳包新品打样袋",
+  "seed": null,
+  "source": [
+    "rewrite-03/gemini/replacements.jsonl",
+    "393c97a8a7e3bd793fa3e57adf75f095c5942bd13d47c58f1f217e8d907c60bf"
+  ],
+  "training_fields_sha256": "d2ca137224f2f702ebd87c0810027a68f51ad40c4e40d9c3df197cb2c00885e3",
+  "training_fields_unchanged": true,
+  "why": "Identical reason for two questions on the same rule. Prefix identifies the scope of q4. Author rationale follows verbatim.",
+  "writer_manifest": [
+    "rewrite-03/gemini/manifest.md",
+    "c68fdcf64395a8cd3e6ac60f4b881e51b0d803d0ca4a138d04e7824037324d82"
+  ]
+}

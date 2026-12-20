@@ -1,0 +1,241 @@
+{
+  "profile": "instinct-2b-int8",
+  "depth": "4",
+  "adapter": "6361115acd4a3f687d7158697afdea4ff852384edccabf0d5e998d6b7597893d",
+  "fixture": "332c68e6bc0bd5df11e52f71900f823813bc5701c0eb63ad6d72ace2a96b9ad8",
+  "load_s": 35.7,
+  "keep": [
+    0.0035936026833951473,
+    0.01243165135383606,
+    0.7057850360870361,
+    8.481103577651083e-05,
+    0.0010322310263291001,
+    0.00033535013790242374,
+    2.7535692424862646e-05,
+    0.008577484637498856
+  ],
+  "short": [
+    {
+      "fact_id": 9,
+      "strict": -12.28125
+    },
+    {
+      "fact_id": 8,
+      "strict": -11.84375
+    },
+    {
+      "fact_id": 7,
+      "strict": -12.53125
+    },
+    {
+      "fact_id": 6,
+      "strict": -10.0
+    },
+    {
+      "fact_id": 5,
+      "strict": -4.125
+    },
+    {
+      "fact_id": 4,
+      "strict": -3.3125
+    },
+    {
+      "fact_id": 3,
+      "strict": -9.875
+    },
+    {
+      "fact_id": 2,
+      "strict": -3.1875
+    },
+    {
+      "fact_id": 1,
+      "strict": 7.5
+    }
+  ],
+  "stress_ms": 1147.4,
+  "embed": "3c7569a66d797b5a95414c6904151602ad202629a91a606a1c7ed003fb161b8d",
+  "data": {
+    "explicit": [
+      {
+        "qid": "blue-port",
+        "ms": 923.286,
+        "degraded": false,
+        "shown": [
+          "blue-db",
+          "amber-port"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "green-port",
+        "ms": 792.588,
+        "degraded": false,
+        "shown": [
+          "green-db",
+          "maple-port"
+        ],
+        "ptr": [
+          "blue-db"
+        ],
+        "stage": "ran"
+      },
+      {
+        "qid": "gallery-due",
+        "ms": 815.786,
+        "degraded": false,
+        "shown": [
+          "gallery",
+          "printer-deadline"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "direct-invoice",
+        "ms": 683.704,
+        "degraded": false,
+        "shown": [
+          "amber-invoice"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "direct-owner",
+        "ms": 714.775,
+        "degraded": false,
+        "shown": [
+          "maple-owner"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "direct-address",
+        "ms": 729.655,
+        "degraded": false,
+        "shown": [
+          "printer-address"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "blue-logo",
+        "ms": 467.177,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "green-room",
+        "ms": 484.856,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "gallery-ticket",
+        "ms": 488.686,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      }
+    ],
+    "person": [
+      {
+        "qid": "blue-port",
+        "ms": 889.702,
+        "degraded": false,
+        "shown": [
+          "blue-db",
+          "amber-port"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "green-port",
+        "ms": 834.588,
+        "degraded": false,
+        "shown": [
+          "green-db",
+          "maple-port"
+        ],
+        "ptr": [
+          "blue-db"
+        ],
+        "stage": "ran"
+      },
+      {
+        "qid": "gallery-due",
+        "ms": 823.28,
+        "degraded": false,
+        "shown": [
+          "gallery",
+          "printer-deadline"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "direct-invoice",
+        "ms": 846.676,
+        "degraded": false,
+        "shown": [
+          "amber-invoice"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "direct-owner",
+        "ms": 1041.229,
+        "degraded": false,
+        "shown": [
+          "maple-owner"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "direct-address",
+        "ms": 1002.321,
+        "degraded": false,
+        "shown": [
+          "printer-address"
+        ],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "blue-logo",
+        "ms": 636.497,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "green-room",
+        "ms": 760.297,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      },
+      {
+        "qid": "gallery-ticket",
+        "ms": 679.265,
+        "degraded": false,
+        "shown": [],
+        "ptr": [],
+        "stage": "ran"
+      }
+    ]
+  }
+}
