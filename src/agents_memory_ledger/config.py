@@ -33,7 +33,7 @@ DEFAULTS: dict = {
     "recall": {"enabled": True, "max_facts": 5, "max_tokens": 0, "min_trust": 0.3, "repeat_turns": 6,
                "trivial_prompts": "skip", "semantic_timeout_ms": 400, "unverified_turns": "recall",
                # explicit_wide: a recall the model asks for itself reads a deeper pool and shows the facts close to
-               # the judge's best (engine/semantic/wide_recall.py); needs the reranker on CUDA, else nothing changes
+               # the judge's best (engine/semantic/wide_recall.py). The optional hs judge also works on CPU.
                "explicit_wide": False},
     # command: the program that serves the semantic sidecar for this store, run and stopped by the service;
     # "{server}" in it is the sidecar script this package ships. Empty: the service starts none.
@@ -46,7 +46,7 @@ DEFAULTS: dict = {
     "models": {"embedding": {"mode": "off", "model": "models/bge-m3", "url": "auto", "command": [],
                              "idle_unload_seconds": 60},
                "reranker": {"enabled": False, "model": "", "adapter": "", "cpu_strategy": "reduced",
-                            "profile": "standard"},
+                            "profile": "standard", "wide_hs": ""},
                # shortcut: off by default while false reminders are investigated (2026-12-17); True again once fixed
                "reminder": {"enabled": False, "adapter": "", "model": ""},
                "decision": {"url": "", "model": "", "key_env": "AGENTS_MEMORY_LEDGER_DECISION_KEY",
@@ -83,6 +83,7 @@ NOT_APPLIED = {
 OWNED = {"db_path": "storage.database", "min_trust_threshold": "recall.min_trust",
          "prefetch_repeat_turns": "recall.repeat_turns", "prefetch_max_tokens": "recall.max_tokens",
          "semantic_timeout_ms": "recall.semantic_timeout_ms", "semantic_wide": "recall.explicit_wide",
+         "semantic_wide_hs": "models.reranker.wide_hs",
          "semantic_enabled": "models.embedding.mode", "semantic_url": "models.embedding.url",
          "semantic_judge": "models.reranker.enabled", "semantic_judge_model": "models.reranker.model"}
 
@@ -221,6 +222,8 @@ def _checked_whole(given: dict, config: Config) -> dict:
         raise ConfigError("models.decision.threshold must be a probability above 0, at most 1")
     reranker, reminder = values["models"]["reranker"], values["models"]["reminder"]
     with_adapter = reminder["enabled"] and reminder["adapter"]
+    if values["recall"]["explicit_wide"] and reranker["wide_hs"] and reranker["enabled"] and reranker["profile"] == "standard":
+        raise ConfigError("models.reranker.wide_hs needs an Instinct 2B profile or models.reranker.enabled = false")
     if reranker["enabled"] and reranker["profile"] != "standard":
         if not reranker["model"] or not reranker["adapter"]:
             raise ConfigError("Instinct 2B requires models.reranker.model and models.reranker.adapter")
@@ -256,6 +259,8 @@ def engine_settings(config: Config) -> dict:
                 "prefetch_max_tokens": recall["max_tokens"], "semantic_timeout_ms": recall["semantic_timeout_ms"]}
     if recall["explicit_wide"]:
         settings["semantic_wide"] = True
+        if reranker["wide_hs"]:
+            settings["semantic_wide_hs"] = True
     if embedding["mode"] == "local":
         settings["semantic_enabled"] = True
         settings["semantic_url"] = DEFAULT_SIDECAR_URL if embedding["url"] == "auto" else embedding["url"]

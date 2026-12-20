@@ -11,3 +11,9 @@ See patches/HERMES-LICENSE. The upstream copy is at https://github.com/NousResea
 
 Model weights are not distributed. This is an independent project, not an
 official Codex, Hermes Agent, or Holographic distribution.
+
+The optional local hs-rerank-1 cross-encoder is published by Hindsight AI
+under MIT at https://huggingface.co/hindsight-ai/hs-rerank-1/tree/6bc7caf42bfcd5873ed76309cd0785cb1f550f51
+(mmBERT-small, one raw relevance logit). Its model.safetensors SHA-256 is
+4a3b0d9a505dd9fe810bfa411e23a45c33d6c6d5801e1b680f390edea7db2782.
+The installer neither downloads nor distributes this checkpoint.

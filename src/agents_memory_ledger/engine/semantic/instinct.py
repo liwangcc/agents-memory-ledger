@@ -76,23 +76,31 @@ class Adapted(nn.Module):
     def __init__(self, base, a, b):
         super().__init__()
         self.base = base
+        self.enabled = True
         self.register_buffer("a", a.bfloat16())
         self.register_buffer("b", b.bfloat16())
 
     def forward(self, x):
+        if not self.enabled:
+            return self.base(x)
         return self.base(x) + F.linear(F.linear(x, self.a), self.b)
 
 
 def _attach(model, weights, depth):
     if len(model.model.layers) != 24 or depth not in (4, 24):
         raise ValueError("Unexpected Instinct depth")
+    projections = []
     for i in range(24 - depth, 24):
         for proj in ("gate_proj", "up_proj", "down_proj"):
             key = f"model.layers.{i}.mlp.{proj}"
             a, b = (weights.pop(f"{key}.lora_{letter}.weight") for letter in ("A", "B"))
-            model.set_submodule(key, Adapted(model.get_submodule(key), a, b))
+            projection = Adapted(model.get_submodule(key), a, b)
+            model.set_submodule(key, projection)
+            projections.append(projection)
     if weights:
         raise ValueError("Unexpected LoRA tensors")
+    # Plain references to the registered modules. The sidecar owns the inference lock.
+    model.recall_projections = tuple(projections)
 
 
 def _compact(model, tokenizer, words):

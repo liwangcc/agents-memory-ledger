@@ -23,6 +23,7 @@ Environment overrides:
     SEMANTIC_KEEP_ADAPTER  optional, with the one above: a reminder adapter's directory on the same base; on CUDA
                     /keep is then served
     SEMANTIC_DEVICE cuda, mps or cpu (default: CUDA when present, else CPU; Apple's GPU only when asked for)
+    SEMANTIC_WIDE_HS optional local hs-rerank-1 directory for explicit searches only
 
 Endpoints:
     GET  /health                 readiness, device, indexed fact count, the store's fact count
@@ -34,6 +35,7 @@ Endpoints:
                                  facts in ids and the JUDGE_NEAREST closest; with reading "generic" (and k 0),
                                  the generic reading of the facts in ids only
     POST /keep                   {sentences: [...]} -> for each, the probability that it states something to keep
+    POST /wide                   {query, ids, k, min_trust} -> explicit search, no adapter
 """
 import hashlib
 import json
@@ -56,6 +58,7 @@ SVC = Path(__file__).resolve().parent
 # The managed runtime also launches this file directly with python -I.
 sys.path.insert(0, str(SVC))
 from reranker_prompt import keep_prefix, pair_prefix
+import wide_judge
 DB = Path(os.environ["SEMANTIC_DB"]).resolve()
 MODEL = Path(os.environ.get("SEMANTIC_MODEL", str(SVC / "models" / "bge-m3")))
 CACHE = Path(os.environ.get("SEMANTIC_CACHE", str(SVC / "cache")))
@@ -510,7 +513,7 @@ def score_ids(query, ids, min_trust):
     return [{"fact_id": fid, "strict": score} for fid, score in zip(picked, scores, strict=True)]
 
 
-def rank_and_judge(query, ids, k, min_trust, reading="strict"):
+def rank_and_judge(query, ids, k, min_trust, reading="strict", *, wide=False):
     """The facts in *ids* and the *k* closest by cosine, each with its cosine and its rank among the store's trusted
     facts (0 = closest); the ones the judge read also with its *reading*: the strict one reads the facts in ids and
     the JUDGE_NEAREST closest, the generic one the facts in ids only. A fact without a vector yet has no cosine and no
@@ -533,6 +536,11 @@ def rank_and_judge(query, ids, k, min_trust, reading="strict"):
         order = sorted(cos, key=cos.get, reverse=True)
         rank = {fid: n for n, fid in enumerate(order)}
         picked = list(dict.fromkeys([i for i in ids if i in rows] + order[:k]))
+        if wide:
+            picked = [i for i in picked if rows[i]["trust_score"] >= min_trust]
+            docs = [judge_doc(rows[i]["content"], rows[i]["tags"]) for i in picked]
+            read, values = wide_judge.score(STATE, query, picked, docs, judge_scores)
+            return [{"fact_id": i, "strict": s} for i, s in zip(read, values, strict=True)], len(picked)
         # The judge reads the block and the JUDGE_NEAREST closest; the other close facts go out with their cosine,
         # for the wrapper's pointers.
         nearest = JUDGE_NEAREST.get(STATE["device"], 1) if reading == "strict" else 0
@@ -566,7 +574,8 @@ class Handler(BaseHTTPRequestHandler):
                              "device": STATE["device"], "facts_indexed": len(STATE["vecs"]), "facts": facts,
                              "error": STATE["error"], "store_id": STORE_ID, "judge": STATE["judge"] is not None,
                              "judge_profile": PROFILE if STATE["judge"] is not None else None,
-                             "judge_adapter_sha256": STATE.get("judge_adapter_sha256"), "keep": STATE["keep"]})
+                             "judge_adapter_sha256": STATE.get("judge_adapter_sha256"), "keep": STATE["keep"],
+                             **wide_judge.health(STATE)})
         else:
             self._send(404, {"error": "not found"})
 
@@ -589,6 +598,15 @@ class Handler(BaseHTTPRequestHandler):
                     int(req.get("limit", 8)), float(req.get("min_trust", 0.3)))
                 self._send(200, {"candidates": cands, "embedded": embedded, "facts": total,
                                  "ms": round((time.time() - t0) * 1000, 1)})
+            elif self.path == "/wide":
+                if not STATE.get("wide_profile"):
+                    return self._send(404, {"error": "no wide judge"})
+                ids, k = [int(i) for i in req["ids"]], int(req["k"])
+                if len(ids) > 27 or not 0 <= k <= 60:
+                    return self._send(400, {"error": "invalid wide pool"})
+                out, count = rank_and_judge(str(req["query"]), ids, k, float(req["min_trust"]), wide=True)
+                self._send(200, {"facts": out, "pool": count, "judge_profile": STATE["wide_profile"],
+                                 "judge_adapter_sha256": None, **wide_judge.health(STATE)})
             elif self.path == "/judge":
                 if STATE["judge"] is None:
                     return self._send(404, {"error": "no judge model"})
@@ -647,11 +665,12 @@ def main():
     with ThreadingHTTPServer(("127.0.0.1", PORT), Handler) as srv:
         load_model()
         load_judge()
+        wide_judge.load(STATE, os.environ.get("SEMANTIC_WIDE_HS"), PROFILE, bool(JUDGE), log_failure)
         release()
         note_client(os.environ.get("SEMANTIC_CLIENT_PID"))
         threading.Thread(target=leave_with_clients, args=(srv,), daemon=True).start()
         stop_index = threading.Event()
-        if STATE["ready"] and STATE["judge"] is not None:
+        if STATE["ready"] and (STATE["judge"] is not None or STATE.get("wide_profile")):
             threading.Thread(target=index_in_background, args=(stop_index,), daemon=True).start()
         log(f"listening on 127.0.0.1:{srv.server_port}")
         try:

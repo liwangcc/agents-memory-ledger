@@ -2,6 +2,7 @@
 from collections import Counter
 from pathlib import Path
 import sys
+from unittest.mock import patch
 
 from score_20261218 import (OUT, ROOT, LOCK, RUNS, RUN, DEV, policy, PROFILES, verify_freeze,
                             file_sha, require, load, save, fingerprint)
@@ -67,10 +68,19 @@ def paired(rows, new, old, suite):
 
 
 def main():
-    reg = profile_replay.verified()
+    """Reproduce the frozen routing, including the then-current second-epoch INT8 threshold."""
+    profile_replay.verified()
     spec = verify_freeze()
+    old = spec["models"]["old-instinct-2b-int8"]
+    key = ("instinct-2b-int8", old["model"]["sha256"])
+    require(policy.rule._SHOW[key] == .10 and old["cuts"]["original"] == .20, "unregistered threshold change")
+    with patch.dict(policy.rule._SHOW, {key: old["cuts"]["original"]}):
+        audit_routes(spec)
+
+
+def audit_routes(spec):
     compare = load(OUT / "comparison.json")
-    require(spec["decision_sha256"] == file_sha(Path(policy.rule.__file__))
+    require(profile_replay.matches(policy.rule.__file__, spec["decision_sha256"])
             and compare["frozen_sha256"] == file_sha(LOCK), "frozen rules changed")
     for name, digest in compare["results_sha256"].items():
         require(file_sha(OUT / name) == digest, f"changed report {name}")

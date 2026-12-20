@@ -174,12 +174,14 @@ Agent 写的。
 | `recall.trivial_prompts` | `skip` | `recall` 表示不跳过寒暄和确认 |
 | `recall.unverified_turns` | `recall` | 宿主没说是不是人开的一轮（Codex 的每一轮，没打补丁的 Hermes 里认不出是后台的轮次）照常召回；`refuse` 表示只为宿主担保是人发的消息召回，没打补丁的 Hermes 和 Codex 就不再自动召回（见 [ARCHITECTURE.md](ARCHITECTURE.md#一次召回)） |
 | `recall.semantic_timeout_ms` | `400` | 召回等语义侧车多久，毫秒，最多 7000。CPU 上要调大，见[语义召回](#语义召回) |
-| `recall.explicit_wide` | `false` | `true` 时，模型主动发起的召回（`recall` 工具、命令行 `recall`）让精排读更深的候选，按精排分排序，给出和最高分相近的至多 5 条；提交前的自动召回不变。要精排跑在显卡上，并且这个精排模型在 `engine/semantic/wide_recall.py` 的 `RULES` 里登记过分差，否则和不开一样。一次最多读 57 对（平时 5 到 12 对），比平时慢，数字见 `results/pipeline-20261219/README.md` |
+| `recall.explicit_wide` | `false` | 打开后，`recall` 工具和命令行主动搜索会读更深的候选池，显示与第一名分数相近的至多 5 条。见[主动召回的宽池](#主动召回的宽池) |
 | `models.embedding.mode` | `off` | `local` 表示用本机侧车做语义召回 |
 | `models.embedding.url` | `auto` | 侧车地址，`auto` 是 `http://127.0.0.1:8791`。只接受本机地址 |
 | `models.embedding.command` | 空 | 启动侧车的命令。写了之后由服务启动和停止侧车，见[语义召回](#语义召回) |
 | `models.embedding.model` | `models/bge-m3` | 向量模型目录，服务启动侧车时用 |
 | `models.reranker.enabled` / `model` | `false` / 空 | 复核精排和它的模型目录 |
+| `models.reranker.profile` | `standard` | 0.6B 用 `standard`，Instinct 2B 用 `instinct-2b-int8` 或 `instinct-2b-bf16` |
+| `models.reranker.wide_hs` | 空 | `hs-rerank-1` 本地目录。只在 `recall.explicit_wide = true` 时加载 |
 | `models.reranker.adapter` | 空 | 召回 adapter 的文件（`models/recall-lora/adapter.safetensors`）。写了它，`model` 就要指向官方原版底座，不是合并出来的目录 |
 | `models.reminder.adapter` | 空 | 提醒 adapter 的目录（`models/keep-lora`），和精排共用底座，只在 CUDA 上加载。见[用提醒 adapter 判断要不要提醒](#用提醒-adapter-判断要不要提醒可选要-cuda) |
 | `models.decision.url` | 空 | 决策模型的接口地址，不带末尾的 `/systemone`；空着就不用。只接受 https，或本机的 http。见[用决策模型判断要不要提醒](#用决策模型判断要不要提醒可选) |
@@ -278,6 +280,26 @@ adapter = "C:\\Example\\agents-memory-ledger\\models\\keep-lora"
 - **精排的打分会有很小的数值差**。「原版底座加 adapter」和合并后的模型算出来的分数最多差 0.5，在留出的测试上
   各项指标没有变化。
 - 诊断信息的 `saving.by_adapter` 和日志里的 `reminded=adapter` 是它促成的提醒。
+
+## 主动召回的宽池
+
+先配好[语义召回](#语义召回)。在已有的 `[recall]` 下设置 `explicit_wide = true`，重启服务。默认关闭，不会下载新权重。
+
+| 机器和用途 | 在已有的 `[models.reranker]` 下设置 | 主动搜索 | 自动推送 |
+|---|---|---|---|
+| CUDA，已装 Instinct 2B | 保留 `enabled = true`、原档位、底座和适配器，`wide_hs = ""` | 从同一份 2B 底座读取分数，临时关闭适配器 | 使用登记的适配器 |
+| CUDA，先筛一轮 | 保留上述 2B 配置，改为 `wide_hs = "models/hs-rerank-1"` | hs 读完整池，取前 20 条交给 2B 底座排序 | 使用 2B 适配器 |
+| CPU 或 CUDA，只用 hs | `enabled = false`，`wide_hs = "models/hs-rerank-1"` | hs 直接排序，保留离最高分 6.0 以内的结果 | 沿用未启用精排时的行为 |
+
+0.6B 仍用已标定适配器在 CUDA 上做宽池搜索，`wide_hs` 留空。默认安装的第二轮 2B INT8 推送展示门槛为 0.10。宽池开关不改变推送门槛。
+
+hs 目录相对数据目录或用绝对路径。请自行从 [hindsight-ai/hs-rerank-1 固定版本](https://huggingface.co/hindsight-ai/hs-rerank-1/tree/6bc7caf42bfcd5873ed76309cd0785cb1f550f51) 准备
+`config.json`、`tokenizer_config.json`、`tokenizer.json` 和 `model.safetensors`，侧车逐个核对哈希。手动启动侧车时用 `SEMANTIC_WIDE_HS` 指向该目录。
+俄文搜索可能漏掉相关事实。加载失败、打分异常或超时会回到普通召回。
+
+`agents-memory-ledger status` 的 `semantic` 和侧车 `/health` 中，`wide_profile` 是可用的 2B 底座档位或 `hs-rerank-1`，
+`wide_prefilter` 只在 hs 预筛时为 `hs-rerank-1`。2B 侧车即使开关关闭也会报告底座能力。普通精排看 `judge_profile` 和 `judge_loaded`（健康接口用 `judge`）。
+只用 hs 时普通精排显示未加载。宽池请求 `/wide` 返回的 `judge_adapter_sha256` 为 `null`，普通 `/judge` 返回本次使用的适配器哈希。
 
 ## 语义召回
 

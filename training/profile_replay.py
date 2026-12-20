@@ -11,11 +11,20 @@ from v4_data import file_sha
 REGISTRATION = SPEC / "profile-replay-20261218.json"
 REPLAY_SHA = "723a9fd360da67e09c6a1f4bd322f9501b391e768cf22b0f1511d6a81bf5de55"
 RULE = "src/agents_memory_ledger/engine/semantic/judged_recall.py"
+SIDECAR = SPEC / "profile-replay-20261220.json"
+SIDECAR_SHA = "3555babc888dfcd747ae644ecb6ea69842a32b32dac43f627170a6455e4b4424"
 
 
 def verified():
     require(file_sha(REGISTRATION) == REPLAY_SHA, "profile replay registration changed")
     link = load(REGISTRATION)
+    require(file_sha(SIDECAR) == SIDECAR_SHA, "sidecar replay registration changed")
+    new = load(SIDECAR)
+    require(new["parent"] == REPLAY_SHA and
+            all(link["current"].get(k, v) == v for k, v in new["previous"].items()), "sidecar parent drift")
+    link["previous"] = {**link["current"], **new["previous"]}
+    link["current"].update(new["current"])
+    link["sources"].update(new["sources"])
     for group in ("sources", "current"):
         for name, digest in link[group].items():
             require(file_sha(ROOT / name) == digest, f"profile replay drift: {name}")
@@ -29,8 +38,8 @@ def current_files(recorded):
     """Translate only the reviewed hashes. Unlisted inputs still require exact equality."""
     link = verified()
     result = dict(recorded)
-    for name in recorded.keys() & link["original"].keys():
-        require(recorded[name] in (link["original"][name], link["current"][name]),
+    for name in recorded.keys() & link["current"].keys():
+        require(any(name in link[g] and recorded[name] == link[g][name] for g in ("original", "previous", "current")),
                 f"unknown profile replay origin: {name}")
         result[name] = link["current"][name]
     return result

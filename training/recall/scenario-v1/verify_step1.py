@@ -286,7 +286,8 @@ def main():
     dev = read(CACHE / "history-review-20261214/dev_scores.json")
     hist = read(RUN / "results/gate-history-1797229103809908652.json")
     service = read(RUN / "results/gate-service-1797229653411337700.json")
-    assert cache["rule"] == sha256((SEM / "judged_recall.py").read_bytes()).hexdigest()
+    from profile_replay import matches
+    assert matches(SEM / "judged_recall.py", cache["rule"])
     assert dev["adapter"] == manifest["adapter_sha256"] == hist["candidate_sha256"] == service["candidate_sha256"]
     assert cache["A"] == gate.LEGACY_SHA == hist["baseline_sha256"] == service["baseline_sha256"]
     assert dev["dev_sha"] == manifest["data"]["encoded_rows_sha256"]["dev"]

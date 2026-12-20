@@ -1,0 +1,51 @@
+{
+  "current": {
+    "src/agents_memory_ledger/config.py": "7d7bb8b23630e6a8e71e21c9e6060d058e815eb374aecd155bd6a8970a1e696f",
+    "src/agents_memory_ledger/core.py": "a4fb18af076d48ae3414bdadac73eef6a0899f29a2585747d8f0f7aff0339098",
+    "src/agents_memory_ledger/doctor.py": "cdf5ee22c33628879a331ae1f6853e1648ce70dc1189817c7e8d2c66b39157b5",
+    "src/agents_memory_ledger/engine/semantic/__init__.py": "c7b027c5bdfe9950405423b6113c81d083d221c7a1d07cf87e5d5428bf441dea",
+    "src/agents_memory_ledger/engine/semantic/instinct.py": "e0dff3ade0c77f08ee6a5d6be5b71fc83e4e9a829ba20e52cc8af5135954abb0",
+    "src/agents_memory_ledger/engine/semantic/judged_recall.py": "097efe55d4ef684ed4d18f31649df502839f590a71e31c434bb3d5a8d970c6e7",
+    "src/agents_memory_ledger/engine/semantic/managed_server.py": "355bd6a823d0375f6acfe05ef4a5d3005ad880880417124ca841ef0033dec852",
+    "src/agents_memory_ledger/engine/semantic/wide_judge.py": "f5c8827bed27ed03eb5ca1b05d9f736f1aed4a126a979876f89cfc42a8c644ab",
+    "src/agents_memory_ledger/engine/semantic/wide_recall.py": "aa7c01de9886ac80eefd074bd72a90d973c15bb88dc41ab802896921f69e5428",
+    "src/agents_memory_ledger/sidecar.py": "669e11f9d05bb525a931675668b4708c81575736418abd102efebcaadba86228",
+    "training/recall/scenario-v1/verify_step1.py": "aa3e36fce9c1d62b22a8230590f4b6ae792923bb0fc7a44339677a38aac77017",
+    "training/report_20261218.py": "c5c6c0d4b891e65a253c185dbb891dba16a62b9a1aa8b5b0238a75ae3b4ac5e0",
+    "training/runs/analysis-20261219/challenge.py": "ccd1be717ae54a3023d2da1ba7ae64a5088d109389784e825dd8d451af5df238",
+    "training/runs/analysis-20261219/check_lock.py": "b543030e408ac41aaa5fefe66ce8c0cf66fcc55c0556bcadfe9f9a973a267ee5"
+  },
+  "parent": "723a9fd360da67e09c6a1f4bd322f9501b391e768cf22b0f1511d6a81bf5de55",
+  "previous": {
+    "src/agents_memory_ledger/config.py": "1e6f232fb15a331b300ebfe735728e987bea1990b0940fac433783982fad5dd7",
+    "src/agents_memory_ledger/core.py": "7595390721f1aa5917b01ece4d6a4622650345d7af3d84fa9d031c263b327211",
+    "src/agents_memory_ledger/doctor.py": "84d4a05db89284fba7e1c6f074022f5df80fca8efaf803c30782f8d7020a0706",
+    "src/agents_memory_ledger/engine/semantic/__init__.py": "796111c6e3d9a7c5e75b5673cd16c747e43de1d7cf8417d108e483ab20928009",
+    "src/agents_memory_ledger/engine/semantic/instinct.py": "1336c73d52301ac8bae6bba79c5b9cbe0f662c8e3de08f07a14a151b3e6f64e1",
+    "src/agents_memory_ledger/engine/semantic/judged_recall.py": "e583165bb615d6398aa90b3d688fd273b1a4017065f55e050896ddf47eb1ee4c",
+    "src/agents_memory_ledger/engine/semantic/managed_server.py": "24dedd7c83ba64b7575ed8e8927ee5c9f1229016eac75c3eb877dd648d23aee6",
+    "src/agents_memory_ledger/engine/semantic/wide_recall.py": "bfae85f2f2e15fa16510cabba3bad3da335e16e3c5add20841454b6143e97f3e",
+    "src/agents_memory_ledger/sidecar.py": "10ee7f81858608ee0463fdda23a82ab9904d74c2123c57b457d7827189db227b",
+    "training/recall/scenario-v1/verify_step1.py": "8ee60ed2299e46b2b50c28015a35f0f72ed5455339492ae5f730507301fe87c6",
+    "training/report_20261218.py": "fa13ba9f7cd23d73ac6464ddb58ee95bb9001b0298844010352bf7525574eade",
+    "training/runs/analysis-20261219/challenge.py": "9e6c26ec2cbc4794c1522a217512dac04518ecc2cee95ad4d6f6173e5db60e41",
+    "training/runs/analysis-20261219/check_lock.py": "9a9c9c3bda5b8285c4987d64dce429b47a734c3d455d49243a5e16db9d3400ca"
+  },
+  "sources": {
+    "results/recall-candidates-20261218/frozen.json": "0c368aec8a252e527c92e63e6a90c70eab5ab7f198459a093b5b300cbc25af55",
+    "results/recall-challenge-20261219/frozen.json": "9f4b25f056a6aef6b912ff1a95a44468222d5f3dc2bce6e35a6b147a9d836911",
+    "results/recall-challenge-20261219/verified.json": "ff02eef8f0c02d52f8205ee5f03eb1058212e28114811131f6dcfa5f5d7f1ad6",
+    "training/recall/scenario-v1/b1/selection-lock-3080-20261218.json": "59c6d118f8ffc172adae22b82c63faf0ff897695aee11626d90d788f881276d2",
+    "training/recall/scenario-v1/b1/selection-lock-3080.json": "b53dceb87233f6482f7c48f1361b2997474035007e45b09ff7a0d86e8621f652",
+    "training/recall/scenario-v1/b1/selection-lock-4060-20261218.json": "228f50c9f68f348c2f111173dcff6ca73ada082460b91be59397d44b33c5f32f",
+    "training/recall/scenario-v1/b1/selection-lock-r2.json": "d20f9a6cec39bbb6adffb6ae9016c05975c4cb06afaffa9bc882e719c1502ca0",
+    "training/recall/scenario-v1/b1/selection-lock.json": "915aef1a2b521cf5922d7ad2d427634e0c7ec0c3ab74e66619818cd852292ca8",
+    "training/recall/scenario-v1/b2/selection-lock-4060-20261218.json": "ab428468a7ce95a408829f63384acfcf264551cd7898b2467b76a40e4ca386b0",
+    "training/recall/scenario-v1/b2/selection-lock-4060.json": "0743acc9b83b43604656afaa6dafd29cd1430b02f90b1932a7e2de93ccaaae53",
+    "training/recall/scenario-v1/stage-b2-20261214.json": "bd66c293cad42cdd7f57039e37a0004ed938f4a152201dac54d00000d5d08789",
+    "training/recall/scenario-v1/step1-audit.json": "f4478ef9c4086ae1f1131a442f463063a98ed653091b7ae78249f6de9bd6a346",
+    "training/recall_policy_20261218.py": "09b7f26c4b203ddfd9f7bbfea40c37aabf42342f959ce389170bbf071cb8a742",
+    "training/runs/analysis-20261219/replay.py": "e39eb6c7c1c0c7bc7940edfce6f9832214963f50bdb9e7fc2fe6656ceec07f6f",
+    "training/score_20261218.py": "6ee1a90952dbd5d42b3d612e2ba233e6f4a32a8b97c7ed20b36e8a771d5bded5"
+  }
+}

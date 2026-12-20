@@ -84,6 +84,9 @@ def state(config: Config, process: subprocess.Popen | None = None) -> dict:
             "reminder_loaded": bool(answer.get("keep"))}
     if answer.get("judge_profile") in ("standard", "instinct-2b-bf16", "instinct-2b-int8"):
         seen["judge_profile"] = answer["judge_profile"]
+    if answer.get("wide_profile") in ("hs-rerank-1", "instinct-2b-bf16", "instinct-2b-int8"):
+        seen["wide_profile"] = answer["wide_profile"]
+        seen["wide_prefilter"] = "hs-rerank-1" if answer.get("wide_prefilter") == "hs-rerank-1" else None
     if answer.get("store_id") != ours["store_id"]:
         return {"state": "foreign", **seen}
     if answer.get("ok") is not True:
@@ -223,8 +226,10 @@ def start(config: Config) -> subprocess.Popen | None:
                "SEMANTIC_CACHE": str(config.data_dir / "sidecar-cache"), "SEMANTIC_CLIENT_PID": str(os.getpid()),
                "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"}
     # Never inherit another store's choice of model, precision or adapters.
-    for key in ("JUDGE_MODEL", "JUDGE_ADAPTER", "JUDGE_PROFILE", "KEEP_MODEL", "KEEP_ADAPTER"):
+    for key in ("JUDGE_MODEL", "JUDGE_ADAPTER", "JUDGE_PROFILE", "KEEP_MODEL", "KEEP_ADAPTER", "WIDE_HS"):
         environ.pop("SEMANTIC_" + key, None)
+    if config.values["recall"]["explicit_wide"] and reranker["wide_hs"]:
+        environ["SEMANTIC_WIDE_HS"] = str(config.file(reranker["wide_hs"]))
     if reranker["enabled"] and reranker["model"]:
         environ["SEMANTIC_JUDGE_MODEL"] = str(config.file(reranker["model"]))
         environ["SEMANTIC_JUDGE_PROFILE"] = reranker["profile"]

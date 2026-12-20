@@ -487,7 +487,7 @@ class Memory:
         if not (provider.semantic_on and provider.judge_on):
             return None
         health = provider.judge_status()
-        if not (health.get("ok") and health.get("judge")):
+        if not (health.get("ok") and (health.get("judge") or health.get("wide_profile"))):
             return None
         try:
             return int(self._send("/sync", {"limit": _INDEX_NOW}, provider.sidecar_timeout)["remaining"])
@@ -503,13 +503,15 @@ class Memory:
             return {"lexical": "ran", "semantic": "off", "judge": "off"}, ""
         answered = {route: not failure for route, failure in watch.requests}
         late = any(failure == "TimeoutError" for route, failure in watch.requests if route != "/health")
-        outcome = watch.outcome if provider.judge_on else None
+        # A standalone wide judge is enabled only inside an explicit prefetch.
+        judged = provider.judge_on or watch.outcome == "ran"
+        outcome = watch.outcome if judged else None
         found = answered.get("/candidates")  # None: this message was not worth the lookup, or the judge decided
         if found or outcome == "ran":
             semantic = "ran"
         else:
             semantic = "failed" if found is False or outcome in ("failed", "unavailable") else "skipped"
-        if not provider.judge_on:
+        if not judged:
             judge = "off"
         else:
             judge = outcome if outcome in ("ran", "skipped") else "failed" if outcome else "skipped"

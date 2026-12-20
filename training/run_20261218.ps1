@@ -11,7 +11,7 @@ if ((Get-Location).Path -ne 'C:\aiprojects\agents-memory-ledger') { throw 'Wrong
 $pinned = @{
     'training\recall_20261218.py' = '29220E1FE0E1F7F06457586F69E7F99576C768272EA0C2039189319352A669D2'
     'training\fit_20261218.py' = '69E3E83AEA1421729E29F04DCA4E7EBA5B8CC9E2A0E90AD5D432017F1AA08307'
-    'training\run_20261218.sh' = '74B9151CD090615445690032F615A787893288C9C50E5D9641411F3626F60610'
+    'training\run_20261218.sh' = 'C436D2D6FDCF4E567820325AF37434252079BC7C657821F560822B7530CF415E'
 }
 foreach ($file in $pinned.Keys) {
     if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $pinned[$file]) { throw "Changed file $file" }
@@ -59,7 +59,8 @@ if ($Action -eq 'Verify') {
 }
 if ($Action -eq 'Check') {
     Invoke-RecallStage -Options @('check')
-    foreach ($size in @('0.6b','2b')) { Invoke-RecallStage -Options @('ready',$size) }
+    # Original output directories already exist on the training host. Check the recipes read-only.
+    foreach ($size in @('0.6b','2b')) { Invoke-RecallStage -Options @('preflight',$size) }
     Write-Output 'CHECK OK'
     return
 }

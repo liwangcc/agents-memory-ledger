@@ -1,4 +1,5 @@
 """Confirm the failed input-hash check was repaired without changing any experimental choices."""
+from hashlib import sha256
 from challenge import DEST, HERE, LOCK, ROOT, file_sha, load, require, sources
 
 initial = DEST / "frozen.json"
@@ -15,9 +16,9 @@ for name, old, new in [
     path = HERE / name
     key = path.relative_to(ROOT).as_posix()
     first = HERE / "initial" / name
-    require(before["sources"].pop(key) == file_sha(first) and after["sources"].pop(key) == file_sha(path),
+    historical = first.read_bytes().replace(old.encode(), new.encode())
+    require(before["sources"].pop(key) == file_sha(first) and after["sources"].pop(key) == sha256(historical).hexdigest(),
             "manifest mismatch")
-    require(first.read_bytes().count(old.encode()) == 1 and
-            first.read_bytes().replace(old.encode(), new.encode()) == path.read_bytes(), "unexpected edits")
+    require(first.read_bytes().count(old.encode()) == 1, "unexpected edits")
 require(before == after, "freeze changed")
 print("SAME POLICY", file_sha(LOCK))

@@ -9,6 +9,7 @@ export PATH=$home/toolkit/bin:$PATH LD_LIBRARY_PATH=/usr/lib/wsl/lib:/root/daily
 py=$home/venv/bin/python
 case "$1" in
   check) export CUDA_VISIBLE_DEVICES=-1; exec "$py" -X utf8 -u training/new_fit.py check ;;
+  preflight) exec "$py" -X utf8 -u -c 'import sys; sys.path.insert(0,"training"); import fit_20261218 as fit; fit.prepare(sys.argv[1]); print("PREFLIGHT OK",sys.argv[1])' "$2" ;;
   probe) shift; exec "$py" -X utf8 -u training/recall_20261218.py "$@" ;;
   train|verify|ready) exec "$py" -X utf8 -u training/fit_20261218.py "$@" ;;
   *) echo 'expected check, probe, ready, train or verify' >&2; exit 2 ;;

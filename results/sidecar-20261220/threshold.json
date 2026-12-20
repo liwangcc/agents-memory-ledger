@@ -1,0 +1,108 @@
+{
+  "adapter": "3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2",
+  "cuts": {
+    "0.1": {
+      "tasks": {
+        "all5": 16,
+        "answerable": 24,
+        "confused_rows": 0,
+        "found5": 17,
+        "hit5": 16,
+        "multi": 1,
+        "multi_all": 1,
+        "noise_rows": 0,
+        "nontarget_full": 5,
+        "rows": 36,
+        "targets": 25,
+        "targets_in_full": 17,
+        "unrelated_full": 0,
+        "wrong_full_answerable": 5,
+        "wrong_pointers": 0
+      },
+      "tasks_without_t12": {
+        "all5": 15,
+        "answerable": 23,
+        "confused_rows": 0,
+        "found5": 16,
+        "hit5": 15,
+        "multi": 1,
+        "multi_all": 1,
+        "noise_rows": 0,
+        "nontarget_full": 5,
+        "rows": 35,
+        "targets": 24,
+        "targets_in_full": 16,
+        "unrelated_full": 0,
+        "wrong_full_answerable": 5,
+        "wrong_pointers": 0
+      },
+      "test": {
+        "all5": 151,
+        "answerable": 165,
+        "found5": 166,
+        "hit5": 153,
+        "multi": 15,
+        "multi_all": 13,
+        "noise_rows": 20,
+        "nontarget_full": 43,
+        "rows": 360,
+        "targets": 180,
+        "targets_in_full": 166,
+        "wrong_full_answerable": 23,
+        "wrong_pointers": 3
+      }
+    },
+    "0.2": {
+      "tasks": {
+        "all5": 13,
+        "answerable": 24,
+        "confused_rows": 0,
+        "found5": 14,
+        "hit5": 13,
+        "multi": 1,
+        "multi_all": 1,
+        "noise_rows": 0,
+        "nontarget_full": 3,
+        "rows": 36,
+        "targets": 25,
+        "targets_in_full": 14,
+        "unrelated_full": 0,
+        "wrong_full_answerable": 3,
+        "wrong_pointers": 0
+      },
+      "tasks_without_t12": {
+        "all5": 12,
+        "answerable": 23,
+        "confused_rows": 0,
+        "found5": 13,
+        "hit5": 12,
+        "multi": 1,
+        "multi_all": 1,
+        "noise_rows": 0,
+        "nontarget_full": 3,
+        "rows": 35,
+        "targets": 24,
+        "targets_in_full": 13,
+        "unrelated_full": 0,
+        "wrong_full_answerable": 3,
+        "wrong_pointers": 0
+      },
+      "test": {
+        "all5": 144,
+        "answerable": 165,
+        "found5": 157,
+        "hit5": 146,
+        "multi": 15,
+        "multi_all": 11,
+        "noise_rows": 11,
+        "nontarget_full": 29,
+        "rows": 360,
+        "targets": 180,
+        "targets_in_full": 157,
+        "wrong_full_answerable": 18,
+        "wrong_pointers": 6
+      }
+    }
+  },
+  "source": "d5792d275b934d3579bedb0348e3e222979a5a270613401ae783334d5d2ef0d0"
+}

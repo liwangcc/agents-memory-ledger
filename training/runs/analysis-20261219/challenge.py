@@ -9,6 +9,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path[:0] = [str(ROOT / "training"), str(ROOT / "src"), str(ROOT / "benchmarks")]
 import score_20261218 as sc
+import profile_replay
 import fixtures_20261218 as fx
 from scenario_keywords import load, save, require
 from v4_data import file_sha
@@ -116,14 +117,19 @@ def sources():
              ROOT / "src/agents_memory_ledger/engine/semantic/__init__.py",
              sc.OUT / "keyword-audit/public.py", sc.OUT / "keyword-audit/paired.py",
              ROOT / "src/agents_memory_ledger/engine/holographic/screen.py"]
-    return {path.relative_to(ROOT).as_posix(): file_sha(path) for path in names}
+    current = {path.relative_to(ROOT).as_posix(): file_sha(path) for path in names}
+    if LOCK.exists():
+        frozen = load(LOCK)["sources"]
+        require(profile_replay.current_files(frozen) == current, "challenge source drift")
+        return frozen
+    return current
 
 
 def develop():
     require(file_sha(sc.LOCK) == PARENT, "parent drift")
     spec = load(sc.LOCK)
     require(spec["policy_sha256"] == file_sha(Path(POLICY.__file__)) and
-            spec["decision_sha256"] == file_sha(Path(POLICY.rule.__file__)), "rule drift")
+            profile_replay.matches(POLICY.rule.__file__, spec["decision_sha256"]), "rule drift")
     path = sc.DEV / (PROFILE + ".json")
     require(file_sha(path) == spec["profiles"][PROFILE]["input_sha256"][PROFILE], "scores drift")
     raw = load(path)

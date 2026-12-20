@@ -1,4 +1,4 @@
-"""Wide recall: the layout of a recall the model asked for itself (source "explicit"), with a CUDA judge.
+"""Wide recall: the layout of a recall the model asked for itself (source "explicit"), with a measured judge.
 
 Recall before a turn pushes facts nobody asked for, so judged_recall shows one only when the judge is nearly sure
 and the fact is the closest of the store or shares the message's words. A recall the model asked for is a search:
@@ -13,8 +13,7 @@ facts, and the ones close to the best are shown.
 
 Provider is the engine's provider with this layout added: it behaves as its parent unless the engine was given
 semantic_wide, the host says the recall is one the model asked for, and the sidecar's judge is one RULES knows.
-The sidecar is asked through the routes it already serves: one /judge for the ranks, then scores_only /judge
-requests for the facts that one did not read. Whatever fails here leaves the parent's layout to decide.
+The /wide route reads the complete pool under one lock. Older sidecars and standard judges use /judge. Whatever fails here leaves the parent's layout to decide.
 
 Every constant was measured on 2026-12-19 with BGE-M3 on the public LoCoMo and LongMemEval libraries
 (results/pipeline-20261219): diagnostic sets, not a blind test.
@@ -51,6 +50,8 @@ RULES = {
     # on the product's own pools: -1.5 took one of 72 on LongMemEval (its two facts read -1.75 and -1.81). At -2.5
     # the 30 LongMemEval questions without an answer in the store get 78 facts instead of 133.
     ("instinct-2b-bf16", None): (3.0, -2.5),
+    ("instinct-2b-int8", None): (3.0, -2.5),  # results/sidecar-20261220/calibrate.json
+    ("hs-rerank-1", None): (6.0, None),
     # Qwen3-Reranker-0.6B with the adapter this package ships (models/recall-lora), then with the 2026-12-18
     # third-epoch one
     ("standard", "5cbe35ca4e4d38bc4dcbdfc607f1e7b8d12d59f9b73cde74e7eef1569e12bde8"): (5.5, None),
@@ -60,9 +61,9 @@ TIMEOUT = 5.0  # seconds for all its requests: 2B reads about 35 pairs a second 
 CHUNK = 16  # facts a scores_only request: the sidecar reads under one lock, another session's turn gets in between
 
 
-def dense_budget(facts: int) -> int:
+def dense_budget(facts: int, maximum: int = DENSE_MAX) -> int:
     """How many of the closest facts the judge reads in a store of *facts* facts."""
-    return max(0, min(facts, max(DENSE_MIN, min(DENSE_MAX, round(DENSE_SHARE * facts)))))
+    return max(0, min(facts, max(DENSE_MIN, min(maximum, round(DENSE_SHARE * facts)))))
 
 
 def rule_of(said: dict) -> tuple | None:
@@ -97,6 +98,11 @@ class Provider(SemanticHolographicProvider):
     def __init__(self, config=None):
         super().__init__(config=config)
         self._wide = _orig.is_truthy_value((config or {}).get("semantic_wide", False))
+        self._wide_hs = _orig.is_truthy_value((config or {}).get("semantic_wide_hs", False))
+
+    @property
+    def judge_on(self):
+        return self._judge or (self._wide_hs and getattr(self._turn, "wide", False))
 
     def prefetch(self, query: str, *, session_id: str = "", lexical_only: bool = False, wide: bool = False) -> str:
         self._turn.wide = wide and self._wide
@@ -108,25 +114,48 @@ class Provider(SemanticHolographicProvider):
     def _judge_block(self, query: str, key: str, turn: int, candidates: list, out: tuple, state: dict) -> tuple:
         # a search needs one word that carries meaning, not a turn's two: the model sends "FK28 口径", not a sentence
         if getattr(self._turn, "wide", False) and _orig.embeddings.worth_asking(query, before_turn=False):
-            health = self._judge_status()
-            rule = rule_of(health)
-            # a pair costs seconds on a CPU: there, while the sidecar starts, and with a judge whose scale was not
-            # measured, the parent's layout decides
-            if rule and health.get("ok") and health.get("judge") and health.get("device") == "cuda":
-                if not self._worth(query, out[0]):  # _judged brought the index up only for a turn's lookup
-                    self.observer.judging()
-                try:
-                    return self._wide_block(query, key, turn, candidates, out, state, rule)
-                except Exception as e:  # noqa: BLE001 - the parent asks the sidecar itself and answers for its failures
-                    logger.debug("holographic-semantic: wide recall left to the usual layout (%s)", lifecycle.failed(e))
+            try:
+                health = self._judge_status()
+                profile = health.get("wide_profile")
+                if health.get("ok") and self._available(health, profile):
+                    if not self._worth(query, out[0]):
+                        self.observer.judging()
+                    return self._wide_block(query, key, turn, candidates, out, state, health)
+            except Exception as e:  # noqa: BLE001 - never pause the ordinary judge for an optional search
+                logger.debug("holographic-semantic: using ordinary layout (%s)", lifecycle.failed(e))
+        if not self._judge:
+            return out
         return super()._judge_block(query, key, turn, candidates, out, state)
 
-    def _wide_block(self, query: str, key: str, turn: int, candidates: list, out: tuple, state: dict,
-                    rule: tuple) -> tuple:
-        facts, by_meaning = out
-        base = [f["fact_id"] for f in facts]
-        words = [f["fact_id"] for f in candidates[:LEXICAL]]
-        depth = dense_budget(self._store.count_facts())
+    def _available(self, health, profile):
+        if profile == "hs-rerank-1":
+            return self._wide_hs and not self._judge and health.get("device") in ("cpu", "cuda")
+        if not (self._judge and health.get("judge") and health.get("device") == "cuda"):
+            return False
+        if profile:
+            return (profile == health.get("judge_profile") and (profile, None) in RULES
+                    and health.get("wide_adapter_sha256", "") is None
+                    and health.get("wide_prefilter") == ("hs-rerank-1" if self._wide_hs else None))
+        return not self._wide_hs and rule_of(health) is not None
+
+    def _wide_scores(self, query, ids, depth, health):
+        answer = self._sidecar("/wide", {"query": query, "ids": list(dict.fromkeys(ids)), "k": depth,
+                                         "min_trust": self._sem_min_trust}, TIMEOUT)
+        if (answer.get("judge_profile") != health["wide_profile"] or answer.get("judge_adapter_sha256", "") is not None
+                or answer.get("wide_prefilter") != health.get("wide_prefilter")):
+            self._judge_health_until = 0.0
+            raise ValueError("wide judge changed")
+        rows, count = answer["facts"], answer["pool"]
+        if (type(count) is not int or not len(set(ids)) <= count <= len(set(ids)) + depth
+                or len(rows) != (min(count, 20) if health.get("wide_prefilter") else count)
+                or any(type(f["fact_id"]) is not int or type(f["strict"]) not in (int, float)
+                       or not math.isfinite(f["strict"]) for f in rows)
+                or len({f["fact_id"] for f in rows}) != len(rows)
+                or (not health.get("wide_prefilter") and not set(ids) <= {f["fact_id"] for f in rows})):
+            raise ValueError("incomplete wide readings")
+        return rows
+
+    def _legacy(self, query, base, words, depth, rule):
         deadline = time.monotonic() + max(self._sem_timeout, TIMEOUT)
         answer = self._sidecar("/judge", {"query": query, "ids": list(dict.fromkeys(base + words)), "k": depth,
                                           "min_trust": self._sem_min_trust}, deadline - time.monotonic())
@@ -152,6 +181,23 @@ class Provider(SemanticHolographicProvider):
                 rows += more
         except Exception as e:  # noqa: BLE001 - what the judge has read so far is laid out
             logger.debug("holographic-semantic: wide recall read fewer facts (%s)", lifecycle.failed(e))
+        return rows
+
+    def _wide_block(self, query, key, turn, candidates, out, state, health):
+        facts, by_meaning = out
+        base = [f["fact_id"] for f in facts]
+        cascade = health.get("wide_prefilter") == "hs-rerank-1"
+        if cascade:
+            # The ordinary word pool stops at 15. Ask the same retriever for 20 for this search alone.
+            candidates = self._retriever.search(query, min_trust=self._min_trust, limit=20)
+        words = [f["fact_id"] for f in candidates[:20 if cascade else LEXICAL]]
+        depth = dense_budget(self._store.count_facts(), 60 if cascade else DENSE_MAX)
+        if health.get("wide_profile"):
+            rule = RULES[health["wide_profile"], None]
+            rows = self._wide_scores(query, base + words, depth, health)
+        else:
+            rule = rule_of(health)
+            rows = self._legacy(query, base, words, depth, rule)
         known = {f["fact_id"]: f for f in [*candidates, *facts]}
 
         def fact(fact_id: int):  # a fact neither the block nor the word candidates hold, read once

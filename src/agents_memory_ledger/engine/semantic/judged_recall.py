@@ -27,10 +27,11 @@ _STRICT, _WORDS, _CLOSEST, _BIAS = 0.5502, 0.5578, 2.3547, -2.1772  # round2/mod
 # KEEP was 0.03: a fact sharing one name with a message stayed though the judge found it off it. The word stream
 # already counts in the probability (words); on J-dev, KEEP = ADD cut the noise rows from 32 to 11 (docs/SAVING-SCOPE.md)
 ADD, KEEP = 0.2, 0.2
-# December 18 development calibration. An older adapter on the same profile retains ADD and KEEP.
+# Only the measured profile and adapter pairs override ADD and KEEP.
 _STANDARD_E3 = "53e70963711ddb679c20f45237bbbbe7419def57bbf5fee1f59448be04c22228"
 _INSTINCT_E3 = "db39cba3acb750d7c20de26e97455668d32105022afe242c70142392b902e01e"
 _SHOW = {("standard", _STANDARD_E3): .05,
+         ("instinct-2b-int8", "3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2"): .10,
          ("instinct-2b-bf16", _INSTINCT_E3): .50,
          ("instinct-2b-int8", _INSTINCT_E3): .55}
 # Until 2026-12-12 the two closest by cosine were listed whatever the judge found, after a second (generic) reading.

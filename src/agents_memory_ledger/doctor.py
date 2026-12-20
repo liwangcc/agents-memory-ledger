@@ -274,6 +274,10 @@ def _models(config, note) -> None:
                                           "started, or was set after the service started. Recall is lexical only.",
              f"{restart}; if it stays, agents-memory-ledger logs")
     elif state in ("ready", "indexing"):
+        if config.values["recall"]["explicit_wide"] and reranker["wide_hs"] and (
+                seen.get("wide_prefilter" if reranker["enabled"] else "wide_profile") != "hs-rerank-1"):
+            note("models.reranker.wide_hs", "warning", "The sidecar did not load hs-rerank-1 for explicit search.",
+                 restart if managed else by_hand)
         if reranker["enabled"] and not seen.get("judge_loaded"):
             note("models.reranker", "warning", "The reranker is on, but the sidecar runs without a judge model: recall "
                                                f"goes without it. What the sidecar printed is in {output}.",

@@ -525,7 +525,7 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
         self._turn.lexical_only = lexical_only or bool(secret_in(query))
         can_ask = self._sem_enabled and bool(query) and not self._turn.lexical_only
         # judged recall decides inside the base's layout, before the base remembers what it showed
-        self._turn.state = {} if can_ask and self._judge else None
+        self._turn.state = {} if can_ask and self.judge_on else None
         try:
             base = super().prefetch(query, session_id=session_id)
             state = self._turn.state or {}
@@ -602,7 +602,8 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
             except (OSError, ValueError):
                 health = {}
             self._judge_health = health
-            ttl = _JUDGE_HEALTH_TTL if health.get("ok") and health.get("judge") else _JUDGE_RECHECK
+            ready = health.get("ok") and (health.get("judge") or health.get("wide_profile"))
+            ttl = _JUDGE_HEALTH_TTL if ready else _JUDGE_RECHECK
             self._judge_health_until = time.monotonic() + ttl
         return self._judge_health
 
