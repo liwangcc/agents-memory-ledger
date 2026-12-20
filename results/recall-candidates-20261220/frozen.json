@@ -1,0 +1,38 @@
+{
+ "plan": "bcdab66d79e656cf9d9347e4af1f26afdee3321c52824f9408c0962e4a7c0a70",
+ "profiles": {
+  "bf16": {
+   "calibration_sha256": "2222981ceff1842018a5c3285c2fe5c914efd1226f2a022d630042ee94ca75d1",
+   "cuts": {
+    "budget": 0.45,
+    "primary": 0.45,
+    "quiet": null,
+    "recall_floor": 0.25
+   }
+  },
+  "int8": {
+   "calibration_sha256": "8b7be28e0e8c31a1f5c1bda25c6985effd692ad351bcfd148e281e2b1d4b0776",
+   "cuts": {
+    "budget": 0.45,
+    "primary": 0.45,
+    "quiet": null,
+    "recall_floor": 0.22
+   }
+  }
+ },
+ "scripts": {
+  "choose.py": "d172138f505f038d8416eb5d2d992899ccf3afc0306c46fdcd06ff13312f9884",
+  "score_group.py": "11082fa47952e0de40cbeeaeb03468042c526aef8b0b4c7d5b82e50e0a240245"
+ },
+ "selection": "49b7b7763aa40b0a932a92c833a270c8ce188fd99c62d7c204ace437b091183f",
+ "winner": {
+  "arm": "G2",
+  "epoch": 3,
+  "hit1": 147,
+  "loss": 0.0626207286526751,
+  "mrr": 1.0,
+  "path": "training/runs/judge-instinct-2b-20261220-2/epoch-3/instinct.safetensors",
+  "sha256": "72d677fa7f8fa6e5fc3bb16217a4750d8a4ab0f3d152eed0aaf2eb0eb7b82172",
+  "value": 0.9937379271347325
+ }
+}
