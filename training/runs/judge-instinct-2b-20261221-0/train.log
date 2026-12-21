@@ -1,0 +1,80 @@
+L0 {'gpu': 'NVIDIA GeForce RTX 3080', 'python': '3.12.3', 'versions': {'torch': '2.9.1+cu128', 'transformers': '5.24.0', 'peft': '0.18.1', 'triton': '3.5.1', 'tokenizers': '0.23.3', 'accelerate': '1.16.0', 'numpy': '2.5.5', 'safetensors': '0.8.0'}, 'torch_build': '2.9.1+cu128', 'cuda': '12.8', 'kernels': {'flash-linear-attention': {'version': '0.6.1', 'implementation': 'fla.ops.gated_delta_rule.chunk.chunk_gated_delta_rule'}, 'causal-conv1d': {'version': '1.7.0', 'implementation': 'causal_conv1d.causal_conv1d_interface.causal_conv1d_fn'}}, 'total_mib': 10239.5} {'alpha': 16, 'dropout': 0, 'epochs': 3, 'grad_accum': 1, 'gradient_checkpointing': True, 'init': 'fresh', 'logits_to_keep': 1, 'lr': 0.0002, 'max_tokens': 512, 'micro_batch': 16, 'optimizer': 'AdamW', 'precision': 'bf16', 'rank': 16, 'readings': ['strict'], 'schedule': 'constant', 'seed': 0, 'target_modules': ['gate_proj', 'up_proj', 'down_proj'], 'version': 'judge-20261221-v1', 'warmup': 0, 'weight_decay': 0, 'data': 'new_only', 'note': 'Diagnostic only (new train groups only, no old data). Trained 3 epochs; epoch 3 reported on dev and Gates 1-3 (paired vs base and vs frozen winner), never selected or deployed.', 'run': 'judge-instinct-2b-20261221-0', 'selectable': False, 'steps': 2808, 'w_group': 0.25, 'w_kl': 0, 'w_pair': 0}
+
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/320 [00:00<01:11,  4.47it/s]
+Loading weights:  23%|██▎       | 73/320 [00:00<00:00, 283.02it/s]
+Loading weights:  44%|████▍     | 142/320 [00:00<00:00, 427.16it/s]
+Loading weights:  64%|██████▍   | 206/320 [00:00<00:00, 497.20it/s]
+Loading weights:  87%|████████▋ | 279/320 [00:00<00:00, 572.67it/s]
+Loading weights: 100%|██████████| 320/320 [00:00<00:00, 468.96it/s]
+/home/<remote>/bench-20261216/venv/lib/python3.12/site-packages/transformers/modeling_utils.py:3204: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+/home/<remote>/bench-20261216/venv/lib/python3.12/site-packages/transformers/modeling_utils.py:3312: FutureWarning: `is_gradient_checkpointing` is deprecated and will be removed in v6. Use `is_activation_checkpointing` instead.
+  warnings.warn(
+LoRA modules per language layer: [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+gradients {'finite': 144, 'nonzero_B': 72, 'min_B_norm': 0.4302403926849365, 'max_B_norm': 2.8919906616210938}
+epoch 1/3 batch 1/936 seen 16/14976 loss 6.146457 norm 10.495658 elapsed 4.4s
+epoch 1/3 batch 100/936 seen 1600/14976 loss 0.161709 norm 2.546414 elapsed 90.0s
+epoch 1/3 batch 200/936 seen 3200/14976 loss 0.032063 norm 0.626681 elapsed 174.2s
+epoch 1/3 batch 300/936 seen 4800/14976 loss 0.268348 norm 1.753028 elapsed 264.1s
+epoch 1/3 batch 400/936 seen 6400/14976 loss 0.003238 norm 0.063463 elapsed 352.4s
+epoch 1/3 batch 500/936 seen 8000/14976 loss 0.011220 norm 0.330924 elapsed 437.4s
+epoch 1/3 batch 600/936 seen 9600/14976 loss 1.105551 norm 7.766464 elapsed 520.9s
+epoch 1/3 batch 700/936 seen 11200/14976 loss 0.010773 norm 0.305715 elapsed 604.5s
+epoch 1/3 batch 800/936 seen 12800/14976 loss 0.128486 norm 2.377689 elapsed 690.1s
+epoch 1/3 batch 900/936 seen 14400/14976 loss 0.001679 norm 0.033664 elapsed 776.5s
+epoch 1/3 batch 936/936 seen 14976/14976 loss 0.281940 norm 1.230833 elapsed 807.4s
+saved and reloaded 1 {'n': 100, 'passed': True, 'max_absolute_difference': 0.0}
+gradients {'finite': 144, 'nonzero_B': 72, 'min_B_norm': 0.001649327576160431, 'max_B_norm': 0.04219933599233627}
+epoch 2/3 batch 1/936 seen 16/14976 loss 0.012367 norm 0.208696 elapsed 876.8s
+epoch 2/3 batch 100/936 seen 1600/14976 loss 0.285391 norm 2.922565 elapsed 961.9s
+epoch 2/3 batch 200/936 seen 3200/14976 loss 0.002990 norm 0.062953 elapsed 1047.7s
+epoch 2/3 batch 300/936 seen 4800/14976 loss 0.015822 norm 0.594907 elapsed 1132.6s
+epoch 2/3 batch 400/936 seen 6400/14976 loss 0.237172 norm 1.271442 elapsed 1217.1s
+epoch 2/3 batch 500/936 seen 8000/14976 loss 0.011853 norm 0.154954 elapsed 1304.4s
+epoch 2/3 batch 600/936 seen 9600/14976 loss 0.075658 norm 4.690949 elapsed 1390.0s
+epoch 2/3 batch 700/936 seen 11200/14976 loss 0.006561 norm 0.247577 elapsed 1477.3s
+epoch 2/3 batch 800/936 seen 12800/14976 loss 0.008377 norm 0.459526 elapsed 1561.1s
+epoch 2/3 batch 900/936 seen 14400/14976 loss 0.015035 norm 0.718939 elapsed 1644.7s
+epoch 2/3 batch 936/936 seen 14976/14976 loss 0.001802 norm 0.066936 elapsed 1675.1s
+saved and reloaded 2 {'n': 100, 'passed': True, 'max_absolute_difference': 0.0}
+gradients {'finite': 144, 'nonzero_B': 72, 'min_B_norm': 0.01827683299779892, 'max_B_norm': 0.6143447756767273}
+epoch 3/3 batch 1/936 seen 16/14976 loss 0.141896 norm 3.182250 elapsed 1744.7s
+epoch 3/3 batch 100/936 seen 1600/14976 loss 0.001144 norm 0.014484 elapsed 1830.5s
+epoch 3/3 batch 200/936 seen 3200/14976 loss 0.042447 norm 2.186877 elapsed 1920.8s
+epoch 3/3 batch 300/936 seen 4800/14976 loss 0.010714 norm 0.222013 elapsed 2011.0s
+epoch 3/3 batch 400/936 seen 6400/14976 loss 0.197526 norm 0.841785 elapsed 2101.5s
+epoch 3/3 batch 500/936 seen 8000/14976 loss 0.053827 norm 0.893963 elapsed 2192.2s
+epoch 3/3 batch 600/936 seen 9600/14976 loss 0.163685 norm 3.191420 elapsed 2283.8s
+epoch 3/3 batch 700/936 seen 11200/14976 loss 0.001225 norm 0.053428 elapsed 2375.1s
+epoch 3/3 batch 800/936 seen 12800/14976 loss 0.412787 norm 2.759767 elapsed 2465.5s
+epoch 3/3 batch 900/936 seen 14400/14976 loss 0.003508 norm 0.080819 elapsed 2556.3s
+epoch 3/3 batch 936/936 seen 14976/14976 loss 0.082346 norm 5.318390 elapsed 2588.9s
+saved and reloaded 3 {'n': 100, 'passed': True, 'max_absolute_difference': 0.0}
+
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/320 [00:00<01:12,  4.39it/s]
+Loading weights:  23%|██▎       | 75/320 [00:00<00:00, 286.48it/s]
+Loading weights:  46%|████▌     | 146/320 [00:00<00:00, 432.56it/s]
+Loading weights:  66%|██████▌   | 210/320 [00:00<00:00, 498.48it/s]
+Loading weights:  90%|████████▉ | 287/320 [00:00<00:00, 583.62it/s]
+Loading weights: 100%|██████████| 320/320 [00:00<00:00, 466.57it/s]
+fresh reload 1 {'passed': True, 'n': 100, 'max_absolute_difference': 0.0}
+
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/320 [00:00<01:14,  4.30it/s]
+Loading weights:  23%|██▎       | 74/320 [00:00<00:00, 278.99it/s]
+Loading weights:  44%|████▍     | 141/320 [00:00<00:00, 413.89it/s]
+Loading weights:  64%|██████▍   | 206/320 [00:00<00:00, 489.60it/s]
+Loading weights:  87%|████████▋ | 279/320 [00:00<00:00, 565.76it/s]
+Loading weights: 100%|██████████| 320/320 [00:00<00:00, 460.89it/s]
+fresh reload 2 {'passed': True, 'n': 100, 'max_absolute_difference': 0.0}
+
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/320 [00:00<01:14,  4.30it/s]
+Loading weights:  24%|██▍       | 76/320 [00:00<00:00, 285.32it/s]
+Loading weights:  46%|████▌     | 146/320 [00:00<00:00, 430.30it/s]
+Loading weights:  66%|██████▌   | 211/320 [00:00<00:00, 500.40it/s]
+Loading weights:  89%|████████▉ | 286/320 [00:00<00:00, 575.66it/s]
+Loading weights: 100%|██████████| 320/320 [00:00<00:00, 464.72it/s]
+fresh reload 3 {'passed': True, 'n': 100, 'max_absolute_difference': 0.0}

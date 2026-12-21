@@ -1,0 +1,26 @@
+{
+  "arm": "L0",
+  "epochs": [
+    {
+      "adapter_sha256": "bca43d88d41d5f8f700adca21d3b5f8e02ffb8e259dc6a06bd85807349874c70",
+      "arm": "L0",
+      "dev_groups": 183,
+      "dev_hit1": 174,
+      "dev_mrr": 0.9740437158469946,
+      "epoch": 3,
+      "old_hit1": 145,
+      "old_loss": 0.16574294311694054,
+      "old_mrr": 0.9931972789115646,
+      "role": "diagnostic",
+      "scores_sha256": "5a0bd982ce42f59d3be5ecc11f9c2f149aa74666f56f0d1d33a817b00404bc9b",
+      "selection_score": 1.9506667004468652,
+      "tag": "L0-e3"
+    }
+  ],
+  "frozen_sha256": "755431d40a24c66d1ae5f2b746c10dea2f034984f09d0ba07b048e3ef8d49d42",
+  "manifest_sha256": "78f6012c7680dc2510c577dc750b3b6f22f9d29f4bab51a2c088cbe444bab6e5",
+  "regression": true,
+  "role": "diagnostic",
+  "selected_epoch": null,
+  "selection_sha256": "b22d68598902d21034ed4270be847d47f10a53d8aa2fc24bb8c8956eaac72fd5"
+}

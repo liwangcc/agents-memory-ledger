@@ -1,0 +1,44 @@
+{
+  "diagnostic_L0": {
+    "adapter_sha256": "bca43d88d41d5f8f700adca21d3b5f8e02ffb8e259dc6a06bd85807349874c70",
+    "arm": "L0",
+    "dev_groups": 183,
+    "dev_hit1": 174,
+    "dev_mrr": 0.9740437158469946,
+    "epoch": 3,
+    "old_hit1": 145,
+    "old_loss": 0.16574294311694054,
+    "old_mrr": 0.9931972789115646,
+    "path": "training/runs/judge-instinct-2b-20261221-0/epoch-3/instinct.safetensors",
+    "role": "diagnostic",
+    "run": "judge-instinct-2b-20261221-0",
+    "scores_sha256": "5a0bd982ce42f59d3be5ecc11f9c2f149aa74666f56f0d1d33a817b00404bc9b",
+    "selectable": false,
+    "selection_score": 1.9506667004468652,
+    "tag": "L0-e3"
+  },
+  "plan_sha256": "edbe65e74f85143b0bd9262f3671e4ac0bbefc34de8bb6df3ec3bc2a190aa92e",
+  "scripts": {
+    "eval_dev.py": "6ad342ef7ccd6f98853b46f6990f3b5acd4428bf178a9825f99279f03a36fc6d",
+    "fit_long.py": "7d32b6f0cb36113bb313dd87b99adcf93656bb57420daeae2344cccd93ca175b",
+    "plan_long.py": "9c59b67c0e06ae6a16273358f8a1c8d6d211d1a0adef074956aa58f27a94030d"
+  },
+  "selection_sha256": "b22d68598902d21034ed4270be847d47f10a53d8aa2fc24bb8c8956eaac72fd5",
+  "winner": {
+    "adapter_sha256": "9306cdae6e6b4a60f175fe898dbceb3b5c68da82fccd9d8bbe645228d88dfd8a",
+    "arm": "L2",
+    "dev_groups": 183,
+    "dev_hit1": 173,
+    "dev_mrr": 0.965223851979676,
+    "epoch": 1,
+    "old_hit1": 143,
+    "old_loss": 0.05019458335367227,
+    "old_mrr": 0.9863945578231292,
+    "path": "training/runs/judge-instinct-2b-20261221-2/epoch-1/instinct.safetensors",
+    "role": "candidate",
+    "run": "judge-instinct-2b-20261221-2",
+    "scores_sha256": "3210bad07cd895ace1cb64be7cfa7ac4a8d510563846cfc625f99e1540a57f79",
+    "selection_score": 1.946598951467438,
+    "tag": "L2-e1"
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "epochs": [
+    {
+      "consistency": {
+        "max_absolute_difference": 0.0,
+        "n": 100,
+        "passed": true
+      },
+      "epoch": 1,
+      "files": {
+        "adapter_config.json": "d52a66184ee7fdebde4137050eeb1c91740fef89eb617b6e4d117d6eccd075b9",
+        "adapter_model.safetensors": "e290dfb57e7675836fca267aeb55f44f318aebf4959f826204e811eba1b0717a",
+        "instinct.safetensors": "6bba8d9b2c35bf5c2d38fba5e9372259245d6c2b028a621fef220cd554168835",
+        "internal.json": "709a798f1c20d03656fb650fe2f798f9034c48d50724e81718c5e0e2325faf33"
+      },
+      "fresh_reload": {
+        "max_absolute_difference": 0.0,
+        "n": 100,
+        "passed": true
+      },
+      "metrics": {
+        "by_task": {
+          "judge": {
+            "errors_by_kind": {
+              "attribute": 11,
+              "boundary": 6,
+              "conditional": 9,
+              "cross": 2,
+              "d": 10,
+              "general": 8,
+              "generic": 36,
+              "i": 9,
+              "implicit": 22,
+              "m": 21,
+              "plain": 18,
+              "scenario-v1": 34,
+              "t": 20,
+              "task": 31,
+              "term": 5,
+              "twohop": 10
+            },
+            "false_positives": 6,
+            "hits": 193,
+            "log_loss": 0.20067567770929237,
+            "n": 3339,
+            "positives": 439
+          }
+        },
+        "correct": 3087,
+        "log_loss": 0.20067567770929237,
+        "n": 3339
+      },
+      "pairs": 14976,
+      "steps": 936
+    },
+    {
+      "consistency": {
+        "max_absolute_difference": 0.0,
+        "n": 100,
+        "passed": true
+      },
+      "epoch": 2,
+      "files": {
+        "adapter_config.json": "d52a66184ee7fdebde4137050eeb1c91740fef89eb617b6e4d117d6eccd075b9",
+        "adapter_model.safetensors": "be284cbb5ee69d52469e1cb16a320382aeed8fd5f95bdb2d723e10e54df27066",
+        "instinct.safetensors": "87bc17d5fd858998c06ce0d96868f537b92a12022146ad63d8c7c97937074b76",
+        "internal.json": "5d4d65218f483aee53b40cf5a2057e2631fd626abdbf513491c932f986e9fc56"
+      },
+      "fresh_reload": {
+        "max_absolute_difference": 0.0,
+        "n": 100,
+        "passed": true
+      },
+      "metrics": {
+        "by_task": {
+          "judge": {
+            "errors_by_kind": {
+              "attribute": 7,
+              "boundary": 6,
+              "conditional": 6,
+              "cross": 2,
+              "d": 2,
+              "general": 5,
+              "generic": 24,
+              "i": 7,
+              "implicit": 14,
+              "m": 9,
+              "plain": 13,
+              "scenario-v1": 31,
+              "t": 17,
+              "task": 21,
+              "term": 5,
+              "twohop": 9
+            },
+            "false_positives": 23,
+            "hits": 284,
+            "log_loss": 0.15381073991441896,
+            "n": 3339,
+            "positives": 439
+          }
+        },
+        "correct": 3161,
+        "log_loss": 0.15381073991441896,
+        "n": 3339
+      },
+      "pairs": 14976,
+      "steps": 936
+    },
+    {
+      "consistency": {
+        "max_absolute_difference": 0.0,
+        "n": 100,
+        "passed": true
+      },
+      "epoch": 3,
+      "files": {
+        "adapter_config.json": "d52a66184ee7fdebde4137050eeb1c91740fef89eb617b6e4d117d6eccd075b9",
+        "adapter_model.safetensors": "2e4c0c1436f945465be01a6137f65582ce53b7d05f2076d4ac880d7f14dadbbc",
+        "instinct.safetensors": "bca43d88d41d5f8f700adca21d3b5f8e02ffb8e259dc6a06bd85807349874c70",
+        "internal.json": "035c8a053e9d0a9019e977f0b20773f599ead8528d2a87c932f9629e8ae9c06a"
+      },
+      "fresh_reload": {
+        "max_absolute_difference": 0.0,
+        "n": 100,
+        "passed": true
+      },
+      "metrics": {
+        "by_task": {
+          "judge": {
+            "errors_by_kind": {
+              "attribute": 6,
+              "boundary": 7,
+              "conditional": 5,
+              "cross": 3,
+              "d": 1,
+              "general": 5,
+              "generic": 25,
+              "i": 8,
+              "implicit": 14,
+              "m": 8,
+              "plain": 15,
+              "scenario-v1": 37,
+              "t": 16,
+              "task": 26,
+              "term": 5,
+              "twohop": 8
+            },
+            "false_positives": 24,
+            "hits": 274,
+            "log_loss": 0.16585048826554438,
+            "n": 3339,
+            "positives": 439
+          }
+        },
+        "correct": 3150,
+        "log_loss": 0.16585048826554438,
+        "n": 3339
+      },
+      "pairs": 14976,
+      "steps": 936
+    }
+  ],
+  "selected_epoch": null
+}

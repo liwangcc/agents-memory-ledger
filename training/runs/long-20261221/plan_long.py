@@ -443,8 +443,11 @@ def export_train_zip() -> None:
         "new_fit.py", "new_recall.py", "task_recall.py", "v4_data.py", "profile_replay.py",
     ):
         bundle_files.append((f"training/{name}", tr_dir / name))
-    for name in ("reranker_prompt.py", "instinct.py", "managed_server.py", "wide_judge.py"):
+    for name in ("reranker_prompt.py", "instinct.py", "managed_server.py", "wide_judge.py", "judged_recall.py"):
         bundle_files.append((f"src/agents_memory_ledger/engine/semantic/{name}", sem_dir / name))
+    pkg_dir = ROOT / "src/agents_memory_ledger"
+    for name in ("__init__.py", "deciding.py", "keeping.py", "user_input.py"):
+        bundle_files.append((f"src/agents_memory_ledger/{name}", pkg_dir / name))
 
     manifest = {rel: sha_file(path) for rel, path in bundle_files}
     manifest_bytes = json.dumps(manifest, indent=2, sort_keys=True).encode("utf-8") + b"\n"

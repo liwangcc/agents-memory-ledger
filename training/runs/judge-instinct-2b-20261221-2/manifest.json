@@ -1,0 +1,306 @@
+{
+  "size": "2b",
+  "run_id": "judge-instinct-2b-20261221-2",
+  "recipe": "judge-20261221-v1",
+  "task": "judge",
+  "arm": "L2",
+  "model": {
+    "layers": 24,
+    "params": 9437184,
+    "repo": "srpone/zoowork-instinct-reranker-2b",
+    "revision": "37e8252adbae8b5c3cf41d8195a031f5d2da0398",
+    "sha256": "9d1a9edc371dd1dd1b067c1302c99122b70132cb1e7d7db029047508c8028a26",
+    "targets": [
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "words": [
+      2083,
+      9405
+    ]
+  },
+  "prompt_sha256": {
+    "generic": "530d14b8bd99d766dfcb63b6f55032c0207b9f1ee457ec40d4009f55e83c8620",
+    "keep": "ce003777cd2d189fd4e232c82a5118ce6aeeb1135a09109d0308845570b2d5d4",
+    "strict": "b9b57ba86281fd6353c428648d4687f373665904e5051aecf876b2dbe31b72b2"
+  },
+  "environment": {
+    "gpu": "NVIDIA GeForce RTX 3080",
+    "python": "3.12.3",
+    "versions": {
+      "torch": "2.9.1+cu128",
+      "transformers": "5.24.0",
+      "peft": "0.18.1",
+      "triton": "3.5.1",
+      "tokenizers": "0.23.3",
+      "accelerate": "1.16.0",
+      "numpy": "2.5.5",
+      "safetensors": "0.8.0"
+    },
+    "torch_build": "2.9.1+cu128",
+    "cuda": "12.8",
+    "kernels": {
+      "flash-linear-attention": {
+        "version": "0.6.1",
+        "implementation": "fla.ops.gated_delta_rule.chunk.chunk_gated_delta_rule"
+      },
+      "causal-conv1d": {
+        "version": "1.7.0",
+        "implementation": "causal_conv1d.causal_conv1d_interface.causal_conv1d_fn"
+      }
+    },
+    "total_mib": 10239.5
+  },
+  "hyperparameters": {
+    "alpha": 16,
+    "dropout": 0,
+    "epochs": 3,
+    "grad_accum": 1,
+    "gradient_checkpointing": true,
+    "init": "fresh",
+    "logits_to_keep": 1,
+    "lr": 0.0002,
+    "max_tokens": 512,
+    "micro_batch": 16,
+    "optimizer": "AdamW",
+    "precision": "bf16",
+    "rank": 16,
+    "readings": [
+      "strict"
+    ],
+    "schedule": "constant",
+    "seed": 0,
+    "target_modules": [
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "version": "judge-20261221-v1",
+    "warmup": 0,
+    "weight_decay": 0,
+    "data": "old+new",
+    "kl_tie_rule": "all items tied for max base score in chunk must be positive (order-invariant)",
+    "run": "judge-instinct-2b-20261221-2",
+    "selectable": true,
+    "steps": 8517,
+    "w_group": 0.25,
+    "w_kl": 0.25,
+    "w_pair": 0
+  },
+  "plan_sha256": "edbe65e74f85143b0bd9262f3671e4ac0bbefc34de8bb6df3ec3bc2a190aa92e",
+  "data_hashes": {
+    "encoded_rows": {
+      "full_train": "6982816ae869e2c734db6882fa3d1400d4299843349669f122435e9b940b8a73",
+      "new_dev": "98d7ecee1cbce8b2bc0475108fb8af25159838e36b6a4e5b518bd6568646bb43",
+      "new_train": "c9d61f7eacce395ef37713b39f82d9c55d619510774408693f1fe3208ef1721d",
+      "old_dev": "6c347311a083d223db1bfa7cab88309b00d0c78f0a2abbafb3a714b5bde4f994",
+      "old_train": "f4ec5bce2d446f6d9c8d160adf4e1f6735df6e978fa5abcc361d4fd0e939bb57"
+    },
+    "groups_jsonl": "0cb1b18dc85bcba1ce91d490e5de27b9d577bf983607667635d66f734bcccbe9",
+    "old_base_scores": "27218f24ae38403ecaad44b3963fcc8aaac4365f36f65dac1b19d88cf27a7384",
+    "train_encoded": "936db27e2187c6e59af9ce7cc4d4a81e9452135223113cd1154d2308b1083007"
+  },
+  "batch_plan": [
+    {
+      "batches": {
+        "2": 1,
+        "16": 2838
+      },
+      "epoch": 1,
+      "kl_active_chunks": 2185,
+      "ranked_chunks": 2347,
+      "sha256": "ef080a6fae40d8212de0963ea004785040658785fb724fa994db200f1859edfd",
+      "steps": 2839
+    },
+    {
+      "batches": {
+        "2": 1,
+        "16": 2838
+      },
+      "epoch": 2,
+      "kl_active_chunks": 2185,
+      "ranked_chunks": 2347,
+      "sha256": "d2d3812c50a7abf62f1e5dea9aa34a409fd961f9e5994a90f3e621685aa68de0",
+      "steps": 2839
+    },
+    {
+      "batches": {
+        "2": 1,
+        "16": 2838
+      },
+      "epoch": 3,
+      "kl_active_chunks": 2183,
+      "ranked_chunks": 2347,
+      "sha256": "ca7a97493a0baec7b0ba7d8cce5f89f65d5658cc82e8024b5f7fdb25c30413f2",
+      "steps": 2839
+    }
+  ],
+  "free_before_load_mib": 9302,
+  "trainer": "training/runs/long-20261221/fit_long.py",
+  "trainer_sha256": "7d32b6f0cb36113bb313dd87b99adcf93656bb57420daeae2344cccd93ca175b",
+  "fit_group_sha256": "114b996748045e52ef1ddfaf6f58deb15e5ce59446f61186f44fd3a6effa6eee",
+  "rental_cost_usd": 0,
+  "status": "awaiting_selection",
+  "optimizer_steps": 8517,
+  "selected_epoch": null,
+  "checkpoints": [
+    {
+      "epoch": 1,
+      "metrics": {
+        "log_loss": 0.05021213382106807,
+        "correct": 3292,
+        "n": 3339,
+        "by_task": {
+          "judge": {
+            "n": 3339,
+            "log_loss": 0.05021213382106807,
+            "hits": 406,
+            "positives": 439,
+            "false_positives": 14,
+            "errors_by_kind": {
+              "d": 2,
+              "m": 1,
+              "i": 6,
+              "t": 6,
+              "task": 4,
+              "generic": 1,
+              "implicit": 2,
+              "cross": 1,
+              "boundary": 1,
+              "attribute": 3,
+              "scenario-v1": 10,
+              "plain": 5,
+              "general": 2,
+              "conditional": 2,
+              "term": 1
+            }
+          }
+        }
+      },
+      "files": {
+        "adapter_model.safetensors": "4791e7987f4ccb1915b64e8a5e104f0378e63c16a487b75784240e2d2aa03a34",
+        "adapter_config.json": "413a743d13c821710ca3a4774016c2695e6b8260df1594e7f5bbe8e0a4b764e6",
+        "internal.json": "5e421387e2a81a3f247f40524efbe3c79778f1daefea18ac0e9a3cadd0a47d23",
+        "instinct.safetensors": "9306cdae6e6b4a60f175fe898dbceb3b5c68da82fccd9d8bbe645228d88dfd8a"
+      },
+      "pairs": 45410,
+      "steps": 2839,
+      "consistency": {
+        "n": 100,
+        "passed": true,
+        "max_absolute_difference": 0.0
+      },
+      "fresh_reload": {
+        "passed": true,
+        "n": 100,
+        "max_absolute_difference": 0.0
+      }
+    },
+    {
+      "epoch": 2,
+      "metrics": {
+        "log_loss": 0.07693524264315338,
+        "correct": 3251,
+        "n": 3339,
+        "by_task": {
+          "judge": {
+            "n": 3339,
+            "log_loss": 0.07693524264315338,
+            "hits": 431,
+            "positives": 439,
+            "false_positives": 80,
+            "errors_by_kind": {
+              "d": 14,
+              "m": 2,
+              "i": 12,
+              "t": 18,
+              "u": 1,
+              "task": 3,
+              "implicit": 1,
+              "attribute": 4,
+              "cross": 2,
+              "boundary": 1,
+              "generic": 1,
+              "scenario-v1": 25,
+              "general": 2,
+              "plain": 1,
+              "twohop": 1
+            }
+          }
+        }
+      },
+      "files": {
+        "adapter_model.safetensors": "83a5106a6aa49d30acdb58f3cbd4c873eb7afe3e286074732874573f9cf966c6",
+        "adapter_config.json": "413a743d13c821710ca3a4774016c2695e6b8260df1594e7f5bbe8e0a4b764e6",
+        "internal.json": "1284188a0d166b113a9d643b1dcb2515af9ee21e8acfdd2b85c56b01495ded6d",
+        "instinct.safetensors": "b1733140b03d805fc4d2b46ac822e8bf82ddda24b7523fb05295954fc23005dc"
+      },
+      "pairs": 45410,
+      "steps": 2839,
+      "consistency": {
+        "n": 100,
+        "passed": true,
+        "max_absolute_difference": 0.0
+      },
+      "fresh_reload": {
+        "passed": true,
+        "n": 100,
+        "max_absolute_difference": 0.0
+      }
+    },
+    {
+      "epoch": 3,
+      "metrics": {
+        "log_loss": 0.04574968272819443,
+        "correct": 3290,
+        "n": 3339,
+        "by_task": {
+          "judge": {
+            "n": 3339,
+            "log_loss": 0.04574968272819443,
+            "hits": 401,
+            "positives": 439,
+            "false_positives": 11,
+            "errors_by_kind": {
+              "d": 2,
+              "i": 5,
+              "t": 5,
+              "m": 2,
+              "task": 4,
+              "implicit": 3,
+              "attribute": 3,
+              "boundary": 1,
+              "scenario-v1": 13,
+              "general": 2,
+              "plain": 7,
+              "conditional": 2
+            }
+          }
+        }
+      },
+      "files": {
+        "adapter_model.safetensors": "f4c318d575afd44ec965067655f4b8328b01c50d310e58bf6f5d74ed6e6388a0",
+        "adapter_config.json": "413a743d13c821710ca3a4774016c2695e6b8260df1594e7f5bbe8e0a4b764e6",
+        "internal.json": "4f798a350895edc6a5f24e2335ead46c2f30d71bb5695bfff01ab4ba70d0ddb2",
+        "instinct.safetensors": "ed190871d9f828a43de1413d1bea96d78df4550f00e0f211677c987674646e89"
+      },
+      "pairs": 45410,
+      "steps": 2839,
+      "consistency": {
+        "n": 100,
+        "passed": true,
+        "max_absolute_difference": 0.0
+      },
+      "fresh_reload": {
+        "passed": true,
+        "n": 100,
+        "max_absolute_difference": 0.0
+      }
+    }
+  ],
+  "train_peak_mib": 4922.083984375,
+  "train_peak_reserved_mib": 5510.0,
+  "dev_sha256": "990ade4f603d0e42fe6c22b359149e73bd09224fe37199a6c259b30bc5e062a2",
+  "elapsed_seconds": 8166.891570056998
+}

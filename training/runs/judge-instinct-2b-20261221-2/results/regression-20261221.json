@@ -1,0 +1,1749 @@
+{
+  "base_4060_check": {
+    "fixed": {
+      "lme": {
+        "L0_bf16_vs_4060_base": {
+          "full": {
+            "gained": 0,
+            "lost": 0,
+            "net": 0,
+            "p": 1.0
+          },
+          "hit1": {
+            "gained": 10,
+            "lost": 1,
+            "net": 9,
+            "p": 0.01171875
+          },
+          "hit5": {
+            "diff": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "gained": 0,
+            "lost": 0,
+            "net": 0,
+            "p": 1.0
+          },
+          "mrr": [
+            0.061342592592592594,
+            0.017361111111111112,
+            0.1076388888888889
+          ]
+        },
+        "total": {
+          "extra": 224,
+          "found": 136,
+          "full": 66,
+          "hit1": 53,
+          "hit5": 71,
+          "latest": 67,
+          "mrr": 0.8564814814814814,
+          "n": 72
+        },
+        "winner_bf16_vs_4060_base": {
+          "full": {
+            "gained": 0,
+            "lost": 0,
+            "net": 0,
+            "p": 1.0
+          },
+          "hit1": {
+            "gained": 8,
+            "lost": 1,
+            "net": 7,
+            "p": 0.0390625
+          },
+          "hit5": {
+            "diff": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "gained": 0,
+            "lost": 0,
+            "net": 0,
+            "p": 1.0
+          },
+          "mrr": [
+            0.04861111111111111,
+            0.009259259259259257,
+            0.09027777777777779
+          ]
+        }
+      },
+      "locomo": {
+        "L0_bf16_vs_4060_base": {
+          "full": {
+            "gained": 7,
+            "lost": 7,
+            "net": 0,
+            "p": 1.0
+          },
+          "hit1": {
+            "gained": 59,
+            "lost": 94,
+            "net": -35,
+            "p": 0.005802740347174351
+          },
+          "hit5": {
+            "diff": [
+              0.0019646365422396855,
+              -0.0026195153896529143,
+              0.006548788474132285
+            ],
+            "gained": 8,
+            "lost": 5,
+            "net": 3,
+            "p": 0.5810546875
+          },
+          "mrr": [
+            -0.01321763807029033,
+            -0.022287710106963544,
+            -0.0041582078148875825
+          ]
+        },
+        "total": {
+          "extra": 6266,
+          "found": 1369,
+          "full": 992,
+          "hit1": 1022,
+          "hit5": 1210,
+          "latest": 0,
+          "mrr": 0.722178563632395,
+          "n": 1527
+        },
+        "winner_bf16_vs_4060_base": {
+          "full": {
+            "gained": 7,
+            "lost": 6,
+            "net": 1,
+            "p": 1.0
+          },
+          "hit1": {
+            "gained": 48,
+            "lost": 81,
+            "net": -33,
+            "p": 0.004649695813417675
+          },
+          "hit5": {
+            "diff": [
+              0.0006548788474132286,
+              -0.003929273084479371,
+              0.005239030779305829
+            ],
+            "gained": 7,
+            "lost": 6,
+            "net": 1,
+            "p": 1.0
+          },
+          "mrr": [
+            -0.012311722331368697,
+            -0.020683529796987555,
+            -0.003929273084479371
+          ]
+        }
+      }
+    },
+    "wide": {
+      "lme": {
+        "L0_bf16_vs_4060_base": {
+          "full": {
+            "gained": 0,
+            "lost": 1,
+            "net": -1,
+            "p": 1.0
+          },
+          "hit1": {
+            "gained": 11,
+            "lost": 2,
+            "net": 9,
+            "p": 0.0224609375
+          },
+          "hit5": {
+            "diff": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "gained": 0,
+            "lost": 0,
+            "net": 0,
+            "p": 1.0
+          },
+          "mrr": [
+            0.0625,
+            0.011574074074074073,
+            0.11342592592592594
+          ]
+        },
+        "total": {
+          "extra": 217,
+          "found": 143,
+          "full": 71,
+          "hit1": 52,
+          "hit5": 72,
+          "latest": 71,
+          "mrr": 0.8541666666666666,
+          "n": 72
+        },
+        "winner_bf16_vs_4060_base": {
+          "full": {
+            "gained": 0,
+            "lost": 0,
+            "net": 0,
+            "p": 1.0
+          },
+          "hit1": {
+            "gained": 10,
+            "lost": 1,
+            "net": 9,
+            "p": 0.01171875
+          },
+          "hit5": {
+            "diff": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "gained": 0,
+            "lost": 0,
+            "net": 0,
+            "p": 1.0
+          },
+          "mrr": [
+            0.06481481481481483,
+            0.023148148148148147,
+            0.1111111111111111
+          ]
+        }
+      },
+      "locomo": {
+        "L0_bf16_vs_4060_base": {
+          "full": {
+            "gained": 21,
+            "lost": 42,
+            "net": -21,
+            "p": 0.011141407415305074
+          },
+          "hit1": {
+            "gained": 83,
+            "lost": 122,
+            "net": -39,
+            "p": 0.007799358592169569
+          },
+          "hit5": {
+            "diff": [
+              -0.01309757694826457,
+              -0.022920759659463,
+              -0.0032743942370661427
+            ],
+            "gained": 19,
+            "lost": 39,
+            "net": -20,
+            "p": 0.011928139715763175
+          },
+          "mrr": [
+            -0.021218074656188603,
+            -0.032492905479153025,
+            -0.009647456887142563
+          ]
+        },
+        "total": {
+          "extra": 6069,
+          "found": 1566,
+          "full": 1111,
+          "hit1": 1062,
+          "hit5": 1327,
+          "latest": 0,
+          "mrr": 0.7669941060903734,
+          "n": 1527
+        },
+        "winner_bf16_vs_4060_base": {
+          "full": {
+            "gained": 21,
+            "lost": 21,
+            "net": 0,
+            "p": 1.0
+          },
+          "hit1": {
+            "gained": 75,
+            "lost": 100,
+            "net": -25,
+            "p": 0.06933702412999165
+          },
+          "hit5": {
+            "diff": [
+              -0.0045841519318926,
+              -0.012442698100851343,
+              0.0032743942370661427
+            ],
+            "gained": 16,
+            "lost": 23,
+            "net": -7,
+            "p": 0.3367836351899314
+          },
+          "mrr": [
+            -0.01286836935166994,
+            -0.02293249290547915,
+            -0.002401222440515171
+          ]
+        }
+      }
+    }
+  },
+  "diagnostic_L0": {
+    "adapter_sha256": "bca43d88d41d5f8f700adca21d3b5f8e02ffb8e259dc6a06bd85807349874c70",
+    "arm": "L0",
+    "dev_groups": 183,
+    "dev_hit1": 174,
+    "dev_mrr": 0.9740437158469946,
+    "epoch": 3,
+    "old_hit1": 145,
+    "old_loss": 0.16574294311694054,
+    "old_mrr": 0.9931972789115646,
+    "path": "training/runs/judge-instinct-2b-20261221-0/epoch-3/instinct.safetensors",
+    "role": "diagnostic",
+    "run": "judge-instinct-2b-20261221-0",
+    "scores_sha256": "5a0bd982ce42f59d3be5ecc11f9c2f149aa74666f56f0d1d33a817b00404bc9b",
+    "selectable": false,
+    "selection_score": 1.9506667004468652,
+    "tag": "L0-e3"
+  },
+  "frozen_sha256": "755431d40a24c66d1ae5f2b746c10dea2f034984f09d0ba07b048e3ef8d49d42",
+  "gates": {
+    "L0-bf16": {
+      "all_three_passed": false,
+      "binding": false,
+      "extra_fraction": 0.7031813709412922,
+      "lme_fixed_auroc": 0.8611111111111112,
+      "passed": [
+        false,
+        false,
+        false
+      ],
+      "ranking": {
+        "fixed": {
+          "hit1": false,
+          "hit5": true,
+          "mrr": false
+        },
+        "wide": {
+          "hit1": false,
+          "hit5": false,
+          "mrr": false
+        }
+      },
+      "significantly_better_than_base": [
+        "fixed/lme/hit1 (net=+11, p=0.0009766)",
+        "fixed/lme/mrr (diff=+0.07523, CI=[0.03472, 0.12037])",
+        "wide/lme/hit1 (net=+9, p=0.02246)",
+        "wide/lme/mrr (diff=+0.06250, CI=[0.01157, 0.11343])"
+      ]
+    },
+    "winner-bf16": {
+      "all_three_passed": false,
+      "binding": true,
+      "extra_fraction": 0.7019104084321476,
+      "lme_fixed_auroc": 0.8849537037037037,
+      "passed": [
+        false,
+        false,
+        false
+      ],
+      "ranking": {
+        "fixed": {
+          "hit1": false,
+          "hit5": true,
+          "mrr": false
+        },
+        "wide": {
+          "hit1": false,
+          "hit5": true,
+          "mrr": false
+        }
+      },
+      "significantly_better_than_base": [
+        "fixed/lme/hit1 (net=+9, p=0.01172)",
+        "fixed/lme/mrr (diff=+0.06250, CI=[0.02083, 0.10880])",
+        "wide/lme/hit1 (net=+9, p=0.01172)",
+        "wide/lme/mrr (diff=+0.06481, CI=[0.02315, 0.11111])"
+      ]
+    },
+    "winner-int8": {
+      "all_three_passed": false,
+      "binding": false,
+      "extra_fraction": 0.6995722277064824,
+      "lme_fixed_auroc": 0.8863425925925926,
+      "passed": [
+        false,
+        false,
+        false
+      ],
+      "ranking": {
+        "fixed": {
+          "hit1": false,
+          "hit5": true,
+          "mrr": false
+        },
+        "wide": {
+          "hit1": false,
+          "hit5": false,
+          "mrr": false
+        }
+      },
+      "significantly_better_than_base": [
+        "fixed/lme/hit1 (net=+8, p=0.02148)",
+        "fixed/lme/mrr (diff=+0.05556, CI=[0.01389, 0.09954])",
+        "wide/lme/hit1 (net=+10, p=0.006348)",
+        "wide/lme/mrr (diff=+0.07176, CI=[0.02778, 0.12037])"
+      ]
+    }
+  },
+  "score_hashes": {
+    "L0-bf16-fixed.json": "2ab04f2c5c29a056dba76eeb0d5a4d7b51603a542ffae718be771abd10fb9ef2",
+    "L0-bf16-wide.json": "8bf722ca0a8ccb9bdf3803faaceb942a32d811ceede85056c79f81f58c6f1bce",
+    "base-bf16-fixed.json": "179e9a6ce4942ab13a14167e6876b0cd4d796097ed05278610f9d605dfe11ac2",
+    "base-bf16-wide.json": "ff0681d13ab350db38f4f2ed037a209ac236ab7a03cce0a5382b824a66d2dadb",
+    "winner-bf16-fixed.json": "e888f8670b2c4a5d558162f6a4bfd7c0f558becb8d22d84bb289c5120ec15b65",
+    "winner-bf16-wide.json": "8ff04e80e0ca5814e8ceaa429f95435cbb1e42f809a68e148b854fe3909e43ab",
+    "winner-int8-fixed.json": "3ebe8576aa34ef35c335e4dfd32dfc291ea3a4f0d2360d2d4fd1dcbb3c1467f2",
+    "winner-int8-wide.json": "ec1871ec74dc2df59bb6cf0ea5c06ab3ee2938dd0ac595cc0cb5a8d0de8be3e7"
+  },
+  "stages": {
+    "fixed": {
+      "lme": {
+        "L0-bf16": {
+          "device": {
+            "device": "NVIDIA GeForce RTX 3080",
+            "elapsed_seconds": 325.98,
+            "load_seconds": 5.93,
+            "peak_allocated_mib": 2870.63,
+            "peak_reserved_mib": 3424.0
+          },
+          "top": {
+            "auroc": 0.8611111111111112,
+            "negatives": 30,
+            "pairs": 2160,
+            "positives": 72,
+            "ties": 18,
+            "wins": 1851
+          },
+          "total": {
+            "extra": 224,
+            "found": 136,
+            "full": 66,
+            "hit1": 62,
+            "hit5": 71,
+            "latest": 67,
+            "mrr": 0.917824074074074,
+            "n": 72
+          },
+          "vs_base": {
+            "full": {
+              "gained": 0,
+              "lost": 0,
+              "net": 0,
+              "p": 1.0
+            },
+            "hit1": {
+              "gained": 11,
+              "lost": 0,
+              "net": 11,
+              "p": 0.0009765625
+            },
+            "hit5": {
+              "diff": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "gained": 0,
+              "lost": 0,
+              "net": 0,
+              "p": 1.0
+            },
+            "mrr": [
+              0.07523148148148148,
+              0.034722222222222224,
+              0.12037037037037039
+            ]
+          },
+          "vs_winner": {
+            "full": {
+              "gained": 0,
+              "lost": 0,
+              "net": 0,
+              "p": 1.0
+            },
+            "hit1": {
+              "gained": 3,
+              "lost": 1,
+              "net": 2,
+              "p": 0.625
+            },
+            "hit5": {
+              "diff": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "gained": 0,
+              "lost": 0,
+              "net": 0,
+              "p": 1.0
+            },
+            "mrr": [
+              0.012731481481481483,
+              -0.013888888888888888,
+              0.041666666666666664
+            ]
+          }
+        },
+        "base-bf16": {
+          "device": {
+            "device": "NVIDIA GeForce RTX 3080",
+            "elapsed_seconds": 305.27,
+            "load_seconds": 4.72,
+            "peak_allocated_mib": 2852.63,
+            "peak_reserved_mib": 3260.0
+          },
+          "top": {
+            "auroc": 0.9483796296296296,
+            "negatives": 30,
+            "pairs": 2160,
+            "positives": 72,
+            "ties": 3,
+            "wins": 2047
+          },
+          "total": {
+            "extra": 224,
+            "found": 136,
+            "full": 66,
+            "hit1": 51,
+            "hit5": 71,
+            "latest": 67,
+            "mrr": 0.8425925925925926,
+            "n": 72
+          }
+        },
+        "winner-bf16": {
+          "device": {
+            "device": "NVIDIA GeForce RTX 3080",
+            "elapsed_seconds": 323.29,
+            "load_seconds": 6.77,
+            "peak_allocated_mib": 2870.63,
+            "peak_reserved_mib": 3424.0
+          },
+          "top": {
+            "auroc": 0.8849537037037037,
+            "negatives": 30,
+            "pairs": 2160,
+            "positives": 72,
+            "ties": 19,
+            "wins": 1902
+          },
+          "total": {
+            "extra": 224,
+            "found": 136,
+            "full": 66,
+            "hit1": 60,
+            "hit5": 71,
+            "latest": 67,
+            "mrr": 0.9050925925925927,
+            "n": 72
+          },
+          "vs_base": {
+            "full": {
+              "gained": 0,
+              "lost": 0,
+              "net": 0,
+              "p": 1.0
+            },
+            "hit1": {
+              "gained": 10,
+              "lost": 1,
+              "net": 9,
+              "p": 0.01171875
+            },
+            "hit5": {
+              "diff": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "gained": 0,
+              "lost": 0,
+              "net": 0,
+              "p": 1.0
+            },
+            "mrr": [
+              0.0625,
+              0.02083333333333333,
+              0.10879629629629631
+            ]
+          }
+        },
+        "winner-int8": {
+          "device": {
+            "device": "NVIDIA GeForce RTX 3080",
+            "elapsed_seconds": 468.71,
+            "load_seconds": 7.67,
+            "peak_allocated_mib": 1428.57,
+            "peak_reserved_mib": 1494.0
+          },
+          "top": {
+            "auroc": 0.8863425925925926,
+            "negatives": 30,
+            "pairs": 2160,
+            "positives": 72,
+            "ties": 25,
+            "wins": 1902
+          },
+          "total": {
+            "extra": 224,
+            "found": 136,
+            "full": 66,
+            "hit1": 59,
+            "hit5": 71,
+            "latest": 67,
+            "mrr": 0.8981481481481483,
+            "n": 72
+          },
+          "vs_base": {
+            "full": {
+              "gained": 0,
+              "lost": 0,
+              "net": 0,
+              "p": 1.0
+            },
+            "hit1": {
+              "gained": 9,
+              "lost": 1,
+              "net": 8,
+              "p": 0.021484375
+            },
+            "hit5": {
+              "diff": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "gained": 0,
+              "lost": 0,
+              "net": 0,
+              "p": 1.0
+            },
+            "mrr": [
+              0.05555555555555555,
+              0.013888888888888888,
+              0.09953703703703703
+            ]
+          }
+        }
+      },
+      "locomo": {
+        "L0-bf16": {
+          "device": {
+            "device": "NVIDIA GeForce RTX 3080",
+            "elapsed_seconds": 325.98,
+            "load_seconds": 5.93,
+            "peak_allocated_mib": 2870.63,
+            "peak_reserved_mib": 3424.0
+          },
+          "median_max": {
+            "in_pool": 2.25,
+            "missing": -2.0
+          },
+          "net_by_conversation": {
+            "hit1": [
+              -2,
+              -1,
+              -7,
+              -4,
+              -4,
+              1,
+              -9,
+              -4,
+              -6,
+              3
+            ],
+            "hit5": [
+              0,
+              -2,
+              1,
+              1,
+              2,
+              0,
+              0,
+              1,
+              1,
+              0
+            ]
+          },
+          "ties": {
+            "hit1": [
+              980,
+              994
+            ],
+            "hit5": [
+              1213,
+              1213
+            ],
+            "top_tied": 28
+          },
+          "total": {
+            "extra": 6264,
+            "found": 1371,
+            "full": 992,
+            "hit1": 987,
+            "hit5": 1213,
+            "latest": 0,
+            "mrr": 0.7089609255621048,
+            "n": 1527
+          },
+          "vs_base": {
+            "full": {
+              "gained": 7,
+              "lost": 6,
+              "net": 1,
+              "p": 1.0
+            },
+            "hit1": {
+              "gained": 60,
+              "lost": 93,
+              "net": -33,
+              "p": 0.009453836147291124
+            },
+            "hit5": {
+              "diff": [
+                0.0026195153896529143,
+                -0.0019646365422396855,
+                0.007203667321545514
+              ],
+              "gained": 8,
+              "lost": 4,
+              "net": 4,
+              "p": 0.3876953125
+            },
+            "mrr": [
+              -0.012049770792403406,
+              -0.02104344029687841,
+              -0.0029687841082733026
+            ]
+          },
+          "vs_winner": {
+            "full": {
+              "gained": 3,
+              "lost": 4,
+              "net": -1,
+              "p": 1.0
+            },
+            "hit1": {
+              "gained": 58,
+              "lost": 60,
+              "net": -2,
+              "p": 0.9267042229477814
+            },
+            "hit5": {
+              "diff": [
+                0.0013097576948264572,
+                -0.0019646365422396855,
+                0.005239030779305829
+              ],
+              "gained": 5,
+              "lost": 3,
+              "net": 2,
+              "p": 0.7265625
+            },
+            "mrr": [
+              -0.0009059157389216331,
+              -0.008710161536782363,
+              0.006887142545295787
+            ]
+          }
+        },
+        "base-bf16": {
+          "device": {
+            "device": "NVIDIA GeForce RTX 3080",
+            "elapsed_seconds": 305.27,
+            "load_seconds": 4.72,
+            "peak_allocated_mib": 2852.63,
+            "peak_reserved_mib": 3260.0
+          },
+          "median_max": {
+            "in_pool": 4.8125,
+            "missing": 2.1875
+          },
+          "ties": {
+            "hit1": [
+              1017,
+              1023
+            ],
+            "hit5": [
+              1208,
+              1209
+            ],
+            "top_tied": 24
+          },
+          "total": {
+            "extra": 6267,
+            "found": 1368,
+            "full": 991,
+            "hit1": 1020,
+            "hit5": 1209,
+            "latest": 0,
+            "mrr": 0.7210106963545081,
+            "n": 1527
+          }
+        },
+        "winner-bf16": {
+          "device": {
+            "device": "NVIDIA GeForce RTX 3080",
+            "elapsed_seconds": 323.29,
+            "load_seconds": 6.77,
+            "peak_allocated_mib": 2870.63,
+            "peak_reserved_mib": 3424.0
+          },
+          "median_max": {
+            "in_pool": -0.375,
+            "missing": -2.375
+          },
+          "net_by_conversation": {
+            "hit1": [
+              -1,
+              -2,
+              -7,
+              -3,
+              -5,
+              0,
+              -4,
+              -3,
+              -3,
+              -3
+            ],
+            "hit5": [
+              1,
+              -1,
+              -1,
+              0,
+              2,
+              0,
+              0,
+              1,
+              1,
+              -1
+            ]
+          },
+          "ties": {
+            "hit1": [
+              982,
+              1000
+            ],
+            "hit5": [
+              1211,
+              1211
+            ],
+            "top_tied": 55
+          },
+          "total": {
+            "extra": 6266,
+            "found": 1369,
+            "full": 993,
+            "hit1": 989,
+            "hit5": 1211,
+            "latest": 0,
+            "mrr": 0.7098668413010264,
+            "n": 1527
+          },
+          "vs_base": {
+            "full": {
+              "gained": 7,
+              "lost": 5,
+              "net": 2,
+              "p": 0.7744140625
+            },
+            "hit1": {
+              "gained": 48,
+              "lost": 79,
+              "net": -31,
+              "p": 0.007519595098399993
+            },
+            "hit5": {
+              "diff": [
+                0.0013097576948264572,
+                -0.0032743942370661427,
+                0.005893909626719057
+              ],
+              "gained": 7,
+              "lost": 5,
+              "net": 2,
+              "p": 0.7744140625
+            },
+            "mrr": [
+              -0.011143855053481772,
+              -0.019460816415629776,
+              -0.0028050643964199957
+            ]
+          }
+        },
+        "winner-int8": {
+          "device": {
+            "device": "NVIDIA GeForce RTX 3080",
+            "elapsed_seconds": 468.71,
+            "load_seconds": 7.67,
+            "peak_allocated_mib": 1428.57,
+            "peak_reserved_mib": 1494.0
+          },
+          "median_max": {
+            "in_pool": -0.375,
+            "missing": -2.25
+          },
+          "net_by_conversation": {
+            "hit1": [
+              -1,
+              -2,
+              -5,
+              -4,
+              -1,
+              0,
+              -4,
+              -3,
+              -3,
+              -3
+            ],
+            "hit5": [
+              -1,
+              -1,
+              -1,
+              0,
+              2,
+              0,
+              0,
+              1,
+              1,
+              -1
+            ]
+          },
+          "ties": {
+            "hit1": [
+              985,
+              998
+            ],
+            "hit5": [
+              1209,
+              1211
+            ],
+            "top_tied": 43
+          },
+          "total": {
+            "extra": 6267,
+            "found": 1368,
+            "full": 992,
+            "hit1": 994,
+            "hit5": 1209,
+            "latest": 0,
+            "mrr": 0.7112093429382234,
+            "n": 1527
+          },
+          "vs_base": {
+            "full": {
+              "gained": 7,
+              "lost": 6,
+              "net": 1,
+              "p": 1.0
+            },
+            "hit1": {
+              "gained": 49,
+              "lost": 75,
+              "net": -26,
+              "p": 0.024370170122399566
+            },
+            "hit5": {
+              "diff": [
+                0.0,
+                -0.005239030779305829,
+                0.0045841519318926
+              ],
+              "gained": 7,
+              "lost": 7,
+              "net": 0,
+              "p": 1.0
+            },
+            "mrr": [
+              -0.009801353416284653,
+              -0.01794422615149531,
+              -0.0015607945863348623
+            ]
+          }
+        }
+      }
+    },
+    "wide": {
+      "lme": {
+        "L0-bf16": {
+          "device": {
+            "device": "NVIDIA GeForce RTX 3080",
+            "elapsed_seconds": 1294.08,
+            "load_seconds": 5.93,
+            "peak_allocated_mib": 3122.53,
+            "peak_reserved_mib": 4520.0
+          },
+          "top": {
+            "auroc": 0.867824074074074,
+            "negatives": 30,
+            "pairs": 2160,
+            "positives": 72,
+            "ties": 19,
+            "wins": 1865
+          },
+          "total": {
+            "extra": 218,
+            "found": 142,
+            "full": 70,
+            "hit1": 61,
+            "hit5": 72,
+            "latest": 71,
+            "mrr": 0.9166666666666666,
+            "n": 72
+          },
+          "vs_base": {
+            "full": {
+              "gained": 0,
+              "lost": 1,
+              "net": -1,
+              "p": 1.0
+            },
+            "hit1": {
+              "gained": 11,
+              "lost": 2,
+              "net": 9,
+              "p": 0.0224609375
+            },
+            "hit5": {
+              "diff": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "gained": 0,
+              "lost": 0,
+              "net": 0,
+              "p": 1.0
+            },
+            "mrr": [
+              0.0625,
+              0.011574074074074073,
+              0.11342592592592594
+            ]
+          },
+          "vs_winner": {
+            "full": {
+              "gained": 0,
+              "lost": 1,
+              "net": -1,
+              "p": 1.0
+            },
+            "hit1": {
+              "gained": 3,
+              "lost": 3,
+              "net": 0,
+              "p": 1.0
+            },
+            "hit5": {
+              "diff": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "gained": 0,
+              "lost": 0,
+              "net": 0,
+              "p": 1.0
+            },
+            "mrr": [
+              -0.002314814814814816,
+              -0.03935185185185185,
+              0.03240740740740741
+            ]
+          }
+        },
+        "base-bf16": {
+          "device": {
+            "device": "NVIDIA GeForce RTX 3080",
+            "elapsed_seconds": 1217.52,
+            "load_seconds": 4.72,
+            "peak_allocated_mib": 3104.48,
+            "peak_reserved_mib": 4104.0
+          },
+          "top": {
+            "auroc": 0.9506944444444444,
+            "negatives": 30,
+            "pairs": 2160,
+            "positives": 72,
+            "ties": 5,
+            "wins": 2051
+          },
+          "total": {
+            "extra": 217,
+            "found": 143,
+            "full": 71,
+            "hit1": 52,
+            "hit5": 72,
+            "latest": 71,
+            "mrr": 0.8541666666666666,
+            "n": 72
+          }
+        },
+        "winner-bf16": {
+          "device": {
+            "device": "NVIDIA GeForce RTX 3080",
+            "elapsed_seconds": 1294.46,
+            "load_seconds": 6.77,
+            "peak_allocated_mib": 3122.53,
+            "peak_reserved_mib": 4520.0
+          },
+          "top": {
+            "auroc": 0.8868055555555555,
+            "negatives": 30,
+            "pairs": 2160,
+            "positives": 72,
+            "ties": 27,
+            "wins": 1902
+          },
+          "total": {
+            "extra": 217,
+            "found": 143,
+            "full": 71,
+            "hit1": 61,
+            "hit5": 72,
+            "latest": 71,
+            "mrr": 0.9189814814814815,
+            "n": 72
+          },
+          "vs_base": {
+            "full": {
+              "gained": 0,
+              "lost": 0,
+              "net": 0,
+              "p": 1.0
+            },
+            "hit1": {
+              "gained": 10,
+              "lost": 1,
+              "net": 9,
+              "p": 0.01171875
+            },
+            "hit5": {
+              "diff": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "gained": 0,
+              "lost": 0,
+              "net": 0,
+              "p": 1.0
+            },
+            "mrr": [
+              0.06481481481481483,
+              0.023148148148148147,
+              0.1111111111111111
+            ]
+          }
+        },
+        "winner-int8": {
+          "device": {
+            "device": "NVIDIA GeForce RTX 3080",
+            "elapsed_seconds": 1818.36,
+            "load_seconds": 7.67,
+            "peak_allocated_mib": 1487.84,
+            "peak_reserved_mib": 1536.0
+          },
+          "top": {
+            "auroc": 0.8854166666666666,
+            "negatives": 30,
+            "pairs": 2160,
+            "positives": 72,
+            "ties": 27,
+            "wins": 1899
+          },
+          "total": {
+            "extra": 217,
+            "found": 143,
+            "full": 71,
+            "hit1": 62,
+            "hit5": 72,
+            "latest": 71,
+            "mrr": 0.925925925925926,
+            "n": 72
+          },
+          "vs_base": {
+            "full": {
+              "gained": 0,
+              "lost": 0,
+              "net": 0,
+              "p": 1.0
+            },
+            "hit1": {
+              "gained": 11,
+              "lost": 1,
+              "net": 10,
+              "p": 0.00634765625
+            },
+            "hit5": {
+              "diff": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "gained": 0,
+              "lost": 0,
+              "net": 0,
+              "p": 1.0
+            },
+            "mrr": [
+              0.07175925925925926,
+              0.027777777777777776,
+              0.12037037037037039
+            ]
+          }
+        }
+      },
+      "locomo": {
+        "L0-bf16": {
+          "device": {
+            "device": "NVIDIA GeForce RTX 3080",
+            "elapsed_seconds": 1294.08,
+            "load_seconds": 5.93,
+            "peak_allocated_mib": 3122.53,
+            "peak_reserved_mib": 4520.0
+          },
+          "gap": {
+            "attained": true,
+            "dev": {
+              "extra": 2128,
+              "found": 728,
+              "full": 531,
+              "hit1": 502,
+              "hit5": 638,
+              "latest": 0,
+              "mrr": 0.7373015873015871,
+              "n": 756
+            },
+            "dev_five": {
+              "extra": 3045,
+              "found": 735,
+              "full": 536,
+              "hit1": 502,
+              "hit5": 643,
+              "latest": 0,
+              "mrr": 0.7394400352733684,
+              "n": 756
+            },
+            "fraction": 0.7031813709412922,
+            "gap": 6.5,
+            "test": {
+              "extra": 2144,
+              "found": 793,
+              "full": 544,
+              "hit1": 521,
+              "hit5": 660,
+              "latest": 0,
+              "mrr": 0.7501080847384347,
+              "n": 771
+            },
+            "test_five": {
+              "extra": 3049,
+              "found": 806,
+              "full": 554,
+              "hit1": 521,
+              "hit5": 664,
+              "latest": 0,
+              "mrr": 0.7519887591872025,
+              "n": 771
+            }
+          },
+          "median_max": {
+            "in_pool": 2.0,
+            "missing": -1.0
+          },
+          "net_by_conversation": {
+            "hit1": [
+              0,
+              -8,
+              -7,
+              -3,
+              -3,
+              1,
+              -11,
+              -5,
+              -6,
+              5
+            ],
+            "hit5": [
+              -8,
+              -1,
+              -1,
+              -4,
+              1,
+              0,
+              -1,
+              -1,
+              -2,
+              -4
+            ]
+          },
+          "ties": {
+            "hit1": [
+              1018,
+              1031
+            ],
+            "hit5": [
+              1307,
+              1307
+            ],
+            "top_tied": 40
+          },
+          "total": {
+            "extra": 6094,
+            "found": 1541,
+            "full": 1090,
+            "hit1": 1023,
+            "hit5": 1307,
+            "latest": 0,
+            "mrr": 0.7457760314341851,
+            "n": 1527
+          },
+          "vs_base": {
+            "full": {
+              "gained": 20,
+              "lost": 40,
+              "net": -20,
+              "p": 0.01348929373119186
+            },
+            "hit1": {
+              "gained": 82,
+              "lost": 119,
+              "net": -37,
+              "p": 0.010926428593989363
+            },
+            "hit5": {
+              "diff": [
+                -0.0137524557956778,
+                -0.023575638506876228,
+                -0.003929273084479371
+              ],
+              "gained": 18,
+              "lost": 39,
+              "net": -21,
+              "p": 0.007508175534150202
+            },
+            "mrr": [
+              -0.02035581750709452,
+              -0.03163064833005894,
+              -0.008808120497707926
+            ]
+          },
+          "vs_winner": {
+            "full": {
+              "gained": 12,
+              "lost": 33,
+              "net": -21,
+              "p": 0.0024589003220967243
+            },
+            "hit1": {
+              "gained": 75,
+              "lost": 89,
+              "net": -14,
+              "p": 0.3100385628034409
+            },
+            "hit5": {
+              "diff": [
+                -0.008513425016371971,
+                -0.01768172888015717,
+                0.0
+              ],
+              "gained": 17,
+              "lost": 30,
+              "net": -13,
+              "p": 0.07894069368148848
+            },
+            "mrr": [
+              -0.008349705304518664,
+              -0.018107400130975768,
+              0.001648111765989958
+            ]
+          }
+        },
+        "base-bf16": {
+          "device": {
+            "device": "NVIDIA GeForce RTX 3080",
+            "elapsed_seconds": 1217.52,
+            "load_seconds": 4.72,
+            "peak_allocated_mib": 3104.48,
+            "peak_reserved_mib": 4104.0
+          },
+          "gap": {
+            "attained": true,
+            "dev": {
+              "extra": 1621,
+              "found": 745,
+              "full": 544,
+              "hit1": 523,
+              "hit5": 651,
+              "latest": 0,
+              "mrr": 0.7602954144620808,
+              "n": 756
+            },
+            "dev_five": {
+              "extra": 3026,
+              "found": 754,
+              "full": 552,
+              "hit1": 523,
+              "hit5": 656,
+              "latest": 0,
+              "mrr": 0.7627645502645499,
+              "n": 756
+            },
+            "fraction": 0.5677186061801447,
+            "gap": 3.0,
+            "test": {
+              "extra": 1727,
+              "found": 786,
+              "full": 540,
+              "hit1": 537,
+              "hit5": 661,
+              "latest": 0,
+              "mrr": 0.7649805447470817,
+              "n": 771
+            },
+            "test_five": {
+              "extra": 3042,
+              "found": 813,
+              "full": 558,
+              "hit1": 537,
+              "hit5": 672,
+              "latest": 0,
+              "mrr": 0.769433635970601,
+              "n": 771
+            }
+          },
+          "median_max": {
+            "in_pool": 4.75,
+            "missing": 2.46875
+          },
+          "ties": {
+            "hit1": [
+              1057,
+              1065
+            ],
+            "hit5": [
+              1324,
+              1331
+            ],
+            "top_tied": 19
+          },
+          "total": {
+            "extra": 6068,
+            "found": 1567,
+            "full": 1110,
+            "hit1": 1060,
+            "hit5": 1328,
+            "latest": 0,
+            "mrr": 0.7661318489412794,
+            "n": 1527
+          }
+        },
+        "winner-bf16": {
+          "device": {
+            "device": "NVIDIA GeForce RTX 3080",
+            "elapsed_seconds": 1294.46,
+            "load_seconds": 6.77,
+            "peak_allocated_mib": 3122.53,
+            "peak_reserved_mib": 4520.0
+          },
+          "gap": {
+            "attained": true,
+            "dev": {
+              "extra": 2054,
+              "found": 744,
+              "full": 546,
+              "hit1": 508,
+              "hit5": 644,
+              "latest": 0,
+              "mrr": 0.7462742504409168,
+              "n": 756
+            },
+            "dev_five": {
+              "extra": 3030,
+              "found": 750,
+              "full": 552,
+              "hit1": 508,
+              "hit5": 648,
+              "latest": 0,
+              "mrr": 0.7479717813051142,
+              "n": 756
+            },
+            "fraction": 0.7019104084321476,
+            "gap": 3.5,
+            "test": {
+              "extra": 2131,
+              "found": 803,
+              "full": 546,
+              "hit1": 529,
+              "hit5": 665,
+              "latest": 0,
+              "mrr": 0.7573281452658883,
+              "n": 771
+            },
+            "test_five": {
+              "extra": 3036,
+              "found": 819,
+              "full": 559,
+              "hit1": 529,
+              "hit5": 672,
+              "latest": 0,
+              "mrr": 0.7601599654128836,
+              "n": 771
+            }
+          },
+          "median_max": {
+            "in_pool": -0.375,
+            "missing": -1.875
+          },
+          "net_by_conversation": {
+            "hit1": [
+              -4,
+              -2,
+              -7,
+              0,
+              -2,
+              -3,
+              -4,
+              0,
+              -1,
+              0
+            ],
+            "hit5": [
+              -7,
+              1,
+              -1,
+              -2,
+              1,
+              0,
+              -1,
+              2,
+              -1,
+              0
+            ]
+          },
+          "ties": {
+            "hit1": [
+              1033,
+              1046
+            ],
+            "hit5": [
+              1313,
+              1323
+            ],
+            "top_tied": 50
+          },
+          "total": {
+            "extra": 6066,
+            "found": 1569,
+            "full": 1111,
+            "hit1": 1037,
+            "hit5": 1320,
+            "latest": 0,
+            "mrr": 0.7541257367387039,
+            "n": 1527
+          },
+          "vs_base": {
+            "full": {
+              "gained": 21,
+              "lost": 20,
+              "net": 1,
+              "p": 1.0
+            },
+            "hit1": {
+              "gained": 75,
+              "lost": 98,
+              "net": -23,
+              "p": 0.09411472301553844
+            },
+            "hit5": {
+              "diff": [
+                -0.005239030779305829,
+                -0.01309757694826457,
+                0.0026195153896529143
+              ],
+              "gained": 15,
+              "lost": 23,
+              "net": -8,
+              "p": 0.2558750795433298
+            },
+            "mrr": [
+              -0.012006112202575858,
+              -0.022102161100196464,
+              -0.0016693953285308964
+            ]
+          }
+        },
+        "winner-int8": {
+          "device": {
+            "device": "NVIDIA GeForce RTX 3080",
+            "elapsed_seconds": 1818.36,
+            "load_seconds": 7.67,
+            "peak_allocated_mib": 1487.84,
+            "peak_reserved_mib": 1536.0
+          },
+          "gap": {
+            "attained": true,
+            "dev": {
+              "extra": 2047,
+              "found": 743,
+              "full": 545,
+              "hit1": 511,
+              "hit5": 643,
+              "latest": 0,
+              "mrr": 0.7478835978835976,
+              "n": 756
+            },
+            "dev_five": {
+              "extra": 3031,
+              "found": 749,
+              "full": 551,
+              "hit1": 511,
+              "hit5": 647,
+              "latest": 0,
+              "mrr": 0.7495149911816575,
+              "n": 756
+            },
+            "fraction": 0.6995722277064824,
+            "gap": 3.5,
+            "test": {
+              "extra": 2126,
+              "found": 802,
+              "full": 545,
+              "hit1": 533,
+              "hit5": 662,
+              "latest": 0,
+              "mrr": 0.759554690877648,
+              "n": 771
+            },
+            "test_five": {
+              "extra": 3039,
+              "found": 816,
+              "full": 556,
+              "hit1": 533,
+              "hit5": 667,
+              "latest": 0,
+              "mrr": 0.7619757890185906,
+              "n": 771
+            }
+          },
+          "median_max": {
+            "in_pool": -0.375,
+            "missing": -1.75
+          },
+          "net_by_conversation": {
+            "hit1": [
+              -2,
+              -2,
+              -5,
+              -2,
+              -1,
+              -1,
+              -4,
+              -1,
+              1,
+              1
+            ],
+            "hit5": [
+              -8,
+              0,
+              -1,
+              -2,
+              2,
+              -1,
+              -3,
+              1,
+              -1,
+              -1
+            ]
+          },
+          "ties": {
+            "hit1": [
+              1032,
+              1053
+            ],
+            "hit5": [
+              1313,
+              1321
+            ],
+            "top_tied": 62
+          },
+          "total": {
+            "extra": 6070,
+            "found": 1565,
+            "full": 1107,
+            "hit1": 1044,
+            "hit5": 1314,
+            "latest": 0,
+            "mrr": 0.7558065924470644,
+            "n": 1527
+          },
+          "vs_base": {
+            "full": {
+              "gained": 20,
+              "lost": 23,
+              "net": -3,
+              "p": 0.7607916425613439
+            },
+            "hit1": {
+              "gained": 81,
+              "lost": 97,
+              "net": -16,
+              "p": 0.2608293352608441
+            },
+            "hit5": {
+              "diff": [
+                -0.0091683038637852,
+                -0.017026850032743943,
+                -0.0013097576948264572
+              ],
+              "gained": 12,
+              "lost": 26,
+              "net": -14,
+              "p": 0.03355243967962451
+            },
+            "mrr": [
+              -0.010325256494215238,
+              -0.020574383322418684,
+              0.00013097576948264614
+            ]
+          }
+        }
+      }
+    }
+  },
+  "winner": {
+    "adapter_sha256": "9306cdae6e6b4a60f175fe898dbceb3b5c68da82fccd9d8bbe645228d88dfd8a",
+    "arm": "L2",
+    "dev_groups": 183,
+    "dev_hit1": 173,
+    "dev_mrr": 0.965223851979676,
+    "epoch": 1,
+    "old_hit1": 143,
+    "old_loss": 0.05019458335367227,
+    "old_mrr": 0.9863945578231292,
+    "path": "training/runs/judge-instinct-2b-20261221-2/epoch-1/instinct.safetensors",
+    "role": "candidate",
+    "run": "judge-instinct-2b-20261221-2",
+    "scores_sha256": "3210bad07cd895ace1cb64be7cfa7ac4a8d510563846cfc625f99e1540a57f79",
+    "selection_score": 1.946598951467438,
+    "tag": "L2-e1"
+  }
+}

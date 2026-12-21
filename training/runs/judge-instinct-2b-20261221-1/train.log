@@ -1,0 +1,139 @@
+L1 {'gpu': 'NVIDIA GeForce RTX 3080', 'python': '3.12.3', 'versions': {'torch': '2.9.1+cu128', 'transformers': '5.24.0', 'peft': '0.18.1', 'triton': '3.5.1', 'tokenizers': '0.23.3', 'accelerate': '1.16.0', 'numpy': '2.5.5', 'safetensors': '0.8.0'}, 'torch_build': '2.9.1+cu128', 'cuda': '12.8', 'kernels': {'flash-linear-attention': {'version': '0.6.1', 'implementation': 'fla.ops.gated_delta_rule.chunk.chunk_gated_delta_rule'}, 'causal-conv1d': {'version': '1.7.0', 'implementation': 'causal_conv1d.causal_conv1d_interface.causal_conv1d_fn'}}, 'total_mib': 10239.5} {'alpha': 16, 'dropout': 0, 'epochs': 3, 'grad_accum': 1, 'gradient_checkpointing': True, 'init': 'fresh', 'logits_to_keep': 1, 'lr': 0.0002, 'max_tokens': 512, 'micro_batch': 16, 'optimizer': 'AdamW', 'precision': 'bf16', 'rank': 16, 'readings': ['strict'], 'schedule': 'constant', 'seed': 0, 'target_modules': ['gate_proj', 'up_proj', 'down_proj'], 'version': 'judge-20261221-v1', 'warmup': 0, 'weight_decay': 0, 'data': 'old+new', 'run': 'judge-instinct-2b-20261221-1', 'selectable': True, 'steps': 8517, 'w_group': 0.25, 'w_kl': 0, 'w_pair': 0}
+
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/320 [00:00<01:12,  4.43it/s]
+Loading weights:  23%|██▎       | 74/320 [00:00<00:00, 284.30it/s]
+Loading weights:  46%|████▌     | 146/320 [00:00<00:00, 434.11it/s]
+Loading weights:  66%|██████▌   | 211/320 [00:00<00:00, 503.75it/s]
+Loading weights:  90%|████████▉ | 287/320 [00:00<00:00, 581.76it/s]
+Loading weights: 100%|██████████| 320/320 [00:00<00:00, 467.80it/s]
+/home/<remote>/bench-20261216/venv/lib/python3.12/site-packages/transformers/modeling_utils.py:3204: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+/home/<remote>/bench-20261216/venv/lib/python3.12/site-packages/transformers/modeling_utils.py:3312: FutureWarning: `is_gradient_checkpointing` is deprecated and will be removed in v6. Use `is_activation_checkpointing` instead.
+  warnings.warn(
+LoRA modules per language layer: [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+gradients {'finite': 144, 'nonzero_B': 72, 'min_B_norm': 0.38742679357528687, 'max_B_norm': 2.4939615726470947}
+epoch 1/3 batch 1/2839 seen 16/45410 loss 5.929065 norm 8.213556 elapsed 4.5s
+epoch 1/3 batch 100/2839 seen 1600/45410 loss 0.065839 norm 0.716208 elapsed 98.2s
+epoch 1/3 batch 200/2839 seen 3200/45410 loss 0.001716 norm 0.034468 elapsed 192.6s
+epoch 1/3 batch 300/2839 seen 4800/45410 loss 0.748637 norm 5.550298 elapsed 286.7s
+epoch 1/3 batch 400/2839 seen 6400/45410 loss 0.315876 norm 1.140692 elapsed 380.8s
+epoch 1/3 batch 500/2839 seen 8000/45410 loss 0.032456 norm 1.160836 elapsed 473.6s
+epoch 1/3 batch 600/2839 seen 9600/45410 loss 0.247114 norm 1.455068 elapsed 567.1s
+epoch 1/3 batch 700/2839 seen 11200/45410 loss 0.001425 norm 0.021945 elapsed 660.1s
+epoch 1/3 batch 800/2839 seen 12800/45410 loss 0.001712 norm 0.056524 elapsed 754.0s
+epoch 1/3 batch 900/2839 seen 14400/45410 loss 0.004436 norm 0.274390 elapsed 847.5s
+epoch 1/3 batch 1000/2839 seen 16000/45410 loss 0.005738 norm 0.124185 elapsed 940.9s
+epoch 1/3 batch 1100/2839 seen 17600/45410 loss 0.003289 norm 0.082843 elapsed 1033.8s
+epoch 1/3 batch 1200/2839 seen 19200/45410 loss 0.425305 norm 4.374833 elapsed 1127.4s
+epoch 1/3 batch 1300/2839 seen 20800/45410 loss 0.013142 norm 0.220217 elapsed 1221.1s
+epoch 1/3 batch 1400/2839 seen 22400/45410 loss 0.009286 norm 0.566402 elapsed 1315.3s
+epoch 1/3 batch 1500/2839 seen 24000/45410 loss 0.578413 norm 13.627508 elapsed 1408.2s
+epoch 1/3 batch 1600/2839 seen 25600/45410 loss 0.016569 norm 0.419712 elapsed 1502.3s
+epoch 1/3 batch 1700/2839 seen 27200/45410 loss 0.307570 norm 4.086623 elapsed 1595.3s
+epoch 1/3 batch 1800/2839 seen 28800/45410 loss 0.926570 norm 13.220267 elapsed 1688.8s
+epoch 1/3 batch 1900/2839 seen 30400/45410 loss 0.150548 norm 4.246024 elapsed 1781.7s
+epoch 1/3 batch 2000/2839 seen 32000/45410 loss 0.000400 norm 0.016938 elapsed 1875.2s
+epoch 1/3 batch 2100/2839 seen 33600/45410 loss 0.017398 norm 0.648814 elapsed 1967.7s
+epoch 1/3 batch 2200/2839 seen 35186/45410 loss 0.000060 norm 0.001132 elapsed 2060.1s
+epoch 1/3 batch 2300/2839 seen 36786/45410 loss 0.000149 norm 0.002004 elapsed 2153.1s
+epoch 1/3 batch 2400/2839 seen 38386/45410 loss 0.557898 norm 6.857740 elapsed 2246.7s
+epoch 1/3 batch 2500/2839 seen 39986/45410 loss 0.083610 norm 1.246703 elapsed 2339.9s
+epoch 1/3 batch 2600/2839 seen 41586/45410 loss 0.000313 norm 0.004713 elapsed 2433.7s
+epoch 1/3 batch 2700/2839 seen 43186/45410 loss 0.000230 norm 0.004361 elapsed 2527.5s
+epoch 1/3 batch 2800/2839 seen 44786/45410 loss 0.082397 norm 4.881988 elapsed 2621.4s
+epoch 1/3 batch 2839/2839 seen 45410/45410 loss 0.005327 norm 0.129170 elapsed 2658.5s
+saved and reloaded 1 {'n': 100, 'passed': True, 'max_absolute_difference': 0.0}
+gradients {'finite': 144, 'nonzero_B': 72, 'min_B_norm': 0.02136611007153988, 'max_B_norm': 0.5107298493385315}
+epoch 2/3 batch 1/2839 seen 16/45410 loss 0.345612 norm 2.506287 elapsed 2732.0s
+epoch 2/3 batch 100/2839 seen 1600/45410 loss 0.001997 norm 0.049384 elapsed 2824.8s
+epoch 2/3 batch 200/2839 seen 3200/45410 loss 0.024979 norm 1.088002 elapsed 2918.8s
+epoch 2/3 batch 300/2839 seen 4800/45410 loss 0.001751 norm 0.037347 elapsed 3012.9s
+epoch 2/3 batch 400/2839 seen 6400/45410 loss 0.032728 norm 1.607768 elapsed 3105.7s
+epoch 2/3 batch 500/2839 seen 8000/45410 loss 0.066548 norm 4.996782 elapsed 3197.7s
+epoch 2/3 batch 600/2839 seen 9600/45410 loss 0.145447 norm 7.109652 elapsed 3291.3s
+epoch 2/3 batch 700/2839 seen 11200/45410 loss 0.002445 norm 0.049581 elapsed 3385.7s
+epoch 2/3 batch 800/2839 seen 12800/45410 loss 0.004893 norm 0.275037 elapsed 3480.3s
+epoch 2/3 batch 900/2839 seen 14400/45410 loss 0.005671 norm 0.124914 elapsed 3574.2s
+epoch 2/3 batch 1000/2839 seen 16000/45410 loss 0.002867 norm 0.070378 elapsed 3668.3s
+epoch 2/3 batch 1100/2839 seen 17600/45410 loss 0.047570 norm 2.352708 elapsed 3762.0s
+epoch 2/3 batch 1200/2839 seen 19200/45410 loss 0.114512 norm 4.303448 elapsed 3855.2s
+epoch 2/3 batch 1300/2839 seen 20800/45410 loss 0.000018 norm 0.000632 elapsed 3947.4s
+epoch 2/3 batch 1400/2839 seen 22400/45410 loss 0.000047 norm 0.001932 elapsed 4039.9s
+epoch 2/3 batch 1500/2839 seen 24000/45410 loss 0.018057 norm 0.533270 elapsed 4133.2s
+epoch 2/3 batch 1600/2839 seen 25600/45410 loss 0.123926 norm 3.920434 elapsed 4226.9s
+epoch 2/3 batch 1700/2839 seen 27200/45410 loss 0.048902 norm 3.023197 elapsed 4320.9s
+epoch 2/3 batch 1800/2839 seen 28800/45410 loss 0.007159 norm 0.152421 elapsed 4414.8s
+epoch 2/3 batch 1900/2839 seen 30400/45410 loss 0.000072 norm 0.002480 elapsed 4508.3s
+epoch 2/3 batch 2000/2839 seen 32000/45410 loss 0.000007 norm 0.000317 elapsed 4601.9s
+epoch 2/3 batch 2100/2839 seen 33600/45410 loss 0.000031 norm 0.001919 elapsed 4695.2s
+epoch 2/3 batch 2200/2839 seen 35186/45410 loss 0.000065 norm 0.004677 elapsed 4787.5s
+epoch 2/3 batch 2300/2839 seen 36786/45410 loss 0.000203 norm 0.004638 elapsed 4880.7s
+epoch 2/3 batch 2400/2839 seen 38386/45410 loss 0.000004 norm 0.000110 elapsed 4974.6s
+epoch 2/3 batch 2500/2839 seen 39986/45410 loss 0.000005 norm 0.000104 elapsed 5067.8s
+epoch 2/3 batch 2600/2839 seen 41586/45410 loss 0.113384 norm 2.549339 elapsed 5161.7s
+epoch 2/3 batch 2700/2839 seen 43186/45410 loss 0.040042 norm 1.011186 elapsed 5256.0s
+epoch 2/3 batch 2800/2839 seen 44786/45410 loss 0.147941 norm 4.320963 elapsed 5349.9s
+epoch 2/3 batch 2839/2839 seen 45410/45410 loss 0.016085 norm 1.415094 elapsed 5386.1s
+saved and reloaded 2 {'n': 100, 'passed': True, 'max_absolute_difference': 0.0}
+gradients {'finite': 144, 'nonzero_B': 72, 'min_B_norm': 0.028813300654292107, 'max_B_norm': 4.229281902313232}
+epoch 3/3 batch 1/2839 seen 16/45410 loss 0.531105 norm 18.473288 elapsed 5459.3s
+epoch 3/3 batch 100/2839 seen 1600/45410 loss 0.005239 norm 0.240406 elapsed 5551.8s
+epoch 3/3 batch 200/2839 seen 3200/45410 loss 0.002233 norm 0.028825 elapsed 5644.3s
+epoch 3/3 batch 300/2839 seen 4800/45410 loss 0.000010 norm 0.000236 elapsed 5737.3s
+epoch 3/3 batch 400/2839 seen 6400/45410 loss 0.000355 norm 0.010674 elapsed 5830.5s
+epoch 3/3 batch 500/2839 seen 8000/45410 loss 0.000001 norm 0.000041 elapsed 5925.0s
+epoch 3/3 batch 600/2839 seen 9600/45410 loss 0.002867 norm 0.127161 elapsed 6018.2s
+epoch 3/3 batch 700/2839 seen 11200/45410 loss 0.132290 norm 6.532394 elapsed 6111.4s
+epoch 3/3 batch 800/2839 seen 12800/45410 loss 0.178822 norm 0.285506 elapsed 6204.7s
+epoch 3/3 batch 900/2839 seen 14400/45410 loss 0.000003 norm 0.000073 elapsed 6297.9s
+epoch 3/3 batch 1000/2839 seen 16000/45410 loss 0.039684 norm 1.711484 elapsed 6390.9s
+epoch 3/3 batch 1100/2839 seen 17600/45410 loss 0.000031 norm 0.001337 elapsed 6485.7s
+epoch 3/3 batch 1200/2839 seen 19200/45410 loss 0.130726 norm 8.265548 elapsed 6580.1s
+epoch 3/3 batch 1300/2839 seen 20800/45410 loss 0.003909 norm 0.241702 elapsed 6672.8s
+epoch 3/3 batch 1400/2839 seen 22400/45410 loss 0.000019 norm 0.000469 elapsed 6765.2s
+epoch 3/3 batch 1500/2839 seen 24000/45410 loss 0.000247 norm 0.015266 elapsed 6858.6s
+epoch 3/3 batch 1600/2839 seen 25600/45410 loss 0.000987 norm 0.059761 elapsed 6951.4s
+epoch 3/3 batch 1700/2839 seen 27200/45410 loss 0.000011 norm 0.000340 elapsed 7045.9s
+epoch 3/3 batch 1800/2839 seen 28800/45410 loss 1.732119 norm 9.089903 elapsed 7139.2s
+epoch 3/3 batch 1900/2839 seen 30400/45410 loss 0.459325 norm 7.202722 elapsed 7233.1s
+epoch 3/3 batch 2000/2839 seen 32000/45410 loss 0.006302 norm 0.714870 elapsed 7327.2s
+epoch 3/3 batch 2100/2839 seen 33600/45410 loss 0.016419 norm 0.602808 elapsed 7419.9s
+epoch 3/3 batch 2200/2839 seen 35200/45410 loss 0.018490 norm 2.346846 elapsed 7513.2s
+epoch 3/3 batch 2300/2839 seen 36800/45410 loss 0.001862 norm 0.069701 elapsed 7606.7s
+epoch 3/3 batch 2400/2839 seen 38400/45410 loss 0.004034 norm 0.236041 elapsed 7699.8s
+epoch 3/3 batch 2500/2839 seen 40000/45410 loss 0.281717 norm 14.273225 elapsed 7793.8s
+epoch 3/3 batch 2600/2839 seen 41586/45410 loss 0.108192 norm 6.760180 elapsed 7887.1s
+epoch 3/3 batch 2700/2839 seen 43186/45410 loss 0.078816 norm 5.615191 elapsed 7981.2s
+epoch 3/3 batch 2800/2839 seen 44786/45410 loss 0.151272 norm 6.819736 elapsed 8076.2s
+epoch 3/3 batch 2839/2839 seen 45410/45410 loss 0.000000 norm 0.000006 elapsed 8113.1s
+saved and reloaded 3 {'n': 100, 'passed': True, 'max_absolute_difference': 0.0}
+
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/320 [00:00<01:14,  4.29it/s]
+Loading weights:  23%|██▎       | 75/320 [00:00<00:00, 282.97it/s]
+Loading weights:  46%|████▌     | 146/320 [00:00<00:00, 429.03it/s]
+Loading weights:  66%|██████▋   | 212/320 [00:00<00:00, 504.51it/s]
+Loading weights:  90%|████████▉ | 287/320 [00:00<00:00, 580.97it/s]
+Loading weights: 100%|██████████| 320/320 [00:00<00:00, 464.00it/s]
+/home/<remote>/bench-20261216/venv/lib/python3.12/site-packages/transformers/modeling_utils.py:3312: FutureWarning: `is_gradient_checkpointing` is deprecated and will be removed in v6. Use `is_activation_checkpointing` instead.
+  warnings.warn(
+fresh reload 1 {'passed': True, 'n': 100, 'max_absolute_difference': 0.0}
+
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/320 [00:00<01:14,  4.31it/s]
+Loading weights:  23%|██▎       | 75/320 [00:00<00:00, 283.90it/s]
+Loading weights:  46%|████▌     | 146/320 [00:00<00:00, 430.70it/s]
+Loading weights:  66%|██████▌   | 211/320 [00:00<00:00, 502.85it/s]
+Loading weights:  90%|████████▉ | 287/320 [00:00<00:00, 583.07it/s]
+Loading weights: 100%|██████████| 320/320 [00:00<00:00, 465.16it/s]
+fresh reload 2 {'passed': True, 'n': 100, 'max_absolute_difference': 0.0}
+
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/320 [00:00<01:14,  4.28it/s]
+Loading weights:  23%|██▎       | 74/320 [00:00<00:00, 278.52it/s]
+Loading weights:  46%|████▌     | 146/320 [00:00<00:00, 429.23it/s]
+Loading weights:  66%|██████▌   | 210/320 [00:00<00:00, 497.57it/s]
+Loading weights:  90%|████████▉ | 287/320 [00:00<00:00, 580.92it/s]
+Loading weights: 100%|██████████| 320/320 [00:00<00:00, 462.39it/s]
+fresh reload 3 {'passed': True, 'n': 100, 'max_absolute_difference': 0.0}
