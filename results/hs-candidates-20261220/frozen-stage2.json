@@ -1,0 +1,191 @@
+{
+ "date": "2026-12-21",
+ "preregistration": "results/hs-candidates-20261220/STAGE2.md at commit 34a8cdc",
+ "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+ "original": {
+  "primary": 0.840405,
+  "combined_keep_zh": 0.7871,
+  "combined_keep_en": 0.847,
+  "halves": {
+   "stage1_keep_zh": 0.7625,
+   "stage1_keep_en": 0.8448,
+   "long_keep": 0.8704,
+   "long_label_hit": 0.5956
+  }
+ },
+ "candidates": [
+  {
+   "arm": "H1",
+   "epoch": 1,
+   "primary": 0.8745,
+   "combined_keep_zh": 0.8311,
+   "combined_keep_en": 0.8518,
+   "top1_in_teacher_top3": 0.9321,
+   "label_top1_hit": 0.8562,
+   "halves": {
+    "stage1_keep_zh": 0.8112,
+    "stage1_keep_en": 0.8537,
+    "long_keep": 0.8834,
+    "long_label_hit": 0.6995
+   },
+   "gates": {
+    "reload": true,
+    "combined_zh": true,
+    "combined_en": true,
+    "stage1_half_zh": true,
+    "stage1_half_en": true,
+    "long_half_keep": true,
+    "long_half_label_hit": true
+   },
+   "eligible": true,
+   "weights_sha256": "32ec2235e70a1576b58f3fb79f292a5638600d6bf62fd61f796d4f0e2674fdfa",
+   "mean_loss": 0.415044
+  },
+  {
+   "arm": "H1",
+   "epoch": 2,
+   "primary": 0.879522,
+   "combined_keep_zh": 0.8474,
+   "combined_keep_en": 0.8349,
+   "top1_in_teacher_top3": 0.9321,
+   "label_top1_hit": 0.8544,
+   "halves": {
+    "stage1_keep_zh": 0.8304,
+    "stage1_keep_en": 0.8537,
+    "long_keep": 0.8714,
+    "long_label_hit": 0.6885
+   },
+   "gates": {
+    "reload": true,
+    "combined_zh": true,
+    "combined_en": false,
+    "stage1_half_zh": true,
+    "stage1_half_en": true,
+    "long_half_keep": true,
+    "long_half_label_hit": true
+   },
+   "eligible": false,
+   "weights_sha256": "9c5089f5c862c84058733f8b19f1854e9423f7ccce97a96d664c1fec35d067ad",
+   "mean_loss": 0.212423
+  },
+  {
+   "arm": "H1",
+   "epoch": 3,
+   "primary": 0.878137,
+   "combined_keep_zh": 0.8421,
+   "combined_keep_en": 0.8422,
+   "top1_in_teacher_top3": 0.9321,
+   "label_top1_hit": 0.8544,
+   "halves": {
+    "stage1_keep_zh": 0.8258,
+    "stage1_keep_en": 0.8627,
+    "long_keep": 0.8704,
+    "long_label_hit": 0.6995
+   },
+   "gates": {
+    "reload": true,
+    "combined_zh": true,
+    "combined_en": false,
+    "stage1_half_zh": true,
+    "stage1_half_en": true,
+    "long_half_keep": true,
+    "long_half_label_hit": true
+   },
+   "eligible": false,
+   "weights_sha256": "09fb6e849043a14d9d3f3dec9509b48235e44f069c886f8447e28dbaa904e731",
+   "mean_loss": 0.159667
+  },
+  {
+   "arm": "H2",
+   "epoch": 1,
+   "primary": 0.87502,
+   "combined_keep_zh": 0.8323,
+   "combined_keep_en": 0.8518,
+   "top1_in_teacher_top3": 0.9321,
+   "label_top1_hit": 0.8544,
+   "halves": {
+    "stage1_keep_zh": 0.8126,
+    "stage1_keep_en": 0.8597,
+    "long_keep": 0.8814,
+    "long_label_hit": 0.694
+   },
+   "gates": {
+    "reload": true,
+    "combined_zh": true,
+    "combined_en": true,
+    "stage1_half_zh": true,
+    "stage1_half_en": true,
+    "long_half_keep": true,
+    "long_half_label_hit": true
+   },
+   "eligible": true,
+   "weights_sha256": "1b2f90dbd598a01d8aed378d114fc7c8e5a4adae9f8c1f7d94e659dd5520843e",
+   "mean_loss": 0.468708
+  },
+  {
+   "arm": "H2",
+   "epoch": 2,
+   "primary": 0.878498,
+   "combined_keep_zh": 0.8474,
+   "combined_keep_en": 0.8349,
+   "top1_in_teacher_top3": 0.9296,
+   "label_top1_hit": 0.8562,
+   "halves": {
+    "stage1_keep_zh": 0.8295,
+    "stage1_keep_en": 0.8567,
+    "long_keep": 0.8724,
+    "long_label_hit": 0.694
+   },
+   "gates": {
+    "reload": true,
+    "combined_zh": true,
+    "combined_en": false,
+    "stage1_half_zh": true,
+    "stage1_half_en": true,
+    "long_half_keep": true,
+    "long_half_label_hit": true
+   },
+   "eligible": false,
+   "weights_sha256": "6fd2fd0e2c621342d7045271320c98a0b3928c6c823146ee62b62755f754aa27",
+   "mean_loss": 0.243856
+  },
+  {
+   "arm": "H2",
+   "epoch": 3,
+   "primary": 0.878671,
+   "combined_keep_zh": 0.8448,
+   "combined_keep_en": 0.8446,
+   "top1_in_teacher_top3": 0.9296,
+   "label_top1_hit": 0.8527,
+   "halves": {
+    "stage1_keep_zh": 0.8286,
+    "stage1_keep_en": 0.8627,
+    "long_keep": 0.8734,
+    "long_label_hit": 0.6885
+   },
+   "gates": {
+    "reload": true,
+    "combined_zh": true,
+    "combined_en": false,
+    "stage1_half_zh": true,
+    "stage1_half_en": true,
+    "long_half_keep": true,
+    "long_half_label_hit": true
+   },
+   "eligible": false,
+   "weights_sha256": "14605e7f40126d5cfea7727593f56290f1a188149a3281be1f65d9d46856490a",
+   "mean_loss": 0.185646
+  }
+ ],
+ "eligible": [
+  "H2 epoch 1",
+  "H1 epoch 1"
+ ],
+ "frozen": {
+  "arm": "H2",
+  "epoch": 1,
+  "weights_sha256": "1b2f90dbd598a01d8aed378d114fc7c8e5a4adae9f8c1f7d94e659dd5520843e",
+  "path": "training/runs/hs-20261220/work/stage2/H2/epoch-1/ (not in Git)"
+ },
+ "note": "Four of the six epochs fail the registered gate on English: the share of the teacher's top five kept among hs's twenty, on the combined dev pools, falls under the original's 0.8470 from the second epoch on in both arms."
+}
