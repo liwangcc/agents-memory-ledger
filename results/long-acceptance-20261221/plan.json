@@ -1,0 +1,24 @@
+{
+  "registered": "2026-12-21",
+  "registered_before": "any candidate of the 2026-12-21 retraining existed; the set has not been scored by any model",
+  "set": "L-A1, 8 libraries, 368 answerable and 32 empty questions, sealed 2026-12-21 (hashes in PLAN.md)",
+  "when": "once, on the single frozen candidate, and only if it has passed public lines 1 to 3",
+  "protocol": {
+    "pools": "per library, the product's way: BGE-M3 up to 60 plus lexical 20, deduplicated, as training/runs/long-20261221/build_pools.py at commit ba96fde; record text is 'date speaker: text note'",
+    "scores": "BF16 on the remote 3080: base without adapter, the shipped round-2 adapter, the frozen candidate",
+    "first": "highest raw score; ties go to the earlier turn in the pool",
+    "hit": "a question counts when the turn in question is in its sealed evidence; a question whose evidence never reached the pool is a miss for every model"
+  },
+  "comparison": "the frozen candidate against the base, paired by question over the 368 answerable questions",
+  "lines": {
+    "hit_at_1_net_change_min": 0,
+    "hit_at_5_net_change_min": -4
+  },
+  "better_than_base": "Hit@1 net change above 0 with two-sided exact McNemar p below 0.05",
+  "reported_not_judged": [
+    "the same two counts against the shipped round-2 adapter",
+    "AUROC of the top score between answerable and empty questions, for all three models",
+    "Hit@1 by language, by library kind and by question type"
+  ],
+  "after": "the set is used once this run is made"
+}

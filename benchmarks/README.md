@@ -128,7 +128,7 @@ python benchmarks/run.py --verify benchmarks/results/windows-lexical.json
 | 同样的模型，CPU | 无 CUDA 默认走 CPU；或给服务继承 `SEMANTIC_DEVICE=cpu` | 前身在同机 CPU 的 123 题整轮召回中位 1.1 秒、P95 2.7 秒；较长候选可能超预算 |
 | Apple Silicon MPS | 给服务继承 `SEMANTIC_DEVICE=mps`；PyTorch 必须支持 MPS | 前身的一台 M5 用户回执：本地召回 0.18～0.27 秒，热 `/judge` 0.08～0.33 秒；**当前 Ledger 未在 Mac 上重测** |
 
-历史耗时和测量口径见 [前身的平台实测](https://github.com/liwangcc/hermes-optimization/blob/9305d5112f2b461d1a4704db269a670638a56924/docs/platforms.md#复核召回在没有-cuda-的机器上)。BGE-M3 权重约 2.3 GB；当时的 Qwen3-0.6B 合并权重约 1.2 GB。**权重文件大小不是 RAM/VRAM 需求**；两模型的驻留与峰值没有本版可发布的分设备测量，不写成固定占用。Ledger `setup` 会加载、计时并报告当前侧车与精排是否在预算内；[使用手册](../docs/USER-GUIDE.md#语义召回)有模型路径和诊断字段。修改设备环境变量后需要重启 Ledger 服务才能让新的侧车继承它。
+历史耗时和测量口径见 [前身的平台实测](https://github.com/liwangcc/hermes-optimization/blob/9305d5112f2b461d1a4704db269a670638a56924/docs/platforms.md#复核召回在没有-cuda-的机器上)。BGE-M3 权重约 2.3 GB；当时的 Qwen3-0.6B 合并权重约 1.2 GB。**权重文件大小不是 RAM/VRAM 需求**；CUDA 上的实测内存和显存见本文开头的表；其他设备没有本版的分设备测量，不写成固定占用。Ledger `setup` 会加载、计时并报告当前侧车与精排是否在预算内；[使用手册](../docs/USER-GUIDE.md#语义召回)有模型路径和诊断字段。修改设备环境变量后需要重启 Ledger 服务才能让新的侧车继承它。
 
 ## Qwen3 复核器的 LoRA 实验
 

@@ -39,6 +39,8 @@ agents-memory-ledger setup `
   --reminder-adapter (Resolve-Path ./models/keep-lora).Path
 ```
 
+保存提醒 2026-12-17 起默认关闭。上面的 `setup` 只写入 adapter 的路径，还要执行 `agents-memory-ledger config --set models.reminder.enabled true` 才会提醒。
+
 在已经开了语义召回的安装上，从仓库根目录执行（Windows PowerShell）：
 
 ```powershell
@@ -46,7 +48,8 @@ agents-memory-ledger config `
   --set models.reranker.enabled true `
   --set models.reranker.model (Resolve-Path ./models/qwen3-base).Path `
   --set models.reranker.adapter (Resolve-Path ./models/recall-lora/adapter.safetensors).Path `
-  --set models.reminder.adapter (Resolve-Path ./models/keep-lora).Path
+  --set models.reminder.adapter (Resolve-Path ./models/keep-lora).Path `
+  --set models.reminder.enabled true
 agents-memory-ledger service stop
 agents-memory-ledger doctor
 ```

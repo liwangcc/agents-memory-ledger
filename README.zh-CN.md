@@ -276,9 +276,9 @@ agents-memory-ledger doctor
 | **[OpenCode](docs/AGENT-ADAPTERS.md#opencode)** 2.4.3（终端） / `opencode` | OpenCode 插件（自动登记 MCP，不改 `opencode.json`），重启 | 实测 | 实测 | 客户端权限提示；`--auto` 可免问，显式拒绝仍生效 |
 | **[DeepSeek Harness](docs/AGENT-ADAPTERS.md#deepseek-harnessdsh)** 0.2.2-rc.5（Web） / `dsh` | Cordis 插件 + 粘贴 `dsh-cordis-patch.yml` 到 `cordis.patch.yml`，重启 | 实测 | 实测 | 客户端审批卡带预览；完全权限可免问（子代理未测） |
 | **[ZCode CLI](docs/AGENT-ADAPTERS.md#zcode)** / `zcode` | 进程钩子 + 手工登记 stdio MCP（`--agent zcode`），`/reload` | 实测 | 实测 | 普通模式选 **Yes**；信任权限钩子后自主/完全访问直接放行 |
-| **[WorkBuddy](docs/INTERACTION-COMPATIBILITY.md#workbuddy)** 5.11.3（桌面） | **仅通用 MCP，不继续适配** | 不支持 | 不支持 | 仅 Windows 本地弹窗 |
+| **[WorkBuddy](docs/AGENT-ADAPTERS.md#workbuddy)** 5.11.3（桌面） | **仅通用 MCP，不继续适配** | 不支持 | 不支持 | 仅 Windows 本地弹窗 |
 
-各端细则、Hermes Python 3.11–3.14 兼容说明与回退行为见 [Agent 接入](docs/AGENT-ADAPTERS.md) 和 [交互体验兼容性](docs/INTERACTION-COMPATIBILITY.md)。
+各端细则、Hermes Python 3.11–3.14 兼容说明与回退行为见 [Agent 接入](docs/AGENT-ADAPTERS.md)。
 
 ---
 
@@ -299,7 +299,7 @@ agents-memory-ledger doctor
 - **单机单用户、全本地运行**：客户端共享回环服务，数据库、向量和两个微调模型都在本机（仅命中的事实正文会送给对话模型）；不要对公网开放服务端口。
 - **乐观锁防覆盖（`rev`）**：所有改写、结束、合并和删除都必须带读取时的 `rev`，审批通过后在 SQLite `BEGIN IMMEDIATE` 事务内再次核对，旧窗口绝不会静默覆盖新事实。
 - **精细召回边界**：跳过寒暄、已识别的后台事件和同轮重复输入；召回正文明确标注为数据而非指令。
-- **CUDA 受控 2-hop 链式召回**：当 CUDA 精排就绪且第 1 跳有命中、未满配额时，从前 2 条命中事实中提取非 Hub 低频词项回查本机索引（按 `facts_version()` 缓存），将未访问关联候选拼上「原问题 + 第 1 跳已召回上下文」交由同一本机 `recall-lora` 以严门槛（`strict ≥ 3.0`）复核；超时或异常完全 fail-safe 回退第 1 跳，不触发降级。纯词法、CPU 与无命中的闲聊轮零触发；可在 `memory.toml` 的 `[engine]` 下设 `semantic_two_hop = false` 关闭。
+- **CUDA 受控 2-hop 链式召回**：当 CUDA 精排就绪且第 1 跳有命中、未满配额时，从前 2 条命中事实中提取非 Hub 低频词项回查本机索引（按 `facts_version()` 缓存），将未访问关联候选拼上「原问题 + 第 1 跳已召回上下文」交由同一个本机精排以严门槛（`strict ≥ 3.0`）复核；超时或异常完全 fail-safe 回退第 1 跳，不触发降级。纯词法、CPU 与无命中的闲聊轮零触发；可在 `memory.toml` 的 `[engine]` 下设 `semantic_two_hop = false` 关闭。
 - **短结论＋长附件分离**：单条事实上限 500 字，避免把长文塞爆提示词；详细资料挂独立 Markdown 附件按需读取。
 
 ---
@@ -307,8 +307,8 @@ agents-memory-ledger doctor
 ## 文档、模型与开发测试
 
 - [召回 LoRA（`models/recall-lora`）](models/recall-lora/README.zh-CN.md) · [提醒 LoRA（`models/keep-lora`）](models/keep-lora/README.zh-CN.md) · [完整评测说明](benchmarks/README.md) · [训练与验收记录](docs/TRAINING-RESULTS.md)
-- [可选的 Instinct 2B CUDA 精排，支持 BF16 和 INT8](models/instinct-2b/README.zh-CN.md)
-- [安装](docs/INSTALL.md) · [日常用法与设置](docs/USER-GUIDE.md) · [Agent 和 MCP 接入](docs/AGENT-ADAPTERS.md) · [排查](docs/TROUBLESHOOTING.md) · [每周记忆巡检](docs/MEMORY-AUDIT.md) · [后端架构审查](docs/BACKEND-AUDIT-2026-12-11.md) · [架构与接口](docs/ARCHITECTURE.md) · [路线图](docs/ROADMAP.md)
+- [Instinct 2B CUDA 精排（新显卡上的默认档），支持 BF16 和 INT8](models/instinct-2b/README.zh-CN.md)
+- [安装](docs/INSTALL.md) · [日常用法与设置](docs/USER-GUIDE.md) · [Agent 和 MCP 接入](docs/AGENT-ADAPTERS.md) · [排查](docs/TROUBLESHOOTING.md) · [每周记忆巡检](docs/MEMORY-AUDIT.md) · [架构与接口](docs/ARCHITECTURE.md)
 
 目前无 PyPI 发行；在已有虚拟环境中可用 `python -m pip install ".[mcp]"` 安装。开发与单元测试全部使用虚构事实和临时库，不接触个人数据：
 

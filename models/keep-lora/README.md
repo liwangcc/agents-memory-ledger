@@ -39,6 +39,8 @@ agents-memory-ledger setup `
   --reminder-adapter (Resolve-Path ./models/keep-lora).Path
 ```
 
+Save reminders have been off by default since 2026-12-17. The `setup` above only records the adapter path; run `agents-memory-ledger config --set models.reminder.enabled true` to turn reminders on.
+
 On an installation that already has semantic recall on, run this in **Windows PowerShell** from the repository root:
 
 ```powershell
@@ -46,7 +48,8 @@ agents-memory-ledger config `
   --set models.reranker.enabled true `
   --set models.reranker.model (Resolve-Path ./models/qwen3-base).Path `
   --set models.reranker.adapter (Resolve-Path ./models/recall-lora/adapter.safetensors).Path `
-  --set models.reminder.adapter (Resolve-Path ./models/keep-lora).Path
+  --set models.reminder.adapter (Resolve-Path ./models/keep-lora).Path `
+  --set models.reminder.enabled true
 agents-memory-ledger service stop
 agents-memory-ledger doctor
 ```

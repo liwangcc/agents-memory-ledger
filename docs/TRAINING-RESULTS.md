@@ -4,6 +4,8 @@
 
 **现状（2026-12-09）：提醒有了第一个过关的候选，0.6B GQ（`keep-q3r-0.6b-20261209-5`）。用户定了用它，权重放在 `models/keep-lora`，代码已接进侧车和服务（提交 5aadfea）；日常安装同一天由 Codex 升级并打开，在 CUDA 上生效。** 召回仍是 `recall-lora`。没有 CUDA、或者没配提醒 adapter 时，提醒仍是对照库加词表。K-A5 已经用过。
 
+**2026-12-20 补记：上面是 12-09 的现状，此后变了两处。** 新装在 RTX 30 系及更新、4 GB 以上的 N 卡上默认用 Instinct 2B INT8 精排（`models/instinct-2b/`），不再是 `recall-lora`；保存提醒 2026-12-17 起默认关闭（`models.reminder.enabled`）。12 月 13 日以后的验收没有记在这份文件里，分别在 `results/time-fidelity-20261215/`、`results/recall-acceptance-20261216/`、`results/cross-local-2b-20261216/`、`results/recall-acceptance-20261217/`、`results/recall-acceptance-20261218/`、`results/pipeline-20261219/` 和 `models/instinct-2b/EVALUATION.zh-CN.md`。
+
 ## 提醒
 
 p≥0.5 时的命中 / 误报，每份验收集各 50 条该存、50 条普通。
@@ -198,5 +200,5 @@ J-H 是 360 行留出（165 题可答），J-T 是 36 条任务型消息（25 �
 
 - 每个 run 的 `training/runs/<run>/results/`：`K-A*.json`（判错句子的原文已去掉）、`K-T*.json`、`J-*.json`。
 - 自己的库那一轮：`training/runs/own-q3r-0.6b-20261211-1/` 只有 `manifest.json` 和 `results/own-20261211.json`，都是数字和哈希，权重和数据已删。
-- Codex 的训练和回归报告：`results/round-v4.md`，以及 `training/runs/` 下各 run 的 `results/round-*.md`、`recall-supplement-ablation.md`、`J-dev-diagnosis-20261209.md`、`J-H-J-T-fixed-bias-20261209.md`。
+- Codex 的训练和回归报告：`training/runs/` 下各 run 的 `results/round-*.md`、`recall-supplement-ablation.md`、`J-dev-diagnosis-20261209.md`、`J-H-J-T-fixed-bias-20261209.md`。
 - 对照库那一行是离线算的：同一份 bge-m3 权重，加载方式和侧车一样，判定走 `keeping --check` 的同一段代码。它在 K-T1 到 K-T3 和 K-A1 上逐格复现了以前通过日常侧车量的数。

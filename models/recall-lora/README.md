@@ -25,7 +25,7 @@ agents-memory-ledger setup --no-agents `
   --reminder-adapter (Resolve-Path ./models/keep-lora).Path
 ```
 
-Both `recall-lora` and [`keep-lora`](../keep-lora/) ride the same 0.6B base loaded once (~2.4–2.6 GiB dedicated VRAM peak on Windows CUDA, including BGE-M3). Omit `--reminder-adapter` if you only want recall reranking. Check `agents-memory-ledger status` and `agents-memory-ledger doctor` to verify `judge_loaded: true` (and `reminder_loaded: true` on CUDA).
+Both `recall-lora` and [`keep-lora`](../keep-lora/) ride the same 0.6B base loaded once (~2.4–2.6 GiB dedicated VRAM peak on Windows CUDA, including BGE-M3). Omit `--reminder-adapter` if you only want recall reranking. Check `agents-memory-ledger status` and `agents-memory-ledger doctor` to verify `judge_loaded: true` (save reminders are off by default for now, so `reminder_loaded: false` is expected).
 
 ## Alternative: pre-merged weights (`merge.py`)
 

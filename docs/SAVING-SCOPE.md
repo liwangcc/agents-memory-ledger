@@ -242,6 +242,8 @@ Codex 这三条是不是被 `_CUE` 提醒之后才存的，没查。服务日志
 
 ## 10. 现行口径（2026-12-11）
 
+2026-12-17 补记：保存提醒暂时整体关闭（`models.reminder.enabled` 默认 `false`，提交 `9ff1256`）。下表「当轮提醒」一行在重新打开之前不生效，其余各行照旧。
+
 用户要求从工具本身管住三种过度记忆：一次性的部署版本号、中间实验和评测数字、同一件事重复建条却不更新旧条。原则不变：同一件事只说一遍；提示词不膨胀（`fact_store` 定义仍在 3000 字符以内，测试守着）；服务只提醒，不替模型提取。
 
 | 说什么 | 写在哪 | 谁看得到 |
@@ -256,7 +258,7 @@ Codex 这三条是不是被 `_CUE` 提醒之后才存的，没查。服务日志
 
 - 「任务进度」统一成不存。第 3 节的矛盾（引擎「Not task progress」对 `help` 的「where it stands」）消掉了：`help` 改成「是什么、还剩什么」，说的是搁置的事，不是进行中任务的进度。
 - 「更新优先于新增」是用户这次明确要的，取代 2026-12-09「不另做『去更新』提醒」的决定。写入查重（`alike.py`）照旧在新增后列出相似的旧条目。
-- Hermes 的系统提示原来另有一套说法，`core._UNSAID` 去掉了引擎里讲何时存、存什么、怎么改、何时打分的四行；`engine/semantic` 里教 Hermes 分辨存 USER.md、MEMORY.md 还是 `fact_store` 的那段（`_ROUTING`）整段删了：关掉宿主自带的记忆是用户的设置，在安装时说（README 第 7 步、`agents install` 输出的 `own_memory`、`doctor`），不在运行时教模型。
+- Hermes 的系统提示原来另有一套说法，`core._UNSAID` 去掉了引擎里讲何时存、存什么、怎么改、何时打分的四行；`engine/semantic` 里教 Hermes 分辨存 USER.md、MEMORY.md 还是 `fact_store` 的那段（`_ROUTING`）整段删了：关掉宿主自带的记忆是用户的设置，在安装时说（README 的「关掉各 Agent 自带的记忆」一节、`agents install` 输出的 `own_memory`、`doctor`），不在运行时教模型。
 - `fact_feedback` 改成按用户的话打分（`toolface.FEEDBACK`），不再是「用过就打分」。
 - 动作列表去掉 `remove`，它是 `forget` 的旧别名，说明里从来没写过。
 

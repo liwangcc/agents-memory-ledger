@@ -73,7 +73,7 @@ Get-FileHash -LiteralPath ./handoff.md
 
 “给 Markdown 加锁和版本检查行不行？” 行。让所有写入者在同一把锁内比较版本和替换文件，旧稿就会被拒绝。只给保存动作排队却不比较版本，第二份旧稿依然能顺序覆盖第一份。仅在文本里写 `rev` 数字也没有保护作用。
 
-Ledger 组把第二次写入的原始返回放大。旧版请求返回 `code: changed`，表示没有写入。成功返回的是 `status: changed`。B 重新读取，看到 A 已经交给自己，保留 A 的进度，带新版本认领。不能只换上新版本号重发旧稿。相关实现见[版本比较](../../src/agents_memory_ledger/core.py#L733)及[事务内复查](../../src/agents_memory_ledger/core.py#L926)。
+Ledger 组把第二次写入的原始返回放大。旧版请求返回 `code: changed`，表示没有写入。成功返回的是 `status: changed`。B 重新读取，看到 A 已经交给自己，保留 A 的进度，带新版本认领。不能只换上新版本号重发旧稿。相关实现见[`core.py`](../../src/agents_memory_ledger/core.py) 里的版本比较和事务内复查。
 
 ## 复算与留证
 

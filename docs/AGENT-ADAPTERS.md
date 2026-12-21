@@ -1,6 +1,6 @@
 # Agent 适配器
 
-适配器把一个 Agent 接到记忆服务上。它要做的事（规格第 6 节）：找到或拉起服务、注册并心跳、在用户消息提交
+适配器把一个 Agent 接到记忆服务上。它要做的事：找到或拉起服务、注册并心跳、在用户消息提交
 前请求召回、把工具暴露给模型、把需要确认的写入交给宿主的批准界面、退出时注销。
 
 `agents-memory-ledger agents install` 不写名字时，给本机找到的 Codex、Hermes、OpenCode、DeepSeek Harness、ZCode、Claude Code 都装上（看
@@ -16,7 +16,24 @@
 | 每轮自动召回 | 「用户消息提交前」的钩子，并且钩子能往上下文里加内容。宿主再说得清这一轮是不是一个人新发的消息，就能只为人发的召回 | 只能靠模型自己调用 `recall` 工具，不保证每轮发生；说不清时按 `recall.unverified_turns`（默认照常召回） |
 | 写入确认 | MCP 客户端支持向用户询问（elicitation），或原生的批准界面 | Windows 上退回本地对话框；其他系统上需要确认的写入被拒绝 |
 
-各端的表单、提示歧义及完全访问行为见 [交互体验兼容性一览](INTERACTION-COMPATIBILITY.md)。这些是审批体验差异，不是记忆增删改查的可用性差异。
+各端的表单、提示歧义及完全访问行为见下表。这些是审批体验差异，不是记忆增删改查的可用性差异。
+
+### 改写和删除时各端怎么确认
+
+各项以已验证的 Windows 接入为准；即使允许免问，写入仍受 Ledger 的版本校验约束。
+
+| Agent | 确认表单／界面 | 表单是否有歧义 | 完全访问／全自动是否免问放行 |
+|---|---|---|---|
+| [Hermes](#hermes)（默认 MCP） | 客户端「是／否」问题 | **无歧义**。选「是」并提交才执行 | **是**，加载 Ledger 插件并开启 Hermes 全自动模式即可。 |
+| [Codex](#codex) | 客户端「接受／拒绝」按钮 | **无歧义**。点「接受」即批准这一次 | **是**，完全访问模式下，安装并信任 Ledger 的 `PreToolUse` 钩子即可。 |
+| [Claude Code 2.1.322](#claude-code) | Claude 决定是否放行工具调用 | 需要 Ledger 手动确认时，勾选 `Approve` 后提交 | **是**，需启用 Ledger 的 `PreToolUse` 钩子。Auto 放行本次调用后，Ledger 直接执行。 |
+| [ZCode](#zcode) | 普通模式下，宿主的工具授权和 Ledger 的写入确认是两步 | 宿主提供「允许一次」等明确选项；Ledger 写入表单需选 Yes 并提交 | **是**，在自主模式或完全访问模式下，安装并信任 Ledger 的 `PreToolUse` 钩子即可。 |
+| [OpenCode 2.4.3](#opencode)（终端） | 客户端原生权限提示 | **选项明确，但预览不足**。终端只显示工具名，不显示改了什么 | **是**，加载 Ledger 插件并开启自动批准（如 `--auto`）即可。显式拒绝规则仍生效。 |
+| [DeepSeek Harness 0.2.2-rc.5](#deepseek-harnessdsh)（Web） | 客户端原生审批卡片，显示改动预览 | **无歧义**。「拒绝」或「允许一次」 | **是**，加载 Ledger 插件并开启完全权限模式即可。 |
+| [Antigravity](#antigravity) | Ledger 的 Windows 本地对话框 | **无歧义**，但要离开客户端处理 | **否**：它不报告权限模式。要免问只能在 `memory.toml` 写 `approvals.unasked_agents`，连永久删除也一并放行。 |
+| [WorkBuddy](#workbuddy) 5.11.3（桌面） | Ledger 的 Windows 本地弹窗，不是客户端内的审批 | **无歧义**，但要离开客户端处理 | **否**，完全访问下仍弹同一个确认框。 |
+
+**OpenCode 桌面兼容通过（2.4.3 本地后端源码核对，未实测桌面 UI）**：桌面与终端共用已有 Ledger 插件和审批后端，无需另写桌面钩子。桌面代码会显示改动预览；在桌面开启自动批准时，仍会按同一套权限规则放行。
 
 ## 哪些文字参与召回和保存提醒
 
@@ -123,7 +140,7 @@ default_tools_approval_mode = "approve"
 - **旧的 `hermes_shared_memory`** 和它同时登记会每轮召回两次：`agents-memory-ledger agents remove bridge`。
 - 配置被别的工具覆盖后，再执行一次 `agents-memory-ledger agents install codex`，或 `agents-memory-ledger doctor --fix`。
 
-没有做成 Codex Plugin 包，走的是规格允许的直接登记这条路。
+没有做成 Codex Plugin 包，走的是直接登记这条路。
 
 ## Hermes
 
@@ -357,7 +374,24 @@ Antigravity 的实测限制，钩子都已处理：
 在 WorkBuddy 5.11.3 Windows 桌面端，通过「自定义连接器」使用用户级 `~/.workbuddy/mcp.json`。
 按[其他 MCP Agent](#其他-mcp-agent)的命令在 `mcpServers` 中添加 `agents_memory_ledger`：`type` 为 `stdio`，`--agent` 填 `workbuddy`，保留其他服务器。新任务调用 `memory_status`，确认返回 `ok: true`；无需关闭严格模式，也不用依赖项目级配置。
 
-记忆增删改查可以正常使用。要主动检索时可让 Agent 调用 `recall`，这个接法不安装自动召回钩子。改写和删除由 Ledger 的 Windows 本地弹窗确认，「完全访问」下也一样，见 [WorkBuddy 审批体验](INTERACTION-COMPATIBILITY.md#workbuddy)。
+记忆增删改查可以正常使用。要主动检索时可让 Agent 调用 `recall`，这个接法不安装自动召回钩子。改写和删除由 Ledger 的 Windows 本地弹窗确认，「完全访问」下也一样，细节见下面的实测记录。
+
+> [!IMPORTANT]
+> **兼容性极差：拒绝兼容，暂不考虑继续投入适配。** WorkBuddy 不列为 Ledger 正式支持的客户端。下列内容仅记录通用 MCP 的实测能力和限制，不代表正式适配。
+
+**记忆增删改查可用。** WorkBuddy 5.11.3 Windows 桌面端通过本地 STDIO MCP 接入 Ledger，支持按需检索，不支持首轮自动注入或轮中更正。**审批交互体验极差**：改写、删除不兼容客户端原生确认 UI。
+
+| 项目 | 实际行为 |
+|---|---|
+| 按需检索 | **只支持用户在当前对话发提示词，请 Agent 调用 Ledger 的 `recall`**。例如：「当回答确实依赖用户以前提供的信息，且当前对话里没有答案时，先调用一次 Ledger 的 recall；没命中就继续，不重复查。」这不是首轮自动注入。 |
+| 向量检索／小模型精排 | `recall` 走 Ledger 的检索引擎，不是按 ID 直接读库。Ledger 服务端开启向量检索和小模型精排、相应模型就绪时，工具调用可用上这两层，不需要 WorkBuddy 另外配置模型。WorkBuddy 隔离库实测命中走的是词法检索，未实测这两层。 |
+| 额外提示词／钩子 | **本接入不添加额外的系统提示词或常驻召回规则，也不安装 Ledger 钩子**。上面的示例仅供用户在聊天里手动发送，不放进全局提示词或自动投递任务。 |
+| 上下文记忆过期后的更新投递 | **不支持轮中插入更新**。已进入上下文的事实后来被改写或删除，Ledger 不会把更正插入 WorkBuddy 正在运行的对话；需要最新值时另行查询。 |
+| 确认表单／界面 | **不兼容 WorkBuddy 客户端原生确认 UI**。由 Ledger 另起 **Windows 本地弹窗**，不是 WorkBuddy 内的审批。 |
+| 表单是否有歧义 | **无歧义**。「是／否」明确，但需要离开客户端处理弹窗。 |
+| 完全访问是否免问放行 | **否**。切到「完全访问」后仍会弹出同一个 Windows 确认框；点「是」后可正常执行。 |
+
+当前桌面版的本地 STDIO MCP 连接没有声明表单询问能力，也未发现可供 Ledger 接收逐次授权的受支持接口。因此，**这版客户端不支持 Ledger 接入原生审批，也不支持 Ledger 随「完全访问」免问放行**。此结论仅适用于上述版本和 Windows 接入；不代表其他平台也有本地弹窗兜底。
 
 ## 其他 MCP Agent
 
@@ -376,7 +410,7 @@ Antigravity 的实测限制，钩子都已处理：
 | 工具 | 用途 |
 |---|---|
 | `fact_store`、`fact_feedback`（以及开启时的 `fact_experience`） | 引擎原有的工具，定义和 Hermes 里相同。说明由服务改写（`src/agents_memory_ledger/toolface.py`）：`fact_feedback` 只按用户对一条事实的说法打分，不让模型用过就打；`fact_store` 的 `expect` 要求按编号改事实的动作都带上读到的版本（见 [ARCHITECTURE.md](ARCHITECTURE.md#一次需要确认的写入) 第 0 步）。检索、读取、新增、改写、历史、合并、删除都是 `fact_store` 的动作 |
-| `recall` | 没有提交前钩子的 Agent 让模型在任务开始时调用。`--agent` 是 `codex`、`claude-code`、`zcode`、`hermes`、`dsh`、`opencode` 时，宿主每轮已经自动召回，说明改成「用户要求查找时才调用」，免得没召回到东西的那一轮模型再查一遍 |
+| `recall` | 没有提交前钩子的 Agent 让模型在任务开始时调用。`--agent` 是 `codex`、`claude-code`、`zcode`、`hermes`、`dsh`、`opencode`、`antigravity` 时，宿主每轮已经自动召回，说明改成「用户要求查找时才调用」，免得没召回到东西的那一轮模型再查一遍 |
 | `memory_status` | 服务是否健康、事实数量、在线客户端 |
 
 另有三个不列出的工具，只给 Codex 的钩子按名字调用，模型看不到也调不到：
@@ -390,7 +424,7 @@ Antigravity 的实测限制，钩子都已处理：
 
 MCP 服务器进程要以你的普通用户身份运行，否则读不到令牌文件。它在沙箱里执行的命令读不到令牌，这是有意的。
 
-HTTP 方式的 MCP 接入是预留能力，没有做（规格 6.3）。
+HTTP 方式的 MCP 接入是预留能力，没有做。
 
 ## 自己写一个适配器
 
@@ -416,7 +450,7 @@ HTTP 方式的 MCP 接入是预留能力，没有做（规格 6.3）。
 
 安装器把 `UserPromptSubmit`、`PreToolUse`、`PostToolUse` 合并进当前配置的 `settings.json`，使用 Claude Code 默认的 Bash 命令钩子。配置目录优先取 `--claude-home`、`CLAUDE_CONFIG_DIR`、该库上次登记的位置，最后才是 `~/.claude`。使用隔离配置时请指定对应目录。不会修改权限、代理、模型或 `disableAllHooks`。首次改动前备份原文件；重装不会重复添加本适配器的钩子。
 
-Windows Claude Code 2.1.322 的 Auto 模式已通过读取、改写、回读和删除验收。[验收记录](INTERACTION-COMPATIBILITY.md#claude-code)
+Windows Claude Code 2.1.322 的 Auto 模式已通过读取、改写、回读和删除验收。验收记录：2026-12-05，Windows 上的 Claude Code 2.1.322 验收通过。Auto 自动放行了读取、改写和回读，回读结果与新值一致。改写和删除均已验证：Claude 放行后，Ledger 直接执行，审计记录为 `decided_by=host_policy`。
 
 复现 Auto 自动放行读取和改写的配置：
 

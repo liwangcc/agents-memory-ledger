@@ -8,7 +8,7 @@
 
 ## 为什么要读事实文件，`get` 不够用吗
 
-一次运行就是一条消息，而每条消息里 `get` 合计只能读 10 条事实。读满之后，`search` 和 `list` 也不再返回事实（`engine/semantic` 的 `_GET_MAX`）。`list` 最多返回 100 条，按可信度排序，不能翻页。所以全量盘点靠只读方式读 `<数据目录>/facts/<编号>.md`：每条现行事实一个文件，开头几行是 `fact`、`rev`、`title`、`keywords`、`origin`、`about`、`since`、`file`，下面是正文。数据目录就是 `memory_status` 返回的 `database.file` 所在的目录。
+一次运行就是一条消息，而每条消息里 `get` 合计只能读 10 条事实。读满之后，`search` 和 `list` 也不再返回事实（`engine/semantic` 的 `GET_MAX`）。`list` 最多返回 100 条，按可信度排序，不能翻页。所以全量盘点靠只读方式读 `<数据目录>/facts/<编号>.md`：每条现行事实一个文件，开头几行是 `fact`、`rev`、`title`、`keywords`、`origin`、`about`、`since`、`file`，下面是正文。数据目录就是 `memory_status` 返回的 `database.file` 所在的目录。
 
 这些文件是双向的：改一个文件就是改那条事实，删一个文件就是让那条事实结束。所以 Prompt 里明确禁止对它们做任何写入。
 

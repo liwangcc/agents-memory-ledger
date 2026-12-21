@@ -44,7 +44,7 @@ adapter = ""
 
 [查看四层、全层、三轮训练和完整服务的对照结果](EVALUATION.zh-CN.md)
 
-`adapter-24l-e2.safetensors` 是 24 层召回 LoRA 的第二轮权重，SHA-256 为 `3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2`。每层训练 MLP 的 gate、up 和 down 投影，共 9,437,184 个参数，学习率为 0.00005。在 4060 Laptop 上用 INT8 复核，135 道开发集正题命中 121 道，全部日常题共给出 8 条无关正文，误发 1 道空题，旧库损失为 0.018465。独立盲测尚未进行。
+`adapter-24l-e2.safetensors` 是 24 层召回 LoRA 的第二轮权重，SHA-256 为 `3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2`。每层训练 MLP 的 gate、up 和 down 投影，共 9,437,184 个参数，学习率为 0.00005。在 4060 Laptop 上用 INT8 复核，135 道开发集正题命中 121 道，全部日常题共给出 8 条无关正文，误发 1 道空题，旧库损失为 0.018465。独立盲测已做：2026-12-16 过了留出的召回验收集 R-A1，见 [`results/recall-acceptance-20261216/README.md`](../../results/recall-acceptance-20261216/README.md)。
 
 四层权重的 SHA-256 是 `6361115acd4a3f687d7158697afdea4ff852384edccabf0d5e998d6b7597893d`。训练第 20 到 23 层 MLP 的 gate、up 和 down 投影，LoRA 秩和 alpha 都是 16，共 1,572,864 个可训练参数。每轮 29,265 对样本，AdamW 学习率 0.0001，批量 16。适配器采用 Ledger 专用张量命名和 1 倍缩放。上游底座单独按 Apache-2.0 发布。
 

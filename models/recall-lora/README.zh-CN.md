@@ -25,7 +25,7 @@ agents-memory-ledger setup --no-agents `
   --reminder-adapter (Resolve-Path ./models/keep-lora).Path
 ```
 
-`recall-lora` 与 [`keep-lora`](../keep-lora/README.zh-CN.md) 共用同一个 0.6B 底座，底座只加载一次，连同 BGE-M3 在 Windows CUDA 上整套显存峰值约 **2.4–2.6 GiB**。如果只要召回精排，去掉 `--reminder-adapter` 即可。随后运行 `agents-memory-ledger status` 和 `agents-memory-ledger doctor`，确认 `judge_loaded: true`（CUDA 机器上还有 `reminder_loaded: true`）。
+`recall-lora` 与 [`keep-lora`](../keep-lora/README.zh-CN.md) 共用同一个 0.6B 底座，底座只加载一次，连同 BGE-M3 在 Windows CUDA 上整套显存峰值约 **2.4–2.6 GiB**。如果只要召回精排，去掉 `--reminder-adapter` 即可。随后运行 `agents-memory-ledger status` 和 `agents-memory-ledger doctor`，确认 `judge_loaded: true`（保存提醒暂时默认关闭，`reminder_loaded: false` 属正常）。
 
 ## 备选：离线合并权重（`merge.py`）
 

@@ -1,0 +1,56 @@
+# 给 Gemini 的排序测量任务（2026-12-20）
+
+这是一次测量，不是训练数据。要量的是：在三十多条相似的候选记录里，你能不能把真正含答案的那一条排到第一。同一批题已经让另一家模型排过，所以条件必须完全一样，结果才能逐题对比。
+
+你是协调人。你自己不看题、不排序、不改答案，只负责派子代理和检查格式。
+
+## 要做的事
+
+仓库根目录是 `C:\aiprojects\agents-memory-ledger`。`training/runs/teacher-20261220/work/` 下有 10 个批次文件，`batch-00.json` 到 `batch-09.json`，每个 20 道题。
+
+派 10 个互相隔离的子代理，一个批次一个。每个子代理收到的提示词是下面「子代理提示词」一节的原文，只把两处 `NN` 换成它的批次号（00 到 09）。不要翻译、不要增删、不要加背景说明。
+
+## 边界
+
+- 子代理只读自己的那一个批次文件。不读 `work/key.json`，不读仓库里别的任何文件或目录（特别是 `results/` 和 `training/` 下的其他内容），不联网，不查共享记忆。
+- 排序靠读，不许写脚本或调用别的模型来排。
+- 你和子代理都不写长期记忆、不改代码、不做任何 git 操作、不动 `work/claude/`。
+- 子代理之间不通气。一个子代理失败了，只重派那一个批次，并在交回时说明。
+- 如果你的上下文里已经有这批题的答案、别家模型的排序结果或标注，回复「上下文未隔离，请更换会话」，不要继续。
+
+## 子代理提示词
+
+```text
+You are ranking memory candidates for retrieval quality. This is a measurement, so follow the input/output rules exactly.
+
+Read exactly one file, and make sure you have read all of it:
+C:\aiprojects\agents-memory-ledger\training\runs\teacher-20261220\work\batch-NN.json
+
+Do not read, search or list any other file or directory (not the rest of that folder, not any repository), do not use the web, and do not run scripts to do the ranking. Judge by reading.
+
+The file is a JSON list of 20 questions. Each has an `id`, a `question`, and `candidates`: numbered records (`n`, `text`) from one long two-person conversation. Each record starts with the date it was said, then the speaker; some end with a short restatement.
+
+For each question, pick the 5 candidates most likely to be the record that contains the evidence needed to answer the question, best first. The record that actually states the answer beats one that only mentions the same topic. For "when" questions, the evidence is the record where the event is told, and its date and relative words ("last week", "yesterday") are what fix the answer. Always give exactly 5 distinct numbers per question, even if you are unsure. Candidate numbers restart at 1 for every question; only use numbers from that question's own list.
+
+Write your result to:
+C:\aiprojects\agents-memory-ledger\training\runs\teacher-20261220\work\gemini\answer-NN.json
+
+Format: one JSON object mapping each question `id` to its list of 5 candidate numbers, e.g. {"abc123": [7, 2, 19, 4, 11]}. Every one of the 20 ids in the batch must appear. Nothing else in the file.
+
+Your final message: just say how many questions you answered and how many were hard to decide.
+```
+
+## 交回前你检查什么
+
+只查格式，不看内容对不对：`work/gemini/` 下有 `answer-00.json` 到 `answer-09.json` 共 10 个文件；每个是一个 JSON 对象，正好 20 个题号，和对应批次文件里的 `id` 一一对上；每题正好 5 个互不相同的整数，都不超过那道题的候选条数。格式不对的批次整批重派，不要手改。
+
+## 交回什么
+
+用中文，几行就够：
+
+- 用的模型型号和思考档位；
+- 10 个批次是否都完成，哪些重派过、为什么；
+- 子代理各自报的「难定」题数；
+- 有没有子代理读了批次文件以外的东西（有就照实说，那个批次作废）。
+
+不用算分，不用评价结果。分数由保管人拿答案文件去算。

@@ -1,0 +1,132 @@
+{
+  "date": "2026-12-21",
+  "device": "NVIDIA GeForce RTX 3080",
+  "decision": "kept",
+  "system_prereq_note": "Initial test failed because Ubuntu WSL lacked /usr/include/python3.12/Python.h for Triton cuda_utils.c; after user approval, installed system package python3.12-dev (3.12.3-1ubuntu0.19, keeping Python 3.12.3, PyTorch, CUDA, and driver unchanged) and re-ran all three measurements.",
+  "environment": {
+    "python": "3.12.3",
+    "torch": "2.9.1+cu128",
+    "cuda": "12.8",
+    "cxx11_abi": true,
+    "triton": "3.5.1",
+    "transformers": "5.24.0",
+    "peft": "0.18.1"
+  },
+  "packages": {
+    "before_present": {
+      "causal-conv1d": false,
+      "flash-linear-attention": false
+    },
+    "installed": {
+      "causal-conv1d": {
+        "version": "1.7.0",
+        "wheel": "causal_conv1d-1.7.0+cu12torch2.9cxx11abiTRUE-cp312-cp312-linux_x86_64.whl"
+      },
+      "flash-linear-attention": {
+        "version": "0.6.1",
+        "wheel": "flash_linear_attention-0.6.1-py3-none-any.whl"
+      },
+      "added_dependencies": {
+        "fla-core": "0.6.1",
+        "einops": "0.8.2",
+        "ninja": "1.13.2"
+      }
+    },
+    "other_packages_changed": false,
+    "removed_packages": []
+  },
+  "measurements": {
+    "pilot_382_vs_4060": {
+      "before": {
+        "pairs": 382,
+        "max_abs_diff": 0.125,
+        "mean_abs_diff": 0.03043193717277487,
+        "p95_abs_diff": 0.0625,
+        "sign_flips_ge0": 1,
+        "strict_sign_flips": 0,
+        "zero_crossings": [
+          {
+            "suite": "locomo",
+            "qid": "002262724a9f352d",
+            "idx": 7,
+            "s3080": 0.0,
+            "s4060": -0.0625
+          }
+        ],
+        "elapsed_seconds": 12.169183199999999
+      },
+      "after": {
+        "pairs": 382,
+        "max_abs_diff": 0.125,
+        "mean_abs_diff": 0.031904450261780105,
+        "p95_abs_diff": 0.0625,
+        "sign_flips_ge0": 2,
+        "strict_sign_flips": 0,
+        "zero_crossings": [
+          {
+            "suite": "locomo",
+            "qid": "002262724a9f352d",
+            "idx": 7,
+            "s3080": 0.0,
+            "s4060": -0.0625
+          },
+          {
+            "suite": "locomo",
+            "qid": "0110d3ac43762d8e",
+            "idx": 2,
+            "s3080": -0.0625,
+            "s4060": 0.0
+          }
+        ],
+        "elapsed_seconds": 28.443186483000005,
+        "elapsed_note": "includes first-time Triton JIT compilation"
+      },
+      "after_vs_before_3080": {
+        "pairs": 382,
+        "max_abs_diff": 0.125,
+        "mean_abs_diff": 0.030922774869109947,
+        "p95_abs_diff": 0.0625,
+        "sign_flips_ge0": 1
+      }
+    },
+    "g1_50_steps": {
+      "before": {
+        "steps": 50,
+        "sec_per_step_last49": 1.41883927244898,
+        "sec_per_step_all50": 1.42880506868,
+        "step1_seconds": 1.9168452229999993,
+        "train_seconds": 71.440253434,
+        "peak_allocated_mib": 5540.416015625,
+        "peak_reserved_mib": 6142.0,
+        "loss_first": 6.435783863067627,
+        "loss_last": 0.0007510210853070021
+      },
+      "after": {
+        "steps": 50,
+        "sec_per_step_last49": 0.9079647458367358,
+        "sec_per_step_all50": 1.7625959160000002,
+        "step1_seconds": 43.63919824499999,
+        "step1_note": "includes one-time Triton backward kernel JIT compilation",
+        "train_seconds": 88.12979580000001,
+        "peak_allocated_mib": 4860.2900390625,
+        "peak_reserved_mib": 5368.0,
+        "loss_first": 6.452571868896484,
+        "loss_last": 0.0007852360722608864
+      },
+      "speedup_last49_pct": 36.01,
+      "speedup_last49_factor": 1.5627
+    },
+    "hs_long2_184": {
+      "questions": 184,
+      "pairs": 6440,
+      "before_total_seconds": 7.01,
+      "after_total_seconds": 7.3,
+      "exact_match": true,
+      "max_abs_diff": 0.0,
+      "mean_abs_diff": 0.0,
+      "nonzero_diff_pairs": 0,
+      "canonical_scores_sha256": "90eede9551eed00f32effd213399d5d2e8d3687ccd221bbe8b4de66c035926bf"
+    }
+  },
+  "teacher_scores_note": "第一阶段的老师分数（teacher_scores.json）是装之前用参考实现打的。保留算子后，以后新打的老师分数和它不是同一种实现，差多少以本次 382 对装前装后的对比为准（最大差 0.125、平均差 0.0309、P95 为 0.0625、零点边界 1 对）。"
+}
