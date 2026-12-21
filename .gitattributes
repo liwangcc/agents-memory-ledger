@@ -9,3 +9,6 @@ models/instinct-2b/adapter-24l-e2.safetensors binary
 training/keeping/supplement-20261209-qwen.jsonl -text whitespace=cr-at-eol
 # its SHA-256 is pinned in training/task_recall.py
 results/old-label-audit-20261218/generic-relabel.json -text whitespace=cr-at-eol
+# Preserve the bytes pinned in the 2026-12-20 training plan and offline transfer.
+training/keeping/lora.py -text whitespace=cr-at-eol
+src/agents_memory_ledger/__init__.py -text whitespace=cr-at-eol

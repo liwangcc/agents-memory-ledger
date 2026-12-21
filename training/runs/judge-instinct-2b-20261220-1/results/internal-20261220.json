@@ -1,0 +1,41 @@
+{
+ "epochs": [
+  {
+   "arm": "G1",
+   "epoch": 1,
+   "hit1": 143,
+   "loss": 0.07634253285645058,
+   "mrr": 0.9852607709750567,
+   "path": "training/runs/judge-instinct-2b-20261220-1/epoch-1/instinct.safetensors",
+   "sha256": "7a3d7f0fbb46c9eaa388ea70485cddbfa6c2fe6af0c6f8dc2901a68ed7b534e9",
+   "value": 0.9776265176894117
+  },
+  {
+   "arm": "G1",
+   "epoch": 2,
+   "hit1": 144,
+   "loss": 0.041923305288710216,
+   "mrr": 0.9886621315192744,
+   "path": "training/runs/judge-instinct-2b-20261220-1/epoch-2/instinct.safetensors",
+   "sha256": "7731cf6b4bf9c879e83f1bbfd2922afac5e5521bae2c6696489605d8737d1c2d",
+   "value": 0.9844698009904034
+  },
+  {
+   "arm": "G1",
+   "epoch": 3,
+   "hit1": 145,
+   "loss": 0.04539797071297236,
+   "mrr": 0.9920634920634921,
+   "path": "training/runs/judge-instinct-2b-20261220-1/epoch-3/instinct.safetensors",
+   "sha256": "2a7e5c0566e590467c3c3080cc12e0cdddbe09919fce7ec0c793de9580c2f0ee",
+   "value": 0.9875236949921948
+  }
+ ],
+ "reason": "Not selected on internal development data. No public or historical regression.",
+ "reference": {
+  "hit1": 144,
+  "loss": 0.05702076866953609,
+  "mrr": 0.9886621315192744,
+  "value": 0.9829600546523208
+ }
+}

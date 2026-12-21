@@ -1,0 +1,681 @@
+{
+  "size": "2b",
+  "model": {
+    "repo": "srpone/zoowork-instinct-reranker-2b",
+    "revision": "37e8252adbae8b5c3cf41d8195a031f5d2da0398",
+    "sha256": "9d1a9edc371dd1dd1b067c1302c99122b70132cb1e7d7db029047508c8028a26",
+    "targets": [
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "layers": 24,
+    "params": 9437184,
+    "words": [
+      2083,
+      9405
+    ]
+  },
+  "data": {
+    "register_sha256": "b89fcd8a93e7f55e2f5696abd11c783d7636e02ba2651b728caa5297228d024a",
+    "sealed_qwen": {
+      "b2_lock_sha256": "ab428468a7ce95a408829f63384acfcf264551cd7898b2467b76a40e4ca386b0",
+      "counts": {
+        "train": 30434,
+        "dev": 3339
+      },
+      "encoded_rows_sha256": {
+        "train": "5979aa7264da29294c4abe0395b80c00825c08433625bbfde04df86b91dff1fd",
+        "dev": "2e79e9670e3e1720829d5237e436d0396115a1f439445e54029a17413b2f2655"
+      },
+      "schedule": [
+        {
+          "steps": 1904,
+          "sha256": "ba154bf39e3d5a60ede07627cbab4aae8263326a79cb920412ea951843dec512"
+        },
+        {
+          "steps": 1904,
+          "sha256": "13cd4b9c521ff8a60916ed130234d0ac4f6504ac6f289325cffa6f554000db9b"
+        },
+        {
+          "steps": 1904,
+          "sha256": "1316f9407b45b81dff74f6861cc730ef85ab6d059b2458eb05b5cae7086302db"
+        }
+      ],
+      "seed": 0,
+      "added": {
+        "counts": {
+          "train": {
+            "pairs": 1169,
+            "families": 543,
+            "YES": 634,
+            "NO": 535,
+            "kinds": {
+              "plain": 316,
+              "conditional": 220,
+              "general": 214,
+              "term": 170,
+              "twohop": 249
+            }
+          },
+          "dev": {
+            "pairs": 121,
+            "families": 57,
+            "YES": 65,
+            "NO": 56,
+            "kinds": {
+              "plain": 44,
+              "conditional": 20,
+              "general": 26,
+              "term": 10,
+              "twohop": 21
+            }
+          }
+        },
+        "encoded_rows_sha256": {
+          "train": "8143bd7cbe00aa95b197a0b6ff3f9e9db605fe9c53d01df727502f83bc59597a",
+          "dev": "c87e03a3cd522b85d44dc0cc42a64971eabcaae08d5705c240eb25e2072a5329"
+        },
+        "tokens_sha256": "127d1b9f9bc44d24bbc433c427ed36f007ab03519159ac772ac6a56c515759b9",
+        "maximum": 188,
+        "truncated": 0
+      }
+    },
+    "generic_no_to_yes": {
+      "train": 148,
+      "dev": 20
+    },
+    "encoded_rows_sha256": {
+      "train": "f4ec5bce2d446f6d9c8d160adf4e1f6735df6e978fa5abcc361d4fd0e939bb57",
+      "dev": "6c347311a083d223db1bfa7cab88309b00d0c78f0a2abbafb3a714b5bde4f994"
+    },
+    "max_tokens": {
+      "train": 277,
+      "dev": 250
+    },
+    "truncated": 0,
+    "probe": [
+      {
+        "key": "scenario-v1/m-082/q3/f2",
+        "tokens": 277
+      },
+      {
+        "key": "scenario-v1/m-082/q3/f1",
+        "tokens": 275
+      },
+      {
+        "key": "scenario-v1/m-082/q2/f2",
+        "tokens": 273
+      },
+      {
+        "key": "scenario-v1/m-082/q2/f1",
+        "tokens": 271
+      },
+      {
+        "key": "scenario-v1/m-049/q1/f3",
+        "tokens": 268
+      },
+      {
+        "key": "scenario-v1/m-056/q2/f3",
+        "tokens": 264
+      },
+      {
+        "key": "scenario-v1/m-070/q2/f2",
+        "tokens": 264
+      },
+      {
+        "key": "scenario-v1/m-082/q3/f3",
+        "tokens": 264
+      },
+      {
+        "key": "scenario-v1/m-084/q4/f2",
+        "tokens": 263
+      },
+      {
+        "key": "scenario-v1/m-049/q1/f1",
+        "tokens": 262
+      },
+      {
+        "key": "scenario-v1/m-070/q4/f2",
+        "tokens": 262
+      },
+      {
+        "key": "scenario-v1/m-055/q2/f2",
+        "tokens": 261
+      },
+      {
+        "key": "scenario-v1/m-051/q2/f2",
+        "tokens": 260
+      },
+      {
+        "key": "scenario-v1/m-055/q1/f2",
+        "tokens": 260
+      },
+      {
+        "key": "scenario-v1/m-056/q2/f2",
+        "tokens": 260
+      },
+      {
+        "key": "scenario-v1/m-070/q2/f4",
+        "tokens": 260
+      }
+    ]
+  },
+  "environment": {
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "python": "3.11.15",
+    "versions": {
+      "torch": "2.15.0",
+      "transformers": "5.24.0",
+      "peft": "0.22.0",
+      "triton": "3.9.0",
+      "tokenizers": "0.23.3",
+      "accelerate": "1.16.0",
+      "numpy": "2.4.6",
+      "safetensors": "0.8.0"
+    },
+    "torch_build": "2.15.0+cu132",
+    "cuda": "13.2",
+    "kernels": {
+      "flash-linear-attention": {
+        "version": "0.6.1",
+        "implementation": "fla.ops.gated_delta_rule.chunk.chunk_gated_delta_rule"
+      },
+      "causal-conv1d": {
+        "version": "1.7.0",
+        "implementation": "causal_conv1d.causal_conv1d_interface.causal_conv1d_fn"
+      }
+    },
+    "total_mib": 8187.5
+  },
+  "hyperparameters": {
+    "alpha": 16,
+    "dropout": 0,
+    "epochs": 3,
+    "grad_accum": 1,
+    "gradient_checkpointing": true,
+    "init": "fresh",
+    "logits_to_keep": 1,
+    "loss": "CE + w_group*list + w_pair*margin",
+    "lr": 0.0002,
+    "max_tokens": 512,
+    "micro_batch": 16,
+    "optimizer": "AdamW",
+    "precision": "bf16",
+    "rank": 16,
+    "readings": [
+      "strict"
+    ],
+    "schedule": "constant",
+    "seed": 0,
+    "steps": 5709,
+    "target_modules": [
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "version": "judge-20261220-v2",
+    "warmup": 0,
+    "weight_decay": 0,
+    "margin": 1.0,
+    "run": "judge-instinct-2b-20261220-1",
+    "w_group": 0.25,
+    "w_pair": 0
+  },
+  "prompt_sha256": {
+    "keep": "ce003777cd2d189fd4e232c82a5118ce6aeeb1135a09109d0308845570b2d5d4",
+    "strict": "b9b57ba86281fd6353c428648d4687f373665904e5051aecf876b2dbe31b72b2",
+    "generic": "530d14b8bd99d766dfcb63b6f55032c0207b9f1ee457ec40d4009f55e83c8620"
+  },
+  "runner_sha256": "29220e1fe0e1f7f06457586f69e7f99576c768272ea0c2039189319352a669d2",
+  "run_id": "judge-instinct-2b-20261220-1",
+  "recipe": "judge-20261220-v2",
+  "task": "judge",
+  "arm": "G1",
+  "input_files": {
+    "files": [
+      {
+        "path": "/mnt/c/aiprojects/hermes-optimization/memory/recall-race/finetune/data/lib_01.json",
+        "sha256": "e001365e97d5ec99dd281fb54dd7e6efb5cd9e87ea315a035270151b31e9544d",
+        "pairs": 864,
+        "rows": 36,
+        "facts": 24
+      },
+      {
+        "path": "/mnt/c/aiprojects/hermes-optimization/memory/recall-race/finetune/data/lib_02.json",
+        "sha256": "f218cb0c2e5b9903c2d5331b3209bab01a9d60d18c78921e25c00da6c68cbe73",
+        "pairs": 864,
+        "rows": 36,
+        "facts": 24
+      },
+      {
+        "path": "/mnt/c/aiprojects/hermes-optimization/memory/recall-race/finetune/data/lib_03.json",
+        "sha256": "5a88cabe7976aa8771e0c74e553638611e4dcdcde2aedaed304d639ad83eefc7",
+        "pairs": 864,
+        "rows": 36,
+        "facts": 24
+      },
+      {
+        "path": "/mnt/c/aiprojects/hermes-optimization/memory/recall-race/finetune/data/lib_04.json",
+        "sha256": "6a1c2ecb5dfdb28c9e326df31e0e237887d6b61ecc1d3f356ed26ad9c09d5848",
+        "pairs": 864,
+        "rows": 36,
+        "facts": 24
+      },
+      {
+        "path": "/mnt/c/aiprojects/hermes-optimization/memory/recall-race/finetune/data/lib_05.json",
+        "sha256": "9c3ad49acfd0bac5f36a568e3df8a49a240c3f2be40131fdb11ed39cd013df3c",
+        "pairs": 864,
+        "rows": 36,
+        "facts": 24
+      },
+      {
+        "path": "/mnt/c/aiprojects/hermes-optimization/memory/recall-race/finetune/data/lib_06.json",
+        "sha256": "4020460a652e1bb71400edc256782b771a56b4b4458025d9a918d664de6452f1",
+        "pairs": 864,
+        "rows": 36,
+        "facts": 24
+      },
+      {
+        "path": "/mnt/c/aiprojects/hermes-optimization/memory/recall-race/finetune/data/lib_07.json",
+        "sha256": "e0ebeec0ff7cb33911cde807e8986c125e3aa2b73f5e0064168f6a89f4f6ec8c",
+        "pairs": 864,
+        "rows": 36,
+        "facts": 24
+      },
+      {
+        "path": "/mnt/c/aiprojects/hermes-optimization/memory/recall-race/finetune/data/lib_08.json",
+        "sha256": "1ab208f1888ee73ddd06276a539d30212f79f486e3617fdeb6f07b9026c503f9",
+        "pairs": 864,
+        "rows": 36,
+        "facts": 24
+      },
+      {
+        "path": "/mnt/c/aiprojects/hermes-optimization/memory/recall-race/finetune/data/lib_09.json",
+        "sha256": "0b94c9e0a63311efcb0304907f4324e694bf8c2c618206229b5e56715a2e0114",
+        "pairs": 864,
+        "rows": 36,
+        "facts": 24
+      },
+      {
+        "path": "/mnt/c/aiprojects/hermes-optimization/memory/recall-race/finetune/data/lib_10.json",
+        "sha256": "6cf1d2fa94b7c08c709ba65f0919a8ca8843c97614a6e6d239b17703c88fbcc5",
+        "pairs": 864,
+        "rows": 36,
+        "facts": 24
+      },
+      {
+        "path": "/mnt/c/aiprojects/hermes-optimization/memory/recall-race/finetune/data/lib_11.json",
+        "sha256": "2a3605e74cc1ecedbf622b83edfffa56e23e1564e2708bdec960cdd127436f63",
+        "pairs": 864,
+        "rows": 36,
+        "facts": 24
+      },
+      {
+        "path": "/mnt/c/aiprojects/hermes-optimization/memory/recall-race/finetune/data/lib_12.json",
+        "sha256": "e3ee0d6346488ec97d19f99546106aa9efc79f0867bb4e81c43752bfe327664c",
+        "pairs": 864,
+        "rows": 36,
+        "facts": 24
+      },
+      {
+        "path": "/mnt/c/aiprojects/hermes-optimization/memory/recall-race/finetune/data/lib_13.json",
+        "sha256": "d7385126abe7d57f9f1798bc2279fe736db4d22efacb94e3373394e83a308d33",
+        "pairs": 864,
+        "rows": 36,
+        "facts": 24
+      },
+      {
+        "path": "/mnt/c/aiprojects/hermes-optimization/memory/recall-race/finetune/data/lib_14.json",
+        "sha256": "4c711e4ad0895a5d587570238c71768627297c9b65d5bd6da9e0e687c54e5177",
+        "pairs": 864,
+        "rows": 36,
+        "facts": 24
+      },
+      {
+        "path": "/mnt/c/aiprojects/hermes-optimization/memory/recall-race/finetune/data/lib_15.json",
+        "sha256": "85a6921160a99474cd2fccfc65810f45ea9566594b849b0b957460624fc3cc37",
+        "pairs": 864,
+        "rows": 36,
+        "facts": 24
+      },
+      {
+        "path": "/mnt/c/aiprojects/hermes-optimization/memory/recall-race/finetune/data/lib_16.json",
+        "sha256": "770d5753f64f8cdab42ceb1130cc8f6d508d65473cdbd35b6440be6ca60d912f",
+        "pairs": 864,
+        "rows": 36,
+        "facts": 24
+      },
+      {
+        "path": "/mnt/c/aiprojects/hermes-optimization/memory/recall-race/finetune/data/lib_17.json",
+        "sha256": "ce893ad7e302e21b2feb7ef8c8aef9cd53a2791a2c2177a4cdccac367fd46214",
+        "pairs": 864,
+        "rows": 36,
+        "facts": 24
+      },
+      {
+        "path": "/mnt/c/aiprojects/hermes-optimization/memory/recall-race/finetune/data/lib_18.json",
+        "sha256": "1bfaec8d7286f2810bef80bf85362b1064c4f7887f4c4cf64c89e485671fe6b5",
+        "pairs": 864,
+        "rows": 36,
+        "facts": 24
+      },
+      {
+        "path": "/mnt/c/aiprojects/hermes-optimization/memory/recall-race/finetune/data/lib_19.json",
+        "sha256": "14c5d5a6acafa9256774063f54c10347f5e9e8fcdf03bec83531c460398f2288",
+        "pairs": 864,
+        "rows": 36,
+        "facts": 24
+      },
+      {
+        "path": "/mnt/c/aiprojects/hermes-optimization/memory/recall-race/finetune/data/lib_20.json",
+        "sha256": "58e6d9c6ad87566af944facab91174d41c58327d8aaf5b76df11b3ecb524bbb3",
+        "pairs": 864,
+        "rows": 36,
+        "facts": 24
+      },
+      {
+        "path": "/mnt/c/aiprojects/hermes-optimization/memory/recall-race/finetune/data/lib_21.json",
+        "sha256": "f0c5b0928e9f02deac45d95da97e31b423501e11308b7fb0d032eaf2ff87f40a",
+        "pairs": 864,
+        "rows": 36,
+        "facts": 24
+      },
+      {
+        "path": "/mnt/c/aiprojects/hermes-optimization/memory/recall-race/finetune/data/lib_22.json",
+        "sha256": "5f4ba23e3f177b9561730904098f9dd3ff1ad4c9d66943e8c2d0a9943abf3bf3",
+        "pairs": 864,
+        "rows": 36,
+        "facts": 24
+      },
+      {
+        "path": "/mnt/c/aiprojects/hermes-optimization/memory/recall-race/finetune/data/lib_23.json",
+        "sha256": "b116758980da6262d7330999e358bf5935089d0a681235f56d04c26a5dfb9ede",
+        "pairs": 864,
+        "rows": 36,
+        "facts": 24
+      },
+      {
+        "path": "/mnt/c/aiprojects/hermes-optimization/memory/recall-race/finetune/data/lib_24.json",
+        "sha256": "ad10eddf8be794406b51202e886f8afc2c69f17b5f9d2a77a62a597581c3f4d7",
+        "pairs": 864,
+        "rows": 36,
+        "facts": 24
+      },
+      {
+        "path": "/mnt/c/aiprojects/hermes-optimization/memory/recall-race/finetune/data/lib_25.json",
+        "sha256": "ed62c61c298a5066e5808d267b04dbfbfe6a7f28b4e177bf6da78901b61973f7",
+        "pairs": 864,
+        "rows": 36,
+        "facts": 24
+      },
+      {
+        "path": "/mnt/c/aiprojects/hermes-optimization/memory/recall-race/finetune/data/lib_26.json",
+        "sha256": "bb7cbfc91e39d6e987ff175780c0135d6cef8e6058573dd88a444589e4f77785",
+        "pairs": 864,
+        "rows": 36,
+        "facts": 24
+      },
+      {
+        "path": "/mnt/c/aiprojects/hermes-optimization/memory/recall-race/finetune/data/lib_27.json",
+        "sha256": "c9db81bbce88d97b7ea2fd5170d8bbfce8a313366691461410cc61ecbdcd90f2",
+        "pairs": 864,
+        "rows": 36,
+        "facts": 24
+      },
+      {
+        "path": "/mnt/c/aiprojects/hermes-optimization/memory/recall-race/finetune/data/lib_28.json",
+        "sha256": "629cce334d317dffceae28a3b2b3536c9d16bc1ed8d5e79b168585d97864cc96",
+        "pairs": 864,
+        "rows": 36,
+        "facts": 24
+      },
+      {
+        "path": "/mnt/c/aiprojects/hermes-optimization/memory/recall-race/finetune/data/lib_29.json",
+        "sha256": "403a9c4bcd9855638daabe7a79d448faa65c002228a33fee6bab2facc7e20f8d",
+        "pairs": 864,
+        "rows": 36,
+        "facts": 24
+      },
+      {
+        "path": "/mnt/c/aiprojects/hermes-optimization/memory/recall-race/finetune/data/lib_30.json",
+        "sha256": "1afa5acaac515d68ddd4f05e8468e83de1ff5ec7c11544c1aac910fc669a2a72",
+        "pairs": 864,
+        "rows": 36,
+        "facts": 24
+      },
+      {
+        "path": "training/recall/task-v2/reviewed/rows.jsonl",
+        "sha256": "88abef6f097ac96226205976c0a69b8df9eec1eee01eefacd6a0663cf9a36bd6",
+        "pairs": 3612,
+        "rows": 1806
+      },
+      {
+        "path": "training/recall/scenario-v1/b1/v2-keywords.jsonl",
+        "sha256": "c7dd3cb1fcbc6e207dee5a51a22cf8298281ed1a9ec1ec75e83e28d78364e67d",
+        "pairs": 3612,
+        "rows": 1806
+      },
+      {
+        "path": "training/recall/scenario-v1/b2/pairs.jsonl",
+        "sha256": "b4d74213ff4101369db7a71aba995890a7223e7ff3823c0b6176f9b957f681c2",
+        "pairs": 3000,
+        "rows": 3000
+      },
+      {
+        "path": "training/recall/new-20261218/sealed/pairs.jsonl",
+        "sha256": "f2ddbb373a521d2ff77d37263ed2880c52b307bda7e54df44fc87004384a10bf",
+        "pairs": 1290,
+        "rows": 1290
+      }
+    ],
+    "history_sha256": "ef6d454c9bd1b4da0fb8ad8fb10e35bedaeb65f0c6d69e4b113efdfdb3326d7a",
+    "history_changes": 95,
+    "excluded_t12": 24,
+    "dropped_in_history_review": 25,
+    "keyword_overlay": "task-v2 only"
+  },
+  "plan_sha256": "bcdab66d79e656cf9d9347e4af1f26afdee3321c52824f9408c0962e4a7c0a70",
+  "batch_plan": [
+    {
+      "batches": {
+        "16": 1902,
+        "2": 1
+      },
+      "epoch": 1,
+      "ranked_chunks": 1491,
+      "sha256": "9cc22fc3b04d229d8ad2cd0ed2fcf7f0ae8eda408fff013a59f6e6e9b4b6b1a7",
+      "steps": 1903
+    },
+    {
+      "batches": {
+        "16": 1902,
+        "2": 1
+      },
+      "epoch": 2,
+      "ranked_chunks": 1491,
+      "sha256": "9915901a16f6066bfb7c7437866d1b84742672ee591fec150892f6e767772316",
+      "steps": 1903
+    },
+    {
+      "batches": {
+        "16": 1902,
+        "2": 1
+      },
+      "epoch": 3,
+      "ranked_chunks": 1491,
+      "sha256": "c1e4112712c8c5cb8d2bdc847368a3773a6c41613d09b5891ca4280aaa7a6fc0",
+      "steps": 1903
+    }
+  ],
+  "preflight_sha256": "889e1cc09aa1095507ad53acc7193ea18dd42ed32002c3d00ad05a0c2010a9bf",
+  "free_before_load_mib": 6758,
+  "trainer": "training/runs/group-20261220/fit_group.py",
+  "trainer_sha256": "114b996748045e52ef1ddfaf6f58deb15e5ce59446f61186f44fd3a6effa6eee",
+  "commit": "b4b81333f7ede4e81a3f5ed5e1824745f5793b64",
+  "dirty": true,
+  "rental_cost_usd": 0,
+  "status": "awaiting_selection",
+  "optimizer_steps": 5709,
+  "selected_epoch": null,
+  "checkpoints": [
+    {
+      "epoch": 1,
+      "metrics": {
+        "log_loss": 0.07634253285645058,
+        "correct": 3252,
+        "n": 3339,
+        "by_task": {
+          "judge": {
+            "n": 3339,
+            "log_loss": 0.07634253285645058,
+            "hits": 355,
+            "positives": 439,
+            "false_positives": 3,
+            "errors_by_kind": {
+              "d": 5,
+              "m": 6,
+              "i": 8,
+              "t": 7,
+              "task": 5,
+              "generic": 11,
+              "implicit": 4,
+              "attribute": 4,
+              "boundary": 3,
+              "scenario-v1": 22,
+              "conditional": 4,
+              "general": 2,
+              "plain": 5,
+              "term": 1
+            }
+          }
+        }
+      },
+      "files": {
+        "adapter_model.safetensors": "f1ad4ef93d59547027514f35a260aaf01f76a0ad5435d16dfbffb770792ecf27",
+        "adapter_config.json": "057f60a00c471c38c0d6d8acbb58e96b0786f1f99c29f8652bfb1049e5ae2ee4",
+        "internal.json": "5dd71d386eee6b9637a87b5a73a7631f67700e12c01ff577b20c9749da73b571",
+        "instinct.safetensors": "7a3d7f0fbb46c9eaa388ea70485cddbfa6c2fe6af0c6f8dc2901a68ed7b534e9"
+      },
+      "pairs": 30434,
+      "steps": 1903,
+      "consistency": {
+        "n": 100,
+        "passed": true,
+        "max_absolute_difference": 0.0
+      },
+      "fresh_reload": {
+        "passed": true,
+        "n": 100,
+        "max_absolute_difference": 0.0
+      }
+    },
+    {
+      "epoch": 2,
+      "metrics": {
+        "log_loss": 0.041923305288710216,
+        "correct": 3279,
+        "n": 3339,
+        "by_task": {
+          "judge": {
+            "n": 3339,
+            "log_loss": 0.041923305288710216,
+            "hits": 420,
+            "positives": 439,
+            "false_positives": 41,
+            "errors_by_kind": {
+              "m": 3,
+              "t": 7,
+              "d": 2,
+              "i": 4,
+              "generic": 5,
+              "implicit": 3,
+              "boundary": 1,
+              "task": 1,
+              "attribute": 1,
+              "scenario-v1": 24,
+              "plain": 5,
+              "conditional": 2,
+              "general": 2
+            }
+          }
+        }
+      },
+      "files": {
+        "adapter_model.safetensors": "d239f7735fdedd7aaa6cf4205259a123e563a744fad9a7fd6c8053c2185ec295",
+        "adapter_config.json": "057f60a00c471c38c0d6d8acbb58e96b0786f1f99c29f8652bfb1049e5ae2ee4",
+        "internal.json": "ad86222be02049e45fe534b863fa0087448b8028fa07ebd589321c5974d9a57f",
+        "instinct.safetensors": "7731cf6b4bf9c879e83f1bbfd2922afac5e5521bae2c6696489605d8737d1c2d"
+      },
+      "pairs": 30434,
+      "steps": 1903,
+      "consistency": {
+        "n": 100,
+        "passed": true,
+        "max_absolute_difference": 0.0
+      },
+      "fresh_reload": {
+        "passed": true,
+        "n": 100,
+        "max_absolute_difference": 0.0
+      }
+    },
+    {
+      "epoch": 3,
+      "metrics": {
+        "log_loss": 0.04539797071297236,
+        "correct": 3292,
+        "n": 3339,
+        "by_task": {
+          "judge": {
+            "n": 3339,
+            "log_loss": 0.04539797071297236,
+            "hits": 419,
+            "positives": 439,
+            "false_positives": 27,
+            "errors_by_kind": {
+              "i": 3,
+              "t": 6,
+              "u": 1,
+              "d": 1,
+              "m": 3,
+              "generic": 2,
+              "implicit": 2,
+              "attribute": 3,
+              "boundary": 1,
+              "task": 2,
+              "cross": 1,
+              "scenario-v1": 14,
+              "conditional": 1,
+              "general": 2,
+              "twohop": 1,
+              "plain": 4
+            }
+          }
+        }
+      },
+      "files": {
+        "adapter_model.safetensors": "bebb028df932fd8b10c4851b5012e0fc987f156d478c63566bcbd115e82f655a",
+        "adapter_config.json": "057f60a00c471c38c0d6d8acbb58e96b0786f1f99c29f8652bfb1049e5ae2ee4",
+        "internal.json": "a0f681d4f683025aa0cce93ea2beeb5961ce216919b2b0da3223c2c90c8c6fa6",
+        "instinct.safetensors": "2a7e5c0566e590467c3c3080cc12e0cdddbe09919fce7ec0c793de9580c2f0ee"
+      },
+      "pairs": 30434,
+      "steps": 1903,
+      "consistency": {
+        "n": 100,
+        "passed": true,
+        "max_absolute_difference": 0.0
+      },
+      "fresh_reload": {
+        "passed": true,
+        "n": 100,
+        "max_absolute_difference": 0.0
+      }
+    }
+  ],
+  "train_peak_mib": 4912.927734375,
+  "train_peak_reserved_mib": 5738.0,
+  "dev_sha256": "bef6e946d7851bb9eea9d825eb47c692c7a632adccf7818c2f324b6dc6550422",
+  "elapsed_seconds": 11731.187666773003
+}
