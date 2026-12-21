@@ -1,0 +1,175 @@
+{
+  "version": "hs-distill-20261220-stage1",
+  "stage": "stage-1-preregistration",
+  "license_and_provenance": {
+    "student_model": "hindsight-ai/hs-rerank-1",
+    "student_revision": "6bc7caf42bfcd5873ed76309cd0785cb1f550f51",
+    "student_license": "MIT",
+    "student_training_data_disclosure": "hs-rerank-1 模型卡未写明训练数据是什么。",
+    "student_files_sha256": {
+      "config.json": "e251098b9dd6498b2086bb1c21934a755cb41459001b80ffc19b9a6d9c030747",
+      "model.safetensors": "4a3b0d9a505dd9fe810bfa411e23a45c33d6c6d5801e1b680f390edea7db2782",
+      "tokenizer_config.json": "57a9e0f1129870478cb711c8a0b3734f04a1b8467d54ffe71563c2a1c7cd4589",
+      "tokenizer.json": "609d8f4c067cd3950f88594c5a802616cea245823836ef5848ee4fc40aab5b6f"
+    },
+    "teacher_model": "srpone/zoowork-instinct-reranker-2b",
+    "teacher_revision": "37e8252adbae8b5c3cf41d8195a031f5d2da0398",
+    "teacher_precision": "bf16",
+    "teacher_adapter": null,
+    "teacher_reading": "strict",
+    "teacher_base_sha256": "9d1a9edc371dd1dd1b067c1302c99122b70132cb1e7d7db029047508c8028a26"
+  },
+  "data_and_pools": {
+    "sealed_source": "training/new_fit.py (2026-12-18 sealed 30,434 train / 3,339 dev pairs; no new data, no label edits, no re-split)",
+    "pool_construction": "wide_recall.py cascade: per library/scene, BGE-M3 dense top-60 + FactRetriever lexical top-20 (deduplicated); libraries with <= 60 facts keep all available facts.",
+    "pools_sha256": "4186756a96e80277bae84aa60f797ed027ae869f1ef60a5b99eab7a5d1b99b0d",
+    "teacher_scores_sha256": "f7d197fdd87687b5b907d3899946155fcc09dd873aaa51116ab246f93c512925",
+    "stats": {
+      "train": {
+        "queries": 5419,
+        "pool_sizes": {"min": 3, "p50": 66, "p95": 75, "max": 80, "mean": 51.78, "total_pairs": 280619},
+        "languages": {"zh": 4528, "en": 855, "ru": 36},
+        "queries_with_orig_pos_in_pool": 3643,
+        "sources": {
+          "history": {
+            "queries": 971,
+            "pool_sizes": {"min": 24, "p50": 24, "p95": 24, "max": 24, "mean": 24.0, "total_pairs": 23304},
+            "languages": {"zh": 681, "en": 254, "ru": 36},
+            "queries_with_orig_pos_in_pool": 647
+          },
+          "new-20261218": {
+            "queries": 1086,
+            "pool_sizes": {"min": 60, "p50": 71, "p95": 76, "max": 79, "mean": 69.06, "total_pairs": 75000},
+            "languages": {"zh": 927, "en": 159, "ru": 0},
+            "queries_with_orig_pos_in_pool": 633
+          },
+          "scenario-v1": {
+            "queries": 772,
+            "pool_sizes": {"min": 3, "p50": 3, "p95": 5, "max": 5, "mean": 3.52, "total_pairs": 2714},
+            "languages": {"zh": 506, "en": 266, "ru": 0},
+            "queries_with_orig_pos_in_pool": 589
+          },
+          "task-v2": {
+            "queries": 2590,
+            "pool_sizes": {"min": 60, "p50": 70, "p95": 76, "max": 80, "mean": 69.34, "total_pairs": 179601},
+            "languages": {"zh": 2414, "en": 176, "ru": 0},
+            "queries_with_orig_pos_in_pool": 1774
+          }
+        }
+      },
+      "dev": {
+        "queries": 582,
+        "pool_sizes": {"min": 3, "p50": 60, "p95": 66, "max": 70, "mean": 45.88, "total_pairs": 26704},
+        "languages": {"zh": 492, "en": 90, "ru": 0},
+        "queries_with_orig_pos_in_pool": 394,
+        "sources": {
+          "history": {
+            "queries": 108,
+            "pool_sizes": {"min": 24, "p50": 24, "p95": 24, "max": 24, "mean": 24.0, "total_pairs": 2592},
+            "languages": {"zh": 72, "en": 36, "ru": 0},
+            "queries_with_orig_pos_in_pool": 72
+          },
+          "new-20261218": {
+            "queries": 114,
+            "pool_sizes": {"min": 60, "p50": 60, "p95": 61, "max": 62, "mean": 60.11, "total_pairs": 6853},
+            "languages": {"zh": 99, "en": 15, "ru": 0},
+            "queries_with_orig_pos_in_pool": 65
+          },
+          "scenario-v1": {
+            "queries": 88,
+            "pool_sizes": {"min": 3, "p50": 3, "p95": 4, "max": 4, "mean": 3.25, "total_pairs": 286},
+            "languages": {"zh": 65, "en": 23, "ru": 0},
+            "queries_with_orig_pos_in_pool": 68
+          },
+          "task-v2": {
+            "queries": 272,
+            "pool_sizes": {"min": 60, "p50": 61, "p95": 68, "max": 70, "mean": 62.4, "total_pairs": 16973},
+            "languages": {"zh": 256, "en": 16, "ru": 0},
+            "queries_with_orig_pos_in_pool": 189
+          }
+        }
+      }
+    }
+  },
+  "shared_recipe": {
+    "precision": "fp32",
+    "input_format": "(query, judge_doc) pairs without date prefix; max_length=8192, padding=True, truncation=True",
+    "trainable": "full_parameters",
+    "optimizer": "AdamW",
+    "lr": 2e-05,
+    "weight_decay": 0.01,
+    "betas": [0.9, 0.999],
+    "eps": 1e-08,
+    "schedule": "linear_warmup_cosine",
+    "warmup_ratio": 0.05,
+    "grad_clip": 1.0,
+    "pools_per_step": 4,
+    "forward_chunk": 40,
+    "temperature": 2.0,
+    "seed": 0,
+    "full_epochs": 3,
+    "smoke_epochs": 1,
+    "reload_consistency_limit": 0.001,
+    "reload_consistency_pairs": 100
+  },
+  "candidates": {
+    "H1": {
+      "objective": "T^2 * KL(softmax(t / T) || softmax(s / T)) within each pool, T=2.0",
+      "w_pair": 0.0
+    },
+    "H2": {
+      "objective": "H1 + w_pair * mean_ij(((s_i - s_j) - (t_i - t_j))^2) within each pool",
+      "w_pair": 0.05
+    }
+  },
+  "batch_plan": [
+    {
+      "epoch": 1,
+      "steps": 1355,
+      "pools": 5419,
+      "sha256": "379d8d983252b06859b5c95d9eef6c6c23218908f99de66ad8d0072003554cfa"
+    },
+    {
+      "epoch": 2,
+      "steps": 1355,
+      "pools": 5419,
+      "sha256": "c994f3da3755ae679e700859a5b5e477b1c17f4701ff3f11cea86657c34eefe8"
+    },
+    {
+      "epoch": 3,
+      "steps": 1355,
+      "pools": 5419,
+      "sha256": "ab2b932df2b854d1a00c007a2969e634f3dfb974c3ea9cc8937c38447eb90600"
+    }
+  ],
+  "scripts_sha256": {
+    "training/runs/hs-20261220/pools.py": "15db0ad9fcbc835178b0bbede12b1bc5b29f057ab366b94f1b376dd462752618",
+    "training/runs/hs-20261220/remote_score.py": "8fc046ef4f9ded2ea44420b91194f8a8be6a7bf12821ec53dc1d9d065a4c45b9",
+    "training/runs/hs-20261220/train_hs.py": "30ea500959ad4a8ca29ccdcbfa1368ad1c642aa5dd2d58337bd28d4fa96b87f7"
+  },
+  "epoch_selection_rule": {
+    "scope": "internal_dev_pool_only",
+    "languages_judged": ["zh", "en"],
+    "russian_policy": "informational_only_not_used_for_selection",
+    "required_metrics": [
+      "top20_keep_teacher_top5_gt20 (mean fraction of teacher top-5 retained in hs top-20 across dev pools with > 20 candidates)",
+      "hs_top1_in_teacher_top3 (fraction of dev queries whose hs #1 falls in teacher top-3)",
+      "orig_label_top1_hit (reported alongside: fraction of dev queries with >=1 original y=1 in pool whose hs #1 has y=1)"
+    ],
+    "eligibility_gates": [
+      "All training losses and gradient norms finite; reload max_abs_diff <= 0.001 on first 100 dev pairs.",
+      "Both zh and en top20_keep_teacher_top5_gt20 >= untrained original hs-rerank-1 baseline on internal dev pool."
+    ],
+    "primary_score": "0.6 * top20_keep_teacher_top5_gt20 + 0.4 * hs_top1_in_teacher_top3 (evaluated on zh+en dev queries)",
+    "tie_break": ["higher top20_keep_teacher_top5_gt20", "higher orig_label_top1_hit", "earlier epoch", "H1 before H2"],
+    "freeze_requirement": "Select exactly one candidate epoch and freeze it before evaluating Section 5."
+  },
+  "stage2_acceptance_lines": {
+    "note": "Evaluated once after freezing the selected candidate in Stage 2 (not measured in Stage 1). Baselines are original hs-rerank-1 on training/runs/sidecar-20261220/bench.py and measure.py.",
+    "line_1_prefilter_recall": "「hs 挑 20 条交给 2B 底座 BF16」端到端跑 LoCoMo：命中不低于 1,335，找全不低于 1,110。另报离不先筛的 1,346 还差几题，这是换不换的依据。",
+    "line_2_standalone_rerank": "hs 单独精排端到端跑 LoCoMo，分差照原办法在前 5 个对话上按「保住给满 5 条时 99% 命中」重标：命中不低于 1,258，额外正文不高于 5,081。",
+    "line_3_zh_en_non_regression": "J-dev 有候选的题里，中文问句和英文问句两行（measure.py languages 的口径）：前 5 条留住的证据数不低于原版的 68 / 68 和 47 / 48。",
+    "line_4_same_speed": "同一台机器上和原版逐对比，CUDA 和 CPU 4 线程的中位耗时差在一成以内（结构没变，应该相同；不同就是哪里弄错了）。",
+    "longmemeval_note": "LongMemEval 上原版 hs 先筛的端到端没量过。第二阶段把原版和新权重各量一次并排报，不作判定。"
+  }
+}
