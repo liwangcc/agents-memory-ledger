@@ -1,0 +1,357 @@
+{
+  "candidates": {
+    "L1": {
+      "data": "old+new",
+      "run": "judge-instinct-2b-20261221-1",
+      "selectable": true,
+      "steps": 8517,
+      "w_group": 0.25,
+      "w_kl": 0,
+      "w_pair": 0
+    },
+    "L2": {
+      "data": "old+new",
+      "kl_tie_rule": "all items tied for max base score in chunk must be positive (order-invariant)",
+      "run": "judge-instinct-2b-20261221-2",
+      "selectable": true,
+      "steps": 8517,
+      "w_group": 0.25,
+      "w_kl": 0.25,
+      "w_pair": 0
+    }
+  },
+  "data_counts": {
+    "dev_new": {
+      "all_neg": 16,
+      "groups": 199,
+      "max_tokens": 253,
+      "mixed": 183,
+      "pairs": 13819
+    },
+    "dev_old": {
+      "B2": {
+        "mixed": 68,
+        "multi": 88,
+        "pairs": 286,
+        "queries": 88,
+        "sizes": {
+          "3": 66,
+          "4": 22
+        }
+      },
+      "history": {
+        "mixed": 72,
+        "multi": 108,
+        "pairs": 2592,
+        "queries": 108,
+        "sizes": {
+          "24": 108
+        }
+      },
+      "new-bridge": {
+        "mixed": 0,
+        "multi": 0,
+        "pairs": 7,
+        "queries": 7,
+        "sizes": {
+          "1": 7
+        }
+      },
+      "new-second": {
+        "mixed": 7,
+        "multi": 7,
+        "pairs": 14,
+        "queries": 7,
+        "sizes": {
+          "2": 7
+        }
+      },
+      "new-single": {
+        "mixed": 0,
+        "multi": 0,
+        "pairs": 100,
+        "queries": 100,
+        "sizes": {
+          "1": 100
+        }
+      },
+      "task-v2": {
+        "mixed": 0,
+        "multi": 0,
+        "pairs": 340,
+        "queries": 340,
+        "sizes": {
+          "1": 340
+        }
+      }
+    },
+    "over_512": {
+      "dev": 0,
+      "train": 0
+    },
+    "train_by_source": {
+      "B2": {
+        "mixed": 586,
+        "multi": 772,
+        "pairs": 2714,
+        "queries": 772,
+        "sizes": {
+          "3": 494,
+          "4": 158,
+          "5": 120
+        }
+      },
+      "history": {
+        "mixed": 647,
+        "multi": 971,
+        "pairs": 23279,
+        "queries": 971,
+        "sizes": {
+          "22": 2,
+          "23": 21,
+          "24": 948
+        }
+      },
+      "long-20261221": {
+        "mixed": 856,
+        "multi": 936,
+        "pairs": 14976,
+        "queries": 936,
+        "sizes": {
+          "16": 936
+        }
+      },
+      "new-bridge": {
+        "mixed": 0,
+        "multi": 0,
+        "pairs": 83,
+        "queries": 83,
+        "sizes": {
+          "1": 83
+        }
+      },
+      "new-second": {
+        "mixed": 83,
+        "multi": 83,
+        "pairs": 166,
+        "queries": 83,
+        "sizes": {
+          "2": 83
+        }
+      },
+      "new-single": {
+        "mixed": 0,
+        "multi": 0,
+        "pairs": 920,
+        "queries": 920,
+        "sizes": {
+          "1": 920
+        }
+      },
+      "task-v2": {
+        "mixed": 0,
+        "multi": 0,
+        "pairs": 3272,
+        "queries": 3272,
+        "sizes": {
+          "1": 3272
+        }
+      }
+    },
+    "train_new_max_tokens": 240,
+    "train_new_only": {
+      "long-20261221": {
+        "mixed": 856,
+        "multi": 936,
+        "pairs": 14976,
+        "queries": 936,
+        "sizes": {
+          "16": 936
+        }
+      }
+    }
+  },
+  "data_hashes": {
+    "encoded_rows": {
+      "full_train": "6982816ae869e2c734db6882fa3d1400d4299843349669f122435e9b940b8a73",
+      "new_dev": "98d7ecee1cbce8b2bc0475108fb8af25159838e36b6a4e5b518bd6568646bb43",
+      "new_train": "c9d61f7eacce395ef37713b39f82d9c55d619510774408693f1fe3208ef1721d",
+      "old_dev": "6c347311a083d223db1bfa7cab88309b00d0c78f0a2abbafb3a714b5bde4f994",
+      "old_train": "f4ec5bce2d446f6d9c8d160adf4e1f6735df6e978fa5abcc361d4fd0e939bb57"
+    },
+    "groups_jsonl": "0cb1b18dc85bcba1ce91d490e5de27b9d577bf983607667635d66f734bcccbe9",
+    "old_base_scores": "27218f24ae38403ecaad44b3963fcc8aaac4365f36f65dac1b19d88cf27a7384",
+    "train_encoded": "936db27e2187c6e59af9ce7cc4d4a81e9452135223113cd1154d2308b1083007"
+  },
+  "date": "2026-12-21",
+  "diagnostic": {
+    "L0": {
+      "data": "new_only",
+      "note": "Diagnostic only (new train groups only, no old data). Trained 3 epochs; epoch 3 reported on dev and Gates 1-3 (paired vs base and vs frozen winner), never selected or deployed.",
+      "run": "judge-instinct-2b-20261221-0",
+      "selectable": false,
+      "steps": 2808,
+      "w_group": 0.25,
+      "w_kl": 0,
+      "w_pair": 0
+    }
+  },
+  "gates_1_to_3": {
+    "base_bf16_sanity": {
+      "locomo_fixed_hit1": 1022,
+      "locomo_wide_hit1": 1062
+    },
+    "line1_ranking": {
+      "binding_precision": "bf16",
+      "bootstrap_iters": 10000,
+      "bootstrap_seed": 20261219,
+      "hit1_net_min": -15,
+      "hit5_net_min": -8,
+      "mrr5_ci_low_min": -0.005,
+      "pools": [
+        "fixed",
+        "wide"
+      ],
+      "suite": "locomo"
+    },
+    "line2_extra_text": {
+      "binding_precision": "bf16",
+      "max_extra_fraction": 0.59,
+      "pool": "wide",
+      "suite": "locomo"
+    },
+    "line3_abstention": {
+      "auroc_min": 0.93,
+      "binding_precision": "bf16",
+      "pool": "fixed",
+      "suite": "lme"
+    }
+  },
+  "gates_verbatim": "**线 1排序不低于底座。** 照 `results/rerank-cross-20261219/` 的协议（同一份夹具、同样的排序和并列规则），把冻结的适配器当第五组加进去，固定池（5+5）和扩展池（BGE-M3 前 20 加 BM25 前 20）各跑一遍，对 `i2b-base` 逐题配对：\n\n- Hit@1 净变化（新增减丢失）不低于 −15 题；\n- Hit@5 净变化不低于 −8 题；\n- MRR@5 差值的 95% 配对自助区间下界不低于 −0.005。\n\n两个池都要过。参考：扩展池上底座 Hit@5 是 1327、最好证据排第一 1061。过线只要求不输；哪几项比底座显著更好（p 小于 0.05），在报告里单独标出来，这是换不换成「一个适配器两头用」的依据。\n\n**线 2　保住命中时的噪声不高于底座。** 照 `training/runs/pipeline-20261219/study.py calibrate` 的口径：扩展池，在 LoCoMo 前 5 个对话上找「保住给满 5 条时 99% 命中」的最小分差，在后 5 个对话上读。留下的额外正文占给满 5 条时的比例不高于 59%（底座是 1,720 / 3,041，即 57%，差 2 个点以内算打平）。\n\n**线 3　分得清库里有没有答案。** 照 rerank-cross 的算法，用每题最高分区分可答题和空题，AUROC 不低于 0.93（底座 0.9475，差 0.02 以内算打平）。J-dev 上同样算一行，只报不判。",
+  "model": {
+    "layers": 24,
+    "params": 9437184,
+    "repo": "srpone/zoowork-instinct-reranker-2b",
+    "revision": "37e8252adbae8b5c3cf41d8195a031f5d2da0398",
+    "sha256": "9d1a9edc371dd1dd1b067c1302c99122b70132cb1e7d7db029047508c8028a26",
+    "targets": [
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "words": [
+      2083,
+      9405
+    ]
+  },
+  "prompt_sha256": {
+    "generic": "530d14b8bd99d766dfcb63b6f55032c0207b9f1ee457ec40d4009f55e83c8620",
+    "keep": "ce003777cd2d189fd4e232c82a5118ce6aeeb1135a09109d0308845570b2d5d4",
+    "strict": "b9b57ba86281fd6353c428648d4687f373665904e5051aecf876b2dbe31b72b2"
+  },
+  "reference_hashes": {
+    "models/instinct-2b/adapter-24l-e2.safetensors": "3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2",
+    "results/recall-candidates-20261220/plan.json": "bcdab66d79e656cf9d9347e4af1f26afdee3321c52824f9408c0962e4a7c0a70",
+    "training/runs/group-20261220/fit_group.py": "114b996748045e52ef1ddfaf6f58deb15e5ce59446f61186f44fd3a6effa6eee",
+    "training/runs/group-20261220/plan.py": "3d4284f3425f5bd97af433869c3e980b5b88d343c0fc63a248b21e6aaa52e3b5"
+  },
+  "schedule": {
+    "L0": [
+      {
+        "batches": {
+          "16": 936
+        },
+        "epoch": 1,
+        "kl_active_chunks": 733,
+        "ranked_chunks": 856,
+        "sha256": "6ce163aab183fae0a2f50926c4b9c56d2e0f41c4f45f04d3a24f2d333548ef6c",
+        "steps": 936
+      },
+      {
+        "batches": {
+          "16": 936
+        },
+        "epoch": 2,
+        "kl_active_chunks": 733,
+        "ranked_chunks": 856,
+        "sha256": "d60ab41c5f206fb3d8b0fced17a83043827853689818457fa1f63e726af53c8d",
+        "steps": 936
+      },
+      {
+        "batches": {
+          "16": 936
+        },
+        "epoch": 3,
+        "kl_active_chunks": 733,
+        "ranked_chunks": 856,
+        "sha256": "4827c8d4767bbd2fbfd8d70a0af5c37edf36010ee50af22aca9e58efcf234dcc",
+        "steps": 936
+      }
+    ],
+    "L1_L2": [
+      {
+        "batches": {
+          "2": 1,
+          "16": 2838
+        },
+        "epoch": 1,
+        "kl_active_chunks": 2185,
+        "ranked_chunks": 2347,
+        "sha256": "ef080a6fae40d8212de0963ea004785040658785fb724fa994db200f1859edfd",
+        "steps": 2839
+      },
+      {
+        "batches": {
+          "2": 1,
+          "16": 2838
+        },
+        "epoch": 2,
+        "kl_active_chunks": 2185,
+        "ranked_chunks": 2347,
+        "sha256": "d2d3812c50a7abf62f1e5dea9aa34a409fd961f9e5994a90f3e621685aa68de0",
+        "steps": 2839
+      },
+      {
+        "batches": {
+          "2": 1,
+          "16": 2838
+        },
+        "epoch": 3,
+        "kl_active_chunks": 2183,
+        "ranked_chunks": 2347,
+        "sha256": "ca7a97493a0baec7b0ba7d8cce5f89f65d5658cc82e8024b5f7fdb25c30413f2",
+        "steps": 2839
+      }
+    ]
+  },
+  "selection_verbatim": "L1 和 L2 的六个候选轮各在开发集上打分（L0 不在其中）。选择分数 = dev 里有正例的组的首正例 MRR（整池，分数降序、同分按池内顺序）+ 旧内部开发 147 个混合组的首正例 MRR − 0.10 × 旧内部开发 3,339 对的逐对二元对数损失。取最高的一轮。平手依次取：dev 首位排对的组多、损失低、轮次早、L1。选出唯一一个候选轮，冻结，之后才看第 6 节。",
+  "shared": {
+    "alpha": 16,
+    "dropout": 0,
+    "epochs": 3,
+    "grad_accum": 1,
+    "gradient_checkpointing": true,
+    "init": "fresh",
+    "logits_to_keep": 1,
+    "lr": 0.0002,
+    "max_tokens": 512,
+    "micro_batch": 16,
+    "optimizer": "AdamW",
+    "precision": "bf16",
+    "rank": 16,
+    "readings": [
+      "strict"
+    ],
+    "schedule": "constant",
+    "seed": 0,
+    "target_modules": [
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "version": "judge-20261221-v1",
+    "warmup": 0,
+    "weight_decay": 0
+  },
+  "version": "judge-20261221-v1"
+}
