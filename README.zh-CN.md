@@ -5,6 +5,7 @@
 > [!NOTE]
 > **项目状态（WIP）：** 本项目仍在持续开发中，尚未完全做完（例如下一代长对话精排重训、macOS 全链路验收等仍在进行中）。
 > **已下架配置清理：** 旧版 `standard` 0.6B 召回档（`Qwen3-Reranker-0.6B` / `models/recall-lora`）、4 层 Instinct 2B 适配器（`adapter.safetensors`）以及保存提醒体系（`models/keep-lora`、`models.reminder`、`models.decision`）已连同其测试一并从仓库下架。
+> **从旧版升级：** 旧的 `memory.toml` 不用改，照常能用。原来开着 0.6B 精排的，升级后先不带精排运行，召回会多出一些不相干的内容；RTX 30 系及更新、≥4 GB 显存的 N 卡重新运行一次 `install.ps1 -Full` 就换成 Instinct 2B，`agents-memory-ledger doctor` 也会提示。
 
 **给 AI 编码助手用的本机长期记忆：记得你说过的，不拿过时的规则坑你，换个 Agent 也认得你，而且每轮只递上真正用得上的那几条。**
 

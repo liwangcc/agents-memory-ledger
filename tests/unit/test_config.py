@@ -26,6 +26,31 @@ def test_the_written_defaults_read_back_the_same(tmp_path):
     assert older.values == settings.DEFAULTS and not older.warnings
 
 
+# as older versions wrote them: the profile stood in every file, with a reranker or without
+_BEFORE = ('[models.reranker]\nenabled = {on}\nmodel = "{model}"\nadapter = "{adapter}"\ncpu_strategy = "reduced"\n'
+           '{profile}wide_hs = ""\n\n[models.reminder]\nenabled = false\nadapter = ""\nmodel = ""\n\n'
+           '[models.decision]\nurl = ""\nmodel = ""\nkey_env = "AGENTS_MEMORY_LEDGER_DECISION_KEY"\nthreshold = 0.4\n')
+
+
+def test_a_file_from_before_the_retirements_still_loads(tmp_path):
+    none = load(tmp_path, _BEFORE.format(on="false", model="", adapter="", profile='profile = "standard"\n'))
+    assert none.values == settings.DEFAULTS and not none.warnings  # it had no reranker: nothing changes for it
+    for profile in ('profile = "standard"\n', ""):  # "": from before there were profiles
+        used = load(tmp_path, _BEFORE.format(on="true", model="q", adapter="a", profile=profile))
+        assert used.values == settings.DEFAULTS and used.warnings == [settings.RERANKER_RETIRED]
+    # the installer's upgrade and any other `config --set` start from such a file, and leave one that names no 0.6B
+    settings.write(tmp_path, {"approvals.language": "zh"})
+    after = settings.load(tmp_path, {})
+    assert after.values["approvals"]["language"] == "zh" and after.values["models"] == settings.DEFAULTS["models"]
+    assert not after.warnings and "standard" not in after.path.read_text(encoding="utf-8")
+    kept = load(tmp_path, _BEFORE.format(on="true", model="i", adapter="a", profile='profile = "instinct-2b-bf16"\n'))
+    reranker = kept.values["models"]["reranker"]
+    assert reranker["enabled"] and reranker["model"] == "i" and not kept.warnings
+    said = load(tmp_path, '[models.reminder]\nenabled = true\nadapter = "k"\n\n'
+                          '[models.decision]\nurl = "https://x.example"\n')
+    assert [w.split(":")[0] for w in said.warnings] == ["models.reminder", "models.decision"]
+
+
 def test_what_has_no_effect_is_said(tmp_path):
     config = load(tmp_path, '[recall]\nmin_trsut = 0.5\n\n[lifecyle]\nidle_seconds = 5\n\n'
                             '[models.reranker]\ncpu_strategy = "full"\n')
@@ -70,7 +95,8 @@ def test_the_environment_overrides_the_file(tmp_path):
 def test_models_and_engine_settings_reach_the_engine(tmp_path):
     config = load(tmp_path, '[storage]\ndatabase = "store/facts.db"\n\n[recall]\nmax_tokens = 800\nrepeat_turns = 3\n\n'
                             '[models.embedding]\nmode = "local"\nurl = "http://127.0.0.1:8791"\n\n'
-                            '[models.reranker]\nenabled = true\nmodel = "models/judge"\nadapter = "models/judge.safetensors"\n\n'
+                            '[models.reranker]\nenabled = true\nprofile = "instinct-2b-int8"\n'
+                            'model = "models/judge"\nadapter = "models/judge.safetensors"\n\n'
                             '[engine]\ncatalog_enabled = true\nsemantic_tau = 0.6\n')
     assert settings.engine_settings(config) == {
         "catalog_enabled": True, "semantic_tau": 0.6, "db_path": str((tmp_path / "store" / "facts.db").resolve()),

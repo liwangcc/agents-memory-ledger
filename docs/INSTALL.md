@@ -35,6 +35,9 @@ powershell -ExecutionPolicy Bypass -File installers\windows\install.ps1 -Source 
 会用新程序把它拉起来，不用重启 Agent。脚本只停默认数据目录的服务；用 `--data-dir` 另起的要自己停：
 `agents-memory-ledger service stop --data-dir <目录>`。
 
+0.6B 精排（`profile = "standard"`）和保存提醒 2026-12-22 退役。旧配置照常能加载：原来开着 0.6B 精排的先不带精排运行，
+`doctor` 和服务日志会说明；显卡是 RTX 30 系及更新、显存 ≥4 GB 的，用 `-Full` 升级就换成 Instinct 2B。
+
 装完**新开一个终端**，然后：
 
 ```powershell

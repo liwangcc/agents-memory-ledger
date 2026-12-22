@@ -167,7 +167,8 @@ def managed(data, reranker: bool = False) -> tuple[str, int]:
     (data / "memory.toml").write_text(
         f'[models.embedding]\nmode = "local"\nurl = "http://127.0.0.1:{port}"\nmodel = "models/bge-m3"\n'
         f"command = [{json.dumps(sys.executable)}, {json.dumps(str(STAND_IN))}]\n"
-        + ('\n[models.reranker]\nenabled = true\nmodel = "models/bge-m3"\nadapter = "models/adapter.safetensors"\n'
+        + ('\n[models.reranker]\nenabled = true\nprofile = "instinct-2b-int8"\n'
+           'model = "models/bge-m3"\nadapter = "models/adapter.safetensors"\n'
            if reranker else ""), encoding="utf-8")
     return f"http://127.0.0.1:{port}", port
 

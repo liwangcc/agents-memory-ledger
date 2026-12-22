@@ -5,6 +5,7 @@
 > [!NOTE]
 > **Work in progress:** This project is still under active development and not yet feature-complete (e.g., next-generation long-dialogue reranker training and macOS end-to-end verification are still ongoing).
 > **Retired configurations removed:** The older `standard` (Qwen3-Reranker-0.6B / `models/recall-lora`) profile, the 4-layer Instinct 2B adapter (`adapter.safetensors`), and the saving-reminder stack (`models/keep-lora`, `models.reminder`, `models.decision`) have been removed along with their tests.
+> **Upgrading from an older version:** your `memory.toml` keeps working as it is. If the 0.6B reranker was on, recall first runs without a reranker and brings some more facts that do not belong; on an NVIDIA RTX 30 series or newer GPU with ≥4 GB of memory, run `install.ps1 -Full` again to get Instinct 2B. `agents-memory-ledger doctor` says so too.
 
 **Local long-term memory for AI coding agents: it remembers what you told it, doesn't feed your agents outdated rules, follows you from one agent to the next — and hands over only the few facts that actually matter.**
 

@@ -20,7 +20,7 @@ from uuid import uuid4
 
 from . import __version__, backup, host, lifecycle, sidecar, turn_recall
 from .adapters import edits_fact, whole
-from .config import Config, engine_settings
+from .config import RERANKER_RETIRED, Config, engine_settings
 from .core import Memory, is_trivial, nothing
 from .engine.semantic.power import full_speed
 
@@ -614,6 +614,8 @@ def serve(config: Config) -> int:
         service.look()
         if config.warnings:
             LOG.warning("settings have %d warnings; see the local configuration", len(config.warnings))
+            if RERANKER_RETIRED in config.warnings:  # in full: it holds nothing of the person's
+                LOG.warning(RERANKER_RETIRED)
         LOG.info("started version=%s port=%d pid=%d", __version__, server.server_address[1], os.getpid())
 
         def watch() -> None:

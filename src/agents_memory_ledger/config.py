@@ -179,6 +179,35 @@ def _checked(name: str, value, default):
         raise ConfigError(f"{name} must not be negative")
     return value
 
+
+RERANKER_RETIRED = (
+    'models.reranker: the Qwen3-Reranker-0.6B reranker (profile "standard") was retired on 2026-12-22, so recall runs '
+    "without a reranker and brings more facts that do not belong. With an NVIDIA RTX 30 series or newer GPU and 4 GB "
+    "of its memory, run installers\\windows\\install.ps1 -Full to get Instinct 2B. If the model named there is "
+    'Instinct 2B already, set profile = "instinct-2b-int8" beside it')
+
+
+def _retired(given: dict, config: Config) -> None:
+    """Take out of a memory.toml what versions before 2026-12-22 wrote and this one no longer has. They wrote profile =
+    "standard" into every file, with a reranker or without; a file with none is older than the profiles and means it."""
+    models = given.get("models")
+    if not isinstance(models, dict):
+        return
+    for name, used in (("reminder", "enabled"), ("decision", "url")):
+        table = models.pop(name, None)
+        if isinstance(table, dict) and table.get(used):
+            config.warnings.append(f"models.{name}: saving reminders were retired on 2026-12-22, so this was ignored")
+    reranker = models.get("reranker")
+    if not isinstance(reranker, dict):
+        return
+    on = reranker.get("enabled")
+    if reranker.get("profile", "standard" if on else "") == "standard":
+        if on:
+            config.warnings.append(RERANKER_RETIRED)
+        for name in ("profile", "enabled", "model", "adapter"):
+            reranker.pop(name, None)
+
+
 def _checked_whole(given: dict, config: Config) -> dict:
     """*given* over the defaults, with the rules that span more than one setting."""
     # one shared store: a partition asked for must not be taken and shared silently (docs/SPEC.md 9.3); the
@@ -217,6 +246,7 @@ def load(data_dir: Path | None = None, environ=os.environ) -> Config:
         except tomllib.TOMLDecodeError as exc:
             raise ConfigError(f"{config.path} is not valid TOML: {exc}") from None
     _overrides(given, environ)
+    _retired(given, config)
     config.values = _checked_whole(given, config)
     return config
 
