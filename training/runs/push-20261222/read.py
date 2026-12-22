@@ -1,0 +1,31 @@
+"""WSL, INT8, the product's own judge. Reads every pair record.py kept, and the pairs of work/dev.jsonl, with one adapter after another.
+    read.py <set,set> <name=path or shipped>...    -> work/scores-<set>-<name>.json; a set is dev, old or pairs"""
+import json, os, sys, tempfile, time
+from pathlib import Path
+H = Path(__file__).resolve().parent; ROOT = H.parents[2]; sys.path[:0] = [str(ROOT / "src"), str(ROOT / "training/runs/sidecar-20261220")]
+def pairs(which):
+    """The distinct (question, fact) pairs of a set, in a fixed order."""
+    if which == "pairs": return list(dict.fromkeys((r["q"], r["doc"]) for r in map(json.loads, (H / "work/dev.jsonl").read_text(encoding="utf-8").splitlines())))
+    d = json.loads((H / f"work/reads-{which}.json").read_text(encoding="utf-8")); out = {}
+    for r in d["rows"]:
+        for x in r.get("whole", {}).get("facts", ()): out[r["q"], d["facts"][f"{r['store']}|{x['f']}"]] = None
+        for x in r.get("pieces", ()): out[x["q"], d["facts"][f"{r['store']}|{x['f']}"]] = None
+    return list(out)
+def main(sets, *names):
+    from safetensors.torch import load_file
+    import bench
+    tick = time.time(); os.environ.update(SEMANTIC_DB=str(Path(tempfile.mkdtemp()) / "none.db"), SEMANTIC_STORE_ID="x", SEMANTIC_CACHE=tempfile.mkdtemp(), SEMANTIC_LOG="", SEMANTIC_DEVICE="cuda",
+        SEMANTIC_JUDGE_PROFILE="instinct-2b-int8", SEMANTIC_JUDGE_MODEL=str(bench.I2B), SEMANTIC_JUDGE_ADAPTER=str(bench.ADAPTER), SEMANTIC_WIDE_HS="")
+    import managed_server as server
+    server.STATE.update(device="cuda"); server.load_judge(); model = server.STATE["judge"][1]; server.STATE["window"] = 16
+    for name in names:
+        name, _, path = name.partition("="); w = load_file(str(path or bench.ADAPTER))
+        for i, projection in enumerate(model.recall_projections):
+            key = f"model.layers.{i // 3}.mlp.{('gate_proj', 'up_proj', 'down_proj')[i % 3]}"; projection.a.copy_(w[f"{key}.lora_A.weight"].to(projection.a)); projection.b.copy_(w[f"{key}.lora_B.weight"].to(projection.b))
+        for which in sets.split(","):
+            t = time.time(); todo = pairs(which); texts = [server.pair_prefix(server._JUDGE_HEAD, server._JUDGE_READINGS["strict"], q) + server.judge_doc(d, "") + server._JUDGE_TAIL for q, d in todo]; order = sorted(range(len(todo)), key=lambda i: len(texts[i])); got = [None] * len(todo)
+            for at in range(0, len(order), 32):
+                for i, v in zip(order[at:at + 32], server._judge_whole([texts[i] for i in order[at:at + 32]])): got[i] = round(v, 5)
+            (H / f"work/scores-{which}-{name}.json").write_text(json.dumps(got), encoding="utf-8"); print(which, name, len(todo), "pairs", round(time.time() - t), "s | since start", round(time.time() - tick), flush=True)
+    os._exit(0)
+if __name__ == "__main__": main(*sys.argv[1:])

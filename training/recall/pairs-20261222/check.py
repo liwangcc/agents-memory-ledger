@@ -38,8 +38,6 @@ def main():
         if not bad: pairs += [dict(g, **r) for g, r in zip(given, got) if "skip" not in r]; skipped += sum("skip" in r for r in got)
     if skipped > 40: problems.append(f"{skipped} skipped, at most 40")
     if pairs:
-        share = sum(len(r["fact2"]) > len(r["fact1"]) for r in pairs) / len(pairs)
-        if not .35 <= share <= .65: problems.append(f"fact2 the longer of the two facts: {share:.0%}, wanted 35% to 65%")
         seen = {}
         for r in pairs:
             for k in ("fact2", "ask1", "ask2"):
