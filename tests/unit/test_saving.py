@@ -6,6 +6,8 @@ def test_an_agent_is_told_about_recall_and_saving_guidance(memory):
     store = next(tool for tool in memory.tool_schemas() if tool["name"] == "fact_store")
     introduction = store["description"].splitlines()[0]
     assert "automatically recalls" in introduction and "conversation context" in introduction
+    # it sends nobody off to save: when to is for a reminder in the turn alone (the user, 2026-12-11)
+    assert "[Memory] reminder" in introduction and "decide in that turn whether to save" in introduction
     assert "Ask before saving sensitive personal information" in introduction
     # what not to keep, and a fact revised rather than added again: said here once, for every agent
     assert all(word in introduction for word in ("deploy versions", "interim experiment", "task progress",
