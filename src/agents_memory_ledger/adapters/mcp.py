@@ -171,6 +171,8 @@ class Bridge:
         if not isinstance(prompt, str) or not isinstance(session_id, str) or not 0 < len(session_id) <= 128:
             return {}
         body = {"prompt": prompt, "session_id": session_id, "source": "unverified" if before_turn else "explicit"}
+        if not before_turn:
+            body["wait"] = 20  # the model asked, and the request may take 30
         if isinstance(turn_id, str) and len(turn_id) <= 128:
             body["turn_id"] = turn_id  # Codex runs the hook for input steered into a turn too: that is not recalled for
         status, found = await self.ask("POST", "/v1/recall", body)

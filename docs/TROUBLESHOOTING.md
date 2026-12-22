@@ -50,6 +50,7 @@ agents-memory-ledger doctor --fix    # 自动做能安全自动做的：重新�
 | `doctor` 说侧车刚才没应答、而服务刚才还看到它在服务 | 侧车正好在重启或退出 | 再跑一次 `doctor`。这种时候它不会向那个地址发任何查找或索引请求 |
 | `setup --semantic-python …` 退出码 4 | 侧车没有在服务，或还没法实测。输出的 `models.sidecar.problem` 写着是哪种 | 侧车没起来看 `<数据目录>\logs\sidecar.log`（多半是那个 Python 里没有 `torch`）；还在索引就过一会儿跑 `doctor`，照它给的命令设等待时间 |
 | `setup` 带了 `--reranker-model`，精排却是关的 | 实测太慢（CPU 上就是这样），或者空库里没有事实可读、测不了 | 输出的 `models.sidecar.said` 写着原因。库里有事实之后重跑同一条 `setup`；或 `agents-memory-ledger config --set models.reranker.enabled true`，`agents-memory-ledger service stop`，再跑 `doctor` 看实测 |
+| 上下文里出现 `[Memory] Automatic recall was skipped …` | 精排这一轮没读成，括号里是原因：模型还在加载、超时、刚出过错，或没有在运行 | 前三种过一会儿自己恢复。一直出现就跑 `agents-memory-ledger doctor`，并看 `<数据目录>\logs\sidecar.log` |
 | 召回的降级原因是 `invalid_answer` | 侧车的精排应答用不了，多半是侧车版本和程序不配套 | 看 `<数据目录>\logs\sidecar.log`；用本程序自带的侧车脚本（配置里的 `{server}`） |
 | `doctor` 说侧车没有在服务（`failed`） | 侧车进程退出了：那个 Python 里没有 `torch` 或 `sentence-transformers`，或模型目录不对 | 看 `<数据目录>\logs\sidecar.log` 的最后几行，改好后 `agents-memory-ledger service stop` |
 | 语义召回开着，但没有侧车 | `memory.toml` 里没写 `[models.embedding] command`，也没有手工启动 | `agents-memory-ledger setup --semantic-python <Python> --embedding-model <模型目录>` |

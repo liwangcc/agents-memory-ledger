@@ -125,6 +125,24 @@ def test_a_client_renews_its_lease_after_waiting_through_a_service_restart(data,
         session.close()
 
 
+def test_an_idle_client_joins_the_service_another_one_started(data, monkeypatch):
+    """An agent that calls no memory tool still keeps the service up after a restart, but never starts one itself."""
+    for key, value in (("IDLE_SECONDS", "2"), ("HEARTBEAT_SECONDS", "1"), ("STALE_AFTER_SECONDS", "3")):
+        monkeypatch.setenv(f"AGENTS_MEMORY_LEDGER__LIFECYCLE__{key}", value)
+    session = client.Session(data, "codex")
+    try:
+        assert session.request("GET", "/v1/health")[0] == 200
+        assert client.stop(data)
+        time.sleep(3)
+        assert not lifecycle.running(data) and session._service is None
+        started = client.ensure(data)["pid"]  # a hook's: it asks once and leaves
+        time.sleep(6)  # well past idle_seconds
+        assert client.find(data)["pid"] == started == session._service["pid"]
+    finally:
+        session.close()
+    assert gone(data)
+
+
 def test_no_start_when_the_setting_forbids_it(data, monkeypatch):
     monkeypatch.setenv("AGENTS_MEMORY_LEDGER__LIFECYCLE__START_ON_CLIENT_CONNECT", "false")
     with pytest.raises(client.Unavailable):
@@ -192,6 +210,30 @@ def test_a_loading_sidecar_is_said_to_be_loading(data, tmp_path, monkeypatch):
     assert model_findings(data, tmp_path) == []
     status, found = client.call(service, "POST", "/v1/recall", {"source": "person", "prompt": ASK, "session_id": "t"})
     assert status == 200 and not found["degraded"] and found["stages"]["semantic"] == "ran", found
+
+
+def test_a_recall_waits_for_a_loading_judge_and_says_when_it_did_not_read(data, monkeypatch):
+    managed(data, reranker=True)
+    monkeypatch.setenv("FAKE_SIDECAR_LOAD", "6")
+    service = client.ensure(data)
+    client.call(service, "POST", "/v1/tools/call", {"tool": "fact_store", "args": {
+        "action": "add", "title": "Red umbrella", "content": "The red umbrella is kept beside the garden gate.",
+        "origin": "said"}}, agent="t")
+
+    def recall(source, wait, session):
+        return client.call(service, "POST", "/v1/recall", {
+            "source": source, "prompt": ASK, "session_id": session, "wait": wait}, agent="t")
+
+    semantic(service, "starting")
+    assert recall("person", "soon", "s")[0] == 400
+    _, pushed = recall("person", 0, "s")
+    assert pushed["count"] == 0 and pushed["degraded_reason"] == "starting", pushed
+    assert "still loading" in pushed["context"] == pushed["block"] and "still loading" in pushed["indicator"]
+    _, searched = recall("explicit", 0, "e")
+    assert searched["count"] == 1 and "did not check this search" in searched["context"], searched
+    _, waited = recall("person", 20, "s")
+    assert waited["count"] == 1 and waited["stages"]["judge"] == "ran" and not waited["degraded"], waited
+    assert "[Memory] " not in waited["context"]
 
 
 def test_new_facts_are_indexed_between_requests(data, monkeypatch):

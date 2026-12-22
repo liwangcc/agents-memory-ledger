@@ -18,13 +18,15 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from uuid import uuid4
 
-from . import __version__, backup, deciding, host, lifecycle, sidecar
+from . import __version__, backup, deciding, host, lifecycle, sidecar, turn_recall
 from .adapters import edits_fact, whole
 from .config import Config, engine_settings
-from .core import Memory, nothing
+from .core import Memory, is_trivial, nothing
+from .engine.semantic.power import full_speed
 
 LOG = logging.getLogger("agents_memory_ledger.service")
 MAX_BODY = 1 << 20
+LOAD_WAIT = 4.0  # seconds a recall waits for a loading sidecar when its client does not say (wait): each allows 7 or more
 UNATTENDED_SECONDS = 60  # a host's word that it asks no one holds this long: it says it again before every call
 _NAME = re.compile(r"[A-Za-z0-9_.:-]{1,128}")
 _STATUS = {"invalid": 400, "unauthorized": 401, "blocked": 403, "not_found": 404, "unknown_session": 404,
@@ -257,6 +259,15 @@ class Service:
         if data.get("partition", "shared") != "shared":
             raise Refused("invalid", "Only the shared partition exists in this version.")
 
+    def _await_judge(self, seconds) -> None:
+        """Hold a recall while the sidecar loads its models, for as long as the client said that it can wait."""
+        if type(seconds) not in (int, float) or not 0 <= seconds <= 30:
+            raise Refused("invalid", "wait must be a number of seconds from 0 to 30.")
+        ends = time.monotonic() + seconds
+        while (self.config.values["models"]["reranker"]["enabled"] and self.semantic["state"] == "starting"
+               and time.monotonic() < ends and not self.stopping.wait(0.1)):
+            pass
+
     def _recall(self, request: dict) -> dict:
         self._need(request, "agent")
         data = request["data"]
@@ -285,6 +296,8 @@ class Service:
         # prefiltered: the host already left out greetings and bare confirmations by its own rule (Hermes does)
         skip = self.config.values["recall"]["trivial_prompts"] == "skip" and data.get("prefiltered") is not True
         if self.config.values["recall"]["enabled"]:
+            if source in ("person", "unverified", "explicit") and prompt.strip() and not (skip and is_trivial(prompt)):
+                self._await_judge(data.get("wait", LOAD_WAIT))
             try:
                 found = self.memory.recall(prompt, agent=request["agent"], session_id=session, source=source,
                                            skip_trivial=skip, turn_id=turn)
@@ -296,6 +309,10 @@ class Service:
         if (found["degraded_reason"] == "unavailable"
                 and self.semantic["state"] in ("starting", "failed", "foreign", "incompatible")):
             found["degraded_reason"] = self.semantic["state"]  # why it is unavailable
+        if found["stages"]["judge"] == "failed" or found["degraded_reason"] == "error":
+            model, person = turn_recall.told(found["degraded_reason"], host.get_language(), source == "explicit")
+            found.update({key: "\n\n".join(filter(None, [found[key], model])) for key in ("context", "block")},
+                         indicator=person)
         # reminded, and the added lines of _call: the diagnostics' saving counts start over with every run of the service
         LOG.info("recall id=%s agent=%s source=%s count=%d degraded=%s reminded=%s ms=%d%s", recall_id,
                  _log_agent(request["agent"]), source if source in ("person", "unverified", "explicit", "background",
@@ -586,6 +603,7 @@ def serve(config: Config) -> int:
     if not lock.acquire():
         return lifecycle.ALREADY_RUNNING
     log = lifecycle.log_to_file(data_dir)
+    full_speed()
     token_file = config.file(config.values["service"]["token_file"])
     service = server = None
     try:
@@ -595,7 +613,7 @@ def serve(config: Config) -> int:
         server.service = service
         service.on_stop = server.shutdown
         service.token = lifecycle.publish(data_dir, token_file, *server.server_address[:2])
-        service.models = sidecar.start(config)  # recall is lexical until it has loaded its models
+        service.models = sidecar.start(config)
         service.look()
         if config.warnings:
             LOG.warning("settings have %d warnings; see the local configuration", len(config.warnings))

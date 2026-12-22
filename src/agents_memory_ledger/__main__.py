@@ -37,7 +37,8 @@ def _recall(options) -> dict:
             memory.close()
     else:
         status, found = client.call(client.ensure(data_dir), "POST", "/v1/recall",
-                                    {"prompt": options.prompt, "session_id": options.session, "source": "explicit"})
+                                    {"prompt": options.prompt, "session_id": options.session, "source": "explicit",
+                                     "wait": 20})
         if status != 200:
             raise RuntimeError(f"{found.get('code')}: {found.get('message')}")
     return {**found, "seconds": round(time.perf_counter() - started, 3)}

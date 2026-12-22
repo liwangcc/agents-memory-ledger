@@ -23,9 +23,9 @@ from pathlib import Path
 
 from .. import client
 from .. import config as settings
-from .. import user_input
+from .. import turn_recall, user_input
 
-_WAIT = 6.0  # seconds to reach or start the service, inside the 10 the hook is given (install.antigravity_entries)
+_RECALL = 9.0  # seconds, of the 10 the hook is given (install.antigravity_entries): this process takes one to start
 
 
 def injected(text: str) -> dict:
@@ -53,9 +53,8 @@ def answer(event: dict, data_dir: Path, agent: str) -> dict:
     # while leaving the complete input available for the service's credential check.
     turn = "message-" + hashlib.sha256(words.encode("utf-8")).hexdigest()[:32]
     body = {"prompt": prompt, "session_id": session, "source": "unverified", "turn_id": turn}
-    status, found = client.call(client.ensure(data_dir, wait=_WAIT), "POST", "/v1/recall", body, agent=agent,
-                                timeout=7.0)
-    return injected(found["context"]) if status == 200 and found.get("context") else {}
+    found = turn_recall.ask(data_dir, body, agent, _RECALL)
+    return injected(found["context"]) if found.get("context") else {}
 
 
 def main() -> None:

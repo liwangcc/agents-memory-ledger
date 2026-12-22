@@ -615,22 +615,24 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
 
     def _off_layout(self, query, meaning, key, turn, candidates=None):
         """The base's facts before it remembers them. With judged recall on, the sidecar's judge says which stay,
-        which facts join them and which are only listed; any failure leaves the base's own layout."""
+        which facts join them and which are only listed; without its answer see _unjudged."""
         out = super()._off_layout(query, meaning, key, turn, candidates)
         state = getattr(self._turn, "state", None)
-        if (state is not None and candidates is not None and len(query) <= judged_recall.MAX_QUERY_CHARS
-                and time.monotonic() < self._judge_paused and self._worth(query, out[0])):
-            self.observer.judged("paused")  # left alone after a failure, with work for it
         # rerank on: its fallback lands here too (without candidates); judged recall was measured with rerank off
         if (state is None or candidates is None or getattr(self, "_rescorer", None) is not None
-                or len(query) > judged_recall.MAX_QUERY_CHARS or time.monotonic() < self._judge_paused):
+                or len(query) > judged_recall.MAX_QUERY_CHARS):
             return out
+        if time.monotonic() < self._judge_paused:
+            if self._worth(query, out[0]):
+                self.observer.judged("paused")  # left alone after a failure, with work for it
+            return self._unjudged(out, state)
         try:
             self._turn.layout = True
             try:
-                return self._judged(query, key, turn, candidates, out, state)
+                result = self._judged(query, key, turn, candidates, out, state)
             finally:
                 self._turn.layout = False
+            return result if state.get("judged") else self._unjudged(result, state)
         except Exception as e:  # noqa: BLE001 - neither the sidecar nor its answer may fail the base's recall
             status = e.code if isinstance(e, urllib.error.HTTPError) else None
             state["failed"] = status != 404  # a sidecar without a judge can still serve /candidates
@@ -643,7 +645,16 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
             else:
                 pause = _JUDGE_CUDA_PAUSE if self._judge_health.get("device") == "cuda" else _JUDGE_PAUSE
                 self._judge_paused = time.monotonic() + pause
+            return self._unjudged(out, state)
+
+    def _unjudged(self, out: tuple, state: dict) -> tuple:
+        """What stays when the judge did not read. An explicit search keeps the base's layout. A person's message gets
+        nothing, and the service says so: words alone brought 2.5 facts a message here, most of them unrelated, against
+        0.1 judged (2026-12-22)."""
+        if not getattr(self._turn, "message", ""):
             return out
+        state["failed"] = True  # nor the closest fact by meaning, which nothing has read either
+        return [], out[1]
 
     @staticmethod
     def _asks(query: str) -> bool:
@@ -675,7 +686,7 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
             return out
         health = self._judge_status()
         if not health.get("ok"):
-            state["failed"] = True  # use the base block while the sidecar starts
+            state["failed"] = True
             return out
         if not health.get("judge"):
             return out

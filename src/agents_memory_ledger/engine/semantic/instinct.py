@@ -1,5 +1,6 @@
 """CUDA sidecar profiles for the pinned Instinct 2B reranker. Imported only by the model runtime."""
 import hashlib
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import torch
@@ -132,16 +133,18 @@ def judge(profile, directory, adapter):
 
     if profile not in BATCH or not torch.cuda.is_bf16_supported():
         raise ValueError("Instinct profiles need CUDA with BF16 support")
-    depth = _validate(Path(directory), adapter)
-    model, tok = _load(directory)
-    if profile == "instinct-2b-int8":
-        # Pack on CPU before moving the network. The full BF16 checkpoint won't fit on a 4 GiB card.
-        layers = [name for name, layer in model.named_modules() if name.startswith("model.layers.")
-                  and isinstance(layer, nn.Linear) and layer.out_features >= 128]
-        if len(layers) != 150:
-            raise ValueError("Unexpected Instinct projection layout")
-        for name in layers:
-            model.set_submodule(name, Int8Linear(model.get_submodule(name)))
+    with ThreadPoolExecutor(1) as beside:  # 4.5 GB to hash: nothing is served until it has matched
+        checked = beside.submit(_validate, Path(directory), adapter)
+        model, tok = _load(directory)
+        if profile == "instinct-2b-int8":
+            # Pack on CPU before moving the network. The full BF16 checkpoint won't fit on a 4 GiB card.
+            layers = [name for name, layer in model.named_modules() if name.startswith("model.layers.")
+                      and isinstance(layer, nn.Linear) and layer.out_features >= 128]
+            if len(layers) != 150:
+                raise ValueError("Unexpected Instinct projection layout")
+            for name in layers:
+                model.set_submodule(name, Int8Linear(model.get_submodule(name)))
+        depth = checked.result()
     _attach(model, load_file(adapter), depth)
     return _compact(model, tok, [2083, 9405])
 

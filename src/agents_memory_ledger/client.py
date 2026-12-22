@@ -171,13 +171,16 @@ class Session:
         self._version, self._service, self._closed = version, None, threading.Event()
         self._lock = threading.Lock()
 
-    def _connect(self) -> None:
-        service = ensure(self.data_dir, command=self.command, wait=self.wait)
+    def _register(self, service: dict) -> dict:
         status, answer = call(service, "POST", "/v1/sessions/connect", self._hello, agent=self.agent,
                               instance=self.instance)
         if status != 200:
             raise Unavailable(f"The memory service refused the connection ({answer.get('code')}).")
         self._service = service
+        return answer
+
+    def _connect(self) -> None:
+        answer = self._register(ensure(self.data_dir, command=self.command, wait=self.wait))
         if not getattr(self, "_beating", False):
             self._beating = True
             threading.Thread(target=self._beat, args=(answer["heartbeat_seconds"],), daemon=True).start()
@@ -186,7 +189,8 @@ class Session:
         while not self._closed.wait(seconds):
             service = self._service
             if service is None:
-                continue  # a request will reconnect when there is work again
+                self._rejoin()
+                continue
             try:
                 status, _ = call(service, "POST", "/v1/sessions/heartbeat", {}, agent=self.agent,
                                  instance=self.instance, timeout=5.0)
@@ -197,6 +201,17 @@ class Session:
             with self._lock:
                 if self._service is service:
                     self._service = None
+
+    def _rejoin(self) -> None:
+        """Register with a service that someone else started since (a hook, another agent), so that it stays up while
+        this agent runs. Never start one here: `service stop` would not last."""
+        found = find(self.data_dir)
+        with self._lock:
+            if found and self._service is None:
+                try:
+                    self._register(found)
+                except (Unavailable, OSError, ValueError):
+                    pass  # gone again: the next beat looks again
 
     def request(self, method: str, path: str, body: dict | None = None, *, timeout: float = 30.0) -> tuple[int, dict]:
         """(HTTP status, JSON body), reconnecting once when the service went away. Raises Unavailable or OSError."""

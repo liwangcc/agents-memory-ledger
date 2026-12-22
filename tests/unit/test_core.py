@@ -353,7 +353,8 @@ def test_a_judge_answer_of_no_use_is_a_failure_and_a_pause_counts_only_with_work
     try:
         sidecar.answers["/judge"] = {"facts": None}
         unusable = memory.recall(BY_WORDS, agent="codex", session_id="a", source="person")
-        assert unusable["fact_ids"] == [fact] and sidecar.asked == ["/sync", "/judge"], unusable  # the words find it
+        # the words find the fact, but nothing read it: a message's recall does not give it
+        assert unusable["fact_ids"] == [] and sidecar.asked == ["/sync", "/judge"], unusable
         assert unusable["stages"] == {"lexical": "ran", "semantic": "failed", "judge": "failed"}
         assert unusable["degraded"] and unusable["degraded_reason"] == "invalid_answer"
 
@@ -362,10 +363,22 @@ def test_a_judge_answer_of_no_use_is_a_failure_and_a_pause_counts_only_with_work
         assert nothing_to_read["count"] == 0 and sidecar.asked == ["/sync", "/judge"], nothing_to_read  # not even /sync
         assert nothing_to_read["stages"]["judge"] == "skipped" and not nothing_to_read["degraded"]
 
-        # one with work for it does, and says so; the lookup without a judge still runs
+        # one with work for it does, and says so
         paused = memory.recall(BY_WORDS, agent="codex", session_id="c", source="person")
-        assert paused["stages"] == {"lexical": "ran", "semantic": "ran", "judge": "failed"}, paused
-        assert paused["degraded_reason"] == "judge_paused" and sidecar.asked == ["/sync", "/judge", "/candidates"]
+        assert paused["stages"] == {"lexical": "ran", "semantic": "skipped", "judge": "failed"}, paused
+        assert paused["fact_ids"] == [] and paused["degraded_reason"] == "judge_paused"
+        assert sidecar.asked == ["/sync", "/judge"]
+
+        # a search still gets what the words find, and the lookup without a judge
+        searched = memory.recall(BY_WORDS, agent="codex", session_id="c", source="explicit")
+        assert searched["fact_ids"] == [fact] and searched["degraded_reason"] == "judge_paused", searched
+        assert sidecar.asked == ["/sync", "/judge", "/candidates"]
+
+        # what a message was not given does not count as shown: it comes once the judge reads again
+        del sidecar.answers["/judge"]
+        memory.provider._judge_paused = 0
+        again = memory.recall(BY_WORDS, agent="codex", session_id="a", source="person")
+        assert again["fact_ids"] == [fact] and not again["degraded"], again
     finally:
         memory.close()
         sidecar.close()
@@ -393,8 +406,8 @@ def test_the_index_is_brought_up_before_the_judge_reads_it(tmp_path):
         memory.provider._judge_health_until = 0.0  # as after the engine's next readiness probe
         del sidecar.asked[:]
         without = memory.recall(BY_WORDS, agent="codex", session_id="d", source="person")
-        assert "/sync" not in sidecar.asked and without["degraded_reason"] == "no_judge", without
-        assert without["stages"] == {"lexical": "ran", "semantic": "ran", "judge": "failed"}
+        assert sidecar.asked == [] and without["fact_ids"] == [] and without["degraded_reason"] == "no_judge", without
+        assert without["stages"] == {"lexical": "ran", "semantic": "skipped", "judge": "failed"}
     finally:
         memory.close()
         sidecar.close()
@@ -651,7 +664,7 @@ def test_the_engine_sends_its_lookups_over_the_connection_that_answered(tmp_path
         sidecar.leaves_after = sidecar.said + 1  # the next time it says who it is
         memory.provider._judge_health_until = time.monotonic() + 30  # no readiness probe in between
         swapped = memory.recall(BY_WORDS, agent="codex", session_id="b", source="person")
-        assert swapped["fact_ids"] == [fact] and swapped["degraded"], swapped  # the words still find it
+        assert swapped["fact_ids"] == [] and swapped["degraded"], swapped
         assert sidecar.asked == ["/sync", "/judge"] and sidecar.successor.asked == [], sidecar.successor.asked
         again = memory.recall(BY_MEANING, agent="codex", session_id="c", source="person")
         assert again["degraded"] and sidecar.successor.asked == []

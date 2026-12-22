@@ -50,6 +50,7 @@ import time
 import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from unittest import mock
 
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
 os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
@@ -59,6 +60,7 @@ for k in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy",
 SVC = Path(__file__).resolve().parent
 # The managed runtime also launches this file directly with python -I.
 sys.path.insert(0, str(SVC))
+from power import full_speed
 from reranker_prompt import keep_prefix, pair_prefix
 import wide_judge
 DB = Path(os.environ["SEMANTIC_DB"]).resolve()
@@ -693,11 +695,14 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     CACHE.mkdir(parents=True, exist_ok=True)
-    log(f"starting on port {PORT}")
+    log(f"starting on port {PORT}" + ("" if full_speed() else ", slowed by Windows' power throttling"))
     with ThreadingHTTPServer(("127.0.0.1", PORT), Handler) as srv:
-        load_model()
-        load_judge()
-        wide_judge.load(STATE, os.environ.get("SEMANTIC_WIDE_HS"), PROFILE, bool(JUDGE), log_failure)
+        import torch.nn.init
+        # transformers 5 draws random weights for half-precision layers it has just loaded and throws them away: 7 s
+        with mock.patch.object(torch.nn.init, "_no_grad_normal_", lambda tensor, *_, **__: tensor, create=True):
+            load_model()
+            load_judge()
+            wide_judge.load(STATE, os.environ.get("SEMANTIC_WIDE_HS"), PROFILE, bool(JUDGE), log_failure)
         release()
         note_client(os.environ.get("SEMANTIC_CLIENT_PID"))
         threading.Thread(target=leave_with_clients, args=(srv,), daemon=True).start()

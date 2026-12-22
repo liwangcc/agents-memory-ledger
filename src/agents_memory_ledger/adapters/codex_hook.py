@@ -20,9 +20,12 @@ from pathlib import Path
 
 from .. import client
 from .. import config as settings
+from .. import turn_recall
 from . import edits_fact, zcode
 
 _WAIT = 6.0  # seconds to reach or start the service, inside Codex's 8 for the hook
+# what each host gives the recall hook (hosts/), less the second this process takes to start
+_RECALL = {"codex": 7.0, "claude-code": 14.0, "zcode": 14.0}
 
 
 def after_tool(event: dict, data_dir: Path, agent: str) -> dict:
@@ -71,9 +74,8 @@ def answer(event: dict, data_dir: Path, agent: str) -> dict:
     body = {"prompt": prompt, "session_id": session, "source": "background" if event.get("agent_id") else "unverified"}
     if isinstance(turn, str) and 0 < len(turn) <= 128:
         body["turn_id"] = turn
-    status, found = client.call(client.ensure(data_dir, wait=_WAIT), "POST", "/v1/recall", body, agent=agent,
-                                timeout=7.0)
-    if status != 200 or not found.get("context"):
+    found = turn_recall.ask(data_dir, body, agent, _RECALL.get(agent, 7.0))
+    if not found.get("context"):
         return {}
     out = {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": found["context"]}}
     # A line for the person that facts were recalled, and which: the hosts show systemMessage and give the model none
