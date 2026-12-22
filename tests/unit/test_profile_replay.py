@@ -57,6 +57,9 @@ def test_profile_lock_and_historical_provenance(monkeypatch, tmp_path):
     link = replay.verified()
     assert link["original"][replay.RULE] != link["current"][replay.RULE]
     assert replay.matches(replay.ROOT / replay.RULE, link["original"][replay.RULE])
+    for file in (replay.REGISTRATION.name, *(name for name, _ in replay.SUCCESSORS)):  # every generation stays known
+        for name, digest in load(replay.SPEC / file)["current"].items():
+            assert replay.matches(replay.ROOT / name, digest), (file, name)
     with pytest.raises(ValueError, match="unknown profile replay origin"):
         replay.matches(replay.ROOT / replay.RULE, "0" * 64)
     fake = tmp_path / "changed.json"

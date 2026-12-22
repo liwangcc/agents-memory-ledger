@@ -20,7 +20,7 @@ from agents_memory_ledger.config import DEFAULT_SIDECAR_URL
 from agents_memory_ledger.host import import_provider_module
 
 from . import approval_text as approval_text
-from . import fact_removal, judged_recall, managed_local, sidecar_embeddings, write_gate
+from . import fact_removal, judged_recall, managed_local, pieces, sidecar_embeddings, write_gate
 
 logger = logging.getLogger(__name__)
 
@@ -520,7 +520,9 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
         # the store a sidecar must say it indexes (_managed_store) is set by the host: core.Memory sets it
         super().initialize(session_id, **kwargs)
 
-    def prefetch(self, query: str, *, session_id: str = "", lexical_only: bool = False) -> str:
+    def prefetch(self, query: str, *, session_id: str = "", lexical_only: bool = False, message: str = "") -> str:
+        """*message*: the user's message *query* was cut from; its sentences are looked up too (pieces)."""
+        self._turn.message = message
         # The host also screens the original message before removing wrappers and shortening it.
         self._turn.lexical_only = lexical_only or bool(secret_in(query))
         can_ask = self._sem_enabled and bool(query) and not self._turn.lexical_only
@@ -695,10 +697,12 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
                 known[fact_id] = dict(got[0]) if got else None
             return known[fact_id]
 
-        def addable(fact_id: int) -> bool:  # the checks the unjudged append makes
-            f = fact(fact_id)
+        def fits(text: str, f) -> bool:  # the checks the unjudged append makes
             return bool(f and self._not_recent(key, f, turn) and self._recallable(f)
-                        and self._retriever.names_fit(query, f))
+                        and self._retriever.names_fit(text, f))
+
+        def addable(fact_id: int) -> bool:
+            return fits(query, fact(fact_id))
 
         # Prefer metadata attached to the actual scores. Cached health can outlive a restart.
         identity = answer if "judge_profile" in answer or "judge_adapter_sha256" in answer else health
@@ -710,10 +714,10 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
             if remaining >= 0.15:
                 extra = self._two_hop_expand(query, key, turn, shown, fact, self._sem_total_cap,
                                              min(remaining, _JUDGE_TIMEOUT))
-                if extra:
-                    shown = [*shown, *extra]
-                    shown_set = set(shown)
-                    listed = [fid for fid in listed if fid not in shown_set]
+                shown = [*shown, *extra]
+        shown = [*shown, *pieces.added(self, getattr(self._turn, "message", ""), shown, fact, fits, identity,
+                                       timeout - (time.monotonic() - started))]
+        listed = [fid for fid in listed if fid not in shown]
         # a pointer shows part of a fact: never one recall refuses, nor one the model was shown a few turns ago
         state["pointers"] = [f for f in map(fact, listed)
                              if f and self._recallable(f) and self._not_recent(key, f, turn)]

@@ -12,3 +12,5 @@ results/old-label-audit-20261218/generic-relabel.json -text whitespace=cr-at-eol
 # Preserve the bytes pinned in the 2026-12-20 training plan and offline transfer.
 training/keeping/lora.py -text whitespace=cr-at-eol
 src/agents_memory_ledger/__init__.py -text whitespace=cr-at-eol
+# its SHA-256 is pinned in PLAN.md beside it
+training/runs/prompt-noise-20261221/frames-test.json -text whitespace=cr-at-eol

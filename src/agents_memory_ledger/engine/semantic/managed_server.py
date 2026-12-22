@@ -35,6 +35,8 @@ Endpoints:
                                  facts in ids and the JUDGE_NEAREST closest; with reading "generic" (and k 0),
                                  the generic reading of the facts in ids only
     POST /keep                   {sentences: [...]} -> for each, the probability that it states something to keep
+    POST /pieces                 {queries, k, min_trust} -> the judge's reading of the k (query, fact) pairs closest
+                                 by cosine over all the queries (a long message's sentences)
     POST /wide                   {query, ids, k, min_trust} -> explicit search, no adapter
 """
 import hashlib
@@ -552,6 +554,29 @@ def rank_and_judge(query, ids, k, min_trust, reading="strict", *, wide=False):
                 **({name: values[at[fid]] for name, values in scores.items()} if fid in at else {})} for fid in picked]
         return out, len(facts)
 
+def judge_pieces(queries, k, min_trust):
+    """The *k* (query, fact) pairs closest by cosine over all of *queries*, read in one batch: rows of query (its
+    index), fact_id, rank (among the facts for that query, 0 = closest) and strict."""
+    import numpy as np
+    facts = [f for f in read_facts() if f["trust_score"] >= min_trust]
+    with LOCK:
+        held = [(f, v) for f in facts if (v := current_vector(f)) is not None]
+        if not held or not queries or k < 1:
+            return []
+        asked = np.asarray(STATE["model"].encode(queries, normalize_embeddings=True, show_progress_bar=False),
+                           dtype=np.float32)
+        cos = asked @ np.stack([v for _, v in held]).T
+        rows = [(float(cos[q, i]), q, rank, held[i][0]) for q in range(len(queries))
+                for rank, i in enumerate(np.argsort(-cos[q], kind="stable")[:k])]
+        rows = sorted((r for r in rows if math.isfinite(r[0])), key=lambda r: (-r[0], r[1], r[2]))[:k]
+        if not rows:
+            return []
+        read = _judge_whole([pair_prefix(_JUDGE_HEAD, _JUDGE_READINGS["strict"], queries[q])
+                             + judge_doc(f["content"], f["tags"]) + _JUDGE_TAIL for _, q, _, f in rows])
+        return [{"query": q, "fact_id": f["fact_id"], "rank": rank, "strict": s}
+                for (_, q, rank, f), s in zip(rows, read, strict=True)]
+
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"  # verify store identity and send work over the same connection
 
@@ -624,6 +649,13 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200, {"facts": out, "embedded": 0, "total": total, "judge_profile": PROFILE,
                                  "judge_adapter_sha256": STATE.get("judge_adapter_sha256"),
                                  "ms": round((time.time() - t0) * 1000, 1)})
+            elif self.path == "/pieces":
+                if STATE["judge"] is None:
+                    return self._send(404, {"error": "no judge model"})
+                queries, k = [str(q) for q in req["queries"]], int(req["k"])
+                if len(queries) > 8 or not 0 <= k <= 10:
+                    return self._send(400, {"error": "too many pieces"})
+                self._send(200, {"facts": judge_pieces(queries, k, float(req["min_trust"]))})
             elif self.path == "/keep":
                 if not STATE["keep"]:
                     return self._send(404, {"error": "no reminder adapter"})

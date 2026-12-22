@@ -104,10 +104,12 @@ class Provider(SemanticHolographicProvider):
     def judge_on(self):
         return self._judge or (self._wide_hs and getattr(self._turn, "wide", False))
 
-    def prefetch(self, query: str, *, session_id: str = "", lexical_only: bool = False, wide: bool = False) -> str:
+    def prefetch(self, query: str, *, session_id: str = "", lexical_only: bool = False, wide: bool = False,
+                 message: str = "") -> str:
         self._turn.wide = wide and self._wide
         try:
-            return super().prefetch(query, session_id=session_id, lexical_only=lexical_only)
+            return super().prefetch(query, session_id=session_id, lexical_only=lexical_only,
+                                    message="" if wide else message)
         finally:
             self._turn.wide = False
 

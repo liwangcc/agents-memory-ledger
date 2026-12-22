@@ -240,7 +240,7 @@ class Memory:
             with provider.observing(watch, waiting=self._access.waiting, session_id=key):
                 provider.on_turn_start(0, query)
                 provider.restore_window(key, self._sessions.repeats.get(key))
-                block = provider.prefetch(query, session_id=key, lexical_only=protected, wide=source == "explicit")
+                block = provider.prefetch(query, session_id=key, lexical_only=protected, wide=not person, message=prompt)
                 reminded = ""
                 if person and self.reminders_enabled:
                     # Remove whole fenced/log sections before cutting so their tail cannot appear as a statement.
