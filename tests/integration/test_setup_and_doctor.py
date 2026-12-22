@@ -296,18 +296,21 @@ def test_setup_keeps_a_reranker_only_when_it_was_timed(tmp_path, homes, stand_in
     (and what a whole turn takes at most is said); without it, it is turned off and that is said."""
     codex, hermes = homes
     command, model = stand_in
+    adapter = tmp_path / "adapter-24l-e2.safetensors"
+    adapter.write_bytes(b"fake-instinct-lora")
 
     def setup(data, **options) -> dict:
         try:
             return firstrun.run(data, codex_home=codex, hermes_home=hermes, agents=False, sidecar_command=command,
-                                embedding_model=model, reranker_model=model, sidecar_wait=30, **options)
+                                embedding_model=model, reranker_model=model, reranker_adapter=adapter,
+                                sidecar_wait=30, **options)
         finally:
             client.stop(data)
 
     probed = setup(tmp_path / "probed")
     fitted = probed["models"]["sidecar"]
     assert probed["service"]["write_test"] == "stored, recalled and erased" and fitted["calibrated"], probed
-    assert fitted["measured"]["judge_facts"] == 1 and fitted["measured"]["judge_wait_ms"] == 1500
+    assert fitted["measured"]["judge_facts"] == 1 and fitted["measured"]["judge_wait_ms"] == 3000
     assert fitted["written"] == {} and probed["models"]["reranker"] is True and fitted["judge_loaded"] is True
     assert any("the 1 fact the store holds" in line for line in fitted["said"])
     assert settings.load(tmp_path / "probed", {}).values["models"]["reranker"]["enabled"] is True
@@ -400,11 +403,13 @@ def test_setup_does_not_turn_the_reranker_off_for_a_test_that_was_not_made(tmp_p
     asked for, and setup says why it was not timed. A sidecar that cannot be used at all is said to be that."""
     codex, hermes = homes
     command, model = stand_in
+    adapter = tmp_path / "adapter-24l-e2.safetensors"
+    adapter.write_bytes(b"fake-instinct-lora")
 
     def setup(data) -> dict:
         try:
             return firstrun.run(data, codex_home=codex, hermes_home=hermes, agents=False, sidecar_command=command,
-                                embedding_model=model, reranker_model=model, sidecar_wait=30)
+                                embedding_model=model, reranker_model=model, reranker_adapter=adapter, sidecar_wait=30)
         finally:
             client.stop(data)
 
@@ -452,63 +457,27 @@ def test_doctor_says_when_the_mcp_package_is_missing(tmp_path, homes, monkeypatc
     assert not said()
 
 
-def test_setup_writes_dual_lora_adapters_in_one_shot(tmp_path, homes, stand_in):
-    """`setup` accepts --reranker-adapter and --reminder-adapter so the full dual-LoRA stack can be configured in one
-    command, while rejecting missing files or mismatched combinations before writing anything."""
-    codex, hermes = homes
-    command, model = stand_in
-    recall_adapter = tmp_path / "recall-lora" / "adapter.safetensors"
-    recall_adapter.parent.mkdir()
-    recall_adapter.write_bytes(b"fake-recall-lora")
-    keep_dir = tmp_path / "keep-lora"
-    keep_dir.mkdir()
-    (keep_dir / "adapter_model.safetensors").write_bytes(b"fake-keep-lora")
-    data = tmp_path / "dual"
-
-    with pytest.raises(ValueError, match="--reranker-model"):
-        firstrun.run(data, codex_home=codex, hermes_home=hermes, agents=False, sidecar_command=command,
-                     embedding_model=model, reranker_adapter=recall_adapter)
-    with pytest.raises(ValueError, match="--reranker-adapter"):
-        firstrun.run(data, codex_home=codex, hermes_home=hermes, agents=False, sidecar_command=command,
-                     embedding_model=model, reranker_model=model, reminder_adapter=keep_dir)
-    with pytest.raises(ValueError, match="adapter_model.safetensors"):
-        firstrun.run(data, codex_home=codex, hermes_home=hermes, agents=False, sidecar_command=command,
-                     embedding_model=model, reranker_model=model, reranker_adapter=recall_adapter,
-                     reminder_adapter=tmp_path / "empty-dir")
-    assert settings.load(data, {}).values["models"]["embedding"]["mode"] == "off"
-
-    try:
-        report = firstrun.run(data, codex_home=codex, hermes_home=hermes, agents=False, sidecar_command=command,
-                              embedding_model=model, reranker_model=model, reranker_adapter=recall_adapter,
-                              reminder_adapter=keep_dir, sidecar_wait=30)
-        assert report["models"]["semantic_recall"] == "local" and report["models"]["reranker"] is True
-        written = settings.load(data, {}).values["models"]
-        assert written["reranker"]["model"] == str(model.resolve())
-        assert written["reranker"]["adapter"] == str(recall_adapter.resolve())
-        assert written["reminder"]["adapter"] == str(keep_dir.resolve())
-    finally:
-        client.stop(data)
-
-
 def test_setup_writes_the_instinct_profile(tmp_path, homes, stand_in):
-    """--reranker-profile instinct-2b-int8 writes the profile, the reminder's own Qwen3 base and a 3-second wait;
-    an Instinct reminder adapter without that base is refused before anything is written."""
+    """--reranker-profile instinct-2b-int8 writes the profile, base, adapter and a 3-second wait;
+    missing model or adapter is refused before anything is written."""
+    codex, hermes = homes
     command, model = stand_in
     adapter = tmp_path / "adapter-24l-e2.safetensors"
     adapter.write_bytes(b"fake-instinct-lora")
-    keep_dir = tmp_path / "keep-lora"
-    keep_dir.mkdir()
-    (keep_dir / "adapter_model.safetensors").write_bytes(b"fake-keep-lora")
     data = tmp_path / "instinct"
 
-    with pytest.raises(ValueError, match="--reminder-model"):
-        firstrun._semantic_on(data, command, model, model, reranker_adapter=adapter, reminder_adapter=keep_dir,
-                              reranker_profile="instinct-2b-int8")
-    assert settings.load(data, {}).values["models"]["reranker"]["enabled"] is False
+    with pytest.raises(ValueError, match="--reranker-model"):
+        firstrun.run(data, codex_home=codex, hermes_home=hermes, agents=False, sidecar_command=command,
+                     embedding_model=model, reranker_adapter=adapter)
+    with pytest.raises(ValueError, match="--reranker-adapter"):
+        firstrun.run(data, codex_home=codex, hermes_home=hermes, agents=False, sidecar_command=command,
+                     embedding_model=model, reranker_model=model)
+    assert settings.load(data, {}).values["models"]["embedding"]["mode"] == "off"
 
-    firstrun._semantic_on(data, command, model, model, reranker_adapter=adapter, reminder_adapter=keep_dir,
-                          reranker_profile="instinct-2b-int8", reminder_model=model)
+    firstrun._semantic_on(data, command, model, model, reranker_adapter=adapter,
+                          reranker_profile="instinct-2b-int8")
     values = settings.load(data, {}).values
     assert values["models"]["reranker"]["profile"] == "instinct-2b-int8"
-    assert values["models"]["reminder"]["model"] == str(model.resolve())
+    assert values["models"]["reranker"]["model"] == str(model.resolve())
+    assert values["models"]["reranker"]["adapter"] == str(adapter.resolve())
     assert values["recall"]["semantic_timeout_ms"] == 3000

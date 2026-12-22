@@ -76,42 +76,27 @@ def _round_trip(data_dir: Path, write: bool, hold=None) -> dict:
 
 
 def _semantic_on(data_dir: Path, command: list, embedding_model, reranker_model,
-                 reranker_adapter=None, reminder_adapter=None, reranker_profile="standard", reminder_model=None) -> None:
+                 reranker_adapter=None, reranker_profile="instinct-2b-int8") -> None:
     """Write the settings that make the service run a sidecar. Nothing is written when a model or adapter is not there."""
     updates = {"models.embedding.mode": "local", "models.embedding.command": command}
     if embedding_model:
         updates["models.embedding.model"] = str(Path(embedding_model).expanduser().resolve())
-    if reranker_model:
-        updates.update({"models.reranker.enabled": True, "models.reranker.profile": reranker_profile,
-                        "models.reranker.model": str(Path(reranker_model).expanduser().resolve())})
-    if reranker_profile != "standard":
+    if reranker_model or reranker_adapter:
         if not (reranker_model and reranker_adapter):
             raise ValueError(f"--reranker-profile {reranker_profile} needs --reranker-model (the Instinct 2B base) "
                              "and --reranker-adapter (models/instinct-2b/adapter-24l-e2.safetensors)")
-        if reminder_adapter and not reminder_model:
-            raise ValueError("With Instinct 2B, --reminder-adapter needs --reminder-model (the Qwen3-Reranker-0.6B base)")
-        # the wait models/instinct-2b/README.md sets: a long query and twelve long facts took 2.55 s on a 4060 Laptop
-        updates["recall.semantic_timeout_ms"] = max(3000, settings.load(data_dir).values["recall"]["semantic_timeout_ms"])
-    if reminder_model:
-        updates["models.reminder.model"] = str(Path(reminder_model).expanduser().resolve())
-    if reranker_adapter:
-        if not reranker_model:
-            raise ValueError("--reranker-adapter goes with --reranker-model (the official Qwen3-Reranker-0.6B base)")
         adapter_path = Path(reranker_adapter).expanduser().resolve()
         if not adapter_path.is_file():
-            raise ValueError(f"{adapter_path} is not a reranker adapter file (expected e.g. models/recall-lora/adapter.safetensors)")
-        updates["models.reranker.adapter"] = str(adapter_path)
-    if reminder_adapter:
-        if not (reranker_model and reranker_adapter):
-            raise ValueError("--reminder-adapter shares the reranker base, so pass --reranker-model and --reranker-adapter too")
-        reminder_path = Path(reminder_adapter).expanduser().resolve()
-        if not (reminder_path / "adapter_model.safetensors").is_file():
-            raise ValueError(f"{reminder_path} is not a reminder adapter directory (it has no adapter_model.safetensors)")
-        updates["models.reminder.adapter"] = str(reminder_path)
+            raise ValueError(f"{adapter_path} is not a reranker adapter file "
+                             "(expected e.g. models/instinct-2b/adapter-24l-e2.safetensors)")
+        updates.update({"models.reranker.enabled": True, "models.reranker.profile": reranker_profile,
+                        "models.reranker.model": str(Path(reranker_model).expanduser().resolve()),
+                        "models.reranker.adapter": str(adapter_path)})
+        # the wait models/instinct-2b/README.md sets: a long query and twelve long facts took 2.55 s on a 4060 Laptop
+        updates["recall.semantic_timeout_ms"] = max(3000, settings.load(data_dir).values["recall"]["semantic_timeout_ms"])
     config = settings.load(data_dir)
     models = [updates.get("models.embedding.model") or config.file(config.values["models"]["embedding"]["model"]),
-              *([updates["models.reranker.model"]] if reranker_model else []),
-              *([updates["models.reminder.model"]] if reminder_model else [])]
+              *([updates["models.reranker.model"]] if reranker_model else [])]
     for model in models:
         if not (Path(model) / "config.json").is_file():
             raise ValueError(f"{model} is not a downloaded model directory (it has no config.json): name it with "
@@ -131,7 +116,7 @@ def _fit(session, data_dir: Path, codex_home: Path, hermes_home: Path, wait: flo
         if seen["state"] != "starting" or time.monotonic() > deadline:
             break
         time.sleep(1.0)
-    report = {key: seen[key] for key in ("state", "detail", "device", "judge_loaded", "reminder_loaded")
+    report = {key: seen[key] for key in ("state", "detail", "device", "judge_loaded")
               if seen.get(key) is not None}
     report["loaded"] = seen["state"] in ("ready", "indexing")
     if not report["loaded"]:
@@ -165,8 +150,8 @@ def _fit(session, data_dir: Path, codex_home: Path, hermes_home: Path, wait: flo
 def run(data_dir: Path, *, source: Path | None = None, from_hermes: Path | None = None, codex_home: Path,
         hermes_home: Path, agents: bool = True, write_test: bool = True, sidecar_command: list | None = None,
         embedding_model: Path | None = None, reranker_model: Path | None = None,
-        reranker_adapter: Path | None = None, reminder_adapter: Path | None = None, sidecar_wait: float = 180.0,
-        reranker_profile: str = "standard", reminder_model: Path | None = None,
+        reranker_adapter: Path | None = None, sidecar_wait: float = 180.0,
+        reranker_profile: str = "instinct-2b-int8",
         opencode_home: Path | None = None, dsh_home: Path | None = None, zcode_config: Path | None = None,
         claude_home: Path | None = None) -> dict:
     """*opencode_home*, *dsh_home*, *zcode_config*: where to look for OpenCode, DeepSeek Harness and ZCode; None looks
@@ -193,8 +178,7 @@ def run(data_dir: Path, *, source: Path | None = None, from_hermes: Path | None 
         config.path.write_text(settings.default_text(), encoding="utf-8")
     if sidecar_command:
         _semantic_on(data_dir, sidecar_command, embedding_model, reranker_model,
-                     reranker_adapter=reranker_adapter, reminder_adapter=reminder_adapter,
-                     reranker_profile=reranker_profile, reminder_model=reminder_model)
+                     reranker_adapter=reranker_adapter, reranker_profile=reranker_profile)
     config = settings.load(data_dir)
     report["settings"] = {"file": str(config.path), "warnings": config.warnings}
     report["gpu"] = _gpu()
@@ -211,8 +195,7 @@ def run(data_dir: Path, *, source: Path | None = None, from_hermes: Path | None 
                           "agents-memory-ledger setup --semantic-python <Python with torch, transformers, safetensors, "
                           "sentence-transformers> --embedding-model <bge-m3 dir> [--reranker-profile instinct-2b-int8 "
                           "--reranker-model <instinct-base dir> --reranker-adapter "
-                          "<models/instinct-2b/adapter-24l-e2.safetensors> --reminder-model <qwen3-base dir> "
-                          "--reminder-adapter <models/keep-lora>] (see README.md).")
+                          "<models/instinct-2b/adapter-24l-e2.safetensors>] (see README.md).")
     report["agents"] = {}
     homes = {"codex": codex_home, "hermes": hermes_home, "opencode": opencode_home, "dsh": dsh_home,
              "zcode": zcode_config, "claude-code": claude_home}

@@ -70,7 +70,7 @@ def test_the_environment_overrides_the_file(tmp_path):
 def test_models_and_engine_settings_reach_the_engine(tmp_path):
     config = load(tmp_path, '[storage]\ndatabase = "store/facts.db"\n\n[recall]\nmax_tokens = 800\nrepeat_turns = 3\n\n'
                             '[models.embedding]\nmode = "local"\nurl = "http://127.0.0.1:8791"\n\n'
-                            '[models.reranker]\nenabled = true\nmodel = "models/judge"\n\n'
+                            '[models.reranker]\nenabled = true\nmodel = "models/judge"\nadapter = "models/judge.safetensors"\n\n'
                             '[engine]\ncatalog_enabled = true\nsemantic_tau = 0.6\n')
     assert settings.engine_settings(config) == {
         "catalog_enabled": True, "semantic_tau": 0.6, "db_path": str((tmp_path / "store" / "facts.db").resolve()),

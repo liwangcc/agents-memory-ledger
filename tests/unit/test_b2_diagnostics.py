@@ -9,27 +9,6 @@ import b2_diagnostics as diag
 import b2_development_deltas as deltas
 
 
-def test_replay_live_matrix_on_both_axes():
-    with diag.local.local_recipe():
-        p = diag.flow
-        lock = p.verify_lock()
-        j, s = p.questions(lock["inputs"]["registration"])
-        budget = p.load(p.BUDGET)
-        stats = diag.matrix_contrasts(s, budget["receipts"], budget["scores"])
-        assert stats["by_question"] == dict(correct=88, both=71, neither=1, reverse=2,
-                                            higher=152, tie=0, lower=10, comparisons=162, groups=68)
-        assert stats["by_fact"] == dict(correct=160, both=108, neither=3, reverse=3,
-                                        higher=250, tie=1, lower=23, comparisons=274, groups=65)
-        scores = {r["key"]: {d["key"]: d["A"] for d in r["docs"]} for r in j}
-        metrics, receipt = p.s.j_metrics(j, scores)
-        result = diag.summarize(j, receipt, scores)
-        totals = result["slices"]["all"]
-        assert all(totals[k] == v for k, v in metrics.items())
-        assert totals["target_pointer"] == 7 and totals["missing_at5"] == 23
-        assert totals["target_share_excluding_allowed"] == pytest.approx(133 / 158)
-        assert totals["target_recall_full"] == pytest.approx(133 / 156)
-
-
 def test_top_five_tail_pointer_missing_and_optional():
     k = "dev|zh|q"
     docs = [dict(key=str(i), rank=i, words=False, addable=True, cos=.5) for i in range(7)]

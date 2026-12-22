@@ -79,7 +79,7 @@ def main() -> None:
     import numpy as np
 
     from . import config as settings
-    from . import keeping, sidecar
+    from . import sidecar
 
     parser = argparse.ArgumentParser(description="How well a cosine tells facts that say the same from facts that do "
                                                  "not, on the embedding model in use.")
@@ -89,11 +89,11 @@ def main() -> None:
     same, other = pairs()
     texts = [text for pair in same + other for text in pair]
     try:
-        vectors = np.asarray([vector for start in range(0, len(texts), keeping._BATCH) for vector in sidecar.send(
-            url, store, "/embed", {"texts": texts[start:start + keeping._BATCH]},
-            keeping._LOAD_SECONDS)[1]["vectors"]], dtype="float32")
+        vectors = np.asarray([vector for start in range(0, len(texts), 32) for vector in sidecar.send(
+            url, store, "/embed", {"texts": texts[start:start + 32]},
+            30.0)[1]["vectors"]], dtype="float32")
         cosines = (vectors[0::2] * vectors[1::2]).sum(axis=1)
-    except keeping._FAILED as failed:
+    except (OSError, ValueError, KeyError, sidecar.Foreign) as failed:
         sys.exit(f"The sidecar of this store did not embed the text ({type(failed).__name__}: {failed}).")
     as_same, as_other = cosines[:len(same)], cosines[len(same):]
     sys.stdout.reconfigure(encoding="utf-8")

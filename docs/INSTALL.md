@@ -6,14 +6,14 @@ Windows 是目前完整验证过的宿主平台；Ubuntu（WSL）验证过安装
 
 - Python 3.11 或更新（[python.org](https://www.python.org/downloads/)）。
 - 能访问 PyPI，用来下载依赖：`numpy`、`snowballstemmer`，以及 MCP 适配器用的 `mcp`。
-- **强烈建议开启语义＋双 LoRA 完整版**：准备一个装了 `torch`、`transformers`、`safetensors`、`sentence-transformers` 的模型 Python 环境，并下载 `BAAI/bge-m3`、固定版本 `Qwen/Qwen3-Reranker-0.6B`，RTX 30 系及更新的 N 卡再下固定版本 Instinct 2B 底座 `srpone/zoowork-instinct-reranker-2b`（LoRA 已随本仓库提供，**无需安装 `peft`**）。默认的 2B INT8 档在 4060 Laptop 上显存峰值约 **3.1 GiB**；更老的 N 卡用 0.6B 档，约 **264 MiB 内存 + 2.4–2.5 GiB 专用显存**。不配模型也可退回纯词法，但换说法/跨语查询会漏召回且噪声明显更高。详见 [README.zh-CN.md](../README.zh-CN.md#安装推荐完整语义＋双-lora-版) 与 [USER-GUIDE.md](USER-GUIDE.md#语义召回)。
+- **强烈建议开启语义＋Instinct 2B 完整版**：准备一个装了 `torch`、`transformers`、`safetensors`、`sentence-transformers` 的模型 Python 环境，并下载 `BAAI/bge-m3`，RTX 30 系及更新（算力 ≥ 8.0，显存 ≥ 4 GB）的 N 卡再下固定版本 Instinct 2B 底座 `srpone/zoowork-instinct-reranker-2b`（24 层 LoRA `models/instinct-2b/adapter-24l-e2.safetensors` 已随本仓库提供，**无需安装 `peft`**）。默认的 `instinct-2b-int8` 档在 4060 Laptop 上显存峰值约 **3.1 GiB**；无 BF16 N 卡 / 纯 CPU / Apple Silicon 仅装 `bge-m3` 语义检索。不配模型也可退回纯词法，但换说法/跨语查询会漏召回且噪声明显更高。详见 [README.zh-CN.md](../README.zh-CN.md#安装推荐bge-m3--instinct-2b-int8) 与 [USER-GUIDE.md](USER-GUIDE.md#语义召回)。
 
 ## Windows
 
 现在还没有可以 `irm … | iex` 的在线安装地址。从源码目录或一个打好的 wheel 安装：
 
 ```powershell
-# 推荐：一键安装 Ledger + 模型环境 + 下载底座 + 拷贝自带双 LoRA + setup 与状态验收（国内加 -HfMirror）
+# 推荐：一键安装 Ledger + 模型环境 + 下载底座 + 拷贝自带 24 层 LoRA + setup 与状态验收（国内加 -HfMirror）
 powershell -ExecutionPolicy Bypass -File installers\windows\install.ps1 -Full -HfMirror
 
 # 仅安装 Ledger CLI（不下载模型，后续可手工运行 setup）
@@ -38,25 +38,15 @@ powershell -ExecutionPolicy Bypass -File installers\windows\install.ps1 -Source 
 装完**新开一个终端**，然后：
 
 ```powershell
-# 推荐（RTX 30 系及更新，显存 ≥4 GB）：一条命令开启完整语义＋双 LoRA（2B INT8 召回精排 + 0.6B 保存提醒）
+# 推荐（RTX 30 系及更新，显存 ≥4 GB）：一条命令开启完整语义＋Instinct 2B INT8 召回精排
 agents-memory-ledger setup `
   --semantic-python C:\Example\ModelEnv\Scripts\python.exe `
   --embedding-model C:\Example\Models\bge-m3 `
   --reranker-profile instinct-2b-int8 `
   --reranker-model C:\Example\Models\instinct-base `
-  --reranker-adapter .\models\instinct-2b\adapter-24l-e2.safetensors `
-  --reminder-model C:\Example\Models\qwen3-base `
-  --reminder-adapter .\models\keep-lora
+  --reranker-adapter .\models\instinct-2b\adapter-24l-e2.safetensors
 
-# 更老的 N 卡（算力 < 8.0，不支持原生 BF16）：0.6B 双 LoRA
-agents-memory-ledger setup `
-  --semantic-python C:\Example\ModelEnv\Scripts\python.exe `
-  --embedding-model C:\Example\Models\bge-m3 `
-  --reranker-model C:\Example\Models\qwen3-base `
-  --reranker-adapter .\models\recall-lora\adapter.safetensors `
-  --reminder-adapter .\models\keep-lora
-
-# 纯 CPU 机器（无 CUDA）：只开 BGE-M3 语义检索，不开精排
+# 无 BF16 CUDA 显卡（老 N 卡 / 纯 CPU / Apple Silicon）：只开 BGE-M3 语义检索，不开精排
 agents-memory-ledger setup --semantic-python C:\Example\ModelEnv\Scripts\python.exe --embedding-model C:\Example\Models\bge-m3
 
 # 降级：无模型纯词法（不推荐日常主力）
@@ -65,7 +55,7 @@ agents-memory-ledger setup
 # 从现有 Hermes 档案迁移事实库和设置（可与上面语义参数一起传）
 agents-memory-ledger setup --from-hermes C:\Example\HermesProfile
 
-# 验收：确认 semantic.enabled=true、state=ready、judge_loaded=true（2B 档另有 judge_profile=instinct-2b-int8；保存提醒暂时默认关闭，reminder_loaded=false 属正常）
+# 验收：确认 semantic.enabled=true、state=ready、judge_loaded=true、judge_profile=instinct-2b-int8
 agents-memory-ledger status
 agents-memory-ledger doctor
 agents-memory-ledger recall "一句你会对 Agent 说的话"

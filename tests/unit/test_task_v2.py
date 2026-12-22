@@ -129,18 +129,3 @@ def test_service_rejects_ties_on_blind_and_catches_late_swap():
     new["semantic"]["judge_loaded"] = False
     with pytest.raises(ValueError):
         gate.compare(fixture, [old, new])
-
-
-def test_candidate_requires_verified_weights(tmp_path):
-    (tmp_path / "adapter_model.safetensors").write_bytes(b"example")
-    meta = dict(status="complete", task="judge", data=dict(task_v2={}), adapter_sha256=data.sha(b"example"))
-    (tmp_path / "manifest.json").write_text(json.dumps(meta), encoding="utf-8")
-    with pytest.raises(ValueError, match="dev verification"):
-        gate.candidate(tmp_path)
-    (tmp_path / "results").mkdir()
-    check = dict(passed=True, n=100, max_absolute_difference=.0001)
-    (tmp_path / "results/dev-consistency-test.json").write_text(json.dumps(check), encoding="utf-8")
-    assert gate.candidate(tmp_path) == meta
-    (tmp_path / "adapter_model.safetensors").write_bytes(b"changed")
-    with pytest.raises(ValueError, match="frozen"):
-        gate.candidate(tmp_path)

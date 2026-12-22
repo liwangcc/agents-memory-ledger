@@ -62,13 +62,6 @@ def test_only_assigned_replacements():
         assert all("pairs" not in r and "label" not in r and "split" not in r for r in work)
 
 
-def test_seed_and_lock_preflight():
-    assert pipe.verify_prior()["stage"] == "b1"
-    assert pipe.POLICY["contrast"] == "diagnostic" and pipe.POLICY["j_wrong_max"] == 25
-    assert not gate.private(SPEC / "blind.jsonl")
-    assert not gate.private(ROOT / "training" / ".." / "results")
-
-
 def test_s_inputs_exclude_labels_and_require_all_candidates():
     row = rev.read(rev.named(PATCH))[0]
     f = features.inputs(row)

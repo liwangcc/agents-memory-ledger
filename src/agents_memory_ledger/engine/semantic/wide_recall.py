@@ -52,10 +52,6 @@ RULES = {
     ("instinct-2b-bf16", None): (3.0, -2.5),
     ("instinct-2b-int8", None): (3.0, -2.5),  # results/sidecar-20261220/calibrate.json
     ("hs-rerank-1", None): (6.0, None),
-    # Qwen3-Reranker-0.6B with the adapter this package ships (models/recall-lora), then with the 2026-12-18
-    # third-epoch one
-    ("standard", "5cbe35ca4e4d38bc4dcbdfc607f1e7b8d12d59f9b73cde74e7eef1569e12bde8"): (5.5, None),
-    ("standard", "53e70963711ddb679c20f45237bbbbe7419def57bbf5fee1f59448be04c22228"): (6.0, None),
 }
 TIMEOUT = 5.0  # seconds for all its requests: 2B reads about 35 pairs a second on a laptop GPU, up to 57 pairs here
 CHUNK = 16  # facts a scores_only request: the sidecar reads under one lock, another session's turn gets in between

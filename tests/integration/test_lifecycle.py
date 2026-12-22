@@ -162,10 +162,13 @@ def managed(data, reranker: bool = False) -> tuple[str, int]:
         probe.bind(("127.0.0.1", 0))
         port = probe.getsockname()[1]
     (data / "models" / "bge-m3").mkdir(parents=True)  # the doctor checks that the model directory is there
+    if reranker:
+        (data / "models" / "adapter.safetensors").write_bytes(b"fake")
     (data / "memory.toml").write_text(
         f'[models.embedding]\nmode = "local"\nurl = "http://127.0.0.1:{port}"\nmodel = "models/bge-m3"\n'
         f"command = [{json.dumps(sys.executable)}, {json.dumps(str(STAND_IN))}]\n"
-        + ('\n[models.reranker]\nenabled = true\nmodel = "models/bge-m3"\n' if reranker else ""), encoding="utf-8")
+        + ('\n[models.reranker]\nenabled = true\nmodel = "models/bge-m3"\nadapter = "models/adapter.safetensors"\n'
+           if reranker else ""), encoding="utf-8")
     return f"http://127.0.0.1:{port}", port
 
 
@@ -473,7 +476,7 @@ def test_the_service_runs_and_stops_its_sidecar(data, tmp_path, monkeypatch):
     assert recalled[0] == 200 and recalled[1]["degraded"] is False
     assert semantic(service, "ready") == {
         "enabled": True, "judge": False, "degraded": False, "state": "ready", "store_id": sidecar.store_id(database),
-        "device": "cpu", "facts_indexed": 0, "facts": 0, "judge_loaded": False, "reminder_loaded": False}
+        "device": "cpu", "facts_indexed": 0, "facts": 0, "judge_loaded": False}
 
     assert client.stop(data)
     deadline = time.monotonic() + 15
@@ -481,34 +484,3 @@ def test_the_service_runs_and_stops_its_sidecar(data, tmp_path, monkeypatch):
         time.sleep(0.1)
     assert sidecar.health(url) is None  # stopped with the service
     assert "sidecar started" in (data / lifecycle.LOG).read_text(encoding="utf-8")
-
-
-@pytest.mark.parametrize("device, by", [("cuda", "adapter"), ("cpu", "")])
-def test_the_reminder_adapter_rides_the_rerankers_base_on_cuda(data, tmp_path, monkeypatch, device, by):
-    """[models.reminder] adapter: the sidecar is given the reranker's base and both adapters. On CUDA it says it holds
-    the reminder's, and a message that one takes for stating something to keep brings the reminder. On a CPU it holds
-    none: the library is asked (the stand-in embeds nothing), and the doctor says why, with nothing to repair."""
-    from agents_memory_ledger import doctor
-
-    managed(data, reranker=True)
-    with (data / "memory.toml").open("a", encoding="utf-8") as file:  # [models.reranker] is its last table
-        file.write('adapter = "models/recall.safetensors"\n\n[models.reminder]\nenabled = true\nadapter = "models/keep-lora"\n')
-    (data / "models" / "recall.safetensors").touch()
-    (data / "models" / "keep-lora").mkdir()
-    seen = tmp_path / "seen.json"
-    monkeypatch.setenv("FAKE_SIDECAR_SEEN", str(seen))
-    monkeypatch.setenv("FAKE_SIDECAR_DEVICE", device)
-    service = client.ensure(data)
-    assert semantic(service, "ready")["reminder_loaded"] is (device == "cuda")
-    given = json.loads(seen.read_text(encoding="utf-8"))
-    assert given["SEMANTIC_JUDGE_ADAPTER"] == str((data / "models" / "recall.safetensors").resolve())
-    assert given["SEMANTIC_KEEP_ADAPTER"] == str((data / "models" / "keep-lora").resolve())
-
-    def reminded(prompt):
-        return client.call(service, "POST", "/v1/recall", {"source": "person", "prompt": prompt, "session_id": "s"})[1]["reminded"]
-
-    assert reminded("We keep every copper kettle on the top shelf.") == by and reminded(ASK) == ""
-    saving = client.call(service, "GET", "/v1/diagnostics")[1]["saving"]
-    assert (saving["by_adapter"], saving["by_meaning"]) == (int(device == "cuda"), 0), saving
-    found = doctor.examine(data, tmp_path / "no-codex", tmp_path / "no-hermes")["findings"]
-    assert [f["level"] for f in found if f["check"] == "models.reminder"] == ([] if device == "cuda" else ["info"])

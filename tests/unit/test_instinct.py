@@ -24,7 +24,6 @@ def configured(tmp_path, **overrides):
         "models.embedding.mode": "local", "models.embedding.command": ["python", "{server}"],
         "models.reranker.enabled": True, "models.reranker.profile": "instinct-2b-int8",
         "models.reranker.model": "large", "models.reranker.adapter": "recall.safetensors",
-        "models.reminder.enabled": True, "models.reminder.model": "small", "models.reminder.adapter": "keep",
     }
     filename = tmp_path / config.FILE
     filename.write_text(config.changed(config.load(tmp_path, {}), {**settings, **overrides}), encoding="utf-8")
@@ -32,18 +31,17 @@ def configured(tmp_path, **overrides):
 
 
 @pytest.mark.parametrize("key,value", [
-    ("models.reranker.profile", "int4"), ("models.reranker.model", ""),
-    ("models.reranker.adapter", ""), ("models.reminder.model", ""),
+    ("models.reranker.profile", "int4"), ("models.reranker.profile", "standard"),
+    ("models.reranker.model", ""), ("models.reranker.adapter", ""),
 ])
 def test_refuse_ambiguous_profiles(tmp_path, key, value):
     with pytest.raises(config.ConfigError):
         configured(tmp_path, **{key: value})
 
 
-@pytest.mark.parametrize("profile", ("instinct-2b-bf16", "instinct-2b-int8", "standard"))
+@pytest.mark.parametrize("profile", ("instinct-2b-bf16", "instinct-2b-int8"))
 def test_sidecar_receives_only_the_requested_models(tmp_path, monkeypatch, profile):
     settings = configured(tmp_path, **{"models.reranker.profile": profile})
-    monkeypatch.setenv("SEMANTIC_KEEP_MODEL", "wrong")
     monkeypatch.setenv("SEMANTIC_JUDGE_PROFILE", "wrong")
     monkeypatch.setattr(sidecar, "health", lambda *a, **kw: None)
     monkeypatch.setattr(sidecar.subprocess, "Popen", lambda *a, **kw: SimpleNamespace(pid=1, env=kw["env"]))
@@ -51,26 +49,8 @@ def test_sidecar_receives_only_the_requested_models(tmp_path, monkeypatch, profi
     assert env["SEMANTIC_JUDGE_PROFILE"] == profile
     assert env["SEMANTIC_JUDGE_MODEL"] == str(tmp_path / "large")
     assert env["SEMANTIC_JUDGE_ADAPTER"] == str(tmp_path / "recall.safetensors")
-    assert env["SEMANTIC_KEEP_ADAPTER"] == str(tmp_path / "keep")
-    assert env.get("SEMANTIC_KEEP_MODEL") == (None if profile == "standard" else str(tmp_path / "small"))
     settings.values["models"]["reranker"]["enabled"] = False
-    assert not any(k.startswith(("SEMANTIC_KEEP_", "SEMANTIC_JUDGE_")) for k in sidecar.start(settings).env)
-
-
-def test_no_reminder_required_for_judge_only(tmp_path):
-    assert not configured(tmp_path, **{"models.reminder.model": "", "models.reminder.adapter": ""}).warnings
-
-
-def test_disabled_reminder_ignores_saved_paths_and_inherited_environment(tmp_path, monkeypatch):
-    settings = configured(tmp_path, **{"models.reminder.enabled": False, "models.reminder.model": ""})
-    assert not settings.warnings and not settings.reminder_adapter
-    monkeypatch.setenv("SEMANTIC_KEEP_MODEL", "stale")
-    monkeypatch.setenv("SEMANTIC_KEEP_ADAPTER", "stale")
-    monkeypatch.setattr(sidecar, "health", lambda *a, **kw: None)
-    monkeypatch.setattr(sidecar.subprocess, "Popen", lambda *a, **kw: SimpleNamespace(pid=1, env=kw["env"]))
-    env = sidecar.start(settings).env
-    assert env["SEMANTIC_JUDGE_PROFILE"] == "instinct-2b-int8"
-    assert "SEMANTIC_KEEP_MODEL" not in env and "SEMANTIC_KEEP_ADAPTER" not in env
+    assert not any(k.startswith("SEMANTIC_JUDGE_") for k in sidecar.start(settings).env)
 
 
 @pytest.fixture
@@ -82,7 +62,6 @@ def server(tmp_path, monkeypatch):
     monkeypatch.setenv("SEMANTIC_JUDGE_PROFILE", "instinct-2b-int8")
     monkeypatch.setenv("SEMANTIC_DEVICE", "cuda")
     monkeypatch.setenv("SEMANTIC_JUDGE_MODEL", "large")
-    monkeypatch.setenv("SEMANTIC_KEEP_ADAPTER", "keep")
     return module("managed_server")
 
 
@@ -103,46 +82,6 @@ def test_microbatches_keep_order_and_padding(server):
         got = server._last_logits(forward, dict(input_ids=ids, attention_mask=torch.ones_like(ids)), "cpu", 4)
         assert torch.equal(got[:, 0], ids[:, -1])
         assert batches == [(n, width) for n in expected]
-
-
-def test_separate_reminder_failure_keeps_the_judge(server, monkeypatch):
-    pytest.importorskip("torch")
-    pytest.importorskip("transformers")
-    import instinct
-
-    judge = object()
-    monkeypatch.setattr(instinct, "judge", lambda *args: judge)
-    monkeypatch.setattr(server, "judge_scores", lambda *args: None)
-
-    def broken(*args):
-        raise ValueError("incompatible base")
-
-    monkeypatch.setattr(instinct, "reminder", broken)
-    server.load_judge()
-    assert server.STATE["judge"] is judge and not server.STATE["keep"] and server.STATE["reminder"] is None
-    monkeypatch.setattr(instinct, "judge", broken)
-    server.load_judge()
-    assert server.STATE["judge"] is None and not server.STATE["keep"]
-
-
-def test_separate_reminder_does_not_use_the_judge(server):
-    torch = pytest.importorskip("torch")
-
-    class Tokenizer:
-        def __call__(self, texts, **kwargs):
-            return {"input_ids": [[1] for _ in texts]}
-
-        def encode(self, *args, **kwargs):
-            return [1]
-
-        def pad(self, rows, **kwargs):
-            return {"input_ids": torch.tensor(rows["input_ids"])}
-
-    def model(input_ids, **kwargs):
-        return SimpleNamespace(logits=torch.tensor([[[0., 1.]]]).repeat(len(input_ids), 1, 1))
-
-    server.STATE.update(judge=object(), reminder=(Tokenizer(), model, 1, 0, "cpu"), window=4)
-    assert server.keep_scores(["test"] * 9, "keep") == pytest.approx([0.7310586] * 9)
 
 
 def test_int8_keeps_per_channel_scales_and_unquantized_lora():
@@ -169,14 +108,13 @@ def test_refuse_wrong_lora_and_shadow_checkpoint(tmp_path, monkeypatch):
     wrong.write_bytes(b"wrong")
     with pytest.raises(ValueError, match="adapter"):
         m._validate(tmp_path, wrong)
-    monkeypatch.setattr(m, "_ADAPTERS", {m._sha(wrong): 4})
+    monkeypatch.setattr(m, "_ADAPTERS", {m._sha(wrong): 24})
     (tmp_path / "model.safetensors").touch()
     with pytest.raises(ValueError, match="Ambiguous"):
         m._validate(tmp_path, wrong)
 
 
 @pytest.mark.parametrize("filename,depth,expected", [
-    ("adapter.safetensors", 4, "6361115acd4a3f687d7158697afdea4ff852384edccabf0d5e998d6b7597893d"),
     ("adapter-24l-e2.safetensors", 24, "3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2"),
 ])
 def test_bundled_candidate_is_pinned(filename, depth, expected):

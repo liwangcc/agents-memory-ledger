@@ -1,15 +1,11 @@
-<#
+﻿<#
 .SYNOPSIS
 Installs Agents' Memory Ledger (agents-memory-ledger) for the current user: a Python environment of its own, the program in it, and an
 `agents-memory-ledger` command on the user's PATH. Nothing is installed system-wide and no data directory is touched.
 
 .EXAMPLE
 powershell -ExecutionPolicy Bypass -File installers\windows\install.ps1 -Full
-Recommended: installs Ledger, creates the model Python environment, downloads BGE-M3, and on CUDA GPUs a pinned reranker with the bundled LoRAs: Instinct 2B INT8 when every GPU has native BF16 (RTX 30 series or newer) and 4 GB, Qwen3-Reranker-0.6B otherwise (it also carries the saving reminder in both cases). Verifies semantic recall. Add -HfMirror in mainland China.
-
-.EXAMPLE
-powershell -ExecutionPolicy Bypass -File installers\windows\install.ps1 -Full -Standard
-Keeps the Qwen3-Reranker-0.6B recall reranker instead of Instinct 2B INT8 (the stack before 2B became the default).
+Recommended: installs Ledger, creates the model Python environment, downloads BGE-M3, and on NVIDIA GPUs with native BF16 (RTX 30 series or newer) and ≥4 GB VRAM downloads the pinned Instinct 2B reranker with the bundled 24-layer LoRA (instinct-2b-int8). Older GPUs or CPU-only machines run BGE-M3 semantic recall without a reranker. Verifies semantic recall. Add -HfMirror in mainland China.
 
 .EXAMPLE
 powershell -ExecutionPolicy Bypass -File installers\windows\install.ps1
@@ -30,7 +26,6 @@ param(
     [switch]$Full,
     [switch]$HfMirror,
     [switch]$CpuOnly,
-    [switch]$Standard,
     [switch]$NoAgents,
     [switch]$NoPath,
     [switch]$Uninstall
@@ -133,7 +128,6 @@ $version = & $cli --version
 Write-Output "Agents' Memory Ledger $version is installed in $InstallDir."
 
 if ($Full) {
-    $qwenRevision = "e61197ed45024b0ed8a2d74b80b4d909f1255473"
     $hasCuda = $false
     if (-not $CpuOnly) {
         $smi = Get-Command nvidia-smi -ErrorAction SilentlyContinue
@@ -152,13 +146,13 @@ if ($Full) {
     }
     # Instinct 2B needs native BF16 (compute capability 8.0+) and ~3.1 GiB VRAM on whichever GPU torch picks: every one has to.
     $instinct = $false
-    if ($hasCuda -and -not $Standard) {
+    if ($hasCuda) {
         try {
             $gpus = @(& $smi.Source --query-gpu=compute_cap,memory.total --format=csv,noheader,nounits 2>$null | Where-Object { $_.Trim() })
             $instinct = ($LASTEXITCODE -eq 0) -and $gpus.Count -gt 0 -and -not ($gpus | Where-Object {
                 $cap, $mib = $_ -split ","; [double]$cap -lt 8.0 -or [int]$mib -lt 4000 })
         } catch { }
-        if (-not $instinct) { Write-Output "This GPU lacks native BF16 or 4 GB of VRAM: using the Qwen3-Reranker-0.6B reranker." }
+        if (-not $instinct) { Write-Output "This GPU lacks native BF16 or 4 GB of VRAM: configuring BGE-M3 semantic recall without the Instinct 2B reranker." }
     }
 
     $modelVenv = Join-Path $InstallDir "model-venv"
@@ -186,7 +180,6 @@ if ($Full) {
 
     New-Item -ItemType Directory -Force -Path $ModelDir | Out-Null
     $bgeDir = Join-Path $ModelDir "bge-m3"
-    $qwenDir = Join-Path $ModelDir "qwen3-base"
     $instinctDir = Join-Path $ModelDir "instinct-base"
     $instinctRevision = "37e8252adbae8b5c3cf41d8195a031f5d2da0398"
     $hfExe = Join-Path $modelVenv "Scripts\hf.exe"
@@ -204,20 +197,11 @@ if ($Full) {
         } else {
             Write-Output "Reusing existing BGE-M3 directory: $bgeDir"
         }
-        if ($hasCuda) {
-            if (-not (Test-Path -LiteralPath (Join-Path $qwenDir "config.json"))) {
-                Write-Output "Downloading pinned Qwen/Qwen3-Reranker-0.6B ($qwenRevision) into $qwenDir..."
-                & $hfExe download Qwen/Qwen3-Reranker-0.6B --revision $qwenRevision --local-dir $qwenDir
-                if ($LASTEXITCODE -ne 0) { throw "Failed to download Qwen/Qwen3-Reranker-0.6B. Retry with -HfMirror if Hugging Face is unreachable." }
-            } else {
-                Write-Output "Reusing existing Qwen3-Reranker-0.6B directory: $qwenDir"
-            }
-        }
         if ($instinct) {
             if (-not (Test-Path -LiteralPath (Join-Path $instinctDir "config.json"))) {
                 Write-Output "Downloading pinned srpone/zoowork-instinct-reranker-2b ($instinctRevision) into $instinctDir..."
                 & $hfExe download srpone/zoowork-instinct-reranker-2b --revision $instinctRevision --local-dir $instinctDir
-                if ($LASTEXITCODE -ne 0) { throw "Failed to download srpone/zoowork-instinct-reranker-2b. Retry with -HfMirror if Hugging Face is unreachable, or use -Standard." }
+                if ($LASTEXITCODE -ne 0) { throw "Failed to download srpone/zoowork-instinct-reranker-2b. Retry with -HfMirror if Hugging Face is unreachable." }
             } else {
                 Write-Output "Reusing existing Instinct 2B directory: $instinctDir"
             }
@@ -229,36 +213,15 @@ if ($Full) {
 
     $setupArgs = @("setup", "--semantic-python", $modelPy, "--embedding-model", $bgeDir)
     if ($NoAgents) { $setupArgs += "--no-agents" }
-    if ($hasCuda) {
-        $srcRecall = Join-Path $Source "models\recall-lora\adapter.safetensors"
-        $srcKeep = Join-Path $Source "models\keep-lora"
-        if (-not (Test-Path -LiteralPath $srcRecall) -or -not (Test-Path -LiteralPath (Join-Path $srcKeep "adapter_model.safetensors"))) {
-            throw "Bundled LoRA weights were not found under $Source\models. Run -Full from the agents-memory-ledger checkout."
-        }
-        $dstRecallDir = Join-Path $ModelDir "recall-lora"
-        $dstKeepDir = Join-Path $ModelDir "keep-lora"
-        New-Item -ItemType Directory -Force -Path $dstRecallDir, $dstKeepDir | Out-Null
-        Copy-Item -LiteralPath $srcRecall -Destination (Join-Path $dstRecallDir "adapter.safetensors") -Force
-        Copy-Item -Path (Join-Path $srcKeep "*") -Destination $dstKeepDir -Recurse -Force
-        if ($instinct) {
-            $srcInstinct = Join-Path $Source "models\instinct-2b\adapter-24l-e2.safetensors"
-            if (-not (Test-Path -LiteralPath $srcInstinct)) { throw "Bundled Instinct 2B adapter was not found at $srcInstinct. Run -Full from the agents-memory-ledger checkout." }
-            $dstInstinct = Join-Path $ModelDir "instinct-2b\adapter-24l-e2.safetensors"
-            New-Item -ItemType Directory -Force -Path (Split-Path -Parent $dstInstinct) | Out-Null
-            Copy-Item -LiteralPath $srcInstinct -Destination $dstInstinct -Force
-            # the 0.6B base stays: the reminder adapter rides it
-            $setupArgs += @("--reranker-profile", "instinct-2b-int8", "--reranker-model", $instinctDir,
-                "--reranker-adapter", $dstInstinct, "--reminder-model", $qwenDir)
-        } else {
-            $setupArgs += @("--reranker-model", $qwenDir, "--reranker-adapter", (Join-Path $dstRecallDir "adapter.safetensors"))
-        }
-        $setupArgs += @("--reminder-adapter", $dstKeepDir)
+    if ($instinct) {
+        $srcInstinct = Join-Path $Source "models\instinct-2b\adapter-24l-e2.safetensors"
+        if (-not (Test-Path -LiteralPath $srcInstinct)) { throw "Bundled Instinct 2B adapter was not found at $srcInstinct. Run -Full from the agents-memory-ledger checkout." }
+        $dstInstinct = Join-Path $ModelDir "instinct-2b\adapter-24l-e2.safetensors"
+        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $dstInstinct) | Out-Null
+        Copy-Item -LiteralPath $srcInstinct -Destination $dstInstinct -Force
+        $setupArgs += @("--reranker-profile", "instinct-2b-int8", "--reranker-model", $instinctDir,
+            "--reranker-adapter", $dstInstinct)
     }
-
-    # shortcut: saving reminders stay off while false reminders are investigated (2026-12-17); an earlier install wrote
-    # enabled = true into memory.toml, so the new default alone would not reach it. Drop this line once they are fixed.
-    & $cli config --set models.reminder.enabled false | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw "Could not turn saving reminders off in memory.toml. Run 'agents-memory-ledger doctor' to inspect." }
 
     Write-Output "Running agents-memory-ledger setup and calibrating on your hardware..."
     $setupOut = (& $cli @setupArgs | Out-String)
@@ -278,14 +241,13 @@ if ($Full) {
         Start-Sleep -Seconds 3
     } while ((Get-Date) -lt $deadline)
     $verified = ($sem.enabled -eq $true) -and ($sem.state -in @("ready", "indexing"))
-    if ($hasCuda) {
-        $verified = $verified -and ($sem.judge_loaded -eq $true)
+    if ($instinct) {
+        $verified = $verified -and ($sem.judge_loaded -eq $true) -and ($sem.judge_profile -eq "instinct-2b-int8")
     }
-    if ($instinct) { $verified = $verified -and ($sem.judge_profile -eq "instinct-2b-int8") }
     if ($verified) {
-        Write-Output "VERIFIED: semantic recall is active (device=$($sem.device), state=$($sem.state), judge_profile=$($sem.judge_profile), judge_loaded=$($sem.judge_loaded), reminder_loaded=$($sem.reminder_loaded))."
+        Write-Output "VERIFIED: semantic recall is active (device=$($sem.device), state=$($sem.state), judge_profile=$($sem.judge_profile), judge_loaded=$($sem.judge_loaded))."
     } else {
-        Write-Warning "Semantic stack is not fully loaded yet (state=$($sem.state), judge_profile=$($sem.judge_profile), judge_loaded=$($sem.judge_loaded), reminder_loaded=$($sem.reminder_loaded)). Run: agents-memory-ledger doctor"
+        Write-Warning "Semantic stack is not fully loaded yet (state=$($sem.state), judge_profile=$($sem.judge_profile), judge_loaded=$($sem.judge_loaded)). Run: agents-memory-ledger doctor"
     }
     Write-Output "Open a new terminal and run 'agents-memory-ledger doctor' to finish any client-specific hook steps."
     exit 0

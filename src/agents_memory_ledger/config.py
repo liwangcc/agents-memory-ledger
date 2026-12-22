@@ -37,20 +37,12 @@ DEFAULTS: dict = {
                "explicit_wide": False},
     # command: the program that serves the semantic sidecar for this store, run and stopped by the service;
     # "{server}" in it is the sidecar script this package ships. Empty: the service starts none.
-    # decision: a decision model asked whether a message states something to keep (deciding.py). url: where its
-    # System One endpoint is, without /systemone; empty: none is asked. key_env: the environment variable its key
-    # is read from (no key belongs in this file). threshold: the probability of yes that brings the reminder.
-    # reranker.adapter: the recall adapter's file (models/recall-lora/adapter.safetensors). With it, reranker.model
-    # is the base it was trained on, not a merged model, and reminder.adapter, a reminder adapter's directory
-    # (models/keep-lora), rides the same base on CUDA. The Instinct profiles need their own Qwen3 reminder.model.
+    # reranker.adapter: the 24-layer Instinct 2B recall adapter file (models/instinct-2b/adapter-24l-e2.safetensors).
+    # reranker.model is the pinned srpone/zoowork-instinct-reranker-2b base it was trained on.
     "models": {"embedding": {"mode": "off", "model": "models/bge-m3", "url": "auto", "command": [],
                              "idle_unload_seconds": 60},
                "reranker": {"enabled": False, "model": "", "adapter": "", "cpu_strategy": "reduced",
-                            "profile": "standard", "wide_hs": ""},
-               # shortcut: off by default while false reminders are investigated (2026-12-17); True again once fixed
-               "reminder": {"enabled": False, "adapter": "", "model": ""},
-               "decision": {"url": "", "model": "", "key_env": "AGENTS_MEMORY_LEDGER_DECISION_KEY",
-                            "threshold": 0.4}},
+                            "profile": "instinct-2b-int8", "wide_hs": ""}},
     "lifecycle": {"start_on_client_connect": True, "idle_seconds": 60, "heartbeat_seconds": 10,
                   "stale_after_seconds": 30},
     # token_seconds: how long a person has to answer a preview (Hermes waits 300 seconds for an approval by default)
@@ -70,7 +62,7 @@ CHOICES = {
     "recall.unverified_turns": {"recall", "refuse"},
     "recall.max_facts": {5},  # the engine's own count: 5 facts by words, 7 with the semantic ones
     "models.embedding.mode": {"off", "local"}, "approvals.mode": {"inherit-host"},
-    "models.reranker.profile": {"standard", "instinct-2b-bf16", "instinct-2b-int8"},
+    "models.reranker.profile": {"instinct-2b-bf16", "instinct-2b-int8"},
     "approvals.batch_delete": {"one-confirmation"}, "approvals.language": {"en", "zh"},
 }
 # Read and checked, without effect until the stage that uses them: named in a warning when the file sets them.
@@ -106,11 +98,6 @@ class Config:
     @property
     def path(self) -> Path:
         return self.data_dir / FILE
-
-    @property
-    def reminder_adapter(self) -> str:
-        reminder = self.values["models"]["reminder"]
-        return reminder["adapter"] if reminder["enabled"] else ""
 
     def file(self, name: str) -> Path:
         """A configured path: absolute, or relative to the data directory."""
@@ -214,25 +201,9 @@ def _checked_whole(given: dict, config: Config) -> dict:
         raise ConfigError('models.embedding.url must be "auto" or a local address such as http://127.0.0.1:8791')
     # the sidecar listens on 127.0.0.1: "localhost" is tried as ::1 first, half a second lost on every request
     values["models"]["embedding"]["url"] = url.replace("//localhost:", "//127.0.0.1:")
-    decision = values["models"]["decision"]
-    if decision["url"] and not _DECISION_URL.fullmatch(decision["url"]):  # its key goes with every request
-        raise ConfigError("models.decision.url must be an https address, or an http one on this machine "
-                          "(http://127.0.0.1:8765/v1)")
-    if not 0 < decision["threshold"] <= 1:
-        raise ConfigError("models.decision.threshold must be a probability above 0, at most 1")
-    reranker, reminder = values["models"]["reranker"], values["models"]["reminder"]
-    with_adapter = reminder["enabled"] and reminder["adapter"]
-    if values["recall"]["explicit_wide"] and reranker["wide_hs"] and reranker["enabled"] and reranker["profile"] == "standard":
-        raise ConfigError("models.reranker.wide_hs needs an Instinct 2B profile or models.reranker.enabled = false")
-    if reranker["enabled"] and reranker["profile"] != "standard":
-        if not reranker["model"] or not reranker["adapter"]:
-            raise ConfigError("Instinct 2B requires models.reranker.model and models.reranker.adapter")
-        if with_adapter and not reminder["model"]:
-            raise ConfigError("With Instinct 2B, models.reminder.model must point to the Qwen3-Reranker-0.6B base")
-    # a warning, not an error: setup turns a slow reranker off by itself, and the file must still load then
-    if with_adapter and not (reranker["enabled"] and reranker["model"] and reranker["adapter"]):
-        config.warnings.append("models.reminder.adapter has no effect: it shares the reranker's base, so "
-                               "[models.reranker] must be enabled, with model (the base) and adapter set")
+    reranker = values["models"]["reranker"]
+    if reranker["enabled"] and (not reranker["model"] or not reranker["adapter"]):
+        raise ConfigError("Instinct 2B requires models.reranker.model and models.reranker.adapter")
     return values
 
 

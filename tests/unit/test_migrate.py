@@ -53,10 +53,10 @@ def test_the_settings_of_a_hermes_profile(profile):
     assert found["database"] == profile / "memory_store.db"
     assert found["updates"] == {
         "models.embedding.mode": "local", "models.embedding.url": "http://127.0.0.1:9",
-        "models.reranker.enabled": True, "models.reranker.model": "D:\\models\\qwen3-reranker",
+        "models.reranker.model": "D:\\models\\qwen3-reranker",
         "recall.repeat_turns": 4, "recall.min_trust": 0.35, "engine.semantic_tau": 0.58}
-    assert [note.split(" ")[0] for note in found["skipped"]] == ["embedding_headers", "catalog_enabled",
-                                                                 "catalog_max_tokens"]  # the catalog starts off
+    assert [note.split(" ")[0] for note in found["skipped"]] == ["embedding_headers", "semantic_judge",
+                                                                 "catalog_enabled", "catalog_max_tokens"]
     (profile / "config.yaml").write_text("plugins:\n  hermes-memory-store:\n    scope: user\n", encoding="utf-8")
     with pytest.raises(RuntimeError, match="per user"):
         migrate.from_hermes(profile)
@@ -109,7 +109,7 @@ def test_the_report_on_disk_says_what_was_not_carried_over(profile, tmp_path, ca
     on_disk = json.loads((data / "migration-report.json").read_text(encoding="utf-8"))
     assert on_disk == printed
     assert [note.split(" ")[0] for note in on_disk["settings_skipped"]] == [
-        "embedding_headers", "catalog_enabled", "catalog_max_tokens"]
+        "embedding_headers", "semantic_judge", "catalog_enabled", "catalog_max_tokens"]
 
 
 def test_the_wait_for_the_sidecar_comes_along_unless_it_is_too_long(tmp_path):

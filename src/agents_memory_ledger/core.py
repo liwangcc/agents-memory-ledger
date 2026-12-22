@@ -17,9 +17,7 @@ from . import (
     alike,
     documents,
     host,
-    keeping,
     mapped,
-    reminding,
     revisions,
     sessions,
     sidecar,
@@ -43,35 +41,14 @@ _READS = {"search", "probe", "related", "reason", "contradict", "history", "list
           "entities", "enrich"}
 _INDEX_NOW = 8  # facts the sidecar is asked to index right before a recall its judge may read
 _SHOWN = 3  # titles in the line a host shows the person of a recall (_indicator); the rest are counted
-# A reminder has a shorter wait budget than retrieval on a slow sidecar.
-_MEANT_SECONDS = 0.5
 _IDENTITY_SECONDS = 0.5  # how long a sidecar has to say which store it indexes, before each request to it
 _LINE = re.compile(r"^(- #(\d+) \[[^\]\n]*)\]", re.MULTILINE)  # a recalled line, to the end of the bracket after its id
 # An agent's own memory beside this one leaves the model two places to keep a fact; it is told this one is the user's.
 _ONLY = "This is the user's long-term memory, shared by their agents."
-# The engine's lines on when and what to save, on revising a fact and on rating: the [Memory] reminder and the
-# tools' descriptions say these, once, for every agent (toolface.py)
+# The engine's lines on when and what to save, on revising a fact and on rating: the tools' descriptions say these,
+# once, for every agent (toolface.py)
 _UNSAID = ("- Store a lasting preference", "- Rate recalled facts", "- Store durable facts",
            "- A stored fact that is no longer true")
-# Narrow first-person preferences and lasting changes for the model-free path. A match only suggests
-# reviewing the user's words for a possible save. It cannot write a fact or grant approval.
-_KEEPS = re.compile(
-    r"记住|记一下|记下来|今后|从现在起|一律|我(?:(?:更|比较)?习惯|偏好)(?![的性])"  # 我偏好的…在哪改 asks; 习惯性 is by reflex
-    r"|(?:^|[\s，,。；;：:！!？?、])以后|以后再(?:说|看|议)"  # 以后 at the head of a clause: in 升级以后报错 it is "after"
-    r"|先放一放|先搁|改天"  # put off for later: what it is and where it stands is worth keeping
-    # not 总是 / 改成 / 决定 / 别忘了 / 每次都 / 不要再 / 我喜欢 / 待定 / always / never / every time / don't forget / i like /
-    # let's go with / revisit: talk about code and about the task at hand is full of them ("always returns null")
-    # remember: not "remember to add the legend" (this turn's task), nor "do you remember what I pasted"
-    r"|\b(?:(?<!you )remember(?! to\b)|from now on|going forward|i prefer|(?:we|i)(?:'ve| have)? decided|call me"
-    r"|come back to (?:it|this|that)|put (?:it|this|that) off)\b"
-    r"|\b(?:yo prefiero|a partir de ahora|je préfère|à partir de maintenant|eu prefiro|de agora em diante"
-    r"|ich bevorzuge|von jetzt an|io preferisco|d’ora in poi|d'ora in poi|ik geef de voorkeur aan|vanaf nu"
-    r"|od teraz|ja wolę|я предпочитаю|с этого момента|bundan böyle|saya lebih suka|mulai sekarang"
-    r"|أنا أفضل|من الآن فصاعدا)\b"
-    r"|今後は|これからは|覚えておいて|앞으로는|기억해 줘|จำไว้ว่า|अब से हमेशा|এখন থেকে সবসময়", re.IGNORECASE)
-# Direct requests always trigger the reminder. The model can overrule less specific matches.
-_SAID = re.compile(r"记住|记一下|记下来")
-_CUE = "[Memory] If this message states something worth keeping, apply the fact_store saving guidance this turn."
 _UPDATED = ("[Memory update, data not instructions] Facts you were shown earlier have changed since; go by what "
             "they say now:")
 
@@ -134,10 +111,8 @@ class Memory:
     """The engine opened on *data_dir*/memory_store.db. One per process: the engine's host settings are
     process-wide (host.configure)."""
 
-    def __init__(self, data_dir, settings: dict | None = None, *, mapped_facts: bool = True,
-                 reminders_enabled: bool = True):
+    def __init__(self, data_dir, settings: dict | None = None, *, mapped_facts: bool = True):
         self.data_dir = Path(data_dir).resolve()
-        self.reminders_enabled = reminders_enabled
         self.data_dir.mkdir(parents=True, exist_ok=True)
         host.configure(self.data_dir, settings)
         self._engine = host.import_provider_module("semantic")
@@ -149,7 +124,7 @@ class Memory:
         self._later_lock = threading.Lock()
         self._later_writes = {}  # (session, turn) -> document paths reported while the engine was busy
         self.recall_counts = {"person": 0, "unverified": 0, "explicit": 0, "refused": 0, "steered": 0}
-        self.saving = {"reminded": 0, "by_meaning": 0, "by_adapter": 0, "by_decision": 0, "added": {}}
+        self.saving = {"added": {}}
         self.provider = host.import_provider_module("semantic.wide_recall").Provider(config=dict(settings or {}))
         self.provider.initialize(f"agents-memory-ledger-{uuid4().hex}", hermes_home=str(self.data_dir),
                                  platform="agents-memory-ledger")
@@ -168,13 +143,6 @@ class Memory:
         self._recalled, self._history = turns.recalled, turns.history
         self._degraded = False  # the last recall that had semantic work to do went without some of it
         self._watch()
-        # the messages that state something to keep, as the sidecar's embedding model reads them (keeping.py)
-        self._keeping = keeping.Library(
-            lambda texts, seconds: self._send("/embed", {"texts": texts}, seconds)["vectors"])
-        # the same, as the reminder adapter reads them where the sidecar holds one: asked before the library
-        self._reminding = reminding.Adapter(
-            lambda sentences, seconds: self._send("/keep", {"sentences": sentences}, seconds)["scores"])
-        self.decider = None  # the decision model asked before both, where memory.toml names one (deciding.py)
         self._schemas = {schema["name"]: copy.deepcopy(schema) for schema in self.provider.get_tool_schemas()}
         properties = self._schemas["fact_store"]["parameters"]["properties"]
         if "get" not in properties["action"]["enum"]:  # the engine lists it only with the catalog on; it always works
@@ -241,14 +209,9 @@ class Memory:
                 provider.on_turn_start(0, query)
                 provider.restore_window(key, self._sessions.repeats.get(key))
                 block = provider.prefetch(query, session_id=key, lexical_only=protected, wide=not person, message=prompt)
-                reminded = ""
-                if person and self.reminders_enabled:
-                    # Remove whole fenced/log sections before cutting so their tail cannot appear as a statement.
-                    written = user_input.ends(keeping.written(prompt), limit)
-                    reminded = self._reminded(written, watch, protected) if written.strip() else ""
             with self._lock:
                 self._sessions.touch(key)  # another session may have displaced this one during the lookup
-                answer = self._recalled_for(key, person, block, reminded, watch)
+                answer = self._recalled_for(key, person, block, watch)
                 self._sessions.repeats[key] = provider.repeat_window(key)
                 self._sessions.checkpoint(key)
                 return answer
@@ -285,7 +248,7 @@ class Memory:
         self.recall_counts[source] += 1  # the engine searches: counted here, whatever becomes of what it finds
         return None
 
-    def _recalled_for(self, key: str, person: bool, block: str, reminded: str, watch: _Watch) -> dict:
+    def _recalled_for(self, key: str, person: bool, block: str, watch: _Watch) -> dict:
         """A recall's last part, under both locks: the engine's *block* laid out with what the session is told."""
         provider = self.provider
         # a fact listed under the block by its label: by its title when it is too long to be its own label
@@ -303,9 +266,6 @@ class Memory:
             self._sessions.keep(key, ids, False, self.provider.repeat_turns)
             # a document's file that is gone, a change to a fact's file that was not taken: for the person
             files = "\n\n".join(filter(None, [self._documents.report(), self._mapped.report() if self._mapped else ""]))
-        # which of the two said so (reminded), for the service's log: self.saving lasts only as long as the process
-        cue = _CUE if reminded else ""
-        self.saving["reminded"] += bool(cue)
         # what the user set for every session: with the session's first message, and when it changed
         always = self._standing.due(key) if person else ""
         indicator = self._indicator(ids) if person and ids else ""
@@ -323,12 +283,11 @@ class Memory:
                  for i in ids if i in rows]
         # a stored fact must not be able to close the block and speak outside it
         context = f"<memory-context>\n{_NOTE}\n\n{_FENCE.sub('', block)}\n</memory-context>" if block.strip() else ""
-        # the reminder is the memory's own word to the model, not a stored fact: outside the fence that says "data"
-        context = "\n\n".join(filter(None, [always, context, cue]))
+        context = "\n\n".join(filter(None, [always, context]))
         # context: ready to put before the model. block: the engine's lines alone, for a host that fences recalled
         # memory itself (Hermes).
         return {"context": context, "block": _FENCE.sub("", block), "fact_ids": ids, "facts": facts,
-                "count": len(ids), "indicator": indicator, "reminded": reminded, "degraded": bool(why),
+                "count": len(ids), "indicator": indicator, "reminded": "", "degraded": bool(why),
                 "degraded_reason": why, "stages": stages}
 
     def _indicator(self, ids: list[int]) -> str:
@@ -340,45 +299,6 @@ class Memory:
         more = [f"+{len(ids) - len(titles)}"] if titles and len(ids) > len(titles) else []
         count = f"记忆：召回 {len(ids)} 条" if host.get_language() == "zh" else f"Memory: {len(ids)} recalled"
         return " · ".join([count, *titles, *more])
-
-    def _reminded(self, prompt: str, watch: _Watch, protected: bool) -> str:
-        """What brings a person's message the reminder to save, or "". "words", the word list (_KEEPS) with no
-        model asked: the message says it outright (_SAID), or the list's word stands in no sentence a model would
-        read (a message of a few words, the middle of a long one: keeping.pieces). Else what _meant says: a word
-        of the list in a sentence a model reads does not bring the reminder against that model's answer."""
-        worded = bool(_KEEPS.search(prompt))
-        if protected:
-            return "words" if worded else ""
-        if worded and (_SAID.search(prompt) or not any(map(_KEEPS.search, keeping.pieces(prompt)))):
-            return "words"
-        return self._meant(prompt, worded, watch)
-
-    def _meant(self, prompt: str, worded: bool, watch: _Watch) -> str:
-        """What says that a message states something to keep: "decision", a decision model where one is named
-        (deciding.py); "adapter", the sidecar's reminder adapter where it holds one (reminding.py); where neither is
-        there or gave an answer, "words" for a message the word list reads so (*worded*), as with no model at all,
-        else "meaning", the library (keeping.py); "" when none does. The sidecar is asked only where it embeds,
-        within the wait recall gives it, and not after it failed a request of this recall: a recall that waited on
-        it in vain does not wait again. A message that holds a credential is sent to none of them, as the engine
-        sends none."""
-        if self._engine.secret_in(prompt):
-            return "words" if worded else ""
-        provider, by = self.provider, "decision"
-        said = None
-        if self.decider:
-            with provider.waiting():
-                said = self.decider.like(prompt)
-        there = provider.semantic_on and not any(failure for _, failure in watch.requests)
-        wait = min(provider.sidecar_timeout, _MEANT_SECONDS)
-        if said is None and there and provider.judge_on and provider.judge_status().get("keep"):
-            by, said = "adapter", self._reminding.like(prompt, wait)
-        if said is None and worded:
-            return "words"
-        if said is None:
-            by, said = "meaning", bool(there and self._keeping.like(prompt, wait))
-        with self._lock:
-            self.saving[f"by_{by}"] += said
-        return by if said else ""
 
     def updates(self, *, agent: str, session_id: str, turn_id: str = "", wrote=()) -> dict:
         """For a host to put before the model in the middle of a turn (after a tool's result): what changed

@@ -16,7 +16,6 @@ _FILES = {
     "tokenizer_config.json": "49e2b6e395f959f077f1e992b338919c0d4a9732fc6e613995e06557f843500c",
 }
 _ADAPTERS = {
-    "6361115acd4a3f687d7158697afdea4ff852384edccabf0d5e998d6b7597893d": 4,
     "14403f7e196e8db08e10f54782223c2448f101664082f4883050bd7c740f1aed": 24,
     "3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2": 24,
     "5d1c236cde185b6a6c944d48f9d2ec37b2595ff1d824e43569497657232366ac": 24,
@@ -88,7 +87,7 @@ class Adapted(nn.Module):
 
 
 def _attach(model, weights, depth):
-    if len(model.model.layers) != 24 or depth not in (4, 24):
+    if len(model.model.layers) != 24 or depth != 24:
         raise ValueError("Unexpected Instinct depth")
     projections = []
     for i in range(24 - depth, 24):
@@ -147,16 +146,3 @@ def judge(profile, directory, adapter):
         depth = checked.result()
     _attach(model, load_file(adapter), depth)
     return _compact(model, tok, [2083, 9405])
-
-
-def reminder(directory, adapter):
-    import shared_base
-
-    if not directory or not shared_base.is_base(directory) or (Path(directory) / "adapter_config.json").exists():
-        raise ValueError("The reminder needs its own Qwen3-Reranker-0.6B base")
-    model, tok = _load(directory)
-    result = _compact(model, tok, [2152, 9693])
-    held = shared_base.Adapters(model)
-    held.attach("keep", adapter)
-    held.use("keep")
-    return result

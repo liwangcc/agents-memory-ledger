@@ -19,7 +19,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 SEEN = {name: os.environ.get(name, "") for name in (
     "SEMANTIC_DB", "SEMANTIC_STORE_ID", "SEMANTIC_PORT", "SEMANTIC_MODEL", "SEMANTIC_CLIENT_PID", "SEMANTIC_JUDGE_MODEL",
-    "SEMANTIC_JUDGE_ADAPTER", "SEMANTIC_KEEP_ADAPTER")}
+    "SEMANTIC_JUDGE_ADAPTER", "SEMANTIC_JUDGE_PROFILE")}
 DEVICE = os.environ.get("FAKE_SIDECAR_DEVICE", "cpu")
 STORE = os.environ.get("FAKE_SIDECAR_STORE") or SEEN["SEMANTIC_STORE_ID"]
 LOAD, DELAY = float(os.environ.get("FAKE_SIDECAR_LOAD", "0")), float(os.environ.get("FAKE_SIDECAR_DELAY", "0"))
@@ -45,8 +45,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         store = "another store" if FOREIGN_AFTER and ASKED.get("/candidates", 0) >= FOREIGN_AFTER else STORE
         self._answer({"ok": True, "store_id": store, "judge": bool(SEEN["SEMANTIC_JUDGE_MODEL"]),
-                      "device": DEVICE, "keep": bool(SEEN["SEMANTIC_KEEP_ADAPTER"]) and DEVICE == "cuda",
-                      "facts_indexed": 0, "facts": FACTS, "asked": ASKED})
+                      "judge_profile": SEEN["SEMANTIC_JUDGE_PROFILE"] or ("instinct-2b-int8" if SEEN["SEMANTIC_JUDGE_MODEL"] else None),
+                      "device": DEVICE, "facts_indexed": 0, "facts": FACTS, "asked": ASKED})
 
     def do_POST(self) -> None:
         asked = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")

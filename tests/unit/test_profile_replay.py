@@ -14,7 +14,7 @@ import profile_replay as replay
 import scenario_features as features
 from scenario_keywords import load
 
-SMALL = "53e70963711ddb679c20f45237bbbbe7419def57bbf5fee1f59448be04c22228"
+E2 = "3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2"
 LARGE = "db39cba3acb750d7c20de26e97455668d32105022afe242c70142392b902e01e"
 
 
@@ -22,9 +22,9 @@ def test_exact_profile_and_checkpoint_required():
     x = [dict(fact_id=3, strict=0.0, rank=1, cos=.68)]
     args = (x, [], set(), True, .55, 7, lambda _: True)
     assert rule.decide(*args) == ([], [3])
-    assert rule.decide(*args, "standard", judge_adapter_sha256=SMALL) == ([3], [])
-    for profile, adapter in (("standard", None), (None, SMALL), ("standard", LARGE),
-                             ("instinct-2b-bf16", SMALL), ("standard", "unknown"), ([], {})):
+    assert rule.decide(*args, "instinct-2b-int8", judge_adapter_sha256=E2) == ([3], [])
+    for profile, adapter in (("instinct-2b-int8", None), (None, E2), ("instinct-2b-bf16", E2),
+                             ("instinct-2b-int8", "unknown"), ([], {})):
         assert rule.decide(*args, judge_profile=profile, judge_adapter_sha256=adapter) == rule.decide(*args)
     x[0]["strict"] = 2.0
     assert rule.decide(*args)[0] == [3]
@@ -41,15 +41,15 @@ def test_real_tracer_forwards_profile_and_digest(monkeypatch):
         monkeypatch.setattr(sys, "argv", ["x", "trace", str(trace), "service", "run", "--data-dir", tmp])
         def fake_block(self, query, *args):
             rows = [dict(fact_id=1, cos=.65, rank=1, strict=0.0)]
-            return rule.decide(rows, [], set(), True, .55, 7, lambda _: True, "standard",
-                               judge_adapter_sha256=SMALL)
+            return rule.decide(rows, [], set(), True, .55, 7, lambda _: True, "instinct-2b-int8",
+                               judge_adapter_sha256=E2)
         def stub_main(*args, **kwargs):
             assert Provider._judge_block(None, "synthetic question") == ([1], [])
         monkeypatch.setattr(Provider, "_judge_block", fake_block)
         monkeypatch.setattr(runpy, "run_module", stub_main)
         features.traced_service()
         row = load(trace)
-        assert row["judge_profile"] == "standard" and row["judge_adapter_sha256"] == SMALL
+        assert row["judge_profile"] == "instinct-2b-int8" and row["judge_adapter_sha256"] == E2
         assert row["decision"] == [[1], []]
 
 

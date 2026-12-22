@@ -242,9 +242,6 @@ def semantic_memory(tmp_path, judge: bool = False):
     sidecar = _Sidecar(models.store_id(tmp_path / "data" / "memory_store.db"), judge)
     settings = {"semantic_enabled": True, "semantic_url": sidecar.url, "semantic_timeout_ms": 300}
     memory = Memory(tmp_path / "data", {**settings, **({"semantic_judge": True} if judge else {})})
-    # the library of messages to keep aside (test_keeping.py): it asks the sidecar in the background, at a time of its
-    # own, and these tests count what a recall asked
-    memory._keeping._again = float("inf")
     fact = add(memory, KEY, ["greenhouse key"])
     sidecar.asked.clear()  # the add asked which stored facts say the same (test_alike.py)
     sidecar.sent.clear()
@@ -273,20 +270,16 @@ def test_a_prompt_with_a_credential_stays_in_lexical_recall(tmp_path, judge):
 
 
 @pytest.mark.parametrize("n", [500, 501, 12000])
-def test_judge_and_reminder_read_user_text_at_both_ends(tmp_path, n):
-    from types import SimpleNamespace
-
+def test_judge_reads_user_text_at_both_ends(tmp_path, n):
     memory, sidecar, _ = semantic_memory(tmp_path, judge=True)
     try:
-        heard = []
-        memory.decider = SimpleNamespace(like=lambda text: heard.append(text) or False)
         tail = "Which glasshouse needs a spare key?"
         prompt = BY_WORDS + "中" * (n - len(BY_WORDS) - len(tail)) + tail
         wrapped = f"<USER_REQUEST>{prompt}</USER_REQUEST>\n<ADDITIONAL_METADATA>记住禁用词</ADDITIONAL_METADATA>"
         found = memory.recall(wrapped, agent="antigravity", session_id="s", source="unverified")
         assert not found["degraded"] and found["stages"]["judge"] == "ran"
         sent = sidecar.sent["/judge"]["query"]
-        assert heard == [sent] and len(sent) <= 500 and sent.startswith(BY_WORDS) and sent.endswith(tail)
+        assert len(sent) <= 500 and sent.startswith(BY_WORDS) and sent.endswith(tail)
         assert (sent == prompt) == (n == 500)
         assert "记住" not in sent and not found["reminded"]
     finally:
@@ -296,11 +289,8 @@ def test_judge_and_reminder_read_user_text_at_both_ends(tmp_path, n):
 
 @pytest.mark.parametrize("judge", [False, True])
 def test_a_credential_in_the_omitted_middle_blocks_model_calls(tmp_path, judge):
-    from types import SimpleNamespace
-
     memory, sidecar, _ = semantic_memory(tmp_path, judge=judge)
     try:
-        memory.decider = SimpleNamespace(like=lambda text: pytest.fail("called the decision model"))
         prompt = BY_WORDS + " red " * 80 + "\nAuthorization: Bearer synthetic1234567\n" + " garden " * 70
         found = memory.recall(prompt, agent="codex", session_id="s", source="person")
         assert not sidecar.asked and not found["reminded"] and found["stages"]["semantic"] == "skipped"

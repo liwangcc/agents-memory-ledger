@@ -66,7 +66,7 @@ def state(config: Config, process: subprocess.Popen | None = None) -> dict:
         absent    nothing answers at the address and this service runs no sidecar
         foreign   what answers indexes another store, or does not say which: recall does not use it
     With it comes store_id, the name a sidecar must give for this store; with an answer also the device, the facts
-    indexed and held, and whether a judge model and a reminder adapter are loaded."""
+    indexed and held, and whether a judge model is loaded."""
     if config.values["models"]["embedding"]["mode"] != "local":
         return {"state": "off"}
     ours = {"store_id": store_id(config.file(config.values["storage"]["database"]))}
@@ -80,9 +80,8 @@ def state(config: Config, process: subprocess.Popen | None = None) -> dict:
     device = answer.get("device")
     seen = {**ours, "device": device if device in ("cpu", "cuda", "mps") else None,
             "facts_indexed": answer.get("facts_indexed") if type(answer.get("facts_indexed")) is int else None,
-            "facts": answer.get("facts") if type(answer.get("facts")) is int else None, "judge_loaded": bool(answer.get("judge")),
-            "reminder_loaded": bool(answer.get("keep"))}
-    if answer.get("judge_profile") in ("standard", "instinct-2b-bf16", "instinct-2b-int8"):
+            "facts": answer.get("facts") if type(answer.get("facts")) is int else None, "judge_loaded": bool(answer.get("judge"))}
+    if answer.get("judge_profile") in ("instinct-2b-bf16", "instinct-2b-int8"):
         seen["judge_profile"] = answer["judge_profile"]
     if answer.get("wide_profile") in ("hs-rerank-1", "instinct-2b-bf16", "instinct-2b-int8"):
         seen["wide_profile"] = answer["wide_profile"]
@@ -226,20 +225,15 @@ def start(config: Config) -> subprocess.Popen | None:
                "SEMANTIC_CACHE": str(config.data_dir / "sidecar-cache"), "SEMANTIC_CLIENT_PID": str(os.getpid()),
                "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"}
     # Never inherit another store's choice of model, precision or adapters.
-    for key in ("JUDGE_MODEL", "JUDGE_ADAPTER", "JUDGE_PROFILE", "KEEP_MODEL", "KEEP_ADAPTER", "WIDE_HS"):
+    for key in ("JUDGE_MODEL", "JUDGE_ADAPTER", "JUDGE_PROFILE", "WIDE_HS"):
         environ.pop("SEMANTIC_" + key, None)
     if config.values["recall"]["explicit_wide"] and reranker["wide_hs"]:
         environ["SEMANTIC_WIDE_HS"] = str(config.file(reranker["wide_hs"]))
     if reranker["enabled"] and reranker["model"]:
         environ["SEMANTIC_JUDGE_MODEL"] = str(config.file(reranker["model"]))
         environ["SEMANTIC_JUDGE_PROFILE"] = reranker["profile"]
-        reminder = config.reminder_adapter
-        if reranker["adapter"]:  # model is then the adapters' base: the reminder's may ride it too
+        if reranker["adapter"]:
             environ["SEMANTIC_JUDGE_ADAPTER"] = str(config.file(reranker["adapter"]))
-            if reminder:
-                environ["SEMANTIC_KEEP_ADAPTER"] = str(config.file(reminder))
-                if reranker["profile"] != "standard":
-                    environ["SEMANTIC_KEEP_MODEL"] = str(config.file(config.values["models"]["reminder"]["model"]))
     command = [str(SERVER) if part == "{server}" else part for part in embedding["command"]]
     output = config.data_dir / OUTPUT
     output.parent.mkdir(parents=True, exist_ok=True)

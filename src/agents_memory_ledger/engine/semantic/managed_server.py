@@ -15,13 +15,9 @@ Environment overrides:
     SEMANTIC_CACHE  vector cache directory, one per model and version (default: ./cache)
     SEMANTIC_MODEL_ID, SEMANTIC_MODEL_REV   the model and pinned version /health reports (default: bge-m3)
     SEMANTIC_DIM    the vector size the model must have; another size refuses to serve
-    SEMANTIC_JUDGE_MODEL   optional: a local Qwen3-Reranker directory; with it /judge is served
-    SEMANTIC_JUDGE_PROFILE standard (default), instinct-2b-bf16 or instinct-2b-int8. For Instinct use its own
-                    checkpoint as JUDGE_MODEL and specify SEMANTIC_KEEP_MODEL for the separate reminder base.
-    SEMANTIC_JUDGE_ADAPTER optional: the recall adapter's file; SEMANTIC_JUDGE_MODEL is then the base it was trained
-                    on, loaded once, and the judge reads through the adapter (shared_base.py)
-    SEMANTIC_KEEP_ADAPTER  optional, with the one above: a reminder adapter's directory on the same base; on CUDA
-                    /keep is then served
+    SEMANTIC_JUDGE_MODEL   optional: a local pinned Instinct 2B reranker directory; with it /judge is served
+    SEMANTIC_JUDGE_PROFILE instinct-2b-int8 (default) or instinct-2b-bf16 (CUDA with native BF16 required)
+    SEMANTIC_JUDGE_ADAPTER required with SEMANTIC_JUDGE_MODEL: the 24-layer Instinct 2B LoRA adapter file
     SEMANTIC_DEVICE cuda, mps or cpu (default: CUDA when present, else CPU; Apple's GPU only when asked for)
     SEMANTIC_WIDE_HS optional local hs-rerank-1 directory for explicit searches only
 
@@ -34,7 +30,6 @@ Endpoints:
                                  cos, its rank in the store, and the judge's reading of (query, fact) for the
                                  facts in ids and the JUDGE_NEAREST closest; with reading "generic" (and k 0),
                                  the generic reading of the facts in ids only
-    POST /keep                   {sentences: [...]} -> for each, the probability that it states something to keep
     POST /pieces                 {queries, k, min_trust} -> the judge's reading of the k (query, fact) pairs closest
                                  by cosine over all the queries (a long message's sentences)
     POST /wide                   {query, ids, k, min_trust} -> explicit search, no adapter
@@ -61,7 +56,7 @@ SVC = Path(__file__).resolve().parent
 # The managed runtime also launches this file directly with python -I.
 sys.path.insert(0, str(SVC))
 from power import full_speed
-from reranker_prompt import keep_prefix, pair_prefix
+from reranker_prompt import pair_prefix
 import wide_judge
 DB = Path(os.environ["SEMANTIC_DB"]).resolve()
 MODEL = Path(os.environ.get("SEMANTIC_MODEL", str(SVC / "models" / "bge-m3")))
@@ -73,9 +68,7 @@ MODEL_REV = os.environ.get("SEMANTIC_MODEL_REV", "")
 DIM = int(os.environ.get("SEMANTIC_DIM", "0"))
 JUDGE = os.environ.get("SEMANTIC_JUDGE_MODEL", "")
 JUDGE_ADAPTER = os.environ.get("SEMANTIC_JUDGE_ADAPTER", "")
-KEEP_ADAPTER = os.environ.get("SEMANTIC_KEEP_ADAPTER", "")
-KEEP_MODEL = os.environ.get("SEMANTIC_KEEP_MODEL", "")
-PROFILE = os.environ.get("SEMANTIC_JUDGE_PROFILE", "standard")
+PROFILE = os.environ.get("SEMANTIC_JUDGE_PROFILE", "instinct-2b-int8")
 # shortcut: mps is asked for, never picked: one Mac (an M5) has run it; pick it by default once more have
 DEVICE = os.environ.get("SEMANTIC_DEVICE", "")
 # The judge reads a message and a fact together (Qwen3-Reranker's own input format) and answers with its
@@ -118,7 +111,7 @@ INDEX_LOCK = threading.Lock()
 _INDEX_BATCH = 4
 _INDEX_INTERVAL = 2.0
 STATE = {"model": None, "device": "cpu", "dim": 0, "vecs": {}, "hashes": {}, "ready": False, "error": "",
-         "judge": None, "adapters": None, "keep": False, "reminder": None, "window": None}
+         "judge": None, "window": None}
 
 _TRIM_ABOVE = 512 << 20  # bytes resident before Windows is told to take pages back: serving needs about 150 MB
 
@@ -213,7 +206,7 @@ def load_model():
     kw = {"torch_dtype": torch.float16} if dev == "cuda" else {}
     t0 = time.time()
     m = SentenceTransformer(str(MODEL), device=dev, model_kwargs=kw, local_files_only=True)
-    if PROFILE != "standard" and dev == "cuda":
+    if dev == "cuda":
         embeddings = getattr(getattr(m[0], "auto_model", None), "embeddings", None)
         if hasattr(embeddings, "word_embeddings"):
             from instinct import HostLookup
@@ -248,64 +241,26 @@ def _judge_digest(adapter):
 
 
 def load_judge():
-    """The optional judge. Any failure leaves /judge unserved: the wrapper then recalls as without it."""
+    """The optional Instinct 2B CUDA judge. Any failure leaves /judge unserved."""
     STATE["judge_adapter_sha256"] = None
     if not JUDGE:
         return
     try:
         import torch
-        from transformers import AutoModelForCausalLM, AutoTokenizer
         t0 = time.time()
         dev = DEVICE or ("cuda" if torch.cuda.is_available() else "cpu")
-        if PROFILE != "standard":
-            if dev != "cuda":
-                raise ValueError("Instinct requires CUDA")
-            import instinct
-            STATE["window"] = instinct.BATCH[PROFILE]
-            STATE["judge"] = instinct.judge(PROFILE, JUDGE, JUDGE_ADAPTER)
-            STATE["judge_adapter_sha256"] = _judge_digest(JUDGE_ADAPTER)
-            judge_scores("warmup", ["warmup"] * 2)
-            if KEEP_ADAPTER:
-                try:
-                    STATE["reminder"] = instinct.reminder(KEEP_MODEL, KEEP_ADAPTER)
-                    keep_scores(["warmup"] * 2, "keep")
-                    STATE["keep"] = True
-                except Exception as e:
-                    STATE["reminder"] = None
-                    log_failure("reminder unavailable", e)
-            log(f"{PROFILE} loaded in {time.time()-t0:.1f}s, reminder={STATE['keep']}")
-            return
-        # mps: float32 was no faster than the CPU of the M5 it ran on; float16 took 2.1 s for 5.0 s and scores
-        # within 0.03 of float32 (CUDA's bfloat16, which the wrapper's constants were fitted on, is 0.4 off)
-        dtype = (torch.bfloat16 if dev == "cuda" and torch.cuda.is_bf16_supported()
-                 else torch.float16 if dev == "mps" else torch.float32)
-        if JUDGE_ADAPTER:
-            import shared_base
-            if not shared_base.is_base(JUDGE):  # on a merged model the judge would read through its adapter twice
-                raise ValueError("SEMANTIC_JUDGE_ADAPTER needs the adapters' own base (shared_base.BASE_SHA256)")
-        tok = AutoTokenizer.from_pretrained(JUDGE, local_files_only=True, padding_side="left")
-        model = AutoModelForCausalLM.from_pretrained(JUDGE, local_files_only=True, dtype=dtype).to(dev).eval()
-        yes, no = tok.convert_tokens_to_ids(["yes", "no"])
-        keep = False
-        if JUDGE_ADAPTER:
-            held = shared_base.Adapters(model)
-            held.attach("judge", JUDGE_ADAPTER)
-            STATE["judge_adapter_sha256"] = _judge_digest(JUDGE_ADAPTER)
-            # CUDA only: a message took a CPU 0.9 to 2.4 s (docs/TRAINING-RESULTS.md); the library reminds there
-            keep = bool(KEEP_ADAPTER) and dev == "cuda"
-            if keep:
-                held.attach("keep", KEEP_ADAPTER)
-            held.use("judge")  # the one in use but inside /keep, which holds LOCK from its switch to its switch back
-            STATE["adapters"] = held
-        STATE["judge"] = (tok, model, yes, no, dev)
-        judge_scores("warmup", ["warmup"] * 2)  # two: the reading this device will use
-        if keep:  # its first message would else wait on CUDA's setup, past what the reminder is given
-            keep_scores(["warmup"] * 2, "keep")
-            held.use("judge")
-        STATE["keep"] = keep
-        log(f"judge loaded in {time.time()-t0:.1f}s" + (", with the reminder adapter" if keep else ""))
+        if dev != "cuda":
+            raise ValueError("Instinct requires CUDA")
+        import instinct
+        if PROFILE not in instinct.BATCH:
+            raise ValueError(f"Unsupported judge profile: {PROFILE}")
+        STATE["window"] = instinct.BATCH[PROFILE]
+        STATE["judge"] = instinct.judge(PROFILE, JUDGE, JUDGE_ADAPTER)
+        STATE["judge_adapter_sha256"] = _judge_digest(JUDGE_ADAPTER)
+        judge_scores("warmup", ["warmup"] * 2)
+        log(f"{PROFILE} loaded in {time.time()-t0:.1f}s")
     except Exception as e:
-        STATE.update(judge=None, adapters=None, reminder=None, window=None, keep=False, judge_adapter_sha256=None)
+        STATE.update(judge=None, window=None, judge_adapter_sha256=None)
         log_failure("judge unavailable", e)
 
 def judge_scores(query, docs, reading="strict"):
@@ -342,28 +297,6 @@ def _last_logits(model, enc, dev, window):
             outputs.append(model(**batch, use_cache=False, logits_to_keep=1).logits[:, -1].float())
         return outputs[0] if len(outputs) == 1 else torch.cat(outputs)
 
-
-def keep_scores(sentences, adapter):
-    """Score sentences on the Qwen3 reminder base, shared only with the standard judge."""
-    import torch
-    if not sentences:
-        return []
-    with LOCK, torch.inference_mode():
-        tok, model, yes, no, dev = STATE["reminder"] or STATE["judge"]
-        if STATE["reminder"] is None:
-            STATE["adapters"].use(adapter)
-        prefix = keep_prefix(_JUDGE_HEAD)
-        texts = [prefix + text + _JUDGE_TAIL for text in sentences]
-        rows = tok(texts, add_special_tokens=False, verbose=False)["input_ids"]
-        tail = tok.encode(_JUDGE_TAIL, add_special_tokens=False)
-        for i, ids in enumerate(rows):
-            if len(ids) >= 256:
-                head = tok.encode(prefix + sentences[i], add_special_tokens=False)
-                rows[i] = head[:255 - len(tail)] + tail
-        batch = tok.pad({"input_ids": rows}, padding=True, return_tensors="pt")
-        # The reminder is capped at 255 tokens and has a much smaller model. Preserve normal batch shapes.
-        logits = _last_logits(model, batch, dev, 16 if STATE["reminder"] is not None else None)
-        return logits[:, [no, yes]].softmax(-1)[:, 1].tolist()
 
 def _judge_shared(texts):
     """The same logits (in float32 equal to 1e-5), with the tokens every text starts with read once: the pairs of
@@ -601,7 +534,7 @@ class Handler(BaseHTTPRequestHandler):
                              "device": STATE["device"], "facts_indexed": len(STATE["vecs"]), "facts": facts,
                              "error": STATE["error"], "store_id": STORE_ID, "judge": STATE["judge"] is not None,
                              "judge_profile": PROFILE if STATE["judge"] is not None else None,
-                             "judge_adapter_sha256": STATE.get("judge_adapter_sha256"), "keep": STATE["keep"],
+                             "judge_adapter_sha256": STATE.get("judge_adapter_sha256"),
                              **wide_judge.health(STATE)})
         else:
             self._send(404, {"error": "not found"})
@@ -658,17 +591,6 @@ class Handler(BaseHTTPRequestHandler):
                 if len(queries) > 32 or not 0 <= k <= 10:
                     return self._send(400, {"error": "too many pieces"})
                 self._send(200, {"facts": judge_pieces(queries, k, float(req["min_trust"]))})
-            elif self.path == "/keep":
-                if not STATE["keep"]:
-                    return self._send(404, {"error": "no reminder adapter"})
-                t0 = time.time()
-                with LOCK:  # the judge reads under this lock too: never through the reminder's adapter
-                    try:
-                        scores = keep_scores([str(s) for s in req.get("sentences") or []], "keep")
-                    finally:
-                        if STATE["adapters"] is not None:
-                            STATE["adapters"].use("judge")
-                self._send(200, {"scores": scores, "ms": round((time.time() - t0) * 1000, 1)})
             elif self.path == "/sync":
                 t0 = time.time()
                 limit = req.get("limit")

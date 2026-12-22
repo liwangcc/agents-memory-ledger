@@ -17,7 +17,6 @@ E2 = "3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2"
 def test_threshold_is_specific_to_measured_second_epoch():
     assert judged_recall._SHOW["instinct-2b-int8", E2] == .10
     assert ("instinct-2b-bf16", E2) not in judged_recall._SHOW
-    assert ("standard", E2) not in judged_recall._SHOW
     assert judged_recall.ADD == judged_recall.KEEP == .20
 
 
@@ -33,12 +32,6 @@ def test_hs_only_by_request(monkeypatch, tmp_path, enabled, explicit):
     engine = config.engine_settings(settings)
     assert bool(engine.get("semantic_wide_hs")) == explicit
     assert bool(engine.get("semantic_judge")) == enabled
-
-
-def test_hs_not_a_standard_adapter(tmp_path):
-    with pytest.raises(config.ConfigError, match="wide_hs"):
-        configured(tmp_path, **{"models.reranker.profile": "standard", "recall.explicit_wide": True,
-                                "models.reranker.wide_hs": "hs"})
 
 
 def test_failed_load_does_not_replace_or_unload_judge(monkeypatch):
