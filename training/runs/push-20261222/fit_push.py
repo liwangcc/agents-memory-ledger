@@ -55,7 +55,8 @@ def main(name, most=None):
     with torch.no_grad():
         for n, p in params.items(): p.copy_(shipped.pop(n))
     require(not shipped and {id(p) for p in params.values()} == {id(p) for p in net.parameters() if p.requires_grad}, "adapter tensors do not match")
-    net.model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False, "preserve_rng_state": False}); pad = tok.pad_token_id
+    pad = tok.pad_token_id
+    net.model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False, "preserve_rng_state": False})
     def logits(ids):
         w = max(map(len, ids)); x = torch.tensor([[pad] * (w - len(r)) + r for r in ids], device="cuda"); mask = torch.tensor([[0] * (w - len(r)) + [1] * len(r) for r in ids], device="cuda")
         return net(input_ids=x, attention_mask=mask, use_cache=False, logits_to_keep=1).logits[:, -1].float()

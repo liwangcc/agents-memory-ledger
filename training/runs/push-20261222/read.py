@@ -23,7 +23,7 @@ def main(sets, *names):
         for i, projection in enumerate(model.recall_projections):
             key = f"model.layers.{i // 3}.mlp.{('gate_proj', 'up_proj', 'down_proj')[i % 3]}"; projection.a.copy_(w[f"{key}.lora_A.weight"].to(projection.a)); projection.b.copy_(w[f"{key}.lora_B.weight"].to(projection.b))
         for which in sets.split(","):
-            t = time.time(); todo = pairs(which); texts = [server.pair_prefix(server._JUDGE_HEAD, server._JUDGE_READINGS["strict"], q) + server.judge_doc(d, "") + server._JUDGE_TAIL for q, d in todo]; order = sorted(range(len(todo)), key=lambda i: len(texts[i])); got = [None] * len(todo)
+            t = time.time(); todo = pairs(which); texts = [server.pair_prefix(server._JUDGE_HEAD, server._JUDGE_READINGS["strict"], q) + d + server._JUDGE_TAIL for q, d in todo]; order = sorted(range(len(todo)), key=lambda i: len(texts[i])); got = [None] * len(todo)
             for at in range(0, len(order), 32):
                 for i, v in zip(order[at:at + 32], server._judge_whole([texts[i] for i in order[at:at + 32]])): got[i] = round(v, 5)
             (H / f"work/scores-{which}-{name}.json").write_text(json.dumps(got), encoding="utf-8"); print(which, name, len(todo), "pairs", round(time.time() - t), "s | since start", round(time.time() - tick), flush=True)

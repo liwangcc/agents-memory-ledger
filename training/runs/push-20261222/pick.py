@@ -1,7 +1,9 @@
 """Offline: what the product would show with each adapter, threshold and number of pairs, from record.py and read.py.
-    pick.py <adapter>...    the shipped one at today's cuts, then each adapter at the cuts that show no more wrong than it does
+    pick.py <adapter>...    the shipped one at today's cuts, then each adapter with 5 and 10 pairs of pieces
+The rule, fixed before any score was seen: neither set, neither questions alone nor long messages, may show more wrong facts than
+the shipped adapter does today; of the cuts that hold to that, the ones with the most right facts over both sets.
 Right and wrong are counted over messages: a right fact is one the question needs, a wrong one is any other shown (unsure ones
-are not counted). Questions alone are held to the wrong ones of today, and so are long messages."""
+are not counted)."""
 import json, random, sys
 from pathlib import Path
 H = Path(__file__).resolve().parent; sys.path[:0] = [str(H), str(H.parents[2] / "src")]
@@ -36,18 +38,28 @@ def interval(new, old, clean, i, n=4000):
     for (k, q), v in new.items():
         if k == clean: g = q.rsplit("/", 1)[0] if not q.startswith("R-A") else q; by[g] = by.get(g, 0) + v[i] - old[k, q][i]
     d = list(by.values()); rng = random.Random(0); draws = sorted(sum(rng.choices(d, k=len(d))) for _ in range(n)); return draws[n // 40], draws[-n // 40 - 1]
+def readings(names):
+    """How well each adapter tells the pairs of work/dev.jsonl apart, whatever the cut."""
+    sys.path.insert(0, str(H.parents[2] / "training/recall")); import shortcuts
+    rows = [json.loads(l) for l in (H / "work/dev.jsonl").read_text(encoding="utf-8").splitlines()]; pairs = read.pairs("pairs")
+    for n in names:
+        s = dict(zip(pairs, json.loads((H / f"work/scores-pairs-{n}.json").read_text()), strict=True)); yes = [r for r in rows if r["y"]]
+        print(f"{n:8} AUC", {f: round(shortcuts.auc([s[r["q"], r["doc"]] for r in part], [r["y"] for r in part]), 3) for f in ("alone", "whole", "piece") for part in [[r for r in rows if r["form"] == f]]}, "against other groups", round(shortcuts.auc([s[r["q"], r["doc"]] for r in rows if r["y"] or r["form"] == "other"], [r["y"] for r in rows if r["y"] or r["form"] == "other"]), 3))
 if __name__ == "__main__":
-    suites = [Suite(w) for w in ("dev", "old") if (H / f"work/reads-{w}.json").exists()]
+    names = sys.argv[1:]; readings(["shipped", *names]); suites = [Suite(w) for w in ("dev", "old")]; best = []
     for s in suites:
-        s.load("shipped"); base = s.count("shipped", *CUTS); n = {c: sum(len(r["yes"]) for r in s.rows if (r["kind"] == "clean") == c) for c in (True, False)}
-        print(f"\n{s.which}: shipped {CUTS}  alone {total(base, True, 0)}/{n[True]} right, {total(base, True, 1)} wrong | long {total(base, False, 0)}/{n[False]} right, {total(base, False, 1)} wrong"); s.base = base
-    for name in sys.argv[1:] or ["shipped"]:
+        s.load("shipped"); s.base = base = s.count("shipped", *CUTS); n = {c: sum(len(r["yes"]) for r in s.rows if (r["kind"] == "clean") == c) for c in (True, False)}
+        print(f"{s.which}: shipped {CUTS}  alone {total(base, True, 0)}/{n[True]} right, {total(base, True, 1)} wrong | long {total(base, False, 0)}/{n[False]} right, {total(base, False, 1)} wrong")
+    for name in names:
         for s in suites: s.load(name)
         for k in (5, 10):
-            # the cut for the whole message is fixed on questions asked alone, the one for pieces on long messages; both suites have to hold
-            fits = lambda whole, piece, clean: all(total(s.count(name, whole, piece, k), clean, 1) <= total(s.base, clean, 1) for s in suites)
-            whole = next((w for w in WHOLE if fits(w, 1.1, True)), None); piece = next((p for p in PIECE if whole and fits(whole, p, False)), None)
-            print(f"\n{name}, {k} pairs of pieces: whole {whole}, piece {piece}")
-            if piece is None: continue
-            for s in suites:
-                c = s.count(name, whole, piece, k); print(f"  {s.which:4}", " | ".join(f"{'alone' if clean else 'long'}: right {total(c, clean, 0)} ({total(c, clean, 0) - total(s.base, clean, 0):+}, 95% {interval(c, s.base, clean, 0)}), wrong {total(c, clean, 1)} ({total(c, clean, 1) - total(s.base, clean, 1):+})" for clean in (True, False)))
+            found = []
+            for whole in WHOLE:  # wrong ones fall as either cut rises: the first piece cut that holds is the best one for this whole cut
+                if any(total(s.count(name, whole, 1.1, k), c, 1) > total(s.base, c, 1) for s in suites for c in (True, False)): continue
+                for piece in PIECE:
+                    got = [s.count(name, whole, piece, k) for s in suites]
+                    if all(total(c, False, 1) <= total(s.base, False, 1) for s, c in zip(suites, got)): found.append((sum(total(c, x, 0) for c in got for x in (True, False)), whole, piece, got)); break
+            if not found: print(f"\n{name}, {k} pairs of pieces: no cut holds"); continue
+            right, whole, piece, got = max(found, key=lambda f: f[:3]); best.append((right, name, whole, piece, k)); print(f"\n{name}, {k} pairs of pieces: whole {whole}, piece {piece}; right in all {right}")
+            for s, c in zip(suites, got): print(f"  {s.which:4}", " | ".join(f"{'alone' if x else 'long'}: right {total(c, x, 0)} ({total(c, x, 0) - total(s.base, x, 0):+}, 95% {interval(c, s.base, x, 0)}), wrong {total(c, x, 1)} ({total(c, x, 1) - total(s.base, x, 1):+})" for x in (True, False)))
+    if best: print("\nchosen", max(best), "| shipped right in all", sum(total(s.base, x, 0) for s in suites for x in (True, False)))
