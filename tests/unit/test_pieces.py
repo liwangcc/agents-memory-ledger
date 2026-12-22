@@ -16,10 +16,24 @@ def test_split_keeps_quotes_numbers_and_short_scraps_together():
     assert pieces.split("好。明天几点开会？") == ["好。明天几点开会？"]
 
 
+def test_a_message_with_no_mark_but_commas_is_cut_into_stretches():
+    typed = "对,开始把,先修误召回,一定要协调好这超时和精排的使用,不要静默失败,计算刚启动多等10秒5秒也可以,而且最好就伴随agent一起启动最好了"
+    assert pieces.split(typed) == ["对,开始把,先修误召回,一定要协调好这超时和精排的使用,", "不要静默失败,计算刚启动多等10秒5秒也可以,",
+                                   "而且最好就伴随agent一起启动最好了"]
+    for whole in ("明天下雨的话,就不去了,改天再说", "预算是1,200,000元左右然后其余的部分等我和财务对完账以后再告诉你具体是多少钱行不行"):
+        assert pieces.split(whole) == [whole]
+    marked = "阳台的绿萝,如果是冬天的话,多久浇一次水比较合适?顺便推荐三首歌,要安静一点的,适合晚上听。"
+    assert pieces.split(marked) == [marked[:marked.index("?") + 1], marked[marked.index("?") + 1:]]
+
+
 def test_split_is_bounded_whatever_the_message():
     for text in ("这是一句完整的话。" * 5000, "x" * 50000, "a line of a log\n" * 5000):
         parts = pieces.split(text)
         assert 1 <= len(parts) <= pieces.MOST and all(len(p) <= 500 for p in parts)
+
+
+def test_the_sidecar_takes_as_many_sentences_as_a_message_is_cut_into(server):  # noqa: F811
+    assert f"len(queries) > {pieces.MOST} or" in open(server.__file__, encoding="utf-8").read()
 
 
 def provider(rows, asked):

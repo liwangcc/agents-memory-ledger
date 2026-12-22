@@ -8,12 +8,14 @@ sentence has less around it, and needs a higher one.
 
 Measured 2026-12-22 on 80 unseen groups of questions with chatter around them (training/runs/prompt-noise-20261221):
 right facts given 186 -> 221 of 400, near misses given wrongly 87 -> 90 of 400, questions asked alone unchanged.
+With 32 sentences for 8, on 80 more groups longer than 500 characters: 24 -> 32 right, 10 -> 11 wrong, same time.
 """
 from __future__ import annotations
 
 import logging
 import math
 import re
+from itertools import pairwise
 
 from agents_memory_ledger import lifecycle, user_input
 
@@ -24,8 +26,9 @@ logger = logging.getLogger(__name__)
 # (judge profile, adapter SHA-256) -> the probability a sentence's reading needs. Any other judge: not measured, not asked.
 CUT = {("instinct-2b-int8", "3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2"): .40}
 PAIRS = 5  # all the pairs instead of 5 gave 225 of 400 for 221, at about ten times the reading
-MOST = 8  # sentences; the shortest neighbours are joined beyond that
+MOST = 32  # sentences; the shortest neighbours are joined beyond that
 _MARKS = "。！？!?；;.\n"
+_COMMA = re.compile(r"，|(?<!\d),|,(?!\d)")  # not the one inside 1,200
 _OPEN, _CLOSE = "“「『（(【[《", "”」』）)】]》"  # not ‘ ’: the second is also the English apostrophe
 _ABBREVIATION = re.compile(r"(?:\b(?:e\.g|i\.e|etc|vs|mr|mrs|ms|dr|no|st|approx)|\b[A-Za-z]|\d)\.$", re.I)
 
@@ -51,11 +54,33 @@ def split(message: str) -> list[str]:
             out[-1] += (" " if out[-1][-1].isascii() else "") + part
         else:
             out.append(part)
+    if len(out) == 1:
+        out = _at_commas(out[0])
     out = [user_input.ends(part, limit) for part in out]
+    joined = [len(a) + len(b) for a, b in pairwise(out)]
     while len(out) > MOST:
-        at = min(range(len(out) - 1), key=lambda i: len(out[i]) + len(out[i + 1]))
+        at = joined.index(min(joined))
         out[at:at + 2] = [user_input.ends(out[at] + " " + out[at + 1], limit)]
+        near = max(at - 1, 0)  # only the lengths beside the join change: a paste has thousands of lines
+        joined[near:at + 2] = [len(a) + len(b) for a, b in pairwise(out[near:at + 2])]
     return out
+
+
+def _at_commas(text: str) -> list[str]:
+    """A message typed with no mark but commas, in stretches of about twenty characters (forty of a Latin script). Not
+    clause by clause: half a sentence without its condition brings facts that the condition rules out."""
+    clauses = _COMMA.sub("\\g<0>\0", text).split("\0")
+    if len(clauses) < 3 or len(text) <= 40:
+        return [text]
+    enough = 20 if re.search("[\u4e00-\u9fff]", text) else 40
+    out = [""]
+    for clause in clauses:
+        if len(out[-1]) >= enough:
+            out.append("")
+        out[-1] += clause
+    if len(out) > 1 and len(out[-1].strip()) < enough / 2:
+        out[-2:] = [out[-2] + out[-1]]
+    return [part.strip() for part in out]
 
 
 def added(provider, message: str, shown: list, fact, fits, identity: dict, seconds: float) -> list[int]:

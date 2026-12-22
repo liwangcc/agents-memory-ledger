@@ -565,8 +565,8 @@ def judge_pieces(queries, k, min_trust):
         held = [(f, v) for f in facts if (v := current_vector(f)) is not None]
         if not held or not queries or k < 1:
             return []
-        asked = np.asarray(STATE["model"].encode(queries, normalize_embeddings=True, show_progress_bar=False),
-                           dtype=np.float32)
+        asked = np.asarray(STATE["model"].encode(queries, normalize_embeddings=True, show_progress_bar=False,
+                                                 batch_size=_encode_batch(queries)), dtype=np.float32)
         cos = asked @ np.stack([v for _, v in held]).T
         rows = [(float(cos[q, i]), q, rank, held[i][0]) for q in range(len(queries))
                 for rank, i in enumerate(np.argsort(-cos[q], kind="stable")[:k])]
@@ -655,7 +655,7 @@ class Handler(BaseHTTPRequestHandler):
                 if STATE["judge"] is None:
                     return self._send(404, {"error": "no judge model"})
                 queries, k = [str(q) for q in req["queries"]], int(req["k"])
-                if len(queries) > 8 or not 0 <= k <= 10:
+                if len(queries) > 32 or not 0 <= k <= 10:
                     return self._send(400, {"error": "too many pieces"})
                 self._send(200, {"facts": judge_pieces(queries, k, float(req["min_trust"]))})
             elif self.path == "/keep":
