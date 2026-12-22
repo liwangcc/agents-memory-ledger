@@ -83,7 +83,9 @@ def test_the_model_is_shown_a_short_tool_and_given_the_rest_when_it_asks_or_errs
     assert "get to read facts by ID" in store["description"] and "change or correct" in store["description"]
     assert "shows their text and rev" in store["description"]  # a search is a read: no get after it
     assert parameters["additionalProperties"] is False
-    assert "full fact" in arguments["content"]["description"]
+    assert "full fact as it is now" in arguments["content"]["description"]
+    # Gemini wrote how a fact changed into 7 of 52 texts without this, 0 of 52 with it (training/runs/snapshot-20261222)
+    assert "Write only what holds now" in store["description"]
     assert "tasks where it applies" in arguments["keywords"]["description"]  # what a task's message is found by
     assert "Required for get" in arguments["fact_ids"]["description"]
     assert '{"42": 7}' in arguments["expect"]["description"]
@@ -96,6 +98,7 @@ def test_the_model_is_shown_a_short_tool_and_given_the_rest_when_it_asks_or_errs
     assert not {"related", "reason", "contradict", "export", "enrich", "rebuild_entities"} & actions
     whole = memory.call("fact_store", {"action": "help"})["help"]
     assert "get {fact_ids}" in whole and "delete_entity" in whole
+    assert "nothing on how it changed" in whole and "A ban, or a thing that ended and is still asked about" in whole
     assert "file tools" not in store["description"] + whole and "/N.md" not in whole
     about = memory.call("fact_store", {"action": "help", "query": "MERGE"})["help"]
     assert "merge {fact_id" in about and len(about) < len(whole) / 2

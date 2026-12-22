@@ -250,6 +250,7 @@ Codex 这三条是不是被 `_CUE` 提醒之后才存的，没查。服务日志
 |---|---|---|
 | 收到 `[Memory]` 提醒时再决定存不存；不存一次性部署版本、中间实验或评测数字、任务进度、仓库文档或 git 历史已记载的内容、只对这一轮有效的指令 | `toolface._INTRO`，工具说明第一段 | 所有 agent |
 | 存过的事实变了，就 `change`、`correct` 或 `end` 它，不另加一条；没被召回就先 `search` | `toolface._EVERYDAY` | 所有 agent |
+| 改事实时只写现在是什么样，不写怎么变的、也不否定旧值，旧的在历史里；禁令、已停用但还有人问的事，本身就是事实，要写（2026-12-22 加，依据见 `training/runs/snapshot-20261222`） | `toolface._EVERYDAY` 一句加例子，`content` 参数的说明；例外写在 `toolface._REFERENCE`（`help`）的 `change` | 所有 agent；例外要调 `help` |
 | 超过 500 字符的参考资料写成 `.md` 文档挂在 `file` 上，`content` 只留结论和检索词 | `toolface.LONGER`，同一句话用在 `help` 和超长被拒的报错里 | 调 `help` 或写超长时 |
 | 搁置到以后的事：存它是什么、还剩什么，做完就结束这条 | `toolface._REFERENCE`（`help`） | 调 `help` 时 |
 | 当轮提醒 | `core._CUE` 指向工具说明里的保存范围和敏感信息同意规则；Hermes 由插件换成中性的 `_REMINDER`，因为它包在召回围栏里 | 带召回钩子的 agent |
