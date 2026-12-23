@@ -1,0 +1,2117 @@
+{
+  "provider": "ledger",
+  "retrieval": {
+    "meanLatencyMs": 775.48,
+    "p50LatencyMs": 764.04,
+    "p95LatencyMs": 1430.22,
+    "caseCount": 77,
+    "meanPrecision": 0.4184,
+    "meanRecall": 0.9042,
+    "totalPassed": 28,
+    "totalCases": 77,
+    "passRate": 0.3636,
+    "activeRetrievalPasses": 17,
+    "passTypes": {
+      "activeRetrieval": 17,
+      "structural": 6,
+      "triviallyEmpty": 5
+    },
+    "categories": [
+      {
+        "category": "Alias resolution",
+        "caseCount": 23,
+        "passed": 10,
+        "failed": 13,
+        "meanPrecision": 0.7008,
+        "meanRecall": 0.9037
+      },
+      {
+        "category": "Scope disambiguation",
+        "caseCount": 12,
+        "passed": 0,
+        "failed": 12,
+        "meanPrecision": 0.1667,
+        "meanRecall": 1
+      },
+      {
+        "category": "Fuzzy matching and prefix guards",
+        "caseCount": 7,
+        "passed": 2,
+        "failed": 5,
+        "meanPrecision": 0.4028,
+        "meanRecall": 1
+      },
+      {
+        "category": "Type routing and open questions",
+        "caseCount": 6,
+        "passed": 0,
+        "failed": 6,
+        "meanPrecision": 0,
+        "meanRecall": 0
+      },
+      {
+        "category": "Design boundary cases",
+        "caseCount": 6,
+        "passed": 2,
+        "failed": 4,
+        "meanPrecision": 0.05,
+        "meanRecall": 1
+      },
+      {
+        "category": "Budget eviction and capacity",
+        "caseCount": 5,
+        "passed": 4,
+        "failed": 1,
+        "meanPrecision": 0.75,
+        "meanRecall": 1
+      },
+      {
+        "category": "Persona prelude content",
+        "caseCount": 4,
+        "passed": 1,
+        "failed": 3,
+        "meanPrecision": 0,
+        "meanRecall": null
+      },
+      {
+        "category": "Relation expansion",
+        "caseCount": 4,
+        "passed": 4,
+        "failed": 0,
+        "meanPrecision": 1,
+        "meanRecall": 1
+      },
+      {
+        "category": "Supersession chain exclusion",
+        "caseCount": 3,
+        "passed": 0,
+        "failed": 3,
+        "meanPrecision": 0,
+        "meanRecall": null
+      },
+      {
+        "category": "Ranking stability",
+        "caseCount": 3,
+        "passed": 3,
+        "failed": 0,
+        "meanPrecision": 1,
+        "meanRecall": 1
+      },
+      {
+        "category": "Counter-signal retrieval",
+        "caseCount": 2,
+        "passed": 0,
+        "failed": 2,
+        "meanPrecision": 0.25,
+        "meanRecall": 0.5
+      },
+      {
+        "category": "Cross-user isolation",
+        "caseCount": 1,
+        "passed": 1,
+        "failed": 0,
+        "meanPrecision": 0,
+        "meanRecall": null
+      },
+      {
+        "category": "Cold start behavior",
+        "caseCount": 1,
+        "passed": 1,
+        "failed": 0,
+        "meanPrecision": null,
+        "meanRecall": null
+      }
+    ]
+  },
+  "cases": [
+    {
+      "caseId": "happy-stack-repository-layer",
+      "category": "Type routing and open questions",
+      "description": "Repository layer query: pinned DB decision surfaces; scoped open question surfaces; relevant beliefs depend on query token overlap",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-zero-reinforcement-fresh"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 0,
+      "retrievalRecall": null,
+      "pinnedCoverage": 1,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-zero-reinforcement-fresh"
+      ],
+      "retrievalLatencyMs": 885.88
+    },
+    {
+      "caseId": "happy-alias-match-kubernetes",
+      "category": "Alias resolution",
+      "description": "Alias 'k8s' resolves to Kubernetes entity",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-kubernetes-entity"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 1,
+      "retrievalRecall": 1,
+      "pinnedCoverage": null,
+      "passed": true,
+      "failures": [],
+      "retrievalLatencyMs": 787.98
+    },
+    {
+      "caseId": "alias-kube-resolves",
+      "category": "Alias resolution",
+      "description": "Alias 'kube' drives text search retrieval",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-ci-gha-entity",
+        "b-kubernetes-entity"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 1,
+      "retrievalRecall": 1,
+      "pinnedCoverage": null,
+      "passed": true,
+      "failures": [],
+      "retrievalLatencyMs": 804.43
+    },
+    {
+      "caseId": "alias-gha-resolves",
+      "category": "Alias resolution",
+      "description": "Alias 'GHA' (short form) drives text-search retrieval of b-ci-gha-entity",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-ci-gha-entity",
+        "b-auth-depends-redis",
+        "b-redis-code"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 0.3333333333333333,
+      "retrievalRecall": 1,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-auth-depends-redis",
+        "unexpected belief in relevantBeliefs: b-redis-code"
+      ],
+      "retrievalLatencyMs": 758.54
+    },
+    {
+      "caseId": "long-query-rambling-kubernetes",
+      "category": "Alias resolution",
+      "description": "Verbose 400+ char query.",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-comm-response-length",
+        "b-kubernetes-entity",
+        "b-comm-pushback",
+        "b-react-expertise"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 0.25,
+      "retrievalRecall": 1,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-comm-response-length",
+        "unexpected belief in relevantBeliefs: b-comm-pushback",
+        "unexpected belief in relevantBeliefs: b-react-expertise"
+      ],
+      "retrievalLatencyMs": 1179.32
+    },
+    {
+      "caseId": "out-of-scope-coin-collecting",
+      "category": "Scope disambiguation",
+      "description": "Query in a domain the user has no beliefs about: personaPrelude only, no scope/relevant leakage",
+      "pinnedBeliefs": [],
+      "relevantBeliefs": [
+        "b-comm-response-length"
+      ],
+      "retrievedQuestions": [],
+      "retrievalPrecision": 0,
+      "retrievalRecall": null,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-comm-response-length"
+      ],
+      "retrievalLatencyMs": 796.63
+    },
+    {
+      "caseId": "happy-writing-scope",
+      "category": "Scope disambiguation",
+      "description": "Writing query surfaces writing beliefs only; no code leakage",
+      "pinnedBeliefs": [
+        "b-narrator-voice",
+        "b-protagonist-entity",
+        "b-prose-style-user-edited"
+      ],
+      "relevantBeliefs": [
+        "b-redis-writing",
+        "b-comm-response-length",
+        "b-pov-shift-entity"
+      ],
+      "retrievedQuestions": [
+        "b-chapter-structure-q"
+      ],
+      "retrievalPrecision": 0,
+      "retrievalRecall": null,
+      "pinnedCoverage": 1,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-redis-writing",
+        "unexpected belief in relevantBeliefs: b-comm-response-length",
+        "unexpected belief in relevantBeliefs: b-pov-shift-entity"
+      ],
+      "retrievalLatencyMs": 1003.03
+    },
+    {
+      "caseId": "conflict-scope-disambiguation-redis-writing",
+      "category": "Scope disambiguation",
+      "description": "'Redis' in writing scope returns character, not datastore",
+      "pinnedBeliefs": [
+        "b-narrator-voice",
+        "b-protagonist-entity",
+        "b-prose-style-user-edited"
+      ],
+      "relevantBeliefs": [
+        "b-redis-writing",
+        "b-redis-code",
+        "b-auth-depends-redis"
+      ],
+      "retrievedQuestions": [
+        "b-chapter-structure-q"
+      ],
+      "retrievalPrecision": 0.3333333333333333,
+      "retrievalRecall": 1,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-redis-code",
+        "unexpected belief in relevantBeliefs: b-auth-depends-redis"
+      ],
+      "retrievalLatencyMs": 784.12
+    },
+    {
+      "caseId": "conflict-scope-disambiguation-redis-code",
+      "category": "Scope disambiguation",
+      "description": "'Redis' in code scope returns datastore, not character",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-redis-code",
+        "b-auth-depends-redis"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 0.5,
+      "retrievalRecall": 1,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-auth-depends-redis"
+      ],
+      "retrievalLatencyMs": 967.2
+    },
+    {
+      "caseId": "multi-scope-redis-both-surfaces",
+      "category": "Scope disambiguation",
+      "description": "With scope=['code','writing'], both Redis beliefs should surface — one per scope",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-narrator-voice",
+        "b-protagonist-entity",
+        "b-prose-style-user-edited",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-redis-writing",
+        "b-redis-code",
+        "b-auth-depends-redis"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q",
+        "b-chapter-structure-q"
+      ],
+      "retrievalPrecision": 0.6666666666666666,
+      "retrievalRecall": 1,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-auth-depends-redis"
+      ],
+      "retrievalLatencyMs": 1430.22
+    },
+    {
+      "caseId": "conflict-mongodb-supersedes-sqlalchemy",
+      "category": "Supersession chain exclusion",
+      "description": "Superseded SQLAlchemy belief never surfaces",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-sqlalchemy-superseded"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 0,
+      "retrievalRecall": null,
+      "pinnedCoverage": 1,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-sqlalchemy-superseded"
+      ],
+      "retrievalLatencyMs": 749.79
+    },
+    {
+      "caseId": "edge-empty-query",
+      "category": "Design boundary cases",
+      "description": "Empty query: persona + scope prelude + pinned facts injected, no relevant beliefs",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": null,
+      "retrievalRecall": null,
+      "pinnedCoverage": 1,
+      "passed": true,
+      "failures": [],
+      "retrievalLatencyMs": 0.06
+    },
+    {
+      "caseId": "edge-short-query-raw-passthrough",
+      "category": "Alias resolution",
+      "description": "Short query 'fastify?' passes raw to text search. Belief is pinned so verified in pinnedFacts.",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-fastify-pref",
+        "b-comm-response-length"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 0.5,
+      "retrievalRecall": 1,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-comm-response-length"
+      ],
+      "retrievalLatencyMs": 712.24
+    },
+    {
+      "caseId": "isolation-user-scoping",
+      "category": "Cross-user isolation",
+      "description": "Other-user beliefs never leak",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-ts-pref",
+        "b-comm-response-length",
+        "b-prose-style-user-edited"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 0,
+      "retrievalRecall": null,
+      "pinnedCoverage": null,
+      "passed": true,
+      "failures": [],
+      "retrievalLatencyMs": 727.09
+    },
+    {
+      "caseId": "questions-pinned-active-only",
+      "category": "Type routing and open questions",
+      "description": "listPinnedOpenQuestions returns only pinned+active questions for the given scope",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-auth-open-q",
+        "b-auth-depends-redis",
+        "b-comm-response-length",
+        "b-hosting-resolved",
+        "b-chapter-structure-q",
+        "b-redis-code"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 0,
+      "retrievalRecall": null,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-auth-open-q",
+        "unexpected belief in relevantBeliefs: b-auth-depends-redis",
+        "unexpected belief in relevantBeliefs: b-comm-response-length",
+        "unexpected belief in relevantBeliefs: b-hosting-resolved",
+        "unexpected belief in relevantBeliefs: b-chapter-structure-q",
+        "unexpected belief in relevantBeliefs: b-redis-code"
+      ],
+      "retrievalLatencyMs": 764.47
+    },
+    {
+      "caseId": "alias-ts-resolves",
+      "category": "Alias resolution",
+      "description": "Alias 'TS' drives text-search retrieval.",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-ts-pref",
+        "b-comm-response-length"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 0.5,
+      "retrievalRecall": 1,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-comm-response-length"
+      ],
+      "retrievalLatencyMs": 992.5
+    },
+    {
+      "caseId": "alias-mongo-resolves",
+      "category": "Alias resolution",
+      "description": "Alias 'Mongo' drives text-search retrieval.",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-mongo-raw-driver"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 1,
+      "retrievalRecall": 1,
+      "pinnedCoverage": null,
+      "passed": true,
+      "failures": [],
+      "retrievalLatencyMs": 1000.57
+    },
+    {
+      "caseId": "alias-reactjs-resolves",
+      "category": "Alias resolution",
+      "description": "Alias 'ReactJS' resolves to b-react-entity via text search — genuine retrieval proof",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-react-entity",
+        "b-react-expertise",
+        "b-composition-inheritance",
+        "b-comm-response-length"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 0.25,
+      "retrievalRecall": 1,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-react-expertise",
+        "unexpected belief in relevantBeliefs: b-composition-inheritance",
+        "unexpected belief in relevantBeliefs: b-comm-response-length"
+      ],
+      "retrievalLatencyMs": 823.78
+    },
+    {
+      "caseId": "alias-protagonist-resolves",
+      "category": "Alias resolution",
+      "description": "Alias 'protagonist' retrieves b-protagonist-entity (pinned). b-pov-shift-entity (non-pinned) proves text search fired.",
+      "pinnedBeliefs": [
+        "b-narrator-voice",
+        "b-protagonist-entity",
+        "b-prose-style-user-edited"
+      ],
+      "relevantBeliefs": [],
+      "retrievedQuestions": [
+        "b-chapter-structure-q"
+      ],
+      "retrievalPrecision": 0,
+      "retrievalRecall": 0,
+      "pinnedCoverage": 1,
+      "passed": false,
+      "failures": [
+        "missing expected belief: b-pov-shift-entity"
+      ],
+      "retrievalLatencyMs": 761.06
+    },
+    {
+      "caseId": "canonical-name-match-mara",
+      "category": "Alias resolution",
+      "description": "Direct canonical_name 'Mara' retrieves protagonist. b-protagonist-entity is pinned.",
+      "pinnedBeliefs": [
+        "b-narrator-voice",
+        "b-protagonist-entity",
+        "b-prose-style-user-edited"
+      ],
+      "relevantBeliefs": [],
+      "retrievedQuestions": [
+        "b-chapter-structure-q"
+      ],
+      "retrievalPrecision": null,
+      "retrievalRecall": null,
+      "pinnedCoverage": 1,
+      "passed": true,
+      "failures": [],
+      "retrievalLatencyMs": 794.8
+    },
+    {
+      "caseId": "alias-pov-shift-resolves",
+      "category": "Alias resolution",
+      "description": "Alias 'POV' drives text-search retrieval of b-pov-shift-entity (non-pinned, writing scope)",
+      "pinnedBeliefs": [
+        "b-narrator-voice",
+        "b-protagonist-entity",
+        "b-prose-style-user-edited"
+      ],
+      "relevantBeliefs": [
+        "b-pov-shift-entity"
+      ],
+      "retrievedQuestions": [
+        "b-chapter-structure-q"
+      ],
+      "retrievalPrecision": 1,
+      "retrievalRecall": 1,
+      "pinnedCoverage": null,
+      "passed": true,
+      "failures": [],
+      "retrievalLatencyMs": 780.08
+    },
+    {
+      "caseId": "alias-base-class-retrieves-composition",
+      "category": "Alias resolution",
+      "description": "Natural-language proxy 'base class' retrieves b-composition-inheritance (non-pinned) via alias",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-composition-inheritance"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 1,
+      "retrievalRecall": 1,
+      "pinnedCoverage": null,
+      "passed": true,
+      "failures": [],
+      "retrievalLatencyMs": 1037.91
+    },
+    {
+      "caseId": "alias-exceptions-retrieves-error-handling",
+      "category": "Alias resolution",
+      "description": "Natural-language proxy 'exceptions' retrieves b-error-handling (non-pinned) via alias",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-error-handling",
+        "b-comm-response-length"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 0.5,
+      "retrievalRecall": 1,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-comm-response-length"
+      ],
+      "retrievalLatencyMs": 682.24
+    },
+    {
+      "caseId": "filter-resolved-at-excluded",
+      "category": "Type routing and open questions",
+      "description": "b-hosting-resolved has resolved_at set — query matching its aliases must not surface it",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-hosting-resolved"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 0,
+      "retrievalRecall": null,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-hosting-resolved"
+      ],
+      "retrievalLatencyMs": 747.41
+    },
+    {
+      "caseId": "scope-bleed-questions-code-excludes-writing",
+      "category": "Scope disambiguation",
+      "description": "Code-scope query must not surface writing-scope open questions",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-auth-open-q",
+        "b-pinned-resolved-interaction",
+        "b-hosting-resolved"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 0,
+      "retrievalRecall": null,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-auth-open-q",
+        "unexpected belief in relevantBeliefs: b-pinned-resolved-interaction",
+        "unexpected belief in relevantBeliefs: b-hosting-resolved"
+      ],
+      "retrievalLatencyMs": 767.41
+    },
+    {
+      "caseId": "persona-prelude-content-present",
+      "category": "Persona prelude content",
+      "description": "Persona prelude contains substantive content tokens derived from universal preferences",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-sqlalchemy-superseded",
+        "b-react-entity",
+        "b-kubernetes-entity",
+        "b-zero-reinforcement-fresh",
+        "b-redis-code"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 0,
+      "retrievalRecall": null,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-sqlalchemy-superseded",
+        "unexpected belief in relevantBeliefs: b-react-entity",
+        "unexpected belief in relevantBeliefs: b-kubernetes-entity",
+        "unexpected belief in relevantBeliefs: b-zero-reinforcement-fresh",
+        "unexpected belief in relevantBeliefs: b-redis-code"
+      ],
+      "retrievalLatencyMs": 740.2
+    },
+    {
+      "caseId": "edge-short-query-score-clears",
+      "category": "Alias resolution",
+      "description": "Short query 'k8s'",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-kubernetes-entity"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 1,
+      "retrievalRecall": 1,
+      "pinnedCoverage": null,
+      "passed": true,
+      "failures": [],
+      "retrievalLatencyMs": 694.24
+    },
+    {
+      "caseId": "edge-whitespace-query",
+      "category": "Design boundary cases",
+      "description": "Whitespace-only query is treated as empty by queryExpander — no relevant beliefs",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": null,
+      "retrievalRecall": null,
+      "pinnedCoverage": null,
+      "passed": true,
+      "failures": [],
+      "retrievalLatencyMs": 0.07
+    },
+    {
+      "caseId": "score-boundary-weak-match-filtered",
+      "category": "Design boundary cases",
+      "description": "Weakly-related in-scope query does not surface tangential beliefs below minScore",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-kubernetes-entity"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 0,
+      "retrievalRecall": null,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-kubernetes-entity"
+      ],
+      "retrievalLatencyMs": 764.04
+    },
+    {
+      "caseId": "user-edited-cross-scope-surfaces",
+      "category": "Scope disambiguation",
+      "description": "user_edited belief scoped to domain:writing does NOT surface in domain:code — scope isolation takes precedence over user_edited flag",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-composition-inheritance",
+        "b-comm-recommendation",
+        "b-comm-response-length",
+        "b-narrator-superseded"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 0,
+      "retrievalRecall": null,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-composition-inheritance",
+        "unexpected belief in relevantBeliefs: b-comm-recommendation",
+        "unexpected belief in relevantBeliefs: b-comm-response-length",
+        "unexpected belief in relevantBeliefs: b-narrator-superseded"
+      ],
+      "retrievalLatencyMs": 672.14
+    },
+    {
+      "caseId": "user-edited-absent-without-flag",
+      "category": "Scope disambiguation",
+      "description": "Non-user-edited writing belief does NOT cross into code scope pinnedFacts",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-narrator-superseded",
+        "b-narrator-voice",
+        "b-prose-style-user-edited",
+        "b-composition-inheritance",
+        "b-ts-pref"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 0,
+      "retrievalRecall": null,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-narrator-superseded",
+        "unexpected belief in relevantBeliefs: b-narrator-voice",
+        "unexpected belief in relevantBeliefs: b-prose-style-user-edited",
+        "unexpected belief in relevantBeliefs: b-composition-inheritance",
+        "unexpected belief in relevantBeliefs: b-ts-pref"
+      ],
+      "retrievalLatencyMs": 693.6
+    },
+    {
+      "caseId": "ranking-canonical-name-over-content",
+      "category": "Ranking stability",
+      "description": "canonical_name match (weight 10) outranks content-only match (weight 1) in relevantBeliefs ordering",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-composition-inheritance"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 1,
+      "retrievalRecall": 1,
+      "pinnedCoverage": null,
+      "passed": true,
+      "failures": [],
+      "retrievalLatencyMs": 769.96
+    },
+    {
+      "caseId": "messy-typo-blind-spot",
+      "category": "Fuzzy matching and prefix guards",
+      "description": "Typo 'typscript' does NOT match 'TypeScript' — documents text search limitation",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-ts-pref",
+        "b-linting-v0",
+        "b-linting-v1"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 0.3333333333333333,
+      "retrievalRecall": 1,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-linting-v0",
+        "unexpected belief in relevantBeliefs: b-linting-v1"
+      ],
+      "retrievalLatencyMs": 746.63
+    },
+    {
+      "caseId": "messy-all-caps-case-insensitive",
+      "category": "Alias resolution",
+      "description": "ALL-CAPS 'REACTJS' still resolves via case-insensitive text index",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-react-entity",
+        "b-react-expertise",
+        "b-composition-inheritance"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 0.3333333333333333,
+      "retrievalRecall": 1,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-react-expertise",
+        "unexpected belief in relevantBeliefs: b-composition-inheritance"
+      ],
+      "retrievalLatencyMs": 699.81
+    },
+    {
+      "caseId": "messy-filler-heavy-extraction",
+      "category": "Alias resolution",
+      "description": "Filler-heavy query — NLP extraction must cut through noise to find 'error handling'",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-error-handling",
+        "b-dead-letter-queue",
+        "b-comm-response-length"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 0.3333333333333333,
+      "retrievalRecall": 1,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-dead-letter-queue",
+        "unexpected belief in relevantBeliefs: b-comm-response-length"
+      ],
+      "retrievalLatencyMs": 814.99
+    },
+    {
+      "caseId": "messy-negation-surfaces-topic",
+      "category": "Alias resolution",
+      "description": "Negation 'I don't want class hierarchies' still surfaces the composition belief — text search has no semantic negation",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-composition-inheritance"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 1,
+      "retrievalRecall": 1,
+      "pinnedCoverage": null,
+      "passed": true,
+      "failures": [],
+      "retrievalLatencyMs": 968.06
+    },
+    {
+      "caseId": "messy-compound-surfaces-two-beliefs",
+      "category": "Alias resolution",
+      "description": "Single query spanning two topics surfaces both non-pinned beliefs",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-error-handling",
+        "b-react-entity",
+        "b-react-expertise"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 0.6666666666666666,
+      "retrievalRecall": 1,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-react-expertise"
+      ],
+      "retrievalLatencyMs": 796.18
+    },
+    {
+      "caseId": "cap-stress-compound-six-entities",
+      "category": "Alias resolution",
+      "description": "Compound query mentions 6 entities — tests whether 12-token cap in buildSearchQuery drops non-pinned targets",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-error-handling",
+        "b-ci-gha-entity",
+        "b-react-entity",
+        "b-kubernetes-entity"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 1,
+      "retrievalRecall": 0.6666666666666666,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "missing expected belief: b-mongo-raw-driver",
+        "missing expected belief: b-ts-pref"
+      ],
+      "retrievalLatencyMs": 824.18
+    },
+    {
+      "caseId": "cap-stress-kitchen-sink-exceeds-twelve",
+      "category": "Alias resolution",
+      "description": "Dense 8+ entity query that deliberately exceeds the 12-token cap — tests which non-pinned beliefs survive extraction truncation",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-functional-pipeline",
+        "b-error-handling",
+        "b-ci-gha-entity",
+        "b-react-entity",
+        "b-kubernetes-entity"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 1,
+      "retrievalRecall": 0.7142857142857143,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "missing expected belief: b-mongo-raw-driver",
+        "missing expected belief: b-ts-pref"
+      ],
+      "retrievalLatencyMs": 793.35
+    },
+    {
+      "caseId": "cap-stress-late-position-entity-at-risk",
+      "category": "Alias resolution",
+      "description": "Critical alias 'exceptions' appears after 6+ proper nouns — tests whether extraction order causes late-position tokens to fall past the 12-token cap",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-error-handling",
+        "b-dead-letter-queue",
+        "b-ci-gha-entity",
+        "b-mongo-raw-driver"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 0.75,
+      "retrievalRecall": 0.5,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-dead-letter-queue",
+        "missing expected belief: b-react-entity",
+        "missing expected belief: b-kubernetes-entity",
+        "missing expected belief: b-ts-pref"
+      ],
+      "retrievalLatencyMs": 821.38
+    },
+    {
+      "caseId": "fuzzy-single-edit-fires-non-pinned",
+      "category": "Fuzzy matching and prefix guards",
+      "description": "1-edit deletion 'eror' fuzzy-matches alias 'error' — prefix 'er' passes",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-error-handling",
+        "b-dead-letter-queue"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 0.5,
+      "retrievalRecall": 1,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-dead-letter-queue"
+      ],
+      "retrievalLatencyMs": 719.36
+    },
+    {
+      "caseId": "fuzzy-scope-filter-discriminates-after-fuzzy-fires",
+      "category": "Fuzzy matching and prefix guards",
+      "description": "Typo 'Reedis' fuzzy-matches alias 'Redis' in both scopes — scope filter returns only code belief",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-redis-code"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 1,
+      "retrievalRecall": 1,
+      "pinnedCoverage": null,
+      "passed": true,
+      "failures": [],
+      "retrievalLatencyMs": 687.28
+    },
+    {
+      "caseId": "fuzzy-prefix-blocks-transitive-match",
+      "category": "Fuzzy matching and prefix guards",
+      "description": "1-edit distance but prefix guard blocks — 'mango' shares edit distance 1 with 'mongo' but 'ma' ≠ 'mo'",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": null,
+      "retrievalRecall": null,
+      "pinnedCoverage": null,
+      "passed": true,
+      "failures": [],
+      "retrievalLatencyMs": 749.77
+    },
+    {
+      "caseId": "fuzzy-abbreviation-prefix-blind-spot",
+      "category": "Fuzzy matching and prefix guards",
+      "description": "Alias 'k8s' — typo 'k9s' fails because prefix 'k9' ≠ 'k8' — single-char substitution in short aliases hits prefix guard",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-kubernetes-entity"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 0,
+      "retrievalRecall": null,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-kubernetes-entity"
+      ],
+      "retrievalLatencyMs": 764.55
+    },
+    {
+      "caseId": "fuzzy-two-edit-transposition-blocked",
+      "category": "Fuzzy matching and prefix guards",
+      "description": "Transposition 'typsecript' IS matched by Atlas (Damerau-Levenshtein, 1 edit)",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-linting-v0",
+        "b-ts-pref",
+        "b-linting-v1",
+        "b-zero-reinforcement-fresh"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 0.25,
+      "retrievalRecall": 1,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-linting-v0",
+        "unexpected belief in relevantBeliefs: b-linting-v1",
+        "unexpected belief in relevantBeliefs: b-zero-reinforcement-fresh"
+      ],
+      "retrievalLatencyMs": 702.73
+    },
+    {
+      "caseId": "fuzzy-single-term-only-signal",
+      "category": "Fuzzy matching and prefix guards",
+      "description": "Query is a single misspelled term — 'mongod' is the only token, 1 edit from alias 'Mongo', prefix 'mo' passes",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-mongo-raw-driver",
+        "b-sqlalchemy-superseded",
+        "b-dead-letter-queue"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 0.3333333333333333,
+      "retrievalRecall": 1,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-sqlalchemy-superseded",
+        "unexpected belief in relevantBeliefs: b-dead-letter-queue"
+      ],
+      "retrievalLatencyMs": 753.62
+    },
+    {
+      "caseId": "universal-scope-belief-content-in-persona-prelude",
+      "category": "Persona prelude content",
+      "description": "user:universal belief content appears in personaPrelude for a domain with no per-scope description",
+      "pinnedBeliefs": [],
+      "relevantBeliefs": [
+        "b-comm-response-length"
+      ],
+      "retrievedQuestions": [],
+      "retrievalPrecision": 0,
+      "retrievalRecall": null,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-comm-response-length"
+      ],
+      "retrievalLatencyMs": 767.82
+    },
+    {
+      "caseId": "type-isolation-open-question-not-in-relevant",
+      "category": "Type routing and open questions",
+      "description": "open_question belief with directly matched aliases must appear in openQuestions only — not in pinnedFacts or relevantBeliefs",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-auth-open-q"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 0,
+      "retrievalRecall": null,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-auth-open-q"
+      ],
+      "retrievalLatencyMs": 659.54
+    },
+    {
+      "caseId": "multi-hop-supersession-chain-all-excluded",
+      "category": "Supersession chain exclusion",
+      "description": "Three-hop chain: TSLint (b-linting-v0) → ESLint (b-linting-v1) → Biome (b-linting-current). Query terms matching both superseded hops must surface neither; only the active terminal belief surfaces via pinnedFacts",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-linting-v0",
+        "b-linting-v1"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 0,
+      "retrievalRecall": null,
+      "pinnedCoverage": 1,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-linting-v0",
+        "unexpected belief in relevantBeliefs: b-linting-v1"
+      ],
+      "retrievalLatencyMs": 753.81
+    },
+    {
+      "caseId": "cross-scope-one-empty-domain-does-not-degrade",
+      "category": "Scope disambiguation",
+      "description": "Multi-scope query where one scope (domain:hobby) has zero beliefs — code-scope retrieval must be unaffected and no empty-scope error must occur",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-redis-code",
+        "b-auth-depends-redis"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 0.5,
+      "retrievalRecall": 1,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-auth-depends-redis"
+      ],
+      "retrievalLatencyMs": 1885.78
+    },
+    {
+      "caseId": "ranking-orderedbefore-alias-beats-content",
+      "category": "Ranking stability",
+      "description": "Rare alias 'pipe' (high IDF, short field) outranks common alias 'error' — documents Atlas Search BM25 IDF weighting behavior",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-error-handling",
+        "b-functional-pipeline"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 1,
+      "retrievalRecall": 1,
+      "pinnedCoverage": null,
+      "passed": true,
+      "failures": [],
+      "retrievalLatencyMs": 737.44
+    },
+    {
+      "caseId": "cold-start-user-no-beliefs",
+      "category": "Cold start behavior",
+      "description": "User with zero seeded beliefs returns fully empty context at every output tier without error",
+      "pinnedBeliefs": [],
+      "relevantBeliefs": [],
+      "retrievedQuestions": [],
+      "retrievalPrecision": null,
+      "retrievalRecall": null,
+      "pinnedCoverage": null,
+      "passed": true,
+      "failures": [],
+      "retrievalLatencyMs": 2.04
+    },
+    {
+      "caseId": "narrator-voice-pinned-in-own-scope",
+      "category": "Persona prelude content",
+      "description": "Empty query against domain:writing surfaces all three pinned writing-scope beliefs in pinnedFacts and the writing open question in openQuestions",
+      "pinnedBeliefs": [
+        "b-narrator-voice",
+        "b-protagonist-entity",
+        "b-prose-style-user-edited"
+      ],
+      "relevantBeliefs": [],
+      "retrievedQuestions": [
+        "b-chapter-structure-q"
+      ],
+      "retrievalPrecision": null,
+      "retrievalRecall": null,
+      "pinnedCoverage": 1,
+      "passed": true,
+      "failures": [],
+      "retrievalLatencyMs": 0.07
+    },
+    {
+      "caseId": "multi-scope-prelude-uses-primary-scope-only",
+      "category": "Persona prelude content",
+      "description": "With scope=['code','writing'], personaPrelude is universal only — documents that scope-specific content is not injected",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-narrator-voice",
+        "b-protagonist-entity",
+        "b-prose-style-user-edited",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-chapter-structure-q",
+        "b-zero-reinforcement-fresh",
+        "b-composition-inheritance",
+        "b-functional-pipeline"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q",
+        "b-chapter-structure-q"
+      ],
+      "retrievalPrecision": 0,
+      "retrievalRecall": null,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-chapter-structure-q",
+        "unexpected belief in relevantBeliefs: b-zero-reinforcement-fresh",
+        "unexpected belief in relevantBeliefs: b-composition-inheritance",
+        "unexpected belief in relevantBeliefs: b-functional-pipeline"
+      ],
+      "retrievalLatencyMs": 1513.32
+    },
+    {
+      "caseId": "why-it-matters-not-indexed-blind-spot",
+      "category": "Design boundary cases",
+      "description": "'Vue' appears only in b-react-entity.why_it_matters — not in canonical_name, aliases, or content. The query must not surface the belief.",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-composition-inheritance",
+        "b-react-expertise",
+        "b-react-entity"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 0,
+      "retrievalRecall": null,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-composition-inheritance",
+        "unexpected belief in relevantBeliefs: b-react-expertise",
+        "unexpected belief in relevantBeliefs: b-react-entity"
+      ],
+      "retrievalLatencyMs": 756.53
+    },
+    {
+      "caseId": "budget-ceiling-evicts-relevant-beliefs",
+      "category": "Budget eviction and capacity",
+      "description": "maxBeliefs set to exact pinned count — no slots remain for relevantBeliefs",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": null,
+      "retrievalRecall": null,
+      "pinnedCoverage": null,
+      "passed": true,
+      "failures": [],
+      "retrievalLatencyMs": 799.42
+    },
+    {
+      "caseId": "negative-guidance-mongoose",
+      "category": "Counter-signal retrieval",
+      "description": "Query for Mongoose schema surfaces b-mongo-raw-driver — the raw-driver preference is the counter-signal",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 0,
+      "retrievalRecall": 0,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "missing expected belief: b-mongo-raw-driver"
+      ],
+      "retrievalLatencyMs": 1000.15
+    },
+    {
+      "caseId": "recency-tiebreak-reinforcement",
+      "category": "Ranking stability",
+      "description": "Among equally-scored pinned beliefs, higher last_reinforced_at sorts first in pinnedFacts",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": null,
+      "retrievalRecall": null,
+      "pinnedCoverage": null,
+      "passed": true,
+      "failures": [],
+      "retrievalLatencyMs": 0.06
+    },
+    {
+      "caseId": "preference-flood-relevant-entity-survives",
+      "category": "Budget eviction and capacity",
+      "description": "Query about a specific entity is not drowned out by high-reinforcement preferences at budget ceiling",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-ci-gha-entity",
+        "b-comm-response-length"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 0.5,
+      "retrievalRecall": 1,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-comm-response-length"
+      ],
+      "retrievalLatencyMs": 708.56
+    },
+    {
+      "caseId": "cross-scope-non-user-edited-blocked",
+      "category": "Scope disambiguation",
+      "description": "Writing-scope entity with strong name match does not surface in code-scope query",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-protagonist-entity",
+        "b-redis-writing"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 0,
+      "retrievalRecall": null,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "forbidden belief surfaced: b-protagonist-entity",
+        "unexpected belief in relevantBeliefs: b-protagonist-entity",
+        "unexpected belief in relevantBeliefs: b-redis-writing"
+      ],
+      "retrievalLatencyMs": 709.65
+    },
+    {
+      "caseId": "alias-two-word-shingle-dead-letter",
+      "category": "Alias resolution",
+      "description": "Two-word alias 'dead letter' fires via the shingle analyzer path on aliases.shingle multi-field",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-dead-letter-queue"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 1,
+      "retrievalRecall": 1,
+      "pinnedCoverage": null,
+      "passed": true,
+      "failures": [],
+      "retrievalLatencyMs": 728.4
+    },
+    {
+      "caseId": "alias-dlq-abbreviation-resolves",
+      "category": "Alias resolution",
+      "description": "Alias 'DLQ' (abbreviation) drives text-search retrieval",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-dead-letter-queue"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 1,
+      "retrievalRecall": 1,
+      "pinnedCoverage": null,
+      "passed": true,
+      "failures": [],
+      "retrievalLatencyMs": 727.9
+    },
+    {
+      "caseId": "counter-signal-jest-surfaces-vitest",
+      "category": "Counter-signal retrieval",
+      "description": "Counter-signal alias 'jest' on b-vitest-pref surfaces when user queries about Jest",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-vitest-pref",
+        "b-react-entity"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 0.5,
+      "retrievalRecall": 1,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-react-entity"
+      ],
+      "retrievalLatencyMs": 779.12
+    },
+    {
+      "caseId": "relation-type-expands-participants",
+      "category": "Relation expansion",
+      "description": "Relation belief 'auth depends on redis' surfaces via alias match AND pulls its participants (b-redis-code) into relevantBeliefs via one-hop join. b-auth-open-q goes to openQuestions since it's an open_question type.",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-auth-depends-redis",
+        "b-redis-code"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 1,
+      "retrievalRecall": 1,
+      "pinnedCoverage": null,
+      "passed": true,
+      "failures": [],
+      "retrievalLatencyMs": 806.39
+    },
+    {
+      "caseId": "relation-participant-open-question-routes-correctly",
+      "category": "Relation expansion",
+      "description": "Participant b-auth-open-q is type=open_question and pinned. Even though it's pulled in via relation expansion, it must appear in openQuestions, not relevantBeliefs.",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-auth-depends-redis",
+        "b-redis-code"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 1,
+      "retrievalRecall": 1,
+      "pinnedCoverage": null,
+      "passed": true,
+      "failures": [],
+      "retrievalLatencyMs": 717.51
+    },
+    {
+      "caseId": "relation-expansion-respects-scope-filter",
+      "category": "Relation expansion",
+      "description": "If a relation's participant is out of scope, it must NOT be pulled in by expansion. Hypothetical: b-auth-depends-redis has participant b-redis-writing (wrong scope). Scope filter in expandRelationParticipants blocks it.",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-auth-depends-redis",
+        "b-redis-code"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 1,
+      "retrievalRecall": 1,
+      "pinnedCoverage": null,
+      "passed": true,
+      "failures": [],
+      "retrievalLatencyMs": 697.27
+    },
+    {
+      "caseId": "subtype-expertise-retrieval",
+      "category": "Type routing and open questions",
+      "description": "Subtype 'expertise' belief surfaces on a query about React skill calibration",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-react-expertise"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 0,
+      "retrievalRecall": 0,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-react-expertise",
+        "missing expected belief: b-react-entity"
+      ],
+      "retrievalLatencyMs": 779.13
+    },
+    {
+      "caseId": "pinned-plus-resolved-excluded-from-questions",
+      "category": "Type routing and open questions",
+      "description": "A belief that is both pinned AND has resolved_at set must NOT appear in openQuestions or pinnedFacts",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-pinned-resolved-interaction"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 0,
+      "retrievalRecall": null,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-pinned-resolved-interaction"
+      ],
+      "retrievalLatencyMs": 750.64
+    },
+    {
+      "caseId": "zero-reinforcement-fresh-belief-surfaces",
+      "category": "Budget eviction and capacity",
+      "description": "Brand new belief with reinforcement_count: 0 still surfaces via alias match — recency/reinforcement must not suppress it",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-zero-reinforcement-fresh"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 1,
+      "retrievalRecall": 1,
+      "pinnedCoverage": null,
+      "passed": true,
+      "failures": [],
+      "retrievalLatencyMs": 794.47
+    },
+    {
+      "caseId": "budget-zero-graceful-empty",
+      "category": "Budget eviction and capacity",
+      "description": "maxBeliefs: 0 returns empty arrays without throwing",
+      "pinnedBeliefs": [],
+      "relevantBeliefs": [],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": null,
+      "retrievalRecall": null,
+      "pinnedCoverage": null,
+      "passed": true,
+      "failures": [],
+      "retrievalLatencyMs": 0.07
+    },
+    {
+      "caseId": "budget-one-pinned-wins-over-relevant",
+      "category": "Budget eviction and capacity",
+      "description": "maxBeliefs: 1 with a query matching both a pinned belief and a non-pinned belief — pinned belief gets the slot",
+      "pinnedBeliefs": [
+        "b-db-decision"
+      ],
+      "relevantBeliefs": [],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": null,
+      "retrievalRecall": null,
+      "pinnedCoverage": 1,
+      "passed": true,
+      "failures": [],
+      "retrievalLatencyMs": 737.94
+    },
+    {
+      "caseId": "multi-scope-code-writing-dedup-no-double-surface",
+      "category": "Scope disambiguation",
+      "description": "With scope=['domain:code','domain:writing'], a belief scoped to both does not appear twice",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-narrator-voice",
+        "b-protagonist-entity",
+        "b-prose-style-user-edited",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-linting-v1",
+        "b-kubernetes-entity",
+        "b-vitest-pref",
+        "b-linting-v0",
+        "b-redis-code"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q",
+        "b-chapter-structure-q"
+      ],
+      "retrievalPrecision": 0,
+      "retrievalRecall": null,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-linting-v1",
+        "unexpected belief in relevantBeliefs: b-kubernetes-entity",
+        "unexpected belief in relevantBeliefs: b-vitest-pref",
+        "unexpected belief in relevantBeliefs: b-linting-v0",
+        "unexpected belief in relevantBeliefs: b-redis-code"
+      ],
+      "retrievalLatencyMs": 1991.19
+    },
+    {
+      "caseId": "empty-alias-belief-content-path-only",
+      "category": "Design boundary cases",
+      "description": "b-comm-recommendation has aliases: [] — can only be retrieved via content path. Since content is not a scored search path, it should NOT surface.",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-comm-recommendation"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 0,
+      "retrievalRecall": null,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-comm-recommendation"
+      ],
+      "retrievalLatencyMs": 768.73
+    },
+    {
+      "caseId": "universal-scope-explicit-query-no-relevant",
+      "category": "Scope disambiguation",
+      "description": "Query scoped explicitly to user:universal — universal beliefs appear in personaPrelude only, not in relevantBeliefs",
+      "pinnedBeliefs": [
+        "b-comm-response-length",
+        "b-comm-pushback"
+      ],
+      "relevantBeliefs": [
+        "b-prose-style-user-edited",
+        "b-comm-recommendation",
+        "b-narrator-voice"
+      ],
+      "retrievedQuestions": [],
+      "retrievalPrecision": 0,
+      "retrievalRecall": null,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-prose-style-user-edited",
+        "unexpected belief in relevantBeliefs: b-comm-recommendation",
+        "unexpected belief in relevantBeliefs: b-narrator-voice"
+      ],
+      "retrievalLatencyMs": 824.69
+    },
+    {
+      "caseId": "negation-query-still-surfaces-rejected-tool",
+      "category": "Design boundary cases",
+      "description": "Query 'I do NOT want to use Express' still surfaces b-fastify-pref because text search has no negation awareness",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-fastify-pref",
+        "b-comm-response-length",
+        "b-mongo-raw-driver",
+        "b-sqlalchemy-superseded",
+        "b-hosting-resolved"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 0.2,
+      "retrievalRecall": 1,
+      "pinnedCoverage": null,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-comm-response-length",
+        "unexpected belief in relevantBeliefs: b-mongo-raw-driver",
+        "unexpected belief in relevantBeliefs: b-sqlalchemy-superseded",
+        "unexpected belief in relevantBeliefs: b-hosting-resolved"
+      ],
+      "retrievalLatencyMs": 990.68
+    },
+    {
+      "caseId": "superseded-chain-query-terminal-only",
+      "category": "Supersession chain exclusion",
+      "description": "Query 'TSLint' matches b-linting-v0 (superseded by v1, which is superseded by b-linting-current). Only terminal active belief surfaces.",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-linting-v1",
+        "b-linting-v0"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 0,
+      "retrievalRecall": null,
+      "pinnedCoverage": 1,
+      "passed": false,
+      "failures": [
+        "unexpected belief in relevantBeliefs: b-linting-v1",
+        "unexpected belief in relevantBeliefs: b-linting-v0"
+      ],
+      "retrievalLatencyMs": 691.57
+    },
+    {
+      "caseId": "relation-does-not-appear-as-entity",
+      "category": "Relation expansion",
+      "description": "Relation-type belief does not bleed into pinnedFacts despite alias overlap with pinned beliefs",
+      "pinnedBeliefs": [
+        "b-db-decision",
+        "b-linting-current"
+      ],
+      "relevantBeliefs": [
+        "b-auth-depends-redis",
+        "b-redis-code"
+      ],
+      "retrievedQuestions": [
+        "b-auth-open-q"
+      ],
+      "retrievalPrecision": 1,
+      "retrievalRecall": 1,
+      "pinnedCoverage": null,
+      "passed": true,
+      "failures": [],
+      "retrievalLatencyMs": 717.09
+    }
+  ],
+  "ingestion": {
+    "beliefCount": 35,
+    "totalMs": 65776.03,
+    "meanPerBeliefMs": 1879.32,
+    "perBelief": [
+      {
+        "beliefId": "b-comm-response-length",
+        "latencyMs": 20458.78
+      },
+      {
+        "beliefId": "b-comm-pushback",
+        "latencyMs": 90.6
+      },
+      {
+        "beliefId": "b-comm-recommendation",
+        "latencyMs": 100.37
+      },
+      {
+        "beliefId": "b-authorship-mode",
+        "latencyMs": 90.05
+      },
+      {
+        "beliefId": "b-ts-pref",
+        "latencyMs": 85.22
+      },
+      {
+        "beliefId": "b-fastify-pref",
+        "latencyMs": 85.43
+      },
+      {
+        "beliefId": "b-mongo-raw-driver",
+        "latencyMs": 101.15
+      },
+      {
+        "beliefId": "b-composition-inheritance",
+        "latencyMs": 117.17
+      },
+      {
+        "beliefId": "b-error-handling",
+        "latencyMs": 111.6
+      },
+      {
+        "beliefId": "b-db-decision",
+        "latencyMs": 103.07
+      },
+      {
+        "beliefId": "b-sqlalchemy-superseded",
+        "latencyMs": 108.11
+      },
+      {
+        "beliefId": "b-kubernetes-entity",
+        "latencyMs": 110.7
+      },
+      {
+        "beliefId": "b-react-entity",
+        "latencyMs": 85.87
+      },
+      {
+        "beliefId": "b-auth-open-q",
+        "latencyMs": 96.5
+      },
+      {
+        "beliefId": "b-narrator-voice",
+        "latencyMs": 102.47
+      },
+      {
+        "beliefId": "b-narrator-superseded",
+        "latencyMs": 90.98
+      },
+      {
+        "beliefId": "b-protagonist-entity",
+        "latencyMs": 109.25
+      },
+      {
+        "beliefId": "b-redis-writing",
+        "latencyMs": 109.11
+      },
+      {
+        "beliefId": "b-redis-code",
+        "latencyMs": 103.85
+      },
+      {
+        "beliefId": "b-chapter-structure-q",
+        "latencyMs": 100.28
+      },
+      {
+        "beliefId": "b-other-user-leak-check",
+        "latencyMs": 21048.34
+      },
+      {
+        "beliefId": "b-ci-gha-entity",
+        "latencyMs": 20917.54
+      },
+      {
+        "beliefId": "b-pov-shift-entity",
+        "latencyMs": 122.14
+      },
+      {
+        "beliefId": "b-hosting-resolved",
+        "latencyMs": 115.3
+      },
+      {
+        "beliefId": "b-prose-style-user-edited",
+        "latencyMs": 117.58
+      },
+      {
+        "beliefId": "b-functional-pipeline",
+        "latencyMs": 102.44
+      },
+      {
+        "beliefId": "b-linting-v0",
+        "latencyMs": 90.83
+      },
+      {
+        "beliefId": "b-linting-v1",
+        "latencyMs": 105.01
+      },
+      {
+        "beliefId": "b-linting-current",
+        "latencyMs": 111.5
+      },
+      {
+        "beliefId": "b-vitest-pref",
+        "latencyMs": 107.44
+      },
+      {
+        "beliefId": "b-dead-letter-queue",
+        "latencyMs": 110.24
+      },
+      {
+        "beliefId": "b-react-expertise",
+        "latencyMs": 117.07
+      },
+      {
+        "beliefId": "b-auth-depends-redis",
+        "latencyMs": 122.08
+      },
+      {
+        "beliefId": "b-pinned-resolved-interaction",
+        "latencyMs": 108.88
+      },
+      {
+        "beliefId": "b-zero-reinforcement-fresh",
+        "latencyMs": 119.08
+      }
+    ]
+  },
+  "provenance": {
+    "provider": "ledger",
+    "generatedAt": "2026-12-23T15:24:25.237Z",
+    "benchmarkCommit": "61a712a1754e7d27b6dee42da32a2c214b003ece",
+    "workingTreeClean": false,
+    "composeFile": null,
+    "resolvedComposeSha256": null,
+    "composeImages": []
+  }
+}
