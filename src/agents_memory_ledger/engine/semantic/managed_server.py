@@ -111,7 +111,7 @@ INDEX_LOCK = threading.Lock()
 _INDEX_BATCH = 4
 _INDEX_INTERVAL = 2.0
 STATE = {"model": None, "device": "cpu", "dim": 0, "vecs": {}, "hashes": {}, "ready": False, "error": "",
-         "judge": None, "window": None}
+         "judge": None, "window": None, "one_pass": None}
 
 _TRIM_ABOVE = 512 << 20  # bytes resident before Windows is told to take pages back: serving needs about 150 MB
 
@@ -252,16 +252,31 @@ def load_judge():
         if dev != "cuda":
             raise ValueError("Instinct requires CUDA")
         import instinct
+        import one_pass
         if PROFILE not in instinct.BATCH:
             raise ValueError(f"Unsupported judge profile: {PROFILE}")
         STATE["window"] = instinct.BATCH[PROFILE]
         STATE["judge"] = instinct.judge(PROFILE, JUDGE, JUDGE_ADAPTER)
         STATE["judge_adapter_sha256"] = _judge_digest(JUDGE_ADAPTER)
-        judge_scores("warmup", ["warmup"] * 2)
+        STATE["one_pass"] = one_pass
+        _check_one_pass()
         log(f"{PROFILE} loaded in {time.time()-t0:.1f}s")
     except Exception as e:
-        STATE.update(judge=None, window=None, judge_adapter_sha256=None)
+        STATE.update(judge=None, window=None, one_pass=None, judge_adapter_sha256=None)
         log_failure("judge unavailable", e)
+
+def _check_one_pass():
+    """Read three pairs in one pass and one at a time. A Transformers release that changes the model's modules, or a
+    card that cannot do it, keeps the batches below: slower, the same readings."""
+    texts = [pair_prefix(_JUDGE_HEAD, _JUDGE_READINGS["strict"], "warmup") + "warmup " * n + _JUDGE_TAIL
+             for n in (1, 80, 9)]
+    quick = _judge_whole(texts)
+    kept, STATE["one_pass"] = STATE["one_pass"], None
+    alone = [_judge_whole([text])[0] for text in texts]
+    if max(abs(a - b) for a, b in zip(quick, alone)) < 0.5:  # BF16 alone: up to 0.27 between the two
+        STATE["one_pass"] = kept
+    elif kept:
+        log("the one-pass reader disagrees with Transformers: reading in batches")
 
 def judge_scores(query, docs, reading="strict"):
     """{reading: [yes-minus-no logit per doc]}, in one reading. Reading every pair twice took half the judge's time
@@ -279,8 +294,15 @@ def judge_scores(query, docs, reading="strict"):
     return {reading: flat}
 
 def _judge_whole(texts):
-    """Preserve common left padding and candidate order across microbatches."""
+    """The logit of each text: in one pass (one_pass.py), or in microbatches that keep the common left padding."""
     tok, model, yes, no, dev = STATE["judge"]
+    if STATE["one_pass"]:
+        try:
+            logits = STATE["one_pass"].logits(model, tok(texts, add_special_tokens=False)["input_ids"])
+            return (logits[:, yes] - logits[:, no]).tolist()
+        except Exception as e:  # the pairs are still read, now and from now on
+            STATE["one_pass"] = None
+            log_failure("one-pass reading failed, reading in batches", e)
     enc = tok(texts, return_tensors="pt", padding=True, add_special_tokens=False)
     logits = _last_logits(model, enc, dev, STATE["window"])
     return (logits[:, yes] - logits[:, no]).tolist()

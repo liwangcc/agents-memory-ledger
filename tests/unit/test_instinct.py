@@ -98,6 +98,30 @@ def test_a_pair_left_alone_in_its_batch_is_read_without_its_padding(server):
     assert given == [([[0, 5, 6], [7, 8, 9]], [[0, 1, 1], [1, 1, 1]]), ([[4]], [[1]])]
 
 
+@pytest.mark.parametrize("apart,kept", [(0.1, True), (3.0, False)])
+def test_the_one_pass_reader_stays_only_while_it_reads_as_the_library_does(server, monkeypatch, apart, kept):
+    torch = pytest.importorskip("torch")
+    quick = SimpleNamespace(logits=lambda model, texts: torch.tensor([[0.0, 1.0 + apart]] * len(texts)))
+    tokenizer = lambda texts, **_: {"input_ids": torch.zeros(len(texts), 1), "attention_mask": torch.ones(len(texts), 1)}  # noqa: E731
+    server.STATE.update(judge=(tokenizer, None, 1, 0, "cuda"), one_pass=quick)
+    monkeypatch.setattr(server, "_last_logits", lambda model, enc, dev, window: torch.tensor([[0.0, 1.0]]))
+    server._check_one_pass()
+    assert (server.STATE["one_pass"] is quick) == kept
+
+
+def test_a_failed_pass_is_read_in_batches_then_and_later(server, monkeypatch):
+    torch = pytest.importorskip("torch")
+
+    def broken(model, texts):
+        raise RuntimeError("out of memory")
+
+    tokenizer = lambda texts, **_: {"input_ids": texts}  # noqa: E731
+    server.STATE.update(judge=(tokenizer, None, 1, 0, "cuda"), one_pass=SimpleNamespace(logits=broken))
+    monkeypatch.setattr(server, "_last_logits", lambda model, enc, dev, window: torch.tensor([[1.0, 3.0]] * 2))
+    assert server._judge_whole(["one", "two"]) == [2.0, 2.0]
+    assert server.STATE["one_pass"] is None
+
+
 def test_int8_keeps_per_channel_scales_and_unquantized_lora():
     torch = pytest.importorskip("torch")
     m = module("instinct")
