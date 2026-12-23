@@ -1,11 +1,15 @@
 """WSL, INT8, the product's own judge. Reads every pair record.py kept, and the pairs of work/dev.jsonl, with one adapter after another.
-    read.py <set,set> <name=path or shipped>...    -> work/scores-<set>-<name>.json; a set is dev, old or pairs"""
+    read.py <set,set> <name=path or shipped>...    -> work/scores-<set>-<name>.json; a set is dev, old, pairs or history"""
 import json, os, sys, tempfile, time
 from pathlib import Path
 H = Path(__file__).resolve().parent; ROOT = H.parents[2]; sys.path[:0] = [str(ROOT / "src"), str(ROOT / "training/runs/sidecar-20261220")]
+def history():
+    """J-H and J-T, 396 questions with their ten candidates (read only, the user allowed it on 2026-12-22)."""
+    sys.path.insert(0, str(ROOT / "training")); import evaluate_20261218 as old; return old.historical()[0]
 def pairs(which):
     """The distinct (question, fact) pairs of a set, in a fixed order."""
     if which == "pairs": return list(dict.fromkeys((r["q"], r["doc"]) for r in map(json.loads, (H / "work/dev.jsonl").read_text(encoding="utf-8").splitlines())))
+    if which == "history": return list(dict.fromkeys((r["q"], d["doc"]) for r in history() for d in r["docs"]))
     d = json.loads((H / f"work/reads-{which}.json").read_text(encoding="utf-8")); out = {}
     for r in d["rows"]:
         for x in r.get("whole", {}).get("facts", ()): out[r["q"], d["facts"][f"{r['store']}|{x['f']}"]] = None
