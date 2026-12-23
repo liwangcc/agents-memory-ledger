@@ -13,15 +13,14 @@ REPLAY_SHA = "723a9fd360da67e09c6a1f4bd322f9501b391e768cf22b0f1511d6a81bf5de55"
 RULE = "src/agents_memory_ledger/engine/semantic/judged_recall.py"
 # Each names the one before it as its parent, oldest first: the sidecar's routes, then a long message's sentences,
 # then no unread facts for a message, then 32 sentences and messages with commas alone, then the 0.6B retired, then its
-# settings read without an error, then a late recall, then a message's dates worked out.
+# settings read without an error, then a late recall.
 SUCCESSORS = (("profile-replay-20261220.json", "3555babc888dfcd747ae644ecb6ea69842a32b32dac43f627170a6455e4b4424"),
               ("profile-replay-20261222.json", "6672970d47fed6491823c53b7e241771c923ee0f9739bfbbe0e0bf7c55450210"),
               ("profile-replay-20261222b.json", "9948079af10782dfb6cd245d35d28035f9994b80b0c9a0174881d9899b220dca"),
               ("profile-replay-20261222c.json", "e914d3c7423adb873892b48d7bab1bda50309eede689bf38521f63308ef9d1a0"),
               ("profile-replay-20261222d.json", "239f343fda386b02a19c8d41527e0e648a972f8d04e43d21b974cccb2cea67ee"),
               ("profile-replay-20261222e.json", "8c0a102b3a1a43b6b3d16323f36ba98c684ff570442541da10fed488db92cc88"),
-              ("profile-replay-20261222f.json", "b2010ec66b0167f24529e13df134d088f37ee92644ecbfdf66155a5913ef78b6"),
-              ("profile-replay-20261222g.json", "9e268c26162d12ef32f7658a761b3104fbc226aed682c6dd774f8315477ddd07"))
+              ("profile-replay-20261222f.json", "b2010ec66b0167f24529e13df134d088f37ee92644ecbfdf66155a5913ef78b6"))
 
 
 def verified():

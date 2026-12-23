@@ -374,21 +374,6 @@ def test_a_judge_answer_of_no_use_is_a_failure_and_a_pause_counts_only_with_work
         sidecar.close()
 
 
-def test_the_judge_reads_the_date_of_a_day_the_message_names(tmp_path):
-    from agents_memory_ledger import when
-
-    memory, sidecar, _ = semantic_memory(tmp_path, judge=True)
-    try:
-        asked = BY_WORDS + " I need it tomorrow"
-        memory.recall(asked, agent="codex", session_id="a", source="person")
-        assert sidecar.sent["/judge"]["query"] == when.dated(asked) != asked
-        memory.recall("x" * 900 + " tomorrow", agent="codex", session_id="b", source="person")
-        assert len(sidecar.sent["/judge"]["query"]) <= 500
-    finally:
-        memory.close()
-        sidecar.close()
-
-
 def test_a_late_recall_joins_the_turn_there_is(tmp_path):
     memory, sidecar, fact = semantic_memory(tmp_path, judge=True)
     try:

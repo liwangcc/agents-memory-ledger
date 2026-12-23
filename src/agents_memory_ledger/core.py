@@ -25,7 +25,6 @@ from . import (
     titles,
     toolface,
     user_input,
-    when,
 )
 
 # A message with nothing to recall for: Hermes' TRIVIAL_PROMPT_RE, with any closing punctuation (full-width too).
@@ -209,9 +208,7 @@ class Memory:
                     return begun
             # the engine's lookup, the sidecar's answers and the reminder's: _lock is free meanwhile
             limit = self._engine.judged_recall.MAX_QUERY_CHARS
-            # what the lookup reads, the days it names worked out; the judge takes 32 sentences, none longer than limit
-            message = when.dated(user_input.ends(prompt, 32 * limit))
-            query = user_input.ends(message, limit)
+            query = user_input.ends(prompt, limit)
             # A credential can be in a stripped envelope or straddle a cut. Keep the whole turn local in that case.
             protected = self._engine.secret_in(raw) or (prompt != raw and self._engine.secret_in(prompt))
             provider = self.provider
@@ -220,7 +217,7 @@ class Memory:
                 if not late:
                     provider.on_turn_start(0, query)
                 provider.restore_window(key, self._sessions.repeats.get(key))
-                block = provider.prefetch(query, session_id=key, lexical_only=protected, wide=not person, message=message)
+                block = provider.prefetch(query, session_id=key, lexical_only=protected, wide=not person, message=prompt)
             with self._lock:
                 self._sessions.touch(key)  # another session may have displaced this one during the lookup
                 answer = self._recalled_for(key, person, block, watch)
