@@ -15,7 +15,6 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "src"))
-from agents_memory_ledger.deciding import QUESTION
 sys.path.insert(0, str(HERE.parents[1] / "src/agents_memory_ledger/engine/semantic"))
 from reranker_prompt import keep_prefix, sidecar_literals
 
@@ -25,6 +24,10 @@ EPOCHS = 3
 RATE = 2e-4
 MAX_TOKENS = 256
 BARS = (0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9)
+QUESTION = ("Does this message from a user to their assistant state something the user will want known in later "
+            "sessions: a preference or a rule of theirs, a decision, a correction, a fact about themselves, their "
+            "people or their projects, or something they put off for later? A question, a task for this turn only, "
+            "and an instruction about this one reply do not.")
 PREFIX = f"{QUESTION}\nAnswer with yes or no.\nMessage:\n"
 SUFFIX = "\nAnswer:\n"
 
