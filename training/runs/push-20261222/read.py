@@ -5,6 +5,8 @@ from pathlib import Path
 H = Path(__file__).resolve().parent; ROOT = H.parents[2]; sys.path[:0] = [str(ROOT / "src"), str(ROOT / "training/runs/sidecar-20261220")]
 def history():
     """J-H and J-T, 396 questions with their ten candidates (read only, the user allowed it on 2026-12-22)."""
+    from types import SimpleNamespace  # training/keeping/lora.py is sealed and still imports a module that went with the 0.6B
+    sys.modules.setdefault("agents_memory_ledger.deciding", SimpleNamespace(QUESTION=""))
     sys.path.insert(0, str(ROOT / "training")); import evaluate_20261218 as old; return old.historical()[0]
 def pairs(which):
     """The distinct (question, fact) pairs of a set, in a fixed order."""
