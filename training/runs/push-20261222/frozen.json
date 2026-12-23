@@ -1,0 +1,14 @@
+{
+  "candidate": "T1 epoch 2",
+  "adapter_sha256": "00751efd2a5a1d735c438329ae1b0644250e72478a1fb01618ffbdd11ef53021",
+  "adapter": "work/T1/e2/instinct.safetensors",
+  "whole": 0.65,
+  "piece": 0.7,
+  "pairs": 10,
+  "against": {
+    "adapter_sha256": "3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2",
+    "whole": 0.1,
+    "piece": 0.4,
+    "pairs": 5
+  }
+}
