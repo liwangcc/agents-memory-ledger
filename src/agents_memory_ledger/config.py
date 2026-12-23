@@ -34,7 +34,9 @@ DEFAULTS: dict = {
                "trivial_prompts": "skip", "semantic_timeout_ms": 400, "unverified_turns": "recall",
                # explicit_wide: a recall the model asks for itself reads a deeper pool and shows the facts close to
                # the judge's best (engine/semantic/wide_recall.py). The optional hs judge also works on CPU.
-               "explicit_wide": False},
+               # explicit_expand: in a store of 300 facts or more it then searches again, with words of its own
+               # (engine/semantic/widen.py). Nothing happens without explicit_wide.
+               "explicit_wide": False, "explicit_expand": True},
     # command: the program that serves the semantic sidecar for this store, run and stopped by the service;
     # "{server}" in it is the sidecar script this package ships. Empty: the service starts none.
     # reranker.adapter: the 24-layer Instinct 2B recall adapter file (models/instinct-2b/adapter-24l-e2.safetensors).
@@ -75,6 +77,7 @@ NOT_APPLIED = {
 OWNED = {"db_path": "storage.database", "min_trust_threshold": "recall.min_trust",
          "prefetch_repeat_turns": "recall.repeat_turns", "prefetch_max_tokens": "recall.max_tokens",
          "semantic_timeout_ms": "recall.semantic_timeout_ms", "semantic_wide": "recall.explicit_wide",
+         "semantic_expand": "recall.explicit_expand",
          "semantic_wide_hs": "models.reranker.wide_hs",
          "semantic_enabled": "models.embedding.mode", "semantic_url": "models.embedding.url",
          "semantic_judge": "models.reranker.enabled", "semantic_judge_model": "models.reranker.model"}
@@ -260,6 +263,8 @@ def engine_settings(config: Config) -> dict:
                 "prefetch_max_tokens": recall["max_tokens"], "semantic_timeout_ms": recall["semantic_timeout_ms"]}
     if recall["explicit_wide"]:
         settings["semantic_wide"] = True
+        if recall["explicit_expand"]:
+            settings["semantic_expand"] = True
         if reranker["wide_hs"]:
             settings["semantic_wide_hs"] = True
     if embedding["mode"] == "local":

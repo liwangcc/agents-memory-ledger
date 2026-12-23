@@ -8,6 +8,7 @@ Environment: LEDGER_PMB_MODE (a key of benchmarks/locomo_local.JUDGES, default l
 LEDGER_PMB_PYTHON (a Python with torch for the sidecar), LEDGER_PMB_ROOT (where the stores go), LEDGER_PMB_PORT
 (default 8090) and LEDGER_PMB_HOST (default 127.0.0.1), LEDGER_PMB_WAIT_MS (recall.semantic_timeout_ms, default 3000;
 at most 7000), LEDGER_PMB_SOURCE (person: the recall pushed before a turn, the default; explicit: a recall asked for),
+LEDGER_PMB_WIDE (1: recall.explicit_wide, for the explicit source), LEDGER_PMB_EXPAND (1: recall.explicit_expand),
 LEDGER_PMB_KEYWORDS (optional: a JSON file mapping beliefId to the keywords an agent wrote from the memory text alone,
 as at save time; unset, facts are added without keywords). Run from the repository root with PYTHONPATH=src;benchmarks.
 
@@ -86,7 +87,9 @@ class Stores:
                    "models.embedding.command": [str(python), "-I", "-B", "-u", "{server}"],
                    "models.reranker.enabled": True, "models.reranker.model": str(setup["reranker_model"].resolve()),
                    "models.reranker.adapter": str(setup["reranker_adapter"].resolve()),
-                   "models.reranker.profile": setup["reranker_profile"]}
+                   "models.reranker.profile": setup["reranker_profile"],
+                   "recall.explicit_wide": os.environ.get("LEDGER_PMB_WIDE") == "1",
+                   "recall.explicit_expand": os.environ.get("LEDGER_PMB_EXPAND") == "1"}
         (data / "memory.toml").write_text(settings.changed(settings.load(data, {}), updates), encoding="utf-8")
         env = {k: v for k, v in os.environ.items() if not k.upper().startswith("AGENTS_MEMORY_LEDGER_")}
         proc = subprocess.Popen([sys.executable, "-m", "agents_memory_ledger", "service", "run", "--data-dir",

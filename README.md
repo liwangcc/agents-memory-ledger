@@ -86,7 +86,7 @@ Key default behaviors baked into this stack:
 |---|---|---|---|---|
 | **RTX 30-series+ (≥4 GB VRAM, e.g. 3060 / 4060 / laptop)** | **Default (`instinct-2b-int8`)**: `bge-m3` + Instinct 2B INT8 + `adapter-24l-e2` | Push: ~0.6–0.9 s (4060 Laptop) | ~3.1 GiB peak VRAM | **Recommended default.** Calibrated `0.10` push threshold + long-message sentence splitting. |
 | **Higher-VRAM RTX 30/40/50 (≥6 GiB free VRAM)** | **`instinct-2b-bf16`**: set `models.reranker.profile = "instinct-2b-bf16"` | Push: ~0.3–0.6 s (3080/4060) | ~4–6 GiB VRAM | Larger batch window (12 vs 4), faster on big cards. Currently uses `0.20` push threshold (sentence splitting is INT8-only for now). |
-| **Want stronger explicit agent `search` / `recall`** | **Wide explicit search**: set `recall.explicit_wide = true` (keep `wide_hs = ""`) | Search: ~1.2–2.0 s (4060 Laptop) | +0 VRAM (reuses 2B base) | Temporarily switches off the LoRA on `/wide` to rank up to 40 dense + 10 lexical facts with bare 2B (`gap = 3.0`, `floor = -2.5`). Best explicit-search recall (**1,348 / 1,527** LoCoMo, **72 / 72** LME). |
+| **Want stronger explicit agent `search` / `recall`** | **Wide explicit search**: set `recall.explicit_wide = true` (keep `wide_hs = ""`) | Search on a 4060 Laptop, native Windows: ~0.9 s for a few dozen facts, ~2.5 s for 300, ~3.9 s for 660 | +0 VRAM (reuses 2B base) | Temporarily switches off the LoRA on `/wide` to rank up to 40 dense + 10 lexical facts with bare 2B (`gap = 3.0`, `floor = -2.5`). Best explicit-search recall (**1,348 / 1,527** LoCoMo, **72 / 72** LME). In a store of 300 facts or more it then searches once more with words of its own (`recall.explicit_expand`, on by default): 9 more LoCoMo hits and 0.6% more extra bodies in a replay, no change on ten Chinese stores, ~0.6 s ([data, 中文](training/runs/expand-20261223/PLAN.md)). |
 | **Want faster explicit wide search on CUDA** | **Cascade (`hs-rerank-1` → 2B)**: `recall.explicit_wide = true` + `models.reranker.wide_hs = "<hs-rerank-1 dir>"` | Search: ~0.7–0.9 s (4060 Laptop) | +0.6–0.7 GiB VRAM | `hs-rerank-1` prefilters up to 60 dense + 20 lexical facts to top 20, then bare 2B ranks them. Nearly 2× faster explicit search with slight recall drop (1,335 vs 1,348). |
 | **No 2B GPU, want fast explicit reranking (CPU or older GPU)** | **`hs-rerank-1` solo**: `models.reranker.enabled = false`, `recall.explicit_wide = true`, `models.reranker.wide_hs = "<hs-rerank-1 dir>"` | Search: ~79 ms (CUDA) / ~748 ms (CPU) | ~1.6 GiB VRAM or ~1.7 GiB RAM | Reranks explicit searches only (`gap = 6.0`); turns stay on BGE-M3. Note: Russian queries may lose recall. |
 | **CPU-only / older NVIDIA GPU (< 8.0) / Apple Silicon (MPS)** | **Semantic embedding only**: `bge-m3` without reranker (`SEMANTIC_DEVICE=mps` on Apple Silicon) | ~0.2–2.5 s | ~0.2–2 GiB RAM | Cross-lingual and paraphrase recall without a BF16 CUDA GPU; no cross-encoder noise gate. |
@@ -176,6 +176,8 @@ End-to-end retrieval over real engine + BGE-M3 + local HTTP ([report, 中文](re
 | **BF16 bare 2B (`wide_hs = ""`)** | 1,347 | 1,124 | 3,390 | 1,492 / 1,679 ms* | 72 / 70 / 65 |
 | **`hs-rerank-1` → BF16 bare 2B** | 1,335 | 1,110 | 3,351 | **760 / 850 ms** | — |
 | **`hs-rerank-1` solo (CUDA)** | 1,258 | 1,038 | 5,081 | **79 / 93 ms** | — |
+
+*The INT8 row was timed in WSL. Native Windows took 3,293 / 3,605 ms on one LoCoMo conversation of 663 facts (Dec 23).*
 
 *\*BF16 timing from archived `-1.5` floor run; `-2.5` re-ranked offline. On CPU, `hs-rerank-1` solo p50 / p95 is 748 / 891 ms.*
 

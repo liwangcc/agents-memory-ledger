@@ -13,6 +13,7 @@ facts, and the ones close to the best are shown.
 
 Provider is the engine's provider with this layout added: it behaves as its parent unless the engine was given
 semantic_wide, the host says the recall is one the model asked for, and the sidecar's judge is one RULES knows.
+With semantic_expand a second round reads the facts widen.py adds to the pool (2B alone, not behind or instead of hs).
 The /wide route reads the complete pool under one lock. Older sidecars and standard judges use /judge. Whatever fails here leaves the parent's layout to decide.
 
 Every constant was measured on 2026-12-19 with BGE-M3 on the public LoCoMo and LongMemEval libraries
@@ -26,7 +27,7 @@ import time
 
 from agents_memory_ledger import lifecycle
 
-from . import SemanticHolographicProvider, judged_recall
+from . import SemanticHolographicProvider, judged_recall, widen
 from . import _orig  # the base engine: its truthiness of a setting
 
 logger = logging.getLogger(__name__)
@@ -95,6 +96,9 @@ class Provider(SemanticHolographicProvider):
         super().__init__(config=config)
         self._wide = _orig.is_truthy_value((config or {}).get("semantic_wide", False))
         self._wide_hs = _orig.is_truthy_value((config or {}).get("semantic_wide_hs", False))
+        self._widener = None
+        if _orig.is_truthy_value((config or {}).get("semantic_expand", False)):  # no recall watches what it learns
+            self._widener = widen.Widener(lambda words: self._word_vectors(words, self.transport or self._request))
 
     @property
     def judge_on(self):
@@ -136,9 +140,9 @@ class Provider(SemanticHolographicProvider):
                     and health.get("wide_prefilter") == ("hs-rerank-1" if self._wide_hs else None))
         return not self._wide_hs and rule_of(health) is not None
 
-    def _wide_scores(self, query, ids, depth, health):
+    def _wide_scores(self, query, ids, depth, health, timeout=TIMEOUT):
         answer = self._sidecar("/wide", {"query": query, "ids": list(dict.fromkeys(ids)), "k": depth,
-                                         "min_trust": self._sem_min_trust}, TIMEOUT)
+                                         "min_trust": self._sem_min_trust}, timeout)
         if (answer.get("judge_profile") != health["wide_profile"] or answer.get("judge_adapter_sha256", "") is not None
                 or answer.get("wide_prefilter") != health.get("wide_prefilter")):
             self._judge_health_until = 0.0
@@ -152,6 +156,27 @@ class Provider(SemanticHolographicProvider):
                 or (not health.get("wide_prefilter") and not set(ids) <= {f["fact_id"] for f in rows})):
             raise ValueError("incomplete wide readings")
         return rows
+
+    @staticmethod
+    def _word_vectors(words, send, timeout=TIMEOUT):
+        import numpy as np
+        vectors = send("/embed", {"texts": words}, timeout)["vectors"]
+        return {w: np.asarray(v, dtype=np.float32) for w, v in zip(words, vectors, strict=True)}
+
+    def _second_round(self, query, rows, health, deadline):
+        """The readings of the facts widen adds; none when it fails or the time is up: the first round stands."""
+        try:
+            stored = self._store.read("SELECT fact_id, content, tags FROM facts WHERE trust_score >= ?",
+                                      (self._sem_min_trust,))
+            texts = {f["fact_id"]: " ".join([f["content"], *_orig._split_tags(f["tags"])[1]]) for f in stored}
+            more = self._widener.more(
+                query, texts, {f["fact_id"]: f["strict"] for f in rows},
+                lambda words: self._word_vectors(words, self._sidecar, deadline - time.monotonic()))
+            left = deadline - time.monotonic()
+            return self._wide_scores(query, more, 0, health, left) if more and left > 0.2 else []
+        except Exception as e:  # noqa: BLE001
+            logger.debug("holographic-semantic: no second round (%s)", lifecycle.failed(e))
+            return []
 
     def _legacy(self, query, base, words, depth, rule):
         deadline = time.monotonic() + max(self._sem_timeout, TIMEOUT)
@@ -189,10 +214,14 @@ class Provider(SemanticHolographicProvider):
             # The ordinary word pool stops at 15. Ask the same retriever for 20 for this search alone.
             candidates = self._retriever.search(query, min_trust=self._min_trust, limit=20)
         words = [f["fact_id"] for f in candidates[:20 if cascade else LEXICAL]]
-        depth = dense_budget(self._store.count_facts(), 60 if cascade else DENSE_MAX)
+        count = self._store.count_facts()
+        depth = dense_budget(count, 60 if cascade else DENSE_MAX)
         if health.get("wide_profile"):
-            rule = RULES[health["wide_profile"], None]
+            rule, deadline = RULES[health["wide_profile"], None], time.monotonic() + TIMEOUT
             rows = self._wide_scores(query, base + words, depth, health)
+            if (self._widener and count >= widen.LEAST and not cascade
+                    and health["wide_profile"] != "hs-rerank-1"):  # measured with 2B alone
+                rows += self._second_round(query, rows, health, deadline)
         else:
             rule = rule_of(health)
             rows = self._legacy(query, base, words, depth, rule)

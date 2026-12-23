@@ -178,6 +178,7 @@ Agent 写的。
 | `recall.unverified_turns` | `recall` | 宿主没说是不是人开的一轮（Codex 的每一轮，没打补丁的 Hermes 里认不出是后台的轮次）照常召回；`refuse` 表示只为宿主担保是人发的消息召回，没打补丁的 Hermes 和 Codex 就不再自动召回（见 [ARCHITECTURE.md](ARCHITECTURE.md#一次召回)） |
 | `recall.semantic_timeout_ms` | `400` | 召回等语义侧车多久，毫秒，最多 7000。CPU 上要调大，见[语义召回](#语义召回) |
 | `recall.explicit_wide` | `false` | 打开后，`recall` 工具和命令行主动搜索会读更深的候选池，显示与第一名分数相近的至多 5 条。见[主动召回的宽池](#主动召回的宽池) |
+| `recall.explicit_expand` | `true` | 宽池打开、库里满 300 条事实时，服务自己换词再搜一轮。只配 2B 底座，设了 `wide_hs` 就不跑。见[主动召回的宽池](#主动召回的宽池) |
 | `models.embedding.mode` | `off` | `local` 表示用本机侧车做语义召回 |
 | `models.embedding.url` | `auto` | 侧车地址，`auto` 是 `http://127.0.0.1:8791`。只接受本机地址 |
 | `models.embedding.command` | 空 | 启动侧车的命令。写了之后由服务启动和停止侧车，见[语义召回](#语义召回) |
@@ -220,6 +221,17 @@ Agent 写的。
 | CPU 或 CUDA，只用 hs | `enabled = false`，`wide_hs = "models/hs-rerank-1"` | hs 直接排序，保留离最高分 6.0 以内的结果 | 沿用未启用精排时的行为 |
 
 默认安装的第二轮 2B INT8 推送展示门槛为 0.10。宽池开关不改变推送门槛。
+
+**自己再搜一轮。** 库里满 300 条事实时，2B 读完宽池后，服务换一批词再搜一次，不用模型改写问题。换的词有两种，
+每种至多再找 4 条事实，照原来的问题交给 2B 读：
+
+- 前 5 名的事实里，和别的事实共用的生僻词；
+- 库里和问题中的词意思相近的词，由 BGE-M3 比对。库里的词在服务启动后的第一次搜索时开始在后台学，只放在内存里，
+  学完之前先不用这一种。
+
+显示规则不变，仍然至多 5 条。LoCoMo 的 1,527 道题上多命中 9 道，多给的正文多 0.6%。10 个约 300 条的中文库上没有坏处，
+也看不出好处（460 道题多命中 1 道）。每次搜索约多花 0.6 秒。这一轮失败或超时，就按第一轮的结果给。
+不想要就设 `recall.explicit_expand = false`。数据见 [expand-20261223](../training/runs/expand-20261223/PLAN.md)。
 
 hs 目录相对数据目录或用绝对路径。请自行从 [hindsight-ai/hs-rerank-1 固定版本](https://huggingface.co/hindsight-ai/hs-rerank-1/tree/6bc7caf42bfcd5873ed76309cd0785cb1f550f51) 准备
 `config.json`、`tokenizer_config.json`、`tokenizer.json` 和 `model.safetensors`，侧车逐个核对哈希。手动启动侧车时用 `SEMANTIC_WIDE_HS` 指向该目录。
