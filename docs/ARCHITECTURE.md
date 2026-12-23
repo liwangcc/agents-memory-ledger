@@ -131,6 +131,12 @@ flowchart LR
   后面。不另插消息，也不改已经在上下文里的内容（Hermes 的提示词缓存要求这样）。
 - 这一轮之后不再调用工具的，更正留到下一条消息的召回里（上一节第 7 步）。
 
+**迟到的召回走同一条路。** 等待分两档：提示词发出前宿主钩子等多久，和多久没好才算出了问题（`turn_recall.OVERDUE`，90
+秒）。前一档到了、原因是会自己过去的（`starting`、`timeout`、`judge_paused`），这一轮照常开始，消息原文留在服务进程的
+内存里，上下文里说明召回还没好。之后这个会话的工具来问 `/v1/updates` 时，精排已经就绪就当场查，结果放进 `notice`；
+没就绪就什么也不说，不占工具的时间。每个会话只留最近一条，新消息的召回会顶掉它，「继续」这类不检索的不会；同时跑几个
+工具也只查一次；子代理的工具拿不到。到了后一档还没好，告诉模型召回失败、请用户运行 `doctor`。一个工具都没调用的轮次收不到。
+
 语义提供器通过传输接口和本次召回的观察器记下这一轮发了
 什么请求、精排最后怎样：运行了、这条消息没有它要读的、失败后暂停中而这条消息本来要它、侧车没就绪、侧车
 没有精排模型、请求或应答用不了。`stages` 和 `degraded_reason` 从这份记录得出，不靠推测。
@@ -250,7 +256,7 @@ flowchart LR
 | `POST` | `/v1/sessions/heartbeat` | `X-Agent-Instance` | 保活 |
 | `DELETE` | `/v1/sessions/{instance_id}` | | 正常退出 |
 | `POST` | `/v1/recall` | `X-Agent-Id` | `{prompt, session_id, source?, prefiltered?, turn_id?}` → `{context, block, fact_ids, facts, count, indicator, reminded, recall_id, degraded, degraded_reason, stages}`，`indicator` 是给人看的一行（条数和前三条事实的名字，没召回到时为空），适配器放进宿主显示给用户的通道，不放进模型上下文；`reminded` 说这次有没有加「该存」的提醒、由谁触发（`words` 词表、`meaning` 语义比对、`decision` 配置里指定的决策模型、空为没有）；运行中插进来的话另有 `steered: true`，`source` 是 `person`、`unverified`（或不写，按 `recall.unverified_turns`）、`explicit` 以外的值时不检索、另有 `refused: "source"`（见「一次召回」第 1 步）。请求里带 `max_facts` 或 `max_tokens` 返回 400 |
-| `POST` | `/v1/updates` | `X-Agent-Id` | `{session_id, turn_id?, wrote?}` → `{notice, fact_ids}`：这个会话最近几条消息召回的、或用工具读到的事实里，之后被改过的（见「任务中途的更正」）；`wrote` 是刚才那个工具写过的文件 |
+| `POST` | `/v1/updates` | `X-Agent-Id` | `{session_id, turn_id?, wrote?}` → `{notice, fact_ids}`：这个会话最近几条消息召回的、或用工具读到的事实里，之后被改过的，和这条消息迟到的召回（见「任务中途的更正」）；`wrote` 是刚才那个工具写过的文件 |
 | `GET` | `/v1/system-prompt` | | 引擎给模型的记忆说明 |
 | `GET` | `/v1/tools` | | 引擎的工具定义 |
 | `POST` | `/v1/tools/call` | `X-Agent-Id` | `{tool, args, session_id?}` → `{result}` |

@@ -374,6 +374,24 @@ def test_a_judge_answer_of_no_use_is_a_failure_and_a_pause_counts_only_with_work
         sidecar.close()
 
 
+def test_a_late_recall_joins_the_turn_there_is(tmp_path):
+    memory, sidecar, fact = semantic_memory(tmp_path, judge=True)
+    try:
+        sidecar.answers["/judge"] = {"facts": None}
+        memory.recall(BY_WORDS, agent="codex", session_id="a", source="person", turn_id="1")
+        del sidecar.answers["/judge"]
+        memory.provider._judge_paused = 0
+        memory._read["codex:a"] = 7
+        child = memory.recall(BY_WORDS, agent="codex", session_id="a", source="person", turn_id="child", late=True)
+        assert child["refused"] == "turn" and not child["fact_ids"]
+        late = memory.recall(BY_WORDS, agent="codex", session_id="a", source="person", turn_id="1", late=True)
+        assert late["fact_ids"] == [fact] and memory._read["codex:a"] == 7, late
+        assert memory._sessions.history["codex:a"] == [[fact]]  # the message's own turn, not another
+    finally:
+        memory.close()
+        sidecar.close()
+
+
 def test_the_index_is_brought_up_before_the_judge_reads_it(tmp_path):
     """The judge ranks the index as it is: a fact written a moment ago is indexed first, and an index that still
     lacks facts is said."""

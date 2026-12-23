@@ -177,12 +177,14 @@ class Memory:
     # -- recall before a turn -----------------------------------------------------------------------------------
 
     def recall(self, prompt: str, *, agent: str, session_id: str, source: str, skip_trivial: bool = True,
-               turn_id: str = "") -> dict:
+               turn_id: str = "", late: bool = False) -> dict:
         """Return context for a new message, with lexical fallback if the sidecar fails.
 
         Person and accepted unverified messages open turns. Repeated turn IDs count as steering.
         Explicit reads leave the current turn and its read budget alone. Background turns are refused
         and cannot consume the foreground turn's updates. See _recall_begins for the source checks.
+        *late*: the session's latest message again, whose recall could not be done before its turn began. The turn and
+        its read budget stay, what is found joins it. Refused to a tool of another turn (*turn_id*, a subagent's).
         """
         key = f"{quote(agent, safe='')}:{session_id}"
         person = source in ("person", "unverified")
@@ -193,7 +195,13 @@ class Memory:
                 return nothing()  # an injected message alone does not open a turn or consume a turn id
         with self._access.recall(key) as first:
             with self._lock:
-                begun = self._recall_begins(prompt, key, source, person, skip_trivial, turn_id, first)
+                if late:
+                    self._sessions.touch(key)
+                    if self._sessions.other_turn(key, turn_id):
+                        return {**nothing(), "refused": "turn"}
+                    if self._sessions.history.get(key):
+                        self._sessions.opened.add(key)  # Turns.keep: what is found fills the turn there is
+                begun = None if late else self._recall_begins(prompt, key, source, person, skip_trivial, turn_id, first)
                 if begun is not None:
                     if not begun.get("steered") and (person or turn_id):
                         self._sessions.checkpoint(key)
@@ -206,7 +214,8 @@ class Memory:
             provider = self.provider
             watch = _Watch(self._lacking)
             with provider.observing(watch, waiting=self._access.waiting, session_id=key):
-                provider.on_turn_start(0, query)
+                if not late:
+                    provider.on_turn_start(0, query)
                 provider.restore_window(key, self._sessions.repeats.get(key))
                 block = provider.prefetch(query, session_id=key, lexical_only=protected, wide=not person, message=prompt)
             with self._lock:

@@ -235,9 +235,21 @@ def test_a_recall_waits_for_a_loading_judge_and_says_when_it_did_not_read(data, 
     assert "still loading" in pushed["context"] == pushed["block"] and "still loading" in pushed["indicator"]
     _, searched = recall("explicit", 0, "e")
     assert searched["count"] == 1 and "did not check this search" in searched["context"], searched
+
+    def after_a_tool(session):
+        return client.call(service, "POST", "/v1/updates", {"session_id": session}, agent="t")[1]
+
+    recall("person", 0, "late"), recall("person", 0, "moved on")
+    assert after_a_tool("late") == {"notice": "", "fact_ids": []}  # still loading, and the tool is not held up
     _, waited = recall("person", 20, "s")
     assert waited["count"] == 1 and waited["stages"]["judge"] == "ran" and not waited["degraded"], waited
     assert "[Memory] " not in waited["context"]
+    # the messages whose turns began without it: theirs comes with the next tool, once
+    told = after_a_tool("late")
+    assert "is ready" in told["notice"] and "beside the garden gate" in told["notice"] and len(told["fact_ids"]) == 1, told
+    assert after_a_tool("late") == after_a_tool("s") == {"notice": "", "fact_ids": []}
+    recall("person", 0, "moved on")  # a new message's own recall takes the old one's place
+    assert after_a_tool("moved on")["notice"] == ""
 
 
 def test_new_facts_are_indexed_between_requests(data, monkeypatch):

@@ -437,7 +437,8 @@ HTTP 方式的 MCP 接入是预留能力，没有做。
 3. 按返回的间隔 `POST /v1/sessions/heartbeat`；收到 `404 unknown_session` 或 `401` 就从第 1 步重来。
 4. 用户消息提交前 `POST /v1/recall`，把返回的 `context` 放进模型请求。失败或超时就不放，照常继续。宿主能担保
    这一轮是一个人新发的消息时写 `source: "person"`，认得出是后台的写别的值（服务不检索），说不清的写 `unverified`
-   （按 `recall.unverified_turns`）；让模型主动查的工具写 `source: "explicit"`。
+   （按 `recall.unverified_turns`）；让模型主动查的工具写 `source: "explicit"`。每次工具调用之后 `POST /v1/updates`，
+   把 `notice` 接在工具结果后面：事实的更正和没赶上的召回都从这里来。
 5. 把 `GET /v1/tools` 返回的工具交给模型，调用时 `POST /v1/tools/call`。
 6. 收到 `409 approval_required`：`POST /v1/approvals/preview`，把 `message` 显示给人，同意后
    `POST /v1/approvals/execute`。不同意就告诉模型没有获批、不要重试。其他错误把 `message` 原样交给模型：

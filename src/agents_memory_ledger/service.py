@@ -83,6 +83,7 @@ class Service:
         self.on_stop = lambda: None
         self.models = None  # the sidecar process this service started, if it runs one
         self.semantic = {"state": "off"}  # sidecar.state() as look() last saw it
+        self.late = turn_recall.Late()
         self._indexed = None  # the index counts look() last asked the sidecar to catch up from
         self._guard = threading.Lock()
         self._active = time.monotonic()
@@ -292,8 +293,9 @@ class Service:
         found = nothing()
         # prefiltered: the host already left out greetings and bare confirmations by its own rule (Hermes does)
         skip = self.config.values["recall"]["trivial_prompts"] == "skip" and data.get("prefiltered") is not True
+        asks = bool(prompt.strip()) and not (skip and is_trivial(prompt))
         if self.config.values["recall"]["enabled"]:
-            if source in ("person", "unverified", "explicit") and prompt.strip() and not (skip and is_trivial(prompt)):
+            if source in ("person", "unverified", "explicit") and asks:
                 self._await_judge(data.get("wait", LOAD_WAIT))
             try:
                 found = self.memory.recall(prompt, agent=request["agent"], session_id=session, source=source,
@@ -306,8 +308,14 @@ class Service:
         if (found["degraded_reason"] == "unavailable"
                 and self.semantic["state"] in ("starting", "failed", "foreign", "incompatible")):
             found["degraded_reason"] = self.semantic["state"]  # why it is unavailable
-        if found["stages"]["judge"] == "failed" or found["degraded_reason"] == "error":
-            model, person = turn_recall.told(found["degraded_reason"], host.get_language(), source == "explicit")
+        failed = found["stages"]["judge"] == "failed" or found["degraded_reason"] == "error"
+        late = failed and source in ("person", "unverified") and found["degraded_reason"] in turn_recall.WAITS
+        if late:
+            self.late.hold((request["agent"], session), prompt)
+        elif source in ("person", "unverified") and asks and not found.get("steered"):
+            self.late.drop((request["agent"], session))  # a new message; a bare "go on" leaves the last one's
+        if failed:
+            model, person = turn_recall.told(found["degraded_reason"], host.get_language(), source == "explicit", late)
             found.update({key: "\n\n".join(filter(None, [found[key], model])) for key in ("context", "block")},
                          indicator=person)
         # reminded, and the added lines of _call: the diagnostics' saving counts start over with every run of the service
@@ -326,12 +334,28 @@ class Service:
         wrote = request["data"].get("wrote", [])  # the files that tool wrote, where the host's hook says (client.wrote)
         if not isinstance(wrote, list) or not all(isinstance(path, str) and len(path) <= 1024 for path in wrote):
             raise Refused("invalid", "wrote must be a list of file paths.")
-        found = self.memory.updates(agent=request["agent"], session_id=self._text(request["data"], "session_id", 128),
-                                    turn_id=self._text(request["data"], "turn_id", 128, required=False),
-                                    wrote=wrote[:16])
+        agent, session = request["agent"], self._text(request["data"], "session_id", 128)
+        turn = self._text(request["data"], "turn_id", 128, required=False)
+        found = self.memory.updates(agent=agent, session_id=session, turn_id=turn, wrote=wrote[:16])
         if found["fact_ids"]:
-            LOG.info("updates agent=%s count=%d", _log_agent(request["agent"]), len(found["fact_ids"]))
+            LOG.info("updates agent=%s count=%d", _log_agent(agent), len(found["fact_ids"]))
+        late = self.late.look((agent, session), self.semantic["state"] == "starting",
+                              lambda prompt: self._recall_late(prompt, agent, session, turn))
+        if late:
+            LOG.info("late recall agent=%s count=%d degraded=%s", _log_agent(agent), late["count"],
+                     late["degraded_reason"] or "no")
+            found = {"notice": "\n\n".join(filter(None, [found["notice"], turn_recall.arrived(late, host.get_language())])),
+                     "fact_ids": list(dict.fromkeys([*found["fact_ids"], *late["fact_ids"]]))}
         return found
+
+    def _recall_late(self, prompt: str, agent: str, session: str, turn: str) -> dict:
+        try:
+            return self.memory.recall(prompt, agent=agent, session_id=session, source="person", turn_id=turn, late=True)
+        except sqlite3.DatabaseError:
+            raise
+        except Exception as exc:  # noqa: BLE001 - as _recall's: the tool's result goes on without it
+            LOG.warning("late recall failed (%s)", lifecycle.failed(exc))
+            return {**nothing(), "degraded": True, "degraded_reason": "error"}
 
     def _tools(self, _request: dict) -> dict:
         return {"tools": self.memory.tool_schemas()}
