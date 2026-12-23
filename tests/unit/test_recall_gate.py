@@ -5,6 +5,7 @@ user's recall nothing and leave the session as it was; a read the model or the u
 the engine's prefetch) as well as the service's counts. Synthetic facts in a temporary store."""
 import pytest
 
+from agents_memory_ledger import when
 from agents_memory_ledger.core import nothing
 from conftest import versions
 
@@ -158,7 +159,7 @@ def test_after_a_background_turn_the_next_persons_message_goes_by_the_usual_rule
     assert "error" not in write(memory, "codex", action="change", fact_id=umbrella, content="The red umbrella is in the car.")
     found = recall(memory, MEETING, "person")
     assert found["fact_ids"] == [meeting] and "in the car" in found["block"]
-    assert [query for query, _ in searches] == [UMBRELLA, MEETING] and watched(memory) == [umbrella, meeting]
+    assert [query for query, _ in searches] == [UMBRELLA, when.dated(MEETING)] and watched(memory) == [umbrella, meeting]
 
 
 def test_a_short_reply_of_a_person_recalls_nothing_and_keeps_the_facts_in_context(memory, searches):
