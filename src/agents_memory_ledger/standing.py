@@ -8,7 +8,9 @@ stated, and a person is asked each time: these lines are followed, not weighed a
 unseen. A model changes or removes none; that is the user's.
 
 An agent is shown it with the first message of a session, again when it changed, and again every REFRESH messages (a
-long session's context is summarised, and what was said at its start goes). Hermes takes it into its system prompt."""
+long session's context is summarised, and what was said at its start goes). What it was shown before stays in its
+context, so the text says that it replaces that, and a session is told once when the user emptied it. Hermes takes it
+into its system prompt."""
 from __future__ import annotations
 
 import hashlib
@@ -20,7 +22,9 @@ LIMIT = 1375  # characters in all: as many as Hermes' USER.md, about 500 tokens 
 LINE = 200  # characters of one entry a model adds
 REFRESH = 30  # messages of a session after which it is shown again
 ACTION = "standing"  # fact_store's action that adds a line
-_HEAD = "[Standing memory: what the user set for every session. Follow it unless the user says otherwise now.]"
+_HEAD = ("[Standing memory: what the user set for every session. These lines replace any shown earlier. Follow them "
+         "unless the user says otherwise now.]")
+_CLEARED = "[Standing memory: the user emptied it. The lines shown earlier in this session no longer hold.]"
 # standing_shown: the text a session was last shown (its digest), and its messages since
 _SCHEMA = ("CREATE TABLE IF NOT EXISTS standing_shown (session TEXT PRIMARY KEY, digest TEXT NOT NULL, "
            "turns INTEGER NOT NULL DEFAULT 0, at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)")
@@ -79,20 +83,20 @@ class Standing:
 
     def due(self, session: str) -> str:
         """What to show session *session* with this message: the standing memory when it has not seen it as it is
-        now, or not for REFRESH messages; else ""."""
+        now, or not for REFRESH messages; that it was emptied, once, when it had been shown lines; else ""."""
         block = self.block()
-        if not block:
-            return ""
         digest = hashlib.sha256(block.encode("utf-8")).hexdigest()[:16]
         with self._store._tx():
             seen = self._store.read("SELECT digest, turns FROM standing_shown WHERE session = ?", (session,))
+            if not block and (not seen or seen[0]["digest"] == digest):
+                return ""
             if seen and seen[0]["digest"] == digest and seen[0]["turns"] + 1 < REFRESH:
                 self._store.write_display_counter("UPDATE standing_shown SET turns = turns + 1 WHERE session = ?",
                                                   (session,))
                 return ""
             self._store.write_display_counter(
                 "INSERT OR REPLACE INTO standing_shown (session, digest, turns) VALUES (?, ?, 0)", (session, digest))
-        return block
+        return block or _CLEARED
 
     def problem(self, name: str, args: dict) -> str | None:
         """Why a model's line cannot be added, or None."""

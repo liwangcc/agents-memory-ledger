@@ -72,6 +72,20 @@ def test_every_session_is_shown_it_once_and_again_when_it_changed(memory, monkey
     assert memory.standing()["text"] == ENGLISH  # too long: nothing was written
 
 
+def test_a_session_is_told_when_lines_it_was_shown_no_longer_hold(memory):
+    """What a session was shown stays in its context: a line the user took out must not go on being followed."""
+    memory.standing(f"{ENGLISH}\nAnswer in Chinese.")
+    said(memory, session="a")
+    memory.standing(ENGLISH)
+    assert "replace any shown earlier" in said(memory, session="a")
+    memory.standing("")
+    assert said(memory, session="a").startswith(standing._CLEARED)
+    assert standing._CLEARED not in said(memory, session="a")  # once
+    assert standing._CLEARED not in said(memory, session="b")  # it was shown nothing to take back
+    memory.standing(ENGLISH)
+    assert HEAD in said(memory, session="a") and HEAD in said(memory, session="b")
+
+
 def test_standing_display_does_not_expire_fact_caches(memory):
     memory.standing(ENGLISH)
     store = memory.provider.store

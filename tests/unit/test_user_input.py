@@ -19,6 +19,7 @@ INJECT = "The following system message was injected by a PreInvocation hook: "
     "[The user sent a text document: 'example'. It is saved at: some_path]",
     "<system-reminder>记住这个</system-reminder>",
     INJECT + standing._HEAD + "\n- 记住这条常驻规则",
+    standing._CLEARED,
     "反：" + INJECT + core._NOTE + "\n\n## Holographic Memory (stored facts)\n- #6 [0.5] 记住",
     "[Memory] Saving reminder for the current user message.",
 ])
