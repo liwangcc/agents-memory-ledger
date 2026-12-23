@@ -343,10 +343,11 @@ def test_a_sidecar_that_changes_hands_is_not_a_slow_reranker(data, tmp_path, mon
     from agents_memory_ledger import doctor, sidecar
 
     url, _ = managed(data, reranker=True)
-    monkeypatch.setenv("FAKE_SIDECAR_FOREIGN_AFTER", "5")  # each of the two adds below asks once, then the three
+    monkeypatch.setenv("FAKE_SIDECAR_FOREIGN_AFTER", "5")  # two lookups by the adds below, then the doctor's three
     service = client.ensure(data)
     semantic(service, "ready")
-    remember(service, 2)
+    while sidecar.health(url)["asked"].get("/candidates", 0) < 2:
+        remember(service, 1)  # an add asks once, or not at all when a busy machine keeps it from the sidecar for 0.5 s
     found = doctor.examine(data, tmp_path / "no-codex", tmp_path / "no-hermes")["findings"]
     models = [f for f in found if f["check"].startswith("models")]
     assert [(f["check"], f["level"]) for f in models] == [("models.speed", "info"), ("models.embedding", "warning")]
