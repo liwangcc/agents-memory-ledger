@@ -41,8 +41,12 @@ results/labeler-pilot-20261217/blind-*/
 results/old-label-audit-20261218/blind-*/
 # new-data cross-check: drafts handed to the other writer, deleted after merge
 training/recall/new-20261218/blind-*/
+# reminder messages: batches handed to the DeepSeek checker, deleted after merge
+training/keeping/messages-20261222/blind-*/
 # R-A3: question text while Gemini writes, moved to the keeper and deleted after each step
 results/recall-acceptance-20261218/private/
+# K-A7: the same while Gemini writes
+results/keeping-acceptance-20261223/private/
 # video work stays on this machine
 /video/
 # rebuilt by results/recall-full-20261215/bundle.py; holds copies of the tracked adapters
