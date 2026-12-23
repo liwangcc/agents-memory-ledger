@@ -1,0 +1,55 @@
+{
+ "deepseek checks gpt-3": {
+  "exam_right": 30,
+  "exam_misses_by_batch": {},
+  "batches_to_redo": [],
+  "kept": 202,
+  "n": 215,
+  "strata": {
+   "plain/yes": {
+    "n": 30,
+    "kept": 30
+   },
+   "plain/no": {
+    "n": 30,
+    "kept": 30
+   },
+   "conditional/yes": {
+    "n": 20,
+    "kept": 20
+   },
+   "conditional/no": {
+    "n": 20,
+    "kept": 20
+   },
+   "general/yes": {
+    "n": 20,
+    "kept": 20
+   },
+   "general/no": {
+    "n": 20,
+    "kept": 20
+   },
+   "term/yes": {
+    "n": 15,
+    "kept": 15
+   },
+   "term/no": {
+    "n": 15,
+    "kept": 12
+   },
+   "twohop/bridge": {
+    "n": 15,
+    "kept": 7
+   },
+   "twohop/fact": {
+    "n": 15,
+    "kept": 15
+   },
+   "twohop/other": {
+    "n": 15,
+    "kept": 13
+   }
+  }
+ }
+}

@@ -1,7 +1,7 @@
 """Cross-check of the writers' drafts: GPT judges Qwen's pairs and Qwen judges GPT's, blind, with the rule from the
 labeler pilot (writer YES kept unless the checker says NO; writer NO kept only on NO). Each batch carries pilot exams.
 
-    python crosscheck.py build  <memory dir> [run]    # run: pilot (default) | r2 (Qwen checks gpt-2); blind-check-<checker>/ here; key in <memory dir>/label-audit/new/
+    python crosscheck.py build  <memory dir> [run]    # run: pilot (default) | r2 (Qwen checks gpt-2) | r3, r4 (DeepSeek checks gpt-3, gpt-4); blind-check-<checker>/ here; key in <memory dir>/label-audit/new/
     python crosscheck.py merge  <memory dir> <checker>
     python crosscheck.py report <memory dir>          # crosscheck-summary.json here; review sheet in the keeper's dir
     python crosscheck.py spot   <memory dir>          # blind-spot/: 20 pairs both rules kept (5 probe + 15), for Fable to measure
@@ -21,7 +21,9 @@ import audit  # noqa: E402  exams, layout, kept, text, SYSTEM
 from agents_memory_ledger.engine.semantic.judged_recall import two_hop_query  # noqa: E402
 
 ROUNDS = {"pilot": ({"gpt": "qwen", "qwen": "gpt"}, 4, 2),  # run: ({checker: writer file}, batches, exam stride)
-          "r2": ({"qwen": "gpt-2"}, 10, 1)}
+          "r2": ({"qwen": "gpt-2"}, 10, 1),
+          # the long-fact batches (WRITER-LONG.md). Since 2026-12-20 the reviewer of training data is DeepSeek
+          "r3": ({"deepseek": "gpt-3"}, 3, 1), "r4": ({"deepseek": "gpt-4"}, 10, 1)}
 CHECKS = ROUNDS["pilot"][0]  # spot() samples the pilot round
 
 

@@ -1,0 +1,150 @@
+{
+ "date": "2026-12-21",
+ "checker": "DeepSeek 1214 in Qoder, blind, 30 of 30 planted exams right in each round",
+ "rule": "writer YES is kept unless the checker says NO; writer NO is kept only when the checker also says NO",
+ "user_ruling": "The 32 two-hop first steps the checker rejected stay YES: the user read 9 of them and judged all 9 YES, and the question in each names a role only, so the second step cannot be found without the first. The other 18 pairs are left out of training.",
+ "kept_against_checker": [
+  "G586/bridge",
+  "G587/bridge",
+  "G591/bridge",
+  "G593/bridge",
+  "G594/bridge",
+  "G597/bridge",
+  "G598/bridge",
+  "G600/bridge",
+  "G607/bridge",
+  "G610/bridge",
+  "G647/bridge",
+  "G674/bridge",
+  "G679/bridge",
+  "G710/bridge",
+  "G717/bridge",
+  "G734/bridge",
+  "G739/bridge",
+  "G770/bridge",
+  "G776/bridge",
+  "G809/bridge",
+  "G830/bridge",
+  "G840/bridge",
+  "G853/bridge",
+  "G859/bridge",
+  "G893/bridge",
+  "G906/bridge",
+  "G925/bridge",
+  "G954/bridge",
+  "G969/bridge",
+  "G975/bridge",
+  "G984/bridge",
+  "G995/bridge"
+ ],
+ "left_out": [
+  {
+   "ref": "G571/no",
+   "stratum": "term/no",
+   "writer": "NO",
+   "checker": "YES"
+  },
+  {
+   "ref": "G574/no",
+   "stratum": "term/no",
+   "writer": "NO",
+   "checker": "YES"
+  },
+  {
+   "ref": "G583/no",
+   "stratum": "term/no",
+   "writer": "NO",
+   "checker": "YES"
+  },
+  {
+   "ref": "G589/other",
+   "stratum": "twohop/other",
+   "writer": "NO",
+   "checker": "YES"
+  },
+  {
+   "ref": "G598/other",
+   "stratum": "twohop/other",
+   "writer": "NO",
+   "checker": "YES"
+  },
+  {
+   "ref": "G643/no",
+   "stratum": "general/no",
+   "writer": "NO",
+   "checker": "YES"
+  },
+  {
+   "ref": "G711/no",
+   "stratum": "term/no",
+   "writer": "NO",
+   "checker": "YES"
+  },
+  {
+   "ref": "G729/yes",
+   "stratum": "term/yes",
+   "writer": "YES",
+   "checker": "NO"
+  },
+  {
+   "ref": "G765/no",
+   "stratum": "term/no",
+   "writer": "NO",
+   "checker": "YES"
+  },
+  {
+   "ref": "G778/no",
+   "stratum": "term/no",
+   "writer": "NO",
+   "checker": "YES"
+  },
+  {
+   "ref": "G795/no",
+   "stratum": "term/no",
+   "writer": "NO",
+   "checker": "YES"
+  },
+  {
+   "ref": "G808/no",
+   "stratum": "term/no",
+   "writer": "NO",
+   "checker": "YES"
+  },
+  {
+   "ref": "G881/no",
+   "stratum": "term/no",
+   "writer": "NO",
+   "checker": "YES"
+  },
+  {
+   "ref": "G889/no",
+   "stratum": "term/no",
+   "writer": "NO",
+   "checker": "YES"
+  },
+  {
+   "ref": "G915/no",
+   "stratum": "term/no",
+   "writer": "NO",
+   "checker": "YES"
+  },
+  {
+   "ref": "G965/no",
+   "stratum": "plain/no",
+   "writer": "NO",
+   "checker": "YES"
+  },
+  {
+   "ref": "G978/no",
+   "stratum": "term/no",
+   "writer": "NO",
+   "checker": "YES"
+  },
+  {
+   "ref": "G990/other",
+   "stratum": "twohop/other",
+   "writer": "NO",
+   "checker": "UNCERTAIN"
+  }
+ ]
+}
