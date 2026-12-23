@@ -84,6 +84,20 @@ def test_microbatches_keep_order_and_padding(server):
         assert batches == [(n, width) for n in expected]
 
 
+def test_a_pair_left_alone_in_its_batch_is_read_without_its_padding(server):
+    """Transformers 5.8 masks no padding in a batch of one: the last of 45 pairs read -6.25 for -8.42."""
+    torch = pytest.importorskip("torch")
+    given = []
+
+    def forward(input_ids, attention_mask, use_cache, logits_to_keep):
+        given.append((input_ids.tolist(), attention_mask.tolist()))
+        return SimpleNamespace(logits=input_ids[:, -1:, None])
+
+    ids = torch.tensor([[0, 5, 6], [7, 8, 9], [0, 0, 4]])  # padded on the left
+    server._last_logits(forward, dict(input_ids=ids, attention_mask=(ids > 0).long()), "cpu", 2)
+    assert given == [([[0, 5, 6], [7, 8, 9]], [[0, 1, 1], [1, 1, 1]]), ([[4]], [[1]])]
+
+
 def test_int8_keeps_per_channel_scales_and_unquantized_lora():
     torch = pytest.importorskip("torch")
     m = module("instinct")

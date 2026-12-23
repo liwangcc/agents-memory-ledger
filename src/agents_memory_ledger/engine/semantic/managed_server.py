@@ -293,7 +293,11 @@ def _last_logits(model, enc, dev, window):
     with torch.inference_mode():
         outputs = []
         for i in range(0, count, step):
-            batch = {k: v[i:i + step].to(dev) for k, v in enc.items()}
+            batch = {k: v[i:i + step] for k, v in enc.items()}
+            if len(batch["attention_mask"]) == 1:  # Transformers 5.8 lets the padding of a lone row into the reading
+                real = int(batch["attention_mask"].sum())
+                batch = {k: v[:, -real:] for k, v in batch.items()}
+            batch = {k: v.to(dev) for k, v in batch.items()}
             outputs.append(model(**batch, use_cache=False, logits_to_keep=1).logits[:, -1].float())
         return outputs[0] if len(outputs) == 1 else torch.cat(outputs)
 
