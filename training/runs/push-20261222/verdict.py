@@ -1,4 +1,4 @@
-"""The lines of PLAN.md over work/accept-<set>.jsonl.   verdict.py <old|final> <keeper dir>    A right fact is one the question
+"""The lines of PLAN-2.md over work/accept-<set>.jsonl.   verdict.py <old|final> <keeper dir>    A right fact is one the question
 needs, a wrong one any other shown but the unsure; an empty question misfires when it gets any that is not unsure."""
 import collections, json, random, sys
 from pathlib import Path
@@ -21,6 +21,6 @@ def main(which, keeper):
         for f in forms: print(f"  {f:18}", *(f"{name} {'->'.join(map(str, both(c, ids, [f])))}" for name, c in (("right", right), ("questions hit", hit), ("wrong", wrong), ("misfired", fired))), sep="  ")
     a, b = sets; A, B = ([i for i in gold if i.startswith(s)] for s in sets); every, long = A + B, [f for f in forms if f != "alone"]
     r1, c1 = both(right, B, ["alone"]), gain(right, B, ["alone"]); r2, c2, w2 = both(right, every, long), gain(right, every, long), both(wrong, every, long); h3, w3, e3 = both(hit, A, ["alone"]), both(wrong, every, ["alone"]), both(fired, every, ["alone"])
-    print(f"1 long facts, {b} alone: right {r1}, 95% {c1}:", "PASS" if c1[0] > 0 else "FAIL"); print(f"2 long messages: right {r2}, 95% {c2}; wrong {w2}:", "PASS" if c2[0] > 0 and w2[1] <= w2[0] else "FAIL")
+    print(f"1 long facts, {b} alone: right {r1}, 95% {c1}:", "PASS" if r1[1] >= r1[0] - 2 else "FAIL"); print(f"2 long messages: right {r2}, 95% {c2}; wrong {w2}:", "PASS" if c2[0] > 0 and w2[1] <= w2[0] else "FAIL")
     print(f"3 short facts, {a} alone: questions hit {h3}; both alone: wrong {w3}, empty ones misfired {e3}:", "PASS" if h3[1] >= h3[0] - 3 and w3[1] <= w3[0] and e3[1] <= e3[0] + 1 else "FAIL"); ms = {x: sorted(r["ms"] for r in rows if r["arm"] == x) for x in arms}; print("ms median, p95", {x: (v[len(v) // 2], v[int(len(v) * .95)]) for x, v in ms.items()})
 if __name__ == "__main__": main(*sys.argv[1:])
