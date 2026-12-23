@@ -17,15 +17,17 @@ def main(sets, *names):
     tick = time.time(); os.environ.update(SEMANTIC_DB=str(Path(tempfile.mkdtemp()) / "none.db"), SEMANTIC_STORE_ID="x", SEMANTIC_CACHE=tempfile.mkdtemp(), SEMANTIC_LOG="", SEMANTIC_DEVICE="cuda",
         SEMANTIC_JUDGE_PROFILE="instinct-2b-int8", SEMANTIC_JUDGE_MODEL=str(bench.I2B), SEMANTIC_JUDGE_ADAPTER=str(bench.ADAPTER), SEMANTIC_WIDE_HS="")
     import managed_server as server
-    server.STATE.update(device="cuda"); server.load_judge(); model = server.STATE["judge"][1]; server.STATE["window"] = 16
+    server.STATE.update(device="cuda"); server.load_judge(); model = server.STATE["judge"][1]; server.STATE["window"] = 6; import torch; torch.cuda.set_per_process_memory_fraction(.62)  # 16 at once filled the card and pushed the computer out of memory
     for name in names:
-        name, _, path = name.partition("="); w = load_file(str(path or bench.ADAPTER))
+        name, _, path = name.partition("="); todo_sets = [x for x in sets.split(",") if not (H / f"work/scores-{x}-{name}.json").exists()]  # goes on where it was stopped
+        if not todo_sets: continue
+        w = load_file(str(path or bench.ADAPTER))
         for i, projection in enumerate(model.recall_projections):
             key = f"model.layers.{i // 3}.mlp.{('gate_proj', 'up_proj', 'down_proj')[i % 3]}"; projection.a.copy_(w[f"{key}.lora_A.weight"].to(projection.a)); projection.b.copy_(w[f"{key}.lora_B.weight"].to(projection.b))
-        for which in sets.split(","):
+        for which in todo_sets:
             t = time.time(); todo = pairs(which); texts = [server.pair_prefix(server._JUDGE_HEAD, server._JUDGE_READINGS["strict"], q) + d + server._JUDGE_TAIL for q, d in todo]; order = sorted(range(len(todo)), key=lambda i: len(texts[i])); got = [None] * len(todo)
-            for at in range(0, len(order), 32):
-                for i, v in zip(order[at:at + 32], server._judge_whole([texts[i] for i in order[at:at + 32]])): got[i] = round(v, 5)
+            for at in range(0, len(order), 24):
+                for i, v in zip(order[at:at + 24], server._judge_whole([texts[i] for i in order[at:at + 24]])): got[i] = round(v, 5)
             (H / f"work/scores-{which}-{name}.json").write_text(json.dumps(got), encoding="utf-8"); print(which, name, len(todo), "pairs", round(time.time() - t), "s | since start", round(time.time() - tick), flush=True)
     os._exit(0)
 if __name__ == "__main__": main(*sys.argv[1:])
