@@ -1,0 +1,65 @@
+{
+ "rule": "char 5-gram Jaccard >= 0.6 after NFKC, casefold, single spaces",
+ "workspaces": {
+  "W1": [],
+  "W2": [],
+  "W3": [],
+  "W4": []
+ },
+ "sentences": 360,
+ "between_workspaces": 0,
+ "against_training": {
+  "files": 568,
+  "near_duplicates": 0,
+  "highest": 0.1871
+ },
+ "against_T-A1": {
+  "near_duplicates": 0,
+  "highest": 0.0966
+ },
+ "against_T-A2": {
+  "near_duplicates": 0,
+  "highest": 0.0979
+ },
+ "against_R-A1": {
+  "near_duplicates": 0,
+  "highest": 0.1472
+ },
+ "against_R-A2": {
+  "near_duplicates": 0,
+  "highest": 0.1129
+ },
+ "against_R-A3": {
+  "near_duplicates": 0,
+  "highest": 0.1587
+ },
+ "against_L-A1": {
+  "near_duplicates": 0,
+  "highest": 0.0947
+ },
+ "against_challenge.py": {
+  "near_duplicates": 0,
+  "highest": 0.0541
+ },
+ "against_controls.json": {
+  "near_duplicates": 0,
+  "highest": 0.0517
+ },
+ "against_fixtures.json": {
+  "near_duplicates": 0,
+  "highest": 0.1302
+ },
+ "against_rehearsal.json": {
+  "near_duplicates": 0,
+  "highest": 0.0583
+ },
+ "against_probes.json": {
+  "near_duplicates": 0,
+  "highest": 0.0735
+ },
+ "keywords_in_questions": {
+  "questions": 96,
+  "holding_a_target_keyword": 0
+ },
+ "clean": true
+}

@@ -53,4 +53,6 @@ R-A3 仍然干净，短事实照旧用它。这一份只补长度。
 
 ## 状态
 
-- 2026-12-21：规格写好。第一步任务书 [TASK-A.md](TASK-A.md)、检查脚本 [check_design.py](check_design.py)。B 到 E 的任务书和脚本等第一步交回后照 R-A3 的改。
+- 2026-12-21：规格写好。第一步任务书 [TASK-A.md](TASK-A.md)、检查脚本 [check_design.py](check_design.py)。
+- 2026-12-21：第一步（设计）交回，4 个工作区格式和长度检查全过，已移进保管目录。240 条事实的长度：各区中位 226 到 312 个字符，最长 393。查重（[dedupe_designs.py](dedupe_designs.py)）：工作区之间 0，对 `training/recall/` 下 568 个文件 0（最高 0.15），对 T-A1、T-A2、R-A1 到 R-A3、L-A1 都是 0。第二步的输入已切好（[make_inputs.py](make_inputs.py)），任务书 [TASK-B.md](TASK-B.md)（存事实）、[TASK-C.md](TASK-C.md)（提问）。D（写查询）和 E（盲标）等这两步交回后再出。
+- 2026-12-21：B、C、D、E 四步交回并归档，用户裁决后**封存**，见 [README.md](README.md)。2026-12-23 用过了（T1 的正式验收）。
