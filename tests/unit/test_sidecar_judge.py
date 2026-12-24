@@ -333,3 +333,36 @@ def test_a_judge_this_sure_overrules_the_names(memory, monkeypatch, strict, know
     asked = "The stargazing instrument that Peter borrowed went back, where does it live now?"
     out = provider._judge_block(asked, "s", 1, [], ([], set()), {})
     assert [f["fact_id"] for f in out[0]] == ([fact] if given else [])
+
+
+@pytest.mark.parametrize("rank,best,own,known,given", [
+    (0, 7.2, -0.9, True, [1]), (0, 7.0, -0.9, True, [1, 2]),  # the closest, below 0: more than 8 behind; within 8
+    (3, 4.2, -0.9, True, [1]), (3, 4.0, -0.9, True, [1, 2]),  # given for a word it shares: more than 5 behind; within 5
+    (0, 9.0, 0.1, True, [1, 2]), (3, 9.0, 0.1, True, [1, 2]),  # its own reading carries it, however far behind
+    (0, 7.2, -0.9, False, [1, 2])])  # another judge: not measured
+def test_a_fact_needs_its_own_reading_once_another_reads_far_better(memory, rank, best, own, known, given):
+    rule = memory._engine.judged_recall
+    profile, adapter = next(iter(rule.FAR_BEHIND))
+    rows = [{"fact_id": 2, "cos": 0.8, "rank": rank, "strict": own}, {"fact_id": 1, "cos": 0.7, "rank": 1, "strict": best}]
+    ids, listed = rule.decide(rows, [], {2}, True, .55, 7, lambda _: True, profile,
+                              judge_adapter_sha256=adapter if known else "another")
+    assert sorted(ids) == given and listed == [i for i in (2,) if i not in given]  # a near miss is still listed
+
+
+@pytest.mark.parametrize("base", [[], [2]])  # found by its meaning; found by the words, in the base's block
+def test_a_fact_far_behind_is_not_given_a_turn_later_instead(memory, base):
+    """The better fact was given a turn ago and is not given again: the other is no better for that."""
+    rule = memory._engine.judged_recall
+    profile, adapter = next(iter(rule.FAR_BEHIND))
+    rows = [{"fact_id": 2, "cos": 0.8, "rank": 0, "strict": -0.5}, {"fact_id": 1, "cos": 0.7, "rank": 1, "strict": 8.0}]
+    first, later = (rule.decide(rows, base, set(), True, .55, 7, addable, profile, judge_adapter_sha256=adapter)[0]
+                    for addable in (lambda _: True, lambda fact: fact != 1))
+    assert first == [1] and later == []
+
+
+def test_a_fact_that_fell_far_behind_holds_no_place(memory):
+    """Two places: the closest fact would have taken the second on its bonus."""
+    rule = memory._engine.judged_recall
+    profile, adapter = next(iter(rule.FAR_BEHIND))
+    rows = [{"fact_id": n, "cos": 0.6, "rank": n, "strict": s} for n, s in ((0, -2.5), (1, 6.0), (2, 0.2))]
+    assert rule.decide(rows, [], set(), True, .55, 2, lambda _: True, profile, judge_adapter_sha256=adapter)[0] == [1, 2]

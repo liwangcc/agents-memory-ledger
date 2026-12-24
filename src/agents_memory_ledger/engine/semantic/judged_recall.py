@@ -38,6 +38,12 @@ _SHOW = {("instinct-2b-int8", _INSTINCT_E2): .10,
 # writers' questions, read as recorded: 86 more right facts and 7 more wrong ones (training/runs/push-rule-20261223).
 # Any other judge: not measured, the names decide.
 OVER_NAMES = {("instinct-2b-int8", _INSTINCT_E2): 3.0}
+# A fact whose own reading is below 0 is given for being the closest, or for a word it shares with the message. That
+# speaks for it while nothing reads better: with another fact more than this far above it, it is left out, also when
+# that one is not given because a turn before gave it. (The distance for the closest fact, the one for any other.)
+# Three writers' messages, read as recorded: 69 of 932 wrong facts fewer, 2 of 2,354 right ones
+# (training/runs/push-far-behind-20261224). Any other judge: not measured, nothing is left out.
+FAR_BEHIND = {("instinct-2b-int8", _INSTINCT_E2): (8.0, 5.0)}
 # Until 2026-12-12 the two closest by cosine were listed whatever the judge found, after a second (generic) reading.
 # On J-dev (recall-lora's archived scores; not yet judged on J-H) the four closest by cosine put pointers on 98 of
 # the 123 messages that need no fact and listed 21 of the 22 targets not shown. A floor of -3.5: 10 of 123, 11 of
@@ -82,8 +88,9 @@ def decide(facts: list, base: list, words: set, ask: bool, tau: float, cap: int,
     of the base's block and the closest facts, in that order; *base*: the block's ids; *words*: the ids the word stream admitted; *ask*: the
     message is worth a semantic look; *addable(fact_id)*: the base's checks for a fact it did not show (asked only
     when needed)."""
-    cut = (_SHOW.get((judge_profile, judge_adapter_sha256))
-           if isinstance(judge_profile, str) and isinstance(judge_adapter_sha256, str) else None)
+    judge = (judge_profile, judge_adapter_sha256) if (
+        isinstance(judge_profile, str) and isinstance(judge_adapter_sha256, str)) else None
+    cut = _SHOW.get(judge)
     add_cut, keep_cut = (ADD, KEEP) if cut is None else (cut, cut)
     block, room = set(base), len(base) < cap
     shown = []
@@ -99,7 +106,11 @@ def decide(facts: list, base: list, words: set, ask: bool, tau: float, cap: int,
             today = room and f.get("rank") == 0 and (f.get("cos") or 0.0) >= tau  # what recall appends unjudged
             keep = ask and (p >= add_cut or (today and p >= keep_cut)) and addable(f["fact_id"])
         if keep:
-            shown.append((p, f["fact_id"]))
+            shown.append((p, f))
+    best = max((f["strict"] for f in facts if math.isfinite(f.get("strict", math.nan))), default=0.0)
+    nearest, others = FAR_BEHIND.get(judge, (math.inf, math.inf))
+    shown = [(p, f["fact_id"]) for p, f in shown
+             if f["strict"] >= min(0.0, best - (nearest if f.get("rank") == 0 else others))]
     shown.sort(key=lambda item: -item[0])
     del shown[cap:]
     ids = [fact_id for _, fact_id in shown]
