@@ -67,7 +67,7 @@ class Int8Linear(nn.Module):
         self.register_buffer("scales", scales.bfloat16())
 
     def forward(self, x):
-        return F.linear(x, self.packed.to(x.dtype) * self.scales[:, None])
+        return F.linear(x, self.packed * self.scales.to(x.dtype)[:, None])  # one kernel unpacks: converting first took two
 
 
 class Adapted(nn.Module):

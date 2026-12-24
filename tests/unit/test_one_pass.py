@@ -59,3 +59,59 @@ def test_more_tokens_than_a_pass_holds_are_read_in_several(reader, model, monkey
     assert len(passes) > 1 and sum(passes) == len(given)
     monkeypatch.setattr(reader, "TOKENS", 10)  # shorter than one pair: read all the same, one at a time
     assert torch.allclose(reader.logits(model, given), alone(model, given), atol=2e-4)
+
+
+@pytest.mark.parametrize("groups", [
+    [texts(90, 40, 7, 64), texts(20, 12, 130), texts(140, 5, 5, 9)],  # openings of three lengths, not in order
+    [texts(65, 3), texts(64, 70), texts(63, 1, 2)], [texts(1, 1), texts(200, 31, 64, 65)],
+    [texts(33, 20, 21), texts(33, 20, 21)],  # the same group twice
+])
+def test_groups_with_openings_of_their_own_are_read_beside_each_other(reader, model, groups, monkeypatch):
+    flat = [text for group in groups for text in group]
+    passes = []
+    read = reader._read
+    monkeypatch.setattr(reader, "_read", lambda m, openings, rows: passes.append(len(openings)) or read(m, openings, rows))
+    assert torch.allclose(reader.logits(model, groups), alone(model, flat), atol=2e-4)
+    assert passes == [len(groups)]
+    for room in (150, 60, 10):  # a group goes on in the next pass, its opening again
+        monkeypatch.setattr(reader, "TOKENS", room)
+        assert torch.allclose(reader.logits(model, groups), alone(model, flat), atol=2e-4)
+    assert len(passes) > 6
+
+
+@pytest.mark.parametrize("opening", [90, 64, 2, 1])
+def test_what_every_pair_starts_with_is_read_once_for_all_requests(reader, model, opening, monkeypatch):
+    head = texts(opening, 1)[0][:opening]
+    asked = [[head + text for text in texts(own, *lengths)] for own, lengths in ((40, (7, 64, 1)), (3, (12, 70)), (1, (5, 5)))]
+    flat = [text for group in asked for text in group]
+    passes = []
+    read = reader._read
+    monkeypatch.setattr(reader, "_read", lambda m, openings, *rest: passes.append(sum(map(len, openings))) or read(m, openings, *rest))
+    reader.keep(model, head)
+    try:
+        for groups in (asked, asked[0], asked):
+            given = flat if groups is asked else groups
+            assert torch.allclose(reader.logits(model, groups), alone(model, given), atol=2e-4)
+        assert passes == [opening, 44, 40, 44]  # the kept tokens once, then what the openings have of their own
+        with monkeypatch.context() as small:
+            small.setattr(reader, "TOKENS", 60)
+            assert torch.allclose(reader.logits(model, asked), alone(model, flat), atol=2e-4)
+        others = [texts(50, 9, 20), [head + [1, 2], head + [3]]]  # one starts otherwise, one is no more than the kept tokens
+        for groups in others:
+            assert torch.allclose(reader.logits(model, groups), alone(model, groups), atol=2e-4)
+        assert passes[-2:] == [50, opening]
+    finally:
+        del model.recall_opening, model.recall_left
+
+
+def test_a_search_without_the_adapter_starts_from_a_reading_without_it(reader, model):
+    given = texts(30, 5, 9)
+    reader.keep(model, given[0][:20])
+    model.recall_projections = [torch.nn.Module()]
+    try:
+        for enabled in (True, False, True):
+            model.recall_projections[0].enabled = enabled
+            assert torch.allclose(reader.logits(model, given), alone(model, given), atol=2e-4)
+        assert set(model.recall_left) == {True, False}
+    finally:
+        del model.recall_opening, model.recall_left, model.recall_projections

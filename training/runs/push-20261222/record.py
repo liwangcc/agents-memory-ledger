@@ -56,7 +56,7 @@ def main(which, keeper):
                     def on_push(rows, base, words, ask, tau, cap, addable, *a, **k):
                         seen["whole"] = dict(ask=ask, tau=tau, cap=cap, base=[names[i] for i in base], words=[names[i] for i in words if i in names], facts=[dict(f=names[f["fact_id"]], cos=f.get("cos"), rank=f.get("rank"), ok=f["fact_id"] in base or bool(addable(f["fact_id"]))) for f in rows if "strict" in f])
                         return [], []
-                    def added(provider, message, shown, fact, fits, identity, seconds):
+                    def added(provider, message, shown, fact, fits, identity, seconds, read=None):
                         cut = pieces.split(message); ask = [p for p in cut if provider._asks(p)] if len(cut) > 1 else []; seen["pieces"] = []
                         for r in provider._sidecar("/pieces", {"queries": ask, "k": KEEP, "min_trust": provider._sem_min_trust}, seconds)["facts"] if ask else []:
                             f = fact(r["fact_id"]); seen["pieces"].append(dict(q=ask[r["query"]], f=names[r["fact_id"]], rank=r["rank"], words=bool(f and provider._retriever.relevant(ask[r["query"]], [f], provider._min_coverage)), ok=bool(f and fits(ask[r["query"]], f))))

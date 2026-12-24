@@ -83,23 +83,33 @@ def _at_commas(text: str) -> list[str]:
     return [part.strip() for part in out]
 
 
-def added(provider, message: str, shown: list, fact, fits, identity: dict, seconds: float) -> list[int]:
+def _cut(identity: dict) -> float | None:
+    return CUT.get((identity.get("judge_profile"), identity.get("judge_adapter_sha256")))
+
+
+def asked(provider, message: str, identity: dict) -> list[str]:
+    """The sentences of *message* worth a lookup of their own, for the judge of *identity*."""
+    sentences = split(message) if _cut(identity) is not None else []
+    return [s for s in sentences if provider._asks(s)] if len(sentences) > 1 else []
+
+
+def added(provider, message: str, shown: list, fact, fits, identity: dict, seconds: float,
+          read: tuple | None = None) -> list[int]:
     """The facts a sentence of *message* brings beside the ones *shown* for the whole, best first. *fact(id)* reads one
-    and *fits(sentence, fact, strict)* makes the base's checks. Any failure adds nothing."""
-    cut = CUT.get((identity.get("judge_profile"), identity.get("judge_adapter_sha256")))
-    room = provider._sem_total_cap - len(shown)
-    if cut is None or room <= 0 or seconds < 0.15:
-        return []
-    sentences = split(message)
-    asked = [s for s in sentences if provider._asks(s)] if len(sentences) > 1 else []
-    if not asked:
+    and *fits(sentence, fact, strict)* makes the base's checks. *read*: the sentences asked beside the whole, and the
+    judge's rows for them; None in place of the rows, from a sidecar that reads them on their own: it is asked now. Any
+    failure adds nothing."""
+    cut, room = _cut(identity), provider._sem_total_cap - len(shown)
+    sentences, rows = read or (asked(provider, message, identity), None)
+    if cut is None or room <= 0 or not sentences or rows is None and seconds < 0.15:
         return []
     try:
-        rows = provider._sidecar("/pieces", {"queries": asked, "k": PAIRS, "min_trust": provider._sem_min_trust},
-                                 seconds)["facts"]
+        if rows is None:
+            rows = provider._sidecar("/pieces", {"queries": sentences, "k": PAIRS, "min_trust": provider._sem_min_trust},
+                                     seconds)["facts"]
         best: dict[int, float] = {}
         for row in rows:
-            sentence, fact_id, strict = asked[row["query"]], row["fact_id"], row["strict"]
+            sentence, fact_id, strict = sentences[row["query"]], row["fact_id"], row["strict"]
             f = None if fact_id in shown or not math.isfinite(strict) else fact(fact_id)
             if not f:
                 continue

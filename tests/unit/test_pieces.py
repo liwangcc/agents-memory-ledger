@@ -1,4 +1,6 @@
 """A long message's sentences (engine/semantic/pieces.py) and the sidecar's reading of them, without a model."""
+import json
+from io import BytesIO
 from types import SimpleNamespace
 
 import numpy as np
@@ -82,3 +84,70 @@ def test_the_sidecar_reads_only_the_closest_pairs(server, monkeypatch):  # noqa:
     rows = server.judge_pieces(["one question", "another question"], 3, .3)
     assert [(r["query"], r["fact_id"], r["rank"], r["strict"]) for r in rows] == [(0, 3, 0, 0.0), (1, 5, 0, 1.0), (1, 3, 1, 2.0)]
     assert len(given) == 3 and "one question" in given[0] and "Synthetic fact 5." in given[1]
+
+
+def test_a_message_and_its_sentences_read_at_once_answer_as_one_after_the_other(server, monkeypatch):  # noqa: F811
+    facts = [{"fact_id": n, "content": f"Synthetic fact {n}.", "tags": "", "trust_score": .1 if n == 9 else .5} for n in range(12)]
+    held = {f["fact_id"]: v / np.linalg.norm(v) for f, v in zip(facts, np.random.default_rng(3).normal(size=(12, 8)).astype(np.float32))}
+    asked = {q: held[n] + .4 * held[n - 1] for q, n in (("the whole message", 3), ("one question", 6), ("another question", 1))}
+    told, reading = [], {}
+    monkeypatch.setattr(server, "read_facts", lambda: facts)
+    monkeypatch.setattr(server, "current_vector", lambda f: None if f["fact_id"] == 8 else held[f["fact_id"]])
+
+    def whole(texts, alike=None):
+        told.append((texts, alike))
+        return [reading.setdefault(text, float(len(reading))) for text in texts]  # the same text, the same reading
+
+    monkeypatch.setattr(server, "_judge_whole", whole)
+    server.STATE.update(model=SimpleNamespace(encode=lambda texts, **_k: np.stack([asked[t] for t in texts])), device="cuda",
+                        judge=(None, None, 0, 0, "cuda"), ready=True)
+    sentences, answers = ["one question", "another question"], []
+
+    def post(**body):
+        data = json.dumps({"query": "the whole message", "ids": [7, 9], "k": 10, "min_trust": .3, **body}).encode()
+        server.Handler.do_POST(SimpleNamespace(path="/judge", headers={"Content-Length": str(len(data))}, rfile=BytesIO(data),
+                                               _send=lambda code, answer: answers.append((code, answer))))
+        return answers[-1]
+
+    code, answer = post(pieces=sentences, pairs=3)
+    rows, total, near = answer["facts"], answer["total"], answer["pieces"]
+    (texts, alike), = told
+    assert code == 200 and "pieces" not in post()[1] and post(pieces=["x"] * 33, pairs=3)[0] == 400
+    assert (rows, total) == server.rank_and_judge("the whole message", [7, 9], 10, .3)
+    by = lambda row: (row["query"], row["rank"])
+    assert sorted(near, key=by) == sorted(server.judge_pieces(sentences, 3, .3), key=by) and len(near) == 3
+    assert sum(alike) == len(texts) == 7 + 3  # the block and the five closest, then the sentences' pairs
+    groups = [texts[end - n:end] for n, end in zip(alike, np.cumsum(alike))]
+    assert all(len({next(q for q in asked if q in text) for text in group}) == 1 for group in groups)
+    assert server.judge_message("the whole message", [], 0, .9, sentences, 3) == ([], 12, [])
+    logged = []
+    monkeypatch.setattr(server, "log", logged.append)
+    code, answer = post(pieces=["a sentence no vector can be made of", "one question"], pairs=3)
+    assert code == 200 and answer["pieces"] == [] and (answer["facts"], answer["total"]) == (rows, total)  # the whole stands
+    assert "sentences not read: KeyError" in logged[0] and "no vector" not in "".join(logged)
+
+
+@pytest.mark.parametrize("beside", [True, False])
+def test_a_sidecar_that_reads_the_sentences_beside_the_message_is_asked_once(memory, monkeypatch, beside):
+    provider, sent = memory.provider, []
+    fact = provider.store.read("SELECT fact_id FROM facts WHERE content LIKE '%telescope%'")[0]["fact_id"]
+    rows = [{"query": 1, "fact_id": fact, "rank": 0, "strict": 6.0}]
+
+    def transport(route, body, timeout):
+        sent.append((route, body))
+        if route == "/health":
+            return {"ok": True, "judge": True, "device": "cuda", "store_id": "s", **KNOWN}
+        return {"facts": [], **KNOWN, **({"pieces": rows} if beside else {})} if route == "/judge" else {"facts": rows}
+
+    monkeypatch.setattr(provider, "transport", transport)
+    monkeypatch.setattr(provider, "_judge", True)
+    monkeypatch.setattr(provider, "_judge_status", lambda: transport("/health", {}, 1))
+    message = "Thanks, that worked well. Where did the telescope go in the end?"
+    provider._turn.message = message
+    out = provider._judge_block(message, "s", 1, [], ([], set()), {})
+    assert [f["fact_id"] for f in out[0]] == [fact]
+    assert [route for route, _ in sent] == ["/health", "/judge", *([] if beside else ["/pieces"])]
+    assert sent[1][1]["pieces"] == pieces.split(message) and sent[1][1]["pairs"] == pieces.PAIRS
+    provider._turn.message = ""  # an explicit search is not cut into sentences
+    provider._judge_block(message, "s", 1, [], ([], set()), {})
+    assert "pieces" not in sent[-1][1] and sent[-1][0] == "/judge"

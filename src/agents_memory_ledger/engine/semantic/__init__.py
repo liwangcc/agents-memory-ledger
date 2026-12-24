@@ -693,8 +693,11 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
         base = [f["fact_id"] for f in facts]
         started = time.monotonic()
         timeout = max(self._sem_timeout, _JUDGE_TIMEOUT)
+        message = getattr(self._turn, "message", "")
+        sentences = pieces.asked(self, message, health)
         answer = self._sidecar("/judge", {"query": query, "ids": base, "k": judged_recall.TOP_K if ask else 0,
-                                          "min_trust": self._sem_min_trust}, timeout)
+                                          "min_trust": self._sem_min_trust,
+                                          **({"pieces": sentences, "pairs": pieces.PAIRS} if sentences else {})}, timeout)
         rows = answer.get("facts")
         if not isinstance(rows, list) or not set(base) <= {f["fact_id"] for f in rows}:
             raise ValueError("the sidecar's /judge answer does not cover the block")
@@ -730,8 +733,8 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
                 extra = self._two_hop_expand(query, key, turn, shown, fact, self._sem_total_cap,
                                              min(remaining, _JUDGE_TIMEOUT))
                 shown = [*shown, *extra]
-        shown = [*shown, *pieces.added(self, getattr(self._turn, "message", ""), shown, fact, fits, identity,
-                                       timeout - (time.monotonic() - started))]
+        shown = [*shown, *pieces.added(self, message, shown, fact, fits, identity,
+                                       timeout - (time.monotonic() - started), (sentences, answer.get("pieces")))]
         listed = [fid for fid in listed if fid not in shown]
         # a pointer shows part of a fact: never one recall refuses, nor one the model was shown a few turns ago
         state["pointers"] = [f for f in map(fact, listed)

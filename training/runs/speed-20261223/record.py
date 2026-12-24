@@ -42,7 +42,7 @@ with server.ThreadingHTTPServer(("127.0.0.1", 0), server.Handler) as http, open(
                     seen["whole"] = dict(ask=ask, cap=cap, base=[names[i] for i in base_], facts=[dict(f=names[f["fact_id"]], s=round(f["strict"], 4), cos=round(f.get("cos") or 0, 4), rank=f.get("rank"), words=f["fact_id"] in words, ok=f["fact_id"] in base_ or bool(addable(f["fact_id"]))) for f in rows if "strict" in f])
                     return [], []
 
-                def added(provider, message, shown, fact, fits, identity, seconds):
+                def added(provider, message, shown, fact, fits, identity, seconds, read=None):
                     cut = pieces.split(message); ask = [p for p in cut if provider._asks(p)] if len(cut) > 1 else []; seen["pieces"] = []
                     for r in provider._sidecar("/pieces", {"queries": ask, "k": int(os.environ.get("PIECES", "10")), "min_trust": provider._sem_min_trust}, seconds)["facts"] if ask else []:
                         f = fact(r["fact_id"]); q = ask[r["query"]]

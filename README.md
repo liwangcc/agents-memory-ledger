@@ -76,7 +76,7 @@ wide_hs = ""                   # optional hs-rerank-1 prefilter when explicit_wi
 
 Key default behaviors baked into this stack:
 - **Calibrated push threshold (`0.10`)**: `instinct-2b-int8` + `adapter-24l-e2.safetensors` uses display threshold `0.10` (calibrated on R-A2; other combinations use `0.20`). From a strict logit of `3`, the judge's reading stands even when the fact lacks a name the message has ([report, 中文](training/runs/push-rule-20261223/README.md)).
-- **Long-message sentence splitting**: multi-sentence messages — and long comma-only messages — are split into up to **32 stretches**; `/pieces` scores the **5 closest `(sentence, fact)` pairs** and admits hits at probability ≥ `0.40` (enabled on the measured `instinct-2b-int8` + `adapter-24l-e2` combo).
+- **Long-message sentence splitting**: multi-sentence messages — and long comma-only messages — are split into up to **32 stretches**; the judge reads the **5 closest `(sentence, fact)` pairs** in the same pass as the whole message and admits hits at probability ≥ `0.40` (enabled on the measured `instinct-2b-int8` + `adapter-24l-e2` combo).
 - **No unjudged lexical fallback on turns**: when the judge is enabled and still loading, pre-turn recall waits up to the host hook budget and injects **no unjudged facts** instead of dumping noisy word matches (explicit `search` still returns word matches, marked unread). Cold start is ~17 s on Windows.
 - **Bounded CUDA 2-hop contextual recall**: when Hop-1 hits with room left, up to 6 rare-term linked candidates are verified against `query + [Already recalled]` at `strict ≥ 3.0` (`[engine] semantic_two_hop = false` to disable).
 

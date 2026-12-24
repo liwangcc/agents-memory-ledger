@@ -1,85 +1,121 @@
 """The pairs of one request, read by Instinct 2B in one pass.
 
-Every pair starts with the same tokens: the instruction, and the message where all pairs share it, two thirds of the
-text. Transformers reads them again for each pair, pads every pair to the longest, and takes a few pairs at a time,
-unpacking the INT8 weights anew for each batch. Here the tokens of all pairs lie in one line: the shared opening once,
-then each pair's own tokens, with no padding wherever the work is token by token. Only the two mixers look at rows, and
-there every row starts from what the opening left behind.
+The pairs of one message start with the same tokens: the instruction and the message, two thirds of the text.
+Transformers reads them again for each pair, pads every pair to the longest, and takes a few pairs at a time, unpacking
+the INT8 weights anew for each batch. Here the tokens of all pairs lie in one line: each shared opening once, then each
+pair's own tokens, with no padding wherever the work is token by token. Only the two mixers look at rows, and there
+every row starts from what its opening left behind. A request may hold several groups, each with an opening of its own
+(a message and its sentences): beside each other they cost little more than the longest alone, for a pass has a price
+whatever it reads (unpacking the weights, starting the kernels). And what every opening starts with, the instruction,
+is read once for all requests: each layer keeps what it left behind (keep).
 
 It is the arithmetic of Transformers' Qwen3_5TextModel on its own modules, for the pinned checkpoint alone
 (instinct.py); managed_server.py compares the two at load and keeps the old way when they differ. Measured in
-training/runs/speed-20261223.
+training/runs/speed-20261223 and push-latency-20261224.
 """
 import torch
 from torch.nn import functional as F
 
-TOKENS = 2048  # a pass; more pairs than that are read in several, each with the opening again. 4096: no faster on a 4060
+# a pass; more pairs than that are read in several, each with the opening again. Nearly every message beside its sentences
+# fits (94 of 100 past 500 characters); 3072 and 4096 read a search's 60 pairs no faster and take 240 MB more of the card
+TOKENS = 2048
 WIDTH = 64  # tokens of a row that are solved together; rows that have ended leave the next step
 _REACH = 3  # tokens before its own that the convolution of the linear mixer sees
 
 
 class _Line:
-    """Where each token lies. Slot 0 is no token; the opening's slots follow, then those of each row, longest first."""
+    """Where each token lies. Slot 0 is no token; the openings' slots follow, then those of each row, both longest first.
+    A row is (its tokens, the opening it goes on from); every opening goes on from the *kept* tokens read before."""
 
-    def __init__(self, opening, rows, device):
-        start, slot, grid = len(opening), len(opening) + 1, []
-        for row in rows:
-            grid.append(list(range(slot, slot + len(row))))
-            slot += len(row)
-        width = len(rows[0])
-        place = [0, *range(start), *(start + i for row in rows for i in range(len(row)))]
-        self.ids = torch.tensor([0, *opening, *(t for row in rows for t in row)], device=device)
-        self.place = torch.tensor(place, device=device)
-        self.last = torch.tensor([row[-1] for row in grid], device=device)
-        self.opening = torch.arange(1, start + 1, device=device)[None]
-        self.rows = torch.tensor([row + [0] * (width - len(row)) for row in grid], device=device)
-        self.steps = [self.rows[:sum(len(row) > at for row in rows), at:at + WIDTH] for at in range(0, width, WIDTH)]
-        self.mask = torch.ones(width, start + width, dtype=torch.bool, device=device).tril(start)
-        # the tokens before each one, farthest first: before a row's first token come the opening's last
+    def __init__(self, openings, rows, device, kept=0):
+        rows, of = zip(*rows)
+        slot, grids = 1, []
+        for some in (openings, rows):
+            grids.append([])
+            for tokens in some:
+                grids[-1].append(list(range(slot, slot + len(tokens))))
+                slot += len(tokens)
+        self.ids = torch.tensor([0, *(t for tokens in [*openings, *rows] for t in tokens)], device=device)
+        self.place = torch.tensor([0, *(kept + i for tokens in openings for i in range(len(tokens))),
+                                   *(kept + len(openings[g]) + i for row, g in zip(rows, of) for i in range(len(row)))],
+                                  device=device)
+        self.last = torch.tensor([row[-1] for row in grids[1]], device=device)
+        self.of = torch.tensor(of, device=device)
+        (self.openings, self.first), (self.rows, self.steps) = (self._grid(some, device) for some in grids)
+        # a token of a row sees the whole of its opening and what comes before it in the row; all see what was kept
+        start, width = self.openings.shape[1], self.rows.shape[1]
+        earlier = torch.ones(max(start, width), max(start, width), dtype=torch.bool, device=device).tril()
+        self.first_mask = F.pad(earlier[:start, :start], (kept, 0), value=True) if kept else None
+        self.mask = F.pad(torch.cat([(self.openings[self.of] > 0)[:, None].expand(-1, width, -1),
+                                     earlier[:width, :width].expand(len(rows), -1, -1)], 2), (kept, 0), value=True)[:, None]
+        # the tokens before each one, farthest first: before a row's first token come its opening's last, and before an
+        # opening's the last of the kept, which lie behind all slots
         self.before = torch.zeros(_REACH, slot, dtype=torch.long, device=device)
-        lead = F.pad(self.opening, (_REACH, 0))
-        for cells, ahead in ((self.opening, lead), (self.rows, torch.cat([lead[:, -_REACH:].expand(len(rows), -1),
-                                                                         self.rows], 1))):
+        last = [slot + n if kept else 0 for n in range(_REACH)]
+        for cells, ends in ((self.openings, [last] * len(openings)), (self.rows, [(last + grids[0][g])[-_REACH:] for g in of])):
+            ahead = torch.cat([torch.tensor(ends, device=device), cells], 1)
             for n in range(_REACH):
                 self.before[n][cells] = ahead[:, n:n + cells.shape[1]]
         self.before[:, 0] = 0
 
+    @staticmethod
+    def _grid(slots, device):
+        """The slots of some rows padded with 0, and the same cut into steps that hold the rows still going on."""
+        width = len(slots[0])
+        grid = torch.tensor([row + [0] * (width - len(row)) for row in slots], device=device)
+        return grid, [grid[:sum(len(row) > at for row in slots), at:at + WIDTH] for at in range(0, width, WIDTH)]
 
-def _unit(x):
-    return x * torch.rsqrt((x * x).sum(-1, keepdim=True) + 1e-6)
 
-
-def _delta(q, k, v, decay, beta, steps, state, out):
-    """The gated delta rule along the rows of *steps*, in float32 from *state*: writes *out*, returns the last state."""
+def _delta(mixed, gates, steps, state, out):
+    """The gated delta rule along the rows of *steps*, in float32 from *state*: writes *out*, returns the state each row
+    ends with. *mixed*: every token's query, key and value; *gates*: the logarithm of its decay and its beta. Slot 0
+    writes nothing and fades nothing, so a row's state stays as it is after its last token. A step is a fixed number of
+    kernels, each shorter than its launch: what can be done for all tokens at once is done before."""
+    (_, _, heads, size), ended = mixed.shape, []
+    state = state.reshape(-1, size, size)  # [rows x heads, size, size]
     for cells in steps:
-        qi, ki, vi = (t[cells].transpose(1, 2).float() for t in (q, k, v))  # [rows, heads, width, size]
-        qi, ki, state = _unit(qi) * qi.shape[-1] ** -0.5, _unit(ki), state[:len(cells)]
-        total, bi = decay[cells].mT.cumsum(-1), beta[cells].mT[..., None]
-        fade = total.exp()[..., None]
-        within = (total[..., :, None] - total[..., None, :]).tril().exp().tril()
+        rows, width = cells.shape
+        ended.append(state[rows * heads:])
+        state = state[:rows * heads]
+        q, k, v = mixed[cells].permute(2, 0, 3, 1, 4).reshape(3, rows * heads, width, size)
+        decay, beta = gates[cells].permute(2, 0, 3, 1).reshape(2, rows * heads, width, 1)
+        total = decay.cumsum(1)
+        fade, within, wrote = total.exp(), (total - total.mT).exp().tril_(), k * beta
         # what each token writes, once what the earlier ones wrote is taken out of it
-        new = torch.linalg.solve_triangular((ki * bi) @ ki.mT * within, vi * bi - (ki * bi * fade) @ state,
+        new = torch.linalg.solve_triangular(torch.bmm(wrote, k.mT).mul_(within),
+                                            torch.baddbmm(v * beta, wrote * fade, state, alpha=-1),
                                             upper=False, unitriangular=True)
-        out[cells] = ((qi * fade) @ state + (qi @ ki.mT * within) @ new).transpose(1, 2).to(out.dtype)
-        state = state * fade[:, :, -1:] + (ki * (total[..., -1:] - total).exp()[..., None]).mT @ new
-    return state
+        read = torch.baddbmm(torch.bmm(q * fade, state), torch.bmm(q, k.mT).mul_(within), new)
+        out[cells] = read.view(rows, heads, width, size).transpose(1, 2).to(out.dtype)
+        state = torch.baddbmm(state * fade[:, -1:], (k * within[:, -1:].mT).mT, new)
+    return torch.cat([state, *reversed(ended)]).view(-1, heads, size, size)
 
 
-def _linear(m, x, line):
+def _linear(m, x, line, kept, left):
     heads, size = m.num_k_heads, m.head_k_dim
     seen = m.in_proj_qkv(x)
     seen[0] = 0
     kernel = m.conv1d.weight[:, 0]
     mixed = seen * kernel[:, _REACH]
+    if kept:
+        seen = torch.cat([seen, kept[1]])
     for n in range(_REACH):
         mixed.addcmul_(seen[line.before[n]], kernel[:, n])
+    tail = None if left is None else seen[F.pad(line.openings[0], (_REACH, 0))[-_REACH:]]
     del seen
-    q, k, v = F.silu(mixed, inplace=True).view(len(x), 3, heads, size).unbind(1)
-    beta = m.in_proj_b(x).sigmoid().float()
+    mixed = F.silu(mixed, inplace=True).float().view(len(x), 3, heads, size)
+    unit = mixed[:, :2]  # queries and keys
+    unit.mul_(torch.rsqrt((unit * unit).sum(-1, keepdim=True) + 1e-6))
+    mixed[:, 0].mul_(size ** -0.5)
     decay = -m.A_log.float().exp() * F.softplus(m.in_proj_a(x).float() + m.dt_bias)
-    out = torch.zeros_like(q)
-    state = _delta(q, k, v, decay, beta, [line.opening], q.new_zeros(1, heads, size, size, dtype=torch.float32), out)
-    _delta(q, k, v, decay, beta, line.steps, state.expand(len(line.rows), -1, -1, -1), out)
+    decay[0] = 0
+    gates = torch.stack([decay, m.in_proj_b(x).sigmoid().float()], 1)
+    out = x.new_zeros(len(x), heads, size)
+    state = kept[0] if kept else mixed.new_zeros(1, heads, size, size)
+    state = _delta(mixed, gates, line.first, state.expand(len(line.openings), -1, -1, -1), out)
+    if left is not None:
+        left.append((state, tail))
+    _delta(mixed, gates, line.steps, state[line.of], out)
     out = m.norm(out.reshape(-1, size), m.in_proj_z(x).reshape(-1, size))
     return m.out_proj(out.reshape(len(x), -1))
 
@@ -90,7 +126,7 @@ def _turned(x, cos, sin):
     return torch.cat([part * cos + torch.cat([-right, left], -1) * sin, rest], -1)
 
 
-def _attend(m, x, line, cos, sin):
+def _attend(m, x, line, cos, sin, kept, left):
     size, shares = m.head_dim, m.num_key_value_groups
     q, gate = m.q_proj(x).view(len(x), -1, 2 * size).chunk(2, -1)
     q = _turned(m.q_norm(q), cos, sin)
@@ -101,42 +137,85 @@ def _attend(m, x, line, cos, sin):
     def rows(t, cells, times=1):
         return t[cells].transpose(1, 2).repeat_interleave(times, 1)
 
-    first = [rows(t, line.opening, shares) for t in (k, v)]
-    out[line.opening] = F.scaled_dot_product_attention(rows(q, line.opening), *first, is_causal=True).transpose(1, 2)
-    both = [torch.cat([a.expand(len(line.rows), -1, -1, -1), rows(t, line.rows, shares)], 2)
-            for a, t in zip(first, (k, v))]
+    first = [rows(t, line.openings, shares) for t in (k, v)]
+    if kept:
+        first = [torch.cat([a.expand(len(t), -1, -1, -1), t], 2) for a, t in zip(kept, first)]
+    if left is not None:
+        left.append(first)
+    out[line.openings] = F.scaled_dot_product_attention(rows(q, line.openings), *first, attn_mask=line.first_mask,
+                                                        is_causal=not kept).transpose(1, 2)
+    both = [torch.cat([a[line.of], rows(t, line.rows, shares)], 2) for a, t in zip(first, (k, v))]
     out[line.rows] = F.scaled_dot_product_attention(rows(q, line.rows), *both, attn_mask=line.mask).transpose(1, 2)
     return m.o_proj(out.flatten(1) * gate.reshape(len(x), -1).sigmoid())
 
 
-def _read(model, opening, rows):
-    """The logits after the last token of opening + row, for each of *rows*, the longest first."""
+def _read(model, openings, rows, kept=None, left=None):
+    """The logits after the last token of each of *rows*, (tokens, the opening they go on from); both the longest first.
+    *kept*: (how many tokens every opening goes on from, what they left behind in each layer); *left*: a list that takes
+    what the first opening leaves."""
     body = model.model
-    line = _Line(opening, rows, model.lm_head.weight.device)
+    count, behind = kept or (0, [None] * len(body.layers))
+    line = _Line(openings, rows, model.lm_head.weight.device, count)
     x = body.embed_tokens(line.ids[None])[0]
     cos, sin = (t[0, :, None].to(x.dtype) for t in body.rotary_emb(x[None], line.place.expand(3, 1, -1)))
-    for layer in body.layers:
+    for layer, past in zip(body.layers, behind):
         h = layer.input_layernorm(x)
-        x = x + (_linear(layer.linear_attn, h, line) if hasattr(layer, "linear_attn")
-                 else _attend(layer.self_attn, h, line, cos, sin))
+        x = x + (_linear(layer.linear_attn, h, line, past, left) if hasattr(layer, "linear_attn")
+                 else _attend(layer.self_attn, h, line, cos, sin, past, left))
         x = x + layer.mlp(layer.post_attention_layernorm(x))
+        x[0] = 0  # what the padded places left there is no token's
     return model.lm_head(body.norm(x[line.last])).float()
 
 
-def logits(model, texts):
-    """[pairs, vocabulary] for *texts*, lists of token ids that begin alike."""
-    low, high, most = min(texts), max(texts), min(map(len, texts)) - 1  # each keeps a token of its own
-    start = next((i for i in range(most) if low[i] != high[i]), most)
-    order, passes, room = sorted(range(len(texts)), key=lambda i: -len(texts[i])), [], 0
-    for i in order:
-        own = len(texts[i]) - start
-        if own > room:
-            passes.append([])
-            room = TOKENS - start
-        passes[-1].append(i)
-        room -= own
+def keep(model, tokens):
+    """Read *tokens* once for all requests to come: what every pair starts with, whatever its message (the instruction).
+    Texts that start otherwise are read whole."""
+    model.recall_opening, model.recall_left = list(tokens), {}
+
+
+def _kept(model):
+    """(how many tokens are kept, what they left behind in each layer), as the adapter is now: on, or off for a search."""
+    tokens, adapted = model.recall_opening, any(p.enabled for p in getattr(model, "recall_projections", ()))
+    if adapted not in model.recall_left:
+        left = []
+        _read(model, [tokens], [(tokens[-1:], 0)], None, left)
+        model.recall_left[adapted] = left
+    return len(tokens), model.recall_left[adapted]
+
+
+def logits(model, groups):
+    """[pairs, vocabulary], the pairs in the order given. *groups*: lists of texts, each a list of token ids, that begin
+    alike; or one such list."""
+    if type(groups[0][0]) is int:
+        groups = [groups]
+    passes, room, at, starts = [], 0, 0, []
+    for texts in groups:
+        low, high, most = min(texts), max(texts), min(map(len, texts)) - 1  # each keeps a token of its own
+        starts.append(next((i for i in range(most) if low[i] != high[i]), most))
+    head = getattr(model, "recall_opening", [])
+    known = len(head) if all(start > len(head) and texts[0][:len(head)] == head for texts, start in zip(groups, starts)) else 0
+    for texts, start in zip(groups, starts):
+        opening = None  # its place among the pass's
+        for i in sorted(range(len(texts)), key=lambda i: -len(texts[i])):
+            own = len(texts[i]) - start
+            if not passes or own + (0 if opening is not None else start - known) > room:
+                passes.append(([], []))
+                room, opening = TOKENS, None
+            if opening is None:
+                opening = len(passes[-1][0])
+                passes[-1][0].append(texts[i][known:start])
+                room -= start - known
+            passes[-1][1].append((texts[i][start:], opening, at + i))
+            room -= own
+        at += len(texts)
     with torch.inference_mode():
-        read = torch.cat([_read(model, texts[0][:start], [texts[i][start:] for i in part]) for part in passes])
+        read, order, kept = [], [], [_kept(model)] if known else []
+        for openings, rows in passes:
+            turn = sorted(range(len(openings)), key=lambda g: -len(openings[g]))
+            rows.sort(key=lambda row: -len(row[0]))
+            read.append(_read(model, [openings[g] for g in turn], [(row, turn.index(g)) for row, g, _ in rows], *kept))
+            order += [i for _, _, i in rows]
+        read = torch.cat(read)
         out = torch.empty_like(read)
         out[torch.tensor(order, device=out.device)] = read
         return out

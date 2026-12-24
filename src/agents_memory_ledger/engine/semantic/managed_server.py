@@ -29,12 +29,14 @@ Endpoints:
     POST /judge                  {query, ids, k, min_trust} -> for the facts in ids and the k closest by cosine:
                                  cos, its rank in the store, and the judge's reading of (query, fact) for the
                                  facts in ids and the JUDGE_NEAREST closest; with reading "generic" (and k 0),
-                                 the generic reading of the facts in ids only
+                                 the generic reading of the facts in ids only; with {pieces, pairs} also "pieces",
+                                 what /pieces answers for those sentences, read in the same pass
     POST /pieces                 {queries, k, min_trust} -> the judge's reading of the k (query, fact) pairs closest
                                  by cosine over all the queries (a long message's sentences)
     POST /wide                   {query, ids, k, min_trust} -> explicit search, no adapter
 """
 import hashlib
+import itertools
 import json
 import math
 import os
@@ -259,11 +261,19 @@ def load_judge():
         STATE["judge"] = instinct.judge(PROFILE, JUDGE, JUDGE_ADAPTER)
         STATE["judge_adapter_sha256"] = _judge_digest(JUDGE_ADAPTER)
         STATE["one_pass"] = one_pass
+        one_pass.keep(STATE["judge"][1], _instruction())
         _check_one_pass()
         log(f"{PROFILE} loaded in {time.time()-t0:.1f}s")
     except Exception as e:
         STATE.update(judge=None, window=None, one_pass=None, judge_adapter_sha256=None)
         log_failure("judge unavailable", e)
+
+def _instruction():
+    """The tokens every pair of the strict reading starts with, whatever the message."""
+    texts = [pair_prefix(_JUDGE_HEAD, _JUDGE_READINGS["strict"], query) for query in ("a", "。")]
+    pairs = zip(*STATE["judge"][0](texts, add_special_tokens=False)["input_ids"])
+    return [a for a, _ in itertools.takewhile(lambda pair: pair[0] == pair[1], pairs)]
+
 
 def _check_one_pass():
     """Read three pairs in one pass and one at a time. A Transformers release that changes the model's modules, or a
@@ -293,12 +303,16 @@ def judge_scores(query, docs, reading="strict"):
         flat = _judge_shared(texts)
     return {reading: flat}
 
-def _judge_whole(texts):
-    """The logit of each text: in one pass (one_pass.py), or in microbatches that keep the common left padding."""
+def _judge_whole(texts, alike=None):
+    """The logit of each text: in one pass (one_pass.py), or in microbatches that keep the common left padding.
+    *alike*: how many of the texts, in turn, start with the same words; without it they all do."""
     tok, model, yes, no, dev = STATE["judge"]
     if STATE["one_pass"]:
         try:
-            logits = STATE["one_pass"].logits(model, tok(texts, add_special_tokens=False)["input_ids"])
+            ids = tok(texts, add_special_tokens=False)["input_ids"]
+            if alike:
+                ids = [ids[end - n:end] for n, end in zip(alike, itertools.accumulate(alike))]
+            logits = STATE["one_pass"].logits(model, ids)
             return (logits[:, yes] - logits[:, no]).tolist()
         except Exception as e:  # the pairs are still read, now and from now on
             STATE["one_pass"] = None
@@ -476,66 +490,102 @@ def score_ids(query, ids, min_trust):
     return [{"fact_id": fid, "strict": score} for fid, score in zip(picked, scores, strict=True)]
 
 
+def _vectors(texts):
+    import numpy as np
+    return np.asarray(STATE["model"].encode(texts, normalize_embeddings=True, show_progress_bar=False,
+                                            batch_size=_encode_batch(texts)), dtype=np.float32)
+
+
+def _pair(query, fact):
+    return pair_prefix(_JUDGE_HEAD, _JUDGE_READINGS["strict"], query) + judge_doc(fact["content"], fact["tags"]) + _JUDGE_TAIL
+
+
+def _place(vector, facts, ids, k, min_trust, nearest):
+    """For the message *vector* belongs to: the facts in *ids* and the *k* closest, as rows with their cosine and their
+    rank among the trusted facts (0 = closest); and which of them the judge reads: *ids* and the *nearest* closest."""
+    cos = {}
+    for f in facts:
+        if f["trust_score"] >= min_trust and (held := current_vector(f)) is not None:
+            c = float(held @ vector)
+            if math.isfinite(c):
+                cos[f["fact_id"]] = c
+    order = sorted(cos, key=cos.get, reverse=True)
+    rank, known = {fid: n for n, fid in enumerate(order)}, {f["fact_id"] for f in facts}
+    picked = list(dict.fromkeys([i for i in ids if i in known] + order[:k]))
+    return ([{"fact_id": i, "cos": cos.get(i), "rank": rank.get(i)} for i in picked],
+            [i for i in picked if i in ids or i in order[:nearest]])
+
+
+def _scored(rows, reading, scores):
+    return [{**r, **({reading: scores[r["fact_id"]]} if r["fact_id"] in scores else {})} for r in rows]
+
+
 def rank_and_judge(query, ids, k, min_trust, reading="strict", *, wide=False):
     """The facts in *ids* and the *k* closest by cosine, each with its cosine and its rank among the store's trusted
     facts (0 = closest); the ones the judge read also with its *reading*: the strict one reads the facts in ids and
     the JUDGE_NEAREST closest, the generic one the facts in ids only. A fact without a vector yet has no cosine and no
     rank."""
-    import numpy as np
     facts = read_facts()
     with LOCK:
-        m = STATE["model"]
-        qv = np.asarray(m.encode([query], normalize_embeddings=True, show_progress_bar=False)[0], dtype=np.float32)
-        rows = {f["fact_id"]: f for f in facts}
-        cos = {}
-        for fid, f in rows.items():
-            if f["trust_score"] < min_trust:
-                continue
-            vector = current_vector(f)
-            if vector is not None:
-                c = float(vector @ qv)
-                if math.isfinite(c):
-                    cos[fid] = c
-        order = sorted(cos, key=cos.get, reverse=True)
-        rank = {fid: n for n, fid in enumerate(order)}
-        picked = list(dict.fromkeys([i for i in ids if i in rows] + order[:k]))
-        if wide:
-            picked = [i for i in picked if rows[i]["trust_score"] >= min_trust]
-            docs = [judge_doc(rows[i]["content"], rows[i]["tags"]) for i in picked]
-            read, values = wide_judge.score(STATE, query, picked, docs, judge_scores)
-            return [{"fact_id": i, "strict": s} for i, s in zip(read, values, strict=True)], len(picked)
+        by_id = {f["fact_id"]: f for f in facts}
         # The judge reads the block and the JUDGE_NEAREST closest; the other close facts go out with their cosine,
         # for the wrapper's pointers.
-        nearest = JUDGE_NEAREST.get(STATE["device"], 1) if reading == "strict" else 0
-        read = [i for i in picked if i in ids or i in order[:nearest]]
-        scores = judge_scores(query, [judge_doc(rows[i]["content"], rows[i]["tags"]) for i in read],
-                              reading) if read else {}
-        at = {fid: n for n, fid in enumerate(read)}
-        out = [{"fact_id": fid, "cos": cos.get(fid), "rank": rank.get(fid),
-                **({name: values[at[fid]] for name, values in scores.items()} if fid in at else {})} for fid in picked]
-        return out, len(facts)
+        rows, read = _place(_vectors([query])[0], facts, ids, k, min_trust,
+                            JUDGE_NEAREST.get(STATE["device"], 1) if reading == "strict" else 0)
+        docs = {r["fact_id"]: judge_doc(by_id[r["fact_id"]]["content"], by_id[r["fact_id"]]["tags"]) for r in rows}
+        if wide:
+            picked = [i for i in docs if by_id[i]["trust_score"] >= min_trust]
+            read, values = wide_judge.score(STATE, query, picked, [docs[i] for i in picked], judge_scores)
+            return [{"fact_id": i, "strict": s} for i, s in zip(read, values, strict=True)], len(picked)
+        scores = dict(zip(read, judge_scores(query, [docs[i] for i in read], reading)[reading])) if read else {}
+        return _scored(rows, reading, scores), len(facts)
+
+
+def _closest_pairs(vectors, facts, k, min_trust):
+    """The *k* (query, fact) pairs closest by cosine over all the queries *vectors* belong to, closest first: each as
+    (the query's index, the fact's rank for that query, the fact)."""
+    import numpy as np
+    held = [(f, v) for f in facts if f["trust_score"] >= min_trust and (v := current_vector(f)) is not None]
+    if not held or not len(vectors) or k < 1:
+        return []
+    cos = vectors @ np.stack([v for _, v in held]).T
+    rows = [(float(cos[q, i]), q, rank, held[i][0]) for q in range(len(vectors))
+            for rank, i in enumerate(np.argsort(-cos[q], kind="stable")[:k])]
+    return [r[1:] for r in sorted((r for r in rows if math.isfinite(r[0])), key=lambda r: (-r[0], r[1], r[2]))[:k]]
+
+
+def _piece_rows(pairs, scores):
+    return [{"query": q, "fact_id": f["fact_id"], "rank": rank, "strict": s}
+            for (q, rank, f), s in zip(pairs, scores, strict=True)]
+
 
 def judge_pieces(queries, k, min_trust):
     """The *k* (query, fact) pairs closest by cosine over all of *queries*, read in one batch: rows of query (its
     index), fact_id, rank (among the facts for that query, 0 = closest) and strict."""
-    import numpy as np
-    facts = [f for f in read_facts() if f["trust_score"] >= min_trust]
+    facts = read_facts()
     with LOCK:
-        held = [(f, v) for f in facts if (v := current_vector(f)) is not None]
-        if not held or not queries or k < 1:
-            return []
-        asked = np.asarray(STATE["model"].encode(queries, normalize_embeddings=True, show_progress_bar=False,
-                                                 batch_size=_encode_batch(queries)), dtype=np.float32)
-        cos = asked @ np.stack([v for _, v in held]).T
-        rows = [(float(cos[q, i]), q, rank, held[i][0]) for q in range(len(queries))
-                for rank, i in enumerate(np.argsort(-cos[q], kind="stable")[:k])]
-        rows = sorted((r for r in rows if math.isfinite(r[0])), key=lambda r: (-r[0], r[1], r[2]))[:k]
-        if not rows:
-            return []
-        read = _judge_whole([pair_prefix(_JUDGE_HEAD, _JUDGE_READINGS["strict"], queries[q])
-                             + judge_doc(f["content"], f["tags"]) + _JUDGE_TAIL for _, q, _, f in rows])
-        return [{"query": q, "fact_id": f["fact_id"], "rank": rank, "strict": s}
-                for (_, q, rank, f), s in zip(rows, read, strict=True)]
+        pairs = _closest_pairs(_vectors(queries), facts, k, min_trust) if queries else []
+        return _piece_rows(pairs, _judge_whole([_pair(queries[q], f) for q, _, f in pairs])) if pairs else []
+
+
+def _read_groups(groups):
+    """The strict readings of several (query, facts) at once, in one pass where the judge can: a list for each."""
+    texts = [_pair(query, f) for query, some in groups for f in some]
+    scores = iter(_judge_whole(texts, [len(some) for _, some in groups if some]) if texts else [])
+    return [list(itertools.islice(scores, len(some))) for _, some in groups]
+
+
+def judge_message(query, ids, k, min_trust, pieces, pairs):
+    """rank_and_judge for a message and judge_pieces for its sentences at once: a pass of the judge has a price whatever
+    it reads. (The message's rows, the store's facts, the sentences' rows.)"""
+    facts = read_facts()
+    with LOCK:
+        by_id, vectors = {f["fact_id"]: f for f in facts}, _vectors([query, *pieces])
+        rows, read = _place(vectors[0], facts, ids, k, min_trust, JUDGE_NEAREST.get(STATE["device"], 1))
+        near = sorted(_closest_pairs(vectors[1:], facts, pairs, min_trust), key=lambda pair: pair[0])
+        whole, *parts = _read_groups([(query, [by_id[i] for i in read]), *(
+            (pieces[q], [f for _, _, f in some]) for q, some in itertools.groupby(near, key=lambda pair: pair[0]))])
+        return _scored(rows, "strict", dict(zip(read, whole))), len(facts), _piece_rows(near, itertools.chain(*parts))
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -602,12 +652,21 @@ class Handler(BaseHTTPRequestHandler):
                 if reading not in _JUDGE_READINGS:
                     return self._send(400, {"error": "unknown judge reading"})
                 query, k = str(req.get("query", "")), int(req.get("k", 10))
-                min_trust = float(req.get("min_trust", 0.3))
+                min_trust, beside = float(req.get("min_trust", 0.3)), {}
+                pieces, pairs = [str(q) for q in req.get("pieces") or []], int(req.get("pairs", 0))
+                if len(pieces) > 32 or not 0 <= pairs <= 10:
+                    return self._send(400, {"error": "too many pieces"})
                 if req.get("scores_only") is True and k == 0 and reading == "strict":
                     out, total = score_ids(query, ids, min_trust), fact_count()
+                elif pieces and reading == "strict":
+                    try:
+                        out, total, beside["pieces"] = judge_message(query, ids, k, min_trust, pieces, pairs)
+                    except Exception as e:  # what fails in the sentences leaves the whole message's facts
+                        log_failure("sentences not read", e)
+                        (out, total), beside["pieces"] = rank_and_judge(query, ids, k, min_trust), []
                 else:
                     out, total = rank_and_judge(query, ids, k, min_trust, reading)
-                self._send(200, {"facts": out, "embedded": 0, "total": total, "judge_profile": PROFILE,
+                self._send(200, {"facts": out, **beside, "embedded": 0, "total": total, "judge_profile": PROFILE,
                                  "judge_adapter_sha256": STATE.get("judge_adapter_sha256"),
                                  "ms": round((time.time() - t0) * 1000, 1)})
             elif self.path == "/pieces":
