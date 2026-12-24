@@ -23,10 +23,10 @@ Most setups either paste an ever-growing `MEMORY.md` / `CLAUDE.md` or a whole Ma
 
 Pushed memory is paid for on every turn, and what gets recalled is, by construction, whatever *looks* relevant: the most convincing kind of distraction.
 
-- On the third-party retrieval precision benchmark [PrecisionMemBench](#2-third-party-retrieval-precision-precisionmembench) (one irrelevant extra memory fails a case), default Ledger (2B INT8) places second of 13 systems: **50/77** single-turn and **4/12** session (behind only the benchmark author's own system). Hindsight scores 11/77, Mem0 and Zep 9/77, all three 0 on session turns. Over the 77 cases Hindsight returned **1,013** extra memories; Ledger 2B INT8 returned **15**. (Measured locally, not official leaderboard scores.)
+- On the third-party retrieval precision benchmark [PrecisionMemBench](#2-third-party-retrieval-precision-precisionmembench) (one irrelevant extra memory fails a case), default Ledger (2B INT8) places second of 13 systems: **53/77** single-turn and **6/12** session (behind only the benchmark author's own system). Hindsight scores 11/77, Mem0 and Zep 9/77, all three 0 on session turns. Over the 77 cases Hindsight returned **1,013** extra memories; Ledger 2B INT8 returned **17**. (Measured locally, not official leaderboard scores.)
 - On the full 10-conversation LoCoMo, with one reader for every stack and noise counted in tokens:
-  - Default Ledger (2B INT8) carries **15%–20%** of the peers' non-evidence text (40 tokens per evidence question vs 204–262).
-  - When it isn't sure, it stays quiet. On the 30 LongMemEval-S questions that should be refused, Ledger injected **nothing at all on 23**. Every peer sent five facts on all 30.
+  - Default Ledger (2B INT8) carries **19%–25%** of the peers' non-evidence text (50 tokens per evidence question vs 204–262).
+  - When it isn't sure, it stays quiet. On the 30 LongMemEval-S questions that should be refused, Ledger injected **nothing at all on 23** (measured Dec 16). Every peer sent five facts on all 30.
 
 ### It doesn't poison the code
 
@@ -42,7 +42,7 @@ When a rule changes, Ledger edits the fact in place and keeps its version histor
 
 ### The trade-off, stated up front
 
-Ledger would rather say less than say something wrong. On answer-only leaderboards, where filling every slot pays, that costs a few points: default Ledger (2B INT8) scores 39.66 word F1 on LoCoMo (Hindsight-local 43.40). Filled to the same five facts as the peers, Ledger scores **44.08**, in the top band, and still sends the highest share of evidence of any stack that sends five (24.03% of body tokens vs 16.55%–21.74%). [Full tables](#benchmarks--acceptance-results).
+Ledger would rather say less than say something wrong. On answer-only leaderboards, where filling every slot pays, that costs a few points: what default Ledger (2B INT8) pushes before a turn scores 40.71 word F1 on LoCoMo (Hindsight-local 43.40). When the agent searches for itself with the optional wide search on, Ledger scores **46.34**, the highest of the stacks measured, and 34.32% of what it sends is evidence (peers that always send five: 16.55%–21.74%). [Full tables](#benchmarks--acceptance-results).
 
 ---
 
@@ -104,25 +104,25 @@ Measured with fully local memory stacks and a **DeepSeek** reader across two ind
 
 #### A. Full Public Conversational Memory: LoCoMo (10 Convs, 1,986 Qs) + LongMemEval-S (102 Qs)
 
-Identical dated text chunks, one reader for every row (`deepseek-v4.1-flash-1214`, `temperature=0`), at most 5 bodies per question. Ledger's recall tiers were retrieved on one RTX 3080 from the same commit; peers use the archived December 12 run. Ledger is listed both with its default gate and filled to 5 like the peers (offline counterfactual, empty slots filled from BGE-M3 cosine top 5). Historical 0.6B rows are kept for comparison only (that profile is now retired). Method and receipts: [`results/cross-local-2b-20261216/README.md`](results/cross-local-2b-20261216/README.md).
+Identical dated text chunks, one reader for every row (`deepseek-v4.1-flash-1214`, `temperature=0`), at most 5 bodies per question. Peers use the archived December 12 run. The two INT8 rows went through the product's own entries on an RTX 4060 Laptop: the push before a turn on Dec 23, the wide search (`recall.explicit_wide`, off by default) on Dec 20 ([receipts, 中文](results/holographic-20261223/README.md)). The BF16 and 0.6B rows are from Dec 16 on an RTX 3080, an ordinary search with its gate at 0.20, listed as gated and filled to 5 like the peers (offline counterfactual, empty slots filled from BGE-M3 cosine top 5); the 0.6B profile is now retired. Method: [`results/cross-local-2b-20261216/README.md`](results/cross-local-2b-20261216/README.md).
 
 | Local stack | Placement | LoCoMo Word F1 | Evidence in body (/1,527) | Evidence share of body tokens | Noise tokens / evidence Q | Avg body tokens / Q | Adv. abstain (/446) |
 |---|---|---:|---:|---:|---:|---:|---:|
-| **Ledger 2B INT8 (default)** | filled to 5 | **44.08** | 1,242 | **24.03%** | 205.7 | 262.0 | 426 |
+| **Ledger 2B INT8, wide search (optional)** | close to the best, at most 5 | **46.34** | **1,348** | 34.32% | 141.5 | 221.1 | 424 |
 | **Ledger 2B BF16** | filled to 5 | 44.02 | 1,240 | 24.00% | 205.6 | 261.8 | 427 |
 | *Ledger 0.6B (retired)* | filled to 5 | 43.63 | 1,258 | 22.97% | 221.1 | 282.2 | 429 |
 | Hindsight-local (`hs-rerank-1`) | always 5 | 43.40 | 1,265 | 20.61% | 261.7 | 326.5 | 426 |
 | Mem0-plus (`fastembed+BM25+spaCy`) | always 5 | 40.67 | 1,158 | 19.95% | 244.1 | 300.9 | 431 |
 | Mem0 / BGE-M3 Top-5 | always 5 | 39.44 | 1,112 | 21.74% | 203.7 | 252.7 | 425 |
 | Claude-Mem | always 5 | 34.51 | 926 | 16.55% | 234.1 | 279.3 | 432 |
-| *Ledger 0.6B (retired)* | default gate | 41.06 | 1,169 | 31.80% | 129.2 | 185.9 | 434 |
-| **Ledger 2B BF16** | default gate | 39.54 | 1,018 | **57.04%** | **39.0** | 78.3 | 423 |
-| **Ledger 2B INT8 (default)** | default gate | 39.66 | 1,024 | **56.65%** | **40.1** | 79.9 | 423 |
+| *Ledger 0.6B (retired)* | gate 0.20 | 41.06 | 1,169 | 31.80% | 129.2 | 185.9 | 434 |
+| **Ledger 2B BF16** | gate 0.20 | 39.54 | 1,018 | **57.04%** | **39.0** | 78.3 | 423 |
+| **Ledger 2B INT8, push (default)** | gate 0.10 | 40.71 | 1,071 | 52.17% | 50.3 | 92.8 | 423 |
 
-| LongMemEval-S (102 Qs), default placement | Update judged correct (/72) | Abstention judged correct (/30) | Abstain Qs with no body (/30) |
+| LongMemEval-S (102 Qs), Ledger rows from Dec 16 at gate 0.20 | Update judged correct (/72) | Abstention judged correct (/30) | Abstain Qs with no body (/30) |
 |---|---:|---:|---:|
 | **Ledger 2B BF16** | 49 | 29 | **23** |
-| **Ledger 2B INT8 (default)** | 48 | 29 | **23** |
+| **Ledger 2B INT8** | 48 | 29 | **23** |
 | *Ledger 0.6B (retired)* | 49 | 29 | 12 |
 | Hindsight-local | 53 | 30 | 0 |
 | Mem0-plus | 54 | 29 | 0 |
@@ -145,13 +145,13 @@ Gemini, Claude, and GPT co-authored **30 real multi-file engineering tasks (100.
 
 ### 2. Third-party Retrieval Precision: PrecisionMemBench
 
-[PrecisionMemBench](https://github.com/tenurehq/precisionmembench) ([paper](https://arxiv.org/abs/2605.11325), MIT) passes a case only with the exact allowed memory set (one irrelevant extra or one missing memory fails). 77 single-turn cases + 12 session turns. Measured locally on an RTX 4060 Laptop (**not official leaderboard scores**, [submission PR #23](https://github.com/tenurehq/precisionMemBench/pull/23)). Full notes: [`results/precisionmembench-20261217/README.md`](results/precisionmembench-20261217/README.md).
+[PrecisionMemBench](https://github.com/tenurehq/precisionmembench) ([paper](https://arxiv.org/abs/2605.11325), MIT) passes a case only with the exact allowed memory set (one irrelevant extra or one missing memory fails). 77 single-turn cases + 12 session turns. Measured locally on an RTX 4060 Laptop (**not official leaderboard scores**, [submission PR #23](https://github.com/tenurehq/precisionMemBench/pull/23)). Full notes: [`results/precisionmembench-20261217/README.md`](results/precisionmembench-20261217/README.md); the 2B row was measured again on Dec 23 ([中文](results/holographic-20261223/README.md)).
 
 | System | Single-turn passed (/77) | Active retrieval passes | Mean precision | Session (/12) | Extras returned over 77 cases |
 |---|---:|---:|---:|---:|---:|
 | Tenure (benchmark author) | 77 | 43 | 1.000 | 12 | 0 |
 | *Ledger 0.6B (retired)* | *54* | *28* | *0.625* | *5* | *16* |
-| **Ledger 2B INT8 (default)** | **50** | **26** | **0.549** | **4** | **15** |
+| **Ledger 2B INT8 (default)** | **53** | **30** | **0.621** | **6** | **17** |
 | open-knowledge-format | 36 | 18 | 0.469 | 2 | 96 |
 | yourmemory | 21 | 0 | 0.169 | 0 | — |
 | Hindsight | 11 | 0 | 0.066 | 0 | 1,013 |
