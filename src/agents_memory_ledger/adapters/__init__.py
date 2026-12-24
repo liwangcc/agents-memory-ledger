@@ -1,5 +1,21 @@
 """What connects an agent to the memory service: the MCP server (Codex and generic MCP agents), the Hermes memory
 provider plugin, and their installation."""
+import sys
+from pathlib import Path
+
+
+def hook_options(agent: str) -> tuple[str, Path]:
+    """The --agent and --data-dir of a hook's command, as the installers write it. Not argparse: a host starts the
+    command before every message, and argparse takes longer to load than the service to answer."""
+    words = [part for word in sys.argv[1:] for part in (word.split("=", 1) if word.startswith("--") else [word])]
+    given = dict(zip(words[::2], words[1::2], strict=True))
+    if not set(given) <= {"--agent", "--data-dir"}:
+        raise ValueError("an option no installer writes")
+    if "--data-dir" not in given:
+        from ..config import default_data_dir
+
+        return given.get("--agent", agent), default_data_dir().expanduser().resolve()
+    return given.get("--agent", agent), Path(given["--data-dir"]).expanduser().resolve()
 
 
 def edits_fact(name: str, args: dict) -> bool:

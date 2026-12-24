@@ -110,7 +110,8 @@ class AgentsMemoryLedgerProvider(MemoryProvider):
         if time.monotonic() < self._down_until:
             return 0, {}
         try:
-            from .am import client
+            # what client loads only to start the service is loaded here: this process outlives an update of the plugin
+            from .am import client, config, lifecycle  # noqa: F401
 
             # Hermes discovers the provider's schemas before initialize supplies its platform.
             # Reading metadata needs no standing client or heartbeat.

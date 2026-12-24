@@ -15,15 +15,13 @@ Whatever fails, the turn goes on without recalled memory.
     python -m agents_memory_ledger.adapters.antigravity --agent antigravity --data-dir DIR   (stdin: the event, JSON)"""
 from __future__ import annotations
 
-import argparse
 import hashlib
 import json
 import sys
 from pathlib import Path
 
-from .. import client
-from .. import config as settings
-from .. import turn_recall, user_input
+from .. import client, turn_recall, user_input
+from . import hook_options
 
 _RECALL = 9.0  # seconds, of the 10 the hook is given (install.antigravity_entries): this process takes one to start
 
@@ -58,15 +56,11 @@ def answer(event: dict, data_dir: Path, agent: str) -> dict:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--agent", default="antigravity")
-    parser.add_argument("--data-dir", type=Path)
-    options = parser.parse_args()
     out: dict = {}
     try:
+        agent, data_dir = hook_options("antigravity")
         event = json.loads(sys.stdin.buffer.read().decode("utf-8") or "{}")
-        out = answer(event if isinstance(event, dict) else {},
-                     Path(options.data_dir or settings.default_data_dir()).expanduser().resolve(), options.agent)
+        out = answer(event if isinstance(event, dict) else {}, data_dir, agent)
     except Exception as exc:  # noqa: BLE001 - a failing hook must not hold up the turn
         print(f"agents-memory-ledger: no recall for this turn ({type(exc).__name__})", file=sys.stderr)
     sys.stdout.write(json.dumps(out))  # always a result, {} for none, as Antigravity reads one

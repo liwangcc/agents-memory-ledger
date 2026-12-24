@@ -293,7 +293,7 @@ agents-memory-ledger agents install zcode
 
 钩子复用 `agents_memory_ledger.adapters.codex_hook` 的 JSON 输入输出，以 `--agent zcode` 请求 Ledger，
 把命中的 `additionalContext` 交给 ZCode。宿主无法可靠标记来源时按 `recall.unverified_turns` 处理；没命中就不注入。
-同一条命令也用作 `PostToolUse` 钩子。每个工具成功后，它会把本会话已召回事项的更正作为 `additionalContext` 加到工具结果中，每处改动只报告一次。子代理的工具也会收到这个会话的更正。这个钩子每次启动一个 Python 进程（本机约 0.3 秒），服务未运行时直接返回。
+同一条命令也用作 `PostToolUse` 钩子。每个工具成功后，它会把本会话已召回事项的更正作为 `additionalContext` 加到工具结果中，每处改动只报告一次。子代理的工具也会收到这个会话的更正。这个钩子每次启动一个 Python 进程（本机约 0.1 秒），服务未运行时直接返回。
 **MCP 工具是独立配置**：按[其他 MCP Agent](#其他-mcp-agent)的方式添加 stdio 服务器，`--agent` 填 `zcode`，
 如果用的是非默认库，再传 `--data-dir`。已经登记过的服务器不必重加。
 

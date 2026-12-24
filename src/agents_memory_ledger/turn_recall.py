@@ -6,7 +6,6 @@ import time
 from pathlib import Path
 
 from . import client
-from .config import load
 
 _LOOKUP = 2.0  # seconds kept for the lookup itself, once the sidecar has loaded
 WAITS = ("starting", "timeout", "judge_paused")  # what passes by itself: the recall is late. Any other reason: it failed
@@ -95,6 +94,8 @@ def ask(data_dir: Path, body: dict, agent: str, seconds: float) -> dict:
     if body["source"] == "background":
         return {}
     try:
+        from .config import load  # the settings are read here alone: loading their module takes a hook longer than asking
+
         language = load(data_dir).values["approvals"]["language"]
     except Exception:  # noqa: BLE001 - settings the service cannot start with either
         language = "en"

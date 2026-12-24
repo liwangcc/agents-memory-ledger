@@ -1,23 +1,20 @@
 """How a client finds, starts and calls the service of a data directory. The command line uses it now; the
-agent adapters will. A client only ever names the data directory: the port and token come from service.json."""
+agent adapters will. A client only ever names the data directory: the port and token come from service.json.
+
+A host may start a process with this for every message and every tool call, and the person waits for it: what only
+starting or stopping the service needs is loaded there (training/runs/hook-start-20261224)."""
 from __future__ import annotations
 
 import json
 import os
 import re
-import subprocess
+import socket
 import sys
 import threading
 import time
-import urllib.error
-import urllib.request
-import uuid
 from pathlib import Path
 
-from . import config as settings
-from . import lifecycle
-
-_DIRECT = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # loopback never goes through a proxy
+ADDRESS = "service.json"  # lifecycle.ADDRESS, which would load the log, the settings and sqlite with it
 
 
 class Unavailable(RuntimeError):
@@ -26,17 +23,35 @@ class Unavailable(RuntimeError):
 
 def call(service: dict, method: str, path: str, body: dict | None = None, *, agent: str = "cli",
          instance: str = "", timeout: float = 30.0) -> tuple[int, dict]:
-    """One request to a published service: (HTTP status, JSON body). Raises OSError when nothing answers."""
-    headers = {"Authorization": f"Bearer {service['token']}", "X-Agent-Id": agent, "Content-Type": "application/json"}
-    if instance:
-        headers["X-Agent-Instance"] = instance
-    data = None if body is None else json.dumps(body).encode("utf-8")
-    request = urllib.request.Request(service["url"] + path, data=data, headers=headers, method=method)
-    try:
-        with _DIRECT.open(request, timeout=timeout) as response:
-            return response.status, json.loads(response.read())
-    except urllib.error.HTTPError as error:
-        return error.code, json.loads(error.read())
+    """One request to a published service: (HTTP status, JSON body). Raises OSError when nothing answers, Unavailable
+    when the answer breaks off: the service has done what was asked then, and a write is not to be sent again.
+    Said over a socket, so never through a proxy: urllib.request takes longer to load than the service to answer."""
+    where = re.fullmatch(r"http://(.+):([0-9]+)", service["url"])
+    if not where:
+        raise ValueError("not the address of a service")
+    host, port = where.groups()
+    data = b"" if body is None else json.dumps(body).encode("utf-8")
+    lines = [f"{method} {path} HTTP/1.1", f"Host: {host}:{port}", "Connection: close", f"Content-Length: {len(data)}",
+             "Content-Type: application/json", f"Authorization: Bearer {service['token']}", f"X-Agent-Id: {agent}",
+             *([f"X-Agent-Instance: {instance}"] if instance else [])]
+    if re.search(r"[\r\n]", "".join(lines)):
+        raise ValueError("a line break in what names a request")
+    with socket.create_connection((host.strip("[]"), int(port)), timeout) as line, line.makefile("rb") as answer:
+        line.sendall("\r\n".join([*lines, "", ""]).encode("latin-1") + data)
+        status, length = answer.readline().split(), 0
+        if len(status) < 2:
+            raise ConnectionResetError("the service closed the connection without an answer")
+        try:
+            while (header := answer.readline()).strip():
+                name, _, value = header.partition(b":")
+                if name.lower() == b"content-length":
+                    length = int(value)
+            said = answer.read(length)
+        except OSError:
+            header = said = b""
+        if not header or len(said) < length:  # the headers end with an empty line, not with nothing
+            raise Unavailable("The memory service stopped in the middle of its answer.")
+        return int(status[1]), json.loads(said)
 
 
 _WRITES = re.compile(r"edit|write|patch|create", re.I)  # in the name of a host's tool that changes files
@@ -60,10 +75,10 @@ def wrote(tool, args, cwd: str = "") -> list[str]:
 def find(data_dir: Path) -> dict | None:
     """The service published for *data_dir* and answering now, with its token; None when there is none."""
     try:
-        service = json.loads((Path(data_dir) / lifecycle.ADDRESS).read_text(encoding="utf-8"))
+        service = json.loads((Path(data_dir) / ADDRESS).read_text(encoding="utf-8"))
         service["token"] = Path(service["token_file"]).read_text(encoding="ascii")
         status, health = call(service, "GET", "/v1/health", timeout=2.0)
-    except (OSError, ValueError, KeyError):
+    except (OSError, ValueError, KeyError, Unavailable):
         return None  # not published, half written, or left behind by a process that died
     return service if status == 200 and not health.get("stopping") else None
 
@@ -77,7 +92,7 @@ _VIA_WMI = (
     "exit $made.ReturnValue")
 
 
-def _in_a_job(process: subprocess.Popen) -> bool:
+def _in_a_job(process) -> bool:
     import ctypes
 
     held = ctypes.c_int(0)
@@ -85,12 +100,14 @@ def _in_a_job(process: subprocess.Popen) -> bool:
     return bool(answered and held.value)
 
 
-def _start(command: list[str], environ: dict) -> subprocess.Popen | None:
-    """Start the service so that it outlives this client. On Windows a host may hold its children in a job
+def _start(command: list[str], environ: dict):
+    """The process of a service started so that it outlives this client. On Windows a host may hold its children in a job
     object that kills them all when the host exits (an MCP client does that to its servers, and a virtual
     environment's python.exe to the interpreter it starts). The service is started leaving the jobs that allow
     it; when it is still in one, it is started through WMI instead, which creates the process outside them.
     None when it was started through WMI: there is no process to watch then."""
+    import subprocess
+
     quiet = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL,
              "close_fds": True, "env": environ}
     if os.name != "nt":
@@ -124,6 +141,9 @@ def ensure(data_dir: Path, *, wait: float = 30.0, command: list[str] | None = No
     service = find(data_dir)
     if service:
         return service
+    from . import config as settings
+    from . import lifecycle
+
     if not settings.load(data_dir).values["lifecycle"]["start_on_client_connect"]:
         raise Unavailable("The memory service is not running (lifecycle.start_on_client_connect is off).")
     environ = dict(os.environ)
@@ -150,6 +170,8 @@ def stop(data_dir: Path, *, wait: float = 30.0) -> bool:
     service = find(Path(data_dir))
     if not service:
         return False
+    from . import lifecycle
+
     call(service, "POST", "/v1/service/stop", {})
     deadline = time.monotonic() + wait
     while lifecycle.running(Path(data_dir)):
@@ -166,7 +188,7 @@ class Session:
     def __init__(self, data_dir: Path, agent: str, *, version: str = "", capabilities: tuple = (),
                  command: list[str] | None = None, wait: float = 30.0):
         self.data_dir, self.agent, self.command, self.wait = Path(data_dir), agent, command, wait
-        self.instance = f"{agent}-{uuid.uuid4().hex}"
+        self.instance = f"{agent}-{os.urandom(16).hex()}"
         self._hello = {"capabilities": list(capabilities)}
         self._version, self._service, self._closed = version, None, threading.Event()
         self._lock = threading.Lock()
@@ -196,7 +218,7 @@ class Session:
                                  instance=self.instance, timeout=5.0)
                 if status not in (401, 404):
                     continue
-            except (OSError, ValueError):
+            except (OSError, ValueError, Unavailable):
                 pass
             with self._lock:
                 if self._service is service:
@@ -236,5 +258,5 @@ class Session:
         if self._service:
             try:
                 call(self._service, "DELETE", f"/v1/sessions/{self.instance}", agent=self.agent, timeout=5.0)
-            except (OSError, ValueError):
+            except (OSError, ValueError, Unavailable):
                 pass

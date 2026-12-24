@@ -12,16 +12,13 @@ same command for its UserPromptSubmit, PreToolUse (the current mode) and PostToo
     python -m agents_memory_ledger.adapters.codex_hook --agent codex --data-dir DIR   (stdin: the hook event, JSON)"""
 from __future__ import annotations
 
-import argparse
 import json
 import re
 import sys
 from pathlib import Path
 
-from .. import client
-from .. import config as settings
-from .. import turn_recall
-from . import edits_fact, zcode
+from .. import client, turn_recall
+from . import edits_fact, hook_options, zcode
 
 _WAIT = 6.0  # seconds to reach or start the service, inside Codex's 8 for the hook
 # what each host gives the recall hook (hosts/), less the second this process takes to start
@@ -84,14 +81,10 @@ def answer(event: dict, data_dir: Path, agent: str) -> dict:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--agent", default="codex")
-    parser.add_argument("--data-dir", type=Path)
-    options = parser.parse_args()
     try:
+        agent, data_dir = hook_options("codex")
         event = json.loads(sys.stdin.buffer.read().decode("utf-8"))
-        out = answer(event if isinstance(event, dict) else {},
-                     Path(options.data_dir or settings.default_data_dir()).expanduser().resolve(), options.agent)
+        out = answer(event if isinstance(event, dict) else {}, data_dir, agent)
     except Exception as exc:  # noqa: BLE001 - a failing hook must not hold up the person's prompt
         print(f"agents-memory-ledger: no recall for this prompt ({type(exc).__name__})", file=sys.stderr)
         return
