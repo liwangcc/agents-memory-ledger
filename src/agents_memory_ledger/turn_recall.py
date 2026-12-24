@@ -39,6 +39,11 @@ def told(reason: str, language: str, explicit: bool = False, late: bool = False)
             f"记忆：这条没有自动召回（{person}）" if language == "zh" else f"Memory: automatic recall skipped ({model})")
 
 
+def beside(found: dict) -> str:
+    """What the model reads with a tool's result, when what it was given brought facts its message had not."""
+    return f"[Memory] These stored facts bear on the step you just took; if it went against one, put it right:\n\n{found['context']}" if found["context"] else ""
+
+
 def arrived(found: dict, language: str) -> str:
     """What the model reads when a late recall is done, or has failed for good."""
     if found["stages"]["judge"] == "failed" or found["degraded_reason"] == "error":
@@ -127,6 +132,48 @@ class Replies:
             for table in (self._held, self._turns):
                 while table and now - next(iter(table.values()))[-1] >= LASTS:
                     table.popitem(last=False)
+
+
+class Acting:
+    """The message a session's turn is about, while the agent acts on it: what its first tools are given is looked up with it
+    (engine/semantic/acting.py). In this process alone, a day at most."""
+
+    SESSIONS = 256
+
+    def __init__(self, acts: int, most: int):
+        self._acts, self._most = acts, most
+        # session: message, lookups left (for a tool that changes files, and for any other), facts left, last tool, since when
+        self._held, self._lock = OrderedDict(), threading.Lock()
+
+    def begin(self, key: str, message: str) -> None:
+        """A new message; an empty one, or one not to be read, leaves the turn without."""
+        with self._lock:
+            self._held.pop(key, None)
+            if message.strip():
+                self._held[key] = [message, {True: self._acts, False: self._acts}, self._most, "", time.monotonic()]
+                if len(self._held) > self.SESSIONS:
+                    self._held.popitem(last=False)
+
+    def next(self, key: str, act: str, changes: bool = False) -> tuple[str, int]:
+        """The message *act* is to be looked up with, and how many facts it may bring; ("", 0) once the turn has had its share:
+        so many tools, and as many more that change files (*changes*), which may come after a long look around."""
+        with self._lock:
+            held = self._held.get(key)
+            return (held[0], held[2]) if held and held[1][changes] > 0 and held[2] > 0 and held[3] != act else ("", 0)
+
+    def asked(self, key: str, message: str, act: str, changes: bool = False, count: int = 0) -> None:
+        """*act* was looked up with *message*, and brought *count* facts."""
+        with self._lock:
+            held = self._held.get(key)
+            if held and held[0] == message:  # no other came meanwhile
+                held[1][changes] -= 1
+                held[2] -= count
+                held[3] = act
+
+    def expire(self, now: float) -> None:
+        with self._lock:
+            while self._held and now - next(iter(self._held.values()))[4] >= LASTS:
+                self._held.popitem(last=False)
 
 
 def ask(data_dir: Path, body: dict, agent: str, seconds: float) -> dict:

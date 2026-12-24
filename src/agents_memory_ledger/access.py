@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import threading
+import time
 from contextlib import contextmanager
 
 
@@ -14,20 +15,41 @@ class EngineAccess:
 
     def __init__(self):
         self._gate = threading.Condition()
-        self._sessions = set()
+        self._sessions, self._spare = set(), set()  # _spare: those of them that try_recall let in
         self._queued = 0
 
     @contextmanager
     def recall(self, key):
         with self._gate:
             self._gate.wait_for(lambda: key not in self._sessions and not self._queued)
-            first = not self._sessions
+            first = self._sessions <= self._spare
             self._sessions.add(key)
             try:
                 yield first
             finally:
                 self._sessions.remove(key)
                 self._gate.notify_all()
+
+    @contextmanager
+    def try_recall(self, key, seconds):
+        """As recall, for a lookup that can be left out: whether the engine was there for it within *seconds*. It looks at
+        no files, so a recall that comes meanwhile does."""
+        ends = time.monotonic() + seconds
+        if not self._gate.acquire(timeout=max(0.0, seconds)):
+            yield False
+            return
+        try:
+            if not self._gate.wait_for(lambda: key not in self._sessions and not self._queued, max(0.0, ends - time.monotonic())):
+                yield False
+                return
+            self._sessions.add(key), self._spare.add(key)
+            try:
+                yield True
+            finally:
+                self._sessions.remove(key), self._spare.remove(key)
+                self._gate.notify_all()
+        finally:
+            self._gate.release()
 
     @contextmanager
     def waiting(self):

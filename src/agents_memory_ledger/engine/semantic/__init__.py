@@ -20,7 +20,7 @@ from agents_memory_ledger.config import DEFAULT_SIDECAR_URL
 from agents_memory_ledger.host import import_provider_module
 
 from . import approval_text as approval_text
-from . import fact_removal, judged_recall, managed_local, pieces, said_before, sidecar_embeddings, write_gate
+from . import acting, fact_removal, judged_recall, managed_local, pieces, said_before, sidecar_embeddings, write_gate
 
 logger = logging.getLogger(__name__)
 
@@ -121,6 +121,7 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
         self._turn = threading.local()  # this turn's judged layout: set in prefetch, filled inside the base's
         self._judge_paused = 0.0  # time.monotonic() until which the judge is left alone
         self._no_second_look = 0.0  # until then none is taken: said_before.doubted
+        self._no_act = 0.0  # until then what the agent does is not looked up: acting.found
         self._judge_slow = 0.0  # until then no message is read after a reply: the judge had no time to spare just now
         self._judge_health: dict = {}
         self._judge_health_until = 0.0
@@ -555,6 +556,18 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
         except Exception as e:  # noqa: BLE001 - the optional sidecar must never discard lexical results
             self._sidecar_failed(e)
             return base
+
+    def while_acting(self, message: str, act: str, *, session_id: str, seen=(), most: int = acting.MOST,
+                     seconds: float = acting.SECONDS) -> str | None:
+        """The block for what the agent just did for *message* (acting.py), "" for nothing, None where nothing was asked."""
+        self._turn.aside = True  # what fails here changes nothing for the messages: _judge_status
+        try:
+            facts = acting.found(self, message, act, self._presence_key(session_id), seen, most, seconds)
+        finally:
+            self._turn.aside = False
+        if facts is None:
+            return None
+        return f"{_HEADER}\n{acting.lines(self, facts)}" if facts else ""
 
     # A cut may have removed what made the full turn private. Also bypass the optional base
     # embedding and rerank endpoints without changing shared settings for other threads.

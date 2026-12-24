@@ -38,10 +38,18 @@ def after_tool(event: dict, data_dir: Path, agent: str) -> dict:
     if service is None or not isinstance(session, str) or not 0 < len(session) <= 128:
         return {}
     wrote = client.wrote(event.get("tool_name"), event.get("tool_input"), cwd if isinstance(cwd, str) else "")
-    body = {"session_id": session, **({"wrote": wrote} if wrote else {})}
+    # not what a subagent does: its parent would not see what that brings, nor be given it again
+    doing = client.doing(event.get("tool_name"), event.get("tool_input")) if service.get("acts") and not _subagent(event, agent) else ""
+    body = {"session_id": session, **({"wrote": wrote} if wrote else {}), **({"doing": doing} if doing else {})}
     status, found = client.call(service, "POST", "/v1/updates", body, agent=agent, timeout=5.0)
     notice = found.get("notice", "") if status == 200 else ""
     return {"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": notice}} if notice else {}
+
+
+def _subagent(event: dict, agent: str) -> bool:
+    """Whether a tool ran, or a turn ended, in a subagent, under its parent's session. Claude Code gives agent_id there, and agent_type in a main
+    thread that was started as an agent too; ZCode gives agent_type alone, "main" in the main thread."""
+    return bool(event.get("agent_id")) or agent == "zcode" and event.get("agent_type") not in (None, "", "main")
 
 
 def after_turn(event: dict, data_dir: Path, agent: str) -> dict:
@@ -49,8 +57,8 @@ def after_turn(event: dict, data_dir: Path, agent: str) -> dict:
     with. Whole or not at all, as the service screens it for credentials. It runs at the end of every turn and starts no
     service. Nothing to add to the turn either way."""
     service, session, reply = client.find(data_dir), event.get("session_id"), event.get("last_assistant_message")
-    if service is None or event.get("agent_id") or not isinstance(session, str) or not 0 < len(session) <= 128:
-        return {}  # agent_id: a subagent's turn, under its parent's session
+    if service is None or _subagent(event, agent) or not isinstance(session, str) or not 0 < len(session) <= 128:
+        return {}  # what a subagent says is not what its parent's session said last
     whole = reply if isinstance(reply, str) and len(reply) <= _MOST_REPLY else ""  # empty: the older one goes all the same
     client.call(service, "POST", "/v1/replied", {"session_id": session, "reply": whole, **_turn(event)}, agent=agent, timeout=2.0)
     return {}

@@ -71,6 +71,7 @@ class AgentsMemoryLedgerProvider(MemoryProvider):
         self._agent, self._session_id = "hermes", ""
         self._source = "unverified"  # who opened the current turn, as on_turn_start found: person, background, unverified
         self._recalled = 0  # the facts the last prefetch brought: what Hermes' recall indicator shows the person
+        self._acts = False  # whether the service wants to hear what the agent does in this turn (client.doing)
         # A session, and what the agent said last there; the same, once a message has answered it; the same, while a
         # notice's turn runs. And the turns whose reply has not come: their session and message, None where one was taken back
         self._reply = self._answers = self._aside = ("", "")
@@ -195,6 +196,7 @@ class AgentsMemoryLedgerProvider(MemoryProvider):
         # a turn that is broken off syncs nothing, and the next message does not answer the older one. A notice answers
         # nothing, but what the agent says to it is the last the person read: the reply before it counts again only once
         # that is known to be nothing.
+        self._acts = False
         with self._turns:
             self._open = [*self._open[-7:], (self._session_id, str(message or "").strip())]
             if self._source != "background":
@@ -239,7 +241,7 @@ class AgentsMemoryLedgerProvider(MemoryProvider):
         if status != 200:
             return ""
         count = found.get("count")
-        self._recalled = count if isinstance(count, int) else 0
+        self._recalled, self._acts = count if isinstance(count, int) else 0, found.get("acts") is True
         # Hermes wraps everything from prefetch as reference data. Carry the reminder as a signal for fact_store's
         # instructions, using the service's flag so it also arrives on turns that recalled zero facts.
         reminder = _REMINDER if found.get("reminded") else ""
@@ -331,14 +333,16 @@ class AgentsMemoryLedgerProvider(MemoryProvider):
             return None
         if (runner := self._for(session_id)) is not self:
             return runner._updates(result, session_id=session_id, tool_name=tool_name, args=args)
+        wrote, doing = [], ""
         try:
             from .am import client
 
             wrote = client.wrote(tool_name, args)
+            doing = client.doing(tool_name, args) if self._acts else ""
         except Exception:  # noqa: BLE001 - word of changed facts goes on without it
-            wrote = []
+            pass
         status, found = self._ask("POST", "/v1/updates", {"session_id": session_id or self._session_id or "hermes",
-                                                          **({"wrote": wrote} if wrote else {})}, timeout=2.0)
+                                                          **({"wrote": wrote} if wrote else {}), **({"doing": doing} if doing else {})}, timeout=2.0)
         notice = found.get("notice", "") if status == 200 else ""
         return f"{result}\n\n{notice}" if notice else None
 

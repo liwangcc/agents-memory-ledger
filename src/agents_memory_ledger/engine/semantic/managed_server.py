@@ -35,7 +35,8 @@ Endpoints:
                                  sentences, number a and b of pieces + others: for the joined_pairs facts closest to
                                  the mean of the two; with {before, nearer, behind, seen} also "after": the behind
                                  facts closest to the query put after that text and not among seen, of those it brings
-                                 that much closer by cosine; "near": the cosine of the query and that text
+                                 that much closer by cosine ({closest_alone}: closest to the query without that text);
+                                 "near": the cosine of the query and that text
     POST /pieces                 {queries, k, min_trust} -> the judge's reading of the k (query, fact) pairs closest
                                  by cosine over all the queries (a long message's sentences)
     POST /wide                   {query, ids, k, min_trust} -> explicit search, no adapter
@@ -604,10 +605,11 @@ def _read_groups(groups):
 
 
 def judge_message(query, ids, k, min_trust, pieces=(), pairs=0, joined=(), others=(), joined_pairs=0,
-                  before="", nearer=0.0, behind=0, seen=()):
+                  before="", nearer=0.0, behind=0, seen=(), alone=False):
     """rank_and_judge for a message, and at once, since a pass of the judge has a price whatever it reads: judge_pieces
     for its sentences, and the reading, after *before*, a text the message follows, of the *behind* facts closest to the
-    two together, but for the ones *seen*, where that text brings a fact at least *nearer* closer. (The message's rows,
+    two together (*alone*: to the message), but for the ones *seen*, where that text brings a fact at least *nearer*
+    closer. (The message's rows,
     the store's facts, {"pieces": the sentences' rows, "joined": those of two in a row, when *joined* gives their texts,
     each with the numbers of its two among *pieces* and *others*, "after": the rows after *before*, when there is
     one, and "near": how close the message is to that text}.)"""
@@ -622,7 +624,7 @@ def judge_message(query, ids, k, min_trust, pieces=(), pairs=0, joined=(), other
             beside["joined"] = ([text for text, _, _ in joined],
                                 _closest_joined(vectors[1:], joined, facts, joined_pairs, min_trust))
         beside = {name: (texts, sorted(near, key=lambda pair: pair[0])) for name, (texts, near) in beside.items()}
-        both = _cosines(vectors[-1], facts, min_trust) if before else {}
+        both = (cos if alone else _cosines(vectors[-1], facts, min_trust)) if before else {}
         order = sorted(both, key=both.get, reverse=True)
         after = [{"fact_id": i, "cos": both[i], "rank": n} for n, i in enumerate(order) if i not in seen][:behind]
         after = [r for r in after if r["fact_id"] in cos and r["cos"] - cos[r["fact_id"]] >= nearer]
@@ -723,7 +725,7 @@ class Handler(BaseHTTPRequestHandler):
                 elif reading == "strict" and (pieces or joined or req.get("before")):
                     alone = (query, ids, k, min_trust, pieces, pairs, joined, others, joined_pairs)
                     after = (str(req.get("before") or ""), float(req.get("nearer", 0)), int(req.get("behind", 0)),
-                             {int(i) for i in req.get("seen") or ()})
+                             {int(i) for i in req.get("seen") or ()}, req.get("closest_alone") is True)
                     for more in ((after, ()) if after[0] else ((),)):  # what fails after the reply leaves the rest
                         try:
                             out, total, beside = judge_message(*alone, *more)

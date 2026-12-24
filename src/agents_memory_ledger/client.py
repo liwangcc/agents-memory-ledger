@@ -54,7 +54,20 @@ def call(service: dict, method: str, path: str, body: dict | None = None, *, age
         return int(status[1]), json.loads(said)
 
 
-_WRITES = re.compile(r"edit|write|patch|create", re.I)  # in the name of a host's tool that changes files
+_ACT = 1200  # characters of what a tool was given
+# A command, or a tool given a path or a word, that only looks: of 170 such calls none brought a fact (training/runs/act-20261224).
+# These are not compiled for the hook of every message, which has no use for them
+_LOOKS = (r"(?i)(?:ls|dir|cat|type|head|tail|less|more|wc|pwd|cd|echo|which|where|file|stat|tree|find|fd|rg|grep|egrep|findstr|diff"
+          r"|sort|uniq|cut|jq|true|sed\s+-n|git(?:\s+(?:-C\s+\S+|--no-pager))*\s+(?:status|log|diff|show|blame|ls-files|grep|rev-parse)"
+          r"|get-childitem|get-content|select-string|select-object)(?![\w.=:-])")
+# but for one that writes a file, or runs something else
+_WRITES = (r"(?i)(?<!(?<![^\s;|&(])[02-9])[1&]?>{1,2}\|?\s*(?!&\d|&-|/dev/null\b|nul\b|\s)[^\s>]|\s-(?:delete|exec\w*|ok\w*|fprintf?|fls|x)\b|--(?:exec|output)\b"
+           r"|[$<>]\(|`|\bsort\b[^|;&\n]*\s-o|\b(?:sed|jq)\b[^|;&\n]*\s-i")
+# a comment first: the apostrophe of "# Let's commit" opens no quotation; and "D:\\my shop\\" is closed, though a quote follows a "\\"
+_QUOTED = r"(?<![^\s;|&(])#[^\n]*|'[^']*'|\"(?:\\(?!\"\s*(?:[;|&\n]|$))[\s\S]|[^\"\\])*\\?\""
+_BETWEEN, _BARE = r"&&|\|\||(?<![>&])&(?![>&])|[;|\n]", r"[!-~]*"
+_OURS = r"agents_memory_ledger|^(?:fact_(?:store|feedback|experience)|recall|memory_status)$"
+_CHANGES = re.compile(r"edit|write|patch|create", re.I)  # in the name of a host's tool that changes files
 _FILE_KEYS = {"path", "file", "filepath", "filename", "notebookpath", "targetfile"}  # its argument that names the file
 _PATCHED = re.compile(r"^\*\*\* (?:Update|Add|Delete) File: (.+)$", re.M)  # the files a patch text names
 
@@ -64,7 +77,7 @@ def wrote(tool, args, cwd: str = "") -> list[str]:
     tool whose name says it changes files (Edit, Write, write_file, patch, apply_patch) names as its file, and the
     files a patch text names. [] for any other tool. Nothing of what was written is taken.
     shortcut: a file a shell command changed is not seen; read the command if that is how documents get changed."""
-    if not isinstance(tool, str) or not isinstance(args, dict) or not _WRITES.search(tool):
+    if not isinstance(tool, str) or not isinstance(args, dict) or not _CHANGES.search(tool):
         return []
     named = [value for key, value in args.items() if isinstance(value, str) and "\n" not in value
              and str(key).replace("_", "").lower() in _FILE_KEYS]
@@ -72,15 +85,51 @@ def wrote(tool, args, cwd: str = "") -> list[str]:
     return [os.path.abspath(os.path.join(cwd, path.strip())) for path in named if 0 < len(path.strip()) <= 1024][:16]
 
 
+def doing(tool, args) -> str:
+    """What a host's tool call was given, in one text with the tool's name, for /v1/updates to look up what bears on it: the
+    beginning of the values, for their names say nothing of the work, and what an edit takes out last. "" for a call that
+    only looks around, for this memory's own tools and for nothing."""
+    if not isinstance(tool, str) or re.search(_OURS, tool):
+        return ""
+    command = (args.get("command") or args.get("cmd")) if isinstance(args, dict) else None
+    if command and _looks(command):
+        return ""
+    says, texts, taken, room = bool(command or _CHANGES.search(tool)), [], [], _ACT
+    waiting, seen = [(args, "", False)], 0  # a value, the name it goes by, whether an edit takes it out
+    while waiting and room > 0 and seen < 1000:
+        (x, name, out), seen = waiting.pop(), seen + 1
+        if isinstance(x, dict):
+            waiting += [(v, str(k).replace("_", "").lower(), out or str(k).lower().startswith("old")) for k, v in list(x.items())[:200]][::-1]
+        elif isinstance(x, (list, tuple)):
+            waiting += [(v, name, out) for v in x[:200]][::-1]
+        elif isinstance(x, str) and (x := (re.sub(r"(?m)^-.*\n?", "", x[:20_000]) if "*** Begin Patch" in x[:200] else x).strip()[:_ACT]):
+            says = says or name not in _FILE_KEYS and not re.fullmatch(_BARE, x)
+            (taken if out else texts).append(x)
+            room -= 0 if out else len(x) + 1
+    said = "\n".join([*texts, *taken])
+    return f"{tool}: {said}"[:_ACT] if said and says else ""
+
+
+def _looks(command) -> bool:
+    """Whether a shell command only looks around: each part of it, and none writes a file."""
+    if isinstance(command, (list, tuple)):  # ["bash", "-lc", "git status"]
+        command = " ".join(map(str, command[2:] if len(command) > 2 and str(command[1]).startswith("-") else command))
+    quoted = lambda found: "" if found[0].startswith("#") else "''"
+    plain = re.sub(_QUOTED, quoted, command[:4000]) if isinstance(command, str) else ""
+    parts = [part.strip(" \t(){}") for part in re.split(_BETWEEN, plain)]
+    return any(parts) and not re.search(_WRITES, plain) and all(re.match(_LOOKS, part) for part in parts if part)
+
+
 def find(data_dir: Path) -> dict | None:
-    """The service published for *data_dir* and answering now, with its token; None when there is none."""
+    """The service published for *data_dir* and answering now, with its token, and whether it wants to hear what the agent
+    does ("acts": doing); None when there is none."""
     try:
         service = json.loads((Path(data_dir) / ADDRESS).read_text(encoding="utf-8"))
         service["token"] = Path(service["token_file"]).read_text(encoding="ascii")
         status, health = call(service, "GET", "/v1/health", timeout=2.0)
     except (OSError, ValueError, KeyError, Unavailable):
         return None  # not published, half written, or left behind by a process that died
-    return service if status == 200 and not health.get("stopping") else None
+    return {**service, "acts": health.get("acts") is True} if status == 200 and not health.get("stopping") else None
 
 
 _VIA_WMI = (

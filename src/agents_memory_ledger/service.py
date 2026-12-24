@@ -240,7 +240,7 @@ class Service:
                 if now >= approval["until"]:
                     del self.approvals[token]
             self._expire_modes(now)
-            self.replies.expire(now), self.late.expire(now)
+            self.replies.expire(now), self.late.expire(now), self.memory.acting.expire(now)
             return not self._in_flight and not self.clients and now - self._active >= life["idle_seconds"]
 
     def _expire_modes(self, now: float) -> None:
@@ -351,7 +351,7 @@ class Service:
                      "unverified-refused") else "unknown", found["count"], found["degraded_reason"] or "no",
                  found["reminded"] or "no", (time.perf_counter() - started) * 1000,
                  " steered" if found.get("steered") else " refused" if found.get("refused") else "")
-        return {**found, "recall_id": recall_id}
+        return {**found, "recall_id": recall_id, **({"acts": True} if self.config.values["recall"]["enabled"] and self.memory.hears_acts() else {})}
 
     def _replied(self, request: dict) -> dict:
         """The end of a turn, from a host whose hook has the agent's last reply: held for the session's next message, and
@@ -374,6 +374,7 @@ class Service:
             raise Refused("invalid", "wrote must be a list of file paths.")
         agent, session = request["agent"], self._text(request["data"], "session_id", 128)
         turn = self._text(request["data"], "turn_id", 128, required=False)
+        doing = request["data"].get("doing")  # what that tool was given, where the hook says (client.doing)
         found = self.memory.updates(agent=agent, session_id=session, turn_id=turn, wrote=wrote[:16])
         if found["fact_ids"]:
             LOG.info("updates agent=%s count=%d", _log_agent(agent), len(found["fact_ids"]))
@@ -384,6 +385,12 @@ class Service:
                      late["degraded_reason"] or "no")
             found = {"notice": "\n\n".join(filter(None, [found["notice"], turn_recall.arrived(late, host.get_language())])),
                      "fact_ids": list(dict.fromkeys([*found["fact_ids"], *late["fact_ids"]]))}
+        elif isinstance(doing, str) and len(doing) <= 4096 and self.config.values["recall"]["enabled"]:
+            beside = self._recall_acting(doing, agent, session, turn, bool(wrote))
+            if beside["count"]:
+                LOG.info("recall while acting agent=%s count=%d", _log_agent(agent), beside["count"])
+                found = {"notice": "\n\n".join(filter(None, [found["notice"], turn_recall.beside(beside)])),
+                         "fact_ids": list(dict.fromkeys([*found["fact_ids"], *beside["fact_ids"]]))}
         return found
 
     def _recall_late(self, held: list, agent: str, session: str, turn: str) -> dict:
@@ -398,6 +405,15 @@ class Service:
         except Exception as exc:  # noqa: BLE001 - as _recall's: the tool's result goes on without it
             LOG.warning("late recall failed (%s)", lifecycle.failed(exc))
             return {**nothing(), "degraded": True, "degraded_reason": "error"}
+
+    def _recall_acting(self, doing: str, agent: str, session: str, turn: str, changes: bool) -> dict:
+        try:
+            return self.memory.while_acting(doing, agent=agent, session_id=session, turn_id=turn, changes=changes)
+        except sqlite3.DatabaseError:
+            raise
+        except Exception as exc:  # noqa: BLE001 - as _recall's: the word of changed facts goes on without it
+            LOG.warning("recall while acting failed (%s)", lifecycle.failed(exc))
+            return nothing()
 
     def _near(self, request: dict) -> dict:
         """The stored facts close to each of some texts, for `agents-memory-ledger daily --said`."""
@@ -573,7 +589,8 @@ class Service:
 
     def _health(self, _request: dict) -> dict:
         return {"ok": True, "version": __version__, "uptime_seconds": int(time.time() - self.started),
-                "stopping": self.stopping.is_set(), "clients": len(self.clients), **self._status()}
+                "stopping": self.stopping.is_set(), "clients": len(self.clients),
+                "acts": self.config.values["recall"]["enabled"] and self.memory.hears_acts(), **self._status()}
 
     def _stats(self, _request: dict) -> dict:
         return backup.stats(Path(self.memory.status()["database"]["file"]))

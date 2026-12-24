@@ -145,6 +145,16 @@ flowchart LR
 没就绪就什么也不说，不占工具的时间。每个会话只留最近一条，新消息的召回会顶掉它，「继续」这类不检索的不会；同时跑几个
 工具也只查一次；子代理的工具拿不到。到了后一档还没好，告诉模型召回失败、请用户运行 `doctor`。一个工具都没调用的轮次收不到。
 
+**动手时再查也走这条路（仅测过的模型组合）。** 消息常常短到什么都没说（「顺手把那张表也加了」），agent 动手的那一步却说得清
+（`CREATE TABLE …`）。宿主的工具后钩子把这一步工具的名字和输入（开头 1,200 个字符，`doing`）带给服务；侧车取离这一步最近、
+这个会话还没给过的 3 条事实，接在「消息、这一步」后面读，读分到 `acting.BAR` 的写进 `notice`，一轮最多 2 条，算这一轮给过的。
+每轮只查前 3 次工具，加前 3 次改文件的工具（真发出请求才算一次），连等引擎在内一次 1 秒，侧车连自己是谁都答得慢时最坏约 1.5 秒；精排刚失败过、正慢着或侧车不在就不查，查不成
+不作声，也不影响别的召回。只是看一眼的不查：只给一个路径或一个词的工具，`git status`、`ls`、`cat` 这类命令。消息或这一步里有疑似凭据的、
+消息可能就是 agent 刚要的密码的、通知开的轮次、子代理的工具（Claude Code 看 `agent_id`，ZCode 看 `agent_type` 是不是 `main`）、记忆自己的
+工具也不查。开着精排、而且不是没量过的那种时，`/v1/health` 和 `/v1/recall` 的回答里有 `acts: true`，钩子看到了才带。Hermes 的插件、ZCode 和 Claude Code 的钩子会带；Codex、OpenCode、DeepSeek Harness 的还没接。
+这一步的内容只用来查找，不进日志、不存。
+数字见 `training/runs/act-20261224`。
+
 语义提供器通过传输接口和本次召回的观察器记下这一轮发了
 什么请求、精排最后怎样：运行了、这条消息没有它要读的、失败后暂停中而这条消息本来要它、侧车没就绪、侧车
 没有精排模型、请求或应答用不了。`stages` 和 `degraded_reason` 从这份记录得出，不靠推测。
@@ -257,18 +267,18 @@ flowchart LR
 
 | 方法 | 路径 | 需要的请求头 | 用途 |
 |---|---|---|---|
-| `GET` | `/v1/health` | | 服务、事实库、语义侧的状态。`semantic` 里 `enabled`、`judge` 是配置，`state`、`device`、`facts_indexed`、`facts`、`judge_loaded` 是侧车现在的情况，`degraded` 是最近一次用到语义的召回有降级 |
+| `GET` | `/v1/health` | | 服务、事实库、语义侧的状态。`semantic` 里 `enabled`、`judge` 是配置，`state`、`device`、`facts_indexed`、`facts`、`judge_loaded` 是侧车现在的情况，`degraded` 是最近一次用到语义的召回有降级；`acts` 是要不要钩子说 agent 正在做什么 |
 | `GET` | `/v1/stats` | | 各表行数 |
 | `GET` | `/v1/diagnostics` | | 版本、生效配置、警告、在线客户端、行数；`optimistic_lock`：`{writes, with_version, version_current}`，按编号改事实的写入数、其中带了 `expect` 的、带的是当前版本的；`recall_sources`：`{person, unverified, explicit, refused, steered}`（见「一次召回」第 2 步） |
 | `POST` | `/v1/sessions/connect` | `X-Agent-Id`、`X-Agent-Instance` | 注册客户端 |
 | `POST` | `/v1/sessions/heartbeat` | `X-Agent-Instance` | 保活 |
 | `DELETE` | `/v1/sessions/{instance_id}` | | 正常退出 |
-| `POST` | `/v1/recall` | `X-Agent-Id` | `{prompt, session_id, source?, prefiltered?, turn_id?, before?}` → `{context, block, fact_ids, facts, count, indicator, reminded, recall_id, degraded, degraded_reason, stages}`，`indicator` 是给人看的一行（条数和前三条事实的名字，没召回到时为空），适配器放进宿主显示给用户的通道，不放进模型上下文；`reminded` 说这次有没有加「该存」的提醒、由谁触发（`words` 词表、`meaning` 语义比对、`decision` 配置里指定的决策模型、空为没有）；运行中插进来的话另有 `steered: true`，`source` 是 `person`、`unverified`（或不写，按 `recall.unverified_turns`）、`explicit` 以外的值时不检索、另有 `refused: "source"`（见「一次召回」第 1 步）。`before` 是这条消息在回答的那句 agent 回复，只有宿主拿得到时才给。请求里带 `max_facts` 或 `max_tokens` 返回 400 |
+| `POST` | `/v1/recall` | `X-Agent-Id` | `{prompt, session_id, source?, prefiltered?, turn_id?, before?}` → `{context, block, fact_ids, facts, count, indicator, reminded, recall_id, degraded, degraded_reason, stages}`，`indicator` 是给人看的一行（条数和前三条事实的名字，没召回到时为空），适配器放进宿主显示给用户的通道，不放进模型上下文；`reminded` 说这次有没有加「该存」的提醒、由谁触发（`words` 词表、`meaning` 语义比对、`decision` 配置里指定的决策模型、空为没有）；运行中插进来的话另有 `steered: true`，`source` 是 `person`、`unverified`（或不写，按 `recall.unverified_turns`）、`explicit` 以外的值时不检索、另有 `refused: "source"`（见「一次召回」第 1 步）。`before` 是这条消息在回答的那句 agent 回复，只有宿主拿得到时才给。回答里有 `acts: true` 时，这一轮里宿主可以把 agent 刚做的每一步用 `/v1/updates` 的 `doing` 报上来。请求里带 `max_facts` 或 `max_tokens` 返回 400 |
 | `POST` | `/v1/replied` | `X-Agent-Id` | `{session_id, reply, turn_id?}` → `{held}`：一轮结束时 agent 的最后一句，只在内存里留头尾 400 个字符，最多一天，给这个会话的下一条消息召回用一次；疑似带凭据的不留，召回关着、或 `recall.unverified_turns = "refuse"` 时不留，后面已经来过新消息的那一轮（`turn_id`）晚到了不收，没见过的轮次号算最新 |
 | `POST` | `/v1/near` | | `{texts}` → `{facts: [{fact_id, title, content, keywords}]}`，和这些话意思相近的现行事实，最多 40 条，给每日翻看用；不算召回，不计次数，不占任何会话的额度 |
 | `GET` | `/v1/daily/facts` | | `{facts: [{fact_id, title, content, keywords, since, signs?}], facts_left_for_later?}`，全部现行事实和本机查到的情况，给每日翻看每周那一次用 |
 | `POST` | `/v1/daily/list` | | `{answer}` → `{chat, attached, page, items, thrown}`：核对 Agent 列的清单，排成聊天里的文字和一份网页 |
-| `POST` | `/v1/updates` | `X-Agent-Id` | `{session_id, turn_id?, wrote?}` → `{notice, fact_ids}`：这个会话最近几条消息召回的、或用工具读到的事实里，之后被改过的，和这条消息迟到的召回（见「任务中途的更正」）；`wrote` 是刚才那个工具写过的文件 |
+| `POST` | `/v1/updates` | `X-Agent-Id` | `{session_id, turn_id?, wrote?, doing?}` → `{notice, fact_ids}`：这个会话最近几条消息召回的、或用工具读到的事实里，之后被改过的，和这条消息迟到的召回，和刚才那一步带出来的事实（见「任务中途的更正」）；`wrote` 是刚才那个工具写过的文件，`doing` 是它的名字和输入的开头 |
 | `GET` | `/v1/system-prompt` | | 引擎给模型的记忆说明 |
 | `GET` | `/v1/tools` | | 引擎的工具定义 |
 | `POST` | `/v1/tools/call` | `X-Agent-Id` | `{tool, args, session_id?}` → `{result}` |

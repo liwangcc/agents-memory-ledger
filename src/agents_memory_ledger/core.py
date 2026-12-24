@@ -8,6 +8,7 @@ import hashlib
 import json
 import re
 import threading
+import time
 import urllib.error
 from pathlib import Path
 from urllib.parse import quote
@@ -27,6 +28,7 @@ from . import (
     standing,
     titles,
     toolface,
+    turn_recall,
     user_input,
     when,
 )
@@ -146,6 +148,7 @@ class Memory:
         self._read, self._turns = turns.read, turns.turns
         self._shown, self._shown_documents = turns.shown, turns.documents
         self._recalled, self._history = turns.recalled, turns.history
+        self.acting = turn_recall.Acting(self._engine.acting.ACTS, self._engine.acting.MOST)
         self._degraded = False  # the last recall that had semantic work to do went without some of it
         self._watch()
         self._schemas = {schema["name"]: copy.deepcopy(schema) for schema in self.provider.get_tool_schemas()}
@@ -193,7 +196,7 @@ class Memory:
         its read budget stay, what is found joins it. Refused to a tool of another turn (*turn_id*, a subagent's).
         *before*: the agent's reply that a person's message answers, where the host has it: read, never stored.
         *private*: whether the message may be the password that the agent asked for, where the service judged it by the whole
-        reply (*before* is what was kept of it); None: judged here.
+        reply (*before* is what was kept of it); None: judged here. What the agent does then is not looked up with it either.
         """
         key = f"{quote(agent, safe='')}:{session_id}"
         person = source in ("person", "unverified")
@@ -201,7 +204,12 @@ class Memory:
         if (person or source == "explicit") and isinstance(prompt, str):
             prompt = self._engine.own_words(user_input.clean(prompt))
             if raw.strip() and not prompt.strip():
+                if person and not late:
+                    self.acting.begin(key, "")  # what the agent does now is not for the person's last message
                 return nothing()  # an injected message alone does not open a turn or consume a turn id
+        # A credential can be in a stripped envelope or straddle a cut. Keep the whole turn local in that case.
+        protected = (person or source == "explicit") and (
+            self._engine.secret_in(raw) or prompt != raw and self._engine.secret_in(prompt))
         # the reply is not read with one that may be what it asks for: "the password?" gives away what a short message is
         if private is None:
             private = bool(before) and self._hands_over(prompt, before, self.wants_password(before))
@@ -214,6 +222,10 @@ class Memory:
                     if self._sessions.history.get(key):
                         self._sessions.opened.add(key)  # Turns.keep: what is found fills the turn there is
                 begun = None if late else self._recall_begins(prompt, key, source, person, skip_trivial, turn_id, first)
+                if source != "explicit" and not late and not (begun or {}).get("steered"):
+                    # what the agent does is looked up behind a person's message, but for one with a credential
+                    said = prompt if person and not protected and not private else ""
+                    self.acting.begin(key, when.dated(user_input.ends(said, self._engine.judged_recall.MAX_QUERY_CHARS)))
                 if begun is not None:
                     if not begun.get("steered") and (person or turn_id):
                         self._sessions.checkpoint(key)
@@ -226,8 +238,6 @@ class Memory:
             # what the lookup reads, the days it names worked out; the judge takes 32 sentences, none longer than limit
             message = when.dated(user_input.ends(prompt, 32 * limit))
             query = user_input.ends(message, limit)
-            # A credential can be in a stripped envelope or straddle a cut. Keep the whole turn local in that case.
-            protected = self._engine.secret_in(raw) or (prompt != raw and self._engine.secret_in(prompt))
             provider = self.provider
             watch = _Watch(self._lacking)
             with provider.observing(watch, waiting=self._access.waiting, session_id=key), self._one_line():
@@ -243,6 +253,49 @@ class Memory:
                 block = pick or block  # "store 1 3", said to any agent: what that is on the daily review's list, and no more
                 answer = self._recalled_for(key, person, block, watch)
                 self._sessions.repeats[key] = provider.repeat_window(key)
+                self._sessions.checkpoint(key)
+                return answer
+
+    def hears_acts(self) -> bool:
+        """Whether a host's hook is to say what the agent does: where something can come of it."""
+        return self._engine.acting.wanted(self.provider)
+
+    def while_acting(self, act: str, *, agent: str, session_id: str, turn_id: str = "", changes: bool = False) -> dict:
+        """What the agent's latest tool call (*act*, client.doing; *changes*: it changed a file) brings beside what its turn's
+        message did, for a host to put before the model with the tool's result. It joins the turn. nothing() for nothing,
+        for a tool of another turn, and where it would take longer than a tool's result may wait."""
+        key, acting = f"{quote(agent, safe='')}:{session_id}", self._engine.acting
+        ends = time.monotonic() + acting.SECONDS
+        if (not self.acting.next(key, act, changes)[0] or not acting.ready(self.provider) or acting.private(act)
+                or self._engine.secret_in(act)):
+            return nothing()
+        with self._access.try_recall(key, acting.SECONDS) as entered:
+            if not entered:
+                return nothing()
+            with self._lock:
+                self._sessions.touch(key)
+                if self._sessions.other_turn(key, turn_id):
+                    return nothing()
+                message, most = self.acting.next(key, act, changes)
+                seen = {*self._recalled.get(key, ()), *(fact for fact, _, _ in self._sessions.repeats.get(key) or ())}
+            if not message:
+                return nothing()
+            watch = _Watch(self._lacking)
+            with self.provider.observing(watch, waiting=self._access.waiting, session_id=key), self._one_line():
+                self.provider.restore_window(key, self._sessions.repeats.get(key))
+                block = self.provider.while_acting(message, act, session_id=key, seen=seen, most=most, seconds=ends - time.monotonic())
+            if block is None:
+                return nothing()
+            if not block:
+                self.acting.asked(key, message, act, changes)
+                return nothing()
+            with self._lock:
+                self._sessions.touch(key)
+                if self._sessions.history.get(key):
+                    self._sessions.opened.add(key)  # Turns.keep: what is found joins the turn there is
+                answer = self._recalled_for(key, True, block, watch)
+                self.acting.asked(key, message, act, changes, answer["count"])
+                self._sessions.repeats[key] = self.provider.repeat_window(key)
                 self._sessions.checkpoint(key)
                 return answer
 

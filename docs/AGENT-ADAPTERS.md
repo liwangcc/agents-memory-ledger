@@ -53,7 +53,7 @@
 |---|---|---|---|
 | `UserPromptSubmit` | Codex、ZCode、Claude Code | **回答前找记忆。** 你发来新消息时，Ledger 查找相关事实，再把命中的内容交给模型。本地查找不消耗对话模型的 token；交给模型的内容计入输入 token。[RTX 4060 笔记本实测](USER-GUIDE.md)召回中位数为 0.79 秒。 | 模型回答前不会通过这个钩子收到记忆。已配置的 MCP 工具仍可主动查。 |
 | `PreToolUse` | Codex、ZCode、Claude Code | 调用 Ledger 工具**之前**，把本次调用的审批模式告诉 Ledger。它不负责召回，也不是一律批准写入。 | Ledger 收不到这次调用的免问信号。需要确认的改写或删除仍走确认流程；如果 Codex 禁止询问，写入可能被拒。 |
-| `PostToolUse` | Codex、ZCode、Claude Code | 工具返回**之后**，检查当前会话先前召回的事实有没有被改过；有变化才把更正交给模型。 | 开头的自动召回仍可正常工作，但模型可能继续用旧值。这个钩子不保存工具结果，也不会重新搜索整个库。 |
+| `PostToolUse` | Codex、ZCode、Claude Code | 工具返回**之后**，检查当前会话先前召回的事实有没有被改过；有变化才把更正交给模型。 | 开头的自动召回仍可正常工作，但模型可能继续用旧值。在 ZCode 和 Claude Code 上，它还把刚跑完的那一步（工具名和输入的开头）交给服务，把消息没带出来、和这一步有关的事实补给模型，见 [ARCHITECTURE.md](ARCHITECTURE.md) 的「动手时再查」。这个钩子不保存工具结果。 |
 | `Stop` | Codex、ZCode | 一轮结束时，把 agent 最后那句回复交给 Ledger，留给你下一条消息用一次。「第二个吧」「就按你说的改」单独看不出在说什么，和那句回复连起来才查得到该用的事实。 | 这类话找不到相关事实，其余照常。回复只放在服务的内存里，不存库、不写日志、不进上下文；一天没用就清，疑似带凭据的整句不用。这类短话原来不查，现在要多等一次精排（约 0.3 秒）。 |
 
 例如，你发消息时，助手记得“周五交稿”；它运行工具期间，你在另一个客户端把日期改成了周四。`UserPromptSubmit` 负责把“周五”带进来，`PostToolUse` 负责在工具返回后把“已改为周四”告诉它。
@@ -62,7 +62,7 @@
 
 | 客户端 | 消息进入时 | 工具调用前或执行时 | 工具返回后 |
 |---|---|---|---|
-| [Hermes](#hermes) | `on_turn_start` 判断消息来源；`prefetch` 取回记忆 | `pre_tool_call` 在 MCP 模式下关联当前会话并传递审批模式；使用插件工具时发起写入审批 | `transform_tool_result` 把事实更正附在工具结果后 |
+| [Hermes](#hermes) | `on_turn_start` 判断消息来源；`prefetch` 取回记忆 | `pre_tool_call` 在 MCP 模式下关联当前会话并传递审批模式；使用插件工具时发起写入审批 | `transform_tool_result` 把事实更正、和刚做的那一步有关的事实附在工具结果后 |
 | [OpenCode 2](#opencode) | `prompt` 把召回结果放进当前会话 | `execute.before` 检查本次写入是否需要确认；`evaluate` 处理 Ledger 的权限询问，不覆盖显式拒绝规则 | `execute.after` 在工具成功返回后附上事实更正 |
 | [DeepSeek Harness](#deepseek-harnessdsh) | `subagent/start` 标记子代理；`agent/pre-step` 为符合条件的新消息召回 | `tools/pre-execute` 处理写入确认；`tools/execute` 把需要区分会话的记忆读写算到发起调用的会话 | `tools/post-execute` 把事实更正交给当前会话 |
 | [Antigravity](#antigravity) | `PreInvocation`（`invocationNum` 为 0）召回 | 没有；写入确认见下面 Antigravity 一节 | 下一次 `PreInvocation`（`invocationNum` 大于 0）把事实更正交给模型 |
@@ -212,7 +212,7 @@ hermes config set memory.provider agents-memory-ledger
 | `on_turn_start` | 判断这一轮是谁开的，`prefetch` 用同一个结果：打了补丁的 Hermes 给 `turn_origin`，`"person"` 是人、别的是后台；官方 Hermes 不给，作者是机器人、或正文以 Hermes 自己的通知开头（`[IMPORTANT: `、`[Background process `、`[ASYNC DELEGATION COMPLETE`、`[Continuing toward `、`[System: ` 等，都是 Hermes 源码里的常量）的算后台，其余是 `unverified`。后台的不召回；人发的和放行的 `unverified` 告诉服务来了新消息（读取额度重置，上一条的事实集合作废） |
 | `system_prompt_block` | `/v1/system-prompt`；默认方式下再加一句，告诉模型记忆工具在这里带着 `mcp__agents_memory_ledger__` 前缀 |
 | `get_tool_schemas`、`handle_tool_call` | 默认方式下不提供工具。`--tools plugin` 时：`/v1/tools`、`/v1/tools/call` |
-| `transform_tool_result` 钩子 | 两种方式都有：任何工具的结果进入上下文之前问 `/v1/updates`，最近一条消息召回的事实被别人改了时，把更正接在结果后面 |
+| `transform_tool_result` 钩子 | 两种方式都有：任何工具的结果进入上下文之前问 `/v1/updates`，最近一条消息召回的事实被别人改了时，把更正接在结果后面；刚做的那一步带出了消息没带出来的事实时，也接在后面 |
 | `pre_tool_call` 钩子 | 默认方式下：给每次记忆工具调用补上当前会话号（Hermes 的 `modify` 指令，参数名 `_memory_session`），适配器取出后交给服务。`--tools plugin` 时：`/v1/approvals/preview`，返回 Hermes 的 `approve` 指令，一次性令牌放在 `approved_args` 里；人批准后带着它调工具，插件再调 `/v1/approvals/execute` |
 
 - **后台轮次的识别。** Hermes 自己是分得清的：网关事件有 `internal` 标记，桌面端和命令行的轮次有显示类型
@@ -454,7 +454,8 @@ HTTP 方式的 MCP 接入是预留能力，没有做。
 4. 用户消息提交前 `POST /v1/recall`，把返回的 `context` 放进模型请求。失败或超时就不放，照常继续。宿主能担保
    这一轮是一个人新发的消息时写 `source: "person"`，认得出是后台的写别的值（服务不检索），说不清的写 `unverified`
    （按 `recall.unverified_turns`）；让模型主动查的工具写 `source: "explicit"`。每次工具调用之后 `POST /v1/updates`，
-   把 `notice` 接在工具结果后面：事实的更正和没赶上的召回都从这里来。
+   把 `notice` 接在工具结果后面：事实的更正和没赶上的召回都从这里来。`/v1/recall` 的回答里有 `acts: true` 时，把刚跑完的工具名和
+   输入的开头写进 `doing`（子代理的工具不写），和这一步有关、消息没带出来的事实也会在 `notice` 里。
 5. 把 `GET /v1/tools` 返回的工具交给模型，调用时 `POST /v1/tools/call`。
 6. 收到 `409 approval_required`：`POST /v1/approvals/preview`，把 `message` 显示给人，同意后
    `POST /v1/approvals/execute`。不同意就告诉模型没有获批、不要重试。其他错误把 `message` 原样交给模型：

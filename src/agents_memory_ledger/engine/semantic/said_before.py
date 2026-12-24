@@ -56,9 +56,14 @@ _LONGEST = 4096  # characters of what someone hands over, in one word
 _RUN, _VALUE = re.compile(r"[!-~]{3,}"), re.compile(r"\d|(?<=.)[#$%^&*@!~+=]")  # "482", "Zk8mQ2vx", "hunter#two"
 
 
+def plain(text: str) -> str:
+    """*text* as the judge may read it, half an emoji a host cut in two as "?"."""
+    return _MARK.sub(" ", text).encode("utf-8", "replace").decode()
+
+
 def kept(reply: str) -> str:
-    """What is looked up with the message: the reply's beginning and end on one line, half an emoji a host cut in two as "?"."""
-    return " ".join(user_input.ends(_MARK.sub(" ", reply), MOST).split()).encode("utf-8", "replace").decode()
+    """What is looked up with the message: the reply's beginning and end on one line."""
+    return " ".join(user_input.ends(plain(reply), MOST).split())
 
 
 def wants(reply: str) -> int:

@@ -459,6 +459,19 @@ def test_the_hermes_plugin_tells_of_changes_after_a_tool(tmp_path, monkeypatch):
     assert provider._updates(result="plain", session_id="chat-a") is None
 
 
+def test_the_hermes_plugin_tells_what_the_agent_does_to_a_service_that_wants_it(tmp_path, monkeypatch):
+    provider, sent = _hermes_plugin(tmp_path, monkeypatch, "mcp")[1], []
+    for says, told in (({"acts": True}, {"doing": "terminal: psql -f 42.sql"}), ({}, {})):
+        provider._ask = lambda method, path, body=None, timeout=30.0: sent.append(body) or (200, {"notice": "", "block": "", **says})
+        provider.on_turn_start(1, "add that table too"), provider.prefetch("add that table too", session_id="chat-a")
+        provider._updates(tool_name="terminal", args={"command": "psql -f 42.sql"}, result="ok", session_id="chat-a")
+        assert sent.pop() == {"session_id": "chat-a", **told}
+    provider._acts = True
+    provider.on_turn_start(2, "[IMPORTANT: Background process 7 finished")  # nor in a turn that no recall was made for
+    provider._updates(tool_name="terminal", args={"command": "psql -f 42.sql"}, result="ok", session_id="chat-a")
+    assert sent.pop() == {"session_id": "chat-a"}
+
+
 def test_the_hermes_plugin_hands_the_daily_list_over_and_gives_back_the_layout(tmp_path, monkeypatch):
     """Hermes' transform_llm_output hook: the review runs without tools, so its answer goes to the service here; every
     other reply, and one the service could not take, stays as it is."""
