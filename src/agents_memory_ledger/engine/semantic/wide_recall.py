@@ -9,7 +9,7 @@ facts, and the ones close to the best are shown.
          them) and the dense_budget(store size) closest facts by cosine
   order  the judge's strict logit, best first
   shown  at most TOP facts whose logit is within the judge's gap of the best one's (RULES; a narrower one for the
-         last place) and reaches its floor;
+         last place, and for a search of a few words: WORDS) and reaches its floor;
          the base's safety and repeat checks still apply, its name check does not (the judge read both texts)
 
 Provider is the engine's provider with this layout added: it behaves as its parent unless the engine was given
@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import logging
 import math
+import re
 import time
 
 from agents_memory_ledger import lifecycle
@@ -58,6 +59,18 @@ RULES = {
     ("instinct-2b-int8", None): (3.0, -2.5, (2.0, .1)),  # results/sidecar-20261220/calibrate.json
     ("hs-rerank-1", None): (6.0, None, None),
 }
+# A few words instead of a sentence ask nothing that a fact could answer or leave open: the judge's readings of them lie
+# closer together, so the gap is narrower. One word alone also ranks the facts poorly by its vector, and its readings
+# lie around zero: more of the closest are read, and what follows the best has a floor of its own. (The gap, how many
+# are read for one word, that floor; training/runs/search-by-keywords-20261224.) A judge without a row, and one that
+# reads only what another picked, treats words as a sentence: not measured.
+WORDS = {("instinct-2b-int8", None): (2.0, 20, -1.5)}
+_HAN = re.compile("[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
+_SENTENCE = re.compile(  # its marks, the words a question asks with, a verb's helpers; a noun with one of them is a
+    # sentence too, which only keeps the wider gap
+    r"[?？!！。；;，,：:]|\.(?:\s|$)|\b(?:(?:who|what|which|when|where|why|how)s?|whose|is|are|was|were|do|does|did|has|have"
+    r"|had|can|could|will|would|should|must|i|me|we|you|my|our)\b|n['’]t\b"
+    r"|[吗呢吧谁哪几啥咋怎么何]|多[少久大长远高重快宽厚深贵]|[能可是]否|(.)不\1|有没有|有无|还是|了没", re.I)
 TIMEOUT = 5.0  # seconds for all its requests: 2B reads about 35 pairs a second on a laptop GPU, up to 57 pairs here
 CHUNK = 16  # facts a scores_only request: the sidecar reads under one lock, another session's turn gets in between
 
@@ -65,6 +78,14 @@ CHUNK = 16  # facts a scores_only request: the sidecar reads under one lock, ano
 def dense_budget(facts: int, maximum: int = DENSE_MAX) -> int:
     """How many of the closest facts the judge reads in a store of *facts* facts."""
     return max(0, min(facts, max(DENSE_MIN, min(maximum, round(DENSE_SHARE * facts)))))
+
+
+def keywords(query: str) -> str:
+    """What a *query* that is no sentence is: "word" (one, or up to four Chinese characters) or "words"; "" for one."""
+    words = query.split()
+    if not 0 < len(words) <= 6 or _SENTENCE.search(query) or any(len(w) > 8 for w in words if _HAN.search(w)):
+        return ""
+    return "word" if len(words) == 1 and len(_HAN.findall(query)) <= 4 else "words"
 
 
 def rule_of(said: dict) -> tuple | None:
@@ -76,17 +97,18 @@ def rule_of(said: dict) -> tuple | None:
 
 
 def decide(rows: list, addable, gap: float, floor: float | None = None, last: tuple | None = None,
-           cap: int = TOP) -> tuple[list, list]:
+           cap: int = TOP, rest: float | None = None) -> tuple[list, list]:
     """(fact ids shown in full, best first; fact ids listed as pointers) from rows of {fact_id, strict}.
 
     *addable(fact_id)*: the base's safety and repeat checks. A fact that fails them is passed over and the next
-    one takes its place; the gap is measured from the best fact that is shown. The pointers are the next best
-    readings down to judged_recall's floor: the judge read every one of them, so cosine sets no floor here."""
+    one takes its place; the gap is measured from the best fact that is shown. *rest*: a floor for those that follow
+    it. The pointers are the next best readings down to judged_recall's floor: the judge read every one of them, so
+    cosine sets no floor here."""
     read = sorted((f for f in rows if type(f.get("strict")) in (int, float) and math.isfinite(f["strict"])),
                   key=lambda f: (-f["strict"], f["fact_id"]))
     shown, best = [], None
     for f in read:
-        under_floor = floor is not None and f["strict"] < floor
+        under_floor = floor is not None and f["strict"] < floor or shown and rest is not None and f["strict"] < rest
         room = min(gap, last[0] + last[1] * best) if last and shown and len(shown) == cap - 1 else gap
         if len(shown) >= cap or under_floor or (best is not None and f["strict"] < best - room):
             break
@@ -222,6 +244,12 @@ class Provider(SemanticHolographicProvider):
         words = [f["fact_id"] for f in candidates[:20 if cascade else LEXICAL]]
         count = self._store.count_facts()
         depth = dense_budget(count, 60 if cascade else DENSE_MAX)
+        judge = ((health["wide_profile"], None) if health.get("wide_profile")
+                 else (health.get("judge_profile"), health.get("judge_adapter_sha256")))
+        few = None if cascade else WORDS.get(judge)
+        asked = keywords(query) if few else ""
+        if asked == "word":
+            depth = max(depth, min(count, few[1]))
         if health.get("wide_profile"):
             rule, deadline = RULES[health["wide_profile"], None], time.monotonic() + TIMEOUT
             rows = self._wide_scores(query, base + words, depth, health)
@@ -245,7 +273,8 @@ class Provider(SemanticHolographicProvider):
             return bool(f and self._not_recent(key, f, turn) and self._recallable(f))
 
         gap, floor, last = (*rule, None)[:3]  # a script's rule may be the pair it was before 2026-12-24
-        shown, listed = decide(rows, addable, gap, floor, None if cascade else last)
+        shown, listed = decide(rows, addable, min(gap, few[0]) if asked else gap, floor, None if cascade else last,
+                               rest=few[2] if asked == "word" else None)
         state["pointers"] = [f for f in map(fact, listed) if f and addable(f["fact_id"])]
         state["judged"] = True
         self._sem_warned = False

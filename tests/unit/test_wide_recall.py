@@ -197,3 +197,76 @@ def test_a_first_answer_of_no_use_leaves_the_usual_layout_and_no_pause(tmp_path,
     finally:
         memory.close()
         sidecar.close()
+
+
+@pytest.mark.parametrize("query, what", [
+    ("ferry", "word"), ("渡船时刻", "word"), ("commit_msg.py", "word"), (" 渡船 ", "word"), ("FK28口径", "word"),
+    ("harbour ferry winter times", "words"), ("渡船 冬季 时刻表", "words"), ("渡船时刻表", "words"), ("staging port v2.1", "words"),
+    ("when does the ferry leave", ""), ("ferry times?", ""), ("The ferry leaves at ten.", ""), ("渡船几点开呢", ""),
+    ("tell me about the ferry", ""),
+    ("渡船时刻表冬天的那一版", ""), ("one two three four five six seven", ""), ("", ""),
+    *((q, "") for q in ("几点开会", "端口多大", "为何用Redis", "能否合并", "何时发版", "渡船几点开", "多久备份一次", "要不要写测试", "谁负责发布",
+                        "数据库用哪个", "有没有备份", "有无 备份", "啥时候发版", "咋部署", "怎么回滚", "备份了吗", "是不是周五", "会多贵", "发版了没", "怎样部署", "红色还是蓝色")),
+    *((q, "") for q in ("whats the port", "don't use tabs", "who owns billing", "why redis", "where's the log", "should cache")),
+    *((q, "words") for q in ("content agent deployment", "不锈钢 价格", "多语言 支持", "user prefers dark mode", "no-reply sender"))])
+def test_words_are_told_from_a_sentence(query, what):
+    assert wide_recall.keywords(query) == what
+
+
+def test_what_follows_the_best_of_a_one_word_search_has_a_floor_of_its_own():
+    rows = [{"fact_id": n, "strict": s} for n, s in enumerate((-1.2, -1.5, -1.6, -2.0), 1)]
+    assert wide_recall.decide(rows, lambda _: True, 3.0, -2.5)[0] == [1, 2, 3, 4]
+    assert wide_recall.decide(rows, lambda _: True, 3.0, -2.5, rest=-1.5)[0] == [1, 2]
+    assert wide_recall.decide(rows[3:], lambda _: True, 3.0, -2.5, rest=-1.5)[0] == [4]  # the best one keeps the judge's floor
+    assert wide_recall.decide(rows, lambda fact: fact != 1, 3.0, -2.5, rest=-1.5)[0] == [2]  # best is the first one shown
+
+
+@pytest.mark.parametrize("search, profile, prefilter, deep, given", [
+    ("ferry", "instinct-2b-int8", None, 20, 1), ("harbour ferry", "instinct-2b-int8", None, 10, 2),
+    ("When does the ferry leave?", "instinct-2b-int8", None, 10, 3),
+    # not measured: a search by words is one like any other. hs alone has no floor and a gap of 6.
+    ("ferry", "instinct-2b-bf16", None, 10, 3), ("ferry", "instinct-2b-int8", "hs-rerank-1", 10, 3), ("ferry", "hs-rerank-1", None, 10, 3)])
+def test_a_search_by_words_through_the_wide_route(tmp_path, monkeypatch, search, profile, prefilter, deep, given):
+    solo = profile == "hs-rerank-1"
+    memory, sidecar, facts = wide_memory(tmp_path, monkeypatch)
+    try:
+        for n in range(25):
+            add(memory, f"Synthetic note number {n} says that parcel {n} waits on shelf {n}.")
+        provider, sent = memory.provider, []
+        provider._wide_hs, provider._judge = solo or bool(prefilter), not solo
+        provider._judge_health.update(judge=not solo, judge_profile=profile, judge_adapter_sha256="e2", wide_profile=profile,
+                                      wide_adapter_sha256=None, wide_prefilter=prefilter)
+
+        def transport(route, body, timeout):
+            if route != "/wide":
+                return {"remaining": 0}
+            sent.append(body["k"])
+            pool = len(set(body["ids"])) + body["k"]
+            others = [f for f in dict.fromkeys([*body["ids"], *range(1, 60)]) if f not in facts]
+            read = [*zip(facts, (0.0, -1.8, -2.2), strict=True), *((f, -9.0) for f in others)]
+            return dict(judge_profile=profile, judge_adapter_sha256=None, wide_prefilter=prefilter, pool=pool,
+                        facts=[{"fact_id": f, "strict": s} for f, s in read[:min(pool, 20) if prefilter else pool]])
+
+        monkeypatch.setattr(provider, "transport", transport)
+        found = memory.recall(search, agent="synthetic", session_id="s", source="explicit")
+        assert found["stages"]["judge"] == "ran" and sent[0] == deep and len(found["fact_ids"]) == given, (sent, found)
+    finally:
+        memory.close()
+        sidecar.close()
+
+
+@pytest.mark.parametrize("search, deep, given", [("ferry", 20, 1), ("harbour ferry", 10, 2), ("When does the ferry leave?", 10, 3)])
+def test_a_search_by_words_shows_less_beside_the_best_and_one_word_reads_deeper(tmp_path, monkeypatch, search, deep, given):
+    says = {**SAYS, "judge_profile": "instinct-2b-int8"}
+    memory, sidecar, (key, other, third) = wide_memory(tmp_path, monkeypatch, says=says)
+    try:
+        for n in range(25):
+            add(memory, f"Synthetic note number {n} says that parcel {n} waits on shelf {n}.")
+        sidecar.answers["/judge"] = {**says, "facts": [{"fact_id": other, "cos": .5, "rank": 0, "strict": 0.0},
+                                                       {"fact_id": key, "cos": .4, "rank": 1, "strict": -1.8},
+                                                       {"fact_id": third, "cos": .3, "rank": 2, "strict": -2.2}]}
+        found = memory.recall(search, agent="synthetic", session_id="s", source="explicit")
+        assert sidecar.sent["/judge"]["k"] == deep and len(found["fact_ids"]) == given, found
+    finally:
+        memory.close()
+        sidecar.close()
