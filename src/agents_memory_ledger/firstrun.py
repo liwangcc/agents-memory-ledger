@@ -232,10 +232,12 @@ def run(data_dir: Path, *, source: Path | None = None, from_hermes: Path | None 
             next_steps.append("The reranker was turned off (models.sidecar.said has why). To try again, run this "
                               "setup command again when the store holds facts, or agents-memory-ledger config --set "
                               "models.reranker.enabled true, agents-memory-ledger service stop, and then agents-memory-ledger doctor.")
-    from . import doctor
+    from . import daily, doctor
 
     checked = doctor.examine(data_dir, codex_home, hermes_home)
     report["doctor"] = {"ok": checked["ok"], "errors": checked["errors"], "warnings": checked["warnings"]}
+    if agents and any(isinstance(status, dict) and "error" not in status for status in report["agents"].values()):
+        next_steps += filter(None, [daily.offer(data_dir)])
     report["next"] = [*next_steps, "agents-memory-ledger doctor shows what is left; agents-memory-ledger ui opens the settings page."]
     report["rollback"] = ("agents-memory-ledger agents remove codex (likewise hermes, opencode, dsh, zcode, claude-code: each one "
                           "set up above); set Hermes' memory.provider back and take the agents_memory_ledger entry "

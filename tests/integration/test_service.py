@@ -767,3 +767,12 @@ def test_service_diagnostics_and_engine_errors_do_not_echo_private_inputs(api, c
     status, out = api.tool(action="list")
     assert status == 200 and "error" in out and TOKEN not in json.dumps(out)
     assert "test_service.py:" in caplog.text and " inner" in caplog.text and TOKEN not in caplog.text
+
+
+def test_near_gives_the_stored_facts_close_to_some_texts(api):
+    fact = api.add()
+    api.add("The copper telescope is in the cedar cabinet.")
+    status, found = api.ask("POST", "/v1/near", {"texts": ["the red umbrella at the gate", "ok"]})
+    assert status == 200 and found == {"facts": [{"fact_id": fact, "content": UMBRELLA}]}
+    for wrong in (None, "a text", [""], [3], ["x" * 2001]):
+        assert api.ask("POST", "/v1/near", {"texts": wrong})[0] == 400

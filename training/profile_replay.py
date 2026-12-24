@@ -24,7 +24,8 @@ SUCCESSORS = (("profile-replay-20261220.json", "3555babc888dfcd747ae644ecb6ea698
               ("profile-replay-20261222f.json", "b2010ec66b0167f24529e13df134d088f37ee92644ecbfdf66155a5913ef78b6"),
               ("profile-replay-20261222g.json", "9e268c26162d12ef32f7658a761b3104fbc226aed682c6dd774f8315477ddd07"),
               ("profile-replay-20261223.json", "e1eb2395f67c7e8b48b04cf18a03e112b638208fd5b3251d26b357d6d85c7680"),
-              ("profile-replay-20261223b.json", "254bbfce50c88c900ffe6f9b6401deb1f25097e42692c45c2ad2106b7f2fab45"))
+              ("profile-replay-20261223b.json", "254bbfce50c88c900ffe6f9b6401deb1f25097e42692c45c2ad2106b7f2fab45"),
+              ("profile-replay-20261223c.json", "ff52ff421cf60860a2d55e571f49c53845aa4c53b9ff8a4a22aa5ac87d61a3e9"))
 
 
 def verified():

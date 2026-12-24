@@ -24,6 +24,7 @@ FILE = Path(__file__).with_name("alike.txt")
 # shortcut: one bar for every embedding model, measured on bge-m3; run the command on another and set it by that
 COS = 0.75
 SHOWN = 3  # facts listed at most, the closest first
+NEAR = 0.55  # near(): well under COS, since its reader is to see what may say the same, not to be told that it does
 _CHANGED = ("If one of these changed into the new fact, run forget {{fact_id: {new}}} and change {{fact_id: <old id>, "
             "content}} instead (one history); if both hold, keep both.")
 _SAME = (" If one says the same as the new fact, merge {{fact_id: <old id>, from: [{new}]}}: one fact, both histories "
@@ -58,6 +59,29 @@ def listed(provider, result: dict, content: str) -> dict:
         hint = result.get("hint") or _CHANGED.format(new=new)
         result["hint"] = hint if "merge {" in hint else hint + _SAME.format(new=new)
     return result
+
+
+def near(provider, texts: list[str], turn) -> list[int]:
+    """The current facts closest to any of *texts*, the closest first, for the daily review (daily.py): by meaning
+    where a sidecar embeds, else by words. *turn*: the engine, held for one text at a time, so that a recall can come
+    between. No recall itself: nothing is counted, and no session is taken to have seen them."""
+    close, meaning = {}, provider.semantic_on
+    for text in texts:
+        with turn():
+            if meaning:
+                try:
+                    found = provider.sidecar("/candidates", {"query": text, "tau": NEAR, "limit": SHOWN,
+                                                              "min_trust": 0.0}, provider.sidecar_timeout)
+                    for one in found.get("candidates", []):
+                        close[int(one["fact_id"])] = max(close.get(int(one["fact_id"]), 0.0), float(one["cos"]))
+                    continue
+                except Exception as failed:  # noqa: BLE001 - the words still tell something, and it is not asked again
+                    provider.sidecar_failed(failed)
+                    meaning = False
+            for fact in provider._retriever.search(text, min_trust=0.0, limit=SHOWN):
+                close.setdefault(fact["fact_id"], 0.0)
+    return sorted(close, key=lambda fact: -close[fact])
+
 
 
 def pairs(text: str | None = None) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:

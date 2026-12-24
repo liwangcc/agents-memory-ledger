@@ -47,6 +47,12 @@ def _entries(text: str) -> list[str]:
     return [line for line in lines if line]
 
 
+def entries(data_dir) -> list[str]:
+    """The standing memory of *data_dir*, line by line."""
+    path = Path(data_dir) / FILE
+    return _entries(path.read_text(encoding="utf-8-sig")) if path.is_file() else []
+
+
 class Standing:
     """The standing memory in *data_dir*. *store*: the fact store, for what each session was shown; *screen*: the
     engine's reason not to store a text a model gives (an instruction to the model, a credential), or None."""
@@ -58,7 +64,7 @@ class Standing:
             store._write("DELETE FROM standing_shown WHERE at < datetime('now', '-30 days')")
 
     def entries(self) -> list[str]:
-        return _entries(self.path.read_text(encoding="utf-8-sig")) if self.path.is_file() else []
+        return entries(self.path.parent)
 
     def state(self) -> dict:
         """The standing memory as the settings page shows it."""

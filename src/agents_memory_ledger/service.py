@@ -95,6 +95,7 @@ class Service:
             ("POST", r"/v1/sessions/connect", self._connect), ("POST", r"/v1/sessions/heartbeat", self._heartbeat),
             ("DELETE", r"/v1/sessions/(?P<instance>[^/]+)", self._disconnect),
             ("POST", r"/v1/recall", self._recall), ("POST", r"/v1/updates", self._updates),
+            ("POST", r"/v1/near", self._near),
             ("POST", r"/v1/tools/call", self._call),
             ("POST", r"/v1/approvals/preview", self._preview), ("POST", r"/v1/approvals/execute", self._execute),
             ("POST", r"/v1/sessions/unattended", self._unattended_report),
@@ -356,6 +357,15 @@ class Service:
         except Exception as exc:  # noqa: BLE001 - as _recall's: the tool's result goes on without it
             LOG.warning("late recall failed (%s)", lifecycle.failed(exc))
             return {**nothing(), "degraded": True, "degraded_reason": "error"}
+
+    def _near(self, request: dict) -> dict:
+        """The stored facts close to each of some texts, for `agents-memory-ledger daily --said`."""
+        texts = request["data"].get("texts")
+        if (not isinstance(texts, list) or len(texts) > 5000
+                or not all(isinstance(text, str) and text.strip() and len(text) <= 2000 for text in texts)):
+            raise Refused("invalid", "texts must be a list of at most 5000 strings of at most 2000 characters.")
+        self._await_judge(30)
+        return {"facts": self.memory.near([text for text in texts if not is_trivial(text)])}
 
     def _tools(self, _request: dict) -> dict:
         return {"tools": self.memory.tool_schemas()}

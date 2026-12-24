@@ -1,6 +1,6 @@
 """agents-memory-ledger: first setup and migration, the service of a data directory (start, stop, status, config, logs,
 ui), the adapters of Codex, Hermes, OpenCode, ZCode and DeepSeek Harness (agents), the doctor, a recall test, and the
-stats, backup and restore of a fact store file.
+stats, backup and restore of a fact store file; and the daily review of what the user said to their agents (daily).
 
 Every command prints JSON. Exit codes: 0 done, 1 failed ({"error": ...} on stderr), 2 wrong usage,
 3 `service run` found another instance already serving the data directory, 4 `doctor` found errors, or `setup`
@@ -129,13 +129,35 @@ def _agents(options) -> dict:
         raise ValueError("--tools goes with `agents install hermes`")
     if not options.agent:
         if options.action == "install":  # every agent whose settings directory is on this machine
-            return install.install_found(data_dir, homes)
+            return _offered(data_dir, install.install_found(data_dir, homes))
         raise ValueError("name the agent to remove: " + ", ".join(install.FOUND))
     more = {"tools": options.tools} if options.tools else {}
     done = getattr(install, f"{options.action}_{options.agent.replace('-', '_')}")(data_dir, homes[options.agent], **more)
     # the agent's own memory beside this one: said where it is installed, not taught to the model at runtime
     own = install.own_memory(options.agent, homes[options.agent]) if options.action == "install" else None
-    return {**done, "own_memory": f"turn off its own memory: {own}"} if own else done
+    if own:
+        done = {**done, "own_memory": f"turn off its own memory: {own}"}
+    return _offered(data_dir, done) if options.action == "install" else done
+
+
+def _offered(data_dir: Path, done: dict) -> dict:
+    """*done* with what the agent that runs this is to ask the user about the daily review, until they answered."""
+    from . import daily
+
+    told = daily.offer(data_dir)
+    return {**done, "daily_review": told} if told else done
+
+
+def _daily(options) -> dict:
+    from . import daily
+
+    data_dir = _dir(options)
+    if bool(options.read) != bool(options.by):
+        raise ValueError("--read and --by go together: whose records, and which agent does the review")
+    if options.read:
+        return daily.allow(data_dir, options.read, options.by)
+    return (daily.off if options.off else daily.job if options.job else daily.since_last if options.said
+            else daily.about)(data_dir)
 
 
 def _homes(options) -> tuple[Path, Path]:
@@ -282,6 +304,17 @@ def main(argv: list[str] | None = None) -> int:
     command.add_argument("--session", default="cli", help="a repeated session skips what it was just shown")
     command.add_argument("--direct", action="store_true", help="open the store in this process, without a service")
     command.set_defaults(run=_recall)
+
+    command = commands.add_parser("daily", parents=[where], help="once a day, what the user said that may be worth "
+                                                                 "storing: what to ask them, and the task to set up")
+    command.add_argument("--read", metavar="AGENTS", help="the user said yes: whose session records may be read, "
+                                                          "comma separated")
+    command.add_argument("--by", metavar="AGENT", help="with --read: the connected agent that does it on a schedule")
+    which = command.add_mutually_exclusive_group()
+    which.add_argument("--off", action="store_true", help="the user said no, or wants it stopped")
+    which.add_argument("--job", action="store_true", help="the task, for the agent that schedules it")
+    which.add_argument("--said", action="store_true", help="what the user said since the last look, for the task")
+    command.set_defaults(run=_daily)
 
     command = commands.add_parser("stats", help="row counts of a fact store file, read-only, no fact text")
     command.add_argument("database", type=Path)
