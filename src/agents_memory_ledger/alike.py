@@ -61,7 +61,7 @@ def listed(provider, result: dict, content: str) -> dict:
     return result
 
 
-def near(provider, texts: list[str], turn) -> list[int]:
+def near(provider, texts: list[str], turn, tau: float = NEAR) -> list[int]:
     """The current facts closest to any of *texts*, the closest first, for the daily review (daily.py): by meaning
     where a sidecar embeds, else by words. *turn*: the engine, held for one text at a time, so that a recall can come
     between. No recall itself: nothing is counted, and no session is taken to have seen them."""
@@ -70,7 +70,7 @@ def near(provider, texts: list[str], turn) -> list[int]:
         with turn():
             if meaning:
                 try:
-                    found = provider.sidecar("/candidates", {"query": text, "tau": NEAR, "limit": SHOWN,
+                    found = provider.sidecar("/candidates", {"query": text, "tau": tau, "limit": SHOWN,
                                                               "min_trust": 0.0}, provider.sidecar_timeout)
                     for one in found.get("candidates", []):
                         close[int(one["fact_id"])] = max(close.get(int(one["fact_id"]), 0.0), float(one["cos"]))

@@ -41,6 +41,8 @@ _REFERENCE = (
     "{entity: <an alias>} — two people under one name · delete_entity {entity} or {entities: [...]} — a name "
     "that is not a name.\n"
     "• review — clean-up candidates · stats.\n"
+    "• picked {query} does what the user picked on the daily review's list, asked about once; query is their reply, "
+    "word for word.\n"
     "• standing {content} adds a line shown at the start of every session, with the user's approval. Use their "
     "words for a rule or preference that applies across their work or a statement of who they are.\n"
     "• get {fact_ids} reads facts by ID and returns their rev. Use list to browse.\n"
@@ -70,13 +72,13 @@ _BRIEF = {
     "keywords": "3-8 phrases not in text (<=40 chars each): 2-3 tasks where it applies; match user's habits, "
                 "not stiff jargon or ambiguous words.",
     "entities": "Who or what it is about; needed for one-word names.",
-    "entity": "Name or alias.",
+    "entity": "Name/alias.",
     "fact_id": "For change, correct, update, end, forget, history, revert; merge: the one kept.",
-    "fact_ids": "Required for get or forget_many, e.g. [42].",
+    "fact_ids": "Required for get/forget_many, e.g. [42].",
     "from": "For merge: the IDs merged into fact_id.",
     "expect": 'Required to write existing facts: each ID\'s last-read rev (recall, search, get), e.g. {"42": 7}.',
     "limit": "Default 10.",
-    "file": "For add or update: a document's absolute path; empty detaches it.",
+    "file": "For add/update: a document's absolute path; empty detaches it.",
 }
 # The engine's arguments and actions the tool no longer takes: a fact's file carries the first three, the others
 # belonged to reads that files or search stand in for

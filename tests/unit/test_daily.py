@@ -142,7 +142,9 @@ def test_nothing_is_read_before_the_user_said_yes_and_then_only_whom_they_named(
     asked = []
 
     def call(_service, method, path, body, timeout):
-        asked.append((method, path, body["texts"]))
+        asked.append((method, path, *([body["texts"]] if body else [])))
+        if path == "/v1/daily/facts":
+            return 200, {"facts": [{"fact_id": 9, "content": "every fact"}], "facts_left_for_later": 1}
         return 200, {"facts": [{"fact_id": 7, "content": "a stored fact"}]}
 
     monkeypatch.setattr(daily.client, "call", call)
@@ -171,10 +173,15 @@ def test_nothing_is_read_before_the_user_said_yes_and_then_only_whom_they_named(
     assert first["standing"] == ["Answer in Chinese."]
     assert {talk["agent"] for talk in first["talks"]} == {"codex", "hermes"} and first["stored"][0]["fact_id"] == 7
     assert re.fullmatch(r"\d\d-\d\d \d\d:\d\d The shed key is under the pot\.", first["talks"][0]["said"][0])
-    assert asked == [("POST", "/v1/near", ["The shed key is under the pot.", "My sister Ana waters the beds.",
+    assert asked == [("GET", "/v1/daily/facts"),
+                     ("POST", "/v1/near", ["The shed key is under the pot.", "My sister Ana waters the beds.",
                                            "Said before the summary."])]
-    second = daily.since_last(data)  # from where the last look ended
-    assert second["talks"] == [] and second["stored"] is None and len(asked) == 1
+    assert first["facts"][0]["fact_id"] == 9 and "Said before the summary." in daily.words(data)
+    second = daily.since_last(data)  # from where the last look ended, and the facts once a week
+    assert second["talks"] == [] and second["stored"] is None and "facts" not in second and len(asked) == 2
+    assert "facts" in daily.since_last(data, tidy=True)
+    daily._save(data, {**daily.state(data), "tidied": int(NOW) - 7 * 86400})
+    assert "facts" in daily.since_last(data)
 
     def refuse(*_):
         raise PermissionError("a sandbox")

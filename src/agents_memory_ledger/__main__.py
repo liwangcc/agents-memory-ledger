@@ -156,8 +156,11 @@ def _daily(options) -> dict:
         raise ValueError("--read and --by go together: whose records, and which agent does the review")
     if options.read:
         return daily.allow(data_dir, options.read, options.by)
-    return (daily.off if options.off else daily.job if options.job else daily.since_last if options.said
-            else daily.about)(data_dir)
+    if options.list:
+        return daily.laid_out(data_dir, options.list)
+    if options.said:
+        return daily.since_last(data_dir, options.tidy)
+    return (daily.off if options.off else daily.job if options.job else daily.about)(data_dir)
 
 
 def _homes(options) -> tuple[Path, Path]:
@@ -313,7 +316,10 @@ def main(argv: list[str] | None = None) -> int:
     which = command.add_mutually_exclusive_group()
     which.add_argument("--off", action="store_true", help="the user said no, or wants it stopped")
     which.add_argument("--job", action="store_true", help="the task, for the agent that schedules it")
-    which.add_argument("--said", action="store_true", help="what the user said since the last look, for the task")
+    which.add_argument("--said", action="store_true", help="what the user said since the last look, for the task; "
+                                                           "once a week the stored facts too")
+    which.add_argument("--list", type=Path, metavar="FILE", help="the review's answer in FILE, laid out for the user")
+    command.add_argument("--tidy", action="store_true", help="with --said: the stored facts now, not once a week")
     command.set_defaults(run=_daily)
 
     command = commands.add_parser("stats", help="row counts of a fact store file, read-only, no fact text")

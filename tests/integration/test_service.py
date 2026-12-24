@@ -773,6 +773,23 @@ def test_near_gives_the_stored_facts_close_to_some_texts(api):
     fact = api.add()
     api.add("The copper telescope is in the cedar cabinet.")
     status, found = api.ask("POST", "/v1/near", {"texts": ["the red umbrella at the gate", "ok"]})
-    assert status == 200 and found == {"facts": [{"fact_id": fact, "content": UMBRELLA}]}
+    assert status == 200 and found == {"facts": [
+        {"fact_id": fact, "title": title(UMBRELLA), "content": UMBRELLA, "keywords": []}]}
     for wrong in (None, "a text", [""], [3], ["x" * 2001]):
         assert api.ask("POST", "/v1/near", {"texts": wrong})[0] == 400
+
+
+def test_the_weekly_review_reads_the_facts_and_has_its_list_laid_out(api):
+    fact = api.add()
+    status, found = api.ask("GET", "/v1/daily/facts")
+    assert status == 200 and [one["fact_id"] for one in found["facts"]] == [fact] and found["facts"][0]["title"]
+    answer = f"[Ledger list]\nitem: rewrite {fact}\ntext: The red umbrella is in the shed.\nwhy: it moved"
+    status, out = api.ask("POST", "/v1/daily/list", {"answer": answer})
+    assert status == 200 and out["items"] == 1 and out["page"].endswith(".html") and "it moved" in out["chat"] and "Keywords: none" in out["chat"]
+    assert api.ask("POST", "/v1/daily/list", {"answer": 3})[0] == 400
+    status, found = api.ask("POST", "/v1/recall", {"source": "person", "prompt": "store 1", "session_id": "another"})
+    assert status == 200 and '"action": "picked"' in found["context"] and found["context"].startswith("<memory-context>")
+    status, asked = api.ask("POST", "/v1/approvals/preview", {"tool": "fact_store", "args": {"action": "picked", "query": "store 1"}})
+    assert status == 200 and "The red umbrella is in the shed." in asked["message"] and "1 in all" in asked["message"]
+    status, done = api.ask("POST", "/v1/approvals/execute", {"approval_token": asked["approval_token"]})
+    assert status == 200 and done["result"]["done"] == [1] and api.text(fact) == "The red umbrella is in the shed."

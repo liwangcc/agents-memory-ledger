@@ -18,7 +18,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from uuid import uuid4
 
-from . import __version__, backup, host, lifecycle, sidecar, turn_recall
+from . import __version__, backup, daily, host, lifecycle, listing, sidecar, tidy, turn_recall
 from .adapters import edits_fact, whole
 from .config import RERANKER_RETIRED, Config, engine_settings
 from .core import Memory, is_trivial, nothing
@@ -95,7 +95,8 @@ class Service:
             ("POST", r"/v1/sessions/connect", self._connect), ("POST", r"/v1/sessions/heartbeat", self._heartbeat),
             ("DELETE", r"/v1/sessions/(?P<instance>[^/]+)", self._disconnect),
             ("POST", r"/v1/recall", self._recall), ("POST", r"/v1/updates", self._updates),
-            ("POST", r"/v1/near", self._near),
+            ("POST", r"/v1/near", self._near), ("GET", r"/v1/daily/facts", self._to_tidy),
+            ("POST", r"/v1/daily/list", self._list),
             ("POST", r"/v1/tools/call", self._call),
             ("POST", r"/v1/approvals/preview", self._preview), ("POST", r"/v1/approvals/execute", self._execute),
             ("POST", r"/v1/sessions/unattended", self._unattended_report),
@@ -366,6 +367,15 @@ class Service:
             raise Refused("invalid", "texts must be a list of at most 5000 strings of at most 2000 characters.")
         self._await_judge(30)
         return {"facts": self.memory.near([text for text in texts if not is_trivial(text)])}
+
+    def _to_tidy(self, _request: dict) -> dict:
+        self._await_judge(30)
+        return tidy.digest(self.memory)
+
+    def _list(self, request: dict) -> dict:
+        """The daily review's answer, checked and laid out for the user."""
+        return listing.show(self.memory, self._text(request["data"], "answer", 1 << 18),
+                            daily.words(self.config.data_dir))
 
     def _tools(self, _request: dict) -> dict:
         return {"tools": self.memory.tool_schemas()}

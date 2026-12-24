@@ -109,7 +109,7 @@ Agent 写的。
 | `agents-memory-ledger agents install <agent>` | 登记适配器，重复执行即修复。`<agent>` 是 `codex`、`hermes`、`opencode`、`zcode`、`dsh`、`claude-code`、`antigravity` 之一。Hermes 可加 `--tools mcp`（默认）或 `--tools plugin`，见 [AGENT-ADAPTERS.md](AGENT-ADAPTERS.md#hermes) |
 | `agents-memory-ledger agents remove <agent>` 或 `bridge` | 移除登记；`bridge` 是旧的 `hermes_shared_memory` |
 | `agents-memory-ledger migrate` | 把现有事实库迁进数据目录，见 [MIGRATION.md](MIGRATION.md) |
-| `agents-memory-ledger daily` | 每天翻一遍你说过的话，列出值得记住的给你挑，见 [DAILY-REVIEW.md](DAILY-REVIEW.md) |
+| `agents-memory-ledger daily` | 每天翻一遍你说过的话，列出值得记住的给你挑；每周一次连同库里该整理的，见 [DAILY-REVIEW.md](DAILY-REVIEW.md) |
 | `agents-memory-ledger stats <库文件>` | 各表行数，只读，不含正文 |
 | `agents-memory-ledger backup <库文件> --out <目录>` | 可恢复的备份 |
 | `agents-memory-ledger restore <备份> <库文件>` | 把备份放回去（先停服务） |
@@ -155,6 +155,7 @@ Agent 写的。
 | `migration-report.json` | 迁移记录 |
 | `agents.json` | 从这个数据目录给哪些 Agent 装过适配器。`doctor` 靠它判断登记是被别的工具弄丢了，还是本来就没装 |
 | `daily.json` | 每日翻看：你选了谁来做、读谁的记录、上次翻到几点。不存聊天内容 |
+| `reviews/` | 每日翻看最近 30 天的清单和文档，里面有选中的那几句原话 |
 | `service.json`、`service.token` | 服务运行时的地址和令牌，停止时删除 |
 | `service.lock` | 保证一个数据目录只有一个服务 |
 

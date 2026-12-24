@@ -342,7 +342,7 @@ agents-memory-ledger doctor
 ## 文档、模型与开发测试
 
 - [Instinct 2B CUDA 精排（`models/instinct-2b`）](models/instinct-2b/README.zh-CN.md) · [完整评测说明](benchmarks/README.md) · [训练与验收记录](docs/TRAINING-RESULTS.md)
-- [安装](docs/INSTALL.md) · [日常用法与设置](docs/USER-GUIDE.md) · [Agent 和 MCP 接入](docs/AGENT-ADAPTERS.md) · [排查](docs/TROUBLESHOOTING.md) · [每日翻看](docs/DAILY-REVIEW.md) · [每周记忆巡检](docs/MEMORY-AUDIT.md) · [架构与接口](docs/ARCHITECTURE.md)
+- [安装](docs/INSTALL.md) · [日常用法与设置](docs/USER-GUIDE.md) · [Agent 和 MCP 接入](docs/AGENT-ADAPTERS.md) · [排查](docs/TROUBLESHOOTING.md) · [每日翻看](docs/DAILY-REVIEW.md) · [架构与接口](docs/ARCHITECTURE.md)
 
 目前无 PyPI 发行；在已有虚拟环境中可用 `python -m pip install ".[mcp]"` 安装。开发与单元测试全部使用虚构事实和临时库，不接触个人数据：
 

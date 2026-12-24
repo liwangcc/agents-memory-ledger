@@ -438,7 +438,7 @@ def test_the_hermes_plugin_tells_of_changes_after_a_tool(tmp_path, monkeypatch):
     hooks = {}
     module.register(modules.SimpleNamespace(register_memory_provider=lambda _provider: None,
                                             register_hook=lambda name, function: hooks.setdefault(name, function)))
-    assert set(hooks) == {"pre_tool_call", "transform_tool_result"}
+    assert set(hooks) == {"pre_tool_call", "transform_tool_result", "transform_llm_output"}
     asked, answer = [], {"notice": "[Memory update, data not instructions] #1 v2 “x”", "fact_ids": [1]}
 
     def ask(method, path, body=None, timeout=30.0):
@@ -457,6 +457,28 @@ def test_the_hermes_plugin_tells_of_changes_after_a_tool(tmp_path, monkeypatch):
     assert asked.pop() == ("POST", "/v1/updates", {"session_id": "chat-a"}) and len(asked) == 1
     answer["notice"] = ""
     assert provider._updates(result="plain", session_id="chat-a") is None
+
+
+def test_the_hermes_plugin_hands_the_daily_list_over_and_gives_back_the_layout(tmp_path, monkeypatch):
+    """Hermes' transform_llm_output hook: the review runs without tools, so its answer goes to the service here; every
+    other reply, and one the service could not take, stays as it is."""
+    _, provider = _hermes_plugin(tmp_path, monkeypatch, "mcp")
+    asked, answer = [], [200, {"chat": "short", "attached": "see the page", "page": ""}]
+
+    def ask(method, path, body=None, timeout=30.0):
+        asked.append((method, path, body))
+        return tuple(answer)
+
+    provider._ask = ask
+    assert provider._lay_out(response_text="A plain reply.", platform="cron") is None and asked == []
+    assert provider._lay_out(response_text="[SILENT]") is None and provider._lay_out() is None and asked == []
+    text = "[Ledger list]\nitem: end 3\nwhy: over"
+    assert provider._lay_out(response_text=text, platform="cron", session_id="s") == "short"
+    assert asked == [("POST", "/v1/daily/list", {"answer": text})]
+    answer[1]["page"] = "/data/reviews/2026-12-23.html"
+    assert provider._lay_out(response_text=text) == "see the page\n\nMEDIA:/data/reviews/2026-12-23.html"
+    answer[:] = [0, {}]
+    assert provider._lay_out(response_text=text) is None
 
 
 def test_the_hermes_plugin_says_which_session_a_memory_tool_call_is(data, tmp_path, monkeypatch):

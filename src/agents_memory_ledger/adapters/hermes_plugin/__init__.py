@@ -300,8 +300,21 @@ class AgentsMemoryLedgerProvider(MemoryProvider):
         return f"{result}\n\n{notice}" if notice else None
 
 
+    def _lay_out(self, response_text=None, **_) -> str | None:
+        """Hermes' transform_llm_output hook, for the answer of the daily review (the package's daily.py): the service
+        checks its items and lays them out for the user, with a page to attach where they are many. The review runs
+        without a tool, so this is how its list reaches the service. None: any other reply, as it is."""
+        if not isinstance(response_text, str) or "[Ledger list]" not in response_text:
+            return None
+        status, found = self._ask("POST", "/v1/daily/list", {"answer": response_text}, timeout=60.0)
+        if status != 200 or not found.get("chat"):
+            return None
+        return f"{found['attached']}\n\nMEDIA:{found['page']}" if found.get("page") else found["chat"]
+
+
 def register(ctx) -> None:
     provider = AgentsMemoryLedgerProvider()
     ctx.register_memory_provider(provider)
     ctx.register_hook("pre_tool_call", provider._gate)
     ctx.register_hook("transform_tool_result", provider._updates)
+    ctx.register_hook("transform_llm_output", provider._lay_out)

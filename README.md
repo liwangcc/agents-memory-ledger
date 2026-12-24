@@ -341,7 +341,7 @@ Open the local dashboard anytime with `agents-memory-ledger ui`.
 ## Further reading & development
 
 - [Instinct 2B CUDA profiles (`models/instinct-2b`)](models/instinct-2b/README.md) · [Full Benchmarks](benchmarks/README.en.md) · [Training Results (中文)](docs/TRAINING-RESULTS.md)
-- [Installation (中文)](docs/INSTALL.md) · [User Guide (中文)](docs/USER-GUIDE.md) · [Agent Adapters (中文)](docs/AGENT-ADAPTERS.md) · [Troubleshooting (中文)](docs/TROUBLESHOOTING.md) · [Daily Review (中文)](docs/DAILY-REVIEW.md) · [Weekly Memory Audit (中文)](docs/MEMORY-AUDIT.md) · [Architecture (中文)](docs/ARCHITECTURE.md)
+- [Installation (中文)](docs/INSTALL.md) · [User Guide (中文)](docs/USER-GUIDE.md) · [Agent Adapters (中文)](docs/AGENT-ADAPTERS.md) · [Troubleshooting (中文)](docs/TROUBLESHOOTING.md) · [Daily Review (中文)](docs/DAILY-REVIEW.md) · [Architecture (中文)](docs/ARCHITECTURE.md)
 
 There is no PyPI release yet. To install into an existing virtual environment: `python -m pip install ".[mcp]"`. For development and tests (isolated temporary stores, no personal memory or credentials):
 

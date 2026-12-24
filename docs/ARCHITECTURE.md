@@ -260,7 +260,9 @@ flowchart LR
 | `POST` | `/v1/sessions/heartbeat` | `X-Agent-Instance` | 保活 |
 | `DELETE` | `/v1/sessions/{instance_id}` | | 正常退出 |
 | `POST` | `/v1/recall` | `X-Agent-Id` | `{prompt, session_id, source?, prefiltered?, turn_id?}` → `{context, block, fact_ids, facts, count, indicator, reminded, recall_id, degraded, degraded_reason, stages}`，`indicator` 是给人看的一行（条数和前三条事实的名字，没召回到时为空），适配器放进宿主显示给用户的通道，不放进模型上下文；`reminded` 说这次有没有加「该存」的提醒、由谁触发（`words` 词表、`meaning` 语义比对、`decision` 配置里指定的决策模型、空为没有）；运行中插进来的话另有 `steered: true`，`source` 是 `person`、`unverified`（或不写，按 `recall.unverified_turns`）、`explicit` 以外的值时不检索、另有 `refused: "source"`（见「一次召回」第 1 步）。请求里带 `max_facts` 或 `max_tokens` 返回 400 |
-| `POST` | `/v1/near` | | `{texts}` → `{facts: [{fact_id, content}]}`，和这些话意思相近的现行事实，最多 40 条，给每日翻看用；不算召回，不计次数，不占任何会话的额度 |
+| `POST` | `/v1/near` | | `{texts}` → `{facts: [{fact_id, title, content, keywords}]}`，和这些话意思相近的现行事实，最多 40 条，给每日翻看用；不算召回，不计次数，不占任何会话的额度 |
+| `GET` | `/v1/daily/facts` | | `{facts: [{fact_id, title, content, keywords, since, signs?}], facts_left_for_later?}`，全部现行事实和本机查到的情况，给每日翻看每周那一次用 |
+| `POST` | `/v1/daily/list` | | `{answer}` → `{chat, attached, page, items, thrown}`：核对 Agent 列的清单，排成聊天里的文字和一份网页 |
 | `POST` | `/v1/updates` | `X-Agent-Id` | `{session_id, turn_id?, wrote?}` → `{notice, fact_ids}`：这个会话最近几条消息召回的、或用工具读到的事实里，之后被改过的，和这条消息迟到的召回（见「任务中途的更正」）；`wrote` 是刚才那个工具写过的文件 |
 | `GET` | `/v1/system-prompt` | | 引擎给模型的记忆说明 |
 | `GET` | `/v1/tools` | | 引擎的工具定义 |

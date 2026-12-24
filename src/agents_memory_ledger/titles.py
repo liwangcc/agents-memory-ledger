@@ -40,6 +40,10 @@ class Titles:
         tags = self._store.fact_tags(fact) if fact is not None else None
         return None if tags is None else self._split_tags(tags)[1]
 
+    def rest(self, fact) -> list[str]:
+        """The keywords of *fact* after its title."""
+        return (self._keywords(fact) or [])[1:]
+
     def of(self, fact) -> str:
         """The title of *fact*: the first of its keywords, "" when it has none."""
         return (self._keywords(fact) or [""])[0]

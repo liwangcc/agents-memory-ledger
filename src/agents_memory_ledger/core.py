@@ -18,6 +18,7 @@ from . import (
     daily,
     documents,
     host,
+    listing,
     mapped,
     revisions,
     sessions,
@@ -159,6 +160,7 @@ class Memory:
         self._standing = standing.Standing(self.data_dir, self.provider.store,
                                            lambda text: self._engine.write_problem(text, True))
         standing.describe(self._schemas["fact_store"])
+        self._schemas["fact_store"]["parameters"]["properties"]["action"]["enum"].append(listing.ACTION)
         # each current fact's revision, which a write is held to (revisions.py), and the fact as a file a person or
         # an agent reads and edits with its own tools (mapped.py)
         self._revisions = revisions.Revisions(self.provider.store, self._engine)
@@ -225,6 +227,8 @@ class Memory:
                 block = provider.prefetch(query, session_id=key, lexical_only=protected, wide=not person, message=message)
             with self._lock:
                 self._sessions.touch(key)  # another session may have displaced this one during the lookup
+                if person:  # "store 1 3", said to any agent: what that is on the daily review's list, and no more
+                    block = listing.picked(self.data_dir, prompt) or block
                 answer = self._recalled_for(key, person, block, watch)
                 self._sessions.repeats[key] = provider.repeat_window(key)
                 self._sessions.checkpoint(key)
@@ -316,14 +320,48 @@ class Memory:
         count = f"记忆：召回 {len(ids)} 条" if host.get_language() == "zh" else f"Memory: {len(ids)} recalled"
         return " · ".join([count, *titles, *more])
 
+    # what the daily review needs of the store (daily.py, tidy.py, listing.py)
+
+    @property
+    def engine_turn(self):
+        return self._access.exclusive
+
+    @property
+    def longest(self) -> int:
+        """Characters of a fact that recall shows whole: a new text may have no more."""
+        return self._engine.FACT_CHARS
+
+    standing_line = standing.LINE
+
+    def revisions_of(self, ids) -> dict:
+        return self._revisions.latest(ids)
+
+    def refuses(self, text: str) -> str:
+        """Why the memory would not take *text*, or ""."""
+        return self._engine.write_problem(text, True) or ""
+
+    def facts(self) -> list[dict]:
+        """Every current fact that may be shown: its number, title, text, other keywords, revision, document and the
+        day it was stored."""
+        with self._access.exclusive(), self._lock:
+            self._look()
+            rows = self.provider.store.read("SELECT fact_id, content, created_at FROM facts ORDER BY fact_id")
+            ids = [row["fact_id"] for row in rows]
+            revs, held = self._revisions.latest(ids), self._documents.current(ids)
+            return [{"fact_id": row["fact_id"], "title": self._titles.of(row["fact_id"]), "content": row["content"],
+                     "keywords": self._titles.rest(row["fact_id"]), "rev": revs.get(row["fact_id"]), "since": str(row["created_at"] or "")[:10],
+                     "document": held[row["fact_id"]][1] if row["fact_id"] in held else ""}
+                    for row in rows if self._engine.safe_to_show(row["content"])]
+
     def near(self, texts: list[str]) -> list[dict]:
         """The stored facts close to what the user said, for the daily review: it lists nothing they already hold."""
         ids = alike.near(self.provider, texts, self._access.exclusive)[:_NEAR]
         with self._access.exclusive(), self._lock:
             rows = {row["fact_id"]: row["content"] for row in self.provider.store.read(
                 f"SELECT fact_id, content FROM facts WHERE fact_id IN ({','.join('?' * len(ids))})", ids)} if ids else {}
-        return [{"fact_id": fact, "content": rows[fact]} for fact in ids
-                if fact in rows and self._engine.safe_to_show(rows[fact])]
+            return [{"fact_id": fact, "title": self._titles.of(fact), "content": rows[fact],
+                     "keywords": self._titles.rest(fact)}
+                    for fact in ids if fact in rows and self._engine.safe_to_show(rows[fact])]
 
     def updates(self, *, agent: str, session_id: str, turn_id: str = "", wrote=()) -> dict:
         """For a host to put before the model in the middle of a turn (after a tool's result): what changed
@@ -564,6 +602,9 @@ class Memory:
         """The gate's directive for this call, its message in the words a person is asked (approval_text, in
         approvals.language), naming *agent* as the one that asks."""
         words, who = self._engine.approval_text, _display(agent)
+        if name == "fact_store" and args.get("action") == listing.ACTION:  # one question for all the user picked
+            directive = listing.directive(self.data_dir, args.get("query"), who, self)
+            return {**directive, "message": words.close(directive["message"])} if directive["action"] == "approve" else directive
         if name == "fact_store" and args.get("action") == toolface.HELP:
             return None  # a look at the reference: the engine has no such action
         if name == "fact_store" and args.get("action") == standing.ACTION:
@@ -843,6 +884,8 @@ class Memory:
         action = args.get("action")
         if name == "fact_store" and action == standing.ACTION:
             return self._standing.add(args["content"])
+        if name == "fact_store" and action == listing.ACTION:
+            return self._take(args["query"], agent)
         if name == "fact_store" and action == "get":
             ids = args.get("fact_ids")
             if not isinstance(ids, list) or not all(
@@ -852,6 +895,30 @@ class Memory:
         if name == "fact_store" and action not in _READS:
             return self._write(args, fresh, agent, via)
         return json.loads(provider.handle_tool_call(name, args))
+
+    def _take(self, message: str, agent: str) -> dict:
+        """Do what the user picked on a list of the daily review, approved as one (listing.directive). Each item is done
+        whole or not at all, and one that cannot be done stops no other."""
+        found, done, left = listing.read(self.data_dir, message), [], []
+        for item in found.items:
+            revs: dict = {}
+            try:
+                with self.provider.store._tx():
+                    for call in listing.calls(item):
+                        if listing.REV in call.get("expect", {}).values():
+                            call["expect"] = {fact: revs[fact] for fact in call["expect"]}
+                        out = (self._too_long("fact_store", call) or self._misfit("fact_store", call)
+                               or self._stale("fact_store", call)
+                               or self._run("fact_store", call, self._review("fact_store", call, agent), agent))
+                        if "error" in out:
+                            raise _RejectedWrite(out)
+                        revs = out.get("revs", {})
+            except _RejectedWrite as refusal:
+                left.append({"item": item["n"], "why": refusal.result["error"]})
+            else:
+                done.append(item["n"])
+        found.took(done)
+        return {"status": "picked", "done": done, **({"not_done": left} if left else {})}
 
     def _write(self, args, fresh, agent, via):
         name, action, provider = "fact_store", args.get("action"), self.provider
