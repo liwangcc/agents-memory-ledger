@@ -459,6 +459,30 @@ def test_the_hermes_plugin_tells_of_changes_after_a_tool(tmp_path, monkeypatch):
     assert provider._updates(result="plain", session_id="chat-a") is None
 
 
+def test_codexs_hook_tells_the_service_what_the_tool_did(tmp_path, monkeypatch):
+    """Its fields, as Codex fills hosts/codex.py's in: the tool's input is an object, or whatever else it is."""
+    from agents_memory_ledger.adapters.hosts.codex import AFTER_TOOL
+    fields = {name[2:-1] for name in AFTER_TOOL["input"].values()}
+    assert fields == set(AFTER_TOOL["input"]) == {"session_id", "turn_id", "cwd", "tool_name", "tool_input"}
+    sent, memory = [], adapter.Bridge.__new__(adapter.Bridge)
+
+    async def ask(method, path, body=None):
+        sent.append(body)
+        return 200, {"notice": "changed"}
+    memory.ask, memory.session = ask, modules.SimpleNamespace(agent="codex")
+    memory.host = modules.SimpleNamespace(session=lambda meta: None)
+    call = lambda **given: asyncio.run(memory.call_tool(None, modules.SimpleNamespace(
+        name=adapter.AFTER_TOOL, arguments={"session_id": "c-1", "turn_id": "t-1", "cwd": str(tmp_path), **given}, meta=None)))
+    patch = "*** Begin Patch\n*** Update File: db/42.sql\n@@\n+CREATE TABLE due_reminder (id bigserial);\n*** End Patch"
+    call(tool_name="apply_patch", tool_input={"command": patch})
+    assert sent.pop() == {"session_id": "c-1", "turn_id": "t-1", "wrote": [str(tmp_path / "db" / "42.sql")], "doing": f"apply_patch: {patch}"}
+    call(tool_name="Bash", tool_input={"command": "psql -f db/42.sql"})
+    assert sent.pop() == {"session_id": "c-1", "turn_id": "t-1", "doing": "Bash: psql -f db/42.sql"}
+    for odd in ({}, {"tool_name": None, "tool_input": None}, {"tool_name": "Bash", "tool_input": "${tool_input}"}, {"tool_name": 3, "tool_input": [1]}, {"cwd": None}):
+        call(**odd)
+        assert sent.pop() == {"session_id": "c-1", "turn_id": "t-1"}, odd
+
+
 def test_the_hermes_plugin_tells_what_the_agent_does_to_a_service_that_wants_it(tmp_path, monkeypatch):
     provider, sent = _hermes_plugin(tmp_path, monkeypatch, "mcp")[1], []
     for says, told in (({"acts": True}, {"doing": "terminal: psql -f 42.sql"}), ({}, {})):

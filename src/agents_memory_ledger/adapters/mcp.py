@@ -178,14 +178,16 @@ class Bridge:
         status, found = await self.ask("POST", "/v1/recall", body)
         return found if status == 200 else {}
 
-    async def updates(self, session_id, turn_id=None) -> str:
-        """The notice of changes to the facts recalled for this session's latest message; "" for none. turn_id: the
-        tool's turn, which a subagent's (under its parent's session id) is not the session's own."""
+    async def updates(self, session_id, turn_id=None, wrote=(), doing: str = "") -> str:
+        """The notice of changes to the facts recalled for this session's latest message, and of what bears on the step its
+        agent just took; "" for none. turn_id: the tool's turn, which a subagent's (under its parent's session id) is not
+        the session's own. wrote, doing: the files that tool wrote and what it was given (client)."""
         if not isinstance(session_id, str) or not 0 < len(session_id) <= 128:
             return ""
         body = {"session_id": session_id}
         if isinstance(turn_id, str) and 0 < len(turn_id) <= 128:
             body["turn_id"] = turn_id
+        body.update({key: value for key, value in (("wrote", list(wrote)), ("doing", doing)) if value})
         status, found = await self.ask("POST", "/v1/updates", body)
         return found.get("notice", "") if status == 200 else ""
 
@@ -223,7 +225,9 @@ class Bridge:
                           if found.get("context") else {})
         if name == AFTER_TOOL:
             try:  # as the before-turn hook: a failure here leaves the tool's result as it is
-                notice = await self.updates(args.get("session_id"), args.get("turn_id"))
+                tool, given, cwd = args.get("tool_name"), args.get("tool_input"), args.get("cwd")
+                notice = await self.updates(args.get("session_id"), args.get("turn_id"), doing=client.doing(tool, given),
+                                            wrote=client.wrote(tool, given, cwd if isinstance(cwd, str) else ""))
             except Exception as exc:  # noqa: BLE001
                 LOG.warning("memory updates failed (%s)", lifecycle.failed(exc))
                 notice = ""

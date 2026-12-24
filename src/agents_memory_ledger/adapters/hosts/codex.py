@@ -18,10 +18,12 @@ BRIDGE = "hermes_shared_memory"  # memory/shared-mcp, which this replaces: both 
 HOOK = {"type": "mcp_tool", "server": SERVER, "tool": "prefetch_for_prompt",
         "input": {"prompt": "${prompt}", "session_id": "${session_id}", "turn_id": "${turn_id}"}, "timeout": 8,
         "statusMessage": "Recalling shared memory"}
-# after every tool: a change to a fact recalled for the turn's message is put before the model's next request; the
-# tool's turn tells a subagent's tools (under the parent's session id) apart, and they are told nothing
+# after every tool: a change to a fact recalled for the turn's message, and what bears on what the tool just did, are put
+# before the model's next request; the tool's turn tells a subagent's tools (under the parent's session id) apart, and they
+# are told nothing. Codex fills a value that is one placeholder in with its type: the tool's input stays an object
 AFTER_TOOL = {"type": "mcp_tool", "server": SERVER, "tool": "updates_after_tool",
-              "input": {"session_id": "${session_id}", "turn_id": "${turn_id}"}, "timeout": 8}
+              "input": {"session_id": "${session_id}", "turn_id": "${turn_id}", "cwd": "${cwd}",
+                        "tool_name": "${tool_name}", "tool_input": "${tool_input}"}, "timeout": 8}
 # before each call to a memory tool: Codex's permission mode for that call. Under approval policy never Codex puts an
 # approval to no one, so the adapter runs that call's rewrite or deletion unasked instead of having it declined
 BEFORE_TOOL = {"type": "mcp_tool", "server": SERVER, "tool": "permission_mode_before_tool",

@@ -53,7 +53,7 @@
 |---|---|---|---|
 | `UserPromptSubmit` | Codex、ZCode、Claude Code | **回答前找记忆。** 你发来新消息时，Ledger 查找相关事实，再把命中的内容交给模型。本地查找不消耗对话模型的 token；交给模型的内容计入输入 token。[RTX 4060 笔记本实测](USER-GUIDE.md)召回中位数为 0.79 秒。 | 模型回答前不会通过这个钩子收到记忆。已配置的 MCP 工具仍可主动查。 |
 | `PreToolUse` | Codex、ZCode、Claude Code | 调用 Ledger 工具**之前**，把本次调用的审批模式告诉 Ledger。它不负责召回，也不是一律批准写入。 | Ledger 收不到这次调用的免问信号。需要确认的改写或删除仍走确认流程；如果 Codex 禁止询问，写入可能被拒。 |
-| `PostToolUse` | Codex、ZCode、Claude Code | 工具返回**之后**，检查当前会话先前召回的事实有没有被改过；有变化才把更正交给模型。 | 开头的自动召回仍可正常工作，但模型可能继续用旧值。在 ZCode 和 Claude Code 上，它还把刚跑完的那一步（工具名和输入的开头）交给服务，把消息没带出来、和这一步有关的事实补给模型，见 [ARCHITECTURE.md](ARCHITECTURE.md) 的「动手时再查」。这个钩子不保存工具结果。 |
+| `PostToolUse` | Codex、ZCode、Claude Code | 工具返回**之后**，检查当前会话先前召回的事实有没有被改过；有变化才把更正交给模型。 | 开头的自动召回仍可正常工作，但模型可能继续用旧值。它还把刚跑完的那一步（工具名和输入的开头）交给服务，把消息没带出来、和这一步有关的事实补给模型，见 [ARCHITECTURE.md](ARCHITECTURE.md) 的「动手时再查」。这个钩子不保存工具结果。 |
 | `Stop` | Codex、ZCode | 一轮结束时，把 agent 最后那句回复交给 Ledger，留给你下一条消息用一次。「第二个吧」「就按你说的改」单独看不出在说什么，和那句回复连起来才查得到该用的事实。 | 这类话找不到相关事实，其余照常。回复只放在服务的内存里，不存库、不写日志、不进上下文；一天没用就清，疑似带凭据的整句不用。这类短话原来不查，现在要多等一次精排（约 0.3 秒）。 |
 | `SessionStart` | Codex、ZCode | 只在客户端压缩完上下文时跑（`compact`）：前面给过的记忆跟着旧内容没了，把最近几条消息用过的再给一次，连同常驻记忆。 | 压缩以后，Ledger 还当模型看得见那些事实，几条消息之内不再给；常驻记忆要等到第 30 条消息。 |
 
@@ -106,7 +106,8 @@ default_tools_approval_mode = "approve"
   消息长到服务不收（超过 52 万字符，或者请求超过 1 MB，纯中文约 16 万字）时，先去掉宿主包在里面的内容，再只送两头，
   截口那一行不留：半截的密钥没人认得出来。
 - `PreToolUse`：只匹配本服务的工具（`matcher` 为 `^mcp__agents_memory_ledger__`），以命令读取宿主从标准输入送来的事件。`bypassPermissions` 下为该会话的调用号、工具和完整参数登记一次性授权。适配器用 `_meta.sessionId`、`_meta.callId` 与实际参数向服务核对。旧的 MCP 钩子入口不能发放授权。
-- `PostToolUse`：每次工具调用之后调用 `updates_after_tool`（`mcp_tool`），传 `session_id` 和 `turn_id`。最近一条消息召回的
+- `PostToolUse`：每次工具调用之后调用 `updates_after_tool`（`mcp_tool`），传 `session_id`、`turn_id`，和刚跑完的工具的 `cwd`、
+  `tool_name`、`tool_input`：它写了哪个文件（事实的文档被它自己改了，不再当成别人改的告诉它），和这一步有关、消息没带出来的事实。最近一条消息召回的
   事实被别人改了时，返回的 `additionalContext` 写着它现在的样子，Codex 在下一次模型请求之前加给模型。
 - `Stop`：一轮结束时，同一条命令读事件里的 `last_assistant_message`，连同轮次号交给服务的 `/v1/replied`，下一条消息召回时用一次就清；
   一天没人用也清。后面已经来过新消息的那一轮，回复晚到了不收；轮次号没见过的算最新，因为 Codex 会自己开轮次（目标续跑、

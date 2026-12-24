@@ -151,7 +151,7 @@ flowchart LR
 每轮只查前 3 次工具，加前 3 次改文件的工具（真发出请求才算一次），连等引擎在内一次 1 秒，侧车连自己是谁都答得慢时最坏约 1.5 秒；精排刚失败过、正慢着或侧车不在就不查，查不成
 不作声，也不影响别的召回。只是看一眼的不查：只给一个路径或一个词的工具，`git status`、`ls`、`cat` 这类命令。消息或这一步里有疑似凭据的、
 消息可能就是 agent 刚要的密码的、通知开的轮次、子代理的工具（Claude Code 看 `agent_id`，ZCode 看 `agent_type` 是不是 `main`）、记忆自己的
-工具也不查。开着精排、而且不是没量过的那种时，`/v1/health` 和 `/v1/recall` 的回答里有 `acts: true`，钩子看到了才带。Hermes 的插件、ZCode 和 Claude Code 的钩子会带；Codex、OpenCode、DeepSeek Harness 的还没接。
+工具也不查。开着精排、而且不是没量过的那种时，`/v1/health` 和 `/v1/recall` 的回答里有 `acts: true`，钩子看到了才带。Hermes 的插件、ZCode 和 Claude Code 的钩子会带，Codex 的钩子每次都带（它是 `mcp_tool`，看不到这个标记，子代理按轮次号认）；OpenCode、DeepSeek Harness 的还没接。
 这一步的内容只用来查找，不进日志、不存。
 数字见 `training/runs/act-20261224`。
 
