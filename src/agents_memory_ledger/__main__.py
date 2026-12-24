@@ -108,8 +108,8 @@ def _agents(options) -> dict:
              "antigravity": install.antigravity_home(options.antigravity_home)}
     if options.action == "list":
         service = client.find(data_dir)
-        hermes = install.hermes_status(data_dir, homes["hermes"])
-        if hermes["plugin"] == "installed":
+        hermes = install.guarded(install.hermes_status, data_dir, homes["hermes"])
+        if hermes.get("plugin") == "installed":
             steps = install.hermes_steps(data_dir, homes["hermes"], hermes)
             if steps:
                 hermes["next"] = "; ".join([*steps, "restart Hermes"]) + "."

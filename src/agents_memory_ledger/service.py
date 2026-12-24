@@ -85,7 +85,7 @@ class Service:
         self.on_stop = lambda: None
         self.models = None  # the sidecar process this service started, if it runs one
         self.semantic = {"state": "off"}  # sidecar.state() as look() last saw it
-        self.late = turn_recall.Late()
+        self.late, self.replies = turn_recall.Late(), turn_recall.Replies()
         self._indexed = None  # the index counts look() last asked the sidecar to catch up from
         self._guard = threading.Lock()
         self._active = time.monotonic()
@@ -97,6 +97,7 @@ class Service:
             ("POST", r"/v1/sessions/connect", self._connect), ("POST", r"/v1/sessions/heartbeat", self._heartbeat),
             ("DELETE", r"/v1/sessions/(?P<instance>[^/]+)", self._disconnect),
             ("POST", r"/v1/recall", self._recall), ("POST", r"/v1/updates", self._updates),
+            ("POST", r"/v1/replied", self._replied),
             ("POST", r"/v1/near", self._near), ("GET", r"/v1/daily/facts", self._to_tidy),
             ("POST", r"/v1/daily/list", self._list),
             ("POST", r"/v1/tools/call", self._call),
@@ -239,6 +240,7 @@ class Service:
                 if now >= approval["until"]:
                     del self.approvals[token]
             self._expire_modes(now)
+            self.replies.expire(now), self.late.expire(now)
             return not self._in_flight and not self.clients and now - self._active >= life["idle_seconds"]
 
     def _expire_modes(self, now: float) -> None:
@@ -287,6 +289,8 @@ class Service:
         data = request["data"]
         prompt, session = self._text(data, "prompt", 1 << 19, required=False), self._text(data, "session_id", 128)
         turn = self._text(data, "turn_id", 128, required=False)  # the turn this message opens, where the host says
+        before = data.get("before")  # the agent's reply it answers, where the host has it; the recall goes on without
+        before = before if isinstance(before, str) and len(before) <= 1 << 19 else ""
         # person: a person's new message, as the host vouches; explicit: a read asked for; unverified (and none, as an
         # older adapter sends): a new turn its host does not say who opened, recalled for as a person's unless
         # recall.unverified_turns is "refuse". Anything else (background: a notice, a timer, another agent) recalls nothing.
@@ -299,13 +303,19 @@ class Service:
                                      "facts by words (7 with semantic recall) inside [recall] max_tokens of memory.toml.")
         if self.stopping.is_set():
             raise Refused("stopping", "The memory service is stopping.", retryable=True)
-        recall_id, started = uuid4().hex, time.perf_counter()
+        recall_id, started, judged = uuid4().hex, time.perf_counter(), {}  # judged: whether the message may be a password
         if source in ("person", "unverified"):  # whose message an agent's calls without a session belong to
             with self._guard:
                 self._sessions[request["agent"]] = session
                 self._sessions.move_to_end(request["agent"])
                 if len(self._sessions) > 256:
                     self._sessions.popitem(last=False)
+            # From the host's hook at the end of the turn before. Taken by a message that asks for nothing too: the next
+            # one does not answer it, and a turn that is broken off leaves no newer one.
+            held, wanted = self.replies.take((request["agent"], session), turn)
+            if not before:  # else it is whole, and the core judges by it
+                judged = {"private": bool(wanted) and self.memory.hands_over(prompt, wanted)}
+                before = "" if judged["private"] else held
         found = nothing()
         # prefiltered: the host already left out greetings and bare confirmations by its own rule (Hermes does)
         skip = self.config.values["recall"]["trivial_prompts"] == "skip" and data.get("prefiltered") is not True
@@ -315,7 +325,7 @@ class Service:
                 self._await_judge(data.get("wait", LOAD_WAIT))
             try:
                 found = self.memory.recall(prompt, agent=request["agent"], session_id=session, source=source,
-                                           skip_trivial=skip, turn_id=turn)
+                                           skip_trivial=skip, turn_id=turn, before=before, **judged)
             except sqlite3.DatabaseError:
                 raise
             except Exception as exc:  # noqa: BLE001 - a failed recall must not fail the user's turn
@@ -327,7 +337,8 @@ class Service:
         failed = found["stages"]["judge"] == "failed" or found["degraded_reason"] == "error"
         late = failed and source in ("person", "unverified") and found["degraded_reason"] in turn_recall.WAITS
         if late:
-            self.late.hold((request["agent"], session), prompt)
+            # not with the reply where time ran out: reading it is what the lookup can spare
+            self.late.hold((request["agent"], session), [prompt, before if found["degraded_reason"] == "starting" else "", judged])
         elif source in ("person", "unverified") and asks and not found.get("steered"):
             self.late.drop((request["agent"], session))  # a new message; a bare "go on" leaves the last one's
         if failed:
@@ -341,6 +352,17 @@ class Service:
                  found["reminded"] or "no", (time.perf_counter() - started) * 1000,
                  " steered" if found.get("steered") else " refused" if found.get("refused") else "")
         return {**found, "recall_id": recall_id}
+
+    def _replied(self, request: dict) -> dict:
+        """The end of a turn, from a host whose hook has the agent's last reply: held for the session's next message, and
+        of it only what that message is looked up with. Nothing of a turn (turn_id) that a later message has followed."""
+        self._need(request, "agent")
+        self._partition(request["data"])
+        session, turn = self._text(request["data"], "session_id", 128), self._text(request["data"], "turn_id", 128, required=False)
+        reply, recall = self._text(request["data"], "reply", 1 << 19, required=False), self.config.values["recall"]
+        # these hosts do not say who opens a turn: where such turns are refused, no message would take it
+        kept = self.memory.reply_kept(reply) if reply and recall["enabled"] and recall["unverified_turns"] == "recall" else ""
+        return {"held": self.replies.hold((request["agent"], session), kept, turn, self.memory.wants_password(reply) if reply else 0)}
 
     def _updates(self, request: dict) -> dict:
         """In the middle of a turn: what changed among the facts recalled for the session's latest message. With the
@@ -356,7 +378,7 @@ class Service:
         if found["fact_ids"]:
             LOG.info("updates agent=%s count=%d", _log_agent(agent), len(found["fact_ids"]))
         late = self.late.look((agent, session), self.semantic["state"] == "starting",
-                              lambda prompt: self._recall_late(prompt, agent, session, turn))
+                              lambda held: self._recall_late(held, agent, session, turn))
         if late:
             LOG.info("late recall agent=%s count=%d degraded=%s", _log_agent(agent), late["count"],
                      late["degraded_reason"] or "no")
@@ -364,9 +386,13 @@ class Service:
                      "fact_ids": list(dict.fromkeys([*found["fact_ids"], *late["fact_ids"]]))}
         return found
 
-    def _recall_late(self, prompt: str, agent: str, session: str, turn: str) -> dict:
+    def _recall_late(self, held: list, agent: str, session: str, turn: str) -> dict:
         try:
-            return self.memory.recall(prompt, agent=agent, session_id=session, source="person", turn_id=turn, late=True)
+            found = self.memory.recall(held[0], agent=agent, session_id=session, source="person", turn_id=turn, late=True,
+                                       before=held[1], **held[2])
+            if found["degraded_reason"] == "timeout":
+                held[1] = ""  # should it be tried again
+            return found
         except sqlite3.DatabaseError:
             raise
         except Exception as exc:  # noqa: BLE001 - as _recall's: the tool's result goes on without it

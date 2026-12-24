@@ -80,6 +80,12 @@ def probability(strict: float, words: bool, closest: bool) -> float:
     return 1.0 / (1.0 + math.exp(-(_STRICT * strict + _WORDS * words + _CLOSEST * closest + _BIAS)))
 
 
+def far_behind(judge, strict: float, best: float, closest: bool) -> bool:
+    """Whether a fact reads too far under the best one read with it (FAR_BEHIND, by the judge's profile and adapter)."""
+    nearest, others = FAR_BEHIND.get(judge, (math.inf, math.inf))
+    return strict < min(0.0, best - (nearest if closest else others))
+
+
 def decide(facts: list, base: list, words: set, ask: bool, tau: float, cap: int, addable,
            judge_profile: str | None = None, *, judge_adapter_sha256: str | None = None) -> tuple[list, list]:
     """(fact ids shown in full, best first; fact ids listed as pointers).
@@ -108,9 +114,7 @@ def decide(facts: list, base: list, words: set, ask: bool, tau: float, cap: int,
         if keep:
             shown.append((p, f))
     best = max((f["strict"] for f in facts if math.isfinite(f.get("strict", math.nan))), default=0.0)
-    nearest, others = FAR_BEHIND.get(judge, (math.inf, math.inf))
-    shown = [(p, f["fact_id"]) for p, f in shown
-             if f["strict"] >= min(0.0, best - (nearest if f.get("rank") == 0 else others))]
+    shown = [(p, f["fact_id"]) for p, f in shown if not far_behind(judge, f["strict"], best, f.get("rank") == 0)]
     shown.sort(key=lambda item: -item[0])
     del shown[cap:]
     ids = [fact_id for _, fact_id in shown]

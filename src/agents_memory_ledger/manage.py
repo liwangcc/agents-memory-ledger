@@ -19,8 +19,8 @@ def routes(service, refusal) -> list:
 
     def agents(_request: dict) -> dict:
         codex, hermes = homes()
-        return {"codex": install.codex_status(data_dir, codex) if codex.is_dir() else None,
-                "hermes": install.hermes_status(data_dir, hermes) if hermes.is_dir() else None}
+        return {"codex": install.guarded(install.codex_status, data_dir, codex) if codex.is_dir() else None,
+                "hermes": install.guarded(install.hermes_status, data_dir, hermes) if hermes.is_dir() else None}
 
     def repair(request: dict) -> dict:
         agent = request["data"].get("agent")
@@ -29,7 +29,10 @@ def routes(service, refusal) -> list:
         home = homes()[agent == "hermes"]
         if not home.is_dir():
             raise refusal("invalid", f"{agent} was not found on this machine.")
-        return getattr(install, f"install_{agent}")(data_dir, home)
+        done = install.guarded(getattr(install, f"install_{agent}"), data_dir, home)
+        if "error" in done:
+            raise refusal("invalid", done["error"])
+        return done
 
     def logs(_request: dict) -> dict:
         path = data_dir / lifecycle.LOG

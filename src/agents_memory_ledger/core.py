@@ -183,7 +183,7 @@ class Memory:
     # -- recall before a turn -----------------------------------------------------------------------------------
 
     def recall(self, prompt: str, *, agent: str, session_id: str, source: str, skip_trivial: bool = True,
-               turn_id: str = "", late: bool = False) -> dict:
+               turn_id: str = "", late: bool = False, before: str = "", private: bool | None = None) -> dict:
         """Return context for a new message, with lexical fallback if the sidecar fails.
 
         Person and accepted unverified messages open turns. Repeated turn IDs count as steering.
@@ -191,6 +191,9 @@ class Memory:
         and cannot consume the foreground turn's updates. See _recall_begins for the source checks.
         *late*: the session's latest message again, whose recall could not be done before its turn began. The turn and
         its read budget stay, what is found joins it. Refused to a tool of another turn (*turn_id*, a subagent's).
+        *before*: the agent's reply that a person's message answers, where the host has it: read, never stored.
+        *private*: whether the message may be the password that the agent asked for, where the service judged it by the whole
+        reply (*before* is what was kept of it); None: judged here.
         """
         key = f"{quote(agent, safe='')}:{session_id}"
         person = source in ("person", "unverified")
@@ -199,6 +202,9 @@ class Memory:
             prompt = self._engine.own_words(user_input.clean(prompt))
             if raw.strip() and not prompt.strip():
                 return nothing()  # an injected message alone does not open a turn or consume a turn id
+        # the reply is not read with one that may be what it asks for: "the password?" gives away what a short message is
+        if private is None:
+            private = bool(before) and self._hands_over(prompt, before, self.wants_password(before))
         with self._access.recall(key) as first:
             with self._lock:
                 if late:
@@ -212,6 +218,9 @@ class Memory:
                     if not begun.get("steered") and (person or turn_id):
                         self._sessions.checkpoint(key)
                     return begun
+                pick = listing.picked(self.data_dir, prompt) if person else ""
+                # told or read in the session's last turns, a search's facts too: those are not given again either
+                seen = {*self._recalled.get(key, ()), *(fact for fact, _, _ in self._sessions.repeats.get(key) or ())}
             # the engine's lookup, the sidecar's answers and the reminder's: _lock is free meanwhile
             limit = self._engine.judged_recall.MAX_QUERY_CHARS
             # what the lookup reads, the days it names worked out; the judge takes 32 sentences, none longer than limit
@@ -225,15 +234,32 @@ class Memory:
                 if not late:
                     provider.on_turn_start(0, query)
                 provider.restore_window(key, self._sessions.repeats.get(key))
-                block = provider.prefetch(query, session_id=key, lexical_only=protected, wide=not person, message=message)
+                # nor is it with one that picks from a list
+                left_out = not before or pick or private or self._engine.secret_in(f"{before[-400:]}\n{prompt[:400]}")
+                block = provider.prefetch(query, session_id=key, lexical_only=protected, wide=not person, message=message,
+                                          before="" if left_out else self.reply_kept(before), seen=seen)
             with self._lock:
                 self._sessions.touch(key)  # another session may have displaced this one during the lookup
-                if person:  # "store 1 3", said to any agent: what that is on the daily review's list, and no more
-                    block = listing.picked(self.data_dir, prompt) or block
+                block = pick or block  # "store 1 3", said to any agent: what that is on the daily review's list, and no more
                 answer = self._recalled_for(key, person, block, watch)
                 self._sessions.repeats[key] = provider.repeat_window(key)
                 self._sessions.checkpoint(key)
                 return answer
+
+    def reply_kept(self, reply: str) -> str:
+        """What of an agent's reply the next message is looked up with: nothing of one that seems to hold a credential."""
+        return "" if self._engine.secret_in(reply) else self._engine.said_before.kept(reply)
+
+    def wants_password(self, reply: str) -> int:
+        """How far an agent's reply may be after a password (said_before.wants); at least 2 for one that held a credential."""
+        return max(self._engine.said_before.wants(reply), 2 * int(self._engine.secret_in(reply)))
+
+    def hands_over(self, message: str, wanted: int) -> bool:
+        """Whether a message may be the password that a reply was after (wants_password)."""
+        return self._hands_over(self._engine.own_words(user_input.clean(message)), "", wanted)
+
+    def _hands_over(self, message: str, reply: str, wanted: int) -> bool:
+        return not is_trivial(message) and self._engine.said_before.hands_over(message, reply, wanted)
 
     def _recall_begins(self, prompt, key: str, source: str, person: bool, skip_trivial: bool, turn_id: str, first: bool):
         """A recall's first part, under both locks: the answer when there is nothing to look up (a turn steered, a

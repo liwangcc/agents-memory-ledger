@@ -8,6 +8,7 @@ import http.client
 import json
 import logging
 import os
+import re
 import subprocess
 import time
 import urllib.parse
@@ -272,6 +273,11 @@ def start(config: Config) -> subprocess.Popen | None:
                "SEMANTIC_PORT": url.rsplit(":", 1)[1], "SEMANTIC_MODEL": str(config.file(embedding["model"])),
                "SEMANTIC_CACHE": str(config.data_dir / "sidecar-cache"), "SEMANTIC_CLIENT_PID": str(os.getpid()),
                "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"}
+    # what /health calls the embedder, for what was measured with one alone: by its directory, or the one above a
+    # snapshot's in Hugging Face's cache ("models--BAAI--bge-m3/snapshots/5617a9f6")
+    model = config.file(embedding["model"])
+    name = model.parent.parent.name if model.parent.name == "snapshots" else model.name
+    environ["SEMANTIC_MODEL_ID"] = "bge-m3" if re.search(r"(?<![^\W_])bge-m3$", name, re.I) else name
     # Never inherit another store's choice of model, precision or adapters.
     for key in ("JUDGE_MODEL", "JUDGE_ADAPTER", "JUDGE_PROFILE", "WIDE_HS"):
         environ.pop("SEMANTIC_" + key, None)

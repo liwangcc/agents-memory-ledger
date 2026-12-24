@@ -13,9 +13,9 @@ from .hosts import codex, hermes
 from .hosts.antigravity import (antigravity_entries, antigravity_home, antigravity_status, install_antigravity,
                                 remove_antigravity)
 from .hosts.claude_code import claude_code_status, claude_home, install_claude_code, remove_claude_code
-from .hosts.codex import (AFTER_TOOL, BEFORE_TOOL, HOOK, codex_home, codex_hooks, codex_status, install_codex,
+from .hosts.codex import (AFTER_TOOL, BEFORE_TOOL, HOOK, codex_home, codex_hooks, codex_hooks_lost, codex_status, install_codex,
                           remove_bridge, remove_codex)
-from .hosts.common import PLUGIN, SERVER, installed
+from .hosts.common import PLUGIN, SERVER, installed, why
 from .hosts.dsh import DSH_PATCH, dsh_home, dsh_status, install_dsh, remove_dsh
 from .hosts.hermes import (SNIPPET, hermes_copy_step, hermes_home, hermes_provider_step, hermes_snippet, hermes_status,
                            hermes_steps, install_hermes, remove_hermes)
@@ -25,7 +25,7 @@ from .hosts.zcode import _zcode_hook, install_zcode, remove_zcode, zcode_config,
 __all__ = [
     "AFTER_TOOL", "BEFORE_TOOL", "DSH_PATCH", "FOUND", "HOOK", "PLUGIN", "SERVER", "SNIPPET", "_zcode_hook",
     "antigravity_entries", "antigravity_home", "antigravity_status", "claude_code_status", "claude_home",
-    "codex_home", "codex_hooks", "codex_status", "dsh_home", "dsh_status", "found", "guarded", "hermes_copy_step",
+    "codex_home", "codex_hooks", "codex_hooks_lost", "codex_status", "dsh_home", "dsh_status", "found", "guarded", "hermes_copy_step",
     "hermes_home", "hermes_provider_step", "hermes_snippet", "hermes_status", "hermes_steps", "install_antigravity",
     "install_claude_code", "install_codex", "install_dsh", "install_found", "install_hermes", "install_opencode",
     "install_zcode", "installed", "opencode_home", "opencode_status", "own_memory", "remove_antigravity",
@@ -48,8 +48,9 @@ def guarded(step, data_dir: Path, home: Path) -> dict:
     broken file must not stop the others from being set up or listed."""
     try:
         return step(data_dir, home)
-    except (OSError, ValueError) as exc:  # JSON and TOML decode errors are ValueErrors
-        return {"error": str(exc)}
+    except (OSError, ValueError, RuntimeError, AttributeError, TypeError) as exc:  # JSON and TOML decode errors are
+        # ValueErrors; the last two come of a file that is laid out otherwise
+        return {"error": why(exc)}
 
 
 def install_found(data_dir: Path, homes: dict) -> dict:

@@ -198,10 +198,11 @@ class Turns:
             self.turns.setdefault(key, "")
 
     def keep(self, key, ids, opens, repeat_turns):
-        """Hermes opens a turn with an empty message and fills it on the next recall."""
+        """Hermes opens a turn with an empty message and fills it on the next recall; a late recall joins what the agent
+        read by itself meanwhile."""
         history = self.history.setdefault(key, [])
         if key in self.opened and not opens:
-            history[-1] = ids
+            history[-1] = list(dict.fromkeys([*history[-1], *ids]))
         else:
             history.append(ids)
         self.opened.add(key) if opens else self.opened.discard(key)

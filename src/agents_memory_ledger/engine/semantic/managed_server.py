@@ -33,7 +33,9 @@ Endpoints:
                                  what /pieces answers for those sentences, read in the same pass; with {joined:
                                  [[text, a, b], ...], others, joined_pairs} also "joined", the same for texts of two
                                  sentences, number a and b of pieces + others: for the joined_pairs facts closest to
-                                 the mean of the two
+                                 the mean of the two; with {before, nearer, behind, seen} also "after": the behind
+                                 facts closest to the query put after that text and not among seen, of those it brings
+                                 that much closer by cosine; "near": the cosine of the query and that text
     POST /pieces                 {queries, k, min_trust} -> the judge's reading of the k (query, fact) pairs closest
                                  by cosine over all the queries (a long message's sentences)
     POST /wide                   {query, ids, k, min_trust} -> explicit search, no adapter
@@ -503,15 +505,16 @@ def _pair(query, fact):
     return pair_prefix(_JUDGE_HEAD, _JUDGE_READINGS["strict"], query) + judge_doc(fact["content"], fact["tags"]) + _JUDGE_TAIL
 
 
-def _place(vector, facts, ids, k, min_trust, nearest):
-    """For the message *vector* belongs to: the facts in *ids* and the *k* closest, as rows with their cosine and their
-    rank among the trusted facts (0 = closest); and which of them the judge reads: *ids* and the *nearest* closest."""
-    cos = {}
-    for f in facts:
-        if f["trust_score"] >= min_trust and (held := current_vector(f)) is not None:
-            c = float(held @ vector)
-            if math.isfinite(c):
-                cos[f["fact_id"]] = c
+def _cosines(vector, facts, min_trust):
+    """{fact id: how close it is to the text *vector* belongs to}, of the trusted facts."""
+    cos = {f["fact_id"]: float(held @ vector) for f in facts
+           if f["trust_score"] >= min_trust and (held := current_vector(f)) is not None}
+    return {fid: c for fid, c in cos.items() if math.isfinite(c)}
+
+
+def _place(cos, facts, ids, k, nearest):
+    """For the text *cos* belongs to: the facts in *ids* and the *k* closest, as rows with their cosine and their rank
+    among the trusted facts (0 = closest); and which of them the judge reads: *ids* and the *nearest* closest."""
     order = sorted(cos, key=cos.get, reverse=True)
     rank, known = {fid: n for n, fid in enumerate(order)}, {f["fact_id"] for f in facts}
     picked = list(dict.fromkeys([i for i in ids if i in known] + order[:k]))
@@ -533,7 +536,7 @@ def rank_and_judge(query, ids, k, min_trust, reading="strict", *, wide=False):
         by_id = {f["fact_id"]: f for f in facts}
         # The judge reads the block and the JUDGE_NEAREST closest; the other close facts go out with their cosine,
         # for the wrapper's pointers.
-        rows, read = _place(_vectors([query])[0], facts, ids, k, min_trust,
+        rows, read = _place(_cosines(_vectors([query])[0], facts, min_trust), facts, ids, k,
                             JUDGE_NEAREST.get(STATE["device"], 1) if reading == "strict" else 0)
         docs = {r["fact_id"]: judge_doc(by_id[r["fact_id"]]["content"], by_id[r["fact_id"]]["tags"]) for r in rows}
         if wide:
@@ -600,25 +603,38 @@ def _read_groups(groups):
     return [list(itertools.islice(scores, len(some))) for _, some in groups]
 
 
-def judge_message(query, ids, k, min_trust, pieces, pairs, joined=(), others=(), joined_pairs=0):
-    """rank_and_judge for a message and judge_pieces for its sentences at once: a pass of the judge has a price whatever
-    it reads. (The message's rows, the store's facts, {"pieces": the sentences' rows, "joined": those of two in a row},
-    the latter when *joined* gives their texts, each with the numbers of its two among *pieces* and *others*.)"""
-    facts = read_facts()
+def judge_message(query, ids, k, min_trust, pieces=(), pairs=0, joined=(), others=(), joined_pairs=0,
+                  before="", nearer=0.0, behind=0, seen=()):
+    """rank_and_judge for a message, and at once, since a pass of the judge has a price whatever it reads: judge_pieces
+    for its sentences, and the reading, after *before*, a text the message follows, of the *behind* facts closest to the
+    two together, but for the ones *seen*, where that text brings a fact at least *nearer* closer. (The message's rows,
+    the store's facts, {"pieces": the sentences' rows, "joined": those of two in a row, when *joined* gives their texts,
+    each with the numbers of its two among *pieces* and *others*, "after": the rows after *before*, when there is
+    one, and "near": how close the message is to that text}.)"""
+    facts, follows, most = read_facts(), f"{before}\n{query}", JUDGE_NEAREST.get(STATE["device"], 1)
     with LOCK:
-        by_id, vectors = {f["fact_id"]: f for f in facts}, _vectors([query, *pieces, *others])
-        rows, read = _place(vectors[0], facts, ids, k, min_trust, JUDGE_NEAREST.get(STATE["device"], 1))
+        by_id = {f["fact_id"]: f for f in facts}
+        vectors = _vectors([query, *pieces, *others, *([before, follows] if before else [])])
+        cos = _cosines(vectors[0], facts, min_trust)
+        rows, read = _place(cos, facts, ids, k, most)
         beside = {"pieces": (pieces, _closest_pairs(vectors[1:len(pieces) + 1], facts, pairs, min_trust))}
         if joined:
             beside["joined"] = ([text for text, _, _ in joined],
                                 _closest_joined(vectors[1:], joined, facts, joined_pairs, min_trust))
         beside = {name: (texts, sorted(near, key=lambda pair: pair[0])) for name, (texts, near) in beside.items()}
-        whole, *parts = _read_groups([(query, [by_id[i] for i in read]), *(
+        both = _cosines(vectors[-1], facts, min_trust) if before else {}
+        order = sorted(both, key=both.get, reverse=True)
+        after = [{"fact_id": i, "cos": both[i], "rank": n} for n, i in enumerate(order) if i not in seen][:behind]
+        after = [r for r in after if r["fact_id"] in cos and r["cos"] - cos[r["fact_id"]] >= nearer]
+        whole, said, *parts = _read_groups([(query, [by_id[i] for i in read]), (follows, [by_id[r["fact_id"]] for r in after]), *(
             (texts[q], [f for _, _, f in some]) for texts, near in beside.values()
             for q, some in itertools.groupby(near, key=lambda pair: pair[0]))])
         scores = itertools.chain(*parts)
-        return _scored(rows, "strict", dict(zip(read, whole))), len(facts), {
-            name: _piece_rows(near, itertools.islice(scores, len(near))) for name, (_, near) in beside.items()}
+        told = {name: _piece_rows(near, itertools.islice(scores, len(near))) for name, (_, near) in beside.items()}
+        if before:
+            told["after"] = [{**r, "strict": s} for r, s in zip(after, said, strict=True)]
+            told["near"] = float(vectors[0] @ vectors[-2])
+        return _scored(rows, "strict", dict(zip(read, whole))), len(facts), told
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -704,11 +720,17 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(400, {"error": "too many pieces"})
                 if req.get("scores_only") is True and k == 0 and reading == "strict":
                     out, total = score_ids(query, ids, min_trust), fact_count()
-                elif (pieces or joined) and reading == "strict":
-                    try:
-                        out, total, beside = judge_message(query, ids, k, min_trust, pieces, pairs, joined, others, joined_pairs)
-                    except Exception as e:  # what fails in the sentences leaves the whole message's facts
-                        log_failure("sentences not read", e)
+                elif reading == "strict" and (pieces or joined or req.get("before")):
+                    alone = (query, ids, k, min_trust, pieces, pairs, joined, others, joined_pairs)
+                    after = (str(req.get("before") or ""), float(req.get("nearer", 0)), int(req.get("behind", 0)),
+                             {int(i) for i in req.get("seen") or ()})
+                    for more in ((after, ()) if after[0] else ((),)):  # what fails after the reply leaves the rest
+                        try:
+                            out, total, beside = judge_message(*alone, *more)
+                            break
+                        except Exception as e:  # and what fails in the sentences, the whole message's facts
+                            log_failure("not read after the reply" if more else "sentences not read", e)
+                    else:
                         (out, total), beside["pieces"] = rank_and_judge(query, ids, k, min_trust), []
                 else:
                     out, total = rank_and_judge(query, ids, k, min_trust, reading)

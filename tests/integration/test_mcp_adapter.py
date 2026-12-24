@@ -481,6 +481,76 @@ def test_the_hermes_plugin_hands_the_daily_list_over_and_gives_back_the_layout(t
     assert provider._lay_out(response_text=text) is None
 
 
+def test_the_hermes_plugin_sends_the_last_reply_with_the_message_after_it(tmp_path, monkeypatch):
+    """Once, whole, and only in the session it was given in."""
+    module, provider = _hermes_plugin(tmp_path, monkeypatch, "mcp")
+    sent, provider._session_id = [], "chat-a"
+    provider._ask = lambda method, path, body=None, timeout=30.0: sent.append(body) or (200, {"block": "", "count": 0})
+
+    def ask(message, session="chat-a", looked_up=True):  # a turn as Hermes begins it, and what goes with the message
+        provider.on_turn_start(1, message)
+        return (provider.prefetch(message, session_id=session), sent[-1].get("before"))[-1] if looked_up else None
+
+    after = lambda reply, **k: (ask("Which one?"), provider.sync_turn("Which one?", reply, messages=[], **k), ask("The second one then"))[-1]
+    assert after("Keep the blue one, or the green one.", session_id="chat-a") == "Keep the blue one, or the green one."
+    assert ask("And the first?") is None  # an interrupted turn syncs nothing
+    ask("Which one?"), provider.sync_turn("Which one?", "Blue or green.", session_id="chat-a")
+    ask("ok", looked_up=False)  # not looked up, and broken off: the next message does not answer the older reply
+    assert ask("Show me the calendar") is None
+    ask("Which one?"), ask("And the size?")
+    provider.sync_turn("Which one?", "Blue or green.", session_id="chat-a")  # a turn late, by Hermes' own worker
+    assert ask("The second one then") is None
+    ask("Which one?"), provider.sync_turn("Which one?", "Blue or green.", session_id="chat-a")
+    ask("[IMPORTANT: Background process 7 finished", looked_up=False)  # a notice: nobody's answer, nor was its own shown
+    provider.sync_turn("[IMPORTANT: Background process 7 finished", "[SILENT]", session_id="chat-a")
+    assert ask("The second one then") == "Blue or green."
+    assert after("Another chat's.", session_id="chat-b") is None and after(None) is None and after("x" * (module._MOST_REPLY + 1)) is None
+    ask("Which one?"), provider.sync_turn("Which one?", "Blue or green.", session_id="named-by-hermes")  # both calls name one session
+    assert ask("The second one then", "named-by-hermes") == "Blue or green."
+    ask("Which one?"), provider.sync_turn("Which one?", "Blue or green.")
+    provider.on_session_switch("chat-c")
+    assert ask("The second one then", "chat-c") is None
+    ask("Which one?"), provider.sync_turn("Which one?", "Blue or green.")
+    provider.on_session_switch("chat-c", rewound=True)  # the exchange was taken back
+    assert ask("The second one then", "chat-c") is None
+    ask("Which one?"), provider.on_session_switch("chat-c", rewound=True)  # and here before its reply came
+    provider.sync_turn("Which one?", "Blue or green.", session_id="chat-c")
+    assert ask("The second one then", "chat-c") is None
+    ask("Go on", "chat-c"), ask("Go on", "chat-c")  # the second is broken off, and the first one's reply comes late
+    provider.sync_turn("Go on", "Blue or green.", session_id="chat-c")
+    assert ask("The second one then", "chat-c") is None
+    after("Blue or green.", session_id="chat-c"), provider.sync_turn("The second one then", "Green it is.", session_id="chat-c")
+    assert ask("x" * module._MOST, "chat-c") is None  # with a reply the service would refuse the whole
+
+
+@pytest.mark.parametrize("steps, goes_along", [
+    # > a turn begins, < its reply comes, ~ the last exchange is taken back; the last message's reply, or None
+    ([">Which", "~", ">Which", "<Which=taken back", "<Which=said again"], "said again"),
+    ([">Which", "~", ">Which", "<Which=taken back"], None),
+    ([">Which", "<Which=first", ">[IMPORTANT: Background process 7", "<[IMPORTANT: Background process 7=It is done."], "It is done."),
+    ([">Which", "<Which=first", ">[IMPORTANT: Background process 7"], None),  # it may have said something: not known yet
+    ([">Which", "<Which=first", ">[IMPORTANT: Background process 7", ">[IMPORTANT: Background process 7",
+      "<[IMPORTANT: Background process 7=It is done.", "<[IMPORTANT: Background process 7=[SILENT]"], None),
+    ([">Which", "<Which=first", ">[IMPORTANT: Background process 7", ">[IMPORTANT: Background process 8",
+      "<[IMPORTANT: Background process 8=[SILENT]"], None),  # what the first said, or that it said nothing, never came
+    ([">Go on", ">Stop", ">Go on", "<Go on=late"], None), ([">Go on", ">Stop", ">Go on", "<Go on=late", "<Go on=last"], "last"),
+    ([">Go on", "<Go on=first", ">Go on", "<Go on=second"], "second")])
+def test_the_hermes_plugin_sends_only_what_was_said_last(tmp_path, monkeypatch, steps, goes_along):
+    provider, sent = _hermes_plugin(tmp_path, monkeypatch, "mcp")[1], []
+    provider._session_id = "chat-a"
+    provider._ask = lambda method, path, body=None, timeout=30.0: sent.append(body) or (200, {"block": "", "count": 0})
+    for step in steps:
+        message, _, reply = step[1:].partition("=")
+        if step[0] == ">":
+            provider.on_turn_start(1, message), provider.prefetch(message, session_id="chat-a")
+        elif step[0] == "<":
+            provider.sync_turn(message, reply, session_id="chat-a")
+        else:
+            provider.on_session_switch("chat-a", rewound=True)
+    provider.on_turn_start(1, "The second one then"), provider.prefetch("The second one then", session_id="chat-a")
+    assert sent[-1].get("before") == goes_along
+
+
 def test_the_hermes_plugin_says_which_session_a_memory_tool_call_is(data, tmp_path, monkeypatch):
     """With the tools by MCP, the provider's pre_tool_call hook adds the session Hermes names to a call of the
     memory server's tools, under the argument the adapter takes off; other tools are left alone. With the tools

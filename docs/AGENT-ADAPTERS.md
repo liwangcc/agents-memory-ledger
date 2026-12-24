@@ -54,6 +54,7 @@
 | `UserPromptSubmit` | Codex、ZCode、Claude Code | **回答前找记忆。** 你发来新消息时，Ledger 查找相关事实，再把命中的内容交给模型。本地查找不消耗对话模型的 token；交给模型的内容计入输入 token。[RTX 4060 笔记本实测](USER-GUIDE.md)召回中位数为 0.79 秒。 | 模型回答前不会通过这个钩子收到记忆。已配置的 MCP 工具仍可主动查。 |
 | `PreToolUse` | Codex、ZCode、Claude Code | 调用 Ledger 工具**之前**，把本次调用的审批模式告诉 Ledger。它不负责召回，也不是一律批准写入。 | Ledger 收不到这次调用的免问信号。需要确认的改写或删除仍走确认流程；如果 Codex 禁止询问，写入可能被拒。 |
 | `PostToolUse` | Codex、ZCode、Claude Code | 工具返回**之后**，检查当前会话先前召回的事实有没有被改过；有变化才把更正交给模型。 | 开头的自动召回仍可正常工作，但模型可能继续用旧值。这个钩子不保存工具结果，也不会重新搜索整个库。 |
+| `Stop` | Codex、ZCode | 一轮结束时，把 agent 最后那句回复交给 Ledger，留给你下一条消息用一次。「第二个吧」「就按你说的改」单独看不出在说什么，和那句回复连起来才查得到该用的事实。 | 这类话找不到相关事实，其余照常。回复只放在服务的内存里，不存库、不写日志、不进上下文；一天没用就清，疑似带凭据的整句不用。这类短话原来不查，现在要多等一次精排（约 0.3 秒）。 |
 
 例如，你发消息时，助手记得“周五交稿”；它运行工具期间，你在另一个客户端把日期改成了周四。`UserPromptSubmit` 负责把“周五”带进来，`PostToolUse` 负责在工具返回后把“已改为周四”告诉它。
 
@@ -95,15 +96,24 @@ tool_timeout_sec = 115
 default_tools_approval_mode = "approve"
 ```
 
-以及 `hooks.json` 里的三个钩子，超时都是 8 秒：
+以及 `hooks.json` 里的四个钩子，超时都是 8 秒：
 
 - `UserPromptSubmit`：一条命令，`<agents-memory-ledger 的 python.exe> -m agents_memory_ledger.adapters.codex_hook --agent codex
   --data-dir <数据目录>`。Codex 把整个事件从标准输入交给它，它按事件决定这一轮算什么，去召回，把 Codex 格式的
   `additionalContext` 打印出来。Codex 对运行中插进来的话也跑这个钩子，带的是同一个 `turn_id`；服务据此认出插话，不召回。
   Windows 上，路径含空格或命令解释器特殊字符时，安装器将路径编码后以独立参数交给同一个命令钩子。
+  消息长到服务不收（超过 52 万字符，或者请求超过 1 MB，纯中文约 16 万字）时，先去掉宿主包在里面的内容，再只送两头，
+  截口那一行不留：半截的密钥没人认得出来。
 - `PreToolUse`：只匹配本服务的工具（`matcher` 为 `^mcp__agents_memory_ledger__`），以命令读取宿主从标准输入送来的事件。`bypassPermissions` 下为该会话的调用号、工具和完整参数登记一次性授权。适配器用 `_meta.sessionId`、`_meta.callId` 与实际参数向服务核对。旧的 MCP 钩子入口不能发放授权。
 - `PostToolUse`：每次工具调用之后调用 `updates_after_tool`（`mcp_tool`），传 `session_id` 和 `turn_id`。最近一条消息召回的
   事实被别人改了时，返回的 `additionalContext` 写着它现在的样子，Codex 在下一次模型请求之前加给模型。
+- `Stop`：一轮结束时，同一条命令读事件里的 `last_assistant_message`，连同轮次号交给服务的 `/v1/replied`，下一条消息召回时用一次就清；
+  一天没人用也清。后面已经来过新消息的那一轮，回复晚到了不收；轮次号没见过的算最新，因为 Codex 会自己开轮次（目标续跑、
+  别的 Agent 来信），那些轮次没有消息。同一个会话号开两个窗口时服务分不出是谁说的，会用到另一个窗口的回复。
+  再来的那条是「好」「继续」这类不用查的，也算用掉。超过 20,000 个字符的不带，服务没在运行就算了，不为它启动。子代理
+  结束时 Codex 发的是 `SubagentStop`，不会走到这里；事件里要是有 `agent_id`，也不带。Codex 不许这个钩子输出普通文字，
+  所以打印 `{}`；读不懂的事件什么都不打印。两种都不会让 Codex 接着干。
+  分不出来的一种：退回去改写一条旧消息再发，会接在「对它旧版本的回答」后面查。
 
 **Codex 标出来的、我们用上的**（2026-12-01 读 openai/codex main 的 `codex-rs/hooks/src/schema.rs`、`core/src/hook_runtime.rs`）：
 
@@ -118,7 +128,8 @@ default_tools_approval_mode = "approve"
 
 其余内容不动，第一次改动前留 `.agents-memory-ledger.bak`。装完要重启 Codex，并在 `/hooks` 里信任新钩子。之前装过的，
 重新执行一次 `agents-memory-ledger agents install codex`：提交前钩子换成命令、工具调用后钩子多传 `turn_id`、新增工具调用前
-钩子（`doctor` 会提示），之后要在 `/hooks` 里重新信任。
+钩子和一轮结束时的钩子（`doctor` 会提示缺哪几个），之后要在 `/hooks` 里信任新的那几个。Codex 按钩子排在第几个来记信任，
+所以重装时我们的钩子留在原位，没变的不用再点；`agents remove codex` 会让排在它后面的钩子前移一位，那几个要重新信任。
 
 - **`default_tools_approval_mode = "approve"`**：Codex 自己不再为这组工具询问。改写和删除由适配器用一次带预览
   的询问确认，新增和读取不问。没有这一行时，Codex 会对每次调用都问一遍，改写会问两遍。
@@ -232,7 +243,8 @@ hermes config set memory.provider agents-memory-ledger
 - Hermes 会话若把 `memory` 工具集禁用，Hermes 会省略 Provider 的系统提示词块。MCP 模式的记忆工具仍由
   `mcp-agents_memory_ledger` 工具集提供。
 - 在 Hermes 的插件隔离模式（用户插件跑在单独的宿主进程）下验证过（`--tools plugin`）。
-- **没有的东西**：`sync_turn` 和会话结束时的自动抽取；桌面端记忆面板的设置、事实目录预算显示、记忆体检、
+- `sync_turn` 只留住这一轮的回复，随下一条消息发给服务，两句合在一起查一次就丢（「第二个吧」这种话单独查不出东西）；中断的一轮没有回复可带。
+- **没有的东西**：每轮之后和会话结束时的自动抽取；桌面端记忆面板的设置、事实目录预算显示、记忆体检、
   阈值校准、本地模型部署。这些是日常版插件在 Hermes 侧的功能。
 
 ## OpenCode
@@ -296,6 +308,10 @@ agents-memory-ledger agents install zcode
 同一条命令也用作 `PostToolUse` 钩子。每个工具成功后，它会把本会话已召回事项的更正作为 `additionalContext` 加到工具结果中，每处改动只报告一次。子代理的工具也会收到这个会话的更正。这个钩子每次启动一个 Python 进程（本机约 0.1 秒），服务未运行时直接返回。
 **MCP 工具是独立配置**：按[其他 MCP Agent](#其他-mcp-agent)的方式添加 stdio 服务器，`--agent` 填 `zcode`，
 如果用的是非默认库，再传 `--data-dir`。已经登记过的服务器不必重加。
+
+一轮结束时的 `Stop` 钩子也是这条命令：把 `last_assistant_message` 交给服务，下一条消息召回时用一次。它只打印 `{}`，ZCode 对此不做任何事。
+这句留在服务的内存里：没登记 MCP、只装了钩子的，服务空闲 60 秒就退出，留着的也就没了。
+Codex 和 ZCode 的这个钩子都是照官方文档和公开源码写的，还没有在真的宿主里跑过；装好以后看一眼服务日志里有没有 `POST /v1/replied`。
 
 对需要确认的写入，Ledger 给 ZCode 一个必填的 Yes/No 字段。只有明确选择 **Yes** 才执行；**No**、拒绝、取消或空响应都不执行。
 确认文字末尾多一句「只有选择『是』才会执行……」，和整段确认一样按 `approvals.language` 出英文或中文（适配器启动时读）。

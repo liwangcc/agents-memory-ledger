@@ -38,6 +38,7 @@ _HERE = Path(__file__).resolve().parent
 _TOKEN = "_approval_token"  # rides in the approved arguments from Hermes' approval prompt to the tool call
 _RETRY_AFTER = 30.0  # seconds without the service before the next attempt to reach or start it
 _START_WAIT = 10.0  # the longest a turn waits for the service to start
+_MOST_REPLY, _MOST = 20_000, 150_000  # characters, and with the message: six bytes each at most, the service refuses a megabyte
 _REMINDER = "[Memory] Saving reminder for the current user message."
 # Hermes names an MCP server's tools mcp__<server>__<tool>; the service's instructions name them bare
 _MCP_PREFIX = "mcp__agents_memory_ledger__"
@@ -70,6 +71,11 @@ class AgentsMemoryLedgerProvider(MemoryProvider):
         self._agent, self._session_id = "hermes", ""
         self._source = "unverified"  # who opened the current turn, as on_turn_start found: person, background, unverified
         self._recalled = 0  # the facts the last prefetch brought: what Hermes' recall indicator shows the person
+        # A session, and what the agent said last there; the same, once a message has answered it; the same, while a
+        # notice's turn runs. And the turns whose reply has not come: their session and message, None where one was taken back
+        self._reply = self._answers = self._aside = ("", "")
+        self._open: list[tuple[str, str] | None] = []
+        self._turns = threading.Lock()  # Hermes' worker brings a reply while the next turn begins
         self._where: dict | None = None
         self._connection = None
         self._tools: list | None = None
@@ -158,7 +164,11 @@ class AgentsMemoryLedgerProvider(MemoryProvider):
             connection.close()
 
     def on_session_switch(self, new_session_id: str, **kwargs) -> None:
-        self._session_id = new_session_id
+        with self._turns:
+            self._session_id = new_session_id
+            self._reply = self._answers = self._aside = ("", "")  # another session, or this one taken back past the reply
+            if self._open and (kwargs.get("rewound") or kwargs.get("reset")):
+                self._open.append(None)  # the reply of a turn taken back may still come
         self._runs(new_session_id)
 
     # -- recall ---------------------------------------------------------------------------------------------------
@@ -181,19 +191,51 @@ class AgentsMemoryLedgerProvider(MemoryProvider):
             self._source = "background"
         else:
             self._source = "unverified"
+        # The reply before this turn is what its message answers, whether or not Hermes has it looked up ("ok" is not):
+        # a turn that is broken off syncs nothing, and the next message does not answer the older one. A notice answers
+        # nothing, but what the agent says to it is the last the person read: the reply before it counts again only once
+        # that is known to be nothing.
+        with self._turns:
+            self._open = [*self._open[-7:], (self._session_id, str(message or "").strip())]
+            if self._source != "background":
+                self._answers, self._reply, self._aside = self._reply, ("", ""), ("", "")
+            else:  # nothing put aside where a notice before this one has not synced: it may have said something
+                self._aside, self._reply = self._reply, ("", "")
         # a person's new message: the read budget starts over, and the facts of the message before are no longer its set
         self._ask("POST", "/v1/recall", {"prompt": "", "session_id": self._session_id or "hermes",
                                          "source": self._source}, timeout=5.0)
+
+    def sync_turn(self, user_content: str, assistant_content: str, *, session_id: str = "", **_) -> None:
+        """After a completed turn: its reply goes with the next message, which may mean nothing without it ("the second one
+        then"). The service only looks the two up together. Whole or not at all: it screens the reply for credentials. One
+        that comes when the next turn has begun is no longer the last, and "[SILENT]" is one nobody was shown. Replies come
+        in the order of their turns, and of two turns of the same words the first may be the one it belongs to."""
+        asked, said = str(user_content or "").strip(), assistant_content if isinstance(assistant_content, str) else ""
+        with self._turns:
+            at = next((n for n, turn in enumerate(self._open) if turn and turn[1] == asked), None)
+            if at is None:
+                return
+            session, last = self._open[at][0], at + 1 == len(self._open)
+            del self._open[:at + 1]
+            if said.lstrip().startswith("[SILENT"):
+                self._reply = self._aside if last else self._reply
+                return
+            self._aside = ("", "")
+            if last:
+                self._reply = (session_id or session, said if len(said) <= _MOST_REPLY else "")
 
     def prefetch(self, query: str, *, session_id: str = "") -> str:
         self._recalled = 0
         if not query:
             return ""
         self._runs(session_id)
+        session = session_id or self._session_id
+        with self._turns:
+            (said_in, reply), self._answers = self._answers, ("", "")
         # prefiltered: Hermes already left out greetings and bare confirmations by its own rule
         status, found = self._ask("POST", "/v1/recall", {
-            "prompt": query, "session_id": session_id or self._session_id or "hermes", "prefiltered": True,
-            "source": self._source}, timeout=8.0)
+            "prompt": query, "session_id": session or "hermes", "prefiltered": True, "source": self._source,
+            **({"before": reply} if reply and said_in == session and len(query) + len(reply) <= _MOST else {})}, timeout=8.0)
         if status != 200:
             return ""
         count = found.get("count")

@@ -28,7 +28,7 @@ def test_zcode_install_list_and_remove(tmp_path, capsys):
     assert current["mcp"] == before["mcp"]
     assert current["hooks"]["enabled"] and current["hooks"]["timeoutMs"] == 60000
     contents = current["hooks"]["events"]
-    assert contents["Stop"] == events["Stop"] and contents["UserPromptSubmit"][:1] == events["UserPromptSubmit"]
+    assert contents["Stop"][:-1] == events["Stop"] and contents["UserPromptSubmit"][:1] == events["UserPromptSubmit"]
     hook, = contents["UserPromptSubmit"][1]["hooks"]
     assert hook["type"] == "process" and hook["command"] == sys.executable
     assert hook["args"] == ["-m", "agents_memory_ledger.adapters.codex_hook", "--agent", "zcode",
@@ -95,6 +95,7 @@ def test_zcode_gets_the_recall_and_the_after_tool_hook_and_an_older_install_is_c
     after, = group["hooks"]
     assert "matcher" not in group and after["args"] == before["args"] and after["command"] == before["command"]
     assert after["timeoutMs"] == 8000 and "statusMessage" not in after and before["statusMessage"]
+    assert events["Stop"] == events["PostToolUse"]  # at the end of a turn: quiet too
 
     settings = json.loads(config.read_text(encoding="utf-8"))
     del settings["hooks"]["events"]["PostToolUse"]  # as installed before there was a hook after each tool
@@ -129,6 +130,17 @@ def test_zcode_upgrade_and_matcher_repair(tmp_path):
         assert state == "differs" and problems[0].startswith("PreToolUse")
         assert install.install_zcode(data, config)["hook"] == "installed"
         assert json.loads(config.read_text(encoding="utf-8"))["hooks"]["events"]["PreToolUse"] == original
+
+
+def test_zcode_runs_the_hook_after_a_tool_for_the_tools_its_matcher_selects(tmp_path):
+    data, config = tmp_path / "data", tmp_path / "config.json"
+    install.install_zcode(data, config)
+    for matcher, state in (("Bash", "differs"), ("*", "installed"), ("", "installed")):
+        settings = json.loads(config.read_text(encoding="utf-8"))
+        settings["hooks"]["events"]["PostToolUse"][0]["matcher"] = settings["hooks"]["events"]["Stop"][0]["matcher"] = matcher
+        config.write_text(json.dumps(settings), encoding="utf-8")
+        found = install.zcode_hook_check(data, config)
+        assert found[0] == state and [p.split()[0] for p in found[1]] == ["PostToolUse"] * (state == "differs")
 
 
 def test_zcode_hook_limits_its_permission_decision_to_fact_edits(tmp_path, monkeypatch):

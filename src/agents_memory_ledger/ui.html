@@ -131,9 +131,10 @@ const pages = {
   },
   "Agent": async (root) => {
     const [a, d] = await Promise.all([api("GET", "/v1/agents"), api("GET", "/v1/diagnostics")]);
-    root.innerHTML = "<h2>Codex</h2>" + (a.codex ? rows([["设置目录", esc(a.codex.home)], ["MCP 登记", esc(registered[a.codex.mcp_server] || a.codex.mcp_server)], ["提交前钩子", a.codex.hook ? "已登记" : '<span class="error">缺失</span>'],
+    const read = (agent, table) => agent.error ? `<p class="error">${esc(agent.error)}</p>` : rows(table());
+    root.innerHTML = "<h2>Codex</h2>" + (a.codex ? read(a.codex, () => [["设置目录", esc(a.codex.home)], ["MCP 登记", esc(registered[a.codex.mcp_server] || a.codex.mcp_server)], ["钩子", a.codex.hook ? "已登记" : '<span class="error">有缺的，或不是这一版的</span>'],
       ["旧的 hermes_shared_memory", a.codex.older_bridge_registered ? '<span class="warning">仍在登记，会重复召回</span>' : "没有"]]) + '<div class="row" id="fix-codex"></div>' : '<p class="muted">这台机器上没有找到 Codex。</p>') +
-      "<h2>Hermes</h2>" + (a.hermes ? rows([["档案", esc(a.hermes.home)], ["Provider 插件", esc(registered[a.hermes.plugin] || a.hermes.plugin)], ["当前 memory.provider", esc(a.hermes.active_provider || "未设置")],
+      "<h2>Hermes</h2>" + (a.hermes ? read(a.hermes, () => [["档案", esc(a.hermes.home)], ["Provider 插件", esc(registered[a.hermes.plugin] || a.hermes.plugin)], ["当前 memory.provider", esc(a.hermes.active_provider || "未设置")],
         ["记忆工具来自", a.hermes.tools === "plugin" ? "Provider 插件（改写和删除的确认需要带审批补丁的 Hermes）" : "MCP 服务器（经 Hermes 的 MCP 询问确认）"],
         ["config.yaml 里的 mcp_servers.agents_memory_ledger", hermesServer(a.hermes)]]) + '<div class="row" id="fix-hermes"></div>' : '<p class="muted">这台机器上没有找到 Hermes 档案。</p>') +
       "<h2>现在连着的</h2>" + (d.clients.length ? grid(["Agent", "上次心跳（秒前）"], d.clients.map((c) => [esc(c.agent), esc(c.last_seen_seconds)])) : '<p class="muted">没有。</p>') +
@@ -172,12 +173,12 @@ const pages = {
       root.querySelector("#backup-out").innerHTML = `<p>已备份到 ${esc(done.backup)}</p><p class="muted">备份不含导出的正文文件。恢复用 agents-memory-ledger restore。</p>`;
     }));
   },
-  "诊断": async (root) => {
-    const [doc, logs] = await Promise.all([api("GET", "/v1/doctor"), api("GET", "/v1/logs")]);
+  "诊断": async (root, fixed) => {  // fixed: what the repair answered, with why one failed
+    const [doc, logs] = await Promise.all([fixed || api("GET", "/v1/doctor"), api("GET", "/v1/logs")]);
     const level = { error: "错误", warning: "警告", info: "说明" };
     root.innerHTML = "<h2>检查结果</h2>" + (doc.findings.length ? doc.findings.map((f) => `<p class="${esc(f.level)}">${esc(level[f.level] || f.level)} [${esc(f.check)}] ${esc(f.message)}` + (f.fix ? `<br><span class="muted">${esc(f.fix)}</span>` : "") + "</p>").join("") : "<p>没有发现问题。</p>") +
       '<div class="row" id="acts"></div><p class="muted">一键修复只做能安全自动做的：重新登记适配器、重建全文索引。</p><h2>服务日志（最后 200 行）</h2><pre>' + esc(logs.lines.join("\n")) + "</pre>";
-    root.querySelector("#acts").append(button(root, "一键修复", async () => { await api("POST", "/v1/doctor/fix", {}); await show("诊断"); }),
+    root.querySelector("#acts").append(button(root, "一键修复", async () => { await show("诊断", await api("POST", "/v1/doctor/fix", {})); }),
       button(root, "复制诊断报告", async () => { await navigator.clipboard.writeText(JSON.stringify(await api("GET", "/v1/diagnostics"), null, 2)); }));
   },
   "设置": async (root, note) => {

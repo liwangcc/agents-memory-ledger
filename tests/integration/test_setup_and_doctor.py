@@ -156,6 +156,13 @@ def test_what_the_settings_page_calls(tmp_path, homes):
         assert ask("GET", "/v1/agents")[1]["codex"]["mcp_server"] == "missing"
         assert ask("POST", "/v1/agents/repair", {"agent": "codex"})[1]["mcp_server"] == "installed"
         assert ask("POST", "/v1/agents/repair", {"agent": "claude"})[0] == 400
+        kept = (codex / "hooks.json").read_bytes()
+        (codex / "hooks.json").write_text("{ broken", encoding="utf-8")  # said on its own row, and the page opens
+        status, listed = ask("GET", "/v1/agents")
+        assert status == 200 and "hooks.json" in listed["codex"]["error"] and "hermes" in listed
+        status, refused = ask("POST", "/v1/agents/repair", {"agent": "codex"})
+        assert status == 400 and "hooks.json" in json.dumps(refused)
+        (codex / "hooks.json").write_bytes(kept)
         found = ask("GET", "/v1/doctor")[1]
         assert found["ok"] and "codex" not in checks(found, "warning")
         assert ask("POST", "/v1/doctor/fix", {})[0] == 200

@@ -4,6 +4,7 @@ names one command; fix=True runs the repairs that are safe unattended (re-regist
 search index) and looks again."""
 from __future__ import annotations
 
+import contextlib
 import importlib.util
 import os
 import re
@@ -98,16 +99,40 @@ def _service(config, note) -> None:
                                   "recall lines of the log say why (degraded=...).", "agents-memory-ledger logs")
 
 
+# what comes of a file that cannot be read, holds no TOML or JSON, or holds another shape than its agent writes
+_UNREADABLE = (OSError, ValueError, AttributeError, TypeError, RecursionError)
+
+
 def _agents(config, codex_home: Path, hermes_home: Path, note) -> None:
     data_dir = config.data_dir
-    wanted = install.installed(data_dir)  # what was installed from here: its absence is a loss, not a choice
+
+    def look(agent: str, name: str, step, home: Path) -> dict | None:
+        """step(data_dir, home), or None once the reason is noted (_UNREADABLE). Installing would fail on it too, and the
+        other agents are looked at all the same."""
+        try:
+            return step(data_dir, home)
+        except _UNREADABLE as exc:
+            note(agent, "error", f"{name}: {install.why(exc)}.", f"correct the files in {home}")
+            return None
+
+    # what was installed from here: its absence is a loss, not a choice
+    wanted = look("agents", "What was installed", lambda where, _: install.installed(where, strict=True), data_dir) or {}
+    if not wanted:
+        with contextlib.suppress(OSError, RecursionError):
+            wanted = install.installed(data_dir)  # what of it can be read
+    if (kept := Path(data_dir) / "agents.json.unreadable").is_file():
+        note("agents", "warning", f"What was installed for the agents could once not be read and was begun anew. It is kept in {kept}: "
+                                  "an agent that is named there alone is not looked at here.",
+             f"install it once more (agents-memory-ledger agents install ...), then delete {kept}")
     by_mcp = []  # the agents whose memory tools come from this package's MCP server
-    if codex_home.is_dir():
-        status = install.codex_status(data_dir, codex_home)
+    status = look("codex", "Codex", install.codex_status, codex_home) if codex_home.is_dir() else None
+    if status:
         by_mcp += ["Codex"] * (status["mcp_server"] != "missing")
         whole = status["mcp_server"] == "installed" and status["hook"]
         if not whole and ("codex" in wanted or status["mcp_server"] != "missing" or status["hook"]):
+            lost = ", ".join(install.codex_hooks_lost(data_dir, codex_home))
             note("codex", "error", "Codex's registration of the memory adapter is gone, incomplete or out of date "
+                                   + (f"(hooks: {lost}) " if lost else "") +
                                    "(another tool may have rewritten Codex's settings). After the repair, restart "
                                    "Codex; if /hooks shows the memory hooks as untrusted, trust them again, or there "
                                    "is no recall before a turn and no word of changed facts after a tool.",
@@ -123,8 +148,8 @@ def _agents(config, codex_home: Path, hermes_home: Path, note) -> None:
             note("codex.memories", "warning", "Codex's own memories feature is on beside the shared memory: the "
                                               "model has two places to keep a fact and may use either.",
                  f"{step}; then restart Codex")
-    if hermes_home.is_dir():
-        status = install.hermes_status(data_dir, hermes_home)
+    status = look("hermes", "Hermes", install.hermes_status, hermes_home) if hermes_home.is_dir() else None
+    if status:
         active = status["active_provider"] == install.PLUGIN
         if status["plugin"] == "differs" or (status["plugin"] == "missing" and (active or "hermes" in wanted)):
             note("hermes", "error", "The Hermes profile's copy of the memory provider is missing or out of date.",
@@ -155,17 +180,19 @@ def _agents(config, codex_home: Path, hermes_home: Path, note) -> None:
                  f"{step}; then restart Hermes")
     if "opencode" in wanted:  # OpenCode is looked at where its plugin was installed from here
         home = Path(wanted["opencode"])
-        if install.opencode_status(data_dir, home)["plugin"] != "installed":
+        status = look("opencode", "OpenCode", install.opencode_status, home)
+        if status and status["plugin"] != "installed":
             note("opencode", "error", "OpenCode's copy of the memory plugin is missing or out of date: without it "
                                       "OpenCode has no memory tools and no recall.",
                  "agents-memory-ledger agents install opencode", lambda: install.install_opencode(data_dir, home))
         by_mcp.append("OpenCode")
     if "dsh" in wanted:  # likewise DeepSeek Harness: its plugin's copy, and the patch lines that mount it
-        dsh, status = Path(wanted["dsh"]), install.dsh_status(data_dir, Path(wanted["dsh"]))
-        if status["plugin"] != "installed":
+        dsh = Path(wanted["dsh"])
+        status = look("dsh", "DeepSeek Harness", install.dsh_status, dsh)
+        if status and status["plugin"] != "installed":
             note("dsh", "error", "DeepSeek Harness' copy of the memory plugin is missing or out of date.",
                  "agents-memory-ledger agents install dsh", lambda: install.install_dsh(data_dir, dsh))
-        if status["patch"] != "installed":
+        if status and status["patch"] != "installed":
             note("dsh.patch", "warning", "No cordis.patch.yml of DeepSeek Harness mounts the memory MCP server and "
                                          "plugin as installed from here: dsh has no memory tools and no recall.",
                  f"copy {Path(data_dir) / install.DSH_PATCH} into {dsh / 'cordis.patch.yml'}; then restart dsh")
@@ -174,8 +201,8 @@ def _agents(config, codex_home: Path, hermes_home: Path, note) -> None:
         claude = Path(wanted["claude-code"])
         try:
             status = install.claude_code_status(data_dir, claude)
-        except ValueError as exc:
-            note("claude-code", "error", str(exc), f"correct {claude / 'settings.json'}")
+        except _UNREADABLE as exc:
+            note("claude-code", "error", install.why(exc), f"correct {claude / 'settings.json'}")
         else:
             issues = [f"{event}: {state}" for event, state in status["events"].items() if state != "installed"]
             if issues:
@@ -189,8 +216,8 @@ def _agents(config, codex_home: Path, hermes_home: Path, note) -> None:
         config = Path(wanted["zcode"])
         try:
             _, problems = install.zcode_hook_check(data_dir, config)
-        except ValueError as exc:  # not JSON: installing would fail on it too, so no automatic repair
-            note("zcode", "error", f"ZCode [{config}]: not valid JSON ({exc}).", f"correct {config}")
+        except _UNREADABLE as exc:  # no JSON, or hooks of another shape: installing would fail on it too
+            note("zcode", "error", f"ZCode: {install.why(exc)}.", f"correct {config}")
         else:
             if problems:
                 note("zcode", "error", f"ZCode [{config}]: {'; '.join(problems)}.",
@@ -199,8 +226,8 @@ def _agents(config, codex_home: Path, hermes_home: Path, note) -> None:
         home = Path(wanted["antigravity"])
         try:
             status = install.antigravity_status(data_dir, home)
-        except ValueError as exc:  # not JSON, or paths its hook cannot take: installing would fail on it too
-            note("antigravity", "error", f"Antigravity [{home}]: {exc}.", f"correct {home}")
+        except _UNREADABLE as exc:  # not JSON, or paths its hook cannot take: installing would fail on it too
+            note("antigravity", "error", f"Antigravity [{home}]: {install.why(exc)}.", f"correct {home}")
         else:
             lost = [f"{part} {status[part]}" for part in ("mcp_server", "hook") if status[part] != "installed"]
             if lost:
@@ -426,11 +453,20 @@ def examine(data_dir: Path, codex_home: Path, hermes_home: Path, *, fix: bool = 
             check(config, note)
         _agents(config, codex_home, hermes_home, note)
     if fix and repairs:
-        done = []
+        done, failed = [], {}
         for check, repair in repairs:
-            repair()
-            done.append(check)
-        return {**examine(data_dir, codex_home, hermes_home), "repaired": done}
+            try:
+                repair()
+                done.append(check)
+            except (*_UNREADABLE, RuntimeError, sqlite3.Error) as exc:  # the others are repaired all the same
+                failed[check] = f"The repair failed: {install.why(exc)}."
+        report = examine(data_dir, codex_home, hermes_home)
+        for finding in report["findings"]:
+            if finding["check"] in failed:  # it is still there, and this is why
+                finding["message"] += " " + failed.pop(finding["check"])
+        more = [{"check": check, "level": "error", "message": why, "fix": ""} for check, why in failed.items()]
+        return {**report, "findings": [*more, *report["findings"]], "ok": report["ok"] and not more,
+                "errors": report["errors"] + len(more), "repaired": done}
     problems = [f for f in findings if f["level"] in ("error", "warning")]
     problems.sort(key=lambda f: f["level"] != "error")
     return {"ok": not any(f["level"] == "error" for f in findings),

@@ -7,7 +7,8 @@ say whether a person, an automation or a script wrote it, and the service recall
 recall.unverified_turns is "refuse". Messages between agents (InterAgentCommunication) never reach this hook.
 
 Prints Codex's added context, or nothing; whatever fails, the prompt goes on without recalled memory. ZCode runs the
-same command for its UserPromptSubmit, PreToolUse (the current mode) and PostToolUse (word of changed facts).
+same command for its UserPromptSubmit, PreToolUse (the current mode) and PostToolUse (word of changed facts). Both run it
+for Stop, the end of a turn: the agent's last reply goes to the service, which looks the next message up with it.
 
     python -m agents_memory_ledger.adapters.codex_hook --agent codex --data-dir DIR   (stdin: the hook event, JSON)"""
 from __future__ import annotations
@@ -23,6 +24,10 @@ from . import edits_fact, hook_options, zcode
 _WAIT = 6.0  # seconds to reach or start the service, inside Codex's 8 for the hook
 # what each host gives the recall hook (hosts/), less the second this process takes to start
 _RECALL = {"codex": 7.0, "claude-code": 14.0, "zcode": 14.0}
+# The service takes a message of so many characters, in a request of a megabyte (some characters are twelve bytes on the
+# way). Of a longer one its two ends; of a longer reply nothing, for the service is to screen it whole.
+_MOST_PROMPT, _MOST_BYTES, _MOST_REPLY = 1 << 19, 1_000_000, 20_000
+_AT_A_CUT = 200  # characters
 
 
 def after_tool(event: dict, data_dir: Path, agent: str) -> dict:
@@ -39,8 +44,47 @@ def after_tool(event: dict, data_dir: Path, agent: str) -> dict:
     return {"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": notice}} if notice else {}
 
 
+def after_turn(event: dict, data_dir: Path, agent: str) -> dict:
+    """Stop (Codex, ZCode): what the agent said last goes to the service, for the session's next message to be looked up
+    with. Whole or not at all, as the service screens it for credentials. It runs at the end of every turn and starts no
+    service. Nothing to add to the turn either way."""
+    service, session, reply = client.find(data_dir), event.get("session_id"), event.get("last_assistant_message")
+    if service is None or event.get("agent_id") or not isinstance(session, str) or not 0 < len(session) <= 128:
+        return {}  # agent_id: a subagent's turn, under its parent's session
+    whole = reply if isinstance(reply, str) and len(reply) <= _MOST_REPLY else ""  # empty: the older one goes all the same
+    client.call(service, "POST", "/v1/replied", {"session_id": session, "reply": whole, **_turn(event)}, agent=agent, timeout=2.0)
+    return {}
+
+
+def _turn(event: dict) -> dict:
+    turn = event.get("turn_id")
+    return {"turn_id": turn} if isinstance(turn, str) and 0 < len(turn) <= 128 else {}
+
+
+def _sendable(prompt: str) -> str:
+    """*prompt* as the service takes it: of one too long the two ends, of which it reads less than that. First without
+    what its host put around it, which the service could not tell once a tag is cut off; and without the rest of the line
+    at the cut, which may be half a credential that nothing marks as one any more."""
+    def fits(text):
+        return len(text) <= _MOST_PROMPT and (len(text) * 12 < _MOST_BYTES or len(json.dumps(text)) <= _MOST_BYTES)
+
+    if fits(prompt):
+        return prompt
+    from .. import user_input
+    text = whole = user_input.clean(prompt)
+    keep = _MOST_PROMPT // 2
+    while not fits(text):
+        head, tail = whole[:keep], whole[-keep:]
+        line = tail.find("\n", 0, _AT_A_CUT) + 1
+        text = head[:max(head.rfind("\n"), len(head) - _AT_A_CUT)] + "\n" + tail[line or _AT_A_CUT:]
+        keep //= 2
+    return text
+
+
 def answer(event: dict, data_dir: Path, agent: str) -> dict:
     """Codex's hook output for *event*: {} for nothing to add."""
+    if event.get("hook_event_name") == "Stop":
+        return after_turn(event, data_dir, agent)
     if event.get("hook_event_name") == "PreToolUse" and agent == "zcode":
         return zcode.before_tool(event, data_dir)
     if event.get("hook_event_name") == "PreToolUse" and agent in ("codex", "claude-code"):
@@ -65,12 +109,10 @@ def answer(event: dict, data_dir: Path, agent: str) -> dict:
         return {}
     if event.get("hook_event_name") == "PostToolUse":
         return after_tool(event, data_dir, agent)
-    prompt, session, turn = event.get("prompt"), event.get("session_id"), event.get("turn_id")
+    prompt, session = event.get("prompt"), event.get("session_id")
     if not isinstance(prompt, str) or not isinstance(session, str) or not 0 < len(session) <= 128:
         return {}
-    body = {"prompt": prompt, "session_id": session, "source": "background" if event.get("agent_id") else "unverified"}
-    if isinstance(turn, str) and 0 < len(turn) <= 128:
-        body["turn_id"] = turn
+    body = {"prompt": _sendable(prompt), "session_id": session, "source": "background" if event.get("agent_id") else "unverified", **_turn(event)}
     found = turn_recall.ask(data_dir, body, agent, _RECALL.get(agent, 7.0))
     if not found.get("context"):
         return {}
@@ -81,14 +123,18 @@ def answer(event: dict, data_dir: Path, agent: str) -> dict:
 
 
 def main() -> None:
+    event = {}
     try:
         agent, data_dir = hook_options("codex")
-        event = json.loads(sys.stdin.buffer.read().decode("utf-8"))
-        out = answer(event if isinstance(event, dict) else {}, data_dir, agent)
+        read = json.loads(sys.stdin.buffer.read().decode("utf-8"))
+        event = read if isinstance(read, dict) else {}
+        out = answer(event, data_dir, agent)
     except Exception as exc:  # noqa: BLE001 - a failing hook must not hold up the person's prompt
-        print(f"agents-memory-ledger: no recall for this prompt ({type(exc).__name__})", file=sys.stderr)
-        return
-    if out:  # ASCII JSON: Codex reads the output as UTF-8, whatever this console's code page is
+        out = {}
+        what = "no recall for this prompt" if event.get("hook_event_name") != "Stop" else "the reply was not passed on"
+        print(f"agents-memory-ledger: {what} ({type(exc).__name__})", file=sys.stderr)
+    if out or event.get("hook_event_name") == "Stop":  # a Stop hook has to answer in JSON, even with nothing to say
+        # ASCII JSON: Codex reads the output as UTF-8, whatever this console's code page is
         sys.stdout.write(json.dumps(out))
         sys.stdout.flush()
 

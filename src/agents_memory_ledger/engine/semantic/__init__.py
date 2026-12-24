@@ -20,7 +20,7 @@ from agents_memory_ledger.config import DEFAULT_SIDECAR_URL
 from agents_memory_ledger.host import import_provider_module
 
 from . import approval_text as approval_text
-from . import fact_removal, judged_recall, managed_local, pieces, sidecar_embeddings, write_gate
+from . import fact_removal, judged_recall, managed_local, pieces, said_before, sidecar_embeddings, write_gate
 
 logger = logging.getLogger(__name__)
 
@@ -120,6 +120,8 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
         self._shared_encoder = _orig.is_truthy_value(c.get("local_embedding_sidecar", False))
         self._turn = threading.local()  # this turn's judged layout: set in prefetch, filled inside the base's
         self._judge_paused = 0.0  # time.monotonic() until which the judge is left alone
+        self._no_second_look = 0.0  # until then none is taken: said_before.doubted
+        self._judge_slow = 0.0  # until then no message is read after a reply: the judge had no time to spare just now
         self._judge_health: dict = {}
         self._judge_health_until = 0.0
         self._got = 0  # fact ids get was asked for since the user's last message
@@ -520,9 +522,12 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
         # the store a sidecar must say it indexes (_managed_store) is set by the host: core.Memory sets it
         super().initialize(session_id, **kwargs)
 
-    def prefetch(self, query: str, *, session_id: str = "", lexical_only: bool = False, message: str = "") -> str:
-        """*message*: the user's message *query* was cut from; its sentences are looked up too (pieces)."""
-        self._turn.message = message
+    def prefetch(self, query: str, *, session_id: str = "", lexical_only: bool = False, message: str = "",
+                 before: str = "", seen=()) -> str:
+        """*message*: the user's message *query* was cut from; its sentences are looked up too (pieces). *before*: what
+        said_before.kept leaves of the agent's reply it answers, and *seen* the facts the session was told or read in its
+        last turns, which that reply may be about."""
+        self._turn.message, self._turn.before = message, (before, seen) if before and said_before.leans(query) else None
         # The host also screens the original message before removing wrappers and shortening it.
         self._turn.lexical_only = lexical_only or bool(secret_in(query))
         can_ask = self._sem_enabled and bool(query) and not self._turn.lexical_only
@@ -603,8 +608,11 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
                 health = self._sidecar("/health", None, _JUDGE_HEALTH_TIMEOUT)
             except (OSError, ValueError):
                 health = {}
-            self._judge_health = health
             ready = health.get("ok") and (health.get("judge") or health.get("wide_profile"))
+            if not ready and getattr(self._turn, "aside", False):
+                self._turn.before = None  # this message goes without its reply, and the next one asks for itself
+                return health
+            self._judge_health = health
             ttl = _JUDGE_HEALTH_TTL if ready else _JUDGE_RECHECK
             self._judge_health_until = time.monotonic() + ttl
         return self._judge_health
@@ -627,18 +635,21 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
                 self.observer.judged("paused")  # left alone after a failure, with work for it
             return self._unjudged(out, state)
         try:
-            self._turn.layout = True
+            self._turn.layout, self._turn.aside = True, not self._worth(query, out[0])  # aside: for the reply's sake alone
             try:
                 result = self._judged(query, key, turn, candidates, out, state)
             finally:
-                self._turn.layout = False
+                self._turn.layout = self._turn.aside = False
             return result if state.get("judged") else self._unjudged(result, state)
         except Exception as e:  # noqa: BLE001 - neither the sidecar nor its answer may fail the base's recall
             status = e.code if isinstance(e, urllib.error.HTTPError) else None
             state["failed"] = status != 404  # a sidecar without a judge can still serve /candidates
+            self._judge_slow = time.monotonic() + _JUDGE_CUDA_PAUSE
             self._sidecar_failed(e)
             reason = getattr(e, "reason", e)
-            if status in (404, 503) or isinstance(reason, (ConnectionRefusedError, ConnectionResetError)):
+            if not self._worth(query, out[0]):
+                pass  # what the reply alone sent it changes nothing for anybody else's lookups
+            elif status in (404, 503) or isinstance(reason, (ConnectionRefusedError, ConnectionResetError)):
                 # The last readiness probe predates a restart or a change in judge availability.
                 self._judge_health = {"ok": True, "judge": False} if status == 404 else {}
                 self._judge_health_until = time.monotonic() + _JUDGE_RECHECK
@@ -665,24 +676,33 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
         """Whether the judge has anything to read for this message: facts to judge, or a lookup worth making."""
         return bool(facts) or self._asks(query)
 
+    def _after(self) -> dict:
+        """What a request to the judge says of the reply the message answers; nothing to one that took over half of its
+        time a moment ago, for what the message finds alone comes first. May ask the sidecar's health: only with
+        self._turn.layout set, or the engine is given up in the middle of a turn."""
+        held = getattr(self._turn, "before", None)
+        spare = time.monotonic() >= self._judge_slow
+        return said_before.asked(held[0], self._judge_status(), held[1]) if held and spare else {}
+
     def _judged(self, query: str, key: str, turn: int, candidates: list, out: tuple, state: dict) -> tuple:
         """The judge's layout (_judge_block), and what became of the judge told to the observer."""
         needed = self._worth(query, out[0])
-        if needed:  # only a turn whose judge reads the index pays for bringing it up
+        if needed or self._after():  # only a turn whose judge reads the index pays for bringing it up
             self.observer.judging()
         try:
             result = self._judge_block(query, key, turn, candidates, out, state)
         except Exception:
-            self.observer.judged("failed")
+            # Where the reply alone gave something to look up, nobody is told of it: nor would they be without a reply.
+            self.observer.judged("failed" if needed else "skipped")
             raise
-        self.observer.judged("ran" if state.get("judged") else "unavailable" if state.get("failed")
-                             else "no_judge" if needed else "skipped")
+        self.observer.judged("ran" if state.get("judged") else "skipped" if not needed
+                             else "unavailable" if state.get("failed") else "no_judge")
         return result
 
     def _judge_block(self, query: str, key: str, turn: int, candidates: list, out: tuple, state: dict) -> tuple:
         facts, by_meaning = out
-        ask = self._asks(query)
-        if not facts and not ask:
+        ask, after = self._asks(query), self._after()
+        if not facts and not ask and not after:
             return out
         health = self._judge_status()
         if not health.get("ok"):
@@ -699,7 +719,8 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
                                           "min_trust": self._sem_min_trust,
                                           **({"pieces": sentences, "pairs": pieces.PAIRS} if sentences else {}),
                                           **({"joined": joined, "others": others, "joined_pairs": pieces.JOINED_PAIRS}
-                                             if joined else {})}, timeout)
+                                             if joined else {}), **after}, timeout)
+        self._judge_slow = 0.0 if time.monotonic() - started <= timeout / 2 else started + _JUDGE_CUDA_PAUSE
         rows = answer.get("facts")
         if not isinstance(rows, list) or not set(base) <= {f["fact_id"] for f in rows}:
             raise ValueError("the sidecar's /judge answer does not cover the block")
@@ -735,15 +756,24 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
         shown, listed = judged_recall.decide(
             rows, base, words, ask, self._sem_tau, self._sem_total_cap, addable,
             judge_profile=identity.get("judge_profile"), judge_adapter_sha256=identity.get("judge_adapter_sha256"))
+        whole, extra = shown, []
         if self._two_hop and ask and shown and len(shown) < self._sem_total_cap and health.get("device") == "cuda":
             remaining = timeout - (time.monotonic() - started)
             if remaining >= 0.15:
                 extra = self._two_hop_expand(query, key, turn, shown, fact, self._sem_total_cap,
                                              min(remaining, _JUDGE_TIMEOUT))
                 shown = [*shown, *extra]
+        beside = (sentences, answer.get("pieces")), ([text for text, _, _ in joined], answer.get("joined"))
         shown = [*shown, *pieces.added(self, message, shown, fact, fits, identity,
-                                       timeout - (time.monotonic() - started), (sentences, answer.get("pieces")),
-                                       ([text for text, _, _ in joined], answer.get("joined")), lately)]
+                                       timeout - (time.monotonic() - started), *beside, lately)]
+        back = said_before.doubted(self, query, lambda: said_before.weak(self, whole, rows, words, beside, fact),
+                                   answer.get("near"), identity, min(timeout - (time.monotonic() - started), _JUDGE_TIMEOUT))
+        if back and back.issuperset(whole[:judged_recall.TWO_HOP_SOURCES]):  # what they led to goes with them,
+            left = [fid for fid in shown if fid not in extra]                # but for what a sentence finds by itself
+            back |= set(extra) - set(pieces.added(self, message, left, fact, fits, identity, 0.0, *beside, lately))
+        shown = [fid for fid in shown if fid not in back]
+        # last, so that the reply takes nothing from what the message finds alone: neither a place nor a limit passed
+        shown = [*shown, *said_before.added(self, query, shown, fact, fits, identity, answer.get("after"))]
         listed = [fid for fid in listed if fid not in shown]
         # a pointer shows part of a fact: never one recall refuses, nor one the model was shown a few turns ago
         state["pointers"] = [f for f in map(fact, listed)

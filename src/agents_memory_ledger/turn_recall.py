@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import threading
 import time
+from collections import OrderedDict
 from pathlib import Path
 
 from . import client
@@ -10,6 +11,7 @@ from . import client
 _LOOKUP = 2.0  # seconds kept for the lookup itself, once the sidecar has loaded
 WAITS = ("starting", "timeout", "judge_paused")  # what passes by itself: the recall is late. Any other reason: it failed
 OVERDUE = 90.0  # seconds after which a late recall failed too: loading takes 17, a minute right after an install
+LASTS = 24 * 3600.0  # seconds after which what a session said is forgotten, though it said nothing since
 # degraded_reason: what the model is told, what the person is
 _WHY = {"starting": ("its model is still loading", "模型还在加载"),
         "timeout": ("it did not answer in time", "精排超时"),
@@ -63,6 +65,10 @@ class Late:
         with self._lock:
             self._held.pop(key, None)
 
+    def expire(self, now: float) -> None:
+        with self._lock:
+            self._held = {k: v for k, v in self._held.items() if now - v[1] < LASTS}
+
     def look(self, key: tuple, loading: bool, recall) -> dict | None:
         """*recall*(prompt)'s answer, for the message held for *key*. None: none is held, or it is not ready yet."""
         with self._lock:
@@ -76,6 +82,51 @@ class Late:
                 self._held.setdefault(key, held)
             return None
         return found
+
+
+class Replies:
+    """What the agent said last in a session, told by its host's hook as the turn ends, until the session's next message
+    takes it: that one may mean nothing alone ("the second one then"). One per session, in this process alone, a day
+    at most. With it the turns the session's last messages opened: the end of one that a later message has followed comes
+    late, and is not the last. That of a turn never heard of is: Codex opens turns of its own (to go on with a goal, for
+    another agent's mail), and no message comes with them."""
+
+    SESSIONS, TURNS = 256, 8
+
+    def __init__(self):
+        # session: what is kept of the reply, how far all of it was after a password, since when; and its messages' turns, since when
+        self._held, self._turns, self._lock = OrderedDict(), OrderedDict(), threading.Lock()
+
+    def hold(self, key: tuple, reply: str, turn: str = "", wanted: int = 0) -> bool:
+        """Whether *reply*, what is kept of the end of *turn*, is held. An empty one leaves none: the older is no longer the
+        last. *wanted*: how far the whole of it may be after a password (Memory.wants_password)."""
+        with self._lock:
+            if turn in self._turns.get(key, ((),))[0][:-1]:
+                return False
+            self._keep(self._held, key, (reply, wanted) if reply or wanted else ())
+            return bool(reply)
+
+    def take(self, key: tuple, turn: str = "") -> tuple[str, int]:
+        """The reply that the message opening *turn* answers, and how far it may be after a password."""
+        with self._lock:
+            reply, wanted = self._held.pop(key, ("", 0))[:2]
+            if turn:
+                known = self._turns.get(key, ((),))[0]
+                self._keep(self._turns, key, ((*(t for t in known if t != turn), turn)[-self.TURNS:],))
+            return reply, wanted
+
+    def _keep(self, table: OrderedDict, key: tuple, what: tuple) -> None:
+        table.pop(key, None)
+        if what:
+            table[key] = *what, time.monotonic()
+            if len(table) > self.SESSIONS:
+                table.popitem(last=False)
+
+    def expire(self, now: float) -> None:
+        with self._lock:
+            for table in (self._held, self._turns):
+                while table and now - next(iter(table.values()))[-1] >= LASTS:
+                    table.popitem(last=False)
 
 
 def ask(data_dir: Path, body: dict, agent: str, seconds: float) -> dict:
