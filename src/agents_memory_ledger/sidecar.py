@@ -109,10 +109,10 @@ class Foreign(ConnectionRefusedError):
         self.why = why
 
 
-def _open(url: str, store: str, check: float, headers: dict) -> http.client.HTTPConnection:
+def _open(url: str, store: str, check: float, headers: dict) -> tuple[http.client.HTTPConnection, dict]:
     """A connection to the sidecar at *url* on which it has just said that it is ready and indexes *store*, and
     which it keeps open: what is sent over it next reaches the process that said so. Asking on one connection and
-    sending on another would leave a moment in which the address can go to another store's sidecar."""
+    sending on another would leave a moment in which the address can go to another store's sidecar. And what it said."""
     parts = urllib.parse.urlsplit(url)
     connection = http.client.HTTPConnection(parts.hostname, parts.port, timeout=check)
     try:
@@ -129,7 +129,55 @@ def _open(url: str, store: str, check: float, headers: dict) -> http.client.HTTP
     if why:
         connection.close()
         raise Foreign(why, url)
-    return connection
+    return connection, seen
+
+
+class Line:
+    """One recall's requests over one connection, for one thread: connecting and asking who answers takes as long as a
+    small request itself, and a recall makes three or four. Every request but these goes by send()."""
+
+    def __init__(self):
+        self._held = None
+
+    def health(self, url: str, store: str, timeout: float, headers: dict) -> dict | None:
+        """What this store's sidecar says about itself, when it is ready; else None."""
+        self.close()
+        try:
+            self._held, seen = _open(url, store, timeout, headers)
+        except Foreign:
+            return None
+        return seen
+
+    def send(self, url: str, store: str, route: str, body: dict, timeout: float, *, check: float = 1.0,
+             headers: dict | None = None) -> tuple[int, object]:
+        """As send(), leaving the connection open for the next request. One found closed is opened anew, which asks
+        again who answers: the sidecar only reads for a request, or indexes what it has not yet, so it may come twice."""
+        held, self._held = self._held, None
+        if held is not None:
+            try:
+                return self._over(held, route, body, timeout, headers)
+            except ConnectionError:
+                pass
+        return self._over(_open(url, store, check, headers or {})[0], route, body, timeout, headers)
+
+    def _over(self, connection, route: str, body: dict, timeout: float, headers: dict | None) -> tuple[int, object]:
+        try:
+            connection.sock.settimeout(timeout)
+            connection.request("POST", route, json.dumps(body).encode("utf-8"),
+                               {"Content-Type": "application/json", **(headers or {})})
+            response = connection.getresponse()
+            data = response.read()
+            if not response.will_close:
+                self._held, connection = connection, None
+            return response.status, json.loads(data) if data else None
+        finally:
+            if connection is not None:
+                connection.close()
+
+    def close(self) -> None:
+        if self._held is not None:
+            self._held.close()
+            self._held = None
 
 
 def send(url: str, store: str, route: str, body: dict, timeout: float, *, check: float = 1.0,
@@ -137,7 +185,7 @@ def send(url: str, store: str, route: str, body: dict, timeout: float, *, check:
     """One request for work to the sidecar of *store*: (HTTP status, its JSON answer). Raises Foreign when what
     answers at *url* is not that sidecar (nothing is sent then), OSError or http.client.HTTPException when the
     request, once sent, gets no answer within *timeout*."""
-    connection = _open(url, store, check, headers or {})
+    connection, _ = _open(url, store, check, headers or {})
     try:
         connection.sock.settimeout(timeout)
         connection.request("POST", route, json.dumps(body).encode("utf-8"),
@@ -155,7 +203,7 @@ def timed(url: str, store: str, route: str, body: dict, timeout: float | None = 
     answered with an error), or "silent": the request was sent and the whole of *timeout* (PROBE_SECONDS) passed
     without an answer. Only that last one says the sidecar is slow."""
     try:
-        connection = _open(url, store, 1.0, {})
+        connection, _ = _open(url, store, 1.0, {})
     except Foreign as refused:
         return None, refused.why
     started = time.perf_counter()

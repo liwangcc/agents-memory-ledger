@@ -2,6 +2,7 @@
 the write gate. Ported from memory/shared-mcp/server.py, which ran the same engine inside Hermes for Codex."""
 from __future__ import annotations
 
+import contextlib
 import copy
 import hashlib
 import json
@@ -45,7 +46,7 @@ _READS = {"search", "probe", "related", "reason", "contradict", "history", "list
 _INDEX_NOW = 8  # facts the sidecar is asked to index right before a recall its judge may read
 _NEAR = 40  # stored facts the daily review is given to compare with, the closest: about 3,000 tokens
 _SHOWN = 3  # titles in the line a host shows the person of a recall (_indicator); the rest are counted
-_IDENTITY_SECONDS = 0.5  # how long a sidecar has to say which store it indexes, before each request to it
+_IDENTITY_SECONDS = 0.5  # how long a sidecar has to say which store it indexes, on each connection to it
 _LINE = re.compile(r"^(- #(\d+) \[[^\]\n]*)\]", re.MULTILINE)  # a recalled line, to the end of the bracket after its id
 # An agent's own memory beside this one leaves the model two places to keep a fact; it is told this one is the user's.
 _ONLY = "This is the user's long-term memory, shared by their agents."
@@ -220,7 +221,7 @@ class Memory:
             protected = self._engine.secret_in(raw) or (prompt != raw and self._engine.secret_in(prompt))
             provider = self.provider
             watch = _Watch(self._lacking)
-            with provider.observing(watch, waiting=self._access.waiting, session_id=key):
+            with provider.observing(watch, waiting=self._access.waiting, session_id=key), self._one_line():
                 if not late:
                     provider.on_turn_start(0, query)
                 provider.restore_window(key, self._sessions.repeats.get(key))
@@ -440,23 +441,35 @@ class Memory:
     def _watch(self) -> None:
         """Check the sidecar's store identity and send each request over that same connection."""
         provider, engine = self.provider, self._engine
+        self._line = threading.local()
 
         def ask(route, body, timeout):
             """The engine's request to its sidecar, with its answers and its errors. The engine asks the sidecar which
             store it indexes on one connection and sends the request on the next: here both go over one, so the
             request reaches the process that answered."""
-            url, store = provider.sidecar_url, provider.indexed_store
+            url, store, line = provider.sidecar_url, provider.indexed_store, getattr(self._line, "held", None)
+            headers = engine.managed_local.client_header()
             if body is None:  # its readiness probe: nothing is asked of the sidecar but who and how it is
-                seen = sidecar.health(url, timeout)
+                seen = line.health(url, store, timeout, headers) if line else sidecar.health(url, timeout)
                 return seen if seen and seen.get("store_id") == store else {}
-            status, answer = sidecar.send(url, store, route, body, timeout, check=_IDENTITY_SECONDS,
-                                          headers=engine.managed_local.client_header())
+            status, answer = (line or sidecar).send(url, store, route, body, timeout, check=_IDENTITY_SECONDS,
+                                                    headers=headers)
             if status != 200:  # as urllib raised it for the engine: 404 is "no judge", 503 "not ready"
                 raise urllib.error.HTTPError(url + route, status, "the sidecar answered with an error", None, None)
             return answer if isinstance(answer, dict) else {}
 
         self._ask = ask
         provider.transport = ask
+
+    @contextlib.contextmanager
+    def _one_line(self):
+        """What this thread asks the sidecar meanwhile goes over one connection."""
+        self._line.held = line = sidecar.Line()
+        try:
+            yield
+        finally:
+            self._line.held = None
+            line.close()
 
     def _send(self, route, body, timeout):
         with self.provider.waiting():

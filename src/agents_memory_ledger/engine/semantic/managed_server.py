@@ -590,6 +590,14 @@ def judge_message(query, ids, k, min_trust, pieces, pairs):
 
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"  # verify store identity and send work over the same connection
+    disable_nagle_algorithm = True  # an answer goes out as head and body: the second would wait for the first's receipt
+    used = False  # whether a model ran for a request on this connection
+
+    def finish(self):
+        """What a connection's requests leave is given back when it closes: between two of them the next would wait."""
+        super().finish()
+        if self.used:
+            release()
 
     def _send(self, code, obj):
         body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
@@ -626,6 +634,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(400, {"error": "bad json"})
         if not STATE["ready"]:
             return self._send(503, {"error": "model not ready", "detail": STATE["error"]})
+        ran = True  # a model, for this request
         try:
             if self.path == "/candidates":
                 t0 = time.time()
@@ -680,6 +689,7 @@ class Handler(BaseHTTPRequestHandler):
                 t0 = time.time()
                 limit = req.get("limit")
                 facts, embedded, remaining = sync(int(limit) if limit is not None else None)
+                ran = embedded > 0
                 self._send(200, {"embedded": embedded, "remaining": remaining, "facts": len(facts),
                                  "facts_indexed": len(STATE["vecs"]), "ms": round((time.time() - t0) * 1000, 1)})
             elif self.path == "/embed":
@@ -695,7 +705,8 @@ class Handler(BaseHTTPRequestHandler):
             log_failure("request error", e)
             self._send(500, {"error": "sidecar request failed"})
         finally:
-            release()
+            if ran:
+                self.used = True
 
     def log_message(self, fmt, *args):
         pass
