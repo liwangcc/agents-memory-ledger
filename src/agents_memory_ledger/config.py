@@ -69,7 +69,6 @@ CHOICES = {
 }
 # Read and checked, without effect until the stage that uses them: named in a warning when the file sets them.
 NOT_APPLIED = {
-    "storage.backup_before_migration",
     "models.embedding.idle_unload_seconds", "models.reranker.cpu_strategy", "adapters.codex.enabled",
     "adapters.codex.automatic_recall", "adapters.hermes.enabled", "adapters.hermes.automatic_recall",
 }

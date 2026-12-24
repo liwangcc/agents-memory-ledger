@@ -173,6 +173,7 @@ Agent 写的。
 | `service.port` | `"auto"` | 8797，被占用时自动换。客户端从 `service.json` 读，不用自己配 |
 | `storage.database` | `memory_store.db` | 事实库位置 |
 | `storage.journal_mode` | `wal` | 只影响新建的库；已有的库保持原样 |
+| `storage.backup_before_migration` | `true` | 换了新版程序、要改库的结构时，服务先把库拷一份到 `backups/<库名>.pre-upgrade-<时间>.db` 再打开。拷不成就不启动 |
 | `recall.enabled` | `true` | 提交前召回的总开关 |
 | `recall.repeat_turns` | `6` | 同一条事实隔多少轮才再给 |
 | `recall.min_trust` | `0.3` | 低于这个可信度不召回 |
@@ -198,7 +199,7 @@ Agent 写的。
 | `[engine]` | 空 | 引擎的其他设置原样传入，如 `catalog_enabled`、`semantic_tau`、`write_gate` |
 
 读了但暂不生效的（写了会有一条警告）：`models.embedding.idle_unload_seconds`、`models.reranker.cpu_strategy`、
-`adapters.*`、`storage.backup_before_migration`。只接受一个取值、写别的值直接报错的：
+`adapters.*`。只接受一个取值、写别的值直接报错的：
 `recall.max_facts = 5`（引擎每轮固定最多 5 条词法事实，加语义最多 7 条；想压缩召回内容用 `recall.max_tokens`）、
 `approvals.mode = "inherit-host"`、`approvals.batch_delete = "one-confirmation"`。只有一个所有 Agent 共用的库，没有分区设置；
 写了 `[partitions]` 而值不是 `shared` 会直接报错，免得以为隔离了、实际却共用一个库。

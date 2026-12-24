@@ -127,7 +127,7 @@
 
 ### 4.2 指标
 
-**提醒**（`python benchmarks/decide.py lora <底座> <adapter> <文件...>`；分类头用 `decide.py head`）：
+**提醒**（2026-12-22 退役。量它的 `benchmarks/decide.py`、`keeping_report.py` 和它们用的 `deciding.py`、`keeping.py` 都在提交 `cfae561`，要重跑就在那个提交上建一个工作树；当时用 `python benchmarks/decide.py lora <底座> <adapter> <文件...>`，分类头用 `decide.py head`）：
 
 - 门槛 0.3 到 0.9 各一行的「命中 / 误报」，中文另外分列。
 - **主指标**：p≥0.5 时的命中和误报。

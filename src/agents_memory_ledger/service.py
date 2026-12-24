@@ -65,6 +65,8 @@ class Service:
         self.config, self.token = config, token
         host.journal_mode = config.values["storage"]["journal_mode"]
         host.language = config.values["approvals"]["language"]
+        if config.values["storage"]["backup_before_migration"]:
+            self._copy_older_store()
         self.memory = Memory(config.data_dir, engine_settings(config),
                              mapped_facts=config.values["storage"]["mapped_facts"])
         self.started = time.time()
@@ -106,6 +108,18 @@ class Service:
         from . import manage
 
         self._routes += manage.routes(self, Refused)
+
+    def _copy_older_store(self) -> None:
+        """The engine brings an older store up to its own layout on opening it: a copy of the file as it is comes first."""
+        config = self.config
+        try:
+            copied = backup.before_upgrade(config.file(config.values["storage"]["database"]), config.data_dir / "backups",
+                                           host.import_provider_module("holographic.store").MemoryStore)
+        except (OSError, RuntimeError, sqlite3.Error) as exc:
+            raise RuntimeError("The store's layout is older than this version's and could not be copied before it changes "
+                               f"({lifecycle.failed(exc)}). storage.backup_before_migration = false opens it without a copy.") from exc
+        if copied:
+            LOG.info("the store's layout is older than this version's: copied to %s first", Path(copied["backup"]).name)
 
     def close(self) -> None:
         self.memory.close()

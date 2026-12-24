@@ -29,6 +29,8 @@ _HEADER = re.compile(
     r"System note: The following|Memory\] (?:If this message states something worth keeping|Saving reminder))",
     re.I)
 _ROWS = ("## Holographic Memory", "Possibly related, low confidence:")
+# Half of an emoji, where a host cut a text: it cannot be encoded, and a message with one was recalled for without a word.
+_HALF = re.compile("[\ud800-\udfff]")
 
 
 def _sections(text: str) -> str:
@@ -55,7 +57,8 @@ def _sections(text: str) -> str:
 
 def clean(text: str) -> str:
     """Keep user text, including questions surrounding pasted hook messages. Never infer a trusted source here."""
-    text = _sections(_PREAMBLE.sub("", text.replace("\r\n", "\n").replace("\r", "\n"))).strip()
+    text = _HALF.sub("\ufffd", text.replace("\r\n", "\n").replace("\r", "\n"))
+    text = _sections(_PREAMBLE.sub("", text)).strip()
     if text.startswith(_NOTICE) or _QUOTE_ONLY.fullmatch(text):
         return ""
     lines = []

@@ -39,6 +39,14 @@ def test_role_selection_and_incomplete_host_messages():
     assert user_input.clean("[Background process completed]\n记住这条") == ""
 
 
+def test_half_an_emoji_does_not_keep_a_message_from_being_recalled_for(memory):
+    """A host that cuts a text by its own count may leave half a character: no store or model can encode it."""
+    assert user_input.clean(ASK + " \ud83d") == ASK + " \ufffd" and user_input.clean("done 🔭") == "done 🔭"
+    whole = memory.recall(ASK, agent="codex", source="unverified", session_id="whole", turn_id="1")
+    half = memory.recall(ASK + " \ud83d", agent="codex", source="unverified", session_id="half", turn_id="1")
+    assert half["fact_ids"] == whole["fact_ids"] != []
+
+
 def test_a_system_only_input_cannot_trigger_or_consume_a_turn(memory, monkeypatch):
     read = []
     monkeypatch.setattr(memory.provider, "prefetch", lambda query, **kw: read.append(query) or "")

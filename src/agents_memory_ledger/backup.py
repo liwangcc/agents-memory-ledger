@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import tempfile
 import time
 from contextlib import closing
 from pathlib import Path
@@ -40,12 +41,12 @@ def _copy(source: sqlite3.Connection, target: Path) -> None:
         raise RuntimeError(f"{target.name} failed SQLite's check after the copy: {result}")
 
 
-def backup(database: Path, out_dir: Path, *, export_json: bool = False) -> dict:
-    """Copy *database* to out_dir/<name>.pre-standalone-<time>.db and write its report beside it. With
-    export_json, also the rows of every table as JSON (fact text included: keep it out of any repository)."""
+def backup(database: Path, out_dir: Path, *, export_json: bool = False, why: str = "pre-standalone") -> dict:
+    """Copy *database* to out_dir/<name>.<why>-<time>.db and write its report beside it. With export_json, also
+    the rows of every table as JSON (fact text included: keep it out of any repository)."""
     database, out_dir = Path(database), Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    target = out_dir / f"{database.stem}.pre-standalone-{time.strftime('%Y%m%d-%H%M%S')}.db"
+    target = out_dir / f"{database.stem}.{why}-{time.strftime('%Y%m%d-%H%M%S')}.db"
     if target.exists():
         raise FileExistsError(target)
     with closing(_read_only(database)) as source:
@@ -58,6 +59,34 @@ def backup(database: Path, out_dir: Path, *, export_json: bool = False) -> dict:
     if export_json:
         report["export"] = str(_export(target).resolve())
     return report
+
+
+def _layout(conn: sqlite3.Connection) -> set:
+    """The tables, indexes and triggers of a store, the columns of its tables and the marks its migrations leave."""
+    named = {tuple(row) for row in conn.execute("SELECT type, name FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'")}
+    columns = {("column", name, row[1]) for kind, name in named if kind == "table"
+               for row in conn.execute(f'PRAGMA table_info("{name}")')}
+    marks = {("mark", row[0]) for row in conn.execute("SELECT key FROM meta")} if ("table", "meta") in named else set()
+    return named | columns | marks
+
+
+def before_upgrade(database: Path, out_dir: Path, new_store) -> dict | None:
+    """Copy a store that holds facts when the engine is about to change its layout, which it does on opening it; None
+    when there is nothing to change. The engine keeps no list of its migrations, so the file is held against a store
+    made now, by *new_store*(path): what that one has and this one lacks is what the opening would add."""
+    database = Path(database)
+    if not database.is_file() or unreadable(database):  # the opening says what is wrong with it
+        return None
+    with closing(_read_only(database)) as conn:
+        found = _layout(conn)
+        if ("table", "facts") not in found or not conn.execute("SELECT 1 FROM facts LIMIT 1").fetchone():
+            return None
+    with tempfile.TemporaryDirectory(prefix="ledger-layout-") as folder:
+        fresh = Path(folder) / database.name
+        new_store(fresh).close()
+        with closing(_read_only(fresh)) as conn:
+            lacking = _layout(conn) - found
+    return backup(database, out_dir, why="pre-upgrade") if lacking else None
 
 
 def _export(database: Path) -> Path:
