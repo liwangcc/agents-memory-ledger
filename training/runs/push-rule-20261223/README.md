@@ -57,7 +57,7 @@ PrecisionMemBench 推送档，单轮 77 题：通过 53 → 53，精度 0.621 �
 
 ## 锁文件
 
-没有改动任何旧测试的判据。`judged_recall.py` 在锁文件名单里，5 个登记测试会失败 4 个，合并时补登记。
+没有改动任何旧测试的判据。`judged_recall.py`、`pieces.py` 和 `engine/semantic/__init__.py` 在锁文件名单里，合并时登记在 `profile-replay-20261223b.json`。
 
 ## 重跑
 

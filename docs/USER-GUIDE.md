@@ -230,7 +230,7 @@ Agent 写的。
   学完之前先不用这一种。
 
 显示规则不变，仍然至多 5 条。LoCoMo 的 1,527 道题上多命中 9 道，多给的正文多 0.6%。10 个约 300 条的中文库上没有坏处，
-也看不出好处（460 道题多命中 1 道）。每次搜索约多花 0.6 秒。这一轮失败或超时，就按第一轮的结果给。
+也看不出好处（460 道题多命中 1 道）。每次搜索约多花 0.6 秒，这是 12-23 精排提速之前量的。这一轮失败或超时，就按第一轮的结果给。
 不想要就设 `recall.explicit_expand = false`。数据见 [expand-20261223](../training/runs/expand-20261223/PLAN.md)。
 
 hs 目录相对数据目录或用绝对路径。请自行从 [hindsight-ai/hs-rerank-1 固定版本](https://huggingface.co/hindsight-ai/hs-rerank-1/tree/6bc7caf42bfcd5873ed76309cd0785cb1f550f51) 准备

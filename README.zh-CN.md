@@ -86,7 +86,7 @@ wide_hs = ""                   # 可选：explicit_wide = true 时用 hs-rerank-
 |---|---|---|---|---|
 | **RTX 30 系及更新（≥4 GB 显存，如 3060 / 4060 / 笔记本独显）** | **默认完整版（`instinct-2b-int8`）**：`bge-m3` + Instinct 2B INT8 + `adapter-24l-e2` | 自动推送：~0.5 s，长消息 ~0.75 s（4060 Laptop，原生 Windows） | 显存峰值 ~3.1 GiB | **日常主力推荐。** 带 `0.10` 标定门槛与长消息/纯逗号拆句召回。 |
 | **大显存 N 卡（≥6 GiB 可用显存，如 3080 / 4080 / 4090）** | **`instinct-2b-bf16`**：把 `models.reranker.profile` 改为 `"instinct-2b-bf16"` | 自动推送：~0.3–0.6 s（3080 / 4060） | ~4–6 GiB 显存 | 批窗口更大（12 对 vs 4 对），大卡上更快；当前推送门槛维持 `0.20`，长消息拆句暂仅对 INT8 开启。 |
-| **希望 Agent 主动 `search` / `recall` 查得更全** | **宽池主动搜索**：开 `recall.explicit_wide = true`（`wide_hs = ""`） | 主动搜索（4060 Laptop，原生 Windows）：几十条的库 ~0.3 s，300 条 ~0.9 s，660 条 ~1.3 s | 显存 +0（复用 2B 底座） | 仅在主动搜索时临时关闭 LoRA，用裸 2B 底座排至多 40 向量 + 10 词法候选（`gap = 3.0`、`floor = -2.5`）。主动检索命中最高（LoCoMo **1,348 / 1,527**、LME **72 / 72**）。库满 300 条时服务会自己换词再搜一轮（`recall.explicit_expand`，默认开）：离线重放 LoCoMo 多命中 9 道，多给的正文多 0.6%；十个中文库上没有变化；约多花 0.6 秒（[数据](training/runs/expand-20261223/PLAN.md)）。 |
+| **希望 Agent 主动 `search` / `recall` 查得更全** | **宽池主动搜索**：开 `recall.explicit_wide = true`（`wide_hs = ""`） | 主动搜索（4060 Laptop，原生 Windows）：几十条的库 ~0.3 s，300 条 ~0.9 s，660 条 ~1.3 s | 显存 +0（复用 2B 底座） | 仅在主动搜索时临时关闭 LoRA，用裸 2B 底座排至多 40 向量 + 10 词法候选（`gap = 3.0`、`floor = -2.5`）。主动检索命中最高（LoCoMo **1,348 / 1,527**、LME **72 / 72**）。库满 300 条时服务会自己换词再搜一轮（`recall.explicit_expand`，默认开）：离线重放 LoCoMo 多命中 9 道，多给的正文多 0.6%；十个中文库上没有变化；提速前量的约多花 0.6 秒（[数据](training/runs/expand-20261223/PLAN.md)）。 |
 | **既要宽池主动搜索，又要更快速度（CUDA）** | **级联预筛（`hs-rerank-1` → 2B）**：`recall.explicit_wide = true` + `models.reranker.wide_hs = "<hs-rerank-1 目录>"` | 主动搜索：~0.7–0.9 s（4060 Laptop） | 显存 +0.6–0.7 GiB | `hs-rerank-1` 先从至多 60 向量 + 20 词法中筛出前 20 条，再交裸 2B 精排。主动搜索提速近一倍，命中略降（1,335 vs 1,348）。 |
 | **没有 2B 显卡，但希望主动搜索有精排（CPU 或老显卡）** | **仅用 `hs-rerank-1`**：`models.reranker.enabled = false`、`recall.explicit_wide = true`、`models.reranker.wide_hs = "<hs-rerank-1 目录>"` | 主动搜索：~79 ms（CUDA）/ ~748 ms（CPU） | ~1.6 GiB 显存或 ~1.7 GiB 内存 | 仅对主动搜索做宽池精排（`gap = 6.0`），自动推送仍走 BGE-M3。注意：俄文检索可能漏召。 |
 | **纯 CPU / 老 N 卡（算力 < 8.0）/ Apple Silicon（MPS）** | **纯向量语义版**：只装 `bge-m3`（不配精排；Apple Silicon 设 `SEMANTIC_DEVICE=mps`） | ~0.2–2.5 s | ~0.2–2 GiB 内存 | 支持跨语和换说法召回，无需 BF16 N 卡；但缺少精排降噪闸门。 |
@@ -118,6 +118,8 @@ wide_hs = ""                   # 可选：explicit_wide = true 时用 hs-rerank-
 | *Ledger 0.6B（已下架）* | 门槛 0.20 | 41.06 | 1,169 | 31.80% | 129.2 | 185.9 | 434 |
 | **Ledger 2B BF16** | 门槛 0.20 | 39.54 | 1,018 | **57.04%** | **39.0** | 78.3 | 423 |
 | **Ledger 2B INT8，自动推送（默认）** | 门槛 0.10 | 40.71 | 1,071 | 52.17% | 50.3 | 92.8 | 423 |
+
+*自动推送那行是 12 月 23 日量的，之后精排有把握时不再看姓名，没有重量。*
 
 | LongMemEval-S（102 题），Ledger 各行是 12 月 16 日、门槛 0.20 | 更新判对 (/72) | 拒答判对 (/30) | 拒答题零注入 (/30) |
 |---|---:|---:|---:|
@@ -157,6 +159,8 @@ wide_hs = ""                   # 可选：explicit_wide = true 时用 hs-rerank-
 | Hindsight | 11 | 0 | 0.066 | 0 | 1,013 |
 | Mem0 / Zep | 9 / 9 | 0 | 0.055 / 0.062 | 0 | — |
 
+*当天稍后精排改成一趟读完、有把握时不看姓名，两样都带上重跑，Ledger 2B INT8 还是 53 / 77 和 6 / 12，平均精度 0.627。*
+
 ---
 
 ### 3. 近期召回与侧车实测（12 月 16–22 日）
@@ -177,7 +181,7 @@ wide_hs = ""                   # 可选：explicit_wide = true 时用 hs-rerank-
 | **`hs-rerank-1` 预筛 → BF16 裸 2B** | 1,335 | 1,110 | 3,351 | **760 / 850 ms** | — |
 | **`hs-rerank-1` 单独精排（CUDA）** | 1,258 | 1,038 | 5,081 | **79 / 93 ms** | — |
 
-*INT8 那行的耗时是在 WSL 里量的。原生 Windows 上，663 条事实的那段 LoCoMo 要 3,293 / 3,605 毫秒（12 月 23 日）。*
+*这几行是在 WSL 里量的，那时精排还没改成一趟读完（12 月 23 日改的）。原生 Windows 上，663 条事实的那段 LoCoMo 整次搜索（含第二轮）改之前 3,930 / 4,250 毫秒，改之后 1,330 / 1,398 毫秒（[报告](training/runs/speed-20261223/README.md)）。*
 
 *\*BF16 延迟取自 −1.5 下限实跑存档，−2.5 为离线重排；CPU 上 `hs-rerank-1` 单独精排 p50 / p95 为 748 / 891 ms。*
 
