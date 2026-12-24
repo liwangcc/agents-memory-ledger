@@ -8,7 +8,8 @@ recall.unverified_turns is "refuse". Messages between agents (InterAgentCommunic
 
 Prints Codex's added context, or nothing; whatever fails, the prompt goes on without recalled memory. ZCode runs the
 same command for its UserPromptSubmit, PreToolUse (the current mode) and PostToolUse (word of changed facts). Both run it
-for Stop, the end of a turn: the agent's last reply goes to the service, which looks the next message up with it.
+for Stop, the end of a turn: the agent's last reply goes to the service, which looks the next message up with it; and
+for SessionStart where a compaction is what starts it: what memory had given the session's last turns comes again.
 
     python -m agents_memory_ledger.adapters.codex_hook --agent codex --data-dir DIR   (stdin: the hook event, JSON)"""
 from __future__ import annotations
@@ -16,6 +17,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+import time
 from pathlib import Path
 
 from .. import client, turn_recall
@@ -64,6 +66,21 @@ def after_turn(event: dict, data_dir: Path, agent: str) -> dict:
     return {}
 
 
+def after_compaction(event: dict, data_dir: Path, agent: str) -> dict:
+    """SessionStart with the source "compact" (Codex, ZCode): the host has put a summary in the place of what the session had
+    read, with what memory had given it. What its last turns were given goes into the new context. A service that stopped
+    meanwhile is started: what a session was given is kept over that, and it would hold it back for turns to come."""
+    session = event.get("session_id")
+    if event.get("source") != "compact" or _subagent(event, agent) or not isinstance(session, str) or not 0 < len(session) <= 128:
+        return {}
+    ends = time.monotonic() + 6.5  # inside Codex's 8 for the hook, with the start of this process
+    service = client.ensure(data_dir, wait=3.0)
+    status, found = client.call(service, "POST", "/v1/compacted", {"session_id": session}, agent=agent,
+                                timeout=max(.5, min(4.0, ends - time.monotonic())))
+    context = found.get("context", "") if status == 200 else ""
+    return {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": context}} if context else {}
+
+
 def _turn(event: dict) -> dict:
     turn = event.get("turn_id")
     return {"turn_id": turn} if isinstance(turn, str) and 0 < len(turn) <= 128 else {}
@@ -93,6 +110,8 @@ def answer(event: dict, data_dir: Path, agent: str) -> dict:
     """Codex's hook output for *event*: {} for nothing to add."""
     if event.get("hook_event_name") == "Stop":
         return after_turn(event, data_dir, agent)
+    if event.get("hook_event_name") == "SessionStart":
+        return after_compaction(event, data_dir, agent)
     if event.get("hook_event_name") == "PreToolUse" and agent == "zcode":
         return zcode.before_tool(event, data_dir)
     if event.get("hook_event_name") == "PreToolUse" and agent in ("codex", "claude-code"):
@@ -139,7 +158,8 @@ def main() -> None:
         out = answer(event, data_dir, agent)
     except Exception as exc:  # noqa: BLE001 - a failing hook must not hold up the person's prompt
         out = {}
-        what = "no recall for this prompt" if event.get("hook_event_name") != "Stop" else "the reply was not passed on"
+        what = {"Stop": "the reply was not passed on", "SessionStart": "nothing is given again after the compaction"}.get(
+            event.get("hook_event_name"), "no recall for this prompt")
         print(f"agents-memory-ledger: {what} ({type(exc).__name__})", file=sys.stderr)
     if out or event.get("hook_event_name") == "Stop":  # a Stop hook has to answer in JSON, even with nothing to say
         # ASCII JSON: Codex reads the output as UTF-8, whatever this console's code page is

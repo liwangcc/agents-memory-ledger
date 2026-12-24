@@ -1,5 +1,5 @@
-"""Codex: this package's MCP server in its config.toml, and the before-turn, before-tool, after-tool and end-of-turn
-hooks in its hooks.json."""
+"""Codex: this package's MCP server in its config.toml, and the before-turn, before-tool, after-tool, end-of-turn and
+after-compaction hooks in its hooks.json."""
 from __future__ import annotations
 
 import base64
@@ -27,9 +27,10 @@ AFTER_TOOL = {"type": "mcp_tool", "server": SERVER, "tool": "updates_after_tool"
 BEFORE_TOOL = {"type": "mcp_tool", "server": SERVER, "tool": "permission_mode_before_tool",
                "input": {"tool_use_id": "${tool_use_id}", "permission_mode": "${permission_mode}"}, "timeout": 8}
 _EVENT_TOOLS = {"UserPromptSubmit": HOOK["tool"], "PreToolUse": BEFORE_TOOL["tool"],  # Codex's events we hook
-                "PostToolUse": AFTER_TOOL["tool"], "Stop": ""}  # Stop never was one of type mcp_tool
-# Codex names an MCP tool mcp__<server>__<tool> to its hooks. At its other events it runs a hook whatever its matcher says
-_MATCHERS = {"PreToolUse": f"^mcp__{SERVER}__", "PostToolUse": ""}
+                "PostToolUse": AFTER_TOOL["tool"], "Stop": "", "SessionStart": ""}  # the last two never were of type mcp_tool
+# Codex names an MCP tool mcp__<server>__<tool> to its hooks, and at SessionStart matches what started it: a compaction
+# starts a session's context over. At its other events it runs a hook whatever its matcher says
+_MATCHERS = {"PreToolUse": f"^mcp__{SERVER}__", "PostToolUse": "", "SessionStart": "compact"}
 
 
 def codex_home(given: Path | None = None) -> Path:
@@ -78,7 +79,7 @@ def codex_hooks(data_dir: Path) -> dict:
     """Codex supplies the trusted prompt and permission events on the command's stdin."""
     hook = {"type": "command", "command": _hook_command(data_dir), "timeout": 8}
     return {"UserPromptSubmit": {**hook, "statusMessage": "Recalling shared memory"},
-            "PreToolUse": hook, "PostToolUse": AFTER_TOOL, "Stop": hook}
+            "PreToolUse": hook, "PostToolUse": AFTER_TOOL, "Stop": hook, "SessionStart": hook}
 
 
 def _with_hook(groups: list, event: str, server: str, ours: dict | None) -> list:
@@ -172,7 +173,7 @@ def install_codex(data_dir: Path, home: Path) -> dict:
     remember(data_dir, "codex", home)
     return {**codex_status(data_dir, home),
             "next": "Restart Codex (or refresh its tools) and trust the new UserPromptSubmit, PreToolUse, "
-                    "PostToolUse and Stop hooks in /hooks.",
+                    "PostToolUse, Stop and SessionStart hooks in /hooks.",
             "approvals": "Codex runs these tools without its own prompt (default_tools_approval_mode = approve); "
                          "a rewrite or deletion is asked about by the adapter, with a preview of the change, and "
                          "runs unasked under approval policy never (full access)."}

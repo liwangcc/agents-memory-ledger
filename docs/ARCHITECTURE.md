@@ -155,6 +155,15 @@ flowchart LR
 这一步的内容只用来查找，不进日志、不存。
 数字见 `training/runs/act-20261224`。
 
+**上下文压缩以后，给过的再给一次。** 会话长了，宿主把前面的内容压成一份摘要，钩子加进去的召回跟着没了；服务不知道，就还当这些事实
+在模型眼前，几条消息之内不再给，常驻记忆更要等到第 30 条消息。宿主压缩完请求 `/v1/compacted`：最近几条消息给过的事实（召回的、
+动手时带出来的、模型自己查到或用工具读过写过的）按现在的内容再给一次，最多 8 条：给过以后被改了的在前，因为摘要里可能还是旧的说法，
+其余新的在前；结束、合并了的，或者改了却没放下的，只说一声。给常驻记忆看过的会话，常驻记忆也再给一次。全部加起来不超过 9,600 个字节
+（Codex 从一个钩子最多收 2,500 个词元，四个字节算一个，多了就存成文件、只给模型看头尾），超了从最后一条事实减起。
+给过的这几条接着算给过，放不下的以后有消息用得上时照常召回。信任度低于门槛的、像凭据的不给，和召回一样。引擎 3 秒内腾不出来就返回空
+（`busy: true`），记下这次压缩，下一条消息起什么都可以再给。换了会话号的宿主用 `was` 报原来的号；宿主自己还留在模型眼前的那几条
+（Hermes 把这一轮召回的跟着消息一直发）用 `held` 报上来，不重复给。宿主不说自己压缩过的，和原来一样。数字见 `training/runs/compact-20261224`。
+
 语义提供器通过传输接口和本次召回的观察器记下这一轮发了
 什么请求、精排最后怎样：运行了、这条消息没有它要读的、失败后暂停中而这条消息本来要它、侧车没就绪、侧车
 没有精排模型、请求或应答用不了。`stages` 和 `degraded_reason` 从这份记录得出，不靠推测。
@@ -275,6 +284,7 @@ flowchart LR
 | `DELETE` | `/v1/sessions/{instance_id}` | | 正常退出 |
 | `POST` | `/v1/recall` | `X-Agent-Id` | `{prompt, session_id, source?, prefiltered?, turn_id?, before?}` → `{context, block, fact_ids, facts, count, indicator, reminded, recall_id, degraded, degraded_reason, stages}`，`indicator` 是给人看的一行（条数和前三条事实的名字，没召回到时为空），适配器放进宿主显示给用户的通道，不放进模型上下文；`reminded` 说这次有没有加「该存」的提醒、由谁触发（`words` 词表、`meaning` 语义比对、`decision` 配置里指定的决策模型、空为没有）；运行中插进来的话另有 `steered: true`，`source` 是 `person`、`unverified`（或不写，按 `recall.unverified_turns`）、`explicit` 以外的值时不检索、另有 `refused: "source"`（见「一次召回」第 1 步）。`before` 是这条消息在回答的那句 agent 回复，只有宿主拿得到时才给。回答里有 `acts: true` 时，这一轮里宿主可以把 agent 刚做的每一步用 `/v1/updates` 的 `doing` 报上来。请求里带 `max_facts` 或 `max_tokens` 返回 400 |
 | `POST` | `/v1/replied` | `X-Agent-Id` | `{session_id, reply, turn_id?}` → `{held}`：一轮结束时 agent 的最后一句，只在内存里留头尾 400 个字符，最多一天，给这个会话的下一条消息召回用一次；疑似带凭据的不留，召回关着、或 `recall.unverified_turns = "refuse"` 时不留，后面已经来过新消息的那一轮（`turn_id`）晚到了不收，没见过的轮次号算最新 |
+| `POST` | `/v1/compacted` | `X-Agent-Id` | `{session_id, was?, held?, standing?, source?}` → 和 `/v1/recall` 一样的回答，另有 `busy`：宿主刚把这个会话压成摘要，最近几条消息给过的事实再给一次，`context` 放进压缩后的上下文；马上要放进去的时候才请求，因为返回了就算给过。`was` 是会话原来的号，`held` 是宿主还留在模型眼前的事实编号，`standing: false` 是宿主自己带着常驻记忆；`recall.unverified_turns = "refuse"` 时要写 `source: "person"` |
 | `POST` | `/v1/near` | | `{texts}` → `{facts: [{fact_id, title, content, keywords}]}`，和这些话意思相近的现行事实，最多 40 条，给每日翻看用；不算召回，不计次数，不占任何会话的额度 |
 | `GET` | `/v1/daily/facts` | | `{facts: [{fact_id, title, content, keywords, since, signs?}], facts_left_for_later?}`，全部现行事实和本机查到的情况，给每日翻看每周那一次用 |
 | `POST` | `/v1/daily/list` | | `{answer}` → `{chat, attached, page, items, thrown}`：核对 Agent 列的清单，排成聊天里的文字和一份网页 |

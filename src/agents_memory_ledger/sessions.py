@@ -209,5 +209,17 @@ class Turns:
         del history[:-max(1, repeat_turns)]
         self._watch(key)
 
+    def summed(self, key, was, again=(), held=()):
+        """A host has put a summary in the place of what session *key*, *was* until then, had read. Of all it was given it
+        knows what it was given *again*, and what its host *held* before the model. What comes next joins the turn there is."""
+        if key in self.history or was in self.history:
+            self.history[key] = [list(again), list(held)]
+            self.opened.add(key)
+            self._watch(key)
+        for name in {key, was}:
+            self.repeats.pop(name, None)
+            if name != key:
+                self.history.pop(name, None), self.recalled.pop(name, None), self.opened.discard(name)
+
     def _watch(self, key):
         self.recalled[key] = list(dict.fromkeys(i for turn in self.history[key] for i in turn))

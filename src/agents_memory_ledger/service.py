@@ -97,7 +97,7 @@ class Service:
             ("POST", r"/v1/sessions/connect", self._connect), ("POST", r"/v1/sessions/heartbeat", self._heartbeat),
             ("DELETE", r"/v1/sessions/(?P<instance>[^/]+)", self._disconnect),
             ("POST", r"/v1/recall", self._recall), ("POST", r"/v1/updates", self._updates),
-            ("POST", r"/v1/replied", self._replied),
+            ("POST", r"/v1/replied", self._replied), ("POST", r"/v1/compacted", self._compacted),
             ("POST", r"/v1/near", self._near), ("GET", r"/v1/daily/facts", self._to_tidy),
             ("POST", r"/v1/daily/list", self._list),
             ("POST", r"/v1/tools/call", self._call),
@@ -363,6 +363,31 @@ class Service:
         # these hosts do not say who opens a turn: where such turns are refused, no message would take it
         kept = self.memory.reply_kept(reply) if reply and recall["enabled"] and recall["unverified_turns"] == "recall" else ""
         return {"held": self.replies.hold((request["agent"], session), kept, turn, self.memory.wants_password(reply) if reply else 0)}
+
+    def _compacted(self, request: dict) -> dict:
+        """The host has put a summary in the place of what the session had read: what memory had given its last turns, for
+        the host to put before the model again."""
+        self._need(request, "agent")
+        data, recall = request["data"], self.config.values["recall"]
+        self._partition(data)
+        session, was = self._text(data, "session_id", 128), self._text(data, "was", 128, required=False)
+        held = data.get("held", [])
+        if not isinstance(held, list) or len(held) > 64 or any(type(fact) is not int for fact in held):
+            raise Refused("invalid", "held must be a list of fact numbers.")
+        source = self._text(data, "source", 16, required=False)
+        if not recall["enabled"] or (recall["unverified_turns"] != "recall" and source != "person"):
+            return nothing()
+        try:
+            found = self.memory.compacted(agent=request["agent"], session_id=session, was=was, held=held,
+                                          standing=data.get("standing") is not False)
+        except sqlite3.DatabaseError:
+            raise
+        except Exception as exc:  # noqa: BLE001 - as _recall's: the session goes on without it
+            LOG.warning("giving again failed (%s)", lifecycle.failed(exc))
+            return nothing()
+        LOG.info("given again after a compaction agent=%s count=%d%s", _log_agent(request["agent"]), found["count"],
+                 " busy" if found.get("busy") else "")
+        return found
 
     def _updates(self, request: dict) -> dict:
         """In the middle of a turn: what changed among the facts recalled for the session's latest message. With the

@@ -1,4 +1,4 @@
-"""ZCode: its recall, permission, fact-update and end-of-turn process hooks in its config.json."""
+"""ZCode: its recall, permission, fact-update, end-of-turn and after-compaction process hooks in its config.json."""
 from __future__ import annotations
 
 import json
@@ -9,8 +9,9 @@ from .common import CODEX_HOOK, SERVER, hook_events, hooks_of, installed, parsed
 
 
 _ZCODE_EVENTS = {"UserPromptSubmit": "recall before a turn", "PreToolUse": "permission mode before a Ledger tool",
-                 "PostToolUse": "fact updates after a tool", "Stop": "the last reply, for the next message"}
-_ZCODE_MATCHER = f"mcp__{SERVER}__.*"
+                 "PostToolUse": "fact updates after a tool", "Stop": "the last reply, for the next message",
+                 "SessionStart": "what was given, again after a compaction"}
+_ZCODE_MATCHER = {"PreToolUse": f"mcp__{SERVER}__.*", "SessionStart": "compact"}
 _ZCODE_ARGS = ["-m", CODEX_HOOK, "--agent", "zcode"]
 
 
@@ -28,7 +29,7 @@ def _zcode_hook(data_dir: Path, event: str) -> dict:
             "enabled": True}
     if event == "PreToolUse":
         return {**hook, "timeoutMs": 15000}
-    if event in ("PostToolUse", "Stop"):
+    if event in ("PostToolUse", "Stop", "SessionStart"):
         return {**hook, "timeoutMs": 8000}
     return {**hook, "timeoutMs": 15000, "statusMessage": "Recalling shared memory"}
 
@@ -60,8 +61,8 @@ def zcode_hook_check(data_dir: Path, config: Path) -> tuple[str, list[str]]:
             problems.append(prefix + f"Ledger hook registered {len(ours)} times")
         else:
             group, hook = ours[0]
-            if event == "PreToolUse" and group.get("matcher") != _ZCODE_MATCHER:
-                problems.append(prefix + "matcher must select Ledger tools")
+            if group.get("matcher") != _ZCODE_MATCHER.get(event, group.get("matcher")):
+                problems.append(prefix + ("matcher must select Ledger tools" if event == "PreToolUse" else "matcher must be compact"))
             if event == "PostToolUse" and group.get("matcher") not in (None, "", "*", ".*"):  # the others have no matcher
                 problems.append(prefix + "matcher must select every tool")
             if hook.get("enabled") is not True:
@@ -97,8 +98,8 @@ def _set_zcode(config: Path, data_dir: Path | None) -> None:
                 groups.append({**group, "hooks": hooks})
         if data_dir is not None:
             group = {"hooks": [_zcode_hook(data_dir, event)]}
-            if event == "PreToolUse":
-                group["matcher"] = _ZCODE_MATCHER
+            if event in _ZCODE_MATCHER:
+                group["matcher"] = _ZCODE_MATCHER[event]
             groups.append(group)
         if groups != original:
             changed[event] = groups

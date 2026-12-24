@@ -7,8 +7,9 @@ holds, for every agent. The user writes it on the settings page or in an editor.
 stated, and a person is asked each time: these lines are followed, not weighed as data, so nothing gets among them
 unseen. A model changes or removes none; that is the user's.
 
-An agent is shown it with the first message of a session, again when it changed, and again every REFRESH messages (a
-long session's context is summarised, and what was said at its start goes). What it was shown before stays in its
+An agent is shown it with the first message of a session, again when it changed, at once where its host says that the
+session's context was summarised (Memory.compacted), and again every REFRESH messages (not every host says so, and what
+was said at the start goes). What it was shown before stays in its
 context, so the text says that it replaces that, and a session is told once when the user emptied it. Hermes takes it
 into its system prompt."""
 from __future__ import annotations
@@ -103,6 +104,14 @@ class Standing:
             self._store.write_display_counter(
                 "INSERT OR REPLACE INTO standing_shown (session, digest, turns) VALUES (?, ?, 0)", (session, digest))
         return block or _CLEARED
+
+    def forget(self, session: str) -> bool:
+        """A summary took the place of the lines *session* was shown: due() shows them again. Whether there were any."""
+        if not self.block() or not self._store.read("SELECT 1 FROM standing_shown WHERE session = ?", (session,)):
+            return False
+        with self._store._tx():
+            self._store.write_display_counter("DELETE FROM standing_shown WHERE session = ?", (session,))
+        return True
 
     def problem(self, name: str, args: dict) -> str | None:
         """Why a model's line cannot be added, or None."""

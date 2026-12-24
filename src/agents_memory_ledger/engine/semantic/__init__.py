@@ -235,6 +235,30 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
             self._injected[key] = OrderedDict(((fact, digest), turn - age) for fact, digest, age in entries)
             self._trim_injected()
 
+    def as_given(self, ids, *, session_id: str) -> list[int]:
+        """Those of *ids* that say what they said when the session was given them."""
+        given, ids = self._injected.get(self._presence_key(session_id), {}), list(ids)
+        rows = self._store.read(f"SELECT fact_id, content FROM facts WHERE fact_id IN ({','.join('?' * len(ids))})", ids) if ids else ()
+        same = {row["fact_id"] for row in rows if _orig._revision(dict(row)) in given}
+        return [i for i in ids if i in same]
+
+    def given_again(self, ids, *, session_id: str, most: int = 0, held=()) -> str:
+        """The block for the facts among *ids* that recall may show, in this order and *most* of them at most: a session was
+        given them, and its host has put a summary in the place of that. Any other it was given may come again, but for
+        those *held*, which its host keeps before the model."""
+        key, asked, facts = self._presence_key(session_id), [*ids, *held], []
+        with self._op_lock:
+            for shown in (self._injected, self._emitted, self._receipted, self._snapshots):
+                shown.pop(key, None)
+            rows = {f["fact_id"]: dict(f) for f in self._store.read(
+                f"SELECT fact_id, content, tags, trust_score FROM facts WHERE fact_id IN ({','.join('?' * len(asked))})", asked)} if asked else {}
+            for fact in (rows[i] for i in ids if i in rows):
+                if len(facts) < most and fact["trust_score"] >= self._min_trust and self._recallable(fact):
+                    facts.append(fact)
+            for fact in (*facts, *(rows[i] for i in held if i in rows)):
+                self._remember(key, fact, self._turns.get(key, 0))
+        return f"{_HEADER}\n{acting.lines(self, facts)}" if facts else ""
+
     @property
     def platform(self) -> str:
         """The base's label for where a write came from."""

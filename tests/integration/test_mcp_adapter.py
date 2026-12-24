@@ -472,6 +472,65 @@ def test_the_hermes_plugin_tells_what_the_agent_does_to_a_service_that_wants_it(
     assert sent.pop() == {"session_id": "chat-a"}
 
 
+def test_the_hermes_plugin_gives_a_session_again_what_a_compaction_took(tmp_path, monkeypatch):
+    """With the next result of a tool of its own or with its next message's recall, whichever is first, and once: asked for
+    then, as the service counts it as given. What the agent said last is still the last."""
+    module, provider = _hermes_plugin(tmp_path, monkeypatch, "mcp")
+    sent, again = [], [200, {"count": 1, "context": "fenced", "block": "bare", "fact_ids": [3]}]
+    answers = {"/v1/recall": {"block": "found", "count": 1, "fact_ids": [7]}, "/v1/updates": {"notice": "changed"}}
+    provider._ask = lambda method, path, body=None, timeout=30.0: sent.append((path, body)) or (tuple(again) if path == "/v1/compacted" else (200, answers[path]))
+    provider._session_id = "chat-a"
+    summed = lambda new="": provider.on_session_switch(new or provider._session_id, parent_session_id=provider._session_id, reset=False, reason="compression")
+    tool = lambda session="": provider._updates(tool_name="terminal", args={}, result="ok", session_id=session or provider._session_id)
+    recalled = lambda: provider.prefetch("Which one?", session_id=provider._session_id)
+    told = lambda: [body for path, body in sent if path == "/v1/compacted"]
+    summed()
+    assert not sent and tool("child-of-a") == "ok\n\nchanged"  # a subagent's tool, under an id of its own
+    assert tool() == "ok\n\nfenced\n\nchanged" and [path for path, _ in sent[-2:]] == ["/v1/compacted", "/v1/updates"]
+    assert tool() == "ok\n\nchanged" and recalled() == "found"
+    assert told() == [{"session_id": "chat-a", "standing": False, "source": "unverified"}]
+    summed(), summed()
+    assert tool() == "ok\n\nfenced\n\nchanged" and told()[-1]["held"] == [7]  # Hermes sends the turn's own recall all along
+    again[1]["fact_ids"] = [3, 7]  # but it changed since: this result has it as it is, which the message has not
+    summed(), tool(), summed(), tool()
+    assert "held" not in told()[-1]
+    again[1]["fact_ids"] = [3]
+    provider.on_turn_start(1, "Which one?"), provider.sync_turn("Which one?", "Blue or green.", session_id="chat-a")
+    summed(), provider.on_session_switch("chat-x"), provider.on_session_switch("chat-a", rewound=True)
+    assert recalled() == "bare\n\nfound" and "held" not in told()[-1] and tool() == "ok\n\nchanged"  # to another and back, and /undo
+    summed()
+    assert tool() == "ok\n\nfenced\n\nchanged" and told()[-1]["held"] == [3, 7]
+    provider.on_turn_start(1, "Which one?"), provider.sync_turn("Which one?", "Blue or green.", session_id="chat-a")
+    summed("chat-b"), summed("chat-c")  # a Hermes that goes on under a new id, twice before anything asks
+    provider.on_turn_start(2, "[IMPORTANT: Background process 7 finished")
+    assert tool() == "ok\n\nchanged"  # nobody's message
+    provider.sync_turn("[IMPORTANT: Background process 7 finished", "[SILENT]", session_id="chat-c")
+    provider.on_turn_start(2, "The second one then")
+    assert provider.prefetch("The second one then", session_id="chat-c") == "bare\n\nfound" and sent[-1][1]["before"] == "Blue or green."
+    assert (told()[-1]["session_id"], told()[-1]["was"]) == ("chat-c", "chat-a")
+    for off in ([200, {"busy": True, "context": "", "block": ""}], [0, {}]):  # no time for it, or no service: the next one asks again
+        again[:], kept = off, list(again)
+        summed()
+        assert tool() == "ok\n\nchanged"
+        again[:] = kept
+        assert tool() == "ok\n\nfenced\n\nchanged"
+    provider.prefetch("Which one?", session_id="chat-c")
+    provider.on_session_switch("chat-d", parent_session_id="chat-c", reset=False, reason="compression")  # in the middle of a turn
+    assert tool() == "ok\n\nfenced\n\nchanged" and told()[-1]["held"] == [7]
+    summed()
+    late = module.AgentsMemoryLedgerProvider()  # Hermes made the session a new provider
+    late._ask, late._session_id = provider._ask, "chat-d"
+    assert late.prefetch("Which one?", session_id="chat-d") == "bare\n\nfound" and recalled() == "found"
+    summed()
+    monkeypatch.setattr(module, "_PREFETCH", 0.0)  # Hermes gave up on the recall: the model read none of it
+    recalled()
+    assert tool() == "ok\n\nfenced\n\nchanged" and "held" not in told()[-1]
+    again[:] = [404, {}]  # an older service
+    summed(), tool()
+    asked = len(told())
+    assert tool() == "ok\n\nchanged" and len(told()) == asked
+
+
 def test_the_hermes_plugin_hands_the_daily_list_over_and_gives_back_the_layout(tmp_path, monkeypatch):
     """Hermes' transform_llm_output hook: the review runs without tools, so its answer goes to the service here; every
     other reply, and one the service could not take, stays as it is."""

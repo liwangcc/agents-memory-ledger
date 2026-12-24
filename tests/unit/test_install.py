@@ -168,7 +168,7 @@ def test_groups_of_another_shape_stay_as_they_are(tmp_path, stop, kept):
 
 
 def test_codex_runs_a_stop_hook_whatever_its_groups_matcher_says(tmp_path):
-    """Its documents: the matcher counts for the tools' events alone. Ours in such a group is there, and stays there."""
+    """Its documents: the matcher counts for the tools' events and SessionStart. Ours in such a group is there, and stays there."""
     home, data = tmp_path / "codex", tmp_path / "data"
     home.mkdir()
     install.install_codex(data, home)
@@ -176,7 +176,7 @@ def test_codex_runs_a_stop_hook_whatever_its_groups_matcher_says(tmp_path):
     for event, groups in hooks["hooks"].items():
         groups[0]["matcher"] = "Bash"
     (home / "hooks.json").write_text(json.dumps(hooks), encoding="utf-8")
-    assert install.codex_hooks_lost(data, home) == ["PreToolUse", "PostToolUse"]
+    assert install.codex_hooks_lost(data, home) == ["PreToolUse", "PostToolUse", "SessionStart"]
     install.install_codex(data, home)
     after = codex(home)[1]["hooks"]
     assert after["Stop"] == hooks["hooks"]["Stop"] and after["UserPromptSubmit"] == hooks["hooks"]["UserPromptSubmit"]

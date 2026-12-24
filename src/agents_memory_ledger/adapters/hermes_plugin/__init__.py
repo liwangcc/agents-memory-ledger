@@ -38,6 +38,7 @@ _HERE = Path(__file__).resolve().parent
 _TOKEN = "_approval_token"  # rides in the approved arguments from Hermes' approval prompt to the tool call
 _RETRY_AFTER = 30.0  # seconds without the service before the next attempt to reach or start it
 _START_WAIT = 10.0  # the longest a turn waits for the service to start
+_PREFETCH = 8.0  # seconds Hermes waits for a recall before a turn (agent/memory_manager.py), then it goes on without
 _MOST_REPLY, _MOST = 20_000, 150_000  # characters, and with the message: six bytes each at most, the service refuses a megabyte
 _REMINDER = "[Memory] Saving reminder for the current user message."
 # Hermes names an MCP server's tools mcp__<server>__<tool>; the service's instructions name them bare
@@ -66,12 +67,20 @@ def _providers() -> weakref.WeakValueDictionary:
         "providers", weakref.WeakValueDictionary())
 
 
+def _summed() -> dict[str, str]:
+    """The sessions Hermes has summed up that the service was not told of yet, each with the id it had before: whichever
+    provider runs such a session next tells it."""
+    return vars(sys.modules.setdefault(_SHARED, ModuleType(_SHARED))).setdefault("summed", {})
+
+
 class AgentsMemoryLedgerProvider(MemoryProvider):
     def __init__(self):
         self._agent, self._session_id = "hermes", ""
         self._source = "unverified"  # who opened the current turn, as on_turn_start found: person, background, unverified
         self._recalled = 0  # the facts the last prefetch brought: what Hermes' recall indicator shows the person
         self._acts = False  # whether the service wants to hear what the agent does in this turn (client.doing)
+        # a session, and the facts its latest message brought: Hermes sends those with it all turn long, summed up or not
+        self._held: tuple[str, list] = ("", [])
         # A session, and what the agent said last there; the same, once a message has answered it; the same, while a
         # notice's turn runs. And the turns whose reply has not come: their session and message, None where one was taken back
         self._reply = self._answers = self._aside = ("", "")
@@ -165,12 +174,38 @@ class AgentsMemoryLedgerProvider(MemoryProvider):
             connection.close()
 
     def on_session_switch(self, new_session_id: str, **kwargs) -> None:
+        summed = kwargs.get("reason") == "compression"  # the same conversation, with a summary in the place of what was read
         with self._turns:
-            self._session_id = new_session_id
-            self._reply = self._answers = self._aside = ("", "")  # another session, or this one taken back past the reply
+            before, self._session_id = self._session_id, new_session_id
+            if summed:  # what the agent said last still is: under the session's new id, where Hermes gives it one
+                now = lambda turn: turn and (new_session_id if turn[0] == before else turn[0], turn[1])
+                self._reply, self._answers, self._aside, self._held = map(now, (self._reply, self._answers, self._aside, self._held))
+                self._open = [*map(now, self._open)]
+                untold = _summed()
+                untold[new_session_id] = untold.pop(before, before or new_session_id)
+                if len(untold) > 256:  # sessions that nobody went on with
+                    untold.pop(next(iter(list(untold)), None), None)
+            else:
+                self._reply = self._answers = self._aside = ("", "")  # another session, or this one taken back past the reply
             if self._open and (kwargs.get("rewound") or kwargs.get("reset")):
                 self._open.append(None)  # the reply of a turn taken back may still come
         self._runs(new_session_id)
+
+    def _given_again(self, session: str, held=(), timeout: float = 5.0) -> dict:
+        """The service's answer with what memory had given *session* before Hermes summed it up, for its next tool's result or
+        its next message's recall, whichever comes first: asked for when it goes to the model, for the service counts it as
+        given. {} for a session that was not summed up since. *held*: facts that Hermes still sends."""
+        was = _summed().pop(session, "") if self._source != "background" else ""
+        if not was:
+            return {}
+        down = self._down_until
+        status, found = self._ask("POST", "/v1/compacted", {
+            "session_id": session, "standing": False, "source": self._source, **({"was": was} if was != session else {}),
+            **({"held": held} if held else {})}, timeout=timeout)
+        if status in (0, 503) or found.get("busy"):  # the next one asks again
+            _summed().setdefault(session, was)
+            self._down_until = down  # what comes after this, a message's own recall, is not to be left out for it
+        return found if status == 200 else {}
 
     # -- recall ---------------------------------------------------------------------------------------------------
 
@@ -198,6 +233,7 @@ class AgentsMemoryLedgerProvider(MemoryProvider):
         # that is known to be nothing.
         self._acts = False
         with self._turns:
+            self._held = ("", [])  # Hermes sends what was recalled with its own turn's message alone
             self._open = [*self._open[-7:], (self._session_id, str(message or "").strip())]
             if self._source != "background":
                 self._answers, self._reply, self._aside = self._reply, ("", ""), ("", "")
@@ -233,19 +269,27 @@ class AgentsMemoryLedgerProvider(MemoryProvider):
         self._runs(session_id)
         session = session_id or self._session_id
         with self._turns:
-            (said_in, reply), self._answers = self._answers, ("", "")
+            (said_in, reply), self._answers, self._held = self._answers, ("", ""), ("", [])
+        started = time.monotonic()
+        again = self._given_again(session or "hermes", timeout=_PREFETCH / 4)  # tried twice at most (client.Session.request)
         # prefiltered: Hermes already left out greetings and bare confirmations by its own rule
         status, found = self._ask("POST", "/v1/recall", {
             "prompt": query, "session_id": session or "hermes", "prefiltered": True, "source": self._source,
-            **({"before": reply} if reply and said_in == session and len(query) + len(reply) <= _MOST else {})}, timeout=8.0)
+            **({"before": reply} if reply and said_in == session and len(query) + len(reply) <= _MOST else {})},
+            timeout=max(1.0, _PREFETCH - (time.monotonic() - started)))
+        if again and time.monotonic() - started >= _PREFETCH:  # Hermes went on without: the model reads none of it
+            _summed().setdefault(session or "hermes", session or "hermes")
+            again = {}
+        elif again or status == 200:
+            self._held = session or "hermes", [*again.get("fact_ids", ()), *(found.get("fact_ids", ()) if status == 200 else ())]
         if status != 200:
-            return ""
+            return again.get("block", "")
         count = found.get("count")
         self._recalled, self._acts = count if isinstance(count, int) else 0, found.get("acts") is True
         # Hermes wraps everything from prefetch as reference data. Carry the reminder as a signal for fact_store's
         # instructions, using the service's flag so it also arrives on turns that recalled zero facts.
         reminder = _REMINDER if found.get("reminded") else ""
-        return "\n\n".join(filter(None, (found.get("block", ""), reminder)))
+        return "\n\n".join(filter(None, (again.get("block", ""), found.get("block", ""), reminder)))
 
     def recall_status(self):
         """What the last prefetch brought, for the recall indicator of a Hermes that has one: a line it shows the
@@ -341,9 +385,13 @@ class AgentsMemoryLedgerProvider(MemoryProvider):
             doing = client.doing(tool_name, args) if self._acts else ""
         except Exception:  # noqa: BLE001 - word of changed facts goes on without it
             pass
-        status, found = self._ask("POST", "/v1/updates", {"session_id": session_id or self._session_id or "hermes",
+        session = session_id or self._session_id or "hermes"
+        again = self._given_again(session, self._held[1] if self._held[0] == session else ())
+        if again.get("fact_ids"):  # what Hermes sends with the message says less of these from now on than this result
+            self._held = self._held[0], [fact for fact in self._held[1] if fact not in again["fact_ids"]]
+        status, found = self._ask("POST", "/v1/updates", {"session_id": session,
                                                           **({"wrote": wrote} if wrote else {}), **({"doing": doing} if doing else {})}, timeout=2.0)
-        notice = found.get("notice", "") if status == 200 else ""
+        notice = "\n\n".join(filter(None, (again.get("context", ""), found.get("notice", "") if status == 200 else "")))
         return f"{result}\n\n{notice}" if notice else None
 
 
