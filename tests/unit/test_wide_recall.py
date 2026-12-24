@@ -40,6 +40,37 @@ def test_a_fact_the_base_refuses_gives_its_place_and_the_gap_starts_at_the_best_
     assert shown == [2, 3] and listed == [1, 4]  # the wrapper screens the pointers itself
 
 
+def test_the_last_place_asks_for_a_closer_reading_than_the_others_and_never_a_farther_one():
+    def shown(*strict):
+        return len(wide_recall.decide(rows(**{f"f{n}": v for n, v in enumerate(strict)}), lambda _: True, 3.0, None, (2.0, .1))[0])
+
+    assert shown(4.0, 3.9, 3.8, 3.7, 1.7) == 5 and shown(4.0, 3.9, 3.8, 3.7, 1.5) == 4  # 2 + .1 * 4 under the best
+    assert shown(4.0, 3.9, 3.8, 1.1) == 4 and shown(4.0, 3.9, 1.1) == 3 and shown(4.0, 1.1) == 2  # the others: the gap
+    assert shown(12.0, 11.9, 11.8, 11.7, 9.1) == 5 and shown(12.0, 11.9, 11.8, 11.7, 8.9) == 4  # not 3.2: the gap stays the most
+    refused = wide_recall.decide(rows(f1=4.0, f2=3.9, f3=3.8, f4=3.7, f5=1.5), lambda fact: fact != 2, 3.0, None, (2.0, .1))[0]
+    assert refused == [1, 3, 4, 5]  # a place is one that was given, not one that was read
+
+
+@pytest.mark.parametrize("profile, prefilter, given", [
+    ("instinct-2b-int8", None, 4), ("instinct-2b-int8", "hs-rerank-1", 5), ("instinct-2b-bf16", None, 5)])
+def test_only_the_judge_measured_for_it_holds_the_last_place_closer(tmp_path, monkeypatch, profile, prefilter, given):
+    memory, sidecar, facts = wide_memory(tmp_path, monkeypatch)
+    try:
+        facts = [*facts, add(memory, "The spare fuse hangs behind the workshop door."), add(memory, "Bread is ordered on Thursdays.")]
+        provider = memory.provider
+        provider._wide_hs = bool(prefilter)
+        provider._judge_health.update(judge_profile=profile, judge_adapter_sha256="e2", wide_profile=profile,
+                                      wide_adapter_sha256=None, wide_prefilter=prefilter)
+        answer = dict(judge_profile=profile, judge_adapter_sha256=None, wide_prefilter=prefilter, pool=5,
+                      facts=[{"fact_id": f, "strict": s} for f, s in zip(facts, (4.0, 3.9, 3.8, 3.7, 1.5), strict=True)])
+        monkeypatch.setattr(provider, "transport", lambda route, *a: answer if route == "/wide" else {"remaining": 0})
+        found = asked(memory)
+        assert found["stages"]["judge"] == "ran" and found["fact_ids"] == facts[:given], found
+    finally:
+        memory.close()
+        sidecar.close()
+
+
 def test_unusable_readings_are_left_out():
     answer = rows(f1=2.0) + [{"fact_id": 2}, {"fact_id": 3, "strict": math.nan}, {"fact_id": 4, "strict": "9"}]
     assert decide(answer) == ([1], [])

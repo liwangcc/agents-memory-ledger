@@ -8,7 +8,8 @@ facts, and the ones close to the best are shown.
   pool   the base's block, the first LEXICAL of the base's word candidates (whatever the coverage gate said of
          them) and the dense_budget(store size) closest facts by cosine
   order  the judge's strict logit, best first
-  shown  at most TOP facts whose logit is within the judge's gap of the best one's (RULES) and reaches its floor;
+  shown  at most TOP facts whose logit is within the judge's gap of the best one's (RULES; a narrower one for the
+         last place) and reaches its floor;
          the base's safety and repeat checks still apply, its name check does not (the judge read both texts)
 
 Provider is the engine's provider with this layout added: it behaves as its parent unless the engine was given
@@ -40,9 +41,10 @@ logger = logging.getLogger(__name__)
 DENSE_SHARE, DENSE_MIN, DENSE_MAX = 0.07, 10, 40
 LEXICAL = 10  # word candidates beyond the tenth added 5 hits of 1,527 for 9 more pairs a question
 TOP = 5
-# (reranker profile, adapter SHA-256; None is the bare base) -> (gap, floor). gap: how many logits under the best
+# (reranker profile, adapter SHA-256; None is the bare base) -> (gap, floor, last). gap: how many logits under the best
 # fact a fact may read and still be shown; floor: a fact reading under it is not shown, the best one included (None:
-# no floor). Logits of different models and adapters are on different scales, so both belong to the judge, like
+# no floor); last: (a, b), the last place asks for a reading within a + b * the best one's, never more than gap (None:
+# the same as the others). Logits of different models and adapters are on different scales, so both belong to the judge, like
 # judged_recall's display thresholds. Each gap is the smallest that kept 99% of the hits of showing five on LoCoMo
 # conversations 0-4 (table calibrate; on 5-9 it kept 98.4% of them with 57% of the other bodies). A judge without a
 # row keeps the usual layout: measure it first (results/pipeline-20261219/README.md says how).
@@ -50,9 +52,11 @@ RULES = {
     # Instinct 2B without an adapter. The floor is the highest of three tried that took no hit on either set, read
     # on the product's own pools: -1.5 took one of 72 on LongMemEval (its two facts read -1.75 and -1.81). At -2.5
     # the 30 LongMemEval questions without an answer in the store get 78 facts instead of 133.
-    ("instinct-2b-bf16", None): (3.0, -2.5),
-    ("instinct-2b-int8", None): (3.0, -2.5),  # results/sidecar-20261220/calibrate.json
-    ("hs-rerank-1", None): (6.0, None),
+    # The fifth fact shown is the one that is least often evidence: held closer, 1 of 2,377 hits is lost for 4% to 8%
+    # fewer other bodies (training/runs/wide-gap-tighten-20261224). Measured with INT8 reading the whole pool only.
+    ("instinct-2b-bf16", None): (3.0, -2.5, None),
+    ("instinct-2b-int8", None): (3.0, -2.5, (2.0, .1)),  # results/sidecar-20261220/calibrate.json
+    ("hs-rerank-1", None): (6.0, None, None),
 }
 TIMEOUT = 5.0  # seconds for all its requests: 2B reads about 35 pairs a second on a laptop GPU, up to 57 pairs here
 CHUNK = 16  # facts a scores_only request: the sidecar reads under one lock, another session's turn gets in between
@@ -64,14 +68,15 @@ def dense_budget(facts: int, maximum: int = DENSE_MAX) -> int:
 
 
 def rule_of(said: dict) -> tuple | None:
-    """The gap and floor of the judge a sidecar's /health or /judge answer names; None when it names no adapter
+    """The rule of the judge a sidecar's /health or /judge answer names; None when it names no adapter
     (a sidecar from before it reported one, whose scale cannot be told) or one that was not measured."""
     if "judge_adapter_sha256" not in said:
         return None
     return RULES.get((said.get("judge_profile"), said["judge_adapter_sha256"]))
 
 
-def decide(rows: list, addable, gap: float, floor: float | None = None, cap: int = TOP) -> tuple[list, list]:
+def decide(rows: list, addable, gap: float, floor: float | None = None, last: tuple | None = None,
+           cap: int = TOP) -> tuple[list, list]:
     """(fact ids shown in full, best first; fact ids listed as pointers) from rows of {fact_id, strict}.
 
     *addable(fact_id)*: the base's safety and repeat checks. A fact that fails them is passed over and the next
@@ -82,7 +87,8 @@ def decide(rows: list, addable, gap: float, floor: float | None = None, cap: int
     shown, best = [], None
     for f in read:
         under_floor = floor is not None and f["strict"] < floor
-        if len(shown) >= cap or under_floor or (best is not None and f["strict"] < best - gap):
+        room = min(gap, last[0] + last[1] * best) if last and shown and len(shown) == cap - 1 else gap
+        if len(shown) >= cap or under_floor or (best is not None and f["strict"] < best - room):
             break
         if addable(f["fact_id"]):
             best = f["strict"] if best is None else best
@@ -238,7 +244,8 @@ class Provider(SemanticHolographicProvider):
             f = fact(fact_id)
             return bool(f and self._not_recent(key, f, turn) and self._recallable(f))
 
-        shown, listed = decide(rows, addable, *rule)
+        gap, floor, last = (*rule, None)[:3]  # a script's rule may be the pair it was before 2026-12-24
+        shown, listed = decide(rows, addable, gap, floor, None if cascade else last)
         state["pointers"] = [f for f in map(fact, listed) if f and addable(f["fact_id"])]
         state["judged"] = True
         self._sem_warned = False
