@@ -29,9 +29,15 @@ _STRICT, _WORDS, _CLOSEST, _BIAS = 0.5502, 0.5578, 2.3547, -2.1772  # round2/mod
 ADD, KEEP = 0.2, 0.2
 # Only the measured profile and adapter pairs override ADD and KEEP.
 _INSTINCT_E3 = "db39cba3acb750d7c20de26e97455668d32105022afe242c70142392b902e01e"
-_SHOW = {("instinct-2b-int8", "3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2"): .10,
+_INSTINCT_E2 = "3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2"
+_SHOW = {("instinct-2b-int8", _INSTINCT_E2): .10,
          ("instinct-2b-bf16", _INSTINCT_E3): .50,
          ("instinct-2b-int8", _INSTINCT_E3): .55}
+# The strict logit from which a fact is given though it lacks a name the message has (retrieval.names_fit). That check
+# is for a fact offered on its cosine: Peter's birthday is as close as Lena's. This judge reads both names itself. Three
+# writers' questions, read as recorded: 86 more right facts and 7 more wrong ones (training/runs/push-rule-20261223).
+# Any other judge: not measured, the names decide.
+OVER_NAMES = {("instinct-2b-int8", _INSTINCT_E2): 3.0}
 # Until 2026-12-12 the two closest by cosine were listed whatever the judge found, after a second (generic) reading.
 # On J-dev (recall-lora's archived scores; not yet judged on J-H) the four closest by cosine put pointers on 98 of
 # the 123 messages that need no fact and listed 21 of the 22 targets not shown. A floor of -3.5: 10 of 123, 11 of

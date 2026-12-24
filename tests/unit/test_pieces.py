@@ -46,7 +46,7 @@ def provider(rows, asked):
                            _retriever=SimpleNamespace(relevant=lambda q, fs, c: []))
 
 
-def add(rows, message="阳台的绿萝多久浇水？顺便推荐三首歌。", shown=(), identity=KNOWN, asked=None, fits=lambda s, f: True):
+def add(rows, message="阳台的绿萝多久浇水？顺便推荐三首歌。", shown=(), identity=KNOWN, asked=None, fits=lambda s, f, strict: True):
     return pieces.added(provider(rows, [] if asked is None else asked), message, list(shown), lambda i: {"fact_id": i}, fits,
                         identity, 1.0)
 
@@ -56,7 +56,8 @@ def test_a_sentence_brings_a_fact_the_whole_did_not():
     assert add([row(1, 2.0), row(2, 6.0), row(3, -4.0)]) == [2, 1]
     assert add([row(1, 2.0), row(2, 6.0)], shown=[2]) == [1]
     assert add([row(1, 6.0)], shown=[2, 3, 4, 5, 6]) == []
-    assert add([row(1, 6.0)], fits=lambda s, f: False) == []
+    assert add([row(1, 6.0)], fits=lambda s, f, strict: False) == []
+    assert add([row(1, 6.0), row(2, 5.0)], fits=lambda s, f, strict: strict > 5.5) == [1]
 
 
 @pytest.mark.parametrize("change", [dict(message="阳台的绿萝多久浇水？"), dict(identity={"judge_profile": "standard"})])

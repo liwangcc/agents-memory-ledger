@@ -312,3 +312,24 @@ def test_two_hop_end_to_end_on_cuda_and_failsafe_on_error(tmp_path):
         assert res["fact_ids"] == [bridge] and not res["degraded"] and len(calls) == 2
     finally:
         mem.close()
+
+
+@pytest.mark.parametrize("strict,known,given", [(3.0, True, True), (2.9, True, False), (9.0, False, False)])
+def test_a_judge_this_sure_overrules_the_names(memory, monkeypatch, strict, known, given):
+    """The fact lacks the name in the message: a cosine cannot tell whose fact it is, a judge that reads both can."""
+    provider, rule = memory.provider, memory._engine.judged_recall
+    profile, adapter = next(iter(rule.OVER_NAMES))
+    fact = provider.store.read("SELECT fact_id FROM facts WHERE content LIKE '%telescope%'")[0]["fact_id"]
+
+    def transport(route, body, timeout):
+        if route == "/health":
+            return {"ok": True, "judge": True, "device": "cuda", "store_id": "s"}
+        return {"facts": [{"fact_id": fact, "cos": 0.8, "rank": 0, "strict": strict}], "judge_profile": profile,
+                "judge_adapter_sha256": adapter if known else "another"} if route == "/judge" else {}
+
+    monkeypatch.setattr(provider, "transport", transport)
+    monkeypatch.setattr(provider, "_judge", True)
+    monkeypatch.setattr(provider, "_judge_status", lambda: transport("/health", {}, 1))
+    asked = "The stargazing instrument that Peter borrowed went back, where does it live now?"
+    out = provider._judge_block(asked, "s", 1, [], ([], set()), {})
+    assert [f["fact_id"] for f in out[0]] == ([fact] if given else [])

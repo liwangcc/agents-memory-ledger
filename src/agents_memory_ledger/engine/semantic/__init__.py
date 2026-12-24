@@ -708,15 +708,19 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
                 known[fact_id] = dict(got[0]) if got else None
             return known[fact_id]
 
-        def fits(text: str, f) -> bool:  # the checks the unjudged append makes
-            return bool(f and self._not_recent(key, f, turn) and self._recallable(f)
-                        and self._retriever.names_fit(text, f))
-
-        def addable(fact_id: int) -> bool:
-            return fits(query, fact(fact_id))
-
         # Prefer metadata attached to the actual scores. Cached health can outlive a restart.
         identity = answer if "judge_profile" in answer or "judge_adapter_sha256" in answer else health
+        sure = judged_recall.OVER_NAMES.get((identity.get("judge_profile"), identity.get("judge_adapter_sha256")),
+                                            float("inf"))
+        read = {f["fact_id"]: f.get("strict", float("-inf")) for f in rows}
+
+        def fits(text: str, f, strict: float) -> bool:  # the checks the unjudged append makes; a sure judge read the names
+            return bool(f and self._not_recent(key, f, turn) and self._recallable(f)
+                        and (strict >= sure or self._retriever.names_fit(text, f)))
+
+        def addable(fact_id: int) -> bool:
+            return fits(query, fact(fact_id), read[fact_id])
+
         shown, listed = judged_recall.decide(
             rows, base, words, ask, self._sem_tau, self._sem_total_cap, addable,
             judge_profile=identity.get("judge_profile"), judge_adapter_sha256=identity.get("judge_adapter_sha256"))

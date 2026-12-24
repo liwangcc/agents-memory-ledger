@@ -85,7 +85,7 @@ def _at_commas(text: str) -> list[str]:
 
 def added(provider, message: str, shown: list, fact, fits, identity: dict, seconds: float) -> list[int]:
     """The facts a sentence of *message* brings beside the ones *shown* for the whole, best first. *fact(id)* reads one
-    and *fits(sentence, fact)* makes the base's checks. Any failure adds nothing."""
+    and *fits(sentence, fact, strict)* makes the base's checks. Any failure adds nothing."""
     cut = CUT.get((identity.get("judge_profile"), identity.get("judge_adapter_sha256")))
     room = provider._sem_total_cap - len(shown)
     if cut is None or room <= 0 or seconds < 0.15:
@@ -105,7 +105,7 @@ def added(provider, message: str, shown: list, fact, fits, identity: dict, secon
                 continue
             words = bool(provider._retriever.relevant(sentence, [f], provider._min_coverage))
             p = judged_recall.probability(strict, words, row["rank"] == 0)
-            if p >= cut and p > best.get(fact_id, 0.0) and fits(sentence, f):
+            if p >= cut and p > best.get(fact_id, 0.0) and fits(sentence, f, strict):
                 best[fact_id] = p
         return sorted(best, key=lambda i: (-best[i], i))[:room]
     except Exception as e:  # noqa: BLE001 - the whole message's facts stand
