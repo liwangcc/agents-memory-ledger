@@ -694,10 +694,12 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
         started = time.monotonic()
         timeout = max(self._sem_timeout, _JUDGE_TIMEOUT)
         message = getattr(self._turn, "message", "")
-        sentences = pieces.asked(self, message, health)
+        sentences, others, joined = pieces.lookups(self, message, health)
         answer = self._sidecar("/judge", {"query": query, "ids": base, "k": judged_recall.TOP_K if ask else 0,
                                           "min_trust": self._sem_min_trust,
-                                          **({"pieces": sentences, "pairs": pieces.PAIRS} if sentences else {})}, timeout)
+                                          **({"pieces": sentences, "pairs": pieces.PAIRS} if sentences else {}),
+                                          **({"joined": joined, "others": others, "joined_pairs": pieces.JOINED_PAIRS}
+                                             if joined else {})}, timeout)
         rows = answer.get("facts")
         if not isinstance(rows, list) or not set(base) <= {f["fact_id"] for f in rows}:
             raise ValueError("the sidecar's /judge answer does not cover the block")
@@ -717,9 +719,15 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
                                             float("inf"))
         read = {f["fact_id"]: f.get("strict", float("-inf")) for f in rows}
 
+        lately: set[int] = set()  # facts that fit and are not given again, for a turn before gave them
+
         def fits(text: str, f, strict: float) -> bool:  # the checks the unjudged append makes; a sure judge read the names
-            return bool(f and self._not_recent(key, f, turn) and self._recallable(f)
-                        and (strict >= sure or self._retriever.names_fit(text, f)))
+            new = bool(f and self._not_recent(key, f, turn))
+            if not (f and self._recallable(f) and (strict >= sure or self._retriever.names_fit(text, f))):
+                return False
+            if not new:
+                lately.add(f["fact_id"])
+            return new
 
         def addable(fact_id: int) -> bool:
             return fits(query, fact(fact_id), read[fact_id])
@@ -734,7 +742,8 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
                                              min(remaining, _JUDGE_TIMEOUT))
                 shown = [*shown, *extra]
         shown = [*shown, *pieces.added(self, message, shown, fact, fits, identity,
-                                       timeout - (time.monotonic() - started), (sentences, answer.get("pieces")))]
+                                       timeout - (time.monotonic() - started), (sentences, answer.get("pieces")),
+                                       ([text for text, _, _ in joined], answer.get("joined")), lately)]
         listed = [fid for fid in listed if fid not in shown]
         # a pointer shows part of a fact: never one recall refuses, nor one the model was shown a few turns ago
         state["pointers"] = [f for f in map(fact, listed)

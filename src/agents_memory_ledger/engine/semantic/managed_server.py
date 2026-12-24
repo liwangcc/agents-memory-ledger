@@ -30,7 +30,10 @@ Endpoints:
                                  cos, its rank in the store, and the judge's reading of (query, fact) for the
                                  facts in ids and the JUDGE_NEAREST closest; with reading "generic" (and k 0),
                                  the generic reading of the facts in ids only; with {pieces, pairs} also "pieces",
-                                 what /pieces answers for those sentences, read in the same pass
+                                 what /pieces answers for those sentences, read in the same pass; with {joined:
+                                 [[text, a, b], ...], others, joined_pairs} also "joined", the same for texts of two
+                                 sentences, number a and b of pieces + others: for the joined_pairs facts closest to
+                                 the mean of the two
     POST /pieces                 {queries, k, min_trust} -> the judge's reading of the k (query, fact) pairs closest
                                  by cosine over all the queries (a long message's sentences)
     POST /wide                   {query, ids, k, min_trust} -> explicit search, no adapter
@@ -541,17 +544,39 @@ def rank_and_judge(query, ids, k, min_trust, reading="strict", *, wide=False):
         return _scored(rows, reading, scores), len(facts)
 
 
+def _held_and_cosines(vectors, facts, min_trust):
+    """The trusted facts that have a vector, and the cosine of each of *vectors* with each of them."""
+    import numpy as np
+    held = [(f, v) for f in facts if f["trust_score"] >= min_trust and (v := current_vector(f)) is not None]
+    return held, vectors @ np.stack([v for _, v in held]).T if held and len(vectors) else np.zeros((0, 0))
+
+
 def _closest_pairs(vectors, facts, k, min_trust):
     """The *k* (query, fact) pairs closest by cosine over all the queries *vectors* belong to, closest first: each as
     (the query's index, the fact's rank for that query, the fact)."""
     import numpy as np
-    held = [(f, v) for f in facts if f["trust_score"] >= min_trust and (v := current_vector(f)) is not None]
-    if not held or not len(vectors) or k < 1:
+    held, cos = _held_and_cosines(vectors, facts, min_trust)
+    if not cos.size or k < 1:
         return []
-    cos = vectors @ np.stack([v for _, v in held]).T
     rows = [(float(cos[q, i]), q, rank, held[i][0]) for q in range(len(vectors))
             for rank, i in enumerate(np.argsort(-cos[q], kind="stable")[:k])]
     return [r[1:] for r in sorted((r for r in rows if math.isfinite(r[0])), key=lambda r: (-r[0], r[1], r[2]))[:k]]
+
+
+def _closest_joined(vectors, joined, facts, k, min_trust):
+    """The *k* facts closest to two sentences, by the mean of the two's *vectors*, each fact once and with the two it is
+    closest to: as _closest_pairs, the index that of the text in *joined*."""
+    import numpy as np
+    if not joined or k < 1:
+        return []
+    two = np.stack([vectors[a] + vectors[b] for _, a, b in joined])
+    held, cos = _held_and_cosines(two / np.linalg.norm(two, axis=1, keepdims=True), facts, min_trust)
+    if not cos.size:
+        return []
+    cos = np.where(np.isfinite(cos), cos, -np.inf)
+    at, best = cos.argmax(axis=0), cos.max(axis=0)
+    return [(int(at[i]), int((cos[at[i]] > best[i]).sum()), held[i][0])
+            for i in np.argsort(-best, kind="stable")[:k] if math.isfinite(best[i])]
 
 
 def _piece_rows(pairs, scores):
@@ -575,17 +600,25 @@ def _read_groups(groups):
     return [list(itertools.islice(scores, len(some))) for _, some in groups]
 
 
-def judge_message(query, ids, k, min_trust, pieces, pairs):
+def judge_message(query, ids, k, min_trust, pieces, pairs, joined=(), others=(), joined_pairs=0):
     """rank_and_judge for a message and judge_pieces for its sentences at once: a pass of the judge has a price whatever
-    it reads. (The message's rows, the store's facts, the sentences' rows.)"""
+    it reads. (The message's rows, the store's facts, {"pieces": the sentences' rows, "joined": those of two in a row},
+    the latter when *joined* gives their texts, each with the numbers of its two among *pieces* and *others*.)"""
     facts = read_facts()
     with LOCK:
-        by_id, vectors = {f["fact_id"]: f for f in facts}, _vectors([query, *pieces])
+        by_id, vectors = {f["fact_id"]: f for f in facts}, _vectors([query, *pieces, *others])
         rows, read = _place(vectors[0], facts, ids, k, min_trust, JUDGE_NEAREST.get(STATE["device"], 1))
-        near = sorted(_closest_pairs(vectors[1:], facts, pairs, min_trust), key=lambda pair: pair[0])
+        beside = {"pieces": (pieces, _closest_pairs(vectors[1:len(pieces) + 1], facts, pairs, min_trust))}
+        if joined:
+            beside["joined"] = ([text for text, _, _ in joined],
+                                _closest_joined(vectors[1:], joined, facts, joined_pairs, min_trust))
+        beside = {name: (texts, sorted(near, key=lambda pair: pair[0])) for name, (texts, near) in beside.items()}
         whole, *parts = _read_groups([(query, [by_id[i] for i in read]), *(
-            (pieces[q], [f for _, _, f in some]) for q, some in itertools.groupby(near, key=lambda pair: pair[0]))])
-        return _scored(rows, "strict", dict(zip(read, whole))), len(facts), _piece_rows(near, itertools.chain(*parts))
+            (texts[q], [f for _, _, f in some]) for texts, near in beside.values()
+            for q, some in itertools.groupby(near, key=lambda pair: pair[0]))])
+        scores = itertools.chain(*parts)
+        return _scored(rows, "strict", dict(zip(read, whole))), len(facts), {
+            name: _piece_rows(near, itertools.islice(scores, len(near))) for name, (_, near) in beside.items()}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -663,13 +696,17 @@ class Handler(BaseHTTPRequestHandler):
                 query, k = str(req.get("query", "")), int(req.get("k", 10))
                 min_trust, beside = float(req.get("min_trust", 0.3)), {}
                 pieces, pairs = [str(q) for q in req.get("pieces") or []], int(req.get("pairs", 0))
-                if len(pieces) > 32 or not 0 <= pairs <= 10:
+                joined = [(str(text), int(a), int(b)) for text, a, b in req.get("joined") or []]
+                others, joined_pairs = [str(q) for q in req.get("others") or []], int(req.get("joined_pairs", 0))
+                count = len(pieces) + len(others)
+                if (count > 32 or not 0 <= pairs <= 10 or not 0 <= joined_pairs <= 10 or len(joined) > 31
+                        or any(not (0 <= a < count and 0 <= b < count) for _, a, b in joined)):
                     return self._send(400, {"error": "too many pieces"})
                 if req.get("scores_only") is True and k == 0 and reading == "strict":
                     out, total = score_ids(query, ids, min_trust), fact_count()
-                elif pieces and reading == "strict":
+                elif (pieces or joined) and reading == "strict":
                     try:
-                        out, total, beside["pieces"] = judge_message(query, ids, k, min_trust, pieces, pairs)
+                        out, total, beside = judge_message(query, ids, k, min_trust, pieces, pairs, joined, others, joined_pairs)
                     except Exception as e:  # what fails in the sentences leaves the whole message's facts
                         log_failure("sentences not read", e)
                         (out, total), beside["pieces"] = rank_and_judge(query, ids, k, min_trust), []

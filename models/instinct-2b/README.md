@@ -33,7 +33,7 @@ wide_hs = ""
 
 ### Choosing between `instinct-2b-int8` and `instinct-2b-bf16`
 
-- **`instinct-2b-int8` (default):** Targets 4–8 GB NVIDIA GPUs (~3.1 GiB peak VRAM on a 4060 Laptop). Uses per-output-channel INT8 base weights with BF16 activations/LoRA, up to 4 pairs per batch. Includes the calibrated **0.10** push display threshold and **long-message sentence splitting** (up to 32 sentences, including comma-only stretches, 5 closest pairs, cut 0.40).
+- **`instinct-2b-int8` (default):** Targets 4–8 GB NVIDIA GPUs (~3.1 GiB peak VRAM on a 4060 Laptop). Uses per-output-channel INT8 base weights with BF16 activations/LoRA, up to 4 pairs per batch. Includes the calibrated **0.10** push display threshold and **long-message sentence splitting** (up to 32 sentences, including comma-only stretches, 5 closest pairs, cut 0.40; two in a row as one text, 3 facts, cut 0.50, or 0.90 beside another fact).
 - **`instinct-2b-bf16`:** For GPUs with ≥6 GiB free VRAM for the service. Up to 12 pairs per batch, faster on higher-VRAM cards (e.g. RTX 3080/4080/4090). Uses the default 0.20 push threshold (sentence splitting is currently enabled only on the measured `instinct-2b-int8` + `adapter-24l-e2` combination).
 
 Both profiles keep vocabulary tables in host RAM and compute only the `no`/`yes` output logits.

@@ -6,6 +6,10 @@ sentence is compared with the store by cosine, which is cheap, and the judge rea
 fact) pairs: what a turn costs does not grow with the message. The whole keeps its own reading and threshold; a
 sentence has less around it, and needs a higher one.
 
+A question often takes two sentences, what it is about and what is asked, and neither half reads as needing the fact;
+the second may be too short for a lookup of its own ("几点出发？"). So each two in a row are looked up as one text too,
+for the JOINED_PAIRS facts closest to any two: by the mean of their vectors. Beside the sentences, never instead.
+
 Measured 2026-12-22 on 80 unseen groups of questions with chatter around them (training/runs/prompt-noise-20261221):
 right facts given 186 -> 221 of 400, near misses given wrongly 87 -> 90 of 400, questions asked alone unchanged.
 With 32 sentences for 8, on 80 more groups longer than 500 characters: 24 -> 32 right, 10 -> 11 wrong, same time.
@@ -26,6 +30,12 @@ logger = logging.getLogger(__name__)
 # (judge profile, adapter SHA-256) -> the probability a sentence's reading needs. Any other judge: not measured, not asked.
 CUT = {("instinct-2b-int8", "3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2"): .40}
 PAIRS = 5  # all the pairs instead of 5 gave 225 of 400 for 221, at about ten times the reading
+# Two in a row: how many facts, each read once with the two it is closest to, and the probability that needs. On four
+# sets of long messages 3 bring 27 more right facts, 5 bring 31 and 8 bring 34, at about 25 ms each on a laptop's 4060;
+# from .40 on instead of .50 there are more right ones, and many more wrong ones. Beside a fact that the message or one
+# of its sentences found it needs BESIDE: on five sets of 2,491 long messages that leaves 30 of 37 right ones and 1 of
+# 21 wrong ones, which were about the same thing or person and not what was asked.
+JOINED_PAIRS, JOINED, BESIDE = 3, .50, .90
 MOST = 32  # sentences; the shortest neighbours are joined beyond that
 _MARKS = "。！？!?；;.\n"
 _COMMA = re.compile(r"，|(?<!\d),|,(?!\d)")  # not the one inside 1,200
@@ -89,34 +99,53 @@ def _cut(identity: dict) -> float | None:
 
 def asked(provider, message: str, identity: dict) -> list[str]:
     """The sentences of *message* worth a lookup of their own, for the judge of *identity*."""
-    sentences = split(message) if _cut(identity) is not None else []
-    return [s for s in sentences if provider._asks(s)] if len(sentences) > 1 else []
+    return lookups(provider, message, identity)[0]
+
+
+def lookups(provider, message: str, identity: dict) -> tuple[list[str], list[str], list[tuple[str, int, int]]]:
+    """(The sentences of *message* worth a lookup of their own, for the judge of *identity*; the others; each two in a
+    row, as they stand in the message, that are worth one together: their text, and the places of the two, counted
+    through the first list and on through the second.) No two of a message of two: the whole of it is read already."""
+    cut = split(message) if _cut(identity) is not None else []
+    if len(cut) < 2:
+        return [], [], []
+    asks = [provider._asks(s) for s in cut]
+    order = sorted(range(len(cut)), key=lambda i: not asks[i])  # stable: the two lists, each in the message's order
+    place = {i: n for n, i in enumerate(order)}
+    both = [(a + (" " if a[-1].isascii() else "") + b, place[i], place[i + 1]) for i, (a, b) in enumerate(pairwise(cut))]
+    return ([cut[i] for i in order if asks[i]], [cut[i] for i in order if not asks[i]],
+            [two for two in both if len(two[0]) <= judged_recall.MAX_QUERY_CHARS and provider._asks(two[0])]
+            if len(cut) > 2 else [])
 
 
 def added(provider, message: str, shown: list, fact, fits, identity: dict, seconds: float,
-          read: tuple | None = None) -> list[int]:
+          read: tuple | None = None, two: tuple = ((), None), lately: set = frozenset()) -> list[int]:
     """The facts a sentence of *message* brings beside the ones *shown* for the whole, best first. *fact(id)* reads one
     and *fits(sentence, fact, strict)* makes the base's checks. *read*: the sentences asked beside the whole, and the
-    judge's rows for them; None in place of the rows, from a sidecar that reads them on their own: it is asked now. Any
-    failure adds nothing."""
+    judge's rows for them; None in place of the rows, from a sidecar that reads them on their own: it is asked now.
+    *two*: the texts of two in a row and the rows for them, read beside the whole or not at all. *lately*: what *fits*
+    refuses only because a turn before gave it, filled as it refuses: found, though not given. Any failure adds
+    nothing."""
     cut, room = _cut(identity), provider._sem_total_cap - len(shown)
     sentences, rows = read or (asked(provider, message, identity), None)
-    if cut is None or room <= 0 or not sentences or rows is None and seconds < 0.15:
+    if cut is None or room <= 0 or not (sentences or two[1]) or sentences and rows is None and seconds < 0.15:
         return []
     try:
-        if rows is None:
+        if sentences and rows is None:
             rows = provider._sidecar("/pieces", {"queries": sentences, "k": PAIRS, "min_trust": provider._sem_min_trust},
                                      seconds)["facts"]
         best: dict[int, float] = {}
-        for row in rows:
-            sentence, fact_id, strict = sentences[row["query"]], row["fact_id"], row["strict"]
-            f = None if fact_id in shown or not math.isfinite(strict) else fact(fact_id)
-            if not f:
-                continue
-            words = bool(provider._retriever.relevant(sentence, [f], provider._min_coverage))
-            p = judged_recall.probability(strict, words, row["rank"] == 0)
-            if p >= cut and p > best.get(fact_id, 0.0) and fits(sentence, f, strict):
-                best[fact_id] = p
+        for asked_with, read_rows, alone, beside in ((sentences, rows, cut, cut), (two[0], two[1], JOINED, BESIDE)):
+            needed = beside if shown or best or lately else alone
+            for row in read_rows or ():
+                sentence, fact_id, strict = asked_with[row["query"]], row["fact_id"], row["strict"]
+                f = None if fact_id in shown or not math.isfinite(strict) else fact(fact_id)
+                if not f:
+                    continue
+                words = bool(provider._retriever.relevant(sentence, [f], provider._min_coverage))
+                p = judged_recall.probability(strict, words, row["rank"] == 0)
+                if p >= needed and p > best.get(fact_id, 0.0) and fits(sentence, f, strict):
+                    best[fact_id] = p
         return sorted(best, key=lambda i: (-best[i], i))[:room]
     except Exception as e:  # noqa: BLE001 - the whole message's facts stand
         logger.debug("holographic-semantic: sentences not looked up (%s)", lifecycle.failed(e))
