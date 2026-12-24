@@ -299,7 +299,7 @@ def test_other_messages_and_old_lists_pick_nothing(memory):
 def test_the_facts_come_with_what_this_machine_can_tell(memory, monkeypatch, tmp_path):
     from conftest import add
 
-    here, gone = tmp_path / "notes.md", tmp_path / "gone.md"
+    here, gone = tmp_path / "notes.md", "C:/nowhere/gone.md"  # a drive's path on any system: it knows no others
     here.write_text("x", encoding="utf-8")
     both = add(memory, f"The notes are {here} and the plan is {gone}。")
     found = {fact["fact_id"]: fact for fact in tidy.digest(memory)["facts"]}
