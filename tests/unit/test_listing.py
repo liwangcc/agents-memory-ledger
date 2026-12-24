@@ -58,10 +58,10 @@ def kept(memory):
 def test_the_items_are_checked_numbered_and_laid_out_with_a_page(memory):
     out = show(memory, ANSWER)
     assert out["items"] == 4 and out["thrown"] == []
-    assert [item["op"] for item in kept(memory)] == ["add", "standing", "merge", "split"]
+    assert [item["op"] for item in kept(memory)] == ["add", "standing", "split", "merge"]  # by what is done
     text = out["chat"]
-    assert "关键词：雨伞、棚子、出门带伞" in text and "**1. 雨伞放哪** · ＋ 新增  \n" in text and "用户说的：“以后提交说明一律用英文” — Codex, 12-23 10:01  \n记下：" in text
-    assert "⇉ 合并 2→1" in text and "⇶ 拆分 1→2" in text
+    assert "关键词：雨伞、棚子、出门带伞" in text and "＋ **新增**\n\n**1. 雨伞放哪**  \n" in text and "用户说的：“以后提交说明一律用英文” — Codex, 12-23 10:01  \n记下：" in text
+    assert "⇶ **拆分**\n\n**3. " in text and "** 1→2  \n" in text and "⇉ **合并**\n\n**4. 杉木柜里的东西** 2→1  \n" in text
     assert out["page"] in text and "两条说的是同一个柜子" in text and "存 1 3" in text
     assert "cedar cabinet" not in text  # a changed fact is a line in the chat, its text is on the page
     assert out["page"] not in out["attached"]
@@ -82,11 +82,44 @@ def test_an_end_and_a_duplicate_are_drawn_as_such(memory):
     out = show(memory, "[Ledger list]\nitem: end {0}\nwhy: it is over\nitem: merge {1} " + str(again) + "\ntext: " + text + "\nwhy: twice")
     page = open(out["page"], encoding="utf-8").read()
     assert "<s>The red umbrella is beside the garden gate.</s>" in page and "~~The red umbrella" in out["chat"]
-    assert "Duplicates 2→1" in page and "－ Remove" in out["chat"]
+    assert "Duplicates 2→1" in page and "－ **Remove**" in out["chat"] and "＝ **Duplicates**" in out["chat"]
     assert store(memory, "store all")[1] == {"status": "picked", "done": [1, 2]}
     left = {fact["fact_id"]: fact for fact in memory.facts()}
     assert set(left) == {memory.ids[1], memory.ids[2]} and left[memory.ids[1]]["content"] == text
     assert left[memory.ids[1]]["keywords"] == ["telescope"]
+
+
+def test_a_list_is_grouped_by_what_is_done(memory):
+    from conftest import add
+
+    def fact(text):
+        return add(memory, text, ["k"])
+
+    same, again = fact("The blue kettle is on the stove."), fact("On the stove there is a blue kettle.")
+    late = fact("The dentist is on Friday at nine.")
+    # as a model gives them: mixed, a merge between a duplicate and a split, and what was said after what was not
+    out = show(memory, "[Ledger list]\n"
+               f"item: merge {same} {again}\ntext: The blue kettle is on the stove.\nwhy: twice\n"
+               "item: split {2}\ntitle: a\ntext: 周五的例会下午三点开。\nkeywords: k\ntitle: b\ntext: 例会在二楼会议室。\nkeywords: k\nwhy: two\n"
+               "item: merge {0} {1}\ntext: The red umbrella and the copper telescope are in the cabinet.\nwhy: one place\n"
+               f"item: end {late}\nwhy: it is over\n"
+               "item: standing\ntext: 提交说明一律用英文。\nsaid: codex | 以后提交说明一律用英文\n"
+               "item: add\ntitle: Shed\ntext: The umbrella is in the shed.\nkeywords: k\nsaid: codex | The umbrella is in the shed now")
+    assert out["thrown"] == [] and [(item["n"], item["op"]) for item in kept(memory)] == [
+        (1, "add"), (2, "standing"), (3, "end"), (4, "split"), (5, "merge"), (6, "merge")]
+    names = ["新增", "新增到常驻记忆", "删除", "拆分", "合并", "去重"]
+    page = open(out["page"], encoding="utf-8").read()
+    for text, heading in ((out["chat"], " **{}**\n"), (page[page.index("<nav>"):], "<p>{}</p>")):
+        places = [text.index(heading.format(name)) for name in names]
+        assert places == sorted(places)
+    assert kept(memory)[5]["ids"] == [same, again] and page.count(f'd="{listing._ICON["same"]}"') == 2  # its tab, its heading
+    assert "**更新**" not in out["chat"] and "<p>更新</p>" not in page  # a kind with nothing in it is not named
+
+
+def test_what_the_user_said_comes_first_in_its_kind(memory):
+    show(memory, "[Ledger list]\nitem: rewrite {1}\ntext: The copper telescope is in the cabinet.\nwhy: shorter\n"
+                 "item: rewrite {0}\ntext: The red umbrella is in the shed.\nsaid: codex | The umbrella is in the shed now")
+    assert [item["ids"] for item in kept(memory)] == [[memory.ids[0]], [memory.ids[1]]]
 
 
 def test_only_what_a_reader_would_miss_is_marked():
@@ -102,7 +135,7 @@ def test_only_what_a_reader_would_miss_is_marked():
 def test_a_short_list_needs_no_page_and_speaks_the_users_language(memory):
     out = show(memory, "[Ledger list]\nitem: add\ntitle: Umbrella\ntext: The umbrella is in the shed.\n"
                        "keywords: umbrella, rain\nsaid: codex, 12-23 | The umbrella is in the shed now")
-    assert out["page"] == "" and "What you said that is worth keeping" in out["chat"] and "store 1 3" in out["chat"]
+    assert out["page"] == "" and "＋ **New**" in out["chat"] and "store 1 3" in out["chat"]
     assert show(memory, "[SILENT]")["chat"] == listing.SILENT and show(memory, "Nothing today.")["chat"] == ""
 
 
@@ -137,7 +170,7 @@ def test_the_user_sees_all_that_is_stored_and_that_is_what_is_stored(memory, tmp
     out = show(memory, "[Ledger list]\nitem: merge {0} {1}\ntitle: Garden things\ntext: The umbrella and the telescope "
                        "are in the shed.\nkeywords: umbrella, astronomy\nwhy: one place\n"
                        "item: rewrite {2}\ntext: 例会改到周四。\nwhy: moved")
-    merge, rewrite = kept(memory)
+    rewrite, merge = kept(memory)
     assert merge["ids"] == [telescope, umbrella]  # the one with the document is kept
     assert merge["new"][0]["keywords"] == ["notes", "umbrella", "astronomy"]  # and its name goes on finding it
     assert rewrite["new"][0]["keywords"] == ["例会"] and rewrite["new"][0]["title"]  # none given: as they were
@@ -200,9 +233,9 @@ def test_one_question_and_the_store_says_what_the_page_said(memory):
 
 def test_the_users_own_wording_is_what_is_stored(memory):
     show(memory, ANSWER)
-    asked, done = store(memory, "存 1、4（Ledger " + datetime.date.today().isoformat()[5:] + " 的清单）\n"
-                                "1 改成： 红伞放在后院的棚子里。\n4-2 改成：例会在三楼。")
-    assert done["done"] == [1, 4] and "后院" in asked and "三楼" in asked
+    asked, done = store(memory, "存 1、3（Ledger " + datetime.date.today().isoformat()[5:] + " 的清单）\n"
+                                "1 改成： 红伞放在后院的棚子里。\n3-2 改成：例会在三楼。")
+    assert done["done"] == [1, 3] and "后院" in asked and "三楼" in asked
     assert {"红伞放在后院的棚子里。", "例会在三楼。", "周五的例会下午三点开。"} <= {fact["content"] for fact in memory.facts()}
     long = memory.preview("fact_store", {"action": "picked", "query": "存 2\n2 改成：" + "长" * 201})
     assert long["action"] == "block" and "at most 200" in long["message"]
@@ -218,8 +251,8 @@ def test_a_fact_changed_since_stops_its_own_item_alone_and_whole(memory, monkeyp
     change = {"action": "change", "fact_id": umbrella, "content": "The red umbrella is lost.", "expect": {str(umbrella): fact["rev"]}}
     memory.call("fact_store", change, memory.preview("fact_store", change))
     asked, done = store(memory, "store 1, 3 and 4")
-    assert "(Not 3: those facts changed" in asked and "2 in all" in asked
-    assert done["done"] == [1, 4] and [one["item"] for one in done["not_done"]] == [3]
+    assert "(Not 4: those facts changed" in asked and "2 in all" in asked
+    assert done["done"] == [1, 3] and [one["item"] for one in done["not_done"]] == [4]
     assert "The red umbrella is lost." in {one["content"] for one in memory.facts()}
 
     # half of an item is never left: the second call of a split fails, and the first is undone with it

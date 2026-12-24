@@ -15,25 +15,31 @@
 body { margin:0; height:100vh; height:100dvh; display:grid; grid-template-rows:auto minmax(0,1fr) auto; background:var(--ground); color:var(--ink);
   overflow-wrap:anywhere; font:16px/28px "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif; }
 header, main, footer { width:100%; max-width:1160px; margin:0 auto; padding-inline:24px; }
-header { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 14px; padding-block:18px 14px; }
+header { display:flex; align-items:center; gap:0 14px; padding-block:7px; } header div { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 14px; }
 h1 { margin:0; font-size:22px; } header small, header p { margin:0; font-size:15px; color:var(--soft); }
 main { display:grid; grid-template-columns:290px minmax(0,1fr); }
 button { font:inherit; color:inherit; border:0; background:none; cursor:pointer; }
-/* the tabs draw closer in a low window, so that all of a full list (13) is in sight */
-nav { display:grid; align-content:start; grid-auto-rows:minmax(32px,44px); overflow-y:auto; }
-nav p { align-self:end; margin:0 0 4px 12px; font-size:13px; line-height:20px; color:var(--soft); } nav p:first-child { align-self:center; }
+/* a group for each kind; the tabs draw closer in a low window, so that all of a full list (13) is in sight */
+nav { position:relative; z-index:1; display:flex; flex-direction:column; overflow-y:auto; direction:rtl; } nav > * { direction:ltr; } /* in a still lower one they scroll, with the bar at the far side: a tab and its item are one shape */
+nav, article { scrollbar-width:thin; scrollbar-color:color-mix(in srgb, var(--soft) 45%, transparent) transparent; }
+nav p { flex:0 1 34px; min-height:23px; display:flex; align-items:flex-end; gap:10px; margin:0; padding:0 14px 1px 12px; font-size:13px; line-height:20px; color:var(--soft); }
+nav p:first-child { flex-basis:26px; } nav p::after { content:""; flex:1; height:1px; margin-bottom:10px; background:var(--line); }
 nav button { --kind:var(--turn); position:relative; display:grid; grid-template-columns:28px 1.2em minmax(0,1fr) 22px; gap:8px; align-items:center; width:100%;
-  height:100%; padding:0 14px 0 10px; border-radius:10px 0 0 10px; text-align:start; }
+  flex:0 1 44px; min-height:30px; padding:0 14px 0 8px; border:2px solid transparent; border-right:0; border-radius:10px 0 0 10px; scroll-margin-top:26px; text-align:start; }
 nav button.add, nav button.standing, .add, .standing { --kind:var(--add); } nav button.end, .end { --kind:var(--cut); }
 nav span { color:var(--soft); font-size:14px; text-align:end; }
 nav strong { font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 nav button::after { content:""; width:20px; height:20px; border-radius:50%; box-shadow:inset 0 0 0 2px color-mix(in srgb, var(--soft) 45%, transparent); font-size:13px; font-weight:700; line-height:20px; text-align:center; }
 nav button[aria-pressed=true]::after { content:"✓"; box-shadow:none; background:var(--accent); color:var(--on); }
 nav button[aria-pressed=true] strong { font-weight:700; }
-nav button[aria-current] { background:var(--bg); }
+nav button[aria-current] { background:var(--bg); } nav button[aria-current][aria-pressed=true] { border-color:var(--accent); }
 svg { width:28px; height:28px; padding:5px; border-radius:7px; background:color-mix(in srgb, var(--kind) 16%, var(--bg));
   fill:none; stroke:var(--kind); stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
-article { position:relative; overflow-y:auto; padding:20px 30px 14px; border-radius:0 14px 14px 14px; background:var(--bg); cursor:pointer; border:2px solid transparent; }
+/* the mark: a brain from the side, its folds cut out of it in the colour of the ground */
+#mark { flex:none; width:51px; height:46px; padding:0; border-radius:0; background:none; stroke:var(--ground); }
+#mark [fill] { stroke:none; } #hue stop { stop-color:light-dark(#ffbf2e,#ffd76a); } #hue stop + stop { stop-color:light-dark(#f4569a,#ff8fbd); }
+nav svg { width:26px; height:26px; }
+article { position:relative; overflow-y:auto; margin-left:-2px; padding:20px 30px 14px; border-radius:0 14px 14px 0; background:var(--bg); cursor:pointer; border:2px solid transparent; }
 article.on { border-color:var(--accent); }
 section { --kind:var(--turn); max-width:760px; }
 h2 { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; margin:0; padding-right:11em; font-size:20px; }
@@ -55,8 +61,8 @@ dd small { font-size:13px; margin-left:8px; color:var(--soft); white-space:nowra
 dd ul { display:flex; flex-wrap:wrap; gap:4px 6px; margin:4px 0 2px; padding:0; list-style:none; font-size:13px; line-height:20px; color:var(--soft); }
 dd li { padding:1px 8px; border-radius:6px; background:color-mix(in srgb, var(--soft) 13%, transparent); } dd li:first-child { padding-left:0; background:none; }
 dd.new { margin:2px 0; padding:5px 14px 4px; border-radius:8px; background:color-mix(in srgb, var(--kind) 10%, var(--bg)); }
-/* between two parts: thickest in the middle, to a point at both ends */
-dd.rule { height:3px; margin:9px 0; padding:0; background:color-mix(in srgb, var(--soft) 55%, var(--bg)); clip-path:polygon(0 50%, 50% 0, 100% 50%, 50% 100%); }
+/* between two parts: a long flat ellipse; its edge fades, as a hard one this thin shows as bars of a pixel each */
+dd.rule { height:5px; margin:8px 0; padding:0; background:radial-gradient(closest-side, color-mix(in srgb, var(--soft) 55%, var(--bg)) 45%, transparent); }
 ins { text-decoration:none; font-weight:600; color:var(--kind); }
 /* what goes: the words fade, the line through them does not */
 del, s { color:color-mix(in srgb, var(--ink) 42%, transparent); text-decoration:line-through; text-decoration-color:var(--cut); text-decoration-thickness:2px; }
@@ -85,15 +91,15 @@ footer button { font-size:15px; min-height:44px; padding:0 18px; border-radius:8
 #copy:disabled { background:var(--line); color:var(--soft); cursor:default; }
 :focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
 @media (max-width:760px) {
-  header, main, footer { padding-inline:14px; } header { padding-block:12px 8px; } h1 { font-size:20px; } header p { flex-basis:100%; font-size:14px; line-height:22px; }
+  header, main, footer { padding-inline:14px; } header { flex-wrap:wrap; gap:0 10px; padding-block:8px; } header div { display:contents; } #mark { width:40px; height:36px; } h1 { font-size:20px; } header p { flex-basis:100%; font-size:14px; line-height:22px; }
   main { grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); }
-  nav { grid-template-columns:repeat(auto-fill, minmax(44px,1fr)); grid-auto-rows:44px; gap:5px; padding:0 0 10px; overflow:visible; }
+  nav { display:grid; grid-template-columns:repeat(auto-fill, minmax(44px,1fr)); grid-auto-rows:44px; gap:5px; padding:0 0 10px; overflow:visible; direction:ltr; }
   nav p, nav strong { display:none; }
-  nav button { grid-template-columns:20px auto; justify-content:center; gap:3px; padding:0; border-radius:10px; background:var(--bg); }
+  nav button { grid-template-columns:20px auto; justify-content:center; gap:3px; padding:0; border:0; border-radius:10px; background:var(--bg); }
   nav button::after, nav button[aria-pressed=true]::after { display:none; } nav svg { width:20px; height:20px; padding:2px; } nav span { font-size:15px; color:inherit; }
   nav button[aria-pressed=true] { background:var(--accent); color:var(--on); font-weight:700; } nav button[aria-pressed=true] svg { background:none; stroke:var(--on); }
   nav button[aria-current] { box-shadow:0 0 0 2px var(--ground), 0 0 0 4px var(--ink); }
-  article { padding:16px 16px 0; border-radius:14px; } h2 { padding-right:5.5em; font-size:19px; } #state { top:16px; right:14px; min-width:0; }
+  article { margin:0; padding:16px 16px 0; border-radius:14px; } h2 { padding-right:5.5em; font-size:19px; } #state { top:16px; right:14px; min-width:0; }
   dl { grid-template-columns:3.9em 48px minmax(0,1fr); } dd.new { padding-inline:10px; }
   #turn { position:sticky; z-index:3; inset:auto 0 0; display:flex; justify-content:space-between; margin:12px -10px 0; background:var(--bg); }
   #back, #next { display:block; } #turn button { min-height:44px; padding:0 12px; font-size:15px; } #back, #next { color:var(--soft); }
@@ -102,7 +108,15 @@ footer button { font-size:15px; min-height:44px; padding:0 18px; border-radius:8
 </style>
 </head>
 <body>
-<header><h1>@@HEAD@@</h1><small>@@DAY@@</small><p>@@HOW@@</p></header>
+<header><svg id="mark" viewBox="4 3 108 97" aria-hidden="true"><defs>
+<linearGradient id="hue" x1=".1" y1="0" x2=".9" y2="1"><stop offset=".1"/><stop offset=".95"/></linearGradient>
+<radialGradient id="light" cx=".34" cy=".16" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+<path fill="url(#hue)" opacity=".8" d="M66 80.5C69 79.5 71 78 72.5 76C72.5 81 75 85 76.5 88C78 91 78 93 78.5 96C75 99 70 99 67 96C68.5 91 69 86 66 80.5Z"/>
+<path fill="url(#hue)" opacity=".9" d="M78 77C84 74.5 91 75.5 97 72.5C103 70.5 105 78 99 84C92 91 81.5 91 77.5 86C74.5 82.5 74.5 78.5 78 77Z"/>
+<path fill="url(#hue)" d="M24 64C14 64 7 55 10 45C5 35 12 24 23 23C26 13 39 8 49 12C57 4 73 5 80 13C92 12 103 21 103 33C112 40 113 54 105 62C102 69 95 72 88 70C82 68 76 70 70 73C62 81 48 81 41 74C33 76 26 72 24 64Z"/><path fill="url(#light)" d="M24 64C14 64 7 55 10 45C5 35 12 24 23 23C26 13 39 8 49 12C57 4 73 5 80 13C92 12 103 21 103 33C112 40 113 54 105 62C102 69 95 72 88 70C82 68 76 70 70 73C62 81 48 81 41 74C33 76 26 72 24 64Z"/>
+<path stroke-width="3.4" d="M29 63C36 52 50 57 60 52C69 47 76 49 83 42M60 7C55 17 66 25 61 34C57 41 59 46 60 52M106 62C99 61 95 57 95 51C95 46 90 43 86 46"/>
+<path stroke-width="2.3" d="M22 22C21 30 28 34 35 30M9 45C17 41 22 47 29 43C36 38 43 43 50 39M48 11C43 17 49 24 43 30M81 12C74 18 81 25 75 31C73 34 71 35 68 34M104 33C99 31 94 32 91 35M40 75C43 67 52 70 58 66C65 61 72 64 79 60M80 82C87 82 94 81.5 101 77.5"/></svg>
+<div><h1>@@HEAD@@</h1><small>@@DAY@@</small><p>@@HOW@@</p></div></header>
 <main>
 <nav>@@TABS@@</nav>
 <article id="item"><span id="state"></span>@@PANELS@@
@@ -135,6 +149,7 @@ function view(n) { // shown, not picked
   tabs.forEach((tab, i) => tab.toggleAttribute("aria-current", i === now));
   panels.forEach((panel, i) => { panel.hidden = i !== now; });
   $("item").scrollTop = 0;
+  tabs[now].scrollIntoView({ block: "nearest" });
   look();
 }
 function pick(n, on) { tabs[n].setAttribute("aria-pressed", on); look(); }

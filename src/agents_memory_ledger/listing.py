@@ -34,9 +34,9 @@ _FIELD = re.compile(r"^[\s>*#`-]*(item|title|text|keywords|said|why)[*`\s]*[:：
 _CJK = re.compile(r"[\u3400-\u9fff]")
 
 ZH = {
-    "lang": "zh-CN", "head": "记忆清单", "talks": "你说过的，值得记住", "facts": "库里该整理的",
-    "add": "新增", "standing": "新增到常驻记忆", "rewrite": "更新", "merge": "合并 {}→1", "same": "去重 {}→1",
-    "split": "拆分 1→{}", "end": "删除", "said": "用户说的", "text": "记下", "now": "原来", "then": "更新为", "gone": "现在",
+    "lang": "zh-CN", "head": "记忆清单",
+    "add": "新增", "standing": "新增到常驻记忆", "rewrite": "更新", "merge": "合并", "same": "去重",
+    "split": "拆分", "end": "删除", "said": "用户说的", "text": "记下", "now": "原来", "then": "更新为", "gone": "现在",
     "why": "理由", "keywords": "关键词", "no_keywords": "没有", "file": "附件", "plain": "只存这一句。每次对话开头直接给所有 agent 看，不靠召回，所以没有标题和关键词。",
     "edit": "改文字", "becomes": "改成：", "no_file": "没有附件", "same_file": "没有改动",
     "has_file": "附件没有改动", "first_file": "附件没有改动，跟着第 1 条", "since": "{} 存入", "how": "一共 {} 条。点一下选中，再点一下取消，不选的不动。", "pick": "点一下选中", "on": "已选中", "back": "上一条", "next": "下一条",
@@ -47,9 +47,9 @@ ZH = {
     "all": "全选", "none": "全不选", "copy": "复制回复", "copied": "已复制，发给任何一个接了 Ledger 的 agent", "nothing": "还没选",
     "store": "存 ", "sep": "、", "of": "（Ledger {day} 的清单）", "open": "：", "quote": "“{}”"}
 EN = {
-    "lang": "en", "head": "Memory list", "talks": "What you said that is worth keeping", "facts": "What to put in order",
-    "add": "New", "standing": "New in the standing memory", "rewrite": "Update", "merge": "Merge {}→1",
-    "same": "Duplicates {}→1", "split": "Split 1→{}", "end": "Remove", "said": "You said", "text": "Keep", "now": "Before",
+    "lang": "en", "head": "Memory list",
+    "add": "New", "standing": "New in the standing memory", "rewrite": "Update", "merge": "Merge",
+    "same": "Duplicates", "split": "Split", "end": "Remove", "said": "You said", "text": "Keep", "now": "Before",
     "then": "After", "gone": "Now", "why": "Why", "keywords": "Keywords", "no_keywords": "none", "file": "Document", "plain": "Stored as this one line. Every agent is shown it at the start of a session, not by recall, so it has no title or "
     "keywords.", "edit": "Edit the text", "becomes": " becomes: ", "no_file": "no document", "same_file": "not changed",
     "has_file": "document not changed", "first_file": "document not changed, stays with the first", "since": "stored {}",
@@ -64,11 +64,12 @@ EN = {
     "all": "All", "none": "None", "copy": "Copy the reply", "copied": "Copied: send it to any agent connected to Ledger",
     "nothing": "Nothing picked yet", "store": "store ", "sep": ", ", "of": " (Ledger list {day})", "open": ": ",
     "quote": "“{}”"}
-_SIGN = {"add": "＋", "standing": "＋", "rewrite": "✎", "merge": "⇉", "split": "⇶", "end": "－"}  # in the chat
+_KINDS = ("add", "standing", "rewrite", "end", "split", "merge", "same")  # the groups of a list, in this order
+_SIGN = {"add": "＋", "standing": "＋", "rewrite": "✎", "end": "－", "split": "⇶", "merge": "⇉", "same": "＝"}  # in the chat
 _ICON = {  # on the page, strokes in a square of 24
     "add": "M12 5v14M5 12h14", "end": "M5 12h14", "rewrite": "M5 19l1-4L16 5l3 3L9 18z",
     "split": "M3 12h18M7 12c5 0 4-7 10-7h4M7 12c5 0 4 7 10 7h4",
-    "merge": "M3 12h18M17 12c-5 0-4-7-10-7H3M17 12c-5 0-4 7-10 7H3"}
+    "merge": "M3 12h18M17 12c-5 0-4-7-10-7H3M17 12c-5 0-4 7-10 7H3", "same": "M5 9h14M5 15h14"}
 
 
 def _squash(text: str) -> str:
@@ -207,26 +208,30 @@ def _title(item: dict) -> str:
     return text if len(text) <= 24 else text[:23] + "…"
 
 
-def _kind(item: dict, words: dict) -> str:
-    """What is done, in a word; a merge whose text one of the facts has already is of duplicates."""
-    if item["op"] == "merge":
-        same = _squash(item["new"][0]["text"]) in {_squash(fact["content"]) for fact in item["before"]}
-        return words["same" if same else "merge"].format(len(item["ids"]))
-    return words[item["op"]].format(len(item["new"]))
+def _kind(item: dict) -> str:
+    """Which of _KINDS it is: a merge whose text one of the facts has already is of duplicates."""
+    same = item["op"] == "merge" and _squash(item["new"][0]["text"]) in {_squash(fact["content"]) for fact in item["before"]}
+    return "same" if same else item["op"]
+
+
+def _count(item: dict) -> str:
+    """How many facts become how many, where that is what is done."""
+    return {"merge": f" {len(item['ids'])}→1", "split": f" 1→{len(item['new'])}"}.get(item["op"], "")
 
 
 def _groups(items: list[dict]) -> list[tuple[str, list[dict]]]:
-    return [(name, group) for name, group in (("talks", [i for i in items if i["said"]]),
-                                              ("facts", [i for i in items if not i["said"]])) if group]
+    """The items by what is done, each kind together; in a kind, what the user said comes first."""
+    ordered = sorted(items, key=lambda item: not item["said"])
+    return [(kind, group) for kind in _KINDS if (group := [item for item in ordered if _kind(item) == kind])]
 
 
 def chat(items: list[dict], words: dict, page: str = "", attached: bool = False) -> str:
     """The list as a message: whole when it is short; with a page, what is merged and split is told there."""
     out = []
-    for name, group in _groups(items):
-        out.append(f"**{words[name]}**")
+    for kind, group in _groups(items):
+        out.append(f"{_SIGN[kind]} **{words[kind]}**")
         for item in group:
-            op, lines = item["op"], [f"**{item['n']}. {_title(item)}** · {_SIGN[item['op']]} {_kind(item, words)}"]
+            op, lines = item["op"], [f"**{item['n']}. {_title(item)}**{_count(item)}"]
 
             def line(label: str, text: str, lines=lines) -> None:
                 lines.append(f"{words[label]}{words['open']}{text}")
@@ -337,25 +342,25 @@ def _panel(item: dict, words: dict) -> str:
             row("now" if n == 1 else "", "in first" if n == 1 else "in", n, text, "old")
         row("then", "to", "", new[0], "new")
     why = f'<p>{e(words["why"])}{words["open"]}{e(item["why"])}</p>' if item["why"] else ""
-    return (f'<section class="{op}" hidden><h2>{_icon(op)}<span>{e(_title(item))}</span><em>{e(_kind(item, words))}</em></h2>'
+    return (f'<section class="{op}" hidden><h2>{_icon(_kind(item))}<span>{e(_title(item))}</span><em>{e(words[_kind(item)])}{_count(item)}</em></h2>'
             f"{why}<dl>{''.join(rows)}</dl></section>")
 
 
-def _icon(op: str) -> str:
-    return f'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="{_ICON.get(op, _ICON["add"])}"/></svg>'
+def _icon(kind: str) -> str:
+    return f'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="{_ICON.get(kind, _ICON["add"])}"/></svg>'
 
 
 def _tab(item: dict, words: dict) -> str:
     title = html.escape(_title(item))
     return (f'<button type="button" class="{item["op"]}" data-n="{item["n"]}" aria-pressed="false" '
-            f'aria-label="{item["n"]} {title}, {html.escape(_kind(item, words))}">{_icon(item["op"])}'
+            f'aria-label="{item["n"]} {title}, {html.escape(words[_kind(item)])}{_count(item)}">{_icon(_kind(item))}'
             f"<span>{item['n']}</span><strong>{title}</strong></button>")
 
 
 def document(items: list[dict], words: dict, day: str) -> str:
     """The page: one file, nothing loaded from anywhere."""
-    tabs = "".join(f"<p>{html.escape(words[name])}</p>{''.join(_tab(item, words) for item in group)}"
-                   for name, group in _groups(items))
+    tabs = "".join(f"<p>{html.escape(words[kind])}</p>{''.join(_tab(item, words) for item in group)}"
+                   for kind, group in _groups(items))
     notes = "".join(f"<p>{html.escape(words[f'{op}_note'])}</p>" for op in ("standing", "end")
                     if any(item["op"] == op for item in items))
     script = json.dumps({key: words[key] for key in ("store", "sep", "nothing", "copied", "all", "none", "pick", "on", "becomes")}
@@ -534,7 +539,7 @@ def directive(data_dir: Path, message, who: str, memory) -> dict:
             continue
         texts = " / ".join(part["text"] for part in item["new"]) or item["before"][0]["content"]
         facts = "".join(f" #{fact}" for fact in item["ids"])
-        lines.append(f"{item['n']}. {_kind(item, words)}{facts}{words['open']}"
+        lines.append(f"{item['n']}. {words[_kind(item)]}{_count(item)}{facts}{words['open']}"
                      f"{texts if len(texts) <= _ASKED else texts[:_ASKED - 1] + '…'}")
     day, sep = found.path.stem[5:], words["sep"]
     if not lines:
