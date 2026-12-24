@@ -13,7 +13,7 @@ training/runs/speed-20261223.
 import torch
 from torch.nn import functional as F
 
-TOKENS = 4096  # a pass; more pairs than that are read in several, each with the opening again
+TOKENS = 2048  # a pass; more pairs than that are read in several, each with the opening again. 4096: no faster on a 4060
 WIDTH = 64  # tokens of a row that are solved together; rows that have ended leave the next step
 _REACH = 3  # tokens before its own that the convolution of the linear mixer sees
 

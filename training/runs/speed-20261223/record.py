@@ -15,7 +15,7 @@ os.environ.update(SEMANTIC_MODEL=bge, SEMANTIC_DIM="1024", SEMANTIC_CACHE=str(wo
 sys.path[:0] = [src, str(Path(src, "agents_memory_ledger/engine/semantic"))]
 import managed_server as server
 server.load_model(); server.load_judge(); server.JUDGE_NEAREST = {"cuda": nearest}
-assert server.STATE["judge"] and server.STATE.get("one_pass"), "the judge or the one-pass reader is missing"
+assert server.STATE["judge"] and (server.STATE.get("one_pass") or os.environ.get("BATCHES")), "the judge or the one-pass reader is missing"  # BATCHES: a source from before it
 from agents_memory_ledger import config, sidecar
 from agents_memory_ledger.core import Memory
 from agents_memory_ledger.engine.semantic import judged_recall, pieces
@@ -26,7 +26,7 @@ start, asked = time.time(), 0
 with server.ThreadingHTTPServer(("127.0.0.1", 0), server.Handler) as http, open(out, "a", encoding="utf-8", newline="\n") as log:
     threading.Thread(target=http.serve_forever, daemon=True).start()
     for store in json.loads(Path(sets).read_text(encoding="utf-8"))[which]:
-        todo = [m for m in store["messages"] if m[0] not in done]
+        todo = [m for m in store["messages"] if m[0] not in done and os.environ.get("KIND", "") in ("", "clean" if m[1] == "clean" else "long")][::int(os.environ.get("EVERY", "1"))]
         if not todo: continue
         with tempfile.TemporaryDirectory(prefix="push-") as tmp:
             root = Path(tmp); s = config.engine_settings(config.load(root, {}))
@@ -44,7 +44,7 @@ with server.ThreadingHTTPServer(("127.0.0.1", 0), server.Handler) as http, open(
 
                 def added(provider, message, shown, fact, fits, identity, seconds):
                     cut = pieces.split(message); ask = [p for p in cut if provider._asks(p)] if len(cut) > 1 else []; seen["pieces"] = []
-                    for r in provider._sidecar("/pieces", {"queries": ask, "k": 10, "min_trust": provider._sem_min_trust}, seconds)["facts"] if ask else []:
+                    for r in provider._sidecar("/pieces", {"queries": ask, "k": int(os.environ.get("PIECES", "10")), "min_trust": provider._sem_min_trust}, seconds)["facts"] if ask else []:
                         f = fact(r["fact_id"]); q = ask[r["query"]]
                         seen["pieces"].append(dict(q=r["query"], f=names[r["fact_id"]], s=round(r["strict"], 4), rank=r["rank"], words=bool(f and provider._retriever.relevant(q, [f], provider._min_coverage)), ok=bool(f and fits(q, f))))
                     return []
