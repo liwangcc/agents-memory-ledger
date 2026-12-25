@@ -2,6 +2,7 @@
 whatever the model, and picked from with a few words to any agent. Synthetic facts in a temporary store."""
 import datetime
 import json
+import os
 
 import pytest
 
@@ -299,7 +300,8 @@ def test_other_messages_and_old_lists_pick_nothing(memory):
 def test_the_facts_come_with_what_this_machine_can_tell(memory, monkeypatch, tmp_path):
     from conftest import add
 
-    here, gone = tmp_path / "notes.md", "C:/nowhere/gone.md"  # a drive's path on any system: it knows no others
+    monkeypatch.setattr(tidy, "_PASSING", set())  # the test's own files are under /tmp on Linux
+    here, gone = tmp_path / "notes.md", tmp_path / "gone.md"
     here.write_text("x", encoding="utf-8")
     both = add(memory, f"The notes are {here} and the plan is {gone}。")
     found = {fact["fact_id"]: fact for fact in tidy.digest(memory)["facts"]}
@@ -309,6 +311,59 @@ def test_the_facts_come_with_what_this_machine_can_tell(memory, monkeypatch, tmp
     turns = [{fact["fact_id"] for fact in tidy.digest(memory, week)["facts"]} for week in range(4)]
     assert all(both in turn or len(found[both]["content"]) > 150 for turn in turns)
     assert tidy.digest(memory, 0)["facts_left_for_later"] > 0
+
+
+def test_a_path_is_missing_only_where_every_way_to_read_it_is(tmp_path, monkeypatch):
+    monkeypatch.setattr(tidy, "_PASSING", tidy._PASSING - {"tmp"})  # where these are, on Linux
+    here = tmp_path.as_posix()
+    for name in ("with a space", "资料", "Kevin's notes", "repo"):
+        (tmp_path / name).mkdir()
+    for name in ("notes.md", "计划.md", "with a space/a.md", "report(1).pdf", "报告（终稿）.docx", "三体《黑暗森林》.txt", "甲，乙.md", "a,b.csv", "Kevin's notes/a.md", "资料/周报"):
+        (tmp_path / name).write_text("x", encoding="utf-8")
+    for there in ("see {}/notes.md.", "{}/notes.md, then", "{}/notes.md:42 has it", "{}/notes.md:42-50", "{}/notes.md#L3", "看{}/notes.md里写的", "在{}下面",
+                  "{}/计划.md里的 TODO", "“{}/计划.md”", "docker run -v {}/notes.md:/etc/none/notes.md", "{}/with a space/a.md", "{}/*.md", "{}/none*.md",
+                  "{}/<name>/x.md", "{}/{{a,b}}.md", "{}/.../x.md", "{}/report(1).pdf", "{}/报告（终稿）.docx", "{}/三体《黑暗森林》.txt", "{}/甲，乙.md", "{}/a,b.csv",
+                  "{}/Kevin's notes/a.md", "在{}/资料里", "{}/资料/周报里面", "{}/notes.md#install", "{}/notes.md:ro", "{}/notes.md:L12", "{}/notes.md::test_x",
+                  "{}/notes.md:12:import", "cd {}/repo&& make", "{}/none/YYYY-MM-DD.md".replace("none/", ""), "{}/XXX.md", "{}/NOTES.md里",
+                  "{}/notes", "{}/计划", "{}/notes.md.然后", "{}/notes.md--旧版", "{}/notes.md_旧", "{}/MM-DD.md", "{}/v-X.Y.Z.zip"):
+        assert tidy.missing(there.format(here)) == [], there
+    for gone, named in (("看{}/none.md 吧", "{}/none.md"), ("{}/none.md:42.", "{}/none.md"), ("{0}/none.md, {0}/none.md", "{}/none.md"),
+                        ("{}/none/*.md", "{}/none/"), ("{}/没有.md。", "{}/没有.md"), ("--out={}/none/a.md", "{}/none/a.md"),
+                        ("{}/notes.md.bak", "{}/notes.md.bak"), ("{}/notes-old/a.md", "{}/notes-old/a.md"), ("{}/repo2/a.md", "{}/repo2/a.md")):
+        assert tidy.missing(gone.format(here)) == [named.format(here)], gone
+    for other in ("C:\\", "C:\\.", "C:\\…", "~/…", "/.../x", "C:/\0x", "~/" + "x" * 5000, "Q:/none/x"):
+        assert tidy.missing(f"at {other} or so") == [], other
+
+
+NO_PATHS = ("/compact 以后", "POST /v1/recall", "see https://example.org/home/me/x and file:///home/me/x", "host:/home/me/x", "and/or/both", "$HOME/none/x",
+            "../home/none/x", "2026/12/24", "/dev/none/x and /proc/99999999/x", "/no-such-root/x", "/mnt/no-such-disk/x", "/Volumes/No-such-disk/x",
+            "GET /home/feed", "/home/nobody-here/app/a.md", "/Users/nobody-here/a.md", "/tmp/none.log")
+
+
+@pytest.mark.skipif(os.name != "posix", reason="paths from the root")
+def test_a_path_from_the_root_or_from_home_is_looked_at(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    (tmp_path / ".notes").write_text("x", encoding="utf-8")
+    assert tidy.missing("~/.notes, ~/.none and /usr/nobody-here/a.md; /etc/nobody-here") == ["~/.none", "/usr/nobody-here/a.md", "/etc/nobody-here"]
+    for text in NO_PATHS:
+        assert tidy.missing(text) == [], text
+
+    def closed(path):
+        raise PermissionError(path)
+    with monkeypatch.context() as patch:  # a directory of another account's: not to be seen is not gone
+        patch.setattr(tidy.os, "stat", closed)
+        assert tidy.missing("/usr/x/a.md") == []
+    with monkeypatch.context() as patch:  # WSL, with one of its drives there
+        seen = []
+        patch.setattr(tidy.os.path, "isdir", lambda path: path == "/mnt/c")
+        patch.setattr(tidy, "_gone", lambda path: seen.append(path))
+        assert tidy.missing("C:\\work\\a.md and D:\\work\\a.md") == [] and seen == ["/mnt/c/work/a.md"]
+
+
+@pytest.mark.skipif(os.name != "nt", reason="what Windows cannot look at")
+def test_on_windows_nothing_is_said_of_another_systems_path():
+    for text in (*NO_PATHS, "~/none/x", "/home/none/x"):
+        assert tidy.missing(text) == [], text
 
 
 def test_the_form_the_review_is_told_is_the_form_that_is_read():

@@ -4,14 +4,75 @@ review's text says so: it is the facts and the user's own words that decide."""
 from __future__ import annotations
 
 import datetime
+import os
 import re
-from pathlib import Path
+import unicodedata
 
 from . import alike
 
 MOST = 40_000  # characters of facts in one review: some 250 facts of usual length. A larger store takes turns
 CLOSE = 0.70  # from which another fact is named as close: under alike.COS, a loose paraphrase measured 0.70
-_PATH = re.compile(r"(?<![\w/\\])[A-Za-z]:[\\/][^\s\"'`<>|*?，。；、：（）()“”]+")
+# A path in a fact's text: from a drive, from home, or from the root, which "/compact", "/v1/recall" and a link's end are not.
+_PATH = re.compile(r"(?:(?<![A-Za-z0-9_/\\])[A-Za-z]:[\\/]|(?<![A-Za-z0-9_/\\:.~$}>*%-])(?:~|/[\w.-]+)/)"
+                   r"(?:(?!:[/~])[^\s\"'`|,;，。；、：！？（）()《》「」【】“”‘’])+")
+_OPEN = re.compile(r"[*?<>{}\[\]$%…]|\.{3}|[Yy]{4}|[Xx]{3}|MM-DD|X\.Y")  # from here on a pattern or a placeholder, not a name
+_PASSING = {"dev", "media", "proc", "run", "sys", "tmp"}  # what is there comes and goes by itself
+_APART = {"mnt", "Volumes", "home", "Users"}  # a disk or a user under these that is not here is another machine's, or a web page
+
+
+def _gone(path: str) -> bool:
+    """Whether nothing is there. What this account may not look at, or no system could name, is not said to be gone."""
+    try:
+        os.stat(path)
+    except (FileNotFoundError, NotADirectoryError):
+        return True
+    except (OSError, ValueError):
+        pass
+    return False
+
+
+def _place(path: str) -> str | None:
+    """Where on this computer to look for *path*; None for another system's, or for a disk that is not there now."""
+    if path[1:2] == ":":
+        root = path[:3] if os.name == "nt" else f"/mnt/{path[0].lower()}"  # WSL has the drives there
+        at = path if os.name == "nt" else root + path[2:].replace("\\", "/")
+    elif os.name == "nt":
+        return None
+    else:
+        at = os.path.expanduser(path)
+        top = at.split("/")[1:3]
+        root = "/" + "/".join(top if top[0] in _APART else top[:1])
+        if top[0] in _PASSING:
+            return None
+    return at if os.path.isdir(root) else None
+
+
+def _cut_wrong(path: str) -> bool:
+    """Whether the first part of *path* that is not there may be another name: cut short at a space or a bracket, without its
+    extension, or with the sentence run on behind it. A neighbour that it begins with, or that begins with it, says so."""
+    while _gone(parent := os.path.dirname(path)) and parent != path:
+        path = parent
+    part = unicodedata.normalize("NFC", os.path.basename(path)).casefold()
+    try:
+        names = [unicodedata.normalize("NFC", name).casefold() for name in os.listdir(parent)]
+    except (OSError, ValueError):
+        return True
+    return any(name.startswith(part) and not re.match(r"[a-z0-9_-]", name[len(part):])
+               or part.startswith(name) and not re.match(r"[a-z0-9]|[._-]+(?![^\x00-\x7f]|[._-])", part[len(name):]) for name in names)
+
+
+def missing(text: str) -> list[str]:
+    """The paths *text* names that are not on this computer, each once. In doubt none is named: a fact is up for removal
+    sooner with such a sign than without."""
+    found = {}
+    for path in _PATH.findall(text):
+        if cut := _OPEN.search(path):
+            path = path[:max(path.rfind("/", 0, cut.start()), path.rfind("\\", 0, cut.start())) + 1]
+        path = re.sub(r"(?::\d+(?:[:-]\d+)*|#L\d+(?:-L?\d+)?)$", "", path.rstrip(".:!" if path[1:2] == ":" else ".:!\\"))
+        at = _place(path)
+        if at and _gone(at) and not _cut_wrong(at.rstrip("/\\")):
+            found[path] = None
+    return list(found)
 
 
 def signs(memory, facts: list[dict]) -> dict[int, list[str]]:
@@ -26,10 +87,9 @@ def signs(memory, facts: list[dict]) -> dict[int, list[str]]:
         mine = found.setdefault(fact["fact_id"], [])
         if len(fact["content"]) > memory.longest:
             mine.append(f"{len(fact['content'])} characters: over the {memory.longest} a recall shows whole")
-        if fact["document"] and not Path(fact["document"]).exists():
+        if fact["document"] and _gone(fact["document"]):
             mine.append("its document is gone")
-        mine += [f"not on this computer: {path}" for path in dict.fromkeys(_PATH.findall(fact["content"]))
-                 if not Path(path).exists()]
+        mine += [f"not on this computer: {path}" for path in missing(fact["content"])]
         if memory.provider.semantic_on:
             close = [other for other in alike.near(memory.provider, [fact["content"]], memory.engine_turn, CLOSE)
                      if other != fact["fact_id"] and other in known]
