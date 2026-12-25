@@ -40,6 +40,8 @@ Endpoints:
     POST /pieces                 {queries, k, min_trust} -> the judge's reading of the k (query, fact) pairs closest
                                  by cosine over all the queries (a long message's sentences)
     POST /wide                   {query, ids, k, min_trust} -> explicit search, no adapter
+    POST /standalone             {query, cut, before?, ids?, min_trust?} -> bare-2B standalone logit; when
+                                 score < cut and before/ids are given, also strict readings behind before
 """
 import hashlib
 import itertools
@@ -65,6 +67,7 @@ SVC = Path(__file__).resolve().parent
 sys.path.insert(0, str(SVC))
 from power import full_speed
 from reranker_prompt import pair_prefix
+import standalone
 import wide_judge
 DB = Path(os.environ["SEMANTIC_DB"]).resolve()
 MODEL = Path(os.environ.get("SEMANTIC_MODEL", str(SVC / "models" / "bge-m3")))
@@ -639,6 +642,15 @@ def judge_message(query, ids, k, min_trust, pieces=(), pairs=0, joined=(), other
         return _scored(rows, "strict", dict(zip(read, whole))), len(facts), told
 
 
+def check_standalone(query, cut, before="", ids=(), min_trust=0.3):
+    """Bare-2B standalone reading under LOCK, and strict readings behind *before* (adapter restored) if under *cut*."""
+    with LOCK:
+        val = standalone.score(STATE, query, _JUDGE_HEAD, _JUDGE_TAIL)
+        if before and ids and val < cut:
+            return val, score_ids(f"{before}\n{query}", ids, min_trust)
+        return val, None
+
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"  # verify store identity and send work over the same connection
     disable_nagle_algorithm = True  # an answer goes out as head and body: the second would wait for the first's receipt
@@ -670,7 +682,7 @@ class Handler(BaseHTTPRequestHandler):
                              "error": STATE["error"], "store_id": STORE_ID, "judge": STATE["judge"] is not None,
                              "judge_profile": PROFILE if STATE["judge"] is not None else None,
                              "judge_adapter_sha256": STATE.get("judge_adapter_sha256"),
-                             **wide_judge.health(STATE)})
+                             **wide_judge.health(STATE), **standalone.health(STATE, PROFILE)})
         else:
             self._send(404, {"error": "not found"})
 
@@ -703,6 +715,16 @@ class Handler(BaseHTTPRequestHandler):
                 out, count = rank_and_judge(str(req["query"]), ids, k, float(req["min_trust"]), wide=True)
                 self._send(200, {"facts": out, "pool": count, "judge_profile": STATE["wide_profile"],
                                  "judge_adapter_sha256": None, **wide_judge.health(STATE)})
+            elif self.path == "/standalone":
+                if not standalone.health(STATE, PROFILE)["standalone"]:
+                    return self._send(404, {"error": "no standalone judge"})
+                query, cut = str(req.get("query", "")), float(req.get("cut", 0.0))
+                before, ids = str(req.get("before") or ""), [int(i) for i in req.get("ids") or []]
+                min_trust = float(req.get("min_trust", 0.3))
+                if not math.isfinite(cut) or len(ids) > 32:
+                    return self._send(400, {"error": "invalid standalone request"})
+                val, rows = check_standalone(query, cut, before, ids, min_trust)
+                self._send(200, {"score": val, **({"facts": rows} if rows is not None else {})})
             elif self.path == "/judge":
                 if STATE["judge"] is None:
                     return self._send(404, {"error": "no judge model"})

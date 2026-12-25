@@ -55,7 +55,7 @@ def _subagent(event: dict, agent: str) -> bool:
 
 
 def after_turn(event: dict, data_dir: Path, agent: str) -> dict:
-    """Stop (Codex, ZCode): what the agent said last goes to the service, for the session's next message to be looked up
+    """Stop (Codex, ZCode, Claude Code): what the agent said last goes to the service, for the session's next message to be looked up
     with. Whole or not at all, as the service screens it for credentials. It runs at the end of every turn and starts no
     service. Nothing to add to the turn either way."""
     service, session, reply = client.find(data_dir), event.get("session_id"), event.get("last_assistant_message")
@@ -67,7 +67,7 @@ def after_turn(event: dict, data_dir: Path, agent: str) -> dict:
 
 
 def after_compaction(event: dict, data_dir: Path, agent: str) -> dict:
-    """SessionStart with the source "compact" (Codex, ZCode): the host has put a summary in the place of what the session had
+    """SessionStart with the source "compact" (Codex, ZCode, Claude Code): the host has put a summary in the place of what the session had
     read, with what memory had given it. What its last turns were given goes into the new context. A service that stopped
     meanwhile is started: what a session was given is kept over that, and it would hold it back for turns to come."""
     session = event.get("session_id")

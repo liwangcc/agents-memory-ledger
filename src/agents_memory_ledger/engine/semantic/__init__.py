@@ -20,7 +20,7 @@ from agents_memory_ledger.config import DEFAULT_SIDECAR_URL
 from agents_memory_ledger.host import import_provider_module
 
 from . import approval_text as approval_text
-from . import acting, fact_removal, judged_recall, managed_local, pieces, said_before, sidecar_embeddings, write_gate
+from . import acting, fact_removal, judged_recall, managed_local, pieces, said_before, sidecar_embeddings, standalone, write_gate
 
 logger = logging.getLogger(__name__)
 
@@ -803,8 +803,10 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
         beside = (sentences, answer.get("pieces")), ([text for text, _, _ in joined], answer.get("joined"))
         shown = [*shown, *pieces.added(self, message, shown, fact, fits, identity,
                                        timeout - (time.monotonic() - started), *beside, lately)]
-        back = said_before.doubted(self, query, lambda: said_before.weak(self, whole, rows, words, beside, fact),
-                                   answer.get("near"), identity, min(timeout - (time.monotonic() - started), _JUDGE_TIMEOUT))
+        weakly = lambda: said_before.weak(self, whole, rows, words, beside, fact)
+        budget = lambda: min(timeout - (time.monotonic() - started), _JUDGE_TIMEOUT)
+        back = said_before.doubted(self, query, weakly, answer.get("near"), identity, budget())
+        back |= standalone.doubted(self, query, weakly, read, answer.get("near"), identity, health, budget())
         if back and back.issuperset(whole[:judged_recall.TWO_HOP_SOURCES]):  # what they led to goes with them,
             left = [fid for fid in shown if fid not in extra]                # but for what a sentence finds by itself
             back |= set(extra) - set(pieces.added(self, message, left, fact, fits, identity, 0.0, *beside, lately))

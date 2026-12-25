@@ -1,5 +1,5 @@
-"""Claude Code: the before-turn, before-tool and after-tool hooks in its settings.json; its MCP server is
-registered by the person (the install's next step says how)."""
+"""Claude Code: the before-turn, before-tool, after-tool, end-of-turn and after-compaction hooks in its settings.json;
+its MCP server is registered by the person (the install's next step says how)."""
 from __future__ import annotations
 
 import json
@@ -11,7 +11,7 @@ from pathlib import Path
 from .common import CODEX_HOOK, SERVER, installed, remember, write
 
 
-_CLAUDE_EVENTS = {"UserPromptSubmit": 15, "PreToolUse": 15, "PostToolUse": 8}
+_CLAUDE_EVENTS = {"UserPromptSubmit": 15, "PreToolUse": 15, "PostToolUse": 8, "Stop": 8, "SessionStart": 8}
 
 
 def claude_home(data_dir: Path, given: Path | None = None) -> Path:
@@ -38,7 +38,7 @@ def _claude_settings(home: Path) -> dict:
 def _claude_group(data_dir, event):
     command = shlex.join([Path(sys.executable).as_posix(), "-m", CODEX_HOOK, "--agent", "claude-code",
                           "--data-dir", Path(data_dir).resolve().as_posix()])
-    matcher = {"PostToolUse": "*", "PreToolUse": f"^mcp__{SERVER}__fact_store$"}.get(event)
+    matcher = {"PostToolUse": "*", "PreToolUse": f"^mcp__{SERVER}__fact_store$", "SessionStart": "compact"}.get(event)
     return {**({"matcher": matcher} if matcher else {}),
             "hooks": [{"type": "command", "command": command, "timeout": _CLAUDE_EVENTS[event]}]}
 

@@ -54,8 +54,8 @@
 | `UserPromptSubmit` | Codex、ZCode、Claude Code | **回答前找记忆。** 你发来新消息时，Ledger 查找相关事实，再把命中的内容交给模型。本地查找不消耗对话模型的 token；交给模型的内容计入输入 token。[RTX 4060 笔记本实测](USER-GUIDE.md)召回中位数为 0.79 秒。 | 模型回答前不会通过这个钩子收到记忆。已配置的 MCP 工具仍可主动查。 |
 | `PreToolUse` | Codex、ZCode、Claude Code | 调用 Ledger 工具**之前**，把本次调用的审批模式告诉 Ledger。它不负责召回，也不是一律批准写入。 | Ledger 收不到这次调用的免问信号。需要确认的改写或删除仍走确认流程；如果 Codex 禁止询问，写入可能被拒。 |
 | `PostToolUse` | Codex、ZCode、Claude Code | 工具返回**之后**，检查当前会话先前召回的事实有没有被改过；有变化才把更正交给模型。 | 开头的自动召回仍可正常工作，但模型可能继续用旧值。它还把刚跑完的那一步（工具名和输入的开头）交给服务，把消息没带出来、和这一步有关的事实补给模型，见 [ARCHITECTURE.md](ARCHITECTURE.md) 的「动手时再查」。这个钩子不保存工具结果。 |
-| `Stop` | Codex、ZCode | 一轮结束时，把 agent 最后那句回复交给 Ledger，留给你下一条消息用一次。「第二个吧」「就按你说的改」单独看不出在说什么，和那句回复连起来才查得到该用的事实。 | 这类话找不到相关事实，其余照常。回复只放在服务的内存里，不存库、不写日志、不进上下文；一天没用就清，疑似带凭据的整句不用。这类短话原来不查，现在要多等一次精排（约 0.3 秒）。 |
-| `SessionStart` | Codex、ZCode | 只在客户端压缩完上下文时跑（`compact`）：前面给过的记忆跟着旧内容没了，把最近几条消息用过的再给一次，连同常驻记忆。 | 压缩以后，Ledger 还当模型看得见那些事实，几条消息之内不再给；常驻记忆要等到第 30 条消息。 |
+| `Stop` | Codex、ZCode、Claude Code | 一轮结束时，把 agent 最后那句回复交给 Ledger，留给你下一条消息用一次。「第二个吧」「就按你说的改」单独看不出在说什么，和那句回复连起来才查得到该用的事实。 | 这类话找不到相关事实，其余照常。回复只放在服务的内存里，不存库、不写日志、不进上下文；一天没用就清，疑似带凭据的整句不用。这类短话原来不查，现在要多等一次精排（约 0.3 秒）。 |
+| `SessionStart` | Codex、ZCode、Claude Code | 只在客户端压缩完上下文时跑（`compact`）：前面给过的记忆跟着旧内容没了，把最近几条消息用过的再给一次，连同常驻记忆。 | 压缩以后，Ledger 还当模型看得见那些事实，几条消息之内不再给；常驻记忆要等到第 30 条消息。 |
 
 例如，你发消息时，助手记得“周五交稿”；它运行工具期间，你在另一个客户端把日期改成了周四。`UserPromptSubmit` 负责把“周五”带进来，`PostToolUse` 负责在工具返回后把“已改为周四”告诉它。
 
@@ -476,7 +476,7 @@ HTTP 方式的 MCP 接入是预留能力，没有做。
 
 安装：`agents-memory-ledger agents install claude-code`，然后重新打开 Claude Code。无需配置 MCP 即可使用两项自动功能：提交消息时自动召回；工具返回时收到当前会话已召回事实的更正。
 
-安装器把 `UserPromptSubmit`、`PreToolUse`、`PostToolUse` 合并进当前配置的 `settings.json`，使用 Claude Code 默认的 Bash 命令钩子。配置目录优先取 `--claude-home`、`CLAUDE_CONFIG_DIR`、该库上次登记的位置，最后才是 `~/.claude`。使用隔离配置时请指定对应目录。不会修改权限、代理、模型或 `disableAllHooks`。首次改动前备份原文件；重装不会重复添加本适配器的钩子。
+安装器把 `UserPromptSubmit`、`PreToolUse`、`PostToolUse`、`Stop`、`SessionStart`（`matcher: "compact"`）合并进当前配置的 `settings.json`，使用 Claude Code 默认的 Bash 命令钩子。配置目录优先取 `--claude-home`、`CLAUDE_CONFIG_DIR`、该库上次登记的位置，最后才是 `~/.claude`。使用隔离配置时请指定对应目录。不会修改权限、代理、模型或 `disableAllHooks`。首次改动前备份原文件；重装不会重复添加本适配器的钩子。`Stop` 和 `SessionStart` 复用 `codex_hook`：分别在主线程每轮结束时上报 `last_assistant_message`（子代理带 `agent_id` 跳过），以及在上下文压缩后重新注入近期已给事实和常驻记忆。
 
 Windows Claude Code 2.1.322 的 Auto 模式已通过读取、改写、回读和删除验收。验收记录：2026-12-05，Windows 上的 Claude Code 2.1.322 验收通过。Auto 自动放行了读取、改写和回读，回读结果与新值一致。改写和删除均已验证：Claude 放行后，Ledger 直接执行，审计记录为 `decided_by=host_policy`。
 
@@ -492,6 +492,6 @@ Windows Claude Code 2.1.322 的 Auto 模式已通过读取、改写、回读和�
 
 在 Auto 或 bypassPermissions 模式下，`PreToolUse` 将一次事实改写或删除的调用号和参数登记到本地 Ledger。Claude 自己决定是否放行。工具到达 MCP 后，适配器用 `_meta["claudecode/toolUseId"]` 和实际参数核对，匹配的调用只消费一次授权，日志记为 `host_policy`。普通模式、调用号缺失、参数被改动或授权过期时仍显示 Ledger 写入确认。
 
-- **检查／修复**：`agents-memory-ledger agents list` 分别显示三个事件；`agents-memory-ledger doctor` 指出哪个钩子缺失，`doctor --fix` 可以补回。若提示 `disableAllHooks`，由你决定是否启用，安装器不会代改。
+- **检查／修复**：`agents-memory-ledger agents list` 分别显示五个事件；`agents-memory-ledger doctor` 指出哪个钩子缺失，`doctor --fix` 可以补回。若提示 `disableAllHooks`，由你决定是否启用，安装器不会代改。
 - **需要按需调用记忆工具**：在同一个 Claude 配置环境按安装输出 `next` 的 `claude mcp add --scope user …` 命令单独注册，再用 `claude mcp list` 检查；已有正确注册不必重复添加。
 - **卸载**：`agents-memory-ledger agents remove claude-code`，然后重启。若还要删除手工注册的 MCP，在同一配置环境运行 `claude mcp remove --scope user agents_memory_ledger`。

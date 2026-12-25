@@ -30,12 +30,16 @@ def test_claude_hook_lifecycle(tmp_path, monkeypatch, capsys):
     assert json.loads(path.with_name(path.name + '.agents-memory-ledger.bak').read_bytes()) == initial
     config = json.loads(saved)
     assert config['hooks']['PreToolUse'][0]['matcher'] == '^mcp__agents_memory_ledger__fact_store$'
+    assert config['hooks']['SessionStart'][0]['matcher'] == 'compact'
+    assert 'matcher' not in config['hooks']['Stop'][0]
     del config['hooks']['UserPromptSubmit']
+    del config['hooks']['Stop']
     path.write_text(json.dumps(config), encoding='utf-8')
     checked = doctor.examine(data, tmp_path/'no-codex', tmp_path/'no-hermes', fix=True)
     assert 'claude-code' in checked['repaired'] and not checked['ok']
     assert any('disableAllHooks' in f['message'] for f in checked['findings'])
-    assert cli('remove', 'claude-code')['events'] == dict.fromkeys(('PreToolUse', 'PostToolUse', 'UserPromptSubmit'), 'missing')
+    assert cli('remove', 'claude-code')['events'] == dict.fromkeys(
+        ('PreToolUse', 'PostToolUse', 'UserPromptSubmit', 'Stop', 'SessionStart'), 'missing')
     assert json.loads(path.read_bytes()) == initial
     assert 'claude-code' not in install.installed(data)
 
