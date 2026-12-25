@@ -16,6 +16,7 @@ import os
 import sqlite3
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from socketserver import TCPServer
 
 SEEN = {name: os.environ.get(name, "") for name in (
     "SEMANTIC_DB", "SEMANTIC_STORE_ID", "SEMANTIC_PORT", "SEMANTIC_MODEL", "SEMANTIC_CLIENT_PID", "SEMANTIC_JUDGE_MODEL",
@@ -78,10 +79,17 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
+class Server(ThreadingHTTPServer):
+    def server_bind(self):
+        """As the real one's: without the look-up of the host's name, which on macOS can take half a minute."""
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+
+
 if __name__ == "__main__":
     if os.environ.get("FAKE_SIDECAR_SEEN"):
         with open(os.environ["FAKE_SIDECAR_SEEN"], "w", encoding="utf-8") as file:
             json.dump(SEEN, file)
-    with ThreadingHTTPServer(("127.0.0.1", int(SEEN["SEMANTIC_PORT"])), Handler) as server:
+    with Server(("127.0.0.1", int(SEEN["SEMANTIC_PORT"])), Handler) as server:
         time.sleep(LOAD)
         server.serve_forever()
