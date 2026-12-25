@@ -25,6 +25,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: bash install.sh --check
+      - run: python -c "import socket, time; t = time.time(); print(socket.getfqdn('127.0.0.1'), round(time.time() - t, 1), 's')"
       - run: bash install.sh
       - name: Store a fact and find it, with the model asked too
         run: |
@@ -42,4 +43,7 @@ jobs:
           PY
           agents-memory-ledger agents install antigravity
           agents-memory-ledger doctor || true
+      - name: What the service and the models said
+        if: failure()
+        run: tail -n 60 "$HOME"/.local/share/agents-memory-ledger/logs/*.log "$HOME/Library/Application Support/AgentsMemoryLedger"/logs/*.log || true
       - run: bash install.sh --uninstall && ! test -L "$HOME/.local/bin/agents-memory-ledger"

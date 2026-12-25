@@ -16,6 +16,7 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from socketserver import TCPServer
 from uuid import uuid4
 
 from . import __version__, backup, daily, host, lifecycle, listing, sidecar, tidy, turn_recall
@@ -748,6 +749,11 @@ class _Handler(BaseHTTPRequestHandler):
 class _Server(ThreadingHTTPServer):
     daemon_threads = False  # server_close() waits for the requests being answered
     allow_reuse_address = False
+
+    def server_bind(self) -> None:
+        """Without HTTPServer's own look-up of the host's name, which nothing here uses: on macOS it can take half a minute."""
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
 
 
 def _bind(host_name: str, port) -> _Server:

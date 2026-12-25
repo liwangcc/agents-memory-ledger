@@ -366,3 +366,15 @@ def test_a_fact_that_fell_far_behind_holds_no_place(memory):
     profile, adapter = next(iter(rule.FAR_BEHIND))
     rows = [{"fact_id": n, "cos": 0.6, "rank": n, "strict": s} for n, s in ((0, -2.5), (1, 6.0), (2, 0.2))]
     assert rule.decide(rows, [], set(), True, .55, 2, lambda _: True, profile, judge_adapter_sha256=adapter)[0] == [1, 2]
+
+
+def test_the_service_and_the_sidecar_take_a_port_without_looking_up_the_hosts_name(server, monkeypatch):
+    """macOS can take half a minute over it, and a client waits 30 seconds for the service."""
+    from agents_memory_ledger import service
+
+    def looked_up(*_):
+        raise AssertionError("looked up")
+    monkeypatch.setattr("socket.getfqdn", looked_up)
+    for server in (service._Server, server.Server):
+        with server(("127.0.0.1", 0), None) as bound:
+            assert bound.server_port == bound.socket.getsockname()[1]
