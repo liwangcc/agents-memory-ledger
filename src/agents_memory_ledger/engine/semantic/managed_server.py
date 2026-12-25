@@ -58,6 +58,7 @@ import time
 import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from socketserver import TCPServer
 from unittest import mock
 
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
@@ -695,6 +696,13 @@ def check_standalone(query, cut, before="", ids=(), min_trust=0.3):
         return val, None
 
 
+class Server(ThreadingHTTPServer):
+    def server_bind(self):
+        """As service.py's: without HTTPServer's look-up of the host's name, which on macOS can take half a minute."""
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"  # verify store identity and send work over the same connection
     disable_nagle_algorithm = True  # an answer goes out as head and body: the second would wait for the first's receipt
@@ -845,7 +853,7 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     CACHE.mkdir(parents=True, exist_ok=True)
     log(f"starting on port {PORT}" + ("" if full_speed() else ", slowed by Windows' power throttling"))
-    with ThreadingHTTPServer(("127.0.0.1", PORT), Handler) as srv:
+    with Server(("127.0.0.1", PORT), Handler) as srv:
         import torch.nn.init
         # transformers 5 draws random weights for half-precision layers it has just loaded and throws them away: 7 s
         with mock.patch.object(torch.nn.init, "_no_grad_normal_", lambda tensor, *_, **__: tensor, create=True):
