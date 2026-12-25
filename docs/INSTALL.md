@@ -1,6 +1,6 @@
 # 安装
 
-Windows 是目前完整验证过的宿主平台；Ubuntu（WSL）验证过安装和 `setup`。macOS/MPS 的 Ledger 全链路尚未验收。安装前可选择 [GitHub 源码 ZIP](https://github.com/liwangcc/agents-memory-ledger/archive/refs/heads/main.zip) 或 `git clone https://github.com/liwangcc/agents-memory-ledger.git`。
+Windows 是目前完整验证过的宿主平台；Ubuntu（WSL）上验证过安装、召回和终端确认，各家 Agent 本身没有在 Linux 上逐个试过。macOS 尚未在真机上验收。安装前可选择 [GitHub 源码 ZIP](https://github.com/liwangcc/agents-memory-ledger/archive/refs/heads/main.zip) 或 `git clone https://github.com/liwangcc/agents-memory-ledger.git`。
 
 ## 需要什么
 
@@ -98,18 +98,26 @@ powershell -ExecutionPolicy Bypass -File installers\windows\install.ps1 -Uninsta
 ## macOS 和 Linux
 
 ```bash
-python3 -m venv ~/.local/share/agents-memory-ledger-venv
-~/.local/share/agents-memory-ledger-venv/bin/pip install "<源码目录或 wheel>[mcp]"
-mkdir -p ~/.local/bin        # 新用户的主目录里可能还没有；并确认它在 PATH 里
-ln -s ~/.local/share/agents-memory-ledger-venv/bin/agents-memory-ledger ~/.local/bin/agents-memory-ledger
-agents-memory-ledger setup
+curl -fsSL https://raw.githubusercontent.com/liwangcc/agents-memory-ledger/main/install.sh | bash
+# 要带参数时：… | bash -s -- --hf-mirror
 ```
 
-外部验收在 Ubuntu（WSL）上按这几步装过并跑通了 `setup`；macOS 没有实跑过。
+在克隆下来的仓库里就是 `bash install.sh`。`--check` 只看不装：说出这台机器能用哪一档、要多少磁盘、缺什么。其余参数见 `--help`。
+
+- 程序和模型都在 `~/.local/share/agents-memory-ledger-app`（`--dir` 换地方），命令链到 `~/.local/bin/agents-memory-ledger`。不要 root，不改 shell 的配置文件；这个目录不在 PATH 里时会告诉你加哪一行。
+- 要 Python 3.11 或更新，并且带 `venv`。没有的话装 [uv](https://docs.astral.sh/uv/) 也行，脚本会用它带来的 Python。缺的时候退出码是 3，并打印该跑哪条命令。
+- N 卡算力 ≥ 8.0、显存 ≥ 4 GB 的带上 Instinct 2B 精排，否则只装 BGE-M3：更老的 N 卡在显卡上跑，没有 N 卡的在 CPU 上跑（Apple 芯片也是）。Intel 芯片的 Mac 没有新版 PyTorch，只能按词召回。
+- 中断了就原样再跑一次，下好的不会重下。升级也是再跑一次。`--uninstall` 卸掉程序和模型，事实库不动。
+
+只要程序、不要模型：`bash install.sh --cli-only`。
+
+2026-12-24 在 Ubuntu 24.04（WSL）上用这个脚本实际装过：没有显卡的一档 4 分半（3.8 GB），RTX 3080 上带 Instinct 2B 的一档 7 分钟（只换 PyTorch，2B 底座用的是先前下好的）。
+下载中断再续、两档互换、只升级程序、卸载都试过；用编的事实走过存、召回、压缩以后再给、每周整理、终端确认。macOS 没有在真机上装过，
+由 GitHub 的 macOS 机器在脚本改动时自动装一遍（`.github/workflows/install.yml`）。
 
 数据目录默认是 macOS 的 `~/Library/Application Support/AgentsMemoryLedger`、Linux 的 `~/.local/share/agents-memory-ledger`。
-已知的平台差别：需要批准的写入在这两个系统上没有本地对话框这条退路，Agent 的 MCP 客户端不支持询问时这类写入
-会被拒绝。
+已知的平台差别：Agent 的 MCP 客户端不支持询问时，需要批准的写入在 Windows 上弹本地对话框，在这两个系统上留给你在终端里用
+`agents-memory-ledger approve` 确认。
 
 ## 从源码运行（开发用）
 

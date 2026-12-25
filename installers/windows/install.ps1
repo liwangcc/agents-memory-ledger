@@ -169,6 +169,9 @@ if ($Full) {
         # cu128: the build Instinct 2B was measured with (PyTorch 2.11); its wheels leave out pre-Ampere GPUs, which keep cu124
         $cuda = if ($instinct) { "cu128" } else { "cu124" }
         Write-Output "Installing PyTorch ($cuda) and model runtime packages..."
+        # one of another build goes first: pip would keep it where its version is the higher one
+        $build = & $modelPy -c "import importlib.util as u, importlib.metadata as m; print((m.version('torch').partition('+')[2] or 'cpu') if u.find_spec('torch') else '')"
+        if ($build -and $build -ne $cuda) { & $modelPy -m pip uninstall --quiet --yes torch }
         & $modelPy -m pip install --upgrade --disable-pip-version-check torch --index-url "https://download.pytorch.org/whl/$cuda"
     } else {
         Write-Output "Installing PyTorch (CPU) and model runtime packages..."
@@ -190,18 +193,25 @@ if ($Full) {
             $env:HF_ENDPOINT = "https://hf-mirror.com"
             Write-Output "Using Hugging Face mirror: $($env:HF_ENDPOINT)"
         }
-        if (-not (Test-Path -LiteralPath (Join-Path $bgeDir "config.json"))) {
+        # Each file is put there once it is complete. hf says that it is done, and exits with 0, also where it could not
+        # connect and found some files there: so the files are looked at, before and after
+        function Test-Whole([string]$Dir, [string[]]$Files) {
+            -not ($Files | Where-Object { -not (Test-Path -LiteralPath (Join-Path $Dir $_)) })
+        }
+        $bgeFiles = "config.json", "modules.json", "1_Pooling\config.json", "tokenizer.json", "sentencepiece.bpe.model", "pytorch_model.bin"
+        $instinctFiles = "config.json", "tokenizer.json", "tokenizer_config.json", "model.safetensors.index.json", "model.safetensors-00001-of-00001.safetensors"
+        if (-not (Test-Whole $bgeDir $bgeFiles)) {
             Write-Output "Downloading BAAI/bge-m3 into $bgeDir..."
-            & $hfExe download BAAI/bge-m3 --local-dir $bgeDir
-            if ($LASTEXITCODE -ne 0) { throw "Failed to download BAAI/bge-m3. Retry with -HfMirror if Hugging Face is unreachable." }
+            & $hfExe download BAAI/bge-m3 --local-dir $bgeDir --exclude "onnx/*" --exclude "imgs/*"
+            if ($LASTEXITCODE -ne 0 -or -not (Test-Whole $bgeDir $bgeFiles)) { throw "Failed to download BAAI/bge-m3. Retry with -HfMirror if Hugging Face is unreachable." }
         } else {
             Write-Output "Reusing existing BGE-M3 directory: $bgeDir"
         }
         if ($instinct) {
-            if (-not (Test-Path -LiteralPath (Join-Path $instinctDir "config.json"))) {
+            if (-not (Test-Whole $instinctDir $instinctFiles)) {
                 Write-Output "Downloading pinned srpone/zoowork-instinct-reranker-2b ($instinctRevision) into $instinctDir..."
                 & $hfExe download srpone/zoowork-instinct-reranker-2b --revision $instinctRevision --local-dir $instinctDir
-                if ($LASTEXITCODE -ne 0) { throw "Failed to download srpone/zoowork-instinct-reranker-2b. Retry with -HfMirror if Hugging Face is unreachable." }
+                if ($LASTEXITCODE -ne 0 -or -not (Test-Whole $instinctDir $instinctFiles)) { throw "Failed to download srpone/zoowork-instinct-reranker-2b. Retry with -HfMirror if Hugging Face is unreachable." }
             } else {
                 Write-Output "Reusing existing Instinct 2B directory: $instinctDir"
             }

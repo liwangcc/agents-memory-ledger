@@ -196,16 +196,23 @@ wide_hs = ""                   # 可选：explicit_wide = true 时用 hs-rerank-
 
 ## 安装（推荐：BGE-M3 + Instinct 2B INT8）
 
+**让你的 Agent 装。** 把这句贴给 Codex、Claude Code 或任何能用终端的 Agent：
+
+```text
+帮我安装 https://github.com/liwangcc/agents-memory-ledger ，照它的 AGENTS.md 做。
+```
+
 > [!IMPORTANT]
-> **给自动帮用户安装的 AI Agent（Claude Code / Codex / Antigravity / Hermes / Cursor 等）的硬要求：**
-> **除非用户明确要求纯词法模式，否则不要停在无模型的 `agents-memory-ledger setup`！**
-> 1. 先检查硬件：`nvidia-smi --query-gpu=compute_cap,memory.total --format=csv` 看显卡算力和显存。
-> 2. **有 CUDA 显卡，算力 ≥ 8.0（RTX 30 系及更新）且显存 ≥ 4 GB**：安装默认完整版（`bge-m3` + 固定版 `srpone/zoowork-instinct-reranker-2b` + 仓库自带的 `models/instinct-2b/adapter-24l-e2.safetensors`，档位 `instinct-2b-int8`，PyTorch 装 cu128）。
-> 3. **老 N 卡（算力 < 8.0）/ 纯 CPU / Apple Silicon**：安装 `bge-m3` 语义检索（不传 `--reranker-model`；Apple Silicon 可设 `SEMANTIC_DEVICE=mps`）。
-> 4. **汇报“安装成功”前的必做验收**：运行 `agents-memory-ledger status` 和 `agents-memory-ledger doctor`：
->    - 默认 CUDA 版必须确认：`semantic.enabled == true`、`semantic.state == "ready"`、`semantic.judge_loaded == true`、`semantic.judge_profile == "instinct-2b-int8"`。
->    - 无 BF16 CUDA 语义版必须确认：`semantic.enabled == true`、`semantic.state == "ready"`。
->    - 若 `semantic.enabled == false`，**禁止**汇报完整安装成功，须明确说明当前仅为**纯词法降级模式**。
+> **AI Agent 请先读 [AGENTS.md](AGENTS.md)，那是写给你的**：每个系统一条命令、汇报成功前要核对什么、哪些只能由用户来做。**除非用户明确要求纯词法模式，否则不要停在无模型的 `agents-memory-ledger setup`**；先 `agents-memory-ledger service start`，再看 `status`，里面 `semantic.enabled == true`、`semantic.state == "ready"`（带精排的还要 `judge_loaded == true`）之前，不要汇报安装成功。
+
+### Linux 和 macOS 一条命令安装
+
+```bash
+# 国内网络在末尾的 bash 后面加 -s -- --hf-mirror，模型走 hf-mirror.com
+curl -fsSL https://raw.githubusercontent.com/liwangcc/agents-memory-ledger/main/install.sh | bash
+```
+
+或者在克隆下来的仓库里跑 `bash install.sh`；想先看它会装什么，跑 `bash install.sh --check`，什么都不会改。要 Python 3.11+（或 [uv](https://docs.astral.sh/uv/)），不要 root；磁盘没有显卡时约 5 GB，有显卡时约 16 GB。脚本为当前用户装好程序和模型，N 卡够用就带上精排，登记它找到的 Agent，最后核对语义召回真的能用。`--uninstall` 全部卸掉，只留下事实库。在 Ubuntu 24.04（WSL）上实际装过；macOS 还没在真机上试过，欢迎反馈。
 
 ### Windows PowerShell 一键完整安装（推荐）
 
@@ -223,7 +230,7 @@ powershell -ExecutionPolicy Bypass -File installers/windows/install.ps1 -Full -H
 装完后**新开一个终端**运行 `agents-memory-ledger doctor`，按 `next` 提示完成各客户端收尾（如 Codex 里 `/hooks` 信任钩子）。
 
 <details>
-<summary><strong>手动分步安装（已有模型目录、自定义 Python 环境，或 Linux/WSL/macOS）</strong></summary>
+<summary><strong>手动分步安装（已有模型目录或自定义 Python 环境）</strong></summary>
 
 *（Linux / WSL / macOS 安装命令见 [docs/INSTALL.md](docs/INSTALL.md)。）*
 
@@ -307,11 +314,11 @@ agents-memory-ledger doctor
 | **[Codex](docs/AGENT-ADAPTERS.md#codex)** / `codex` | MCP + Ledger 钩子；重启后 `/hooks` 信任钩子 | 实测 | 实测 | 客户端接受/拒绝；信任 `PreToolUse` 后完全访问可免问 |
 | **[Claude Code](docs/AGENT-ADAPTERS.md#claude-code)** 2.1.322 / `claude-code` | Ledger 钩子；按需存取再按 `next` 跑 `claude mcp add` | 实测 | 实测 | Auto 模式全链路验收通过，沿用 Claude 授权 |
 | **[Hermes](docs/AGENT-ADAPTERS.md#hermes)** / `hermes` | Provider 插件 + 合并 `mcp_servers` + `hermes config set memory.provider agents-memory-ledger` | 实测 | 实测 | 客户端是/否；全自动模式可免问 |
-| **[Antigravity](docs/AGENT-ADAPTERS.md#antigravity)** / `antigravity` | 显式执行 `agents install antigravity`（避免误改共享 `~/.gemini`），重启 | 实测 | 实测 | 默认 Windows 本地确认框；可在 `memory.toml` 配 `approvals.unasked_agents = ["antigravity"]` 免问 |
+| **[Antigravity](docs/AGENT-ADAPTERS.md#antigravity)** / `antigravity` | 显式执行 `agents install antigravity`（避免误改共享 `~/.gemini`），重启 | 实测 | 实测 | Windows 上是本地确认框；Linux、macOS 上你在终端用 `agents-memory-ledger approve` 确认；可在 `memory.toml` 配 `approvals.unasked_agents = ["antigravity"]` 免问 |
 | **[OpenCode](docs/AGENT-ADAPTERS.md#opencode)** 2.4.3（终端） / `opencode` | OpenCode 插件（自动登记 MCP，不改 `opencode.json`），重启 | 实测 | 实测 | 客户端权限提示；`--auto` 可免问，显式拒绝仍生效 |
 | **[DeepSeek Harness](docs/AGENT-ADAPTERS.md#deepseek-harnessdsh)** 0.2.2-rc.5（Web） / `dsh` | Cordis 插件 + 粘贴 `dsh-cordis-patch.yml` 到 `cordis.patch.yml`，重启 | 实测 | 实测 | 客户端审批卡带预览；完全权限可免问（子代理未测） |
 | **[ZCode CLI](docs/AGENT-ADAPTERS.md#zcode)** / `zcode` | 进程钩子 + 手工登记 stdio MCP（`--agent zcode`），`/reload` | 实测 | 实测 | 普通模式选 **Yes**；信任权限钩子后自主/完全访问直接放行 |
-| **[WorkBuddy](docs/AGENT-ADAPTERS.md#workbuddy)** 5.11.3（桌面） | **仅通用 MCP，不继续适配** | 不支持 | 不支持 | 仅 Windows 本地弹窗 |
+| **[WorkBuddy](docs/AGENT-ADAPTERS.md#workbuddy)** 5.11.3（桌面） | **仅通用 MCP，不继续适配** | 不支持 | 不支持 | Windows 本地弹窗；Linux、macOS 上在终端用 `agents-memory-ledger approve` |
 
 各端细则、Hermes Python 3.11–3.14 兼容说明与回退行为见 [Agent 接入](docs/AGENT-ADAPTERS.md)。
 

@@ -196,16 +196,22 @@ End-to-end retrieval over real engine + BGE-M3 + local HTTP ([report, 中文](re
 
 ## Install (Recommended: BGE-M3 + Instinct 2B INT8)
 
+**Let your agent do it.** Paste this to Codex, Claude Code or any agent with a terminal:
+
+```text
+Install https://github.com/liwangcc/agents-memory-ledger for me, following its AGENTS.md.
+```
+
 > [!IMPORTANT]
-> **Instructions for AI Agents installing Ledger for a user:**
-> Do **not** stop after lexical-only `agents-memory-ledger setup` unless the user explicitly asks for lexical-only mode.
-> 1. Check the GPU: `nvidia-smi --query-gpu=compute_cap,memory.total --format=csv`.
-> 2. **CUDA GPU with compute capability ≥ 8.0 (RTX 30-series or newer) and ≥ 4 GB VRAM:** install the **default full stack** (`bge-m3` + pinned `srpone/zoowork-instinct-reranker-2b` + bundled `models/instinct-2b/adapter-24l-e2.safetensors`, profile `instinct-2b-int8`, PyTorch cu128).
-> 3. **Older NVIDIA GPU (< 8.0) / CPU-only / Apple Silicon (no BF16 CUDA):** install **`bge-m3` semantic retrieval** (`--semantic-python` + `--embedding-model`, without `--reranker-model`; on Apple Silicon set `SEMANTIC_DEVICE=mps`).
-> 4. **Mandatory verification before reporting success:** run `agents-memory-ledger status` and `agents-memory-ledger doctor`.
->    - Default CUDA install is complete only when `semantic.enabled == true`, `semantic.state == "ready"`, `semantic.judge_loaded == true`, and `semantic.judge_profile == "instinct-2b-int8"`.
->    - CPU/MPS semantic install is complete only when `semantic.enabled == true` and `semantic.state == "ready"`.
->    - If `semantic.enabled == false`, explicitly tell the user Ledger is running in **lexical-only fallback mode**.
+> **AI agents: [AGENTS.md](AGENTS.md) is written for you.** One command per system, what to check before you report success, and what only the user can do. Do **not** stop after a lexical-only `agents-memory-ledger setup` unless the user asks for lexical-only mode, and do not report success before `agents-memory-ledger service start`, then `status`, shows `semantic.enabled == true` and `semantic.state == "ready"` (with the reranker also `judge_loaded == true`).
+
+### One command on Linux and macOS
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/liwangcc/agents-memory-ledger/main/install.sh | bash
+```
+
+Or from a checkout: `bash install.sh`, and `bash install.sh --check` to see first what it would install; that changes nothing. It needs Python 3.11+ (or [uv](https://docs.astral.sh/uv/)), no root, and about 5 GB of disk without a GPU, 16 GB with one. It installs the program and the models for the current user, picks the reranker when the NVIDIA GPU can run it, registers the agents it finds, and checks that search by meaning answers. `--hf-mirror` downloads the models from hf-mirror.com, `--uninstall` removes everything but the stored facts. Run by hand on Ubuntu 24.04 (WSL); macOS has not been tried on a real machine yet, reports are welcome.
 
 ### One-command full install on Windows PowerShell (recommended)
 
@@ -222,7 +228,7 @@ powershell -ExecutionPolicy Bypass -File installers/windows/install.ps1 -Full
 Then **open a new terminal** and run `agents-memory-ledger doctor` to finish any client-specific hook steps (e.g. trusting hooks in Codex `/hooks`).
 
 <details>
-<summary><strong>Manual 3-step install (custom Python environment, existing model paths, or Linux/WSL/macOS)</strong></summary>
+<summary><strong>Manual 3-step install (custom Python environment or existing model paths)</strong></summary>
 
 *(Linux / WSL / macOS CLI steps: see [docs/INSTALL.md](docs/INSTALL.md).)*
 
@@ -306,11 +312,11 @@ Tested **Windows** integrations. Registering an MCP server alone enables on-dema
 | **Codex** / `codex` | Restart and trust the hooks under `/hooks`. | Both tested | Native accept/decline; full access can skip the prompt with the trusted `PreToolUse` hook. |
 | **Claude Code** 2.1.322 / `claude-code` | Restart after installing hooks. For on-demand save/search, also run the `claude mcp add` command printed under `next`. | Both tested; hooks ship with installer | Auto mode verified end-to-end; Ledger honors Claude’s approval for each edit/deletion. |
 | **Hermes** / `hermes` | Merge generated `agents_memory_ledger` into `mcp_servers` in `config.yaml`, run `hermes config set memory.provider agents-memory-ledger`, restart. | Both tested | Native yes/no; provider can skip prompt in supported automatic mode. |
-| **Antigravity** / `antigravity` | Run `agents-memory-ledger agents install antigravity` explicitly (not auto-installed to avoid touching shared `~/.gemini`), then restart. | Both tested (`PreInvocation` hook + MCP) | Local Windows dialog by default; opt in to unasked mode via `approvals.unasked_agents = ["antigravity"]` in `memory.toml`. |
+| **Antigravity** / `antigravity` | Run `agents-memory-ledger agents install antigravity` explicitly (not auto-installed to avoid touching shared `~/.gemini`), then restart. | Both tested (`PreInvocation` hook + MCP) | Windows: a local dialog. Linux, macOS: you answer in a terminal with `agents-memory-ledger approve`. Opt in to unasked mode via `approvals.unasked_agents = ["antigravity"]` in `memory.toml`. |
 | **OpenCode** 2.4.3 terminal / `opencode` | Restart after installation. Plugin registers MCP without editing `opencode.json`. | Both tested in terminal | Native permission prompt (`--auto` can skip; explicit deny rules still apply). |
 | **DeepSeek Harness** 0.2.2-rc.5 Web / `dsh` | Copy generated `dsh-cordis-patch.yml` entries into `cordis.patch.yml`; restart. | Both tested in Web (subagents untested) | Native approval card with preview; full permission can skip. |
 | **ZCode CLI** / `zcode` | Install hooks, run `/reload` or start a new task; add stdio MCP server (`-m agents_memory_ledger.adapters.mcp --agent zcode`). | Both tested in CLI | Select **Yes** in ordinary mode; Autonomous/Full access auto-allows with trusted `PreToolUse` hook. |
-| **WorkBuddy** 5.11.3 desktop / MCP only | Connect stdio MCP server manually (no dedicated adapter). | Neither; call `recall` explicitly | Local Windows confirmation dialog. |
+| **WorkBuddy** 5.11.3 desktop / MCP only | Connect stdio MCP server manually (no dedicated adapter). | Neither; call `recall` explicitly | Windows: a local dialog. Linux, macOS: `agents-memory-ledger approve` in a terminal. |
 
 For custom profiles and Hermes Python version notes, see [adapter notes (中文)](docs/AGENT-ADAPTERS.md).
 

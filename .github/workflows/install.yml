@@ -1,0 +1,45 @@
+name: Install
+
+# install.sh for real, downloads and all, on a machine that has nothing of it yet: when it changes, or by hand
+on:
+  push:
+    paths: [install.sh, .github/workflows/install.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: bash install.sh --check
+      - run: bash install.sh
+      - name: Store a fact and find it by meaning
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          agents-memory-ledger status
+          "$HOME/.local/share/agents-memory-ledger-app/venv/bin/python" - <<'PY'
+          from agents_memory_ledger import client
+          from agents_memory_ledger.config import default_data_dir
+          service = client.ensure(default_data_dir())
+          added = client.call(service, "POST", "/v1/tools/call", {"tool": "fact_store", "session_id": "s", "args": {
+              "action": "add", "title": "Umbrella", "content": "The red umbrella hangs in the hallway cupboard.", "origin": "said"}}, agent="codex")
+          found = client.call(service, "POST", "/v1/recall", {"prompt": "\u96e8\u4f1e\u653e\u5728\u54ea\u91cc\uff1f", "session_id": "r", "source": "explicit", "wait": 20}, agent="codex", timeout=40)
+          print(added, found)
+          assert "hallway" in found[1]["context"], "asked in another language, the fact was not found"
+          PY
+          agents-memory-ledger agents install antigravity
+          agents-memory-ledger doctor || true
+      - run: bash install.sh --uninstall && ! test -L "$HOME/.local/bin/agents-memory-ledger"
