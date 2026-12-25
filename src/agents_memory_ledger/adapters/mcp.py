@@ -23,12 +23,13 @@ from mcp.server.request_state import RequestStateBoundary, RequestStateSecurity
 from mcp.server.stdio import stdio_server
 from mcp_types.version import MODERN_PROTOCOL_VERSIONS
 
-from .. import __version__, client, lifecycle
+from .. import __version__, approve, client, lifecycle
 from .. import config as settings
 from . import approvals, whole
 from .approvals import APPROVE, CONFIRM_FORM
 
 LOG = logging.getLogger("agents_memory_ledger.mcp")
+DIALOG = os.name == "nt"  # whether local_dialog can ask for a client that cannot; elsewhere the person answers in a terminal
 APPROVAL_TIMEOUT = 90  # seconds a person has in the client's prompt; keep the client's tool timeout above it
 HOOK, RECALL, STATUS = "prefetch_for_prompt", "recall", "memory_status"
 AFTER_TOOL = "updates_after_tool"  # Codex's PostToolUse hook: a change to a fact the turn was given, told mid-turn
@@ -129,7 +130,7 @@ async def confirm(context, prompt: str, form: dict = CONFIRM_FORM) -> bool:
     with anyio.move_on_after(APPROVAL_TIMEOUT):
         if asks_by_form(context):
             return approved(await session.elicit_form(prompt, form, related_request_id=context.request_id), form)
-        if os.name == "nt":  # a client that cannot ask: a local dialog of this server's own
+        if DIALOG:  # a client that cannot ask: a local dialog of this server's own
             result = await anyio.run_process([sys.executable, "-m", "agents_memory_ledger.adapters.mcp", "--confirm"],
                                              input=prompt.encode("utf-8"), check=False)
             return result.returncode == 0 and result.stdout == b"approved"
@@ -275,9 +276,20 @@ class Bridge:
                     return types.InputRequiredResult(request_state=preview["approval_token"], input_requests={
                         APPROVE: types.ElicitRequest(params=types.ElicitRequestFormParams(
                             message=prompt, requested_schema=self.host.form))})
+                if not (DIALOG or asks_by_form(context)):
+                    return await self.leave(preview["approval_token"])
                 return await self.execute(preview["approval_token"], await confirm(context, prompt, self.host.form))
             status, answer = await self.ask("POST", "/v1/tools/call", call)  # no longer asks: an ordinary call
         return answered(status, answer)
+
+    async def leave(self, approval_token: str) -> types.CallToolResult:
+        status, left = await self.ask("POST", "/v1/approvals/leave", {"approval_token": approval_token})
+        if status != 200:
+            return output({"error": _NOT_APPROVED}, error=True)
+        return output({"status": "waiting_for_user", "message":
+                       f"Not done yet: this needs the user's approval, and this client cannot ask for it. Tell them to run "
+                       f"`{approve.command(self.session.data_dir)}` in a terminal of their own within {left['seconds'] // 60} "
+                       "minutes; it shows the change and asks. Never run it for them, and do not send this call again."})
 
     async def execute(self, approval_token: str, approve: bool, decided_by: str = "user") -> types.CallToolResult:
         if not approve:

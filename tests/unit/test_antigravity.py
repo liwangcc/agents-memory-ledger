@@ -41,7 +41,7 @@ def test_the_hook_recalls_once_per_user_message_and_tells_of_changes_after_a_too
     assert antigravity.answer({**turn, "lastUserInput": "  "}, tmp_path, "antigravity") == {}
 
 
-def test_antigravity_install_status_repair_and_remove(tmp_path, capsys):
+def test_antigravity_install_status_repair_and_remove(tmp_path, capsys, monkeypatch):
     home, data = tmp_path / "gemini-config", tmp_path / "data"
     home.mkdir()
     (home / "mcp_config.json").write_text(json.dumps({"mcpServers": {"other": {"command": "x"}}}), encoding="utf-8")
@@ -72,6 +72,15 @@ def test_antigravity_install_status_repair_and_remove(tmp_path, capsys):
     assert "antigravity" not in install.installed(data)
     with pytest.raises(ValueError):  # a command line its hook would run split at the space
         install.antigravity_entries(tmp_path / "with space")
+    # the default one has a space on macOS (Application Support): the hook is not told it, and finds it
+    monkeypatch.setattr("agents_memory_ledger.adapters.hosts.antigravity.default_data_dir", lambda: tmp_path / "with space")
+    monkeypatch.delenv("AGENTS_MEMORY_LEDGER_DIR", raising=False)
+    server, hook = install.antigravity_entries(tmp_path / "with space")
+    assert hook["PreInvocation"][0]["command"].endswith(" --agent antigravity") and server["args"][-1] == str(tmp_path / "with space")
+    monkeypatch.setenv("AGENTS_MEMORY_LEDGER_DIR", str(tmp_path / "with space"))  # known to this shell alone
+    with pytest.raises(ValueError):
+        install.antigravity_entries(tmp_path / "with space")
+    monkeypatch.delenv("AGENTS_MEMORY_LEDGER_DIR")
 
     assert main(["agents", "install", "antigravity", "--antigravity-home", str(home), "--data-dir", str(data)]) == 0
     capsys.readouterr()

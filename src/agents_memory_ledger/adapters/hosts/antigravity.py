@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
+from ...config import ENV_DIR, default_data_dir
 from .common import PLUGIN, SERVER, UNQUOTED, read, remember, write
 
 
@@ -19,13 +21,18 @@ def antigravity_home(given: Path | None = None) -> Path:
 
 def antigravity_entries(data_dir: Path) -> tuple[dict, dict]:
     """Our server in mcp_config.json and our entry in hooks.json. Antigravity runs the hook's command line as written:
-    a path with a space or a shell character is refused rather than quoted for a shell not known here."""
-    if UNQUOTED.search(f"{sys.executable}{data_dir}"):
+    a path with a space or a shell character is refused rather than quoted for a shell not known here. The default data
+    directory, which has a space on macOS, needs no naming: the hook finds it itself."""
+    named = f" --data-dir {data_dir}"
+    if (UNQUOTED.search(str(data_dir)) and not os.environ.get(ENV_DIR)  # which Antigravity may not be started with
+            and Path(data_dir).resolve() == default_data_dir().resolve()):
+        named = ""
+    if UNQUOTED.search(f"{sys.executable}{named.removeprefix(' --data-dir ')}"):
         raise ValueError(f"{sys.executable} or {data_dir} holds a space or a shell character, which Antigravity's "
                          "command hook cannot be given as written: install to paths without them")
     server = {"command": sys.executable,
               "args": ["-m", "agents_memory_ledger.adapters.mcp", "--agent", "antigravity", "--data-dir", str(data_dir)]}
-    command = f"{sys.executable} -m agents_memory_ledger.adapters.antigravity --agent antigravity --data-dir {data_dir}"
+    command = f"{sys.executable} -m agents_memory_ledger.adapters.antigravity --agent antigravity{named}"
     return server, {"PreInvocation": [{"type": "command", "command": command, "timeout": 10}]}
 
 
@@ -53,8 +60,9 @@ def install_antigravity(data_dir: Path, home: Path) -> dict:
     return {**antigravity_status(data_dir, home),
             "next": "Restart Antigravity once; a later version of this program needs no restart.",
             "approvals": "Antigravity asks by no form and does not say its permission mode: a rewrite or deletion is "
-                         "asked about in this program's own dialog, unless approvals.unasked_agents in memory.toml "
-                         "lists antigravity."}
+                         + ("asked about in this program's own dialog" if os.name == "nt" else
+                            "left for you to answer with `agents-memory-ledger approve` in a terminal")
+                         + ", unless approvals.unasked_agents in memory.toml lists antigravity."}
 
 
 def remove_antigravity(data_dir: Path, home: Path) -> dict:

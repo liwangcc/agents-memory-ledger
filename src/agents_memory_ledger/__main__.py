@@ -1,6 +1,7 @@
 """agents-memory-ledger: first setup and migration, the service of a data directory (start, stop, status, config, logs,
 ui), the adapters of Codex, Hermes, OpenCode, ZCode and DeepSeek Harness (agents), the doctor, a recall test, and the
-stats, backup and restore of a fact store file; and the daily review of what the user said to their agents (daily).
+stats, backup and restore of a fact store file; the daily review of what the user said to their agents (daily); and the
+user's answer to a change an agent could not put to them (approve).
 
 Every command prints JSON. Exit codes: 0 done, 1 failed ({"error": ...} on stderr), 2 wrong usage,
 3 `service run` found another instance already serving the data directory, 4 `doctor` found errors, or `setup`
@@ -89,6 +90,12 @@ def _config(options) -> dict:
     return {"data_dir": str(data_dir), "file": str(path), "file_exists": path.is_file(), "values": config.values,
             "warnings": config.warnings,
             **({"written": written, "restart_required": bool(lifecycle.running(data_dir))} if written else {})}
+
+
+def _approve(options) -> dict:
+    from . import approve
+
+    return approve.ask(_dir(options))
 
 
 def _logs(options) -> dict:
@@ -248,6 +255,9 @@ def main(argv: list[str] | None = None) -> int:
                          help="write one setting into memory.toml, e.g. --set recall.semantic_timeout_ms 3000; "
                               "a running service takes it at its next start")
     command.set_defaults(run=_config)
+    command = commands.add_parser("approve", parents=[where], help="for you, not for an agent: the changes your agents asked "
+                                                                   "for and could not put to you, one by one")
+    command.set_defaults(run=_approve)
     command = commands.add_parser("logs", parents=[where], help="the last lines of the service log")
     command.add_argument("-n", "--lines", type=int, default=50)
     command.set_defaults(run=_logs)

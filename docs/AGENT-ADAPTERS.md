@@ -14,7 +14,7 @@
 |---|---|---|
 | 读写记忆 | 能登记本地 STDIO MCP 服务器，或能装原生插件 | 接不了 |
 | 每轮自动召回 | 「用户消息提交前」的钩子，并且钩子能往上下文里加内容。宿主再说得清这一轮是不是一个人新发的消息，就能只为人发的召回 | 只能靠模型自己调用 `recall` 工具，不保证每轮发生；说不清时按 `recall.unverified_turns`（默认照常召回） |
-| 写入确认 | MCP 客户端支持向用户询问（elicitation），或原生的批准界面 | Windows 上退回本地对话框；其他系统上需要确认的写入被拒绝 |
+| 写入确认 | MCP 客户端支持向用户询问（elicitation），或原生的批准界面 | Windows 上退回本地对话框；其他系统上留给用户在终端里用 `agents-memory-ledger approve` 确认 |
 
 各端的表单、提示歧义及完全访问行为见下表。这些是审批体验差异，不是记忆增删改查的可用性差异。
 
@@ -366,7 +366,7 @@ agents-memory-ledger agents install dsh    # --dsh-home 指定 dsh 的主目录�
   - 预览时不用确认、执行时却要确认了（或者预览没得到回答），插件不执行，告诉模型重新提出这次改动。没有审批服务时一律拒绝，和 dsh
     自己对待要确认的调用一样；dsh 的基础包都带审批服务。
 - **服务没在运行时**：插件连不上服务（被停掉或崩溃）时，这次调用交给适配器，由它拉起服务并执行：这一次按 dsh 最近的会话算，要确认
-  时由适配器自己问（Windows 上是本地对话框，其他系统上不执行），不会不问就执行。服务起来之后，调用又由插件按会话执行。不属于哪个
+  时由适配器自己问（Windows 上是本地对话框，其他系统上留给用户用 `agents-memory-ledger approve` 确认），不会不问就执行。服务起来之后，调用又由插件按会话执行。不属于哪个
   Agent 的调用（没有会话号）也交给适配器。
 - dsh 的 MCP 客户端会清掉名字含 `KEY`、`TOKEN`、`SECRET`、`PASSWORD` 和 `DSH_` 的环境变量，适配器靠 `--data-dir` 找数据目录，
   不受影响。
@@ -390,7 +390,7 @@ Antigravity 的实测限制，钩子都已处理：
 - **后台任务结束时不重复召回。** 这时 Antigravity 也会以 `invocationNum` 0 调用钩子，`lastUserInput` 还是上一条用户消息。钩子用这条消息的哈希作为 `turn_id`，同一个轮次服务只召回一次。代价是同一句话连续发两次时，第二次不召回。
 - **写入时用 JSON 文本传 `expect`。** Antigravity 的 `call_mcp_tool` 经由一个字符串传递 ID 和修订号，避免依赖嵌套对象的动态键。比如刚读到 #42 的 `rev` 为 7，传 `"expect":"{\"42\":7}"`。批量操作把各条记录放在同一个映射里。适配器仍接受缓存旧定义的客户端发来的对象。升级后重新连接 MCP 或重启 Antigravity，确认 `fact_store` 的 `expect` 显示为 `string`。其他客户端继续用对象。
 - **工具参数里的整数可能变成浮点数**（经过 protobuf Struct）。MCP 适配器只还原精确范围内的整值浮点数。版本仍由服务逐条核对，冲突时重读记录再决定怎么写。
-- **没有表单确认，也不报告权限模式。** 改写和删除由 Ledger 弹 Windows 本地对话框确认。要在 Antigravity 里不问就改、删，在 `memory.toml` 的 `[approvals]` 下写 `unasked_agents = ["antigravity"]`，重启服务后生效。这一项连永久删除也一并放行。
+- **没有表单确认，也不报告权限模式。** Windows 上，改写和删除由 Ledger 弹本地对话框确认。Linux 和 macOS 上没有对话框：Agent 会收到「还没执行，请用户在终端里跑 `agents-memory-ledger approve`」，你在那里看到改动的内容，按 y 才执行，10 分钟内有效（`approvals.token_seconds`）；没有终端时这个命令会拒绝，Agent 顺手代跑多半跑不成；但这不是安全边界，能自己开伪终端的程序拦不住，靠的是告诉 Agent 不要代跑。要在 Antigravity 里不问就改、删，在 `memory.toml` 的 `[approvals]` 下写 `unasked_agents = ["antigravity"]`，重启服务后生效。这一项连永久删除也一并放行。
 
 检查和卸载：`agents-memory-ledger agents list` 显示两项各自的状态；`doctor` 发现缺失或被改动会报错，`doctor --fix` 可以补回。`agents-memory-ledger agents remove antigravity` 只拿掉这两项，然后重启 Antigravity。
 

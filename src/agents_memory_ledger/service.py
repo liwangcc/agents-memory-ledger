@@ -102,6 +102,8 @@ class Service:
             ("POST", r"/v1/daily/list", self._list),
             ("POST", r"/v1/tools/call", self._call),
             ("POST", r"/v1/approvals/preview", self._preview), ("POST", r"/v1/approvals/execute", self._execute),
+            ("POST", r"/v1/approvals/leave", self._leave), ("GET", r"/v1/approvals/left", self._left),
+            ("POST", r"/v1/approvals/decide", self._decide),
             ("POST", r"/v1/sessions/unattended", self._unattended_report),
             ("POST", r"/v1/approvals/grant(?:/(?P<call_id>[A-Za-z0-9_.:-]{1,128}))?", self._grant),
             ("POST", r"/v1/service/stop", self._stop),
@@ -241,7 +243,8 @@ class Service:
                     del self.approvals[token]
             self._expire_modes(now)
             self.replies.expire(now), self.late.expire(now), self.memory.acting.expire(now)
-            return not self._in_flight and not self.clients and now - self._active >= life["idle_seconds"]
+            waiting = any(one.get("left") for one in self.approvals.values())  # the person may close the agent to answer
+            return not (self._in_flight or self.clients or waiting) and now - self._active >= life["idle_seconds"]
 
     def _expire_modes(self, now: float) -> None:
         self._unattended = {k: t for k, t in self._unattended.items() if now - t < UNATTENDED_SECONDS}
@@ -602,6 +605,44 @@ class Service:
                  approval["args"].get("action"), _log_agent(request["agent"]), decided_by)
         return self._ran(self.memory.call(approval["tool"], approval["args"], approval["directive"],
                                           agent=request["agent"], session_id=approval["session"]))
+
+    def _leave(self, request: dict) -> dict:
+        """Keep a previewed call for the person to answer in a terminal (approve.py): its client can ask them nothing."""
+        self._need(request, "agent", "instance")
+        token = self._text(request["data"], "approval_token", 128)
+        with self._guard:
+            asked = self.approvals.get(token)
+            if asked is None or (asked["agent"], asked["instance"]) != (request["agent"], request["instance"]):
+                raise Refused("approval_invalid", "This approval is unknown, used, expired or another client's.")
+            left = asked.get("left") or secrets.token_hex(8)
+            for other, one in list(self.approvals.items()):  # asked for again: put to the person once
+                if one is not asked and one.get("left") and all(one[k] == asked[k] for k in ("agent", "tool", "args")):
+                    if one["directive"] == asked["directive"]:  # what they may be reading right now
+                        left = one["left"]
+                    del self.approvals[other]
+            asked["left"] = left
+            return {"left": True, "seconds": int(asked["until"] - time.monotonic())}
+
+    def _left(self, _request: dict) -> dict:
+        now = time.monotonic()
+        with self._guard:
+            return {"waiting": [{"id": one["left"], "agent": one["agent"], "message": one["directive"]["message"],
+                                 "seconds": int(one["until"] - now)}
+                                for one in self.approvals.values() if one.get("left") and now < one["until"]]}
+
+    def _decide(self, request: dict) -> dict:
+        """The person's answer to a call that was left for them."""
+        left, yes = self._text(request["data"], "id", 128), request["data"].get("approve") is True
+        with self._guard:
+            token = next((token for token, one in self.approvals.items() if one.get("left") == left
+                          and time.monotonic() < one["until"]), None)
+            if token is None:
+                raise Refused("approval_invalid", "This request is no longer waiting: it expired or was answered.")
+            asked = self.approvals.pop(token)
+        LOG.info("%s tool=%s action=%s agent=%s decided_by=terminal", "approved" if yes else "declined", asked["tool"],
+                 asked["args"].get("action"), _log_agent(asked["agent"]))
+        return self._ran(self.memory.call(asked["tool"], asked["args"], asked["directive"], agent=asked["agent"],
+                                          session_id=asked["session"])) if yes else {"declined": True}
 
     # -- what the service is ----------------------------------------------------------------------------------
 
