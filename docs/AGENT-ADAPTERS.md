@@ -317,7 +317,7 @@ agents-memory-ledger agents install zcode
 
 一轮结束时的 `Stop` 钩子也是这条命令：把 `last_assistant_message` 交给服务，下一条消息召回时用一次。它只打印 `{}`，ZCode 对此不做任何事。
 这句留在服务的内存里：没登记 MCP、只装了钩子的，服务空闲 60 秒就退出，留着的也就没了。
-Codex 和 ZCode 的这个钩子都是照官方文档和公开源码写的，还没有在真的宿主里跑过；装好以后看一眼服务日志里有没有 `POST /v1/replied`。
+Codex、ZCode 和 Claude Code 的这个钩子都是照官方文档和公开源码写的，还没有在真的宿主里跑过；装好以后看一眼服务日志里有没有 `POST /v1/replied`。
 
 `SessionStart` 钩子（`matcher` 是 `compact`）也是这条命令，压缩完上下文以后把给过的事实再给一次。ZCode 的钩子文档只写了 `startup`、`resume`
 两种来源，插件教程的例子里另有 `compact`：它压缩时到底发不发，没有在真的 ZCode 里看过。不发的话这个钩子一次都不跑，别的照常。
@@ -474,7 +474,7 @@ HTTP 方式的 MCP 接入是预留能力，没有做。
 
 ## Claude Code
 
-安装：`agents-memory-ledger agents install claude-code`，然后重新打开 Claude Code。无需配置 MCP 即可使用两项自动功能：提交消息时自动召回；工具返回时收到当前会话已召回事实的更正。
+安装：`agents-memory-ledger agents install claude-code`，然后重新打开 Claude Code。无需配置 MCP 即可使用四项自动功能：提交消息时自动召回；工具返回时收到当前会话已召回事实的更正；下一条消息带上 agent 的上一句去查；压缩上下文以后把给过的事实再给一次。以前装过的要重跑一次这条安装命令，才有后两项。
 
 安装器把 `UserPromptSubmit`、`PreToolUse`、`PostToolUse`、`Stop`、`SessionStart`（`matcher: "compact"`）合并进当前配置的 `settings.json`，使用 Claude Code 默认的 Bash 命令钩子。配置目录优先取 `--claude-home`、`CLAUDE_CONFIG_DIR`、该库上次登记的位置，最后才是 `~/.claude`。使用隔离配置时请指定对应目录。不会修改权限、代理、模型或 `disableAllHooks`。首次改动前备份原文件；重装不会重复添加本适配器的钩子。`Stop` 和 `SessionStart` 复用 `codex_hook`：分别在主线程每轮结束时上报 `last_assistant_message`（子代理带 `agent_id` 跳过），以及在上下文压缩后重新注入近期已给事实和常驻记忆。
 

@@ -7,9 +7,10 @@ say whether a person, an automation or a script wrote it, and the service recall
 recall.unverified_turns is "refuse". Messages between agents (InterAgentCommunication) never reach this hook.
 
 Prints Codex's added context, or nothing; whatever fails, the prompt goes on without recalled memory. ZCode runs the
-same command for its UserPromptSubmit, PreToolUse (the current mode) and PostToolUse (word of changed facts). Both run it
-for Stop, the end of a turn: the agent's last reply goes to the service, which looks the next message up with it; and
-for SessionStart where a compaction is what starts it: what memory had given the session's last turns comes again.
+same command for its UserPromptSubmit, PreToolUse (the current mode) and PostToolUse (word of changed facts). They and
+Claude Code run it for Stop, the end of a turn: the agent's last reply goes to the service, which looks the next message
+up with it; and for SessionStart where a compaction is what starts it: what memory had given the session's last turns
+comes again.
 
     python -m agents_memory_ledger.adapters.codex_hook --agent codex --data-dir DIR   (stdin: the hook event, JSON)"""
 from __future__ import annotations
