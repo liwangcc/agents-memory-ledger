@@ -50,7 +50,7 @@ def test_codex_install_repair_and_remove(tmp_path):
                    "command": f"{sys.executable} -m agents_memory_ledger.adapters.codex_hook --agent codex --data-dir {data}"}
     assert hooks["hooks"]["UserPromptSubmit"] == [{"hooks": [OTHER_HOOK]}, {"hooks": [prompt_hook]}]
     assert hooks["hooks"]["PostToolUse"] == [{"hooks": [install.AFTER_TOOL]}]
-    assert install.AFTER_TOOL["input"] == {"session_id": "${session_id}", "turn_id": "${turn_id}"}
+    assert install.AFTER_TOOL["input"] == {name: f"${{{name}}}" for name in ("session_id", "turn_id", "cwd", "tool_name", "tool_input")}
     # before a memory tool only (Codex's name for it: mcp__<server>__<tool>), with fields every PreToolUse event has
     before = install.codex_hooks(data)["PreToolUse"]
     assert hooks["hooks"]["PreToolUse"] == [{"matcher": "^mcp__agents_memory_ledger__", "hooks": [before]}]
