@@ -342,9 +342,13 @@ NO_PATHS = ("/compact 以后", "POST /v1/recall", "see https://example.org/home/
 
 @pytest.mark.skipif(os.name != "posix", reason="paths from the root")
 def test_a_path_from_the_root_or_from_home_is_looked_at(tmp_path, monkeypatch):
-    monkeypatch.setenv("HOME", str(tmp_path))
-    (tmp_path / ".notes").write_text("x", encoding="utf-8")
-    assert tidy.missing("~/.notes, ~/.none and /usr/nobody-here/a.md; /etc/nobody-here") == ["~/.none", "/usr/nobody-here/a.md", "/etc/nobody-here"]
+    with monkeypatch.context() as patch:
+        patch.setenv("HOME", str(tmp_path))
+        patch.setattr(tidy, "_PASSING", tidy._PASSING - {"tmp"})  # where this home is
+        assert tidy.missing("~/.notes and ~/.none") == ["~/.notes", "~/.none"]
+        (tmp_path / ".notes").write_text("x", encoding="utf-8")
+        assert tidy.missing("~/.notes, ~/.none") == ["~/.none"]
+    assert tidy.missing("/usr/nobody-here/a.md; /etc/nobody-here") == ["/usr/nobody-here/a.md", "/etc/nobody-here"]
     for text in NO_PATHS:
         assert tidy.missing(text) == [], text
 

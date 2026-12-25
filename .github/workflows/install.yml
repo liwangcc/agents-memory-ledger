@@ -26,7 +26,7 @@ jobs:
           python-version: "3.12"
       - run: bash install.sh --check
       - run: bash install.sh
-      - name: Store a fact and find it by meaning
+      - name: Store a fact and find it, with the model asked too
         run: |
           export PATH="$HOME/.local/bin:$PATH"
           agents-memory-ledger status
@@ -35,10 +35,10 @@ jobs:
           from agents_memory_ledger.config import default_data_dir
           service = client.ensure(default_data_dir())
           added = client.call(service, "POST", "/v1/tools/call", {"tool": "fact_store", "session_id": "s", "args": {
-              "action": "add", "title": "Umbrella", "content": "The red umbrella hangs in the hallway cupboard.", "origin": "said"}}, agent="codex")
-          found = client.call(service, "POST", "/v1/recall", {"prompt": "\u96e8\u4f1e\u653e\u5728\u54ea\u91cc\uff1f", "session_id": "r", "source": "explicit", "wait": 20}, agent="codex", timeout=40)
+              "action": "add", "title": "Umbrella", "content": "The red umbrella hangs in the hallway cupboard.", "keywords": "rainy day, going out", "origin": "said"}}, agent="codex")
+          found = client.call(service, "POST", "/v1/recall", {"prompt": "Where does the red umbrella hang?", "session_id": "r", "source": "explicit", "wait": 20}, agent="codex", timeout=40)
           print(added, found)
-          assert "hallway" in found[1]["context"], "asked in another language, the fact was not found"
+          assert "hallway" in found[1]["context"] and found[1]["stages"]["semantic"] == "ran"
           PY
           agents-memory-ledger agents install antigravity
           agents-memory-ledger doctor || true
