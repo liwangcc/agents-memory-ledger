@@ -18,7 +18,8 @@ RULE = "src/agents_memory_ledger/engine/semantic/judged_recall.py"
 # changes, then one line and one pass for a recall, two sentences in a row, and facts far behind the best left out,
 # then the agent's last reply and what it does looked up too, and given facts given again after a compaction,
 # then a message that means nothing by itself asked about before a fact is given on little,
-# then a fact whose name a message says read with the part of it that says it.
+# then a fact whose name a message says read with the part of it that says it,
+# then the names read in the pass that reads the message.
 SUCCESSORS = (("profile-replay-20261220.json", "3555babc888dfcd747ae644ecb6ea69842a32b32dac43f627170a6455e4b4424"),
               ("profile-replay-20261222.json", "6672970d47fed6491823c53b7e241771c923ee0f9739bfbbe0e0bf7c55450210"),
               ("profile-replay-20261222b.json", "9948079af10782dfb6cd245d35d28035f9994b80b0c9a0174881d9899b220dca"),
@@ -34,7 +35,8 @@ SUCCESSORS = (("profile-replay-20261220.json", "3555babc888dfcd747ae644ecb6ea698
               ("profile-replay-20261224.json", "5997175533fcc94e5a0aac01e7d203aacea2abe15a93391eb5e53f5ae1f895e8"),
               ("profile-replay-20261224b.json", "eb81a789db34dffb40c00333f9dbbfa218fc7d562fdd372dc6f08786cd65bf70"),
               ("profile-replay-20261225.json", "41add33354b070b96204feb1840a27dd5c2645df47a6275b050f373436d27df1"),
-              ("profile-replay-20261228.json", "f403cab510aace128810522ea99f322851ff2abf4b98b698407867a8f921ad9d"))
+              ("profile-replay-20261228.json", "f403cab510aace128810522ea99f322851ff2abf4b98b698407867a8f921ad9d"),
+              ("profile-replay-20261228b.json", "af10d3c8bcc8c989460d97e79c8e533184957d81c1c1eda4eb5c28bea6718654"))
 
 
 def verified():
