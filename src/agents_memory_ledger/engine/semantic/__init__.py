@@ -19,7 +19,7 @@ from agents_memory_ledger import lifecycle
 from agents_memory_ledger.config import DEFAULT_SIDECAR_URL
 from agents_memory_ledger.host import import_provider_module
 
-from . import approval_text as approval_text
+from . import approval_text as approval_text, named
 from . import acting, fact_removal, judged_recall, managed_local, pieces, said_before, sidecar_embeddings, standalone, write_gate
 
 logger = logging.getLogger(__name__)
@@ -813,6 +813,7 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
         shown = [fid for fid in shown if fid not in back]
         # last, so that the reply takes nothing from what the message finds alone: neither a place nor a limit passed
         shown = [*shown, *said_before.added(self, query, shown, fact, fits, identity, answer.get("after"))]
+        shown = [*shown, *named.added(self, message, shown, (key, turn), fact, fits, identity, health, budget())]
         listed = [fid for fid in listed if fid not in shown]
         # a pointer shows part of a fact: never one recall refuses, nor one the model was shown a few turns ago
         state["pointers"] = [f for f in map(fact, listed)

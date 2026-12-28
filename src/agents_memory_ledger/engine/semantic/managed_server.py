@@ -39,6 +39,9 @@ Endpoints:
                                  "near": the cosine of the query and that text
     POST /pieces                 {queries, k, min_trust} -> the judge's reading of the k (query, fact) pairs closest
                                  by cosine over all the queries (a long message's sentences)
+    POST /named                  {sentences, texts, skip, k, min_trust} -> the facts, but for *skip*, whose name (named.py)
+                                 one of the sentences says: at most k, each read with that sentence's text, as
+                                 [{query, fact_id, name, strict}]; nothing runs where no name is said
     POST /wide                   {query, ids, k, min_trust} -> explicit search, no adapter
     POST /standalone             {query, cut, before?, ids?, min_trust?} -> bare-2B standalone logit; when
                                  score < cut and before/ids are given, also strict readings behind before
@@ -67,6 +70,7 @@ SVC = Path(__file__).resolve().parent
 sys.path.insert(0, str(SVC))
 from power import full_speed
 from reranker_prompt import pair_prefix
+import named
 import standalone
 import wide_judge
 DB = Path(os.environ["SEMANTIC_DB"]).resolve()
@@ -454,6 +458,8 @@ def index_in_background(stop):
     while not stop.wait(_INDEX_INTERVAL):
         try:
             sync(_INDEX_BATCH, background=True)
+            if named.health(STATE, PROFILE)["named"]:  # so that no message waits for the names of a whole store
+                named_index().hits(read_facts(), ())
         except Exception as e:
             log_failure("background index error", e)
 
@@ -642,6 +648,42 @@ def judge_message(query, ids, k, min_trust, pieces=(), pairs=0, joined=(), other
         return _scored(rows, "strict", dict(zip(read, whole))), len(facts), told
 
 
+def _spans(text):
+    """Where the pieces of the judge's vocabulary begin and end in *text*. Under LOCK: a tokenizer that two threads use
+    at once fails in the one that is reading for a message."""
+    with LOCK:
+        cut = STATE["judge"][0].backend_tokenizer.encode(text, add_special_tokens=False)
+    return [(a, b) for a, b in cut.offsets if b > a]
+
+
+def named_index():
+    """The names of the store's facts (named.py), made for the judge that is loaded."""
+    if STATE.get("named") is None:
+        STATE["named"] = named.Index(_spans)
+    return STATE["named"]
+
+
+def judge_named(sentences, texts, skip, k, min_trust):
+    """The strict readings of at most *k* facts whose name a sentence says, each with the text of that sentence."""
+    facts = read_facts()
+    hits = named_index().hits(facts, sentences, skip)  # no model: most messages say no name of a fact they did not get
+    by_id = {f["fact_id"]: f for f in facts if f["fact_id"] in hits and f["trust_score"] >= min_trust}
+    hits = {fact: hits[fact] for fact in by_id}
+    if not hits or k < 1:
+        return []
+    said = sorted({at for v in hits.values() for _, at, _ in v})
+    with LOCK:
+        held, cos = _held_and_cosines(_vectors([sentences[at] for at in said]), list(by_id.values()), min_trust)
+        row, column = {at: i for i, at in enumerate(said)}, {f["fact_id"]: i for i, (f, _) in enumerate(held)}
+        near = lambda at, fact: float(cos[row[at], column[fact]]) if fact in column else None
+        read = sorted(named.pick(hits, near, k), key=lambda pair: pair[1])
+        groups = [(texts[at], [by_id[fact] for fact, _, _ in some])
+                  for at, some in ((at, list(some)) for at, some in itertools.groupby(read, key=lambda pair: pair[1]))]
+        scores = itertools.chain(*_read_groups(groups))
+        return [{"query": at, "fact_id": fact, "name": name, "strict": s}
+                for (fact, at, name), s in zip(read, scores, strict=True)]
+
+
 def check_standalone(query, cut, before="", ids=(), min_trust=0.3):
     """Bare-2B standalone reading under LOCK, and strict readings behind *before* (adapter restored) if under *cut*."""
     with LOCK:
@@ -682,7 +724,8 @@ class Handler(BaseHTTPRequestHandler):
                              "error": STATE["error"], "store_id": STORE_ID, "judge": STATE["judge"] is not None,
                              "judge_profile": PROFILE if STATE["judge"] is not None else None,
                              "judge_adapter_sha256": STATE.get("judge_adapter_sha256"),
-                             **wide_judge.health(STATE), **standalone.health(STATE, PROFILE)})
+                             **wide_judge.health(STATE), **standalone.health(STATE, PROFILE),
+                             **named.health(STATE, PROFILE)})
         else:
             self._send(404, {"error": "not found"})
 
@@ -768,6 +811,16 @@ class Handler(BaseHTTPRequestHandler):
                 if len(queries) > 32 or not 0 <= k <= 10:
                     return self._send(400, {"error": "too many pieces"})
                 self._send(200, {"facts": judge_pieces(queries, k, float(req["min_trust"]))})
+            elif self.path == "/named":
+                if not named.health(STATE, PROFILE)["named"]:
+                    return self._send(404, {"error": "no judge measured with names"})
+                sentences, texts = ([str(q) for q in req[name]] for name in ("sentences", "texts"))
+                skip, k = {int(i) for i in req.get("skip") or ()}, int(req["k"])
+                if len(sentences) > 32 or len(sentences) != len(texts) or not 0 <= k <= 5:
+                    return self._send(400, {"error": "too many sentences"})
+                out = judge_named(sentences, texts, skip, k, float(req["min_trust"]))
+                ran = bool(out)
+                self._send(200, {"facts": out})
             elif self.path == "/sync":
                 t0 = time.time()
                 limit = req.get("limit")
