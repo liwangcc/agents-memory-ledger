@@ -36,12 +36,11 @@ Endpoints:
                                  the mean of the two; with {before, nearer, behind, seen} also "after": the behind
                                  facts closest to the query put after that text and not among seen, of those it brings
                                  that much closer by cosine ({closest_alone}: closest to the query without that text);
-                                 "near": the cosine of the query and that text
+                                 "near": the cosine of the query and that text; with named {sentences, texts, skip,
+                                 k} also "named": the facts, but for *skip*, whose name (named.py) one of the
+                                 sentences says, at most k, each read with that sentence's text
     POST /pieces                 {queries, k, min_trust} -> the judge's reading of the k (query, fact) pairs closest
                                  by cosine over all the queries (a long message's sentences)
-    POST /named                  {sentences, texts, skip, k, min_trust} -> the facts, but for *skip*, whose name (named.py)
-                                 one of the sentences says: at most k, each read with that sentence's text, as
-                                 [{query, fact_id, name, strict}]; nothing runs where no name is said
     POST /wide                   {query, ids, k, min_trust} -> explicit search, no adapter
     POST /standalone             {query, cut, before?, ids?, min_trust?} -> bare-2B standalone logit; when
                                  score < cut and before/ids are given, also strict readings behind before
@@ -614,17 +613,18 @@ def _read_groups(groups):
 
 
 def judge_message(query, ids, k, min_trust, pieces=(), pairs=0, joined=(), others=(), joined_pairs=0,
-                  before="", nearer=0.0, behind=0, seen=(), alone=False):
+                  before="", nearer=0.0, behind=0, seen=(), alone=False, names=None):
     """rank_and_judge for a message, and at once, since a pass of the judge has a price whatever it reads: judge_pieces
     for its sentences, and the reading, after *before*, a text the message follows, of the *behind* facts closest to the
     two together (*alone*: to the message), but for the ones *seen*, where that text brings a fact at least *nearer*
-    closer. (The message's rows,
-    the store's facts, {"pieces": the sentences' rows, "joined": those of two in a row, when *joined* gives their texts,
-    each with the numbers of its two among *pieces* and *others*, "after": the rows after *before*, when there is
-    one, and "near": how close the message is to that text}.)"""
+    closer; and the facts whose name a sentence says, each with that sentence (*names*: named.groups). (The message's
+    rows, the store's facts, {"pieces": the sentences' rows, "joined": those of two in a row, when *joined* gives their
+    texts, each with the numbers of its two among *pieces* and *others*, "after": the rows after *before*, when there
+    is one, "near": how close the message is to that text, and "named": the rows for *names*, when given}.)"""
     facts, follows, most = read_facts(), f"{before}\n{query}", JUDGE_NEAREST.get(STATE["device"], 1)
+    by_id = {f["fact_id"]: f for f in facts}
+    hits = named_index().hits(facts, names[0], names[2], wait=False) if names else {}  # no model runs for it
     with LOCK:
-        by_id = {f["fact_id"]: f for f in facts}
         vectors = _vectors([query, *pieces, *others, *([before, follows] if before else [])])
         cos = _cosines(vectors[0], facts, min_trust)
         rows, read = _place(cos, facts, ids, k, most)
@@ -637,14 +637,20 @@ def judge_message(query, ids, k, min_trust, pieces=(), pairs=0, joined=(), other
         order = sorted(both, key=both.get, reverse=True)
         after = [{"fact_id": i, "cos": both[i], "rank": n} for n, i in enumerate(order) if i not in seen][:behind]
         after = [r for r in after if r["fact_id"] in cos and r["cos"] - cos[r["fact_id"]] >= nearer]
+        held = {(query, i) for i in read} | {(texts[q], f["fact_id"]) for texts, near in beside.values() for q, _, f in near}
+        said_by = _named(names, hits, by_id, cos, held, (query, *pieces, *others), vectors) if hits else []
         whole, said, *parts = _read_groups([(query, [by_id[i] for i in read]), (follows, [by_id[r["fact_id"]] for r in after]), *(
             (texts[q], [f for _, _, f in some]) for texts, near in beside.values()
-            for q, some in itertools.groupby(near, key=lambda pair: pair[0]))])
+            for q, some in itertools.groupby(near, key=lambda pair: pair[0])),
+            *((names[1][at], some) for at, some in said_by)])
         scores = itertools.chain(*parts)
         told = {name: _piece_rows(near, itertools.islice(scores, len(near))) for name, (_, near) in beside.items()}
         if before:
             told["after"] = [{**r, "strict": s} for r, s in zip(after, said, strict=True)]
             told["near"] = float(vectors[0] @ vectors[-2])
+        if names:
+            told["named"] = [{"query": at, "fact_id": f["fact_id"], "strict": next(scores)}
+                             for at, some in said_by for f in some]
         return _scored(rows, "strict", dict(zip(read, whole))), len(facts), told
 
 
@@ -663,25 +669,15 @@ def named_index():
     return STATE["named"]
 
 
-def judge_named(sentences, texts, skip, k, min_trust):
-    """The strict readings of at most *k* facts whose name a sentence says, each with the text of that sentence."""
-    facts = read_facts()
-    hits = named_index().hits(facts, sentences, skip)  # no model: most messages say no name of a fact they did not get
-    by_id = {f["fact_id"]: f for f in facts if f["fact_id"] in hits and f["trust_score"] >= min_trust}
-    hits = {fact: hits[fact] for fact in by_id}
-    if not hits or k < 1:
-        return []
-    said = sorted({at for v in hits.values() for _, at, _ in v})
-    with LOCK:
-        held, cos = _held_and_cosines(_vectors([sentences[at] for at in said]), list(by_id.values()), min_trust)
-        row, column = {at: i for i, at in enumerate(said)}, {f["fact_id"]: i for i, (f, _) in enumerate(held)}
-        near = lambda at, fact: float(cos[row[at], column[fact]]) if fact in column else None
-        read = sorted(named.pick(hits, near, k), key=lambda pair: pair[1])
-        groups = [(texts[at], [by_id[fact] for fact, _, _ in some])
-                  for at, some in ((at, list(some)) for at, some in itertools.groupby(read, key=lambda pair: pair[1]))]
-        scores = itertools.chain(*_read_groups(groups))
-        return [{"query": at, "fact_id": fact, "name": name, "strict": s}
-                for (fact, at, name), s in zip(read, scores, strict=True)]
+def _named(names, hits, by_id, cos, read, held, vectors):
+    """named.groups for the trusted facts among *hits* but for the pairs in *read*; *held*: the texts that *vectors* belong
+    to, and *cos* has every trusted fact with a vector. Under LOCK."""
+    hits = {i: said for i, said in hits.items() if i in cos}
+    place = {text: vectors[i] for i, text in reversed(list(enumerate(held)))}
+    lacking = sorted({names[0][at] for said in hits.values() for _, at, _ in said} - place.keys())
+    place.update(zip(lacking, _vectors(lacking)) if lacking else ())
+    near = lambda at, i: float(place[names[0][at]] @ current_vector(by_id[i]))
+    return named.groups(names, hits, by_id, near, read)
 
 
 def check_standalone(query, cut, before="", ids=(), min_trust=0.3):
@@ -780,6 +776,7 @@ class Handler(BaseHTTPRequestHandler):
                 min_trust, beside = float(req.get("min_trust", 0.3)), {}
                 pieces, pairs = [str(q) for q in req.get("pieces") or []], int(req.get("pairs", 0))
                 joined = [(str(text), int(a), int(b)) for text, a, b in req.get("joined") or []]
+                names = named.wanted(req.get("named") if named.health(STATE, PROFILE)["named"] else None)
                 others, joined_pairs = [str(q) for q in req.get("others") or []], int(req.get("joined_pairs", 0))
                 count = len(pieces) + len(others)
                 if (count > 32 or not 0 <= pairs <= 10 or not 0 <= joined_pairs <= 10 or len(joined) > 31
@@ -787,16 +784,18 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(400, {"error": "too many pieces"})
                 if req.get("scores_only") is True and k == 0 and reading == "strict":
                     out, total = score_ids(query, ids, min_trust), fact_count()
-                elif reading == "strict" and (pieces or joined or req.get("before")):
+                elif reading == "strict" and (pieces or joined or names or req.get("before")):
                     alone = (query, ids, k, min_trust, pieces, pairs, joined, others, joined_pairs)
                     after = (str(req.get("before") or ""), float(req.get("nearer", 0)), int(req.get("behind", 0)),
                              {int(i) for i in req.get("seen") or ()}, req.get("closest_alone") is True)
-                    for more in ((after, ()) if after[0] else ((),)):  # what fails after the reply leaves the rest
+                    tries = [(after, names), (after, None), ((), None)] if after[0] else [((), names), ((), None)]
+                    for more, said in tries[not names:]:  # what fails for a name, or after the reply, leaves the rest
                         try:
-                            out, total, beside = judge_message(*alone, *more)
+                            out, total, beside = judge_message(*alone, *more, **({"names": said} if said else {}))
                             break
                         except Exception as e:  # and what fails in the sentences, the whole message's facts
-                            log_failure("not read after the reply" if more else "sentences not read", e)
+                            log_failure("names not read" if said else "not read after the reply" if more
+                                        else "sentences not read", e)
                     else:
                         (out, total), beside["pieces"] = rank_and_judge(query, ids, k, min_trust), []
                 else:
@@ -811,16 +810,6 @@ class Handler(BaseHTTPRequestHandler):
                 if len(queries) > 32 or not 0 <= k <= 10:
                     return self._send(400, {"error": "too many pieces"})
                 self._send(200, {"facts": judge_pieces(queries, k, float(req["min_trust"]))})
-            elif self.path == "/named":
-                if not named.health(STATE, PROFILE)["named"]:
-                    return self._send(404, {"error": "no judge measured with names"})
-                sentences, texts = ([str(q) for q in req[name]] for name in ("sentences", "texts"))
-                skip, k = {int(i) for i in req.get("skip") or ()}, int(req["k"])
-                if len(sentences) > 32 or len(sentences) != len(texts) or not 0 <= k <= 5:
-                    return self._send(400, {"error": "too many sentences"})
-                out = judge_named(sentences, texts, skip, k, float(req["min_trust"]))
-                ran = bool(out)
-                self._send(200, {"facts": out})
             elif self.path == "/sync":
                 t0 = time.time()
                 limit = req.get("limit")

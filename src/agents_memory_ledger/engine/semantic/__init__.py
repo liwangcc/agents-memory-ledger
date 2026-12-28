@@ -752,11 +752,12 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
         timeout = max(self._sem_timeout, _JUDGE_TIMEOUT)
         message = getattr(self._turn, "message", "")
         sentences, others, joined = pieces.lookups(self, message, health)
+        names = named.asked(self, message, (key, turn), health)
         answer = self._sidecar("/judge", {"query": query, "ids": base, "k": judged_recall.TOP_K if ask else 0,
                                           "min_trust": self._sem_min_trust,
                                           **({"pieces": sentences, "pairs": pieces.PAIRS} if sentences else {}),
                                           **({"joined": joined, "others": others, "joined_pairs": pieces.JOINED_PAIRS}
-                                             if joined else {}), **after}, timeout)
+                                             if joined else {}), **names, **after}, timeout)
         self._judge_slow = 0.0 if time.monotonic() - started <= timeout / 2 else started + _JUDGE_CUDA_PAUSE
         rows = answer.get("facts")
         if not isinstance(rows, list) or not set(base) <= {f["fact_id"] for f in rows}:
@@ -813,7 +814,7 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
         shown = [fid for fid in shown if fid not in back]
         # last, so that the reply takes nothing from what the message finds alone: neither a place nor a limit passed
         shown = [*shown, *said_before.added(self, query, shown, fact, fits, identity, answer.get("after"))]
-        shown = [*shown, *named.added(self, message, shown, (key, turn), fact, fits, identity, health, budget())]
+        shown = [*shown, *named.added(self, shown, fact, fits, identity, names, answer.get("named"))]
         listed = [fid for fid in listed if fid not in shown]
         # a pointer shows part of a fact: never one recall refuses, nor one the model was shown a few turns ago
         state["pointers"] = [f for f in map(fact, listed)

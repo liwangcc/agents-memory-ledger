@@ -2,10 +2,10 @@
 
 In a long message (pasted steps, a log, another agent's answer) a machine or a tool is named once. The judge reads the
 fact about it with the whole message, or with the two ends of it, and finds it off the subject; the five sentences it
-reads by themselves are picked by cosine, and the one that says the name is not among them. So after the message has
-had its facts, the names it says are looked up in the titles and keywords of the facts it did not get, and the judge
-reads up to MOST of those, each with the sentence that says the name and what follows it, up to CHARS characters. That
-adds facts; it takes none away and changes no other reading.
+reads by themselves are picked by cosine, and the one that says the name is not among them. So the names it says are
+looked up in the titles and keywords of the facts, and in the pass that reads the message (a second one costs more than
+the pairs in it) the judge reads up to MOST of those, each with the sentence that says the name and what follows it, up
+to CHARS characters. That adds facts; it takes none away and changes no other reading but by rounding.
 
 What is a name. a6000, 3080, codex, a machine's or a tool's own name counts, unless more than NAME_DF facts carry it:
 the two who speak in a chat stand in half of its facts, and point to none. A word that anybody uses (应该, 需要, 按照,
@@ -27,7 +27,7 @@ from collections import defaultdict
 
 logger = logging.getLogger(__name__)
 
-VERSION = 1  # what /health says under "named", and what the wrapper asks for
+VERSION = 2  # what /health says under "named", and what the wrapper asks for
 # (judge profile, adapter SHA-256) -> the probability such a reading needs, never counted as the closest: a logit of 2.2
 # with a word in common, else 3.2. Any other judge: not measured, not asked.
 CUT = {("instinct-2b-int8", "3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2"): .40}
@@ -45,6 +45,7 @@ _NOT_WHICH = re.compile(r"(?:19|20)\d\d|\d+00|0\d+")  # a year, a round number
 _MANY = re.compile(r"[元块字条个页行秒分天年月日号人次倍度点米克件张份种句词位]|\s[元块字条页行秒米克件张份次倍度]")  # after a number: how many
 _OPENS = re.compile(r"(?:^|[.!?:。！？：])\s*[\"'(\[]*$")  # a capital here says nothing
 _RUN = re.compile(r"[a-z0-9]+")
+_WORD = frozenset("abcdefghijklmnopqrstuvwxyz0123456789")
 
 
 class Names:
@@ -117,8 +118,14 @@ def stands(name: str, low: str) -> bool:
     a part of a compound, a number not where it is an amount."""
     if _HAN.search(name):
         return name in low
-    return any(not (name.isdigit() and _MANY.match(low, m.end()))
-               for m in re.finditer(rf"(?<![a-z0-9]){re.escape(name)}(?![a-z0-9])", low))
+    at = low.find(name)  # no pattern: one is compiled for every name that begins like a word of the message
+    while at >= 0:
+        end = at + len(name)
+        if (low[at - 1:at] not in _WORD and low[end:end + 1] not in _WORD
+                and not (name.isdigit() and _MANY.match(low, end))):
+            return True
+        at = low.find(name, at + 1)
+    return False
 
 
 class Index:
@@ -159,9 +166,14 @@ class Index:
         by = {w: some for w, some in by.items() if len(some) <= (NAME_DF if w in names else PHRASE_DF)}
         self._facts, self._first, self._all, self._key = by, self._by_start(by), names, key
 
-    def hits(self, facts: list, sentences: list, skip=()) -> dict:
-        """{fact id: [(how many facts carry the name, the sentence that says it, the name), ...]}, without *skip*."""
-        with self._lock:
+    def hits(self, facts: list, sentences: list, skip=(), *, wait: bool = True) -> dict:
+        """{fact id: [(how many facts carry the name, the sentence that says it, the name), ...]}, without *skip*.
+        Not *wait*: nothing, while the names of a whole store are still being worked out."""
+        if not self._lock.acquire(blocking=wait):
+            return {}
+        try:
+            if not wait and self._key is None:
+                return {}
             self._refresh(facts)
             skip, out = set(skip), defaultdict(list)
             for at, sentence in enumerate(sentences):
@@ -170,6 +182,8 @@ class Index:
                         if fact not in skip:
                             out[fact].append((len(self._facts[name]), at, name))
             return dict(out)
+        finally:
+            self._lock.release()
 
 
 def pick(hits: dict, cos, most: int = MOST) -> list[tuple]:
@@ -184,6 +198,18 @@ def pick(hits: dict, cos, most: int = MOST) -> list[tuple]:
     return [(fact, at, name) for _, _, at, fact, name in sorted(some)[:most]]
 
 
+def groups(names: tuple, hits: dict, by_id: dict, near, read: set) -> list[tuple]:
+    """Which facts are read with which text of *names* (the sentences, their texts, what to leave out, how many):
+    [(the text's index, [facts])]. Not a fact in *read*, {(text, fact id)}, with the same words: the whole of a short
+    message, a sentence that nothing follows."""
+    _, texts, _, most = names
+    fresh = {i: some for i, said in hits.items() if (some := [s for s in said if (texts[s[1]], i) not in read])}
+    out = defaultdict(list)
+    for fact, at, _ in pick(fresh, near, most):
+        out[at].append(by_id[fact])
+    return sorted(out.items())
+
+
 def passage(cut: list, at: int) -> str:
     """The sentence *at* and what follows it, whole sentences up to CHARS characters, put together as pieces.lookups
     puts two in a row together; that sentence at the least."""
@@ -196,41 +222,56 @@ def passage(cut: list, at: int) -> str:
     return out
 
 
+def wanted(asked: dict | None) -> tuple | None:
+    """What a /judge request says of names: (the sentences, their texts, what to leave out, how many). None where it says
+    nothing, or more than there may be: the rest of the request is read all the same."""
+    try:
+        sentences, texts = ([str(q) for q in asked[name]] for name in ("sentences", "texts"))
+        skip, most = {int(i) for i in asked.get("skip") or ()}, int(asked["k"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    return (sentences, texts, skip, most) if 0 < len(sentences) == len(texts) <= 32 and 0 < most <= 5 else None
+
+
 def health(state: dict, profile) -> dict:
     ready = (state.get("judge") is not None and state.get("device") == "cuda"
              and (profile, state.get("judge_adapter_sha256")) in CUT)
     return {"named": VERSION if ready else 0}
 
 
-def added(provider, message: str, shown: list, at: tuple, fact, fits, identity: dict, health_info: dict,
-          seconds: float) -> list[int]:
-    """The facts that the names in *message* bring beside the ones *shown*, best first. *at*: the session's key and
-    the turn, for what a turn before gave is not read again; *fact*, *fits*: as for pieces.added. Any failure adds
+def asked(provider, message: str, at: tuple, health_info: dict) -> dict:
+    """What the /judge request says of the sentences of *message*, for the names in them to be looked up and read in the
+    same pass: nothing to a judge not measured with it, nor a moment after a slow one. *at*: the session's key and the
+    turn, for what a turn before gave is not read again."""
+    from . import pieces
+
+    judge = (health_info.get("judge_profile"), health_info.get("judge_adapter_sha256"))
+    if not message or judge not in CUT or health_info.get("named") != VERSION or time.monotonic() < provider._judge_slow:
+        return {}
+    cut = pieces.split(message)
+    some = [(sentence, text) for i, sentence in enumerate(cut) if provider._asks(text := passage(cut, i))]
+    if not some:
+        return {}
+    key, turn = at
+    lately = sorted(i for (i, _), when in provider._injected.get(key, {}).items() if turn - when <= provider._repeat_turns)
+    return {"named": {"sentences": [s for s, _ in some], "texts": [t for _, t in some], "skip": lately, "k": MOST}}
+
+
+def added(provider, shown: list, fact, fits, identity: dict, names: dict, rows) -> list[int]:
+    """The facts that the names in a message bring beside the ones *shown*, best first. *names*: what asked() said;
+    *rows*: the judge's for it, None where it did not read any; *fact*, *fits*: as for pieces.added. Any failure adds
     nothing."""
     from agents_memory_ledger import lifecycle
 
-    from . import judged_recall, pieces, said_before
+    from . import judged_recall
 
-    judge = (identity.get("judge_profile"), identity.get("judge_adapter_sha256"))
+    judge, found = (identity.get("judge_profile"), identity.get("judge_adapter_sha256")), {}
     room = provider._sem_total_cap - len(shown)
-    if (not message or judge not in CUT or health_info.get("named") != VERSION or room <= 0 or seconds < .15
-            or time.monotonic() < max(provider._judge_slow, provider._no_second_look)):
+    if judge not in CUT or room <= 0:
         return []
     try:
-        sentences = pieces.split(message)
-        texts = [passage(sentences, i) for i in range(len(sentences))]
-        asks = [i for i, text in enumerate(texts) if provider._asks(text)]
-        if not asks:
-            return []
-        key, turn = at
-        lately = {i for (i, _), when in provider._injected.get(key, {}).items() if turn - when <= provider._repeat_turns}
-        with provider.waiting():
-            answer = (provider.transport or provider._request)("/named", {
-                "sentences": [sentences[i] for i in asks], "texts": [texts[i] for i in asks],
-                "skip": sorted({*shown, *lately}), "k": MOST, "min_trust": provider._sem_min_trust}, seconds)
-        found = {}
-        for row in answer["facts"]:
-            text, fact_id, strict = texts[asks[row["query"]]], row["fact_id"], row["strict"]
+        for row in rows or ():
+            text, fact_id, strict = names["named"]["texts"][row["query"]], row["fact_id"], row["strict"]
             f = None if fact_id in shown or not math.isfinite(strict) else fact(fact_id)
             if not f:
                 continue
@@ -240,6 +281,5 @@ def added(provider, message: str, shown: list, at: tuple, fact, fits, identity: 
                 found[fact_id] = p
         return sorted(found, key=lambda i: (-found[i], i))[:room]
     except Exception as e:  # noqa: BLE001 - what the message has stands
-        provider._no_second_look = time.monotonic() + said_before.WAITS
         logger.debug("holographic-semantic: names not looked up (%s)", lifecycle.failed(e))
         return []
