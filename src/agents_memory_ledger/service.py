@@ -243,7 +243,7 @@ class Service:
                 if now >= approval["until"]:
                     del self.approvals[token]
             self._expire_modes(now)
-            self.replies.expire(now), self.late.expire(now), self.memory.acting.expire(now)
+            self.replies.expire(now), self.late.expire(now), self.memory.acting.expire(now), self.memory.deeper.expire(now)
             waiting = any(one.get("left") for one in self.approvals.values())  # the person may close the agent to answer
             return not (self._in_flight or self.clients or waiting) and now - self._active >= life["idle_seconds"]
 
@@ -412,15 +412,23 @@ class Service:
         if late:
             LOG.info("late recall agent=%s count=%d degraded=%s", _log_agent(agent), late["count"],
                      late["degraded_reason"] or "no")
-            found = {"notice": "\n\n".join(filter(None, [found["notice"], turn_recall.arrived(late, host.get_language())])),
-                     "fact_ids": list(dict.fromkeys([*found["fact_ids"], *late["fact_ids"]]))}
-        elif isinstance(doing, str) and len(doing) <= 4096 and self.config.values["recall"]["enabled"]:
-            beside = self._recall_acting(doing, agent, session, turn, bool(wrote))
-            if beside["count"]:
-                LOG.info("recall while acting agent=%s count=%d", _log_agent(agent), beside["count"])
-                found = {"notice": "\n\n".join(filter(None, [found["notice"], turn_recall.beside(beside)])),
-                         "fact_ids": list(dict.fromkeys([*found["fact_ids"], *beside["fact_ids"]]))}
+            return self._with(found, turn_recall.arrived(late, host.get_language()), late)
+        if not self.config.values["recall"]["enabled"]:
+            return found
+        if request["data"].get("subagent") is not True:  # its parent would not see it, nor be given it again
+            deeper = self._recalled_beside("deeper look", self.memory.looked_deeper, agent=agent, session_id=session, turn_id=turn)
+            found = self._with(found, turn_recall.looked_deeper(deeper), deeper)
+        if isinstance(doing, str) and len(doing) <= 4096:
+            beside = self._recalled_beside("recall while acting", self.memory.while_acting, doing, agent=agent,
+                                           raises=sqlite3.DatabaseError, session_id=session, turn_id=turn, changes=bool(wrote))
+            found = self._with(found, turn_recall.beside(beside), beside)
         return found
+
+    @staticmethod
+    def _with(found: dict, said: str, more: dict) -> dict:
+        """What a tool's result is given, with what else was recalled for its turn."""
+        return {"notice": "\n\n".join(filter(None, [found["notice"], said])),
+                "fact_ids": list(dict.fromkeys([*found["fact_ids"], *more["fact_ids"]]))}
 
     def _recall_late(self, held: list, agent: str, session: str, turn: str) -> dict:
         try:
@@ -435,14 +443,17 @@ class Service:
             LOG.warning("late recall failed (%s)", lifecycle.failed(exc))
             return {**nothing(), "degraded": True, "degraded_reason": "error"}
 
-    def _recall_acting(self, doing: str, agent: str, session: str, turn: str, changes: bool) -> dict:
+    def _recalled_beside(self, name: str, look, *args, agent: str, raises=(), **turn) -> dict:
         try:
-            return self.memory.while_acting(doing, agent=agent, session_id=session, turn_id=turn, changes=changes)
-        except sqlite3.DatabaseError:
+            found = look(*args, agent=agent, **turn)
+        except raises:
             raise
         except Exception as exc:  # noqa: BLE001 - as _recall's: the word of changed facts goes on without it
-            LOG.warning("recall while acting failed (%s)", lifecycle.failed(exc))
+            LOG.warning("%s failed (%s)", name, lifecycle.failed(exc))
             return nothing()
+        if found["count"]:
+            LOG.info("%s agent=%s count=%d", name, _log_agent(agent), found["count"])
+        return found
 
     def _near(self, request: dict) -> dict:
         """The stored facts close to each of some texts, for `agents-memory-ledger daily --said`."""

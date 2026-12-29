@@ -17,6 +17,7 @@ class EngineAccess:
         self._gate = threading.Condition()
         self._sessions, self._spare = set(), set()  # _spare: those of them that try_recall let in
         self._queued = 0
+        self._answered = 0.0  # when the last recall was over
 
     @contextmanager
     def recall(self, key):
@@ -28,6 +29,7 @@ class EngineAccess:
                 yield first
             finally:
                 self._sessions.remove(key)
+                self._answered = time.monotonic()
                 self._gate.notify_all()
 
     @contextmanager
@@ -50,6 +52,20 @@ class EngineAccess:
                 self._gate.notify_all()
         finally:
             self._gate.release()
+
+    def quiet(self, seconds, still=0.0):
+        """Whether no recall and no tool is at work, and no recall was in the last *still* seconds, now or within *seconds*:
+        for what lets all of them go first."""
+        ends = time.monotonic() + seconds
+        with self._gate:
+            while self._gate.wait_for(lambda: not self._sessions and not self._queued, max(0.0, ends - time.monotonic())):
+                now = time.monotonic()
+                if (until := self._answered + still) <= now:
+                    return True
+                if until > ends:
+                    return False
+                self._gate.wait(until - now)
+            return False
 
     @contextmanager
     def waiting(self):

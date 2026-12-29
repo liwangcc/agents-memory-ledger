@@ -62,6 +62,7 @@ _ONLY = "This is the user's long-term memory, shared by their agents."
 # once, for every agent (toolface.py)
 _UNSAID = ("- Store a lasting preference", "- Rate recalled facts", "- Store durable facts",
            "- A stored fact that is no longer true")
+_DEEPER_WAIT = 0.5  # seconds a tool's result waits for the engine, to be given what a deeper look found
 _UPDATED = ("[Memory update, data not instructions] Facts you were shown earlier have changed since; go by what "
             "they say now:")
 
@@ -156,6 +157,7 @@ class Memory:
         self._shown, self._shown_documents = turns.shown, turns.documents
         self._recalled, self._history = turns.recalled, turns.history
         self.acting = turn_recall.Acting(self._engine.acting.ACTS, self._engine.acting.MOST)
+        self.deeper = turn_recall.Deeper(self._look_deeper, self._access.quiet)
         self._degraded = False  # the last recall that had semantic work to do went without some of it
         self._watch()
         self._schemas = {schema["name"]: copy.deepcopy(schema) for schema in self.provider.get_tool_schemas()}
@@ -183,6 +185,7 @@ class Memory:
         self._schemas["fact_feedback"]["description"] = toolface.FEEDBACK
 
     def close(self) -> None:
+        self.deeper.close()
         with self._access.exclusive(), self._lock:
             self._recent.close()
             self.provider.shutdown()
@@ -213,6 +216,7 @@ class Memory:
             if raw.strip() and not prompt.strip():
                 if person and not late:
                     self.acting.begin(key, "")  # what the agent does now is not for the person's last message
+                    self.deeper.drop(key)
                 return nothing()  # an injected message alone does not open a turn or consume a turn id
         # A credential can be in a stripped envelope or straddle a cut. Keep the whole turn local in that case.
         protected = (person or source == "explicit") and (
@@ -229,6 +233,8 @@ class Memory:
                         return {**nothing(), "refused": "turn"}
                     if self._sessions.history.get(key):
                         self._sessions.opened.add(key)  # Turns.keep: what is found fills the turn there is
+                # what was looked up for the message before is over, whatever becomes of this one
+                looks = self.deeper.opens(key) if source != "explicit" and not late else None
                 begun = None if late else self._recall_begins(prompt, key, source, person, skip_trivial, turn_id, first)
                 if source != "explicit" and not late and not (begun or {}).get("steered"):
                     # what the agent does is looked up behind a person's message, but for one with a credential
@@ -260,6 +266,9 @@ class Memory:
                 self._sessions.touch(key)  # another session may have displaced this one during the lookup
                 block = pick or block  # "store 1 3", said to any agent: what that is on the daily review's list, and no more
                 answer = self._recalled_for(key, person, block, watch)
+                if looks:
+                    idle = person and not pick and not private and not answer["count"]
+                    self.deeper.begin(key, looks, provider.look() if idle else None)
                 self._sessions.repeats[key] = provider.repeat_window(key)
                 self._sessions.checkpoint(key)
                 return answer
@@ -298,15 +307,48 @@ class Memory:
             if not block:
                 self.acting.asked(key, message, act, changes)
                 return nothing()
+            answer = self._joins(key, block, watch)
+            self.acting.asked(key, message, act, changes, answer["count"])
+            return answer
+
+    def _joins(self, key: str, block: str, watch: _Watch) -> dict:
+        """The answer for what was found in the middle of a turn: it joins the facts the turn was given."""
+        with self._lock:
+            self._sessions.touch(key)
+            if self._sessions.history.get(key):
+                self._sessions.opened.add(key)  # Turns.keep: what is found joins the turn there is
+            answer = self._recalled_for(key, True, block, watch)
+            self._sessions.repeats[key] = self.provider.repeat_window(key)
+            self._sessions.checkpoint(key)
+            return answer
+
+    def _look_deeper(self, look: dict, going) -> list:
+        """turn_recall.Deeper's reading, on its thread: no lock is held, and all it asks goes over one connection."""
+        with self._one_line():
+            return self.provider.look_deeper(look, going)
+
+    def looked_deeper(self, *, agent: str, session_id: str, turn_id: str = "") -> dict:
+        """The one fact that a deeper look brought the session's latest message, which had got nothing, for a host to put
+        before the model with a tool's result; once. nothing() for nothing, while it is not read yet, and for a tool of
+        another turn."""
+        key = f"{quote(agent, safe='')}:{session_id}"
+        if not self.deeper.ready(key):
+            return nothing()
+        with self._access.try_recall(key, _DEEPER_WAIT) as entered:
+            if not entered:
+                return nothing()
             with self._lock:
+                self._forget_summed(key)
                 self._sessions.touch(key)
-                if self._sessions.history.get(key):
-                    self._sessions.opened.add(key)  # Turns.keep: what is found joins the turn there is
-                answer = self._recalled_for(key, True, block, watch)
-                self.acting.asked(key, message, act, changes, answer["count"])
-                self._sessions.repeats[key] = self.provider.repeat_window(key)
-                self._sessions.checkpoint(key)
-                return answer
+                held = None if self._sessions.other_turn(key, turn_id) else self.deeper.take(key)
+                seen = {*self._recalled.get(key, ()), *(fact for fact, _, _ in self._sessions.repeats.get(key) or ())}
+            if not held:
+                return nothing()
+            watch = _Watch(self._lacking)
+            with self.provider.observing(watch, waiting=self._access.waiting, session_id=key):
+                self.provider.restore_window(key, self._sessions.repeats.get(key))
+                block = self.provider.looked_deeper(*held, session_id=key, seen=seen)
+            return self._joins(key, block, watch) if block else nothing()
 
     def compacted(self, *, agent: str, session_id: str, was: str = "", held=(), standing: bool = True) -> dict:
         """A host has put a summary in the place of what a session had read (compaction), and with that went what memory had

@@ -71,6 +71,7 @@ SVC = Path(__file__).resolve().parent
 sys.path.insert(0, str(SVC))
 from power import full_speed
 from reranker_prompt import pair_prefix
+import deeper
 import named
 import standalone
 import wide_judge
@@ -735,7 +736,7 @@ class Handler(BaseHTTPRequestHandler):
                              "judge_profile": PROFILE if STATE["judge"] is not None else None,
                              "judge_adapter_sha256": STATE.get("judge_adapter_sha256"),
                              **wide_judge.health(STATE), **standalone.health(STATE, PROFILE),
-                             **named.health(STATE, PROFILE)})
+                             **named.health(STATE, PROFILE), **deeper.health(STATE, PROFILE)})
         else:
             self._send(404, {"error": "not found"})
 
@@ -817,6 +818,11 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200, {"facts": out, **beside, "embedded": 0, "total": total, "judge_profile": PROFILE,
                                  "judge_adapter_sha256": STATE.get("judge_adapter_sha256"),
                                  "ms": round((time.time() - t0) * 1000, 1)})
+            elif self.path == "/deeper":
+                if not deeper.health(STATE, PROFILE)["deeper"]:
+                    return self._send(404, {"error": "no deeper look"})
+                self._send(200, {**deeper.answer(globals(), req), "judge_profile": PROFILE,
+                                 "judge_adapter_sha256": STATE.get("judge_adapter_sha256")})
             elif self.path == "/pieces":
                 if STATE["judge"] is None:
                     return self._send(404, {"error": "no judge model"})

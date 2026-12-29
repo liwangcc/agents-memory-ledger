@@ -22,7 +22,8 @@ RULE = "src/agents_memory_ledger/engine/semantic/judged_recall.py"
 # then the names read in the pass that reads the message,
 # then an adapter with a scale and limits of its own, for short messages and for longer ones,
 # then the fact that reads best of all given on less,
-# then a port taken without a look-up of the host's name.
+# then a port taken without a look-up of the host's name,
+# then a deeper look for a message that got nothing, read a few pairs at a time.
 SUCCESSORS = (("profile-replay-20261220.json", "3555babc888dfcd747ae644ecb6ea69842a32b32dac43f627170a6455e4b4424"),
               ("profile-replay-20261222.json", "6672970d47fed6491823c53b7e241771c923ee0f9739bfbbe0e0bf7c55450210"),
               ("profile-replay-20261222b.json", "9948079af10782dfb6cd245d35d28035f9994b80b0c9a0174881d9899b220dca"),
@@ -42,7 +43,8 @@ SUCCESSORS = (("profile-replay-20261220.json", "3555babc888dfcd747ae644ecb6ea698
               ("profile-replay-20261228b.json", "af10d3c8bcc8c989460d97e79c8e533184957d81c1c1eda4eb5c28bea6718654"),
               ("profile-replay-20261228c.json", "ad23737c1039dbdef81a9fba049aec3ab3dc6da16015324cebb8b60c99d5dc44"),
               ("profile-replay-20261228d.json", "b24cd7ac4031b7e08641f723401a7aac3857dc98a3bd610e2bff190650fa0ee1"),
-              ("profile-replay-20261229.json", "0f83a5aa9b9f1cfd605735f4a5343c87d68b15600714089a9b2abf9cc8263140"))
+              ("profile-replay-20261229.json", "0f83a5aa9b9f1cfd605735f4a5343c87d68b15600714089a9b2abf9cc8263140"),
+              ("profile-replay-20261229b.json", "599ebe1d1ffa9b360797e3d28940505307144c1681451eb0ec616e9c103785b9"))
 
 
 def verified():

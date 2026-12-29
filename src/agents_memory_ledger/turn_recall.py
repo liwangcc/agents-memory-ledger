@@ -11,6 +11,7 @@ from . import client
 _LOOKUP = 2.0  # seconds kept for the lookup itself, once the sidecar has loaded
 WAITS = ("starting", "timeout", "judge_paused")  # what passes by itself: the recall is late. Any other reason: it failed
 OVERDUE = 90.0  # seconds after which a late recall failed too: loading takes 17, a minute right after an install
+STILL = 0.5  # seconds without a message before a deeper look goes on: where they come one after another, all of them go first
 LASTS = 24 * 3600.0  # seconds after which what a session said is forgotten, though it said nothing since
 # degraded_reason: what the model is told, what the person is
 _WHY = {"starting": ("its model is still loading", "模型还在加载"),
@@ -42,6 +43,12 @@ def told(reason: str, language: str, explicit: bool = False, late: bool = False)
 def beside(found: dict) -> str:
     """What the model reads with a tool's result, when what it was given brought facts its message had not."""
     return f"[Memory] These stored facts bear on the step you just took; if it went against one, put it right:\n\n{found['context']}" if found["context"] else ""
+
+
+def looked_deeper(found: dict) -> str:
+    """What the model reads with a tool's result, when a deeper look brought the message that got nothing a fact."""
+    return ("[Memory] A deeper look for the user's message brought this stored fact, which was not given before your turn. "
+            f"If it bears on what you are doing, go by it:\n\n{found['context']}") if found["context"] else ""
 
 
 def arrived(found: dict, language: str) -> str:
@@ -174,6 +181,97 @@ class Acting:
         with self._lock:
             while self._held and now - next(iter(self._held.values()))[4] >= LASTS:
                 self._held.popitem(last=False)
+
+
+class Deeper:
+    """The messages that recall gave nothing, looked up again more deeply (engine/semantic/deeper.py) while their agents work:
+    one per session, the latest, until a tool of its turn takes what was found or a newer message comes. One thread reads
+    for all of them, the newest first, and is there only while there is something to read. In this process alone."""
+
+    SESSIONS = 64
+
+    def __init__(self, read, quiet):
+        """*read*(look, going): the good facts, best first. *quiet*(seconds, still): whether nobody else is at work by then, nor
+        was with a message for *still* seconds."""
+        self._read, self._quiet = read, quiet
+        # session: what to look up, the good facts (None: not read yet), since when
+        self._held, self._lock, self._thread, self._closed = OrderedDict(), threading.Lock(), None, False
+
+    def opens(self, key: str) -> list:
+        """A new message has come, and what was held for the one before is over. For begin(), once it has had its answer."""
+        held = [None, [], time.monotonic()]
+        with self._lock:
+            self._held.pop(key, None)
+            self._held[key] = held
+            if len(self._held) > self.SESSIONS:
+                self._held.popitem(last=False)
+        return held
+
+    def begin(self, key: str, held: list, look: dict | None) -> None:
+        """Read *look* for the message that opens() gave *held* for, unless another came since; None: it needs no look."""
+        with self._lock:
+            if self._held.get(key) is not held:
+                return
+            if look is None or self._closed:
+                del self._held[key]
+                return
+            held[:2] = look, None
+            if self._thread is None:
+                self._thread = threading.Thread(target=self._work, name="deeper-look", daemon=True)
+                try:
+                    self._thread.start()
+                except RuntimeError:  # no more threads to be had: the turn goes on as it is
+                    self._thread = None
+                    del self._held[key]
+
+    def drop(self, key: str) -> None:
+        """The person's last message is over, and nothing takes its place."""
+        with self._lock:
+            self._held.pop(key, None)
+
+    def ready(self, key: str) -> bool:
+        with self._lock:
+            return bool((self._held.get(key) or (None, None))[1])
+
+    def take(self, key: str) -> tuple[dict, list] | None:
+        """What to look up and the good facts, once; None while they are not read, and where there are none."""
+        with self._lock:
+            return tuple(self._held.pop(key)[:2]) if (self._held.get(key) or (None, None))[1] else None
+
+    def expire(self, now: float) -> None:
+        with self._lock:
+            self._held = OrderedDict((k, v) for k, v in self._held.items() if now - v[2] < LASTS)
+
+    def close(self) -> None:
+        with self._lock:
+            self._closed, thread = True, self._thread
+            self._held.clear()
+        if thread:
+            thread.join(1.0)  # it ends by itself before its next request
+
+    def _wanted(self, key: str, held: list) -> bool:
+        with self._lock:
+            return self._held.get(key) is held
+
+    def _work(self) -> None:
+        while True:
+            with self._lock:
+                key, held = next(((k, v) for k, v in reversed(self._held.items()) if v[1] is None), (None, None))
+                if held is None:
+                    self._thread = None
+                    return
+            try:
+                good = self._read(held[0], lambda: self._wanted(key, held) and self._quiet(OVERDUE, STILL) and self._wanted(key, held))
+            except Exception as e:  # noqa: BLE001 - the turn goes on as it is
+                import logging  # not at the top: a host's hook loads this module, and is to start quickly
+
+                from . import lifecycle
+                logging.getLogger(__name__).debug("no deeper look (%s)", lifecycle.failed(e))
+                good = []
+            with self._lock:
+                held[1] = good
+                if not good and self._held.get(key) is held:
+                    del self._held[key]
 
 
 def ask(data_dir: Path, body: dict, agent: str, seconds: float) -> dict:

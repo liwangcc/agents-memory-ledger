@@ -20,7 +20,7 @@ from agents_memory_ledger.config import DEFAULT_SIDECAR_URL
 from agents_memory_ledger.host import import_provider_module
 
 from . import approval_text as approval_text, named
-from . import acting, fact_removal, judged_recall, managed_local, pieces, said_before, sidecar_embeddings, standalone, write_gate
+from . import acting, deeper, fact_removal, judged_recall, managed_local, pieces, said_before, sidecar_embeddings, standalone, write_gate
 
 logger = logging.getLogger(__name__)
 
@@ -553,6 +553,7 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
         said_before.kept leaves of the agent's reply it answers, and *seen* the facts the session was told or read in its
         last turns, which that reply may be about."""
         self._turn.message, self._turn.before = message, (before, seen) if before and said_before.leans(query) else None
+        self._turn.look = None
         # The host also screens the original message before removing wrappers and shortening it.
         self._turn.lexical_only = lexical_only or bool(secret_in(query))
         can_ask = self._sem_enabled and bool(query) and not self._turn.lexical_only
@@ -591,6 +592,18 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
             self._turn.aside = False
         if facts is None:
             return None
+        return f"{_HEADER}\n{acting.lines(self, facts)}" if facts else ""
+
+    def look(self) -> dict | None:
+        """What a deeper look for the message just looked up needs (deeper.py), for a message that was given nothing."""
+        return getattr(self._turn, "look", None)
+
+    def look_deeper(self, look: dict, going) -> list:
+        return deeper.read(self, look, going)
+
+    def looked_deeper(self, look: dict, good: list, *, session_id: str, seen=()) -> str:
+        """The block for what the deeper look brings, "" for nothing."""
+        facts = deeper.found(self, look, good, self._presence_key(session_id), seen)
         return f"{_HEADER}\n{acting.lines(self, facts)}" if facts else ""
 
     # A cut may have removed what made the full turn private. Also bypass the optional base
@@ -677,6 +690,8 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
                 result = self._judged(query, key, turn, candidates, out, state)
             finally:
                 self._turn.layout = self._turn.aside = False
+            if state.get("judged") or not self._worth(query, out[0]):  # not where the judge could not be asked
+                self._turn.look = deeper.noted(self, query, out[0], candidates, state)
             return result if state.get("judged") else self._unjudged(result, state)
         except Exception as e:  # noqa: BLE001 - neither the sidecar nor its answer may fail the base's recall
             status = e.code if isinstance(e, urllib.error.HTTPError) else None
@@ -812,7 +827,7 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
         if back and back.issuperset(whole[:judged_recall.TWO_HOP_SOURCES]):  # what they led to goes with them,
             left = [fid for fid in shown if fid not in extra]                # but for what a sentence finds by itself
             back |= set(extra) - set(pieces.added(self, message, left, fact, fits, identity, 0.0, *beside, lately))
-        shown = [fid for fid in shown if fid not in back]
+        shown, state["back"] = [fid for fid in shown if fid not in back], back
         # last, so that the reply takes nothing from what the message finds alone: neither a place nor a limit passed
         shown = [*shown, *said_before.added(self, query, shown, fact, fits, identity, answer.get("after"))]
         shown = [*shown, *named.added(self, shown, fact, fits, identity, names, answer.get("named"))]
