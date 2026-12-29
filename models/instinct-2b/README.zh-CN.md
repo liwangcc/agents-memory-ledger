@@ -44,8 +44,8 @@ wide_hs = ""
 
 [查看四层、全层、三轮训练和完整服务的对照结果](EVALUATION.zh-CN.md)
 
-- `adapter-24l-mlp-e2.safetensors`（2026-12-28 起默认，SHA-256：`993dabe341f1afb4a11065269626eae4c9a550105da0136138b589a8f87068a4`）是接着 `adapter-24l-e2` 再训两轮的权重，层数、大小不变，训练料里加了对 agent 说的消息。走真实产品，和 `adapter-24l-e2` 配它自己的门槛比：没见过的 777 句里少给错 49 条（155 → 106）、少给对 13 条（437 → 424），另外 784 句里少给错 47 条、少给对 9 条，4,940 句开发题里多给对 280 条、多给错 69 条。考前写死的几条线里它有一条没过，「给对不能肯定变少」；知道这一点，仍然换上（[结果](../../training/runs/mlp-20261228/README.md)）。
+- `adapter-24l-mlp-e2.safetensors`（2026-12-28 起默认，SHA-256：`993dabe341f1afb4a11065269626eae4c9a550105da0136138b589a8f87068a4`）是接着 `adapter-24l-e2` 再训两轮的权重，层数、大小不变，训练料里加了对 agent 说的消息。走真实产品，和 `adapter-24l-e2` 配它自己的门槛比：没见过的 777 句里少给错 49 条（155 → 106）、少给对 13 条（437 → 424），另外 784 句里少给错 47 条、少给对 9 条，4,940 句开发题（一半拿来挑过门槛）里多给对 280 条、多给错 69 条；这些录音里按名字找事实那一步都没有起作用。考前写死的几条线里它有一条没过，「给对不能肯定变少」；知道这一点，仍然换上（[结果](../../training/runs/mlp-20261228/README.md)）。
 - `adapter-24l-e2.safetensors` 留给配置里写着它的旧安装和 BF16 档，是 24 层召回 LoRA 的第二轮权重（SHA-256：`3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2`），覆盖全部 24 层 MLP 的 `gate_proj`、`up_proj`、`down_proj`（`r=16`、`alpha=16`，共 9,437,184 参数，`lr=5e-5`）。
-- 通过独立盲测验收集 R-A1（[结果](../../results/recall-acceptance-20261216/README.md)），并在 R-A2 上确定 INT8 推送门槛为 `0.10`（[结果](../../results/recall-acceptance-20261217/README.md)）。
+- `adapter-24l-e2` 通过独立盲测验收集 R-A1（[结果](../../results/recall-acceptance-20261216/README.md)），并在 R-A2 上确定 INT8 推送门槛为 `0.10`（[结果](../../results/recall-acceptance-20261217/README.md)）。
 - 长消息拆句召回与纯逗号长句切段在未见分组上通过验收（[结果](../../training/runs/prompt-noise-20261221/README.md)）。
 - 宽池主动搜索（`explicit_wide = true`，裸 2B 底座或 `hs-rerank-1` 预筛）在 LoCoMo 与 LongMemEval 上完成实测（[结果](../../results/sidecar-20261220/README.md)）。

@@ -33,7 +33,7 @@ _GIVEN = re.compile(r"\s*[（(,]?\s*(?:\d{1,4}\s*[年月号/]|(?:the )?(?:jan|fe
 _DAY_ZH = r"(?:\d{4}年)?(?:\d{1,2}月[底末初]?)?(?:\d{1,2}日)?(?:周[一二三四五六日])?"
 _DAY_EN = (r"(?:[A-Z][a-z]+day )?(?:January|February|March|April|May|June|July|August|September|October|November|December)"
            r"(?: \d{1,2})?(?: \d{4})?")
-_ADDED = re.compile(rf"（(?=\d){_DAY_ZH}(?:到{_DAY_ZH})?）| \((?:{_DAY_EN}(?: to {_DAY_EN})?|\d{{4}})\)")
+_ADDED = re.compile(rf"（(?=\d){_DAY_ZH}(?:到{_DAY_ZH})?）| \((?:{_DAY_EN}(?: to {_DAY_EN})?|(?:19|20)\d\d)\)")
 
 
 def dated(text: str, today: date | None = None) -> str:

@@ -35,3 +35,8 @@ def test_what_names_no_one_day_or_says_its_date_stays(text):
 @pytest.mark.parametrize("text, words", [("这周三个会", "这周（"), ("这周日程很满", "这周（"), ("这周一直在忙", "这周（"), ("本周五天都在外地", "本周（")])
 def test_a_count_after_the_week_is_no_weekday(text, words):
     assert dated(text, TUESDAY).startswith(words)
+
+
+@pytest.mark.parametrize("text", ["Is it the old port (8080) or 9090?", "Is the big card (3080) free?"])
+def test_a_number_somebody_put_in_brackets_is_no_date_that_was_added(text):
+    assert typed(text) == text
