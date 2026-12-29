@@ -23,7 +23,7 @@
 
 推送式记忆每一轮都要占上下文，而被召回的偏偏是「看起来相关」的那些，最容易把模型带偏。
 
-- 在第三方检索精度基准 [PrecisionMemBench](#2-第三方检索精度基准precisionmembench) 上（多给一条无关记忆，这道题就算错），默认 Ledger（2B INT8）在 13 个系统里排第二：单轮 **53/77**、会话 **6/12**，仅次于出题方自己的系统；Hindsight 11/77、Mem0 和 Zep 各 9/77，会话题都是 0。77 道题里 Hindsight 一共多给了 **1,013 条**，Ledger 2B INT8 只多给了 **17 条**。（本机实测，非官方榜单成绩。）
+- 在第三方检索精度基准 [PrecisionMemBench](#2-第三方检索精度基准precisionmembench) 上（多给一条无关记忆，这道题就算错），默认 Ledger（2B INT8）在 13 个系统里排第二：单轮 **54/77**、会话 **5/12**，仅次于出题方自己的系统；Hindsight 11/77、Mem0 和 Zep 各 9/77，会话题都是 0。77 道题里 Hindsight 一共多给了 **1,013 条**，Ledger 2B INT8 只多给了 **15 条**。（本机实测，非官方榜单成绩。）
 - 在 LoCoMo 全 10 段上（所有方案用同一个读者，噪声按 tokens 计）：
   - 默认 2B INT8 带进来的非证据内容只有对手的 **19%–25%**（每道证据题 50 tokens，对手 204–262）。
   - 没把握就不说话。LongMemEval-S 里本该拒答的 30 题，Ledger 有 **23 题一条都没注入**（12 月 16 日量的）；对手 30 题全都塞满 5 条。
@@ -42,7 +42,7 @@
 
 ### 取舍，说在前面
 
-Ledger 宁可少说，也不说错。在只算答对率、塞满就占便宜的公开问答榜上，这会少几分：默认的 2B INT8 自动推送，LoCoMo 词级 F1 为 40.71（Hindsight-local 43.40）。打开可选的宽池、由 Agent 自己搜索时是 **46.34**，在测过的方案里最高，递出去的内容里证据占 34.32%（每题固定给 5 条的对手是 16.55%–21.74%）。[完整数据表](#实测跑分与验收记录)。
+Ledger 宁可少说，也不说错。在只算答对率、塞满就占便宜的公开问答榜上，这会少几分：默认的 2B INT8 自动推送，LoCoMo 词级 F1 为 42.34（Hindsight-local 43.40），每题带的噪声约 50 tokens，对手是 204 到 262。打开可选的宽池、由 Agent 自己搜索时是 **46.34**，在测过的方案里最高，递出去的内容里证据占 34.32%（每题固定给 5 条的对手是 16.55%–21.74%）。[完整数据表](#实测跑分与验收记录)。
 
 ---
 
@@ -70,13 +70,14 @@ url = "auto"
 enabled = true
 profile = "instinct-2b-int8"
 model = "C:/path/to/models/instinct-base"
-adapter = "C:/path/to/models/instinct-2b/adapter-24l-e2.safetensors"
+adapter = "C:/path/to/models/instinct-2b/adapter-24l-mlp-e2.safetensors"
 wide_hs = ""                   # 可选：explicit_wide = true 时用 hs-rerank-1 预筛
 ```
 
 默认档位内置的关键行为：
-- **已标定推送门槛（`0.10`）**：`instinct-2b-int8` + `adapter-24l-e2.safetensors` 自动使用 `0.10` 展示门槛（R-A2 标定；其他组合维持 `0.20`）。精排分到 `3` 时，事实里没有消息提到的名字也照给（[报告](training/runs/push-rule-20261223/README.md)）。
-- **长消息拆句召回**：多句长消息以及**整段只打逗号的长消息**会被切分为最多 **32 段**，挑最接近的 **5 对 `(句, 事实)`**，和整条消息同一趟精排，概率 ≥ `0.40` 补入结果；问话常常占两句，所以相邻两句也连起来当一段，和**最接近的 3 条事实**一起读，概率 ≥ `0.50` 补入，旁边已有别的事实时要到 `0.90`（[数据](training/runs/joined-sentences-20261224/README.md)）（目前对已实测的 `instinct-2b-int8` + `adapter-24l-e2` 生效）。
+- **推送门槛跟着权重标定**：默认的 `instinct-2b-int8` + `adapter-24l-mlp-e2.safetensors` 按消息长短分两套门槛，精排读得最高的那一条再放低一档（[报告](training/runs/mlp-20261228/README.md)）；旧权重 `adapter-24l-e2.safetensors` 仍用 R-A2 标定的 `0.10`，其他组合维持 `0.20`。精排有把握时，事实里没有消息提到的名字也照给（[报告](training/runs/push-rule-20261223/README.md)）。
+- **说到名字就查**：消息里提到机器、工具、项目的名字（哪怕在一大段步骤里只提一次），就把名字对得上的事实（最多 4 条）和说到它的那一句一起精排，不另跑一趟（[数据](training/runs/passage-20261228/README.md)）。
+- **长消息拆句召回**：多句长消息以及**整段只打逗号的长消息**会被切分为最多 **32 段**，挑最接近的 **5 对 `(句, 事实)`**，和整条消息同一趟精排，概率 ≥ `0.40` 补入结果；问话常常占两句，所以相邻两句也连起来当一段，和**最接近的 3 条事实**一起读，概率 ≥ `0.50` 补入，旁边已有别的事实时要到 `0.90`（[数据](training/runs/joined-sentences-20261224/README.md)）。这几个概率是旧权重 `adapter-24l-e2` 的，新权重的另行标定；目前只对 `instinct-2b-int8` 配随仓这两份权重生效。
 - **精排未就绪时不塞未复核词法结果**：开启精排后，如果侧车正在加载，每轮自动召回会在宿主钩子限时内等待，超限时**不把未经精排复核的词法噪声塞进上下文**（主动 `search` 仍返回词法结果并注明未精排）。Windows 冷启动已从 ~71 秒优化至 ~17 秒。
 - **CUDA 受控 2-hop 链式召回**：第 1 跳有命中且未满配额时，用低频词项回查至多 6 条未访问关联事实，拼上已召回上下文以 `strict ≥ 3.0` 复核（可在 `[engine]` 设 `semantic_two_hop = false` 关闭）。
 
@@ -84,7 +85,7 @@ wide_hs = ""                   # 可选：explicit_wide = true 时用 hs-rerank-
 
 | 你的硬件 / 需求 | 推荐配置 | 典型延迟 | 内存 / 显存 | 取舍与适用场景 |
 |---|---|---|---|---|
-| **RTX 30 系及更新（≥4 GB 显存，如 3060 / 4060 / 笔记本独显）** | **默认完整版（`instinct-2b-int8`）**：`bge-m3` + Instinct 2B INT8 + `adapter-24l-e2` | 自动推送：~0.4 s，长消息 ~0.65 s（4060 Laptop，原生 Windows） | 显存峰值 ~3.1 GiB | **日常主力推荐。** 带 `0.10` 标定门槛与长消息/纯逗号拆句召回。 |
+| **RTX 30 系及更新（≥4 GB 显存，如 3060 / 4060 / 笔记本独显）** | **默认完整版（`instinct-2b-int8`）**：`bge-m3` + Instinct 2B INT8 + `adapter-24l-mlp-e2` | 自动推送：~0.4 s，长消息 ~0.65 s（4060 Laptop，原生 Windows） | 显存峰值 ~3.1 GiB | **日常主力推荐。** 带标定门槛、长消息/纯逗号拆句和名字召回。 |
 | **大显存 N 卡（≥6 GiB 可用显存，如 3080 / 4080 / 4090）** | **`instinct-2b-bf16`**：把 `models.reranker.profile` 改为 `"instinct-2b-bf16"` | 自动推送：~0.3–0.6 s（3080 / 4060） | ~4–6 GiB 显存 | 批窗口更大（12 对 vs 4 对），大卡上更快；当前推送门槛维持 `0.20`，长消息拆句暂仅对 INT8 开启。 |
 | **希望 Agent 主动 `search` / `recall` 查得更全** | **宽池主动搜索**：开 `recall.explicit_wide = true`（`wide_hs = ""`） | 主动搜索（4060 Laptop，原生 Windows）：几十条的库 ~0.25 s，300 条 ~0.65 s，660 条 ~1.15 s | 显存 +0（复用 2B 底座） | 仅在主动搜索时临时关闭 LoRA，用裸 2B 底座排至多 40 向量 + 10 词法候选（`gap = 3.0`，INT8 的第五条、只敲几个词的搜索收得更紧，`floor = -2.5`）。主动检索命中最高（LoCoMo **1,348 / 1,527**、LME **72 / 72**）。库满 300 条时服务会自己换词再搜一轮（`recall.explicit_expand`，默认开）：离线重放 LoCoMo 多命中 9 道，多给的正文多 0.6%；十个中文库上没有变化；提速前量的约多花 0.6 秒（[数据](training/runs/expand-20261223/PLAN.md)）。 |
 | **既要宽池主动搜索，又要更快速度（CUDA）** | **级联预筛（`hs-rerank-1` → 2B）**：`recall.explicit_wide = true` + `models.reranker.wide_hs = "<hs-rerank-1 目录>"` | 主动搜索：~0.7–0.9 s（4060 Laptop） | 显存 +0.6–0.7 GiB | `hs-rerank-1` 先从至多 60 向量 + 20 词法中筛出前 20 条，再交裸 2B 精排。主动搜索提速近一倍，命中略降（1,335 vs 1,348）。 |
@@ -104,7 +105,7 @@ wide_hs = ""                   # 可选：explicit_wide = true 时用 hs-rerank-
 
 #### A. 公开对话记忆全量横评：LoCoMo 全 10 段（1,986 题）+ LongMemEval-S（102 题）
 
-统一带日期文本，所有行用同一个读者（`deepseek-v4.1-flash-1214`，`temperature=0`），每题最多 5 条正文。对手用 12 月 12 日存档的检索结果。INT8 两行走的是产品的真实入口，在 RTX 4060 Laptop 上量：自动推送是 12 月 23 日，宽池主动搜索（`recall.explicit_wide`，默认关）是 12 月 20 日（[回执](results/holographic-20261223/README.md)）。BF16 和 0.6B 行是 12 月 16 日在 RTX 3080 上量的普通搜索，门槛 0.20，分别列出过闸门和像对手一样放满 5 条（离线对照，空位按 BGE-M3 余弦补满）的结果；0.6B 档位已下架。方法见 [`results/cross-local-2b-20261216/README.md`](results/cross-local-2b-20261216/README.md)。
+统一带日期文本，所有行用同一个读者（`deepseek-v4.1-flash-1214`，`temperature=0`），每题最多 5 条正文。对手用 12 月 12 日存档的检索结果。INT8 两行走的是产品的召回入口：自动推送是 12 月 29 日用现在的默认权重在 RTX A6000 上量的（[回执](training/runs/mlp-20261228/README.md)），宽池主动搜索（`recall.explicit_wide`，默认关）是 12 月 20 日在 RTX 4060 Laptop 上量的（[回执](results/holographic-20261223/README.md)）。BF16 和 0.6B 行是 12 月 16 日在 RTX 3080 上量的普通搜索，门槛 0.20，分别列出过闸门和像对手一样放满 5 条（离线对照，空位按 BGE-M3 余弦补满）的结果；0.6B 档位已下架。方法见 [`results/cross-local-2b-20261216/README.md`](results/cross-local-2b-20261216/README.md)。
 
 | 本地记忆方案 | 放法 | LoCoMo 词级 F1 | 证据进正文 (/1,527) | 证据占正文 tokens | 每道证据题噪声 tokens | 平均正文 Tokens | 对抗拒答 (/446) |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -117,9 +118,9 @@ wide_hs = ""                   # 可选：explicit_wide = true 时用 hs-rerank-
 | Claude-Mem | 每题 5 条 | 34.51 | 926 | 16.55% | 234.1 | 279.3 | 432 |
 | *Ledger 0.6B（已下架）* | 门槛 0.20 | 41.06 | 1,169 | 31.80% | 129.2 | 185.9 | 434 |
 | **Ledger 2B BF16** | 门槛 0.20 | 39.54 | 1,018 | **57.04%** | **39.0** | 78.3 | 423 |
-| **Ledger 2B INT8，自动推送（默认）** | 门槛 0.10 | 40.71 | 1,071 | 52.17% | 50.3 | 92.8 | 423 |
+| **Ledger 2B INT8，自动推送（默认）** | 标定门槛 | 42.34 | 1,109 | 52.97% | 49.9 | 93.0 | 419 |
 
-*自动推送那行是 12 月 23 日量的，之后精排有把握时不再看姓名，没有重量。*
+*自动推送以前的数：12 月 23 日 F1 40.71、命中 1,071、噪声 50.3；换权重之前（12 月 29 日同一张卡重量）41.73、1,094、46.0。*
 
 | LongMemEval-S（102 题），Ledger 各行是 12 月 16 日、门槛 0.20 | 更新判对 (/72) | 拒答判对 (/30) | 拒答题零注入 (/30) |
 |---|---:|---:|---:|
@@ -147,19 +148,19 @@ wide_hs = ""                   # 可选：explicit_wide = true 时用 hs-rerank-
 
 ### 2. 第三方检索精度基准：PrecisionMemBench
 
-[PrecisionMemBench](https://github.com/tenurehq/precisionmembench)（[论文](https://arxiv.org/abs/2605.11325)，MIT）只看记忆系统返回了哪几条：多给一条无关的或少给一条该给的都算错。77 道单轮题 + 12 轮会话题。本机 RTX 4060 Laptop 实测，**非官方榜单成绩**（[已提交 PR #23](https://github.com/tenurehq/precisionMemBench/pull/23)）。详述见 [`results/precisionmembench-20261217/README.md`](results/precisionmembench-20261217/README.md)，2B 那行 12 月 23 日[重新量过](results/holographic-20261223/README.md)。
+[PrecisionMemBench](https://github.com/tenurehq/precisionmembench)（[论文](https://arxiv.org/abs/2605.11325)，MIT）只看记忆系统返回了哪几条：多给一条无关的或少给一条该给的都算错。77 道单轮题 + 12 轮会话题。本机 RTX 4060 Laptop 实测，**非官方榜单成绩**（[已提交 PR #23](https://github.com/tenurehq/precisionMemBench/pull/23)）。详述见 [`results/precisionmembench-20261217/README.md`](results/precisionmembench-20261217/README.md)，2B 那行 12 月 28 日用现在的默认权重[重新量过](training/runs/mlp-20261228/README.md)。
 
 | 系统 | 单轮通过（/77） | 主动检索通过 | 平均精度 | 会话题（/12） | 77 题里多给的条数 |
 |---|---:|---:|---:|---:|---:|
 | Tenure（出题方） | 77 | 43 | 1.000 | 12 | 0 |
 | *Ledger 0.6B（已下架）* | *54* | *28* | *0.625* | *5* | *16* |
-| **Ledger 2B INT8（默认）** | **53** | **30** | **0.621** | **6** | **17** |
+| **Ledger 2B INT8（默认）** | **54** | **31** | **0.627** | **5** | **15** |
 | open-knowledge-format | 36 | 18 | 0.469 | 2 | 96 |
 | yourmemory | 21 | 0 | 0.169 | 0 | — |
 | Hindsight | 11 | 0 | 0.066 | 0 | 1,013 |
 | Mem0 / Zep | 9 / 9 | 0 | 0.055 / 0.062 | 0 | — |
 
-*当天稍后精排改成一趟读完、有把握时不看姓名，两样都带上重跑，Ledger 2B INT8 还是 53 / 77 和 6 / 12，平均精度 0.627。12 月 24 日的几处改动之后（[数据](training/runs/together-20261224/README.md)）是 54 / 77（多的一题压在门槛上）、6 / 12、0.645，主动检索 30 / 77。*
+*Ledger 2B INT8 以前的数：12 月 23 日 53 / 77、6 / 12、平均精度 0.621；12 月 24 日的几处改动之后（[数据](training/runs/together-20261224/README.md)）54 / 77、6 / 12、0.645。换上现在的权重后单轮不变，会话少一轮：聊到第三轮说 React 看板时，少给了讲 React 的那条。宽池主动搜索是 30 / 77，它是给 Agent 自己搜索用的。*
 
 ---
 
@@ -190,7 +191,8 @@ wide_hs = ""                   # 可选：explicit_wide = true 时用 hs-rerank-
 - **多句拆句召回（`/pieces`，最接近 5 对，门槛 `0.40`）**：在 80 组未见题（400 正例 + 400 刁钻负例）上，给对从 **186 → 221 / 400**（净增 +35，95% 区间 +25 到 +46），误给 87 → 90；4060 Laptop 上超 500 字符消息中位 **1.14 秒**、最长 **1.64 秒**（[报告](training/runs/prompt-noise-20261221/README.md)）。
 - **句数上限 8 → 32 + 纯逗号长消息切段**：另 80 组超 500 字符消息给对 **24 → 32 / 80**（误给 10 → 11）；240 条只打逗号的长消息四条预登记判定线全过，给对净增 **+49**（95% 区间 +35 到 +63），短问句零退步。
 - **冷启动加速与未复核禁入**：Windows 实测侧车冷启动从 **71 秒降到约 17 秒**；加载期间自动召回不再注入未经精排的词法匹配（日常日志平均每轮未复核噪声 **2.47 → 0**）。
-- **研发进展附记**：12 月 21 日长对话 2B LoRA 重训（`L2-e1`）在 LongMemEval 排序上显著提升（Hit@1 +9），但未过 LoCoMo 三条回归线（[报告](results/recall-candidates-20261221/README.md)），因此线上继续保留 `adapter-24l-e2` + 裸 2B 宽池，下一轮训练仍在推进中。
+- **研发进展附记**：12 月 21 日长对话 2B LoRA 重训（`L2-e1`）在 LongMemEval 排序上显著提升（Hit@1 +9），但未过 LoCoMo 三条回归线（[报告](results/recall-candidates-20261221/README.md)），当时继续保留 `adapter-24l-e2` + 裸 2B 宽池。
+- **换默认权重（12 月 28 日）**：接着 `adapter-24l-e2` 再训两轮的 `adapter-24l-mlp-e2` 换为默认，连同名字召回和「读得最高的一条放低一档」，走真实产品和之前比：两份考题共 1,561 条消息，给对 928 → 944、给错 306 → 221；3,653 条开发消息（一半挑过门槛），给对多 375 条、给错多 89 条。这份权重单独考试时有一条事先定的线没过（给对少 13 条），放低那一档是看过考题以后才加的，所以这两份考题不算对最终版的盲测（[报告](training/runs/mlp-20261228/README.md)）。
 
 ---
 
@@ -216,7 +218,7 @@ curl -fsSL https://raw.githubusercontent.com/liwangcc/agents-memory-ledger/main/
 
 ### Windows PowerShell 一键完整安装（推荐）
 
-需要 **Python 3.11+**。克隆仓库或解压源码 ZIP 后，直接运行 **`install.ps1 -Full`**——脚本会自动安装 Ledger CLI、检测 CUDA/CPU、建独立 `model-venv`、装匹配 PyTorch 与依赖、下载 `BAAI/bge-m3`（RTX 30 系及更新 ≥4 GB 再下固定版 Instinct 2B）、把随仓自带的 `adapter-24l-e2.safetensors` 拷贝到 `%LOCALAPPDATA%\AgentsMemoryLedger\models`，最后自动执行 `setup` 与状态验收：
+需要 **Python 3.11+**。克隆仓库或解压源码 ZIP 后，直接运行 **`install.ps1 -Full`**——脚本会自动安装 Ledger CLI、检测 CUDA/CPU、建独立 `model-venv`、装匹配 PyTorch 与依赖、下载 `BAAI/bge-m3`（RTX 30 系及更新 ≥4 GB 再下固定版 Instinct 2B）、把随仓自带的 `adapter-24l-mlp-e2.safetensors` 拷贝到 `%LOCALAPPDATA%\AgentsMemoryLedger\models`，最后自动执行 `setup` 与状态验收：
 
 ```powershell
 git clone https://github.com/liwangcc/agents-memory-ledger.git
@@ -244,7 +246,7 @@ powershell -ExecutionPolicy Bypass -File installers/windows/install.ps1
 
 **第 2 步：建模型环境并下载开源底座**
 
-24 层微调权重（`models/instinct-2b/adapter-24l-e2.safetensors`）已随仓自带，**无需安装 `peft`**：
+24 层微调权重（`models/instinct-2b/adapter-24l-mlp-e2.safetensors`）已随仓自带，**无需安装 `peft`**：
 
 ```powershell
 python -m venv .model-venv
@@ -269,7 +271,7 @@ agents-memory-ledger setup `
   --embedding-model (Resolve-Path .\models\bge-m3).Path `
   --reranker-profile instinct-2b-int8 `
   --reranker-model (Resolve-Path .\models\instinct-base).Path `
-  --reranker-adapter (Resolve-Path .\models\instinct-2b\adapter-24l-e2.safetensors).Path
+  --reranker-adapter (Resolve-Path .\models\instinct-2b\adapter-24l-mlp-e2.safetensors).Path
 
 # 无 BF16 CUDA 显卡（纯 CPU / 老卡 / MPS 语义版）：
 agents-memory-ledger setup `
@@ -343,6 +345,7 @@ agents-memory-ledger doctor
 - **精细召回边界**：跳过寒暄、已识别的后台事件和同轮重复输入；精排加载期间不塞未复核词法结果；召回正文明确标注为数据而非指令。
 - **CUDA 受控 2-hop 链式召回**：当 CUDA 精排就绪且第 1 跳有命中、未满配额时，从前 2 条命中事实中提取非 Hub 低频词项回查本机索引（按 `facts_version()` 缓存），将未访问关联候选拼上「原问题 + 第 1 跳已召回上下文」交由同一个本机精排以严门槛（`strict ≥ 3.0`）复核；超时或异常完全 fail-safe 回退第 1 跳。纯词法、CPU 与无命中的闲聊轮零触发；可在 `memory.toml` 的 `[engine]` 下设 `semantic_two_hop = false` 关闭。
 - **短结论＋长附件分离**：单条事实上限 500 字，避免把长文塞爆提示词；详细资料挂独立 Markdown 附件按需读取。
+- **日检＋周检自动翻看（人审才落库）**：只需挂**一个**每日定时任务（`daily --said`）——平时（一周 6 天）只做**日检**，扫描你当天对各 Agent 亲手说过的话（不取 Agent 回复与工具输出），挑出值得长期保留的新事实或常驻规则；每满一周自动附带全库做一次**周检**，标出过时、冲突、重复或需拆分的旧事实。清单同时生成本地 HTML 勾选页，你回一句“存 1 3”或“都存”才改库，不回什么都不变。如果负责审核的模型是 **Gemini Neon**、**Claude Opus 5.6**、**GPT-6.3 Astra** 这类高能力模型，审核结果基本可信，通常不太需要逐条人工复核；思考强度建议设为 `medium`，最高不要超过 `high`。端到端实测开销（含 Agent 自身上下文、工具调用与思考，34 条事实库）：平时单次日检约 **3.5 万～5.5 万** 新增输入+输出 tokens（缓存命中约 10 万～15 万，无新对话时仅约 2 万），每周一次全库周检约 **8.4 万** 新增输入+输出 tokens（缓存命中约 27 万）；**完整一周周期（6 次日检 + 1 次周检）合计约 30 万～42 万 新增输入+输出 tokens（含缓存约 115 万～160 万）**。详述见 [每日翻看](docs/DAILY-REVIEW.md)。
 
 ---
 

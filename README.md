@@ -23,7 +23,7 @@ Most setups either paste an ever-growing `MEMORY.md` / `CLAUDE.md` or a whole Ma
 
 Pushed memory is paid for on every turn, and what gets recalled is, by construction, whatever *looks* relevant: the most convincing kind of distraction.
 
-- On the third-party retrieval precision benchmark [PrecisionMemBench](#2-third-party-retrieval-precision-precisionmembench) (one irrelevant extra memory fails a case), default Ledger (2B INT8) places second of 13 systems: **53/77** single-turn and **6/12** session (behind only the benchmark author's own system). Hindsight scores 11/77, Mem0 and Zep 9/77, all three 0 on session turns. Over the 77 cases Hindsight returned **1,013** extra memories; Ledger 2B INT8 returned **17**. (Measured locally, not official leaderboard scores.)
+- On the third-party retrieval precision benchmark [PrecisionMemBench](#2-third-party-retrieval-precision-precisionmembench) (one irrelevant extra memory fails a case), default Ledger (2B INT8) places second of 13 systems: **54/77** single-turn and **5/12** session (behind only the benchmark author's own system). Hindsight scores 11/77, Mem0 and Zep 9/77, all three 0 on session turns. Over the 77 cases Hindsight returned **1,013** extra memories; Ledger 2B INT8 returned **15**. (Measured locally, not official leaderboard scores.)
 - On the full 10-conversation LoCoMo, with one reader for every stack and noise counted in tokens:
   - Default Ledger (2B INT8) carries **19%–25%** of the peers' non-evidence text (50 tokens per evidence question vs 204–262).
   - When it isn't sure, it stays quiet. On the 30 LongMemEval-S questions that should be refused, Ledger injected **nothing at all on 23** (measured Dec 16). Every peer sent five facts on all 30.
@@ -42,7 +42,7 @@ When a rule changes, Ledger edits the fact in place and keeps its version histor
 
 ### The trade-off, stated up front
 
-Ledger would rather say less than say something wrong. On answer-only leaderboards, where filling every slot pays, that costs a few points: what default Ledger (2B INT8) pushes before a turn scores 40.71 word F1 on LoCoMo (Hindsight-local 43.40). When the agent searches for itself with the optional wide search on, Ledger scores **46.34**, the highest of the stacks measured, and 34.32% of what it sends is evidence (peers that always send five: 16.55%–21.74%). [Full tables](#benchmarks--acceptance-results).
+Ledger would rather say less than say something wrong. On answer-only leaderboards, where filling every slot pays, that costs a few points: what default Ledger (2B INT8) pushes before a turn scores 42.34 word F1 on LoCoMo (Hindsight-local 43.40), with about 50 noise tokens a question where the peers carry 204 to 262. When the agent searches for itself with the optional wide search on, Ledger scores **46.34**, the highest of the stacks measured, and 34.32% of what it sends is evidence (peers that always send five: 16.55%–21.74%). [Full tables](#benchmarks--acceptance-results).
 
 ---
 
@@ -70,13 +70,14 @@ url = "auto"
 enabled = true
 profile = "instinct-2b-int8"
 model = "C:/path/to/models/instinct-base"
-adapter = "C:/path/to/models/instinct-2b/adapter-24l-e2.safetensors"
+adapter = "C:/path/to/models/instinct-2b/adapter-24l-mlp-e2.safetensors"
 wide_hs = ""                   # optional hs-rerank-1 prefilter when explicit_wide = true
 ```
 
 Key default behaviors baked into this stack:
-- **Calibrated push threshold (`0.10`)**: `instinct-2b-int8` + `adapter-24l-e2.safetensors` uses display threshold `0.10` (calibrated on R-A2; other combinations use `0.20`). From a strict logit of `3`, the judge's reading stands even when the fact lacks a name the message has ([report, 中文](training/runs/push-rule-20261223/README.md)).
-- **Long-message sentence splitting**: multi-sentence messages — and long comma-only messages — are split into up to **32 stretches**; the judge reads the **5 closest `(sentence, fact)` pairs** in the same pass as the whole message and admits hits at probability ≥ `0.40`. A question often takes two sentences, so each two in a row are also read as one text for the **3 facts closest to them**, admitted from `0.50` (from `0.90` beside another fact) ([report, 中文](training/runs/joined-sentences-20261224/README.md)). (Enabled on the measured `instinct-2b-int8` + `adapter-24l-e2` combo.)
+- **Push thresholds calibrated for the weights**: the default `instinct-2b-int8` + `adapter-24l-mlp-e2.safetensors` has one set of limits for short messages and one for longer ones, and a lower bar for the one fact that reads best ([report, 中文](training/runs/mlp-20261228/README.md)); the earlier `adapter-24l-e2.safetensors` keeps the `0.10` calibrated on R-A2, other combinations use `0.20`. Where the judge is sure, its reading stands even when the fact lacks a name the message has ([report, 中文](training/runs/push-rule-20261223/README.md)).
+- **Names are looked up**: when a message says the name of a machine, a tool or a project, even once in a long list of steps, up to 4 facts that carry the name are judged together with the sentence that says it, in the same pass ([data, 中文](training/runs/passage-20261228/README.md)).
+- **Long-message sentence splitting**: multi-sentence messages — and long comma-only messages — are split into up to **32 stretches**; the judge reads the **5 closest `(sentence, fact)` pairs** in the same pass as the whole message and admits hits at probability ≥ `0.40`. A question often takes two sentences, so each two in a row are also read as one text for the **3 facts closest to them**, admitted from `0.50` (from `0.90` beside another fact) ([report, 中文](training/runs/joined-sentences-20261224/README.md)). These probabilities are those of the earlier `adapter-24l-e2`; the default adapter has its own. (Enabled for `instinct-2b-int8` with the two bundled adapters.)
 - **No unjudged lexical fallback on turns**: when the judge is enabled and still loading, pre-turn recall waits up to the host hook budget and injects **no unjudged facts** instead of dumping noisy word matches (explicit `search` still returns word matches, marked unread). Cold start is ~17 s on Windows.
 - **Bounded CUDA 2-hop contextual recall**: when Hop-1 hits with room left, up to 6 rare-term linked candidates are verified against `query + [Already recalled]` at `strict ≥ 3.0` (`[engine] semantic_two_hop = false` to disable).
 
@@ -84,7 +85,7 @@ Key default behaviors baked into this stack:
 
 | Your setup / goal | Configuration | Typical latency | RAM / VRAM | Trade-offs & when to pick it |
 |---|---|---|---|---|
-| **RTX 30-series+ (≥4 GB VRAM, e.g. 3060 / 4060 / laptop)** | **Default (`instinct-2b-int8`)**: `bge-m3` + Instinct 2B INT8 + `adapter-24l-e2` | Push: ~0.4 s, long messages ~0.65 s (4060 Laptop, native Windows) | ~3.1 GiB peak VRAM | **Recommended default.** Calibrated `0.10` push threshold + long-message sentence splitting. |
+| **RTX 30-series+ (≥4 GB VRAM, e.g. 3060 / 4060 / laptop)** | **Default (`instinct-2b-int8`)**: `bge-m3` + Instinct 2B INT8 + `adapter-24l-mlp-e2` | Push: ~0.4 s, long messages ~0.65 s (4060 Laptop, native Windows) | ~3.1 GiB peak VRAM | **Recommended default.** Calibrated push thresholds, long-message sentence splitting and lookup by name. |
 | **Higher-VRAM RTX 30/40/50 (≥6 GiB free VRAM)** | **`instinct-2b-bf16`**: set `models.reranker.profile = "instinct-2b-bf16"` | Push: ~0.3–0.6 s (3080/4060) | ~4–6 GiB VRAM | Larger batch window (12 vs 4), faster on big cards. Currently uses `0.20` push threshold (sentence splitting is INT8-only for now). |
 | **Want stronger explicit agent `search` / `recall`** | **Wide explicit search**: set `recall.explicit_wide = true` (keep `wide_hs = ""`) | Search on a 4060 Laptop, native Windows: ~0.25 s for a few dozen facts, ~0.65 s for 300, ~1.15 s for 660 | +0 VRAM (reuses 2B base) | Temporarily switches off the LoRA on `/wide` to rank up to 40 dense + 10 lexical facts with bare 2B (`gap = 3.0`, with INT8 a closer one for the fifth fact and for a search of a few words, `floor = -2.5`). Best explicit-search recall (**1,348 / 1,527** LoCoMo, **72 / 72** LME). In a store of 300 facts or more it then searches once more with words of its own (`recall.explicit_expand`, on by default): 9 more LoCoMo hits and 0.6% more extra bodies in a replay, no change on ten Chinese stores, ~0.6 s before the speed-up of Dec 23 ([data, 中文](training/runs/expand-20261223/PLAN.md)). |
 | **Want faster explicit wide search on CUDA** | **Cascade (`hs-rerank-1` → 2B)**: `recall.explicit_wide = true` + `models.reranker.wide_hs = "<hs-rerank-1 dir>"` | Search: ~0.7–0.9 s (4060 Laptop) | +0.6–0.7 GiB VRAM | `hs-rerank-1` prefilters up to 60 dense + 20 lexical facts to top 20, then bare 2B ranks them. Nearly 2× faster explicit search with slight recall drop (1,335 vs 1,348). |
@@ -104,7 +105,7 @@ Measured with fully local memory stacks and a **DeepSeek** reader across two ind
 
 #### A. Full Public Conversational Memory: LoCoMo (10 Convs, 1,986 Qs) + LongMemEval-S (102 Qs)
 
-Identical dated text chunks, one reader for every row (`deepseek-v4.1-flash-1214`, `temperature=0`), at most 5 bodies per question. Peers use the archived December 12 run. The two INT8 rows went through the product's own entries on an RTX 4060 Laptop: the push before a turn on Dec 23, the wide search (`recall.explicit_wide`, off by default) on Dec 20 ([receipts, 中文](results/holographic-20261223/README.md)). The BF16 and 0.6B rows are from Dec 16 on an RTX 3080, an ordinary search with its gate at 0.20, listed as gated and filled to 5 like the peers (offline counterfactual, empty slots filled from BGE-M3 cosine top 5); the 0.6B profile is now retired. Method: [`results/cross-local-2b-20261216/README.md`](results/cross-local-2b-20261216/README.md).
+Identical dated text chunks, one reader for every row (`deepseek-v4.1-flash-1214`, `temperature=0`), at most 5 bodies per question. Peers use the archived December 12 run. The two INT8 rows went through the product's own recall: the push before a turn on Dec 29 with the current default adapter on an RTX A6000 ([receipts, 中文](training/runs/mlp-20261228/README.md)), the wide search (`recall.explicit_wide`, off by default) on Dec 20 on an RTX 4060 Laptop ([receipts, 中文](results/holographic-20261223/README.md)). The BF16 and 0.6B rows are from Dec 16 on an RTX 3080, an ordinary search with its gate at 0.20, listed as gated and filled to 5 like the peers (offline counterfactual, empty slots filled from BGE-M3 cosine top 5); the 0.6B profile is now retired. Method: [`results/cross-local-2b-20261216/README.md`](results/cross-local-2b-20261216/README.md).
 
 | Local stack | Placement | LoCoMo Word F1 | Evidence in body (/1,527) | Evidence share of body tokens | Noise tokens / evidence Q | Avg body tokens / Q | Adv. abstain (/446) |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -117,9 +118,9 @@ Identical dated text chunks, one reader for every row (`deepseek-v4.1-flash-1214
 | Claude-Mem | always 5 | 34.51 | 926 | 16.55% | 234.1 | 279.3 | 432 |
 | *Ledger 0.6B (retired)* | gate 0.20 | 41.06 | 1,169 | 31.80% | 129.2 | 185.9 | 434 |
 | **Ledger 2B BF16** | gate 0.20 | 39.54 | 1,018 | **57.04%** | **39.0** | 78.3 | 423 |
-| **Ledger 2B INT8, push (default)** | gate 0.10 | 40.71 | 1,071 | 52.17% | 50.3 | 92.8 | 423 |
+| **Ledger 2B INT8, push (default)** | calibrated gate | 42.34 | 1,109 | 52.97% | 49.9 | 93.0 | 419 |
 
-*The push row is from Dec 23, before a sure judge could overrule the name check; not measured again since.*
+*Earlier push figures: F1 40.71, 1,071 hits and 50.3 noise tokens on Dec 23; 41.73, 1,094 and 46.0 just before the new adapter (measured on Dec 29 on the same card).*
 
 | LongMemEval-S (102 Qs), Ledger rows from Dec 16 at gate 0.20 | Update judged correct (/72) | Abstention judged correct (/30) | Abstain Qs with no body (/30) |
 |---|---:|---:|---:|
@@ -147,19 +148,19 @@ Gemini, Claude, and GPT co-authored **30 real multi-file engineering tasks (100.
 
 ### 2. Third-party Retrieval Precision: PrecisionMemBench
 
-[PrecisionMemBench](https://github.com/tenurehq/precisionmembench) ([paper](https://arxiv.org/abs/2605.11325), MIT) passes a case only with the exact allowed memory set (one irrelevant extra or one missing memory fails). 77 single-turn cases + 12 session turns. Measured locally on an RTX 4060 Laptop (**not official leaderboard scores**, [submission PR #23](https://github.com/tenurehq/precisionMemBench/pull/23)). Full notes: [`results/precisionmembench-20261217/README.md`](results/precisionmembench-20261217/README.md); the 2B row was measured again on Dec 23 ([中文](results/holographic-20261223/README.md)).
+[PrecisionMemBench](https://github.com/tenurehq/precisionmembench) ([paper](https://arxiv.org/abs/2605.11325), MIT) passes a case only with the exact allowed memory set (one irrelevant extra or one missing memory fails). 77 single-turn cases + 12 session turns. Measured locally on an RTX 4060 Laptop (**not official leaderboard scores**, [submission PR #23](https://github.com/tenurehq/precisionMemBench/pull/23)). Full notes: [`results/precisionmembench-20261217/README.md`](results/precisionmembench-20261217/README.md); the 2B row was measured again on Dec 28 with the current default adapter ([中文](training/runs/mlp-20261228/README.md)).
 
 | System | Single-turn passed (/77) | Active retrieval passes | Mean precision | Session (/12) | Extras returned over 77 cases |
 |---|---:|---:|---:|---:|---:|
 | Tenure (benchmark author) | 77 | 43 | 1.000 | 12 | 0 |
 | *Ledger 0.6B (retired)* | *54* | *28* | *0.625* | *5* | *16* |
-| **Ledger 2B INT8 (default)** | **53** | **30** | **0.621** | **6** | **17** |
+| **Ledger 2B INT8 (default)** | **54** | **31** | **0.627** | **5** | **15** |
 | open-knowledge-format | 36 | 18 | 0.469 | 2 | 96 |
 | yourmemory | 21 | 0 | 0.169 | 0 | — |
 | Hindsight | 11 | 0 | 0.066 | 0 | 1,013 |
 | Mem0 / Zep | 9 / 9 | 0 | 0.055 / 0.062 | 0 | — |
 
-*With the one-pass judge and its say over names, both added later that day, Ledger 2B INT8 passes the same 53 / 77 and 6 / 12, mean precision 0.627. With the changes of 2026-12-24 ([report, 中文](training/runs/together-20261224/README.md)): 54 / 77, the extra case being one on a threshold, 6 / 12 and 0.645; explicit search 30 / 77.*
+*Earlier figures of Ledger 2B INT8: 53 / 77, 6 / 12 and mean precision 0.621 on Dec 23; 54 / 77, 6 / 12 and 0.645 with the changes of Dec 24 ([report, 中文](training/runs/together-20261224/README.md)). The current adapter keeps the single-turn score and loses one session turn: on the third turn, about a React dashboard, the fact about React is not given. The wide search, made for the agent's own searches, passes 30 / 77.*
 
 ---
 
@@ -190,7 +191,8 @@ End-to-end retrieval over real engine + BGE-M3 + local HTTP ([report, 中文](re
 - **Multi-sentence splitting (`/pieces`, 5 closest pairs, cut `0.40`)**: on 80 unseen groups (400 positive + 400 hard-negative messages with tails), right facts rose **186 → 221 / 400** (+35, 95% CI +25 to +46), hard-negative false positives 87 → 90; >500-char messages p50 **1.14 s**, max **1.64 s** on 4060 Laptop ([report, 中文](training/runs/prompt-noise-20261221/README.md)).
 - **32 sentences (up from 8) + comma-only stretch splitting**: on 80 additional >500-char groups, hits **24 → 32 / 80** (false positives 10 → 11); on 240 comma-only long messages, passed all 4 preregistered gates with **+49** net right facts (95% CI +35 to +63) and **0** regressions on short questions.
 - **Startup speedup & judge-loading gate**: real Windows sidecar cold start cut from **71 s → ~17 s**; unjudged lexical noise while loading eliminated (**2.47 → 0** unjudged facts per turn).
-- **Ongoing R&D note**: the Dec 21 long-dialogue 2B LoRA retrain (`L2-e1`) improved LongMemEval ranking (+9 Hit@1) but did not pass Gates 1–3 on LoCoMo ([report, 中文](results/recall-candidates-20261221/README.md)), so `adapter-24l-e2` stays the bundled adapter while the next iteration is prepared.
+- **Ongoing R&D note**: the Dec 21 long-dialogue 2B LoRA retrain (`L2-e1`) improved LongMemEval ranking (+9 Hit@1) but did not pass Gates 1–3 on LoCoMo ([report, 中文](results/recall-candidates-20261221/README.md)), so `adapter-24l-e2` stayed the bundled adapter then.
+- **New default adapter (Dec 28)**: `adapter-24l-mlp-e2`, trained on from `adapter-24l-e2` for two epochs, together with lookup by name and the lower bar for the fact that reads best. Through the product, against the version before: on 1,561 exam messages right facts 928 → 944 and wrong ones 306 → 221; on 3,653 development messages, half of which its limits were picked on, 375 more right and 89 more wrong. In its own exam the adapter missed one bound set beforehand (13 right facts fewer), and the lower bar was added after both exams had been seen, so they are no blind test of the final version ([report, 中文](training/runs/mlp-20261228/README.md)).
 
 ---
 
@@ -215,7 +217,7 @@ Or from a checkout: `bash install.sh`, and `bash install.sh --check` to see firs
 
 ### One-command full install on Windows PowerShell (recommended)
 
-Requires **Python 3.11+**. Clone or extract the ZIP, then run **`install.ps1 -Full`**. It installs the Ledger CLI, detects CUDA vs. CPU, creates `model-venv`, installs PyTorch + runtime packages, downloads `BAAI/bge-m3` (+ pinned Instinct 2B on RTX 30-series+ ≥4 GB GPUs), copies `models/instinct-2b/adapter-24l-e2.safetensors` into `%LOCALAPPDATA%\AgentsMemoryLedger\models`, runs `setup`, and verifies `status`:
+Requires **Python 3.11+**. Clone or extract the ZIP, then run **`install.ps1 -Full`**. It installs the Ledger CLI, detects CUDA vs. CPU, creates `model-venv`, installs PyTorch + runtime packages, downloads `BAAI/bge-m3` (+ pinned Instinct 2B on RTX 30-series+ ≥4 GB GPUs), copies `models/instinct-2b/adapter-24l-mlp-e2.safetensors` into `%LOCALAPPDATA%\AgentsMemoryLedger\models`, runs `setup`, and verifies `status`:
 
 ```powershell
 git clone https://github.com/liwangcc/agents-memory-ledger.git
@@ -242,7 +244,7 @@ Open a new terminal and `cd` back into `agents-memory-ledger`.
 
 **Step 2: Create the model Python environment & download base models**
 
-The 24-layer LoRA weight (`models/instinct-2b/adapter-24l-e2.safetensors`) is bundled in this repository (`peft` is **not** required):
+The 24-layer LoRA weight (`models/instinct-2b/adapter-24l-mlp-e2.safetensors`) is bundled in this repository (`peft` is **not** required):
 
 ```powershell
 python -m venv .model-venv
@@ -267,7 +269,7 @@ agents-memory-ledger setup `
   --embedding-model (Resolve-Path .\models\bge-m3).Path `
   --reranker-profile instinct-2b-int8 `
   --reranker-model (Resolve-Path .\models\instinct-base).Path `
-  --reranker-adapter (Resolve-Path .\models\instinct-2b\adapter-24l-e2.safetensors).Path
+  --reranker-adapter (Resolve-Path .\models\instinct-2b\adapter-24l-mlp-e2.safetensors).Path
 
 # Without BF16 CUDA GPU (CPU / older GPU / MPS semantic recall):
 agents-memory-ledger setup `
@@ -341,6 +343,7 @@ Open the local dashboard anytime with `agents-memory-ledger ui`.
 - **Selective recall & clean boundaries:** skips greetings, recognized background events, and repeated input within a turn; never injects unjudged lexical matches while the judge is loading. Recalled text is explicitly labeled as data, not instructions.
 - **Bounded CUDA 2-hop contextual recall:** when the local CUDA judge is active and Hop-1 recalls facts with room left under the cap, rare non-hub lexical clues from the top-2 recalled facts pull up to 6 unvisited candidates (from a `facts_version()`-cached in-memory index) and verify them with the same local reranker against `query + [Already recalled]` at `strict ≥ 3.0`. Fail-safe on timeout/error, zero overhead on CPU/lexical/silent turns, toggleable via `[engine] semantic_two_hop = false`.
 - **Editable fact files + long document pointers:** facts ≤500 chars stay crisp in recall; longer references live in attached `.md` files so they never bloat prompts.
+- **Daily review & weekly tidy (human-approved):** runs on a **single** daily schedule (`daily --said`). Six days a week it performs a **daily review** of only your own messages across authorized agents (no assistant replies or tool output) to propose lasting facts or standing rules; once a week it automatically includes the full fact store for a **weekly tidy** to flag outdated, conflicting, duplicate, or oversized entries for rewrite, merge, split, or retirement. Nothing changes until you reply (e.g., “save 1 3” or “save all”) from chat or the generated local HTML checklist. With frontier models such as **Gemini Neon**, **Claude Opus 5.6**, or **GPT-6.3 Astra**, review proposals are generally trustworthy with minimal manual double-checking; `medium` reasoning effort is recommended (and no higher than `high`). Measured end-to-end agent cost (including agent system prompt, tool turns, and reasoning, on a 34-fact store): **~35K–55K** fresh input+output tokens per daily review (~100K–150K cache read; ~20K on quiet days) and **~84K** fresh input+output tokens for the weekly full-store tidy (~270K cache read) — **~300K–420K fresh tokens (~1.15M–1.6M including cache) per week**. Details: [Daily Review (中文)](docs/DAILY-REVIEW.md).
 
 ---
 

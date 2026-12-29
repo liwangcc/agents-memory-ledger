@@ -125,7 +125,7 @@ D1 说该训 D2：边界区（现役读 −5 到 +2）上，`mlp-e2` 的平均�
 
 ## 公开题，默认的自动召回（2026-12-29，A6000，两版同一张卡）
 
-`public_run.py` 跑，`public_count.py` 数，F1 用 `results/holographic-20261223/read.py` 同一个读者和计分；12 月 23 日那行重算出来和发布的一样。
+`public_run.py` 跑，`public_count.py` 数，逐题的回执在 `public/`（只有题号和事实号），F1 用 `results/holographic-20261223/read.py` 同一个读者和计分；12 月 23 日那行重算出来和发布的一样。
 
 | LoCoMo，1,986 题 | F1 | 命中 / 1,527 | 每题噪声 tokens | 证据占正文 | 对抗题拒答 / 446 |
 |---|---|---|---|---|---|
