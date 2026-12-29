@@ -3,7 +3,7 @@
     python gate.py <src dir> <bge-m3> <instinct-2b> <adapter> <out.jsonl> <sets.json>:<set>[:part/parts[:every]] ...
 
 A line a message and way (way: "reply" with the text before it, "alone" without): on, off = facts given with and without the check;
-ONLY=<only.json of pick.py> plays the messages it names. weak = [[fact, logit]] it asked about, score = the bare base's reading of the message, back = what it took, ms = its request."""
+ONLY=<only.json of pick.py> plays the messages it names, ALONE=1 only the way without a reply; what <out.jsonl> has is not played again. weak = [[fact, logit]] it asked about, score = the bare base's reading of the message, back = what it took, ms = its request."""
 import json, os, sys, tempfile, threading, time
 from contextlib import closing
 from datetime import date
@@ -51,6 +51,7 @@ def doubted(provider, query, weakly, read, near, identity, health, seconds):
 
 standalone.doubted = doubted
 start, asked = time.time(), 0
+done = {(r["set"], r["id"], r["way"]) for r in map(json.loads, Path(out).read_text(encoding="utf-8").splitlines())} if Path(out).exists() else set()
 with server.ThreadingHTTPServer(("127.0.0.1", 0), server.Handler) as http, open(out, "a", encoding="utf-8", newline="\n") as log:
     threading.Thread(target=http.serve_forever, daemon=True).start()
     for spec in wanted:
@@ -68,10 +69,11 @@ with server.ThreadingHTTPServer(("127.0.0.1", 0), server.Handler) as http, open(
                     for name, (title, text, *keywords) in store["facts"].items():
                         a = mem.call("fact_store", dict(action="add", title=title, content=text, keywords=(keywords or [[]])[0], origin="said"))
                         if a.get("status") == "added": names[a["fact_id"]] = name
-                    server.sync()
+                    server.sync(); hasattr(server, "named_index") and server.named_index().hits(server.read_facts(), ())  # as the service's background thread does
                     for m in [m for m in store["messages"][::int(every)] if only is None or m["id"] in only[which]]:
                         day[0] = date.fromisoformat(m["today"]) if m.get("today") else None
-                        for way, before in ([("alone", "")] + ([("reply", m["before"])] if m.get("before") else [])):
+                        for way, before in ([("alone", "")] + ([("reply", m["before"])] if m.get("before") and not os.environ.get("ALONE") else [])):
+                            if (which, m["id"], way) in done: continue
                             talk = m.get("session")
 
                             def give(checked):
