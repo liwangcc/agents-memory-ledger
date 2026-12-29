@@ -225,6 +225,22 @@ def test_nothing_comes_back_that_was_taken_back_given_or_refused(deep, monkeypat
     assert deep.tool()["fact_ids"] == [umbrella]  # one that recall never shows was no candidate
 
 
+@pytest.mark.parametrize("way", ["search", "get", "recall"])
+def test_a_fact_the_model_found_by_itself_meanwhile_is_not_handed_over(deep, way):
+    umbrella, telescope, meeting = deep.memory.ids
+    deep.reads = {("here.", telescope): -.5}
+    assert deep.ask(MESSAGE)["fact_ids"] == []
+    deep.settled()
+    text = deep.provider.store.read("SELECT content FROM facts WHERE fact_id = ?", (telescope,))[0]["content"]
+    if way == "recall":
+        deep.facts = [{"fact_id": telescope, "cos": .9, "rank": 0, "strict": 9.0}]
+        assert deep.ask(text, source="explicit")["fact_ids"] == [telescope]
+    else:
+        args = {"action": "search", "query": text} if way == "search" else {"action": "get", "fact_ids": [telescope]}
+        assert text[:20] in str(deep.memory.call("fact_store", args, agent="t", session_id="s"))
+    assert deep.tool() == nothing()
+
+
 def test_a_fact_that_was_listed_under_the_message_s_block_does_not_come_again(deep):
     umbrella, telescope, meeting = deep.memory.ids
     deep.facts = [{"fact_id": telescope, "cos": .9, "rank": 0, "strict": 9.0}]
