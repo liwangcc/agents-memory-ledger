@@ -816,6 +816,9 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
         # last, so that the reply takes nothing from what the message finds alone: neither a place nor a limit passed
         shown = [*shown, *said_before.added(self, query, shown, fact, fits, identity, answer.get("after"))]
         shown = [*shown, *named.added(self, shown, fact, fits, identity, names, answer.get("named"))]
+        first = judged_recall.best(identity, rows, *map(answer.get, ("pieces", "joined", "after", "named"))) if message else None
+        if first not in (None, *shown, *back) and len(shown) < self._sem_total_cap and fits(query, fact(first), float("inf")):
+            shown = [*shown, first]
         listed = [fid for fid in listed if fid not in shown]
         # a pointer shows part of a fact: never one recall refuses, nor one the model was shown a few turns ago
         state["pointers"] = [f for f in map(fact, listed)

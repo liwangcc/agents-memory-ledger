@@ -117,6 +117,27 @@ def far_behind(judge, strict: float, best: float, closest: bool) -> bool:
     return strict < min(under, best - (nearest if closest else others))
 
 
+# (judge profile, adapter SHA-256) -> the logit from which the one fact that reads best, of all that was read for a message, is
+# given though it passes no limit: a sentence's limit is for five pairs, and the best of them is right more often than any
+# other. Given for being the best, not to have something to give: of the messages that get nothing, seven in ten need
+# nothing. The user's idea; counted in training/runs/mlp-20261228. Any other judge: not measured, nothing is added.
+BEST = {("instinct-2b-int8", "993dabe341f1afb4a11065269626eae4c9a550105da0136138b589a8f87068a4"): -1.0,
+    ("instinct-2b-int8", "993dabe341f1afb4a11065269626eae4c9a550105da0136138b589a8f87068a4 long"): -1.0}
+
+
+def best(identity: dict, *read) -> int | None:
+    """The fact that reads best among the rows *read* for a message (each a list of them, or None), where that is enough
+    to be given for (BEST). Rows that are none bring nothing."""
+    bar = BEST.get((identity.get("judge_profile"), identity.get("judge_adapter_sha256")))
+    if bar is None:
+        return None
+    try:
+        rows = [(row["strict"], row["fact_id"]) for some in read for row in some or () if row.get("strict", -math.inf) >= bar]
+        return max(rows, key=lambda row: row[0])[1] if rows else None
+    except (AttributeError, KeyError, TypeError):  # oddly answered: what passed its limits stands
+        return None
+
+
 def decide(facts: list, base: list, words: set, ask: bool, tau: float, cap: int, addable,
            judge_profile: str | None = None, *, judge_adapter_sha256: str | None = None) -> tuple[list, list]:
     """(fact ids shown in full, best first; fact ids listed as pointers).

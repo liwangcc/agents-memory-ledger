@@ -399,6 +399,44 @@ def test_what_a_fact_taken_back_led_to_goes_with_it(judged, monkeypatch):
     assert ask("upheld") == [telescope, umbrella]
 
 
+@pytest.mark.parametrize("bar, strict, more, given", [
+    (None, -.9, {}, False), (-1.0, -.9, {}, True), (-1.0, -1.1, {}, False),  # a judge without such a bar; over it; under it
+    (-1.0, -.9, {"trust": 0}, False), (-1.0, -.9, {"source": "explicit"}, False), (-1.0, -.9, {"better": -.5}, False)])  # never recalled; a search; another is the best
+def test_what_reads_best_of_all_is_given_on_less(judged, monkeypatch, bar, strict, more, given):
+    umbrella, telescope, meeting = judged.memory.ids
+    from agents_memory_ledger.engine.semantic import judged_recall
+    if bar is not None:
+        monkeypatch.setitem(judged_recall.BEST, tuple(KNOWN.values()), bar)
+    judged.provider._two_hop, judged.provider._retriever.names_fit = False, lambda text, f: False  # it lacks the message's names: the judge read them
+    judged.facts = [{"fact_id": telescope, "cos": .5, "rank": 4, "strict": strict}] + [{"fact_id": meeting, "cos": .4, "rank": 5, "strict": more["better"]} for _ in [0] if "better" in more]
+    if "trust" in more:
+        monkeypatch.setattr(judged.provider, "_recallable", lambda f: False)
+    got = judged.ask("Where does the instrument that Peter borrowed live now, after it went back?", before="", source=more.get("source", "person"))["fact_ids"]
+    assert (telescope in got) is given and (meeting in got) is ("better" in more)
+    if given:  # nor again a turn later, nor the next best in its place
+        judged.facts.append({"fact_id": meeting, "cos": .4, "rank": 5, "strict": strict - .05})
+        assert judged.ask("Where does the instrument that Peter borrowed live now, after it went back?", before="")["fact_ids"] == []
+
+
+def test_what_reads_best_stays_out_where_a_second_look_took_it_back(judged, monkeypatch):
+    umbrella, telescope, meeting = judged.memory.ids
+    from agents_memory_ledger.engine.semantic import judged_recall
+    monkeypatch.setitem(judged_recall.BEST, tuple(KNOWN.values()), -4.0)
+    asked = judged.provider.transport
+    judged.provider.transport = lambda route, body, timeout: ({"facts": [{"fact_id": i, "strict": -6.0} for i in body["ids"]]}
+                                                              if body and body.get("scores_only") else asked(route, body, timeout))
+    judged.provider._two_hop, judged.facts, judged.more, judged.provider._retriever.names_fit = False, [{"fact_id": telescope, "cos": .6, "rank": 0, "strict": -3.0}], {"near": .62}, lambda text, f: True
+    assert judged.memory.recall("the second one, please", agent="t", session_id="back", source="person", before=REPLY)["fact_ids"] == []
+
+
+@pytest.mark.parametrize("odd", [[None], 7, [{"strict": 5.0}], [{"fact_id": 1, "strict": "high"}]])
+def test_odd_rows_have_no_best(monkeypatch, odd):
+    from agents_memory_ledger.engine.semantic import judged_recall
+    monkeypatch.setitem(judged_recall.BEST, tuple(KNOWN.values()), -1.0)
+    assert judged_recall.best(KNOWN, odd) is None
+    assert judged_recall.best(KNOWN, None, [], [{"fact_id": 1}, {"fact_id": 2, "strict": 0.5}], [{"fact_id": 3, "strict": .7}]) == 3
+
+
 @pytest.mark.parametrize("odd", [[{"query": 9, "fact_id": 2, "rank": 0, "strict": 5.0}], [{"fact_id": 2, "strict": 5.0}], [{"query": 0, "fact_id": 2}], [None], 7])
 def test_sentences_oddly_answered_cost_no_more_than_themselves(judged, odd):
     telescope = judged.memory.ids[1]
