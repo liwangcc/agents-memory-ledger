@@ -15,7 +15,7 @@ import urllib.request
 from collections import OrderedDict
 from pathlib import Path
 
-from agents_memory_ledger import lifecycle
+from agents_memory_ledger import lifecycle, when
 from agents_memory_ledger.config import DEFAULT_SIDECAR_URL
 from agents_memory_ledger.host import import_provider_module
 
@@ -774,6 +774,7 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
 
         # Prefer metadata attached to the actual scores. Cached health can outlive a restart.
         identity = answer if "judge_profile" in answer or "judge_adapter_sha256" in answer else health
+        identity = judged_recall.by_length(identity, when.typed(message or query))
         sure = judged_recall.OVER_NAMES.get((identity.get("judge_profile"), identity.get("judge_adapter_sha256")),
                                             float("inf"))
         read = {f["fact_id"]: f.get("strict", float("-inf")) for f in rows}
@@ -804,7 +805,7 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
         beside = (sentences, answer.get("pieces")), ([text for text, _, _ in joined], answer.get("joined"))
         shown = [*shown, *pieces.added(self, message, shown, fact, fits, identity,
                                        timeout - (time.monotonic() - started), *beside, lately)]
-        weakly = lambda: said_before.weak(self, whole, rows, words, beside, fact)
+        weakly = lambda: said_before.weak(self, whole, rows, words, beside, fact, identity)
         budget = lambda: min(timeout - (time.monotonic() - started), _JUDGE_TIMEOUT)
         back = said_before.doubted(self, query, weakly, answer.get("near"), identity, budget())
         back |= standalone.doubted(self, query, weakly, read, answer.get("near"), identity, health, budget())

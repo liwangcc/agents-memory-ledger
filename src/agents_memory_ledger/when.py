@@ -30,6 +30,10 @@ _EN = re.compile(
     rf"(?!\s*(?:to|through|-|–)\s*(?:{'|'.join(_WEEK)}))"
     r"|\b(?P<end>end of (?:the|this|next) month)\b|\b(?P<span_of>this|next|last) (?P<span>week|month|year)\b", re.I)
 _GIVEN = re.compile(r"\s*[（(,]?\s*(?:\d{1,4}\s*[年月号/]|(?:the )?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d)", re.I)
+_DAY_ZH = r"(?:\d{4}年)?(?:\d{1,2}月[底末初]?)?(?:\d{1,2}日)?(?:周[一二三四五六日])?"
+_DAY_EN = (r"(?:[A-Z][a-z]+day )?(?:January|February|March|April|May|June|July|August|September|October|November|December)"
+           r"(?: \d{1,2})?(?: \d{4})?")
+_ADDED = re.compile(rf"（(?=\d){_DAY_ZH}(?:到{_DAY_ZH})?）| \((?:{_DAY_EN}(?: to {_DAY_EN})?|\d{{4}})\)")
 
 
 def dated(text: str, today: date | None = None) -> str:
@@ -90,3 +94,8 @@ def dated(text: str, today: date | None = None) -> str:
         return m[0] if _GIVEN.match(m.string, m.end()) else m[0] + form.format(worked_out(m))
 
     return _EN.sub(lambda m: beside(m, english, " ({})"), _ZH.sub(lambda m: beside(m, chinese, "（{}）"), text))
+
+
+def typed(text: str) -> str:
+    """*text* without the dates that dated() put beside its phrases: how long a message is goes by what somebody wrote."""
+    return _ADDED.sub("", text)

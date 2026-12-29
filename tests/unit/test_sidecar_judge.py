@@ -349,6 +349,58 @@ def test_a_fact_needs_its_own_reading_once_another_reads_far_better(memory, rank
     assert sorted(ids) == given and listed == [i for i in (2,) if i not in given]  # a near miss is still listed
 
 
+def test_a_judge_may_have_its_own_bonus_for_the_closest_and_for_a_word_in_common(memory, monkeypatch):
+    rule = memory._engine.judged_recall
+    profile, adapter = judge = next(iter(rule.FAR_BEHIND))
+    rows = [{"fact_id": 1, "cos": .6, "rank": 0, "strict": -3.0}, {"fact_id": 2, "cos": .5, "rank": 1, "strict": -.5}]
+    given = lambda: rule.decide(rows, [], {2}, True, .5, 7, lambda _: True, judge_profile=profile, judge_adapter_sha256=adapter)[0]
+    assert sorted(given()) == [1, 2]  # one for being the closest, one for the word
+    before = [rule.probability(1.0, w, c) for w in (False, True) for c in (False, True)]
+    monkeypatch.setitem(rule.BONUS, judge, (-1.0, 1.0))
+    assert given() == [] and rule.probability(1.0, False, False, judge) == before[0] and rule.probability(1.0, True, True, judge) < before[3]
+    assert [rule.probability(1.0, w, c) for w in (False, True) for c in (False, True)] == before  # any other judge
+
+
+def test_a_judge_may_have_its_own_limits_for_longer_messages(memory, monkeypatch):
+    rule = memory._engine.judged_recall
+    judge = next(iter(rule.FAR_BEHIND))
+    known = dict(zip(("judge_profile", "judge_adapter_sha256"), judge))
+    short, long = "a" * rule.LONG, "a" * (rule.LONG + 1)
+    assert rule.says("去 a6000") == 8 and rule.says("") == 0
+    assert rule.by_length(known, long) is known  # it has none
+    monkeypatch.setitem(rule._SHOW, (judge[0], judge[1] + rule.LONGER), .99)
+    assert rule.by_length(known, short) is known and rule.by_length(known, "字" * (rule.LONG // 2)) is known
+    assert rule.by_length(known, long) == {**known, "judge_adapter_sha256": judge[1] + rule.LONGER} and known["judge_adapter_sha256"] == judge[1]
+    assert rule.by_length({"judge_profile": None}, long) == {"judge_profile": None} and rule.by_length({}, long) == {}
+
+
+@pytest.mark.parametrize("asked, given", [("Where does the instrument that Peter borrowed live now, after it went back?", True), ("Where is Peter's telescope now?", False),
+                                          ("Where will Peter's telescope be tomorrow (Tuesday December 29)?", False)])  # the date is no word of theirs
+def test_a_longer_message_is_held_to_the_limits_for_longer_ones(memory, monkeypatch, asked, given):
+    provider, rule = memory.provider, memory._engine.judged_recall
+    profile, adapter = next(iter(rule.OVER_NAMES))
+    fact = provider.store.read("SELECT fact_id FROM facts WHERE content LIKE '%telescope%'")[0]["fact_id"]
+    health = {"ok": True, "judge": True, "device": "cuda", "store_id": "s"}
+    answer = {"facts": [{"fact_id": fact, "cos": 0.8, "rank": 0, "strict": 1.5}], "judge_profile": profile, "judge_adapter_sha256": adapter}
+    monkeypatch.setattr(provider, "transport", lambda route, body, timeout: health if route == "/health" else answer if route == "/judge" else {})
+    monkeypatch.setattr(provider, "_judge", True)
+    monkeypatch.setattr(provider, "_judge_status", lambda: health)
+    assert provider._judge_block(asked, "s", 1, [], ([], set()), {})[0] == []  # the fact lacks the name, and 1.5 is not sure enough
+    own = (profile, adapter + rule.LONGER)
+    monkeypatch.setitem(rule._SHOW, own, .10)
+    monkeypatch.setitem(rule.OVER_NAMES, own, 1.0)
+    assert [f["fact_id"] for f in provider._judge_block(asked, "s", 1, [], ([], set()), {})[0]] == [fact] * given
+
+
+def test_what_counts_as_reading_low_may_be_the_judges_own(memory, monkeypatch):
+    rule = memory._engine.judged_recall
+    judge = next(iter(rule.FAR_BEHIND))
+    assert not rule.far_behind(judge, .3, 9.0, False)  # over 0: it stands, however far behind
+    monkeypatch.setitem(rule.FAR_BEHIND, judge, (8.0, 5.0, .5))
+    assert rule.far_behind(judge, .3, 9.0, False) and not rule.far_behind(judge, .5, 9.0, False)
+    assert not rule.far_behind(judge, .3, 5.0, False)  # not far
+
+
 @pytest.mark.parametrize("base", [[], [2]])  # found by its meaning; found by the words, in the base's block
 def test_a_fact_far_behind_is_not_given_a_turn_later_instead(memory, base):
     """The better fact was given a turn ago and is not given again: the other is no better for that."""

@@ -294,7 +294,7 @@ def main(argv: list[str] | None = None) -> int:
     command.add_argument("--reranker-model", type=Path, metavar="DIR",
                          help="also turn the reranker on, with the pinned Instinct 2B base directory")
     command.add_argument("--reranker-adapter", type=Path, metavar="FILE",
-                         help="bundled 24-layer Instinct 2B LoRA file (models/instinct-2b/adapter-24l-e2.safetensors)")
+                         help="bundled 24-layer Instinct 2B LoRA file (models/instinct-2b/adapter-24l-mlp-e2.safetensors)")
     command.add_argument("--reranker-profile", default="instinct-2b-int8",
                          choices=("instinct-2b-int8", "instinct-2b-bf16"),
                          help="Instinct 2B CUDA profile: instinct-2b-int8 (default, ~3.1 GiB VRAM) or "

@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-from agents_memory_ledger.when import dated
+from agents_memory_ledger.when import dated, typed
 
 TUESDAY = date(2026, 12, 22)
 
@@ -21,7 +21,7 @@ TUESDAY = date(2026, 12, 22)
     ("Rent this month, due by the end of the month", "Rent this month (December 2026), due by the end of the month (Thursday December 31)"),
 ])
 def test_a_day_is_worked_out_beside_its_words(text, said):
-    assert dated(text, TUESDAY) == said
+    assert dated(text, TUESDAY) == said and typed(said) == text
 
 
 @pytest.mark.parametrize("text", [
@@ -29,7 +29,7 @@ def test_a_day_is_worked_out_beside_its_words(text, said):
     "every Monday we meet", "Mondays are slow", "Monday to Friday", "明天12月23日发版", "周四(12月24日)发版", "tomorrow, December 23, we ship", "3月底交",
 ])
 def test_what_names_no_one_day_or_says_its_date_stays(text):
-    assert dated(text, TUESDAY) == text
+    assert dated(text, TUESDAY) == text == typed(text)
 
 
 @pytest.mark.parametrize("text, words", [("这周三个会", "这周（"), ("这周日程很满", "这周（"), ("这周一直在忙", "这周（"), ("本周五天都在外地", "本周（")])

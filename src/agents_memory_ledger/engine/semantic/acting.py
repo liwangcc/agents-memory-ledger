@@ -21,7 +21,8 @@ from . import judged_recall, said_before
 logger = logging.getLogger(__name__)
 
 # (judge profile, adapter SHA-256) -> the logit a fact read behind the message and the act needs. Any other judge: not measured, not asked.
-BAR = {("instinct-2b-int8", "3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2"): 0.0}
+BAR = {("instinct-2b-int8", "3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2"): 0.0,
+    ("instinct-2b-int8", "993dabe341f1afb4a11065269626eae4c9a550105da0136138b589a8f87068a4"): -0.25}
 CLOSEST, MOST, ACTS = 3, 2, 3
 SECONDS = 1.0  # a tool's result waits for this at most, the wait for the engine among it
 REST = 12.0  # seconds without any once one failed

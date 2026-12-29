@@ -84,11 +84,11 @@ def _semantic_on(data_dir: Path, command: list, embedding_model, reranker_model,
     if reranker_model or reranker_adapter:
         if not (reranker_model and reranker_adapter):
             raise ValueError(f"--reranker-profile {reranker_profile} needs --reranker-model (the Instinct 2B base) "
-                             "and --reranker-adapter (models/instinct-2b/adapter-24l-e2.safetensors)")
+                             "and --reranker-adapter (models/instinct-2b/adapter-24l-mlp-e2.safetensors)")
         adapter_path = Path(reranker_adapter).expanduser().resolve()
         if not adapter_path.is_file():
             raise ValueError(f"{adapter_path} is not a reranker adapter file "
-                             "(expected e.g. models/instinct-2b/adapter-24l-e2.safetensors)")
+                             "(expected e.g. models/instinct-2b/adapter-24l-mlp-e2.safetensors)")
         updates.update({"models.reranker.enabled": True, "models.reranker.profile": reranker_profile,
                         "models.reranker.model": str(Path(reranker_model).expanduser().resolve()),
                         "models.reranker.adapter": str(adapter_path)})
@@ -195,7 +195,7 @@ def run(data_dir: Path, *, source: Path | None = None, from_hermes: Path | None 
                           "agents-memory-ledger setup --semantic-python <Python with torch, transformers, safetensors, "
                           "sentence-transformers> --embedding-model <bge-m3 dir> [--reranker-profile instinct-2b-int8 "
                           "--reranker-model <instinct-base dir> --reranker-adapter "
-                          "<models/instinct-2b/adapter-24l-e2.safetensors>] (see README.md).")
+                          "<models/instinct-2b/adapter-24l-mlp-e2.safetensors>] (see README.md).")
     report["agents"] = {}
     homes = {"codex": codex_home, "hermes": hermes_home, "opencode": opencode_home, "dsh": dsh_home,
              "zcode": zcode_config, "claude-code": claude_home}

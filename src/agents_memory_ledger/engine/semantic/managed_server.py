@@ -45,6 +45,7 @@ Endpoints:
     POST /standalone             {query, cut, before?, ids?, min_trust?} -> bare-2B standalone logit; when
                                  score < cut and before/ids are given, also strict readings behind before
 """
+import functools
 import hashlib
 import itertools
 import json
@@ -274,10 +275,12 @@ def load_judge():
         STATE["judge_adapter_sha256"] = _judge_digest(JUDGE_ADAPTER)
         STATE["one_pass"] = one_pass
         one_pass.keep(STATE["judge"][1], _instruction())
-        _check_one_pass()
+        _check_one_pass()  # of the readings as they are: before the scale
+        knots = instinct.SCALE.get(STATE["judge_adapter_sha256"])
+        STATE["scale"] = functools.partial(instinct.on_scale, knots) if knots else None
         log(f"{PROFILE} loaded in {time.time()-t0:.1f}s")
     except Exception as e:
-        STATE.update(judge=None, window=None, one_pass=None, judge_adapter_sha256=None)
+        STATE.update(judge=None, window=None, one_pass=None, judge_adapter_sha256=None, scale=None)
         log_failure("judge unavailable", e)
 
 def _instruction():
@@ -319,19 +322,22 @@ def _judge_whole(texts, alike=None):
     """The logit of each text: in one pass (one_pass.py), or in microbatches that keep the common left padding.
     *alike*: how many of the texts, in turn, start with the same words; without it they all do."""
     tok, model, yes, no, dev = STATE["judge"]
+    scale = STATE.get("scale") if any(p.enabled for p in getattr(model, "recall_projections", ())) else None
     if STATE["one_pass"]:
         try:
             ids = tok(texts, add_special_tokens=False)["input_ids"]
             if alike:
                 ids = [ids[end - n:end] for n, end in zip(alike, itertools.accumulate(alike))]
             logits = STATE["one_pass"].logits(model, ids)
-            return (logits[:, yes] - logits[:, no]).tolist()
+            values = (logits[:, yes] - logits[:, no]).tolist()
+            return scale(values) if scale else values
         except Exception as e:  # the pairs are still read, now and from now on
             STATE["one_pass"] = None
             log_failure("one-pass reading failed, reading in batches", e)
     enc = tok(texts, return_tensors="pt", padding=True, add_special_tokens=False)
     logits = _last_logits(model, enc, dev, STATE["window"])
-    return (logits[:, yes] - logits[:, no]).tolist()
+    values = (logits[:, yes] - logits[:, no]).tolist()
+    return scale(values) if scale else values
 
 
 def _last_logits(model, enc, dev, window):

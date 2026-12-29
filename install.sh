@@ -171,7 +171,7 @@ install_models() {
     if [ "$TIER" = instinct ]; then
         download srpone/zoowork-instinct-reranker-2b "$APP/models/instinct-base" "$INSTINCT_FILES" --revision "$INSTINCT_REVISION"
         mkdir -p "$APP/models/instinct-2b"
-        cp "$SOURCE/models/instinct-2b/adapter-24l-e2.safetensors" "$APP/models/instinct-2b/"
+        cp "$SOURCE/models/instinct-2b/adapter-24l-mlp-e2.safetensors" "$APP/models/instinct-2b/"
     fi
 }
 
@@ -188,7 +188,7 @@ run_setup() {
     if [ "$NO_AGENTS" = 1 ]; then set -- "$@" --no-agents; fi
     if [ "$TIER" != words ]; then set -- "$@" --semantic-python "$APP/model-venv/bin/python" --embedding-model "$APP/models/bge-m3"; fi
     if [ "$TIER" = instinct ]; then
-        set -- "$@" --reranker-profile instinct-2b-int8 --reranker-model "$APP/models/instinct-base" --reranker-adapter "$APP/models/instinct-2b/adapter-24l-e2.safetensors"
+        set -- "$@" --reranker-profile instinct-2b-int8 --reranker-model "$APP/models/instinct-base" --reranker-adapter "$APP/models/instinct-2b/adapter-24l-mlp-e2.safetensors"
     fi
     say "Setting up the store, the models and the agents..."
     # settings of an earlier installation: setup turns the models on, never off
@@ -286,7 +286,7 @@ main() {  # called in the last line: a download of this script that breaks off r
     trap 'rm -rf "$TMP"' EXIT
     trap 'exit 1' HUP INT TERM  # so that the line above runs then too
     [ -n "$SOURCE" ] || fetch_source
-    if [ "$TIER" = instinct ] && [ ! -f "$SOURCE/models/instinct-2b/adapter-24l-e2.safetensors" ]; then
+    if [ "$TIER" = instinct ] && [ ! -f "$SOURCE/models/instinct-2b/adapter-24l-mlp-e2.safetensors" ]; then
         say "note:    $SOURCE does not carry the reranker's adapter, as a checkout does: going on without the reranker."
         TIER=bge
     fi

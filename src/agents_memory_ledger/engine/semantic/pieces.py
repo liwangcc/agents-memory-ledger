@@ -28,7 +28,9 @@ from . import judged_recall
 logger = logging.getLogger(__name__)
 
 # (judge profile, adapter SHA-256) -> the probability a sentence's reading needs. Any other judge: not measured, not asked.
-CUT = {("instinct-2b-int8", "3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2"): .40}
+CUT = {("instinct-2b-int8", "3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2"): .40,
+    ("instinct-2b-int8", "993dabe341f1afb4a11065269626eae4c9a550105da0136138b589a8f87068a4"): 0.3819,
+    ("instinct-2b-int8", "993dabe341f1afb4a11065269626eae4c9a550105da0136138b589a8f87068a4 long"): 0.1773}
 PAIRS = 5  # all the pairs instead of 5 gave 225 of 400 for 221, at about ten times the reading
 # Two in a row: how many facts, each read once with the two it is closest to, and the probability that needs. On four
 # sets of long messages 3 bring 27 more right facts, 5 bring 31 and 8 bring 34, at about 25 ms each on a laptop's 4060;
@@ -36,6 +38,9 @@ PAIRS = 5  # all the pairs instead of 5 gave 225 of 400 for 221, at about ten ti
 # of its sentences found it needs BESIDE: on five sets of 2,491 long messages that leaves 30 of 37 right ones and 1 of
 # 21 wrong ones, which were about the same thing or person and not what was asked.
 JOINED_PAIRS, JOINED, BESIDE = 3, .50, .90
+# (judge profile, adapter SHA-256) -> its own JOINED and BESIDE, where they were picked anew with it.
+TWO: dict[tuple, tuple[float, float]] = {("instinct-2b-int8", "993dabe341f1afb4a11065269626eae4c9a550105da0136138b589a8f87068a4"): (0.4334, 0.8211),
+    ("instinct-2b-int8", "993dabe341f1afb4a11065269626eae4c9a550105da0136138b589a8f87068a4 long"): (0.251, 0.6679)}
 MOST = 32  # sentences; the shortest neighbours are joined beyond that
 _MARKS = "。！？!?；;.\n"
 _COMMA = re.compile(r"，|(?<!\d),|,(?!\d)")  # not the one inside 1,200
@@ -93,8 +98,12 @@ def _at_commas(text: str) -> list[str]:
     return [part.strip() for part in out]
 
 
+def _judge(identity: dict) -> tuple:
+    return identity.get("judge_profile"), identity.get("judge_adapter_sha256")
+
+
 def _cut(identity: dict) -> float | None:
-    return CUT.get((identity.get("judge_profile"), identity.get("judge_adapter_sha256")))
+    return CUT.get(_judge(identity))
 
 
 def asked(provider, message: str, identity: dict) -> list[str]:
@@ -130,12 +139,13 @@ def added(provider, message: str, shown: list, fact, fits, identity: dict, secon
     sentences, rows = read or (asked(provider, message, identity), None)
     if cut is None or room <= 0 or not (sentences or two[1]) or sentences and rows is None and seconds < 0.15:
         return []
+    judge = _judge(identity)
     try:
         if sentences and rows is None:
             rows = provider._sidecar("/pieces", {"queries": sentences, "k": PAIRS, "min_trust": provider._sem_min_trust},
                                      seconds)["facts"]
         best: dict[int, float] = {}
-        for asked_with, read_rows, alone, beside in ((sentences, rows, cut, cut), (two[0], two[1], JOINED, BESIDE)):
+        for asked_with, read_rows, alone, beside in ((sentences, rows, cut, cut), (*two, *TWO.get(judge, (JOINED, BESIDE)))):
             needed = beside if shown or best or lately else alone
             for row in read_rows or ():
                 sentence, fact_id, strict = asked_with[row["query"]], row["fact_id"], row["strict"]
@@ -143,7 +153,7 @@ def added(provider, message: str, shown: list, fact, fits, identity: dict, secon
                 if not f:
                     continue
                 words = bool(provider._retriever.relevant(sentence, [f], provider._min_coverage))
-                p = judged_recall.probability(strict, words, row["rank"] == 0)
+                p = judged_recall.probability(strict, words, row["rank"] == 0, judge)
                 if p >= needed and p > best.get(fact_id, 0.0) and fits(sentence, f, strict):
                     best[fact_id] = p
         return sorted(best, key=lambda i: (-best[i], i))[:room]

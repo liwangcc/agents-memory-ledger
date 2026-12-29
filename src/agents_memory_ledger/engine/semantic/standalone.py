@@ -25,8 +25,12 @@ import time
 
 logger = logging.getLogger(__name__)
 
-# (judge profile, adapter SHA-256) -> bare-2B standalone logit below which a message is treated as context-dependent.
-CUT = {("instinct-2b-int8", "3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2"): -0.10}
+# (judge profile, adapter SHA-256) -> bare-2B standalone logit below which a message is treated as context-dependent. The base's
+# own reading: the same for every adapter, but an adapter that is not listed has no such check. ALONE_STRICT, the 0 and LOW below
+# are of the adapter's readings on the shipped one's scale (instinct.SCALE).
+CUT = {("instinct-2b-int8", "3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2"): -0.10,
+    ("instinct-2b-int8", "993dabe341f1afb4a11065269626eae4c9a550105da0136138b589a8f87068a4"): -0.1,
+    ("instinct-2b-int8", "993dabe341f1afb4a11065269626eae4c9a550105da0136138b589a8f87068a4 long"): -0.1}
 # Without a prior reply, only weak hits whose own judge logit is under ALONE_STRICT are revoked: borderline near-zero
 # hits [-0.50, -0.06] stay, while generic follow-up false positives (typically -0.75 to -5.25) are dropped.
 ALONE_STRICT = -0.70

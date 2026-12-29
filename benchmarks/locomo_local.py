@@ -17,7 +17,7 @@ from run_holographic import run_holographic
 # Ledger modes: recall adapter and reranker profile. The 2B modes read the Instinct 2B base from AML_BENCH_INSTINCT.
 JUDGES = {
     "ledger": ("models/recall-lora/adapter.safetensors", "standard"),
-    "ledger-2b-int8": ("models/instinct-2b/adapter-24l-e2.safetensors", "instinct-2b-int8"),
+    "ledger-2b-int8": ("models/instinct-2b/adapter-24l-mlp-e2.safetensors", "instinct-2b-int8"),
     "ledger-2b-bf16": ("models/instinct-2b/adapter-24l-e2.safetensors", "instinct-2b-bf16"),
     "ledger-2b-e3-int8": ("results/recall-full-20261215/2b/e3.safetensors", "instinct-2b-int8"),
 }

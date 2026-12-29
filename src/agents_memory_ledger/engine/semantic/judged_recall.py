@@ -32,18 +32,25 @@ _INSTINCT_E3 = "db39cba3acb750d7c20de26e97455668d32105022afe242c70142392b902e01e
 _INSTINCT_E2 = "3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2"
 _SHOW = {("instinct-2b-int8", _INSTINCT_E2): .10,
          ("instinct-2b-bf16", _INSTINCT_E3): .50,
-         ("instinct-2b-int8", _INSTINCT_E3): .55}
+         ("instinct-2b-int8", _INSTINCT_E3): .55,
+    ("instinct-2b-int8", "993dabe341f1afb4a11065269626eae4c9a550105da0136138b589a8f87068a4"): 0.1353,
+    ("instinct-2b-int8", "993dabe341f1afb4a11065269626eae4c9a550105da0136138b589a8f87068a4 long"): 0.0815}
 # The strict logit from which a fact is given though it lacks a name the message has (retrieval.names_fit). That check
 # is for a fact offered on its cosine: Peter's birthday is as close as Lena's. This judge reads both names itself. Three
 # writers' questions, read as recorded: 86 more right facts and 7 more wrong ones (training/runs/push-rule-20261223).
 # Any other judge: not measured, the names decide.
-OVER_NAMES = {("instinct-2b-int8", _INSTINCT_E2): 3.0}
+OVER_NAMES = {("instinct-2b-int8", _INSTINCT_E2): 3.0,
+    ("instinct-2b-int8", "993dabe341f1afb4a11065269626eae4c9a550105da0136138b589a8f87068a4"): 2.25,
+    ("instinct-2b-int8", "993dabe341f1afb4a11065269626eae4c9a550105da0136138b589a8f87068a4 long"): -0.25}
 # A fact whose own reading is below 0 is given for being the closest, or for a word it shares with the message. That
 # speaks for it while nothing reads better: with another fact more than this far above it, it is left out, also when
-# that one is not given because a turn before gave it. (The distance for the closest fact, the one for any other.)
+# that one is not given because a turn before gave it. (The distance for the closest fact, the one for any other, and what
+# a reading has to be below for it, where that is not 0.)
 # Three writers' messages, read as recorded: 69 of 932 wrong facts fewer, 2 of 2,354 right ones
 # (training/runs/push-far-behind-20261224). Any other judge: not measured, nothing is left out.
-FAR_BEHIND = {("instinct-2b-int8", _INSTINCT_E2): (8.0, 5.0)}
+FAR_BEHIND: dict[tuple, tuple] = {("instinct-2b-int8", _INSTINCT_E2): (8.0, 5.0),
+    ("instinct-2b-int8", "993dabe341f1afb4a11065269626eae4c9a550105da0136138b589a8f87068a4"): (8.0, 5.0, 0.25),
+    ("instinct-2b-int8", "993dabe341f1afb4a11065269626eae4c9a550105da0136138b589a8f87068a4 long"): (8.0, 5.0, -1.25)}
 # Until 2026-12-12 the two closest by cosine were listed whatever the judge found, after a second (generic) reading.
 # On J-dev (recall-lora's archived scores; not yet judged on J-H) the four closest by cosine put pointers on 98 of
 # the 123 messages that need no fact and listed 21 of the 22 targets not shown. A floor of -3.5: 10 of 123, 11 of
@@ -76,14 +83,38 @@ _TWO_HOP_STOP = frozenset({
 })
 
 
-def probability(strict: float, words: bool, closest: bool) -> float:
-    return 1.0 / (1.0 + math.exp(-(_STRICT * strict + _WORDS * words + _CLOSEST * closest + _BIAS)))
+# (judge profile, adapter SHA-256) -> what a word in common and being the closest add for it, where they were picked anew.
+BONUS: dict[tuple, tuple[float, float]] = {("instinct-2b-int8", "993dabe341f1afb4a11065269626eae4c9a550105da0136138b589a8f87068a4 long"): (0.0, 1.3)}
+
+
+def probability(strict: float, words: bool, closest: bool, judge: tuple | None = None) -> float:
+    shared, nearest = BONUS.get(judge, (_WORDS, _CLOSEST))
+    return 1.0 / (1.0 + math.exp(-(_STRICT * strict + shared * words + nearest * closest + _BIAS)))
+
+
+# A judge may have limits of its own for longer messages: rows for (judge profile, adapter SHA-256 + LONGER) in every
+# table of limits. A short question (a nickname, a typing error, all capitals) is read low whatever it asks, and being the
+# closest is what brings its fact; a long message has a closest fact too, and mostly it is beside the point.
+LONGER, LONG = " long", 60  # LONG: how much a message says at the most to be a short one (says)
+
+
+def says(message: str) -> int:
+    """How much a message says: a Chinese character counts two, any other one."""
+    return len(message) + sum("\u3400" <= c <= "\u9fff" for c in message)
+
+
+def by_length(identity: dict, message: str) -> dict:
+    """The judge of *identity* as the tables of limits know it for *message*: itself, or its rows for longer ones."""
+    own = f"{identity.get('judge_adapter_sha256')}{LONGER}"
+    if (identity.get("judge_profile"), own) not in _SHOW or says(message) <= LONG:
+        return identity
+    return {**identity, "judge_adapter_sha256": own}
 
 
 def far_behind(judge, strict: float, best: float, closest: bool) -> bool:
     """Whether a fact reads too far under the best one read with it (FAR_BEHIND, by the judge's profile and adapter)."""
-    nearest, others = FAR_BEHIND.get(judge, (math.inf, math.inf))
-    return strict < min(0.0, best - (nearest if closest else others))
+    nearest, others, under = (*FAR_BEHIND.get(judge, (math.inf, math.inf)), 0.0)[:3]
+    return strict < min(under, best - (nearest if closest else others))
 
 
 def decide(facts: list, base: list, words: set, ask: bool, tau: float, cap: int, addable,
@@ -105,7 +136,7 @@ def decide(facts: list, base: list, words: set, ask: bool, tau: float, cap: int,
         # facts are neither shown nor listed.
         if "strict" not in f and f["fact_id"] not in block:
             continue
-        p = probability(f["strict"], f["fact_id"] in words, f.get("rank") == 0)
+        p = probability(f["strict"], f["fact_id"] in words, f.get("rank") == 0, judge)
         if f["fact_id"] in block:
             keep = p >= keep_cut
         else:

@@ -30,7 +30,9 @@ logger = logging.getLogger(__name__)
 VERSION = 2  # what /health says under "named", and what the wrapper asks for
 # (judge profile, adapter SHA-256) -> the probability such a reading needs, never counted as the closest: a logit of 2.2
 # with a word in common, else 3.2. Any other judge: not measured, not asked.
-CUT = {("instinct-2b-int8", "3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2"): .40}
+CUT = {("instinct-2b-int8", "3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2"): .40,
+    ("instinct-2b-int8", "993dabe341f1afb4a11065269626eae4c9a550105da0136138b589a8f87068a4"): 0.4,
+    ("instinct-2b-int8", "993dabe341f1afb4a11065269626eae4c9a550105da0136138b589a8f87068a4 long"): 0.0815}
 MOST = 4  # facts read for a message, those whose name the fewest carry first
 CHARS = 300  # characters of the message a fact is read with; whole sentences, the one that says the name at the least
 NAME_DF, PHRASE_DF = 20, 3  # facts of the store that may carry a name (more: it points to none of them), a whole keyword
@@ -276,7 +278,7 @@ def added(provider, shown: list, fact, fits, identity: dict, names: dict, rows) 
             if not f:
                 continue
             words = bool(provider._retriever.relevant(text, [f], provider._min_coverage))
-            p = judged_recall.probability(strict, words, False)
+            p = judged_recall.probability(strict, words, False, judge)
             if p >= CUT[judge] and fits(text, f, strict):
                 found[fact_id] = p
         return sorted(found, key=lambda i: (-found[i], i))[:room]

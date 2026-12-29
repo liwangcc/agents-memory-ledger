@@ -190,7 +190,7 @@ Agent 写的。
 | `models.reranker.enabled` / `model` | `false` / 空 | 复核精排和它的模型目录 |
 | `models.reranker.profile` | `instinct-2b-int8` | Instinct 2B 档位：`instinct-2b-int8`（默认，~3.1 GiB 显存）或 `instinct-2b-bf16`（~6 GiB 显存） |
 | `models.reranker.wide_hs` | 空 | `hs-rerank-1` 本地目录。只在 `recall.explicit_wide = true` 时加载 |
-| `models.reranker.adapter` | 空 | 24 层 Instinct 2B 召回适配器（`models/instinct-2b/adapter-24l-e2.safetensors`）；启用精排时与 `model` 必填 |
+| `models.reranker.adapter` | 空 | 24 层 Instinct 2B 召回适配器（`models/instinct-2b/adapter-24l-mlp-e2.safetensors`）；启用精排时与 `model` 必填 |
 | `lifecycle.idle_seconds` | `60` | 没有客户端多久后服务退出 |
 | `lifecycle.heartbeat_seconds` / `stale_after_seconds` | `10` / `30` | 客户端心跳间隔，多久没心跳算掉线 |
 | `approvals.token_seconds` | `600` | 一次确认最长可以等多久 |
@@ -224,7 +224,7 @@ Agent 写的。
 | CUDA，先筛一轮 | 保留上述 2B 配置，改为 `wide_hs = "models/hs-rerank-1"` | hs 读完整池，取前 20 条交给 2B 底座排序 | 使用 2B 适配器 |
 | CPU 或 CUDA，只用 hs | `enabled = false`，`wide_hs = "models/hs-rerank-1"` | hs 直接排序，保留离最高分 6.0 以内的结果 | 沿用未启用精排时的行为 |
 
-默认安装的第二轮 2B INT8 推送展示门槛为 0.10。宽池开关不改变推送门槛。
+默认安装的 2B INT8 推送门槛是跟着权重标定的，按消息长短分两套（`engine/semantic/judged_recall.py`）。宽池开关不改变推送门槛。
 
 **自己再搜一轮。** 库里满 300 条事实时，2B 读完宽池后，服务换一批词再搜一次，不用模型改写问题。换的词有两种，
 每种至多再找 4 条事实，照原来的问题交给 2B 读：

@@ -224,9 +224,9 @@ if ($Full) {
     $setupArgs = @("setup", "--semantic-python", $modelPy, "--embedding-model", $bgeDir)
     if ($NoAgents) { $setupArgs += "--no-agents" }
     if ($instinct) {
-        $srcInstinct = Join-Path $Source "models\instinct-2b\adapter-24l-e2.safetensors"
+        $srcInstinct = Join-Path $Source "models\instinct-2b\adapter-24l-mlp-e2.safetensors"
         if (-not (Test-Path -LiteralPath $srcInstinct)) { throw "Bundled Instinct 2B adapter was not found at $srcInstinct. Run -Full from the agents-memory-ledger checkout." }
-        $dstInstinct = Join-Path $ModelDir "instinct-2b\adapter-24l-e2.safetensors"
+        $dstInstinct = Join-Path $ModelDir "instinct-2b\adapter-24l-mlp-e2.safetensors"
         New-Item -ItemType Directory -Force -Path (Split-Path -Parent $dstInstinct) | Out-Null
         Copy-Item -LiteralPath $srcInstinct -Destination $dstInstinct -Force
         $setupArgs += @("--reranker-profile", "instinct-2b-int8", "--reranker-model", $instinctDir,

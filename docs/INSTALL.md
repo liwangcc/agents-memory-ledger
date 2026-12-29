@@ -6,7 +6,7 @@ Windows 是目前完整验证过的宿主平台；Ubuntu（WSL）上验证过安
 
 - Python 3.11 或更新（[python.org](https://www.python.org/downloads/)）。
 - 能访问 PyPI，用来下载依赖：`numpy`、`snowballstemmer`，以及 MCP 适配器用的 `mcp`。
-- **强烈建议开启语义＋Instinct 2B 完整版**：准备一个装了 `torch`、`transformers`、`safetensors`、`sentence-transformers` 的模型 Python 环境，并下载 `BAAI/bge-m3`，RTX 30 系及更新（算力 ≥ 8.0，显存 ≥ 4 GB）的 N 卡再下固定版本 Instinct 2B 底座 `srpone/zoowork-instinct-reranker-2b`（24 层 LoRA `models/instinct-2b/adapter-24l-e2.safetensors` 已随本仓库提供，**无需安装 `peft`**）。默认的 `instinct-2b-int8` 档在 4060 Laptop 上显存峰值约 **3.1 GiB**；无 BF16 N 卡 / 纯 CPU / Apple Silicon 仅装 `bge-m3` 语义检索。不配模型也可退回纯词法，但换说法/跨语查询会漏召回且噪声明显更高。详见 [README.zh-CN.md](../README.zh-CN.md#安装推荐bge-m3--instinct-2b-int8) 与 [USER-GUIDE.md](USER-GUIDE.md#语义召回)。
+- **强烈建议开启语义＋Instinct 2B 完整版**：准备一个装了 `torch`、`transformers`、`safetensors`、`sentence-transformers` 的模型 Python 环境，并下载 `BAAI/bge-m3`，RTX 30 系及更新（算力 ≥ 8.0，显存 ≥ 4 GB）的 N 卡再下固定版本 Instinct 2B 底座 `srpone/zoowork-instinct-reranker-2b`（24 层 LoRA `models/instinct-2b/adapter-24l-mlp-e2.safetensors` 已随本仓库提供，**无需安装 `peft`**）。默认的 `instinct-2b-int8` 档在 4060 Laptop 上显存峰值约 **3.1 GiB**；无 BF16 N 卡 / 纯 CPU / Apple Silicon 仅装 `bge-m3` 语义检索。不配模型也可退回纯词法，但换说法/跨语查询会漏召回且噪声明显更高。详见 [README.zh-CN.md](../README.zh-CN.md#安装推荐bge-m3--instinct-2b-int8) 与 [USER-GUIDE.md](USER-GUIDE.md#语义召回)。
 
 ## Windows
 
@@ -47,7 +47,7 @@ agents-memory-ledger setup `
   --embedding-model C:\Example\Models\bge-m3 `
   --reranker-profile instinct-2b-int8 `
   --reranker-model C:\Example\Models\instinct-base `
-  --reranker-adapter .\models\instinct-2b\adapter-24l-e2.safetensors
+  --reranker-adapter .\models\instinct-2b\adapter-24l-mlp-e2.safetensors
 
 # 无 BF16 CUDA 显卡（老 N 卡 / 纯 CPU / Apple Silicon）：只开 BGE-M3 语义检索，不开精排
 agents-memory-ledger setup --semantic-python C:\Example\ModelEnv\Scripts\python.exe --embedding-model C:\Example\Models\bge-m3

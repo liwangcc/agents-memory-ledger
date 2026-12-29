@@ -322,6 +322,19 @@ def test_the_sidecar_says_which_embedder_it_was_started_with(tmp_path, monkeypat
     assert sidecar.start(config).env["SEMANTIC_MODEL_ID"] == called
 
 
+@pytest.mark.parametrize("own,given", [(None, True), ((.50, -2.0), False), ((.05, -2.0), True)])  # as main has it; a second look takes it back; sure enough for none
+def test_a_judge_may_have_its_own_limit_for_the_second_look(judged, monkeypatch, own, given):
+    umbrella, telescope, meeting = judged.memory.ids
+    weak, sure, asked = {"fact_id": telescope, "cos": .6, "rank": 0, "strict": -3.0}, {"fact_id": meeting, "cos": .5, "rank": 1, "strict": 4.5}, judged.provider.transport
+    if own is not None:
+        monkeypatch.setitem(said_before.AGAIN, tuple(KNOWN.values()), own)
+    judged.provider.transport = lambda route, body, timeout: ({"facts": [{"fact_id": i, "strict": -3.0} for i in body["ids"]]}
+                                                              if body and body.get("scores_only") else asked(route, body, timeout))
+    judged.provider._two_hop, judged.facts, judged.more, judged.provider._retriever.names_fit = False, [weak, sure], {"near": .62}, lambda text, f: True
+    got = judged.memory.recall("the second one, please", agent="t", session_id="own", source="person", before=REPLY)["fact_ids"]
+    assert got == ([meeting, telescope] if given else [meeting])
+
+
 def test_what_was_weakly_read_is_looked_at_again_behind_the_reply(judged, monkeypatch):
     """The closest fact to a short message is given on little; read after the reply, most of those are beside the point."""
     umbrella, telescope, meeting = judged.memory.ids

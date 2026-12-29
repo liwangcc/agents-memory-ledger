@@ -39,7 +39,7 @@ DEFAULTS: dict = {
                "explicit_wide": False, "explicit_expand": True},
     # command: the program that serves the semantic sidecar for this store, run and stopped by the service;
     # "{server}" in it is the sidecar script this package ships. Empty: the service starts none.
-    # reranker.adapter: the 24-layer Instinct 2B recall adapter file (models/instinct-2b/adapter-24l-e2.safetensors).
+    # reranker.adapter: the 24-layer Instinct 2B recall adapter file (models/instinct-2b/adapter-24l-mlp-e2.safetensors).
     # reranker.model is the pinned srpone/zoowork-instinct-reranker-2b base it was trained on.
     "models": {"embedding": {"mode": "off", "model": "models/bge-m3", "url": "auto", "command": [],
                              "idle_unload_seconds": 60},

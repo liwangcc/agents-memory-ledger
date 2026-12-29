@@ -104,6 +104,15 @@ def test_two_in_a_row_bring_another_fact_only_when_the_judge_is_sure():
         assert add(None, read=found, two=(two, [row(2, strict)]), fits=again, lately=lately) == beside
 
 
+def test_a_judge_may_have_its_own_two_limits_for_two_in_a_row(monkeypatch):
+    row, two = lambda strict: {"query": 0, "fact_id": 2, "rank": 0, "strict": strict}, ["First. Second."]
+    bring = lambda strict, **k: add(None, read=(["First."], [{"query": 0, "fact_id": 1, "rank": 0, "strict": -9.0}]), two=(two, [row(strict)]), **k)
+    assert pieces.JOINED < judged_recall.probability(0.5, False, True) < .70 and .80 < judged_recall.probability(3.0, False, True) < pieces.BESIDE
+    assert bring(0.5) == [2] and bring(3.0, shown=[7]) == []
+    monkeypatch.setitem(pieces.TWO, tuple(KNOWN.values()), (.70, .80))
+    assert bring(0.5) == [] and bring(3.0, shown=[7]) == [2]
+
+
 def test_what_a_turn_before_gave_counts_as_found(memory, monkeypatch):
     """Two turns about one thing: its fact is given in the first; in the second nothing is, so what is merely near it
     does not come in through two sentences in a row."""

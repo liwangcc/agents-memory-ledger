@@ -1,7 +1,9 @@
 """The optional CUDA judge. CPU doubles exercise the wiring without downloading a model."""
+import hashlib
 import importlib.util
 import os
 import sys
+from functools import partial
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -122,6 +124,73 @@ def test_a_failed_pass_is_read_in_batches_then_and_later(server, monkeypatch):
     assert server.STATE["one_pass"] is None
 
 
+def test_an_adapters_readings_are_put_on_the_scale_the_limits_were_measured_on(server, monkeypatch):
+    """By its own knots, in one pass or in batches; what the base alone reads stays as it is."""
+    torch = pytest.importorskip("torch")
+    scale = partial(module("instinct").on_scale, ((-4.0, -5.0), (0.0, -2.0), (4.0, 4.0)))
+    assert scale([-6.0, -4.0, -2.0, 0.0, 2.0, 4.0, 7.5]) == [-7.0, -5.0, -3.5, -2.0, 1.0, 4.0, 7.5]
+    read = torch.tensor([[1.0, 3.0], [2.0, 0.0]])
+    projection = SimpleNamespace(enabled=True)
+    server.STATE.update(judge=(lambda texts, **_: {"input_ids": texts}, SimpleNamespace(recall_projections=(projection,)), 1, 0, "cuda"), scale=scale)
+    monkeypatch.setattr(server, "_last_logits", lambda model, enc, dev, window: read)
+    for reader in (SimpleNamespace(logits=lambda model, texts: read), None):
+        server.STATE["one_pass"], projection.enabled = reader, True
+        assert server._judge_whole(["one", "two"]) == [1.0, -3.5]
+        projection.enabled = False
+        assert server._judge_whole(["one", "two"]) == [2.0, -2.0]
+
+
+def test_the_scale_is_the_loaded_adapters_and_goes_with_it(server, monkeypatch, tmp_path):
+    """The way from the file to its knots. No torch needed: the judge itself is a double."""
+    adapter = tmp_path / "recall.safetensors"
+    adapter.write_bytes(b"trained on")
+    known = {hashlib.sha256(b"trained on").hexdigest(): "its knots"}
+    fake = SimpleNamespace(BATCH={"instinct-2b-int8": 4}, SCALE=known, on_scale=lambda knots, values: (knots, values),
+                           judge=lambda *_: (None, SimpleNamespace(), 1, 0, "cuda"))
+    for name, double in (("instinct", fake), ("one_pass", SimpleNamespace(keep=lambda *_: None)), ("torch", SimpleNamespace())):
+        monkeypatch.setitem(sys.modules, name, double)
+    for name, value in (("JUDGE_ADAPTER", str(adapter)), ("_instruction", list), ("_check_one_pass", lambda: None)):
+        monkeypatch.setattr(server, name, value)
+    server.load_judge()
+    assert server.STATE["judge"] and server.STATE["scale"]([1.0]) == ("its knots", [1.0])
+    known.clear()
+    server.load_judge()
+    assert server.STATE["judge"] and server.STATE["scale"] is None
+
+
+def test_an_adapter_with_a_scale_is_listed_wherever_the_shipped_one_is():
+    """One table left out would silently turn a check off, or fall back to another judge's limit. No torch needed."""
+    import ast
+    import importlib
+    import pkgutil
+
+    from agents_memory_ledger.engine import semantic
+    from agents_memory_ledger.engine.semantic import judged_recall, pieces, said_before
+
+    shipped, limits = ("instinct-2b-int8", judged_recall._INSTINCT_E2), {}
+    for found in pkgutil.iter_modules(semantic.__path__):
+        if found.name == "managed_server":  # a script: it holds no limit, and reads its settings as it is imported
+            continue
+        try:
+            loaded = importlib.import_module(f"{semantic.__name__}.{found.name}")
+        except ImportError:  # the model runtime's own
+            continue
+        limits.update({(found.name, name): value for name, value in vars(loaded).items() if isinstance(value, dict) and shipped in value})
+    assert {name for name, _ in limits} >= {"judged_recall", "pieces", "said_before", "acting", "standalone"}
+    source = (SEMANTIC / "instinct.py").read_text(encoding="utf-8")
+    tables = {node.targets[0].id: ast.literal_eval(node.value) for node in ast.parse(source).body
+              if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") in ("SCALE", "_ADAPTERS")}
+    for adapter, knots in tables["SCALE"].items():
+        assert adapter in tables["_ADAPTERS"]
+        assert all(a < c and b < d for (a, b), (c, d) in zip(knots, knots[1:]))  # rising: no two readings change places
+        for table in (*limits.values(), pieces.TWO, said_before.AGAIN):
+            assert ("instinct-2b-int8", adapter) in table
+    # A judge with limits of its own for longer messages has them wherever a message is held to one; what the agent does is no message.
+    asked = [table for (file, _), table in limits.items() if file != "acting"] + [pieces.TWO, said_before.AGAIN]
+    longer = {judge for table in asked for judge in table if judge[1].endswith(judged_recall.LONGER)}
+    assert all(judge in table for judge in longer for table in asked)
+
+
 def test_int8_keeps_per_channel_scales_and_unquantized_lora():
     torch = pytest.importorskip("torch")
     m = module("instinct")
@@ -154,6 +223,7 @@ def test_refuse_wrong_lora_and_shadow_checkpoint(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("filename,depth,expected", [
     ("adapter-24l-e2.safetensors", 24, "3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2"),
+    ("adapter-24l-mlp-e2.safetensors", 24, "993dabe341f1afb4a11065269626eae4c9a550105da0136138b589a8f87068a4"),
 ])
 def test_bundled_candidate_is_pinned(filename, depth, expected):
     import hashlib

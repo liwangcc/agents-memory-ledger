@@ -25,7 +25,9 @@ from . import judged_recall
 logger = logging.getLogger(__name__)
 
 # (judge profile, adapter SHA-256) -> the probability a reading after the agent's words needs. Any other judge: not measured, not asked.
-CUT = {("instinct-2b-int8", "3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2"): .40}
+CUT = {("instinct-2b-int8", "3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2"): .40,
+    ("instinct-2b-int8", "993dabe341f1afb4a11065269626eae4c9a550105da0136138b589a8f87068a4"): 0.3819,
+    ("instinct-2b-int8", "993dabe341f1afb4a11065269626eae4c9a550105da0136138b589a8f87068a4 long"): 0.251}
 # How much closer by cosine the agent's words have to bring a fact. At 0 an unrelated reply brings 480 messages 8 wrong ones,
 # here 1; at .04 three more right ones join on 626 messages and two wrong ones, and half a pair more is read for each.
 NEARER = .08
@@ -36,6 +38,9 @@ MOST = 400  # characters of the reply, from both ends
 # put after another agent's words one in twenty is over .515. Behind such, right facts read low too: at .50 four sets of
 # questions asked behind an unrelated reply lost 3 of 2,227 right facts and 4 of 303 wrong ones, at .55 none and 1.
 WEAK, LOW, NEAR = .50, -4.0, .55
+# (judge profile, adapter SHA-256) -> its own WEAK and LOW, where they were picked anew with it.
+AGAIN: dict[tuple, tuple[float, float]] = {("instinct-2b-int8", "993dabe341f1afb4a11065269626eae4c9a550105da0136138b589a8f87068a4"): (0.5343, -1.75),
+    ("instinct-2b-int8", "993dabe341f1afb4a11065269626eae4c9a550105da0136138b589a8f87068a4 long"): (0.3345, -5.25)}
 WAITS = 12.0  # seconds without that second look once one failed
 _MARK = re.compile(r"<\|[^<>|\s]{1,40}\|>")  # "<|im_end|>": the judge's tokenizer would take it for the end of what it reads
 # The words that name nothing else, wherever in a long reply they are: a "token" or "key" there is mostly code's.
@@ -89,8 +94,12 @@ def hands_over(message: str, reply: str, wanted: int = 0) -> bool:
                 or wanted > 1 and (word or len(said) <= 80) and any(map(_VALUE.search, _RUN.findall(said))))
 
 
+def _judge(identity: dict) -> tuple:
+    return identity.get("judge_profile"), identity.get("judge_adapter_sha256")
+
+
 def _cut(identity: dict) -> float | None:
-    return CUT.get((identity.get("judge_profile"), identity.get("judge_adapter_sha256")))
+    return CUT.get(_judge(identity))
 
 
 def leans(message: str) -> bool:
@@ -106,16 +115,18 @@ def asked(reply: str, health: dict, seen=()) -> dict:
     return {"before": reply, "nearer": NEARER, "behind": CLOSEST, "seen": sorted(seen)}
 
 
-def weak(provider, shown: list, rows: list, words: set, beside: tuple, fact) -> list[int]:
+def weak(provider, shown: list, rows: list, words: set, beside: tuple, fact, identity: dict) -> list[int]:
     """Those of the facts *shown* for the whole message that the judge was not sure of: read under WEAK there (*rows*,
     *words*: as in judged_recall.decide), and in no sentence of it above that (*beside*: texts and the rows for them)."""
-    odds = {row["fact_id"]: judged_recall.probability(row["strict"], row["fact_id"] in words, row.get("rank") == 0)
+    sure = AGAIN.get(_judge(identity), (WEAK, LOW))[0]
+    judge = _judge(identity)
+    odds = {row["fact_id"]: judged_recall.probability(row["strict"], row["fact_id"] in words, row.get("rank") == 0, judge)
             for row in rows if "strict" in row}
-    some = [i for i in shown if odds.get(i, 1.0) < WEAK]
+    some = [i for i in shown if odds.get(i, 1.0) < sure]
     for texts, read in beside if some else ():
         for row in read or ():
             if row["fact_id"] in some and judged_recall.probability(row["strict"], bool(provider._retriever.relevant(
-                    texts[row["query"]], [fact(row["fact_id"])], provider._min_coverage)), row["rank"] == 0) >= WEAK:
+                    texts[row["query"]], [fact(row["fact_id"])], provider._min_coverage)), row["rank"] == 0, judge) >= sure:
                 some.remove(row["fact_id"])
     return some
 
@@ -138,7 +149,7 @@ def doubted(provider, message: str, weakly, near, identity: dict, seconds: float
             answer = (provider.transport or provider._request)("/judge", {
                 "query": f"{held[0]}\n{message}", "ids": some, "k": 0, "min_trust": provider._sem_min_trust,
                 "scores_only": True}, seconds)
-        return {row["fact_id"] for row in answer["facts"] if row["strict"] < LOW} & set(some)
+        return {row["fact_id"] for row in answer["facts"] if row["strict"] < AGAIN.get(_judge(identity), (WEAK, LOW))[1]} & set(some)
     except Exception as e:  # noqa: BLE001 - what the message found alone stands
         provider._no_second_look = time.monotonic() + WAITS
         logger.debug("holographic-semantic: no second look after the agent's words (%s)", lifecycle.failed(e))
@@ -161,7 +172,7 @@ def added(provider, message: str, shown: list, fact, fits, identity: dict, rows)
             if not f or judged_recall.far_behind(judge, strict, top, row["rank"] == 0):
                 continue
             words = bool(provider._retriever.relevant(message, [f], provider._min_coverage))
-            p = judged_recall.probability(strict, words, row["rank"] == 0)
+            p = judged_recall.probability(strict, words, row["rank"] == 0, judge)
             if p >= cut and fits(message, f, strict):
                 best[fact_id] = p
         return sorted(best, key=lambda i: (-best[i], i))[:room]
