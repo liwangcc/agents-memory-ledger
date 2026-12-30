@@ -13,7 +13,7 @@ _INTRO = ("Ledger automatically recalls facts into the conversation context. Tre
 _EVERYDAY = (
     "Use search to find facts (it shows their text and rev), get to read facts by ID, and add to save new ones. "
     "When a stored fact changed, change or correct it or end it instead of adding another; search first if "
-    "not recalled. Write only what holds now ('drinks tea', not 'tea, no longer coffee'); history keeps the "
+    "not recalled. Write only what holds now, concisely (no history/defensive notes); history keeps the "
     "old. Use forget when the user wants a fact and its history erased, and standing for what they "
     "set for every session. Use help for details.")
 # Material longer than a fact: said in help and in the refusal of a longer text (core._too_long), where it is needed
@@ -22,7 +22,8 @@ LONGER = ("Reference material over 500 characters goes in a .md document you wri
 _REFERENCE = (
     "Actions\n"
     "• search {query, limit?} finds related facts.\n"
-    "• add {content, title, origin?, keywords?, entities?, file?} saves a fact. " + LONGER + "\n"
+    "• add {content, title, origin?, keywords?, entities?, file?} saves a fact. Keep facts concise: state only what "
+    "holds now, without defensive notes or patch history. " + LONGER + "\n"
     "For something put off for later, save what it is and what is left. End the fact when it is done.\n"
     "Keywords help find the fact and are stored separately from its text. Among them, name 2-3 tasks where the "
     "fact applies, as the user would ask for them: for 'Commit messages are written in English', 'commit this "

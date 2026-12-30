@@ -79,7 +79,7 @@ Where it goes: the standing memory for a rule or a preference for all their work
 
 FROM `facts`, at most 8, the most useful first. List a fact only when the facts and the messages themselves show that it has to change:
 - end: a later fact or message overturns it, or what it waited for is over.
-- rewrite: part of it is overturned by a later fact or message, or it tells how something changed and what it no longer is instead of what holds now.
+- rewrite: part of it is overturned by a later fact or message, or it tells how something changed, what it no longer is, or defensive explanations instead of concisely stating what holds now.
 - merge: facts that answer the same question. The new text keeps everything in them that still holds.
 - split: a fact that answers questions nobody would ask together. One text for each; together they keep everything that still holds.
 Never end or weaken a rule the user set, a safety or privacy limit or a lasting preference unless they overturned it later themselves. `signs` are hints, not proof: a fact nobody asked for yet may still be needed, and a path that is not on this computer may be on another. Do not list a fact only to word it better.
@@ -89,7 +89,7 @@ One item for each subject, however many messages or facts it took. Two things ar
 When in doubt, leave it out: a wrong item costs the user more than a missing one. Many days have none.
 
 If there is nothing to list, {nothing}
-Otherwise answer in the form below and nothing else. A program checks each item, throws away one whose quote or number is wrong, and lays the rest out for the user, so use no other formatting. Field names stay in English; what follows them is in the user's language. Names written out: which computer, never "this machine", as others read it.
+Otherwise answer in the form below and nothing else. A program checks each item, throws away one whose quote or number is wrong, and lays the rest out for the user, so use no other formatting. Field names stay in English; what follows them is in the user's language. Names written out: which computer, never "this machine", as others read it. Keep every fact concise: state only what holds now, without defensive wording, patch notes, or explaining why it is not something else.
 
 [Ledger list]
 item: add
