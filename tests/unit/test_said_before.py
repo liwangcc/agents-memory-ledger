@@ -83,7 +83,7 @@ def test_a_message_of_one_very_long_word_is_seen_through_in_no_time():
     for message in ("a/b" * 200_000, "-" * 600_000, "x" * 600_000 + "=1", '{"a":' * 100_000):
         said_before.hands_over(message, "Which password file do I read?"), said_before.hands_over(message, "")
         said_before.hands_over("hunter2", message), said_before.hands_over("\ufdfa" * 500_000, "The password?")
-    assert time.monotonic() - started < 3
+    assert time.monotonic() - started < 10  # a pattern that goes back over the word takes minutes; a slow machine under load took 3.5
 
 
 def test_a_thank_you_or_a_mere_sign_leans_on_nothing():
