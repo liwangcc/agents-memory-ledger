@@ -19,7 +19,7 @@ from pathlib import Path
 from socketserver import TCPServer
 from uuid import uuid4
 
-from . import __version__, backup, daily, host, lifecycle, listing, sidecar, tidy, turn_recall
+from . import __version__, backup, daily, handoff, host, lifecycle, listing, sidecar, tidy, turn_recall
 from .adapters import edits_fact, whole
 from .config import RERANKER_RETIRED, Config, engine_settings
 from .core import Memory, is_trivial, nothing
@@ -803,7 +803,14 @@ def serve(config: Config) -> int:
         LOG.info("started version=%s port=%d pid=%d", __version__, server.server_address[1], os.getpid())
 
         def watch() -> None:
+            swept = 0.0
             while not service.stopping.wait(1.0):
+                if not swept or time.monotonic() - swept > 3600:  # work left in the handoff box expires unused too
+                    swept = time.monotonic()
+                    try:
+                        handoff.sweep(data_dir)
+                    except Exception as exc:  # noqa: BLE001 - it waits for the next hour
+                        LOG.warning("the handoff box was not cleaned (%s)", lifecycle.failed(exc))
                 try:
                     service.look()
                 except Exception as exc:  # noqa: BLE001 - the sidecar's state is an extra: the idle stop is not

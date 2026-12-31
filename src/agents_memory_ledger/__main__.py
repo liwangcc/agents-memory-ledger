@@ -1,9 +1,9 @@
 """agents-memory-ledger: first setup and migration, the service of a data directory (start, stop, status, config, logs,
 ui), the adapters of Codex, Hermes, OpenCode, ZCode and DeepSeek Harness (agents), the doctor, a recall test, and the
 stats, backup and restore of a fact store file; the daily review of what the user said to their agents (daily); and the
-user's answer to a change an agent could not put to them (approve).
+user's answer to a change an agent could not put to them (approve); and the box of work one agent leaves for another (handoff).
 
-Every command prints JSON. Exit codes: 0 done, 1 failed ({"error": ...} on stderr), 2 wrong usage,
+Every command prints JSON, but for `handoff guide` and `handoff next`: text for an agent to follow. Exit codes: 0 done, 1 failed ({"error": ...} on stderr), 2 wrong usage,
 3 `service run` found another instance already serving the data directory, 4 `doctor` found errors, or `setup`
 could not get the semantic sidecar it was asked for to serve."""
 from __future__ import annotations
@@ -14,7 +14,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import __version__, backup, client, lifecycle
+from . import __version__, backup, client, handoff_face, lifecycle
 from . import config as settings
 
 
@@ -332,6 +332,8 @@ def main(argv: list[str] | None = None) -> int:
     command.add_argument("--tidy", action="store_true", help="with --said: the stored facts now, not once a week")
     command.set_defaults(run=_daily)
 
+    handoff_face.add(commands)
+
     command = commands.add_parser("stats", help="row counts of a fact store file, read-only, no fact text")
     command.add_argument("database", type=Path)
     command.set_defaults(run=lambda o: backup.stats(o.database))
@@ -352,7 +354,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         result = options.run(options)
         result, code = result if isinstance(result, tuple) else (result, 0)
-        print(json.dumps(result, ensure_ascii=False, indent=2))
+        print(result if isinstance(result, str) else json.dumps(result, ensure_ascii=False, indent=2))
         return code
     except Exception as exc:  # noqa: BLE001 - the one place a failure becomes the exit code and a JSON error
         print(json.dumps({"error": f"{type(exc).__name__}: {exc}"}, ensure_ascii=False), file=sys.stderr)

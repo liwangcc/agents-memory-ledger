@@ -23,7 +23,7 @@ from mcp.server.request_state import RequestStateBoundary, RequestStateSecurity
 from mcp.server.stdio import stdio_server
 from mcp_types.version import MODERN_PROTOCOL_VERSIONS
 
-from .. import __version__, approve, client, lifecycle
+from .. import __version__, approve, client, handoff, handoff_face, lifecycle
 from .. import config as settings
 from . import approvals, whole
 from .approvals import APPROVE, CONFIRM_FORM
@@ -163,6 +163,10 @@ class Bridge:
                 schema = {**schema, "additionalProperties": True}
             listed.append(types.Tool(name=name, description=description, inputSchema=schema,
                                      annotations=types.ToolAnnotations(openWorldHint=False)))
+        box = handoff_face.tool(self.session.data_dir, self.session.agent)  # None unless the user turned it on
+        if box:
+            listed.append(types.Tool(name=box[0], description=box[1], inputSchema=box[2],
+                                     annotations=types.ToolAnnotations(openWorldHint=False)))
         return types.ListToolsResult(tools=listed)
 
     async def recall(self, prompt, session_id, *, before_turn: bool = False, turn_id=None) -> dict:
@@ -238,6 +242,12 @@ class Bridge:
             if name == RECALL:
                 found = await self.recall(args.get("prompt"), session or self.session.instance)
                 return output({"context": found.get("context", ""), "count": found.get("count", 0)})
+            if name == handoff_face.TOOL:  # files of its own, not the memory's: the service has no part in it
+                try:
+                    return output(await anyio.to_thread.run_sync(
+                        lambda: handoff_face.called(self.session.data_dir, self.session.agent, args, session)))
+                except handoff.Refused as refusal:
+                    return output({"error": str(refusal)}, error=True)
             if name == STATUS:
                 status, health = await self.ask("GET", "/v1/health")
                 return output(health, error=status != 200)

@@ -21,6 +21,7 @@ LOOPBACK = {"127.0.0.1", "::1", "localhost"}
 DEFAULT_SIDECAR_URL = "http://127.0.0.1:8791"
 RECALL_LIMIT_MS = 7000
 _SIDECAR_URL = re.compile(r"http://(127\.0\.0\.1|localhost):\d{1,5}/?")
+_AGENT = re.compile(r"[A-Za-z0-9_.:-]{1,64}")
 _DECISION_URL = re.compile(r"https://[^\s/@]+(/\S*)?|http://(127\.0\.0\.1|localhost|\[::1\])(:\d{1,5})?(/\S*)?")
 
 DEFAULTS: dict = {
@@ -55,6 +56,9 @@ DEFAULTS: dict = {
                   "unasked_agents": []},
     "adapters": {"codex": {"enabled": True, "automatic_recall": True},
                  "hermes": {"enabled": True, "automatic_recall": True}},
+    # main: the one agent that may leave work for the others in the handoff box (handoff.py), by its --agent name.
+    # Empty or "off": the box is off, and no agent is shown its tool. folder: where it lies; never the data directory itself.
+    "handoff": {"main": "", "folder": "handoff"},
     "engine": {},  # any other setting of the Holographic engine, passed through as written
 }
 # Values this version can honour. The rest of what the specification names is refused, not ignored: a partition
@@ -224,6 +228,12 @@ def _checked_whole(given: dict, config: Config) -> dict:
         raise ConfigError("service.host must be a loopback address (127.0.0.1, ::1 or localhost)")
     if values["lifecycle"]["stale_after_seconds"] <= values["lifecycle"]["heartbeat_seconds"]:
         raise ConfigError("lifecycle.stale_after_seconds must be longer than lifecycle.heartbeat_seconds")
+    if values["handoff"]["main"] == "off":  # an empty value is hard to type in some shells
+        values["handoff"]["main"] = ""
+    if values["handoff"]["main"] and not _AGENT.fullmatch(values["handoff"]["main"]):
+        raise ConfigError("handoff.main is the name of one agent, such as codex or claude-code")
+    if config.file(values["handoff"]["folder"]) in (config.data_dir, *config.data_dir.parents):
+        raise ConfigError("handoff.folder must be a folder of its own: what is in it gets deleted")
     if not 0 < values["recall"]["semantic_timeout_ms"] <= RECALL_LIMIT_MS:
         raise ConfigError(f"recall.semantic_timeout_ms must be between 1 and {RECALL_LIMIT_MS}: the agents wait 8 "
                           "seconds for recall before a turn")

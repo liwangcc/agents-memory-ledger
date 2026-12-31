@@ -37,6 +37,7 @@ flowchart LR
 | `adapters/` | MCP 适配器、Hermes 插件、安装与移除 |
 | `migrate.py`、`backup.py` | 迁移；库文件的统计、备份、恢复 |
 | `doctor.py`、`firstrun.py` | 诊断；`setup` 的步骤 |
+| `handoff.py`、`handoff_face.py` | 信箱：主 agent 留给另一个 agent 的活和收回的答案，默认关。不是记忆，自己的文件夹和库文件，不经过服务；服务只按时清理过期的。见 [HANDOFF.md](HANDOFF.md) |
 | `ui.html` | 设置页，单文件，由服务提供 |
 
 没有按最初的设计规格（没进仓库）建议的模块表重写引擎，是为了让召回和审批的行为与日常版逐行一致。`tests/parity/` 用同一段 42 步
