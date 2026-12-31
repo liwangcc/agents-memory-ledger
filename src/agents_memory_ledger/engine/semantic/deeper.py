@@ -2,16 +2,18 @@
 
 A model that is given nothing takes it that nothing is stored, and does not ask. The search it could ask for is good: with
 the user's own words it finds most of what was missed. So the service looks itself. The pool is that search's (wide_recall:
-the block, the first word candidates, the closest facts by cosine), and the adapter reads each fact of it with the whole
-message, with the message's sentence closest to it, and behind the agent's last reply where there is one. The one fact that
-reads best of all is handed over with a tool's result, where it reads at least judged_recall.BEST. Never two, never the
-next best in the place of one that was given or taken back before, and nothing at all for a message that got something.
+the block, the first word candidates, the closest facts by cosine), and where the message answers the agent, the BEHIND
+others closest to that reply and the message in one text: "yes, delete it" says nothing of what. The adapter reads each
+fact of it with the whole message, with the message's sentence closest to it, and behind the agent's last reply where
+there is one. The one fact that reads best of all is handed over with a tool's result, where it reads at least
+judged_recall.BEST. Never two, never the next best in the place of one that was given or taken back before, and nothing
+at all for a message that got something.
 
 It must not be felt: it begins when the message has had its answer, asks for at most CHUNK pairs at a time and lets every
 other lookup go first in between, and a tool's result takes what is ready and does not wait for the rest.
 
 managed_server.py imports this file by its bare name in an isolated runtime (python -I): the standard library only at the
-top. Counted in training/runs/scoop-20261229.
+top. Counted in training/runs/scoop-20261229 and deeper-reply-20261231.
 """
 from __future__ import annotations
 
@@ -24,6 +26,7 @@ from itertools import groupby
 logger = logging.getLogger(__name__)
 
 VERSION = 1  # what /health says under "deeper", and what the wrapper asks for
+BEHIND = 5  # facts more, by the agent's last reply and the message together
 CHUNK = 4  # pairs a request: another message waits for one of them at the most. Eight at once take twice as long, not less a pair
 SECONDS = 5.0  # for one request
 LASTS = 60.0  # seconds after which a look that is not done is given up
@@ -43,8 +46,9 @@ def health(state: dict, profile) -> dict:
 
 
 def answer(server: dict, asked: dict) -> dict:
-    """POST /deeper, by managed_server's own functions (*server*, its globals). {query, sentences, ids, k, min_trust}: the
-    facts in *ids* and the *k* closest to the query, each with the number of the sentence it is closest to (none: null).
+    """POST /deeper, by managed_server's own functions (*server*, its globals). {query, sentences, ids, k, min_trust, behind}: the
+    facts in *ids*, the *k* closest to the query and BEHIND others, the closest to *behind* (empty or left out: none), each
+    with the number of the sentence it is closest to (none: null).
     {read: [[text, [ids]], ...], min_trust}: the strict reading of each of these pairs. Raises ValueError for anything
     else."""
     trust = float(asked["min_trust"])
@@ -60,16 +64,21 @@ def answer(server: dict, asked: dict) -> dict:
         return {"facts": [{"fact_id": f["fact_id"], "strict": strict, "mark": mark(f["content"], f["tags"])}
                           for (_, facts_), row in zip(some, read, strict=True) for f, strict in zip(facts_, row, strict=True)]}
     sentences, ids, k = [str(s) for s in asked["sentences"]], [int(i) for i in asked["ids"]], int(asked["k"])
+    behind = [str(asked["behind"])] if asked.get("behind") else []
     if len(sentences) > 32 or len(ids) > _MOST or not 0 <= k <= 60:
         raise ValueError("invalid pool")
     facts = server["read_facts"]()
     with server["LOCK"]:
-        vectors = server["_vectors"]([str(asked["query"]), *sentences])
+        vectors = server["_vectors"]([str(asked["query"]), *sentences, *behind])
         rows, _ = server["_place"](server["_cosines"](vectors[0], facts, trust), facts, ids, k, 0)
         by_id, pool = {f["fact_id"]: f for f in facts if f["trust_score"] >= trust}, []
-        for i in (row["fact_id"] for row in rows if row["fact_id"] in by_id):
+        ids = [row["fact_id"] for row in rows if row["fact_id"] in by_id]
+        if behind:
+            cos = server["_cosines"](vectors[-1], facts, trust)
+            ids += sorted(cos.keys() - set(ids), key=lambda i: (-cos[i], i))[:BEHIND]
+        for i in ids:
             held = server["current_vector"](by_id[i])
-            near = [float(held @ v) for v in vectors[1:]] if held is not None else []
+            near = [float(held @ v) for v in vectors[1:len(sentences) + 1]] if held is not None else []
             pool.append([i, near.index(max(near)) if near else None])
     return {"pool": pool}
 
@@ -114,11 +123,12 @@ def read(provider, look: dict, going) -> list[tuple[int, str]]:
         return []
     cut = pieces.split(look["message"])
     cut, trust = cut if len(cut) > 1 else [], provider._sem_min_trust
-    pool = ask("/deeper", {"query": look["query"], "sentences": cut, "ids": look["ids"], "k": look["k"], "min_trust": trust},
-               SECONDS)["pool"]
+    behind = f"{look['before']}\n{look['query']}" if look["before"] else ""
+    pool = ask("/deeper", {"query": look["query"], "sentences": cut, "ids": look["ids"], "k": look["k"], "min_trust": trust,
+                           "behind": behind}, SECONDS)["pool"]
     ids = [i for i, _ in pool]
     pairs = [(look["query"], i) for i in ids]
-    pairs += [(f"{look['before']}\n{look['query']}", i) for i in ids if look["before"]]
+    pairs += [(behind, i) for i in ids if behind]
     pairs += [(cut[at], i) for i, at in sorted((p for p in pool if p[1] is not None), key=lambda p: p[1])]
     best: dict[int, tuple[float, str]] = {}
     for n in range(0, len(pairs), CHUNK):

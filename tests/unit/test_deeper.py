@@ -66,6 +66,7 @@ def test_the_best_reading_of_all_is_handed_over_once(deep):
     assert found["fact_ids"] == [telescope] and "<memory-context>" in found["context"]
     plan, *reads = deep.asked()
     assert plan["sentences"] == ["Put the new table in.", "Name it as we name them here."] and plan["k"] == 3
+    assert plan["behind"] == f"{said_before.kept(REPLY)}\n{MESSAGE}"
     read = [pair for pairs in deep.pairs for pair in pairs]
     assert len(read) == 9 and all(len(pairs) <= deeper.CHUNK for pairs in deep.pairs)  # each fact: whole, behind the reply, its sentence
     assert {text for text, _ in read} == {MESSAGE, f"{said_before.kept(REPLY)}\n{MESSAGE}", *plan["sentences"]}
@@ -377,6 +378,11 @@ def test_the_sidecar_makes_the_pool_and_reads_pairs(server, monkeypatch):  # noq
     body = {"query": "the table", "sentences": ["one", "two"], "ids": [5, 4, 9], "k": 3, "min_trust": .3}
     assert ask(body) == (200, {"pool": [[5, None], [0, 1], [1, 1], [2, 0]], "judge_profile": server.PROFILE, "judge_adapter_sha256": "x"})  # 4 is not trusted
     assert ask({**body, "sentences": []})[1]["pool"] == [[5, None], [0, None], [1, None], [2, None]]
+    monkeypatch.setattr(server.deeper, "BEHIND", 1)  # the closest to the reply and the message that is not in the pool; 4 is closer and not trusted
+    close["the reply\nthe table"] = [.9, .8, .1, .7, 1, 0]
+    assert ask({**body, "k": 1, "behind": "the reply\nthe table"})[1]["pool"] == [[5, None], [0, 1], [1, 1]]
+    assert ask({**body, "behind": "the reply\nthe table"})[1]["pool"] == [[5, None], [0, 1], [1, 1], [2, 0], [3, 1]]
+    assert ask({**body, "behind": ""})[1]["pool"] == [[5, None], [0, 1], [1, 1], [2, 0]]
     status, out = ask({"read": [["a", [2, 9, 0]], ["b", [2, 4]]], "min_trust": .3})
     assert status == 200 and [(r["fact_id"], r["strict"]) for r in out["facts"]] == [(2, 0.0), (0, 1.0), (2, 2.0)]
     assert out["facts"][0]["mark"] == deeper.mark("Synthetic fact 2.", "") and out["judge_adapter_sha256"] == "x"
