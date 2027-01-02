@@ -242,7 +242,7 @@ def test_a_fact_the_model_found_by_itself_meanwhile_is_not_handed_over(deep, way
     assert deep.tool() == nothing()
 
 
-def test_a_fact_that_was_listed_under_the_message_s_block_does_not_come_again(deep):
+def test_a_near_miss_is_not_listed_under_the_message_and_may_still_be_handed_over(deep):
     umbrella, telescope, meeting = deep.memory.ids
     deep.facts = [{"fact_id": telescope, "cos": .9, "rank": 0, "strict": 9.0}]
     assert deep.ask("where does the telescope stand now")["fact_ids"] == [telescope]
@@ -250,7 +250,8 @@ def test_a_fact_that_was_listed_under_the_message_s_block_does_not_come_again(de
     deep.reads = {("table", umbrella): 5.0}
     found = deep.ask(MESSAGE)
     deep.settled()
-    assert found["count"] == 0 and f"#{umbrella}=" in found["block"] and deep.asked() and deep.tool() == nothing()
+    assert found["count"] == 0 and found["context"] == found["block"] == "" and deep.asked()
+    assert deep.tool()["fact_ids"] == [umbrella]  # the model has seen nothing of it
 
 
 def test_a_fact_longer_than_the_user_lets_a_recall_take_is_not_handed_over(deep):

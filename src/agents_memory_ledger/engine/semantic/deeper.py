@@ -88,7 +88,8 @@ def answer(server: dict, asked: dict) -> dict:
 def noted(provider, query: str, facts: list, candidates: list, state: dict) -> dict | None:
     """What a deeper look for this turn's message needs, taken down while the message has its lookup: None where the
     message is not a person's, or has nothing to look up, and where that failed: the lookup it is made in does not. *state*:
-    what the judge's layout left (back: the facts that a second look took back; pointers: those listed under the block)."""
+    what the judge's layout left (back: the facts that a second look took back; pointers: those listed under the block, if
+    any: wide_recall lists none under a message)."""
     from . import _orig, wide_recall
 
     message = getattr(provider._turn, "message", "")

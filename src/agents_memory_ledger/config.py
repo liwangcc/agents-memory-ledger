@@ -37,7 +37,10 @@ DEFAULTS: dict = {
                # the judge's best (engine/semantic/wide_recall.py). The optional hs judge also works on CPU.
                # explicit_expand: in a store of 300 facts or more it then searches again, with words of its own
                # (engine/semantic/widen.py). Nothing happens without explicit_wide.
-               "explicit_wide": False, "explicit_expand": True},
+               "explicit_wide": False, "explicit_expand": True,
+               # explicit_names: tokens for the names of the store's other facts behind such a recall's facts in full
+               # (engine/semantic/name_list.py), the closest first; about 17 a name. 0: none, two pointers instead.
+               "explicit_names": 3000},
     # command: the program that serves the semantic sidecar for this store, run and stopped by the service;
     # "{server}" in it is the sidecar script this package ships. Empty: the service starts none.
     # reranker.adapter: the 24-layer Instinct 2B recall adapter file (models/instinct-2b/adapter-24l-mlp-e2.safetensors).
@@ -80,7 +83,7 @@ NOT_APPLIED = {
 OWNED = {"db_path": "storage.database", "min_trust_threshold": "recall.min_trust",
          "prefetch_repeat_turns": "recall.repeat_turns", "prefetch_max_tokens": "recall.max_tokens",
          "semantic_timeout_ms": "recall.semantic_timeout_ms", "semantic_wide": "recall.explicit_wide",
-         "semantic_expand": "recall.explicit_expand",
+         "semantic_expand": "recall.explicit_expand", "explicit_names": "recall.explicit_names",
          "semantic_wide_hs": "models.reranker.wide_hs",
          "semantic_enabled": "models.embedding.mode", "semantic_url": "models.embedding.url",
          "semantic_judge": "models.reranker.enabled", "semantic_judge_model": "models.reranker.model"}
@@ -269,7 +272,8 @@ def engine_settings(config: Config) -> dict:
     recall, embedding, reranker = values["recall"], values["models"]["embedding"], values["models"]["reranker"]
     settings = {**values["engine"], "db_path": str(config.file(values["storage"]["database"])),
                 "min_trust_threshold": recall["min_trust"], "prefetch_repeat_turns": recall["repeat_turns"],
-                "prefetch_max_tokens": recall["max_tokens"], "semantic_timeout_ms": recall["semantic_timeout_ms"]}
+                "prefetch_max_tokens": recall["max_tokens"], "semantic_timeout_ms": recall["semantic_timeout_ms"],
+                "explicit_names": recall["explicit_names"]}
     if recall["explicit_wide"]:
         settings["semantic_wide"] = True
         if recall["explicit_expand"]:

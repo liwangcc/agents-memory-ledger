@@ -285,20 +285,22 @@ def test_an_index_that_lacks_facts_is_said(data, tmp_path, monkeypatch):
     assert found["degraded"] and found["degraded_reason"] == "indexing"
 
 
-@pytest.mark.parametrize("strict, full, pointers", [("-0.5", 1, 2), ("-9", 0, 0)])
-def test_the_pointers_are_the_near_misses_of_the_one_reading(data, monkeypatch, strict, full, pointers):
-    """The facts the judge read and found near, but not enough to show, are listed: two at most. Those it found far
-    off are not listed however close by cosine, nor the close ones it did not read; no fact is read a second time."""
+@pytest.mark.parametrize("source, strict, full, pointers", [("explicit", "-0.5", 1, 2), ("explicit", "-9", 0, 0), ("person", "-0.5", 1, 0)])
+def test_the_pointers_are_the_near_misses_of_the_one_reading(data, monkeypatch, source, strict, full, pointers):
+    """The facts the judge read and found near, but not enough to show, are listed for a search that lists no names: two
+    at most. Those it found far off are not listed however close by cosine, nor the close ones it did not read; no fact is
+    read a second time. Under a message nothing is listed."""
     from agents_memory_ledger import sidecar
 
     url, _ = managed(data, reranker=True)
     monkeypatch.setenv("FAKE_SIDECAR_STRICT", strict)
     monkeypatch.setenv("FAKE_SIDECAR_CLOSEST", "1")
+    monkeypatch.setenv("AGENTS_MEMORY_LEDGER__RECALL__EXPLICIT_NAMES", "0")
     service = client.ensure(data)
     semantic(service, "ready")
     remember(service, 6)
     status, found = client.call(service, "POST", "/v1/recall", {
-        "source": "person", "session_id": "s", "prompt": "Which shelf holds the copper kettle?"}, agent="t")
+        "source": source, "session_id": "s", "prompt": "Which shelf holds the copper kettle?"}, agent="t")
     listed = [line for line in found.get("context", "").splitlines() if line[:1] == "#" and "=" in line.split()[0]]
     assert status == 200 and found["stages"]["judge"] == "ran" and found["count"] == full, found
     assert len(listed) == pointers and ("low confidence" in found.get("context", "")) == bool(pointers), found

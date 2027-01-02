@@ -46,7 +46,8 @@ _ANTIGRAVITY_EXPECT = (
     """For writes to existing facts, send expect as JSON text mapping each ID to its last-read rev, e.g. '{"42":7}'.""")
 # The read-only hooks are unlisted. Approval evidence arrives via separate native host hooks.
 _OWN_TOOLS = [
-    (RECALL, "Recall stored facts that fit a message.",
+    (RECALL, "Recall stored facts that fit a message. count: those given in full; others may follow by name, to open with "
+             "fact_store get.",
      {"type": "object", "additionalProperties": True, "required": ["prompt"],
       "properties": {"prompt": {"type": "string"}}}),
     (STATUS, "Whether the memory service is healthy, how many facts it holds, and which agents are connected.",

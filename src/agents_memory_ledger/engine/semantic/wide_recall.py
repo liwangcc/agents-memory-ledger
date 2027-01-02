@@ -15,6 +15,7 @@ facts, and the ones close to the best are shown.
 Provider is the engine's provider with this layout added: it behaves as its parent unless the engine was given
 semantic_wide, the host says the recall is one the model asked for, and the sidecar's judge is one RULES knows.
 With semantic_expand a second round reads the facts widen.py adds to the pool (2B alone, not behind or instead of hs).
+With explicit_names, a number of tokens, the store's other facts follow by name (name_list.py), whatever judge there is.
 The /wide route reads the complete pool under one lock. Older sidecars and standard judges use /judge. Whatever fails here leaves the parent's layout to decide.
 
 Every constant was measured on 2026-12-19 with BGE-M3 on the public LoCoMo and LongMemEval libraries
@@ -29,7 +30,7 @@ import time
 
 from agents_memory_ledger import lifecycle
 
-from . import SemanticHolographicProvider, judged_recall, widen
+from . import SemanticHolographicProvider, judged_recall, name_list, secret_in, widen
 from . import _orig  # the base engine: its truthiness of a setting
 
 logger = logging.getLogger(__name__)
@@ -124,6 +125,8 @@ class Provider(SemanticHolographicProvider):
         super().__init__(config=config)
         self._wide = _orig.is_truthy_value((config or {}).get("semantic_wide", False))
         self._wide_hs = _orig.is_truthy_value((config or {}).get("semantic_wide_hs", False))
+        self._names = int((config or {}).get("explicit_names", 0))
+        self._name_lines: dict = {}  # name_list's: fact id -> its text, its tags and the line made of them
         self._widener = None
         if _orig.is_truthy_value((config or {}).get("semantic_expand", False)):  # no recall watches what it learns
             self._widener = widen.Widener(lambda words: self._word_vectors(words, self.transport or self._request))
@@ -135,11 +138,39 @@ class Provider(SemanticHolographicProvider):
     def prefetch(self, query: str, *, session_id: str = "", lexical_only: bool = False, wide: bool = False,
                  message: str = "", before: str = "", seen=()) -> str:
         self._turn.wide = wide and self._wide
+        names = name_list.Search(lexical_only or bool(secret_in(query))) if wide and self._names and query else None
+        self._turn.names = names
         try:
-            return super().prefetch(query, session_id=session_id, lexical_only=lexical_only,
-                                    message="" if wide else message, before="" if wide else before, seen=seen)
+            block = super().prefetch(query, session_id=session_id, lexical_only=lexical_only,
+                                     message="" if wide else message, before="" if wide else before, seen=seen)
+            return name_list.behind(self, query, block, names, self._names) if names else block
         finally:
-            self._turn.wide = False
+            self._turn.wide, self._turn.names = False, None
+
+    # What a search leaves for the list of names behind it: the facts that share its words, whether the sidecar failed,
+    # and where there is no judge the order of the whole store, in the one request that asks for the closest fact.
+    def _off_layout(self, query, meaning, key, turn, candidates=None):
+        out, names = super()._off_layout(query, meaning, key, turn, candidates), getattr(self._turn, "names", None)
+        if names:
+            names.words = [f["fact_id"] for f in candidates or ()]
+            if (getattr(self._turn, "state", None) or {}).get("failed"):
+                names.near = []
+        return out
+
+    def _sidecar_candidates(self, query: str) -> list:
+        names = getattr(self._turn, "names", None)
+        if not names:
+            return super()._sidecar_candidates(query)
+        return name_list.nearest(self, query, names, self._sidecar, self._sem_timeout)
+
+    def _judged(self, query: str, key: str, turn: int, candidates: list, out: tuple, state: dict) -> tuple:
+        """Near misses are listed as pointers for a search alone, and not where it lists the store by name. Under a
+        message they were never shown to help (the user's decision, 2027-01-01). Taken out here, the deeper look does not
+        count them as seen either."""
+        result = super()._judged(query, key, turn, candidates, out, state)
+        if getattr(self._turn, "message", "") or getattr(self._turn, "names", None):
+            state["pointers"] = []
+        return result
 
     def _judge_block(self, query: str, key: str, turn: int, candidates: list, out: tuple, state: dict) -> tuple:
         # a search needs one word that carries meaning, not a turn's two: the model sends "FK28 口径", not a sentence

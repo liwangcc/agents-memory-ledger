@@ -15,7 +15,7 @@ def test_no_file_is_the_daily_behaviour(tmp_path):
     assert config.values == settings.DEFAULTS and not config.warnings
     assert settings.engine_settings(config) == {
         "db_path": str((tmp_path / "memory_store.db").resolve()), "min_trust_threshold": 0.3,
-        "prefetch_repeat_turns": 6, "prefetch_max_tokens": 0, "semantic_timeout_ms": 400}
+        "prefetch_repeat_turns": 6, "prefetch_max_tokens": 0, "semantic_timeout_ms": 400, "explicit_names": 3000}
 
 
 def test_the_written_defaults_read_back_the_same(tmp_path):
@@ -72,6 +72,9 @@ def test_what_has_no_effect_is_said(tmp_path):
     '[recall]\nmax_facts = 3\n',  # the engine's count is not a setting: said, not ignored
     '[recall]\nsemantic_timeout_ms = 9000\n',  # longer than an agent waits for recall
     '[engine]\nsemantic_timeout_ms = 900\n',  # recall.semantic_timeout_ms owns it
+    '[recall]\nexplicit_names = -1\n',
+    '[recall]\nexplicit_names = true\n',  # a number of tokens, not a switch
+    '[engine]\nexplicit_names = 100\n',
     '[models.embedding]\nurl = "https://example.invalid:8791"\n',  # the sidecar is local
     '[engine]\nlocal_embedding_sidecar = true\n',  # its requests do not go over the checked connection
     'version = 2\n',
@@ -101,7 +104,7 @@ def test_models_and_engine_settings_reach_the_engine(tmp_path):
     assert settings.engine_settings(config) == {
         "catalog_enabled": True, "semantic_tau": 0.6, "db_path": str((tmp_path / "store" / "facts.db").resolve()),
         "min_trust_threshold": 0.3, "prefetch_repeat_turns": 3, "prefetch_max_tokens": 800,
-        "semantic_timeout_ms": 400, "semantic_enabled": True, "semantic_url": "http://127.0.0.1:8791", "semantic_judge": True,
+        "semantic_timeout_ms": 400, "explicit_names": 3000, "semantic_enabled": True, "semantic_url": "http://127.0.0.1:8791", "semantic_judge": True,
         "semantic_judge_model": str((tmp_path / "models" / "judge").resolve())}
 
 
@@ -124,6 +127,10 @@ def test_wide_recall_reaches_the_engine_only_when_asked_for(tmp_path):
     assert settings.engine_settings(load(tmp_path, "[recall]\nexplicit_wide = true\n"))["semantic_wide"] is True
     with pytest.raises(settings.ConfigError):  # the named section owns it
         load(tmp_path, "[engine]\nsemantic_wide = true\n")
+
+
+def test_the_names_behind_a_search_can_be_turned_off(tmp_path):
+    assert settings.engine_settings(load(tmp_path, "[recall]\nexplicit_names = 0\n"))["explicit_names"] == 0
 
 
 def test_localhost_is_the_address_the_sidecar_listens_on(tmp_path):

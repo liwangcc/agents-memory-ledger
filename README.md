@@ -60,6 +60,7 @@ repeat_turns = 6
 min_trust = 0.3
 semantic_timeout_ms = 3000
 explicit_wide = false          # optional deeper explicit search (off by default)
+explicit_names = 3000          # tokens for the names of the other facts behind a search (0 = off)
 
 [models.embedding]
 mode = "local"
@@ -80,6 +81,7 @@ Key default behaviors baked into this stack:
 - **Long-message sentence splitting**: multi-sentence messages — and long comma-only messages — are split into up to **32 stretches**; the judge reads the **5 closest `(sentence, fact)` pairs** in the same pass as the whole message and admits hits at probability ≥ `0.40`. A question often takes two sentences, so each two in a row are also read as one text for the **3 facts closest to them**, admitted from `0.50` (from `0.90` beside another fact) ([report, 中文](training/runs/joined-sentences-20261224/README.md)). These probabilities are those of the earlier `adapter-24l-e2`; the default adapter has its own. (Enabled for `instinct-2b-int8` with the two bundled adapters.)
 - **No unjudged lexical fallback on turns**: when the judge is enabled and still loading, pre-turn recall waits up to the host hook budget and injects **no unjudged facts** instead of dumping noisy word matches (explicit `search` still returns word matches, marked unread). Cold start is ~17 s on Windows.
 - **Bounded CUDA 2-hop contextual recall**: when Hop-1 hits with room left, up to 6 rare-term linked candidates are verified against `query + [Already recalled]` at `strict ≥ 3.0` (`[engine] semantic_two_hop = false` to disable).
+- **Names behind a search**: when an agent searches for itself, the facts in full are followed by the names of the store's other facts, one line each, the closest first, up to `recall.explicit_names` tokens (3,000, about 180 names). The agent opens what it needs with `fact_store get`. Offline, a GPT model went on working after one such search, on messages that still lacked a fact: with the names, 85% of the needed facts reached it instead of 33% in stores of 48 facts, and 37% instead of 15% in a store of 480. About six in ten of the facts it opened were not needed (about 60 tokens each); no other model was tried. What is pushed before a turn is facts in full only. The search figures below were measured without the names.
 
 ### How to choose a configuration
 

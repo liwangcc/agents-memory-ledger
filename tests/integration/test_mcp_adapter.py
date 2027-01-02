@@ -108,6 +108,9 @@ def test_codex_through_mcp(data):
             assert (await call("fact_store", action="get", fact_ids=ids[10:]))[0]["count"] == 0
             await hook("another message", "thread-1", "turn-3")
             assert (await call("fact_store", action="get", fact_ids=ids[10:]))[0]["count"] == 2
+            # a search that finds nothing in full says so, and lists what there is by name
+            unfound, failed = await call("recall", prompt="Who won the chess final?")
+            assert not failed and unfound["count"] == 0 and f"#{ids[3]}=Crate 3\n" in unfound["context"]
 
             answer["action"] = "cancel"
             batch = {"action": "forget_many", "fact_ids": ids[:2],
