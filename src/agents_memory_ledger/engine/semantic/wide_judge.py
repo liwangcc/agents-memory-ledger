@@ -15,17 +15,21 @@ _FILES = {
 
 
 class CrossEncoder:
-    """FP32, no activation or date prefix. The only supported checkpoint is the pinned local one."""
+    """FP32, no activation or date prefix. The only supported checkpoints are the pinned local one and *taught*, where the
+    caller has one: {file: SHA-256}, too."""
 
-    def __init__(self, directory, device):
+    def __init__(self, directory, device, taught=None):
         import torch
         from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
         root = Path(directory)
-        for name, digest in _FILES.items():
+        found = {}
+        for name in _FILES:
             with (root / name).open("rb") as f:
-                if hashlib.file_digest(f, "sha256").hexdigest() != digest:
-                    raise ValueError("Unexpected hs-rerank-1 file")
+                found[name] = hashlib.file_digest(f, "sha256").hexdigest()
+        if found not in (_FILES, taught):
+            raise ValueError("Unexpected hs-rerank-1 file")
+        self.weights = found["model.safetensors"]
         if any((root / name).exists() for name in ("adapter_config.json", "added_tokens.json", "special_tokens_map.json")):
             raise ValueError("Ambiguous hs-rerank-1 directory")
         options = dict(local_files_only=True, trust_remote_code=False)

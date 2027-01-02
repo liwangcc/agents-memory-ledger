@@ -22,6 +22,8 @@ SERVER = Path(__file__).with_name("sidecar_server.py")  # the sidecar this packa
 DEFAULT_URL = DEFAULT_SIDECAR_URL  # where the engine looks for a sidecar when no address is set
 OUTPUT = lifecycle.LOG.with_name("sidecar.log")
 JUDGE_FLOOR_MS = 1500  # the engine gives its judge at least this long, whatever recall.semantic_timeout_ms says
+INSTINCT_4B = "instinct-4b-int4"  # the profile in which hs picks and the 4B decides (engine/semantic/chosen.py)
+INSTINCT_4B_FLOOR_MS = 5000  # and what that gets
 PROBE_SECONDS = 10.0  # how long timed() waits: a lookup this slow fits no wait recall is allowed
 INCOMPATIBLE = ("it answers /health for this store but closes the connection after the answer, so no lookup, "
                 f"reranking or index request is sent to it; start it with {SERVER}, which is what {{server}} in "
@@ -36,6 +38,12 @@ def address(config: Config) -> str:
 def store_id(database: Path) -> str:
     """How a sidecar names the store it indexes: the engine's own rule."""
     return hashlib.sha256(os.path.normcase(str(Path(database).resolve())).encode("utf-8")).hexdigest()
+
+
+def judge_floor(config: Config) -> int:
+    """How long the engine waits for the reranker of *config* at the least, in milliseconds."""
+    reranker = config.values["models"]["reranker"]
+    return INSTINCT_4B_FLOOR_MS if reranker["enabled"] and reranker["profile"] == INSTINCT_4B else JUDGE_FLOOR_MS
 
 
 def health(url: str, timeout: float = 2.0) -> dict | None:
@@ -82,7 +90,7 @@ def state(config: Config, process: subprocess.Popen | None = None) -> dict:
     seen = {**ours, "device": device if device in ("cpu", "cuda", "mps") else None,
             "facts_indexed": answer.get("facts_indexed") if type(answer.get("facts_indexed")) is int else None,
             "facts": answer.get("facts") if type(answer.get("facts")) is int else None, "judge_loaded": bool(answer.get("judge"))}
-    if answer.get("judge_profile") in ("instinct-2b-bf16", "instinct-2b-int8"):
+    if answer.get("judge_profile") in ("instinct-2b-bf16", "instinct-2b-int8", INSTINCT_4B):
         seen["judge_profile"] = answer["judge_profile"]
     if answer.get("wide_profile") in ("hs-rerank-1", "instinct-2b-bf16", "instinct-2b-int8"):
         seen["wide_profile"] = answer["wide_profile"]
@@ -281,7 +289,7 @@ def start(config: Config) -> subprocess.Popen | None:
     # Never inherit another store's choice of model, precision or adapters.
     for key in ("JUDGE_MODEL", "JUDGE_ADAPTER", "JUDGE_PROFILE", "WIDE_HS"):
         environ.pop("SEMANTIC_" + key, None)
-    if config.values["recall"]["explicit_wide"] and reranker["wide_hs"]:
+    if reranker["wide_hs"] and (config.values["recall"]["explicit_wide"] or reranker["profile"] == INSTINCT_4B):
         environ["SEMANTIC_WIDE_HS"] = str(config.file(reranker["wide_hs"]))
     if reranker["enabled"] and reranker["model"]:
         environ["SEMANTIC_JUDGE_MODEL"] = str(config.file(reranker["model"]))

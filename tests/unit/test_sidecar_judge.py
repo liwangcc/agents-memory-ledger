@@ -210,7 +210,7 @@ def test_second_pass_scores_only_eligible_ids_in_request_order(server, monkeypat
 def test_two_hop_unusable_response_keeps_the_first_pass(memory, monkeypatch, invalid):
     provider = memory.provider
     rule = memory._engine.judged_recall
-    monkeypatch.setattr(rule, "two_hop_candidates", lambda *_: [2])
+    monkeypatch.setattr(rule, "two_hop_candidates", lambda *_, **__: [2])
     monkeypatch.setattr(provider, "transport", lambda *_: {"facts": invalid})
     facts = {i: dict(row) for i, row in enumerate(provider.store.read("SELECT * FROM facts ORDER BY fact_id"), 1)}
     assert provider._two_hop_expand("query", "s", 1, [1], facts.get, 5, 1.0) == []
@@ -219,7 +219,7 @@ def test_two_hop_unusable_response_keeps_the_first_pass(memory, monkeypatch, inv
 def test_two_hop_screens_bridge_text_before_truncation(memory, monkeypatch):
     provider = memory.provider
     rule = memory._engine.judged_recall
-    monkeypatch.setattr(rule, "two_hop_candidates", lambda *_: [2])
+    monkeypatch.setattr(rule, "two_hop_candidates", lambda *_, **__: [2])
     calls = []
     monkeypatch.setattr(provider, "transport", lambda route, body, timeout: calls.append(body))
     facts = {r["fact_id"]: dict(r) for r in provider.store.read("SELECT * FROM facts")}

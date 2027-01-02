@@ -30,7 +30,8 @@ logger = logging.getLogger(__name__)
 # (judge profile, adapter SHA-256) -> the probability a sentence's reading needs. Any other judge: not measured, not asked.
 CUT = {("instinct-2b-int8", "3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2"): .40,
     ("instinct-2b-int8", "993dabe341f1afb4a11065269626eae4c9a550105da0136138b589a8f87068a4"): 0.3819,
-    ("instinct-2b-int8", "993dabe341f1afb4a11065269626eae4c9a550105da0136138b589a8f87068a4 long"): 0.1773}
+    ("instinct-2b-int8", "993dabe341f1afb4a11065269626eae4c9a550105da0136138b589a8f87068a4 long"): 0.1773,
+    ("instinct-4b-int4", "e52497cb8986e54be885cf4b355c2ca9c535a8349f8c9f7246495430d95b91eb"): math.inf}  # looked up for its pool alone: chosen.py
 PAIRS = 5  # all the pairs instead of 5 gave 225 of 400 for 221, at about ten times the reading
 # Two in a row: how many facts, each read once with the two it is closest to, and the probability that needs. On four
 # sets of long messages 3 bring 27 more right facts, 5 bring 31 and 8 bring 34, at about 25 ms each on a laptop's 4060;

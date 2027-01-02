@@ -109,9 +109,10 @@ export function apply(ctx, config) {
         .flatMap((one) => one.content).filter((block) => block.type === "text")
         .map((block) => block.text).join("")
       if (!prompt.trim()) return next()
-      // dsh does not say who wrote a message; input steered into a running step keeps its turn and recalls nothing
+      // dsh does not say who wrote a message; input steered into a running step keeps its turn and recalls nothing.
+      // unheard: this plugin never hands in what the agent said last, which the message may answer
       found = await service("POST", "/v1/recall", { prompt, session_id: agent.session.header.id, turn_id: String(turn),
-        source: subagents.has(agent) ? "background" : "unverified" })
+        source: subagents.has(agent) ? "background" : "unverified", within: 7, unheard: true })
     } catch {}
     const downstream = await next()
     const recalled = found?.status === 200 ? found.body.context : ""
@@ -122,7 +123,7 @@ export function apply(ctx, config) {
   ctx.on("tools/post-execute", async (exec, result, next) => {
     let notice = ""
     try { // a failure leaves the tool's result as it is
-      const told = await service("POST", "/v1/updates", { session_id: exec.agent?.session.header.id ?? "" }, 5000)
+      const told = await service("POST", "/v1/updates", { session_id: exec.agent?.session.header.id ?? "", within: 5 }, 5000)
       notice = told?.status === 200 ? told.body.notice : ""
     } catch {}
     const downstream = await next()

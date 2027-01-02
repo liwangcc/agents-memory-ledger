@@ -27,7 +27,8 @@ logger = logging.getLogger(__name__)
 # (judge profile, adapter SHA-256) -> the probability a reading after the agent's words needs. Any other judge: not measured, not asked.
 CUT = {("instinct-2b-int8", "3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2"): .40,
     ("instinct-2b-int8", "993dabe341f1afb4a11065269626eae4c9a550105da0136138b589a8f87068a4"): 0.3819,
-    ("instinct-2b-int8", "993dabe341f1afb4a11065269626eae4c9a550105da0136138b589a8f87068a4 long"): 0.251}
+    ("instinct-2b-int8", "993dabe341f1afb4a11065269626eae4c9a550105da0136138b589a8f87068a4 long"): 0.251,
+    ("instinct-4b-int4", "e52497cb8986e54be885cf4b355c2ca9c535a8349f8c9f7246495430d95b91eb"): math.inf}  # read behind the reply as a whole: chosen.py
 # How much closer by cosine the agent's words have to bring a fact. At 0 an unrelated reply brings 480 messages 8 wrong ones,
 # here 1; at .04 three more right ones join on 626 messages and two wrong ones, and half a pair more is read for each.
 NEARER = .08

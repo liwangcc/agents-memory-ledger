@@ -184,13 +184,14 @@ Agent 写的。
 | `recall.explicit_wide` | `false` | 打开后，`recall` 工具和命令行主动搜索会读更深的候选池，显示与第一名分数相近的至多 5 条。见[主动召回的宽池](#主动召回的宽池) |
 | `recall.explicit_expand` | `true` | 宽池打开、库里满 300 条事实时，服务自己换词再搜一轮。只配 2B 底座，设了 `wide_hs` 就不跑。见[主动召回的宽池](#主动召回的宽池) |
 | `recall.explicit_names` | `3000` | 主动搜索给全文的几条后面，再列出库里其他事实的名字，最多用这么多 token。`0` 关掉，改成最多两条指针：精排读过、差一点没给全文的。见[搜索结果后面的名字](#搜索结果后面的名字) |
+| `recall.antigravity_reply` | `false` | Antigravity 的钩子拿不到 agent 的上一句回复。设成 `true`，它的钩子就在每条消息之前去这个对话自己的记录末尾取那一句，只用来查找；`false` 时一份记录也不打开。读什么、不读什么见 [AGENT-ADAPTERS.md](AGENT-ADAPTERS.md#antigravity) |
 | `models.embedding.mode` | `off` | `local` 表示用本机侧车做语义召回 |
 | `models.embedding.url` | `auto` | 侧车地址，`auto` 是 `http://127.0.0.1:8791`。只接受本机地址 |
 | `models.embedding.command` | 空 | 启动侧车的命令。写了之后由服务启动和停止侧车，见[语义召回](#语义召回) |
 | `models.embedding.model` | `models/bge-m3` | 向量模型目录，服务启动侧车时用 |
 | `models.reranker.enabled` / `model` | `false` / 空 | 复核精排和它的模型目录 |
-| `models.reranker.profile` | `instinct-2b-int8` | Instinct 2B 档位：`instinct-2b-int8`（默认，~3.1 GiB 显存）或 `instinct-2b-bf16`（~6 GiB 显存） |
-| `models.reranker.wide_hs` | 空 | `hs-rerank-1` 本地目录。只在 `recall.explicit_wide = true` 时加载 |
+| `models.reranker.profile` | `instinct-2b-int8` | Instinct 2B 档位：`instinct-2b-int8`（默认，~3.1 GiB 显存）或 `instinct-2b-bf16`（~6 GiB 显存）。`instinct-4b-int4` 由 hs 排序、4B 判定，要 8 GB 的显卡（最多用到 ~4.2 GiB），`model` 填打包好的目录，还要设 `wide_hs`；权重还没有公开 |
+| `models.reranker.wide_hs` | 空 | `hs-rerank-1` 本地目录。2B 档位只在 `recall.explicit_wide = true` 时加载；`instinct-4b-int4` 一定要，而且要配训过的那份 hs |
 | `models.reranker.adapter` | 空 | 24 层 Instinct 2B 召回适配器（`models/instinct-2b/adapter-24l-mlp-e2.safetensors`）；启用精排时与 `model` 必填 |
 | `lifecycle.idle_seconds` | `60` | 没有客户端多久后服务退出 |
 | `lifecycle.heartbeat_seconds` / `stale_after_seconds` | `10` / `30` | 客户端心跳间隔，多久没心跳算掉线 |

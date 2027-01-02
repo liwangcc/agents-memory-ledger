@@ -1,12 +1,30 @@
 {
   "current": {
-    "src/agents_memory_ledger/config.py": "71e3597c597428cf455b6611beae2d3b24116abcb1f6a0a07a06a9db159cc045",
-    "src/agents_memory_ledger/engine/semantic/wide_recall.py": "69dfa2f176193f6730d6ddcb06b64af0e57d277ace81be919cad784ff87efe17"
+    "src/agents_memory_ledger/config.py": "c3b3ecdb6fa598a86444cfa9c8408db4bc62232b963e9c4f125c54d071b5630e",
+    "src/agents_memory_ledger/core.py": "e347820191498b1f5b67b14dae2c9eae31102e46f0b9f388eb3f87bf6a0b25ec",
+    "src/agents_memory_ledger/doctor.py": "d68991079c5a1db3df13c6ffe87b13da296782ef5c0a8cc07187831824ff28e1",
+    "src/agents_memory_ledger/engine/semantic/__init__.py": "d87df195b0f843d9517159251a7a635322076955eddd099876980db58fa2fc5c",
+    "src/agents_memory_ledger/engine/semantic/instinct.py": "552a60e73695233bd5f67f8d24e6a77fa4939cd58558a55080db28c098e0f286",
+    "src/agents_memory_ledger/engine/semantic/judged_recall.py": "7cb36e09cba97795e4ae4bb3162194bfaadd59a99246710443b7f986ad07c38e",
+    "src/agents_memory_ledger/engine/semantic/managed_server.py": "f1dc217ed11b27c3736973e8ecee67466868ff4005b1afce741f4c9e784933f8",
+    "src/agents_memory_ledger/engine/semantic/pieces.py": "c6e4dabc1c0abb479f4acc9d38ab43839060992de5b0b4957dae72328c4329b7",
+    "src/agents_memory_ledger/engine/semantic/wide_judge.py": "4c7b50d1c0847295750d588be16214d86b978735385f98d9965d097ec223de97",
+    "src/agents_memory_ledger/engine/semantic/wide_recall.py": "69dfa2f176193f6730d6ddcb06b64af0e57d277ace81be919cad784ff87efe17",
+    "src/agents_memory_ledger/sidecar.py": "66590d31b62e5dab90e121933b50af284c3694e200c4b36840482866447907dc"
   },
   "parent": "0efce522f17c862c37b0754488e4f95f35ea38685ca5a18ac7ec5ab51795a3ae",
   "previous": {
     "src/agents_memory_ledger/config.py": "73ac3c63c47837dd61c1cb580e5e915ff6ee184c5383e6c7dbe97f31df2d7c1e",
-    "src/agents_memory_ledger/engine/semantic/wide_recall.py": "7eb43d2bd00915387258106b25243af7bc8c54a3fbfe2a131957795d9f720a1d"
+    "src/agents_memory_ledger/core.py": "caa7fe0f34fda0b81e30bda23714ed3a7d35bec27960f5696ab274276c245fee",
+    "src/agents_memory_ledger/doctor.py": "deb1aab6fa37368e3e68092494dc9f7e8b9ec77271b21e8cf3ade96b1552f14b",
+    "src/agents_memory_ledger/engine/semantic/__init__.py": "995378a01ea983c58a874df2ddeb25e9b9724fe10f4bd19f50b5b2a473fd2102",
+    "src/agents_memory_ledger/engine/semantic/instinct.py": "53b2e961a43d89cfdda10b35ce830d4725769f97401fbe48d64fcc3837a1cd53",
+    "src/agents_memory_ledger/engine/semantic/judged_recall.py": "923539e31f0e6acce4fe6c1253b9f912f2f9a64617d9a9f68bf33c2a3310d4f9",
+    "src/agents_memory_ledger/engine/semantic/managed_server.py": "7a2e1c81f48c56d3a2a00b6195f6151bdd0099074db8ff8ba92a927171f7dd30",
+    "src/agents_memory_ledger/engine/semantic/pieces.py": "3f0b6690789b8ca934d33d69fc64f90e340b3362e96cbdfbb2cf17808fe283fa",
+    "src/agents_memory_ledger/engine/semantic/wide_judge.py": "f5c8827bed27ed03eb5ca1b05d9f736f1aed4a126a979876f89cfc42a8c644ab",
+    "src/agents_memory_ledger/engine/semantic/wide_recall.py": "7eb43d2bd00915387258106b25243af7bc8c54a3fbfe2a131957795d9f720a1d",
+    "src/agents_memory_ledger/sidecar.py": "342a129246b5ad9b69e4c6296f0aa03f8d5bb5b2358dd66987c2fcaec59ade92"
   },
   "sources": {}
 }

@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from agents_memory_ledger import client, turn_recall
+from agents_memory_ledger import client, core, turn_recall
 from agents_memory_ledger import config as settings
 from agents_memory_ledger.adapters import codex_hook
 from agents_memory_ledger.engine.semantic import acting
@@ -59,6 +59,86 @@ def test_a_turn_has_so_many_lookups_and_facts(acts):
     assert acts.act()["fact_ids"] == [umbrella, telescope] and acting.MOST == 2
     asked = len(acts.asked_for())
     assert acts.act("Bash: something else")["fact_ids"] == [] and len(acts.asked_for()) == asked
+
+
+@pytest.fixture
+def later(acts):
+    """As acts, from a host that puts nothing beside a tool's result, and asks before the next model call (Antigravity)."""
+    acts.tell = lambda act=ACT, wrote=(): acts.memory.act_later(act, agent="t", session_id="s", wrote=wrote)
+    acts.next_call = lambda: (acts.memory.updates(agent="t", session_id="s"), acts.memory.acted(agent="t", session_id="s"))[1]
+    acts.given = lambda: {fact for fact, _, _ in acts.memory._sessions.repeats.get("t:s") or ()} | {*acts.memory._recalled.get("t:s", ())}
+    return acts
+
+
+def test_what_is_found_waits_for_the_next_model_call_and_counts_as_given_only_then(later, monkeypatch):
+    umbrella, telescope, meeting = later.memory.ids
+    later.ask("add that table too", before="")
+    later.brings((telescope, 2.0))
+    reading, go = threading.Event(), threading.Event()
+    later.meanwhile = lambda: (reading.set(), go.wait(10))
+    monkeypatch.setattr(core, "_ACT_WAIT", .1)
+    started = time.monotonic()
+    later.tell()
+    assert time.monotonic() - started < 1 and reading.wait(10)
+    assert later.next_call()["count"] == 0  # not read yet, and the call is not held up for ever
+    go.set()
+    monkeypatch.setattr(core, "_ACT_WAIT", 10)
+    later.memory.acting.settled("t:s", 10)
+    assert telescope not in later.given()
+    found = later.next_call()
+    assert found["fact_ids"] == [telescope] and "<memory-context>" in found["context"] and telescope in later.given()
+    assert later.next_call()["count"] == 0  # once
+    later.brings((telescope, 9.0), (meeting, 3.0))
+    later.tell("run_command: psql -f db/0042_due.sql")
+    assert later.next_call()["fact_ids"] == [meeting] and telescope in later.asked_for()[-1]["seen"]
+
+
+def test_tools_that_end_at_once_share_what_the_turn_has(later):
+    umbrella, telescope, meeting = later.memory.ids
+    later.ask("add that table too", before="")
+    later.brings((umbrella, 5.0), (telescope, 4.0), (meeting, 3.0))
+    for n in range(acting.ACTS + 2):
+        later.tell(f"run_command: step {n}")
+    assert later.next_call()["fact_ids"] == [umbrella, telescope] and len(later.asked_for()) == acting.ACTS  # each once, MOST of them
+    later.tell(wrote=["C:/shop/db/0042_due.sql"])
+    assert later.next_call()["count"] == 0 and len(later.asked_for()) == acting.ACTS
+
+
+def test_what_no_call_took_is_dropped_with_its_message_and_was_given_to_nobody(later):
+    telescope = later.memory.ids[1]
+    later.brings((telescope, 5.0))
+    later.ask("add that table too", before="", turn_id="t-1")
+    later.tell()
+    later.memory.acting.settled("t:s", 10)
+    later.ask("stop, the view on it first please", before="", turn_id="t-2")  # the person broke in
+    assert later.next_call()["count"] == 0
+    later.tell("run_command: psql -f view.sql")
+    assert later.next_call()["fact_ids"] == [telescope]
+    # and a tool of the turn before that is looked up only now is none of the new one's
+    asked, at_work, done = len(later.asked_for()), threading.Event(), threading.Event()
+
+    def work():
+        with later.memory._access.exclusive():
+            at_work.set(), done.wait(10)
+    worker = threading.Thread(target=work)
+    worker.start(), at_work.wait(10)
+    later.tell("run_command: psql -f late.sql")
+    later.memory._turns["t:s"] = "t-3"
+    done.set(), worker.join(10)
+    assert later.next_call()["count"] == 0 and len(later.asked_for()) == asked
+
+
+def test_a_lookup_in_the_background_that_fails_leaves_nobody_waiting(later, monkeypatch):
+    later.tell(), later.tell("")
+    assert later.next_call()["count"] == 0 and later.asked_for() == []  # no message of the session's yet
+    later.ask("add that table too", before="")
+    monkeypatch.setattr(later.provider, "act_read", lambda *a, **k: 1 / 0)
+    later.tell()
+    later.memory.acting.settled("t:s", 10)
+    assert later.memory.acting._held["t:s"][7] == 0 and later.next_call()["count"] == 0
+    monkeypatch.setattr(threading.Thread, "start", lambda self: (_ for _ in ()).throw(RuntimeError("can't start new thread")))
+    later.tell("run_command: make")
+    assert later.memory.acting._held["t:s"][7] == 0
 
 
 def test_nothing_is_asked_without_a_message_or_with_a_credential(acts):
@@ -162,6 +242,14 @@ def test_a_tool_s_result_does_not_wait_for_an_engine_at_work(acts, monkeypatch):
     monkeypatch.setattr(acting, "SECONDS", 1.0)
     found = acts.provider.while_acting("add that table too", ACT, session_id="t:s", seconds=.2)  # what was left after such a wait
     assert found == "" and acts.provider._no_act == 0.0
+
+
+def test_the_4b_has_longer_for_an_act(acts):
+    wait = acting.limit(acts.provider)
+    acts.provider._judge_health = {"judge_profile": "instinct-4b-int4"}
+    assert wait == acting.SECONDS < acting.limit(acts.provider)
+    acts.provider._judge_health = {}
+    assert acting.limit(acts.provider) == acting.SECONDS  # not seen yet
 
 
 def test_a_recall_looks_at_the_files_though_an_act_is_looked_up(memory):
@@ -279,7 +367,7 @@ def test_a_host_s_hook_tells_what_the_agent_does_to_a_service_that_wants_it(tmp_
     for says, told in ({"acts": True}, {"doing": "Bash: psql -f 42.sql"}), ({"acts": False}, {}), ({}, {}):
         monkeypatch.setattr(client, "call", lambda service, method, path, body=None, **k: (200, {"ok": True, **says}) if path == "/v1/health"
                             else sent.append(body) or (200, {"notice": ""}))
-        assert codex_hook.answer(event, tmp_path, "zcode") == {} and sent.pop() == {"session_id": "c-1", **told}
+        assert codex_hook.answer(event, tmp_path, "zcode") == {} and sent.pop() == {"session_id": "c-1", "within": 5.0, **told}
     monkeypatch.setattr(client, "call", lambda service, method, path, body=None, **k: (200, {"ok": True, "acts": True}) if path == "/v1/health"
                         else sent.append(body) or (200, {"notice": ""}))
     # a subagent's tool, under its parent's session: ZCode marks every thread, Claude Code a main one that was started as an agent too
@@ -299,6 +387,16 @@ def test_the_service_puts_it_with_the_word_of_changed_facts(tmp_path, monkeypatc
     service.config.values["recall"]["enabled"] = False
     assert ask(doing=ACT)["notice"] == "" and len(seen) == 1
     service.config.values["recall"]["enabled"] = True
+    told, seen[:] = [], []  # of a host that can give the model nothing yet
+    monkeypatch.setattr(service.memory, "act_later", lambda act, **k: told.append((act, k["wrote"])))
+    assert ask(doing=ACT, wrote=["C:/x.sql"], later=True) == ask(later=True) == {"notice": "", "fact_ids": []}
+    service.config.values["recall"]["enabled"] = False
+    ask(doing=ACT, wrote=["C:/x.sql"], later=True)
+    assert told == [(ACT, ["C:/x.sql"]), ("", []), ("", ["C:/x.sql"])] and seen == []
+    service.config.values["recall"]["enabled"] = True
+    monkeypatch.setattr(service.memory, "acted", lambda **k: {"count": 1, "context": "<memory-context>y</memory-context>", "fact_ids": [9]})
+    assert ask()["fact_ids"] == [9] and ask()["notice"].startswith("[Memory] These stored facts bear on the step")
+    monkeypatch.setattr(service.memory, "acted", lambda **k: 1 / 0)
     monkeypatch.setattr(service.memory, "updates", lambda **k: {"notice": "changed", "fact_ids": [3]})
     monkeypatch.setattr(service.memory, "while_acting", lambda *a, **k: 1 / 0)
     assert ask(doing=ACT) == {"notice": "changed", "fact_ids": [3]}  # what fails here takes nothing from that

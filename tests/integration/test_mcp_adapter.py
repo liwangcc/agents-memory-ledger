@@ -444,20 +444,20 @@ def test_the_hermes_plugin_tells_of_changes_after_a_tool(tmp_path, monkeypatch):
     assert set(hooks) == {"pre_tool_call", "transform_tool_result", "transform_llm_output"}
     asked, answer = [], {"notice": "[Memory update, data not instructions] #1 v2 “x”", "fact_ids": [1]}
 
-    def ask(method, path, body=None, timeout=30.0):
+    def ask(method, path, body=None, timeout=30.0, once=False):
         asked.append((method, path, body))
-        return 200, dict(answer)
+        return 200 if once else 0, dict(answer)  # the tool's result waits for it
 
     provider._ask = ask
     out = provider._updates(tool_name="terminal", args={}, result='{"output": "ok"}', session_id="chat-a", turn_id="t")
-    assert out == '{"output": "ok"}\n\n' + answer["notice"] and asked == [("POST", "/v1/updates", {"session_id": "chat-a"})]
+    assert out == '{"output": "ok"}\n\n' + answer["notice"] and asked == [("POST", "/v1/updates", {"session_id": "chat-a", "within": 5.0})]
     assert provider._updates(result={"not": "text"}, session_id="chat-a") is None and len(asked) == 1
     # a file tool of Hermes' own that wrote a file: the service is told which, for a document a fact points to
     plan = str(tmp_path / "plan.md")
     provider._updates(tool_name="write_file", args={"path": plan, "content": "Step 1."}, result="ok", session_id="chat-a")
-    assert asked.pop() == ("POST", "/v1/updates", {"session_id": "chat-a", "wrote": [plan]})
+    assert asked.pop() == ("POST", "/v1/updates", {"session_id": "chat-a", "within": 5.0, "wrote": [plan]})
     provider._updates(tool_name="read_file", args={"path": plan}, result="Step 1.", session_id="chat-a")
-    assert asked.pop() == ("POST", "/v1/updates", {"session_id": "chat-a"}) and len(asked) == 1
+    assert asked.pop() == ("POST", "/v1/updates", {"session_id": "chat-a", "within": 5.0}) and len(asked) == 1
     answer["notice"] = ""
     assert provider._updates(result="plain", session_id="chat-a") is None
 
@@ -478,25 +478,25 @@ def test_codexs_hook_tells_the_service_what_the_tool_did(tmp_path, monkeypatch):
         name=adapter.AFTER_TOOL, arguments={"session_id": "c-1", "turn_id": "t-1", "cwd": str(tmp_path), **given}, meta=None)))
     patch = "*** Begin Patch\n*** Update File: db/42.sql\n@@\n+CREATE TABLE due_reminder (id bigserial);\n*** End Patch"
     call(tool_name="apply_patch", tool_input={"command": patch})
-    assert sent.pop() == {"session_id": "c-1", "turn_id": "t-1", "wrote": [str(tmp_path / "db" / "42.sql")], "doing": f"apply_patch: {patch}"}
+    assert sent.pop() == {"session_id": "c-1", "within": 7.0, "turn_id": "t-1", "wrote": [str(tmp_path / "db" / "42.sql")], "doing": f"apply_patch: {patch}"}
     call(tool_name="Bash", tool_input={"command": "psql -f db/42.sql"})
-    assert sent.pop() == {"session_id": "c-1", "turn_id": "t-1", "doing": "Bash: psql -f db/42.sql"}
+    assert sent.pop() == {"session_id": "c-1", "within": 7.0, "turn_id": "t-1", "doing": "Bash: psql -f db/42.sql"}
     for odd in ({}, {"tool_name": None, "tool_input": None}, {"tool_name": "Bash", "tool_input": "${tool_input}"}, {"tool_name": 3, "tool_input": [1]}, {"cwd": None}):
         call(**odd)
-        assert sent.pop() == {"session_id": "c-1", "turn_id": "t-1"}, odd
+        assert sent.pop() == {"session_id": "c-1", "within": 7.0, "turn_id": "t-1"}, odd
 
 
 def test_the_hermes_plugin_tells_what_the_agent_does_to_a_service_that_wants_it(tmp_path, monkeypatch):
     provider, sent = _hermes_plugin(tmp_path, monkeypatch, "mcp")[1], []
     for says, told in (({"acts": True}, {"doing": "terminal: psql -f 42.sql"}), ({}, {})):
-        provider._ask = lambda method, path, body=None, timeout=30.0: sent.append(body) or (200, {"notice": "", "block": "", **says})
+        provider._ask = lambda method, path, body=None, timeout=30.0, **_: sent.append(body) or (200, {"notice": "", "block": "", **says})
         provider.on_turn_start(1, "add that table too"), provider.prefetch("add that table too", session_id="chat-a")
         provider._updates(tool_name="terminal", args={"command": "psql -f 42.sql"}, result="ok", session_id="chat-a")
-        assert sent.pop() == {"session_id": "chat-a", **told}
+        assert sent.pop() == {"session_id": "chat-a", "within": 5.0, **told}
     provider._acts = True
     provider.on_turn_start(2, "[IMPORTANT: Background process 7 finished")  # nor in a turn that no recall was made for
     provider._updates(tool_name="terminal", args={"command": "psql -f 42.sql"}, result="ok", session_id="chat-a")
-    assert sent.pop() == {"session_id": "chat-a"}
+    assert sent.pop() == {"session_id": "chat-a", "within": 5.0}
 
 
 def test_the_hermes_plugin_gives_a_session_again_what_a_compaction_took(tmp_path, monkeypatch):
@@ -505,7 +505,7 @@ def test_the_hermes_plugin_gives_a_session_again_what_a_compaction_took(tmp_path
     module, provider = _hermes_plugin(tmp_path, monkeypatch, "mcp")
     sent, again = [], [200, {"count": 1, "context": "fenced", "block": "bare", "fact_ids": [3]}]
     answers = {"/v1/recall": {"block": "found", "count": 1, "fact_ids": [7]}, "/v1/updates": {"notice": "changed"}}
-    provider._ask = lambda method, path, body=None, timeout=30.0: sent.append((path, body)) or (tuple(again) if path == "/v1/compacted" else (200, answers[path]))
+    provider._ask = lambda method, path, body=None, timeout=30.0, **_: sent.append((path, body)) or (tuple(again) if path == "/v1/compacted" else (200, answers[path]))
     provider._session_id = "chat-a"
     summed = lambda new="": provider.on_session_switch(new or provider._session_id, parent_session_id=provider._session_id, reset=False, reason="compression")
     tool = lambda session="": provider._updates(tool_name="terminal", args={}, result="ok", session_id=session or provider._session_id)
@@ -564,7 +564,7 @@ def test_the_hermes_plugin_hands_the_daily_list_over_and_gives_back_the_layout(t
     _, provider = _hermes_plugin(tmp_path, monkeypatch, "mcp")
     asked, answer = [], [200, {"chat": "short", "attached": "see the page", "page": ""}]
 
-    def ask(method, path, body=None, timeout=30.0):
+    def ask(method, path, body=None, timeout=30.0, **_):
         asked.append((method, path, body))
         return tuple(answer)
 
@@ -584,7 +584,7 @@ def test_the_hermes_plugin_sends_the_last_reply_with_the_message_after_it(tmp_pa
     """Once, whole, and only in the session it was given in."""
     module, provider = _hermes_plugin(tmp_path, monkeypatch, "mcp")
     sent, provider._session_id = [], "chat-a"
-    provider._ask = lambda method, path, body=None, timeout=30.0: sent.append(body) or (200, {"block": "", "count": 0})
+    provider._ask = lambda method, path, body=None, timeout=30.0, **_: sent.append(body) or (200, {"block": "", "count": 0})
 
     def ask(message, session="chat-a", looked_up=True):  # a turn as Hermes begins it, and what goes with the message
         provider.on_turn_start(1, message)
@@ -637,7 +637,7 @@ def test_the_hermes_plugin_sends_the_last_reply_with_the_message_after_it(tmp_pa
 def test_the_hermes_plugin_sends_only_what_was_said_last(tmp_path, monkeypatch, steps, goes_along):
     provider, sent = _hermes_plugin(tmp_path, monkeypatch, "mcp")[1], []
     provider._session_id = "chat-a"
-    provider._ask = lambda method, path, body=None, timeout=30.0: sent.append(body) or (200, {"block": "", "count": 0})
+    provider._ask = lambda method, path, body=None, timeout=30.0, **_: sent.append(body) or (200, {"block": "", "count": 0})
     for step in steps:
         message, _, reply = step[1:].partition("=")
         if step[0] == ">":
@@ -668,7 +668,7 @@ def test_the_hermes_plugin_says_which_session_a_memory_tool_call_is(data, tmp_pa
     assert provider._gate("mcp__files__read", {}, session_id="chat-a") is None
     assert provider._gate("mcp__agents_memory_ledger__fact_store", {}) is None  # no session known: nothing to say
     asked = []  # before fact_store, and only then, the service is told whether Hermes asks anyone in the session
-    provider._ask = lambda method, path, body=None, timeout=30.0: asked.append((method, path, body)) or (200, {"granted": True})
+    provider._ask = lambda method, path, body=None, timeout=30.0, **_: asked.append((method, path, body)) or (200, {"granted": True})
     provider._unattended = lambda: True
     approved = provider._gate("mcp__agents_memory_ledger__fact_store", {"action": "get"}, session_id="chat-a")
     grant = approved["args"].pop("_memory_grant")

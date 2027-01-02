@@ -137,6 +137,16 @@ def test_who_wrote_the_document_is_not_told_and_who_wrote_over_a_change_is(memor
     assert told("zcode", "z", file.with_name("notes.md")) == "" and told("claude-code", "c") == ""
 
 
+def test_a_host_that_asks_later_is_not_told_its_own_change_either(memory, file):
+    fact = pointed(memory, file)
+    assert fact in memory.recall(ASK, agent="antigravity", session_id="a", source="person")["fact_ids"]
+    file.write_text(PLAN + "\nStep 40: light them at dusk.\n", encoding="utf-8")
+    memory.act_later("", agent="antigravity", session_id="a", wrote=[str(file)])
+    assert memory.updates(agent="antigravity", session_id="a")["notice"] == ""
+    file.write_text(PLAN, encoding="utf-8")
+    assert f"#{fact}: its document changed" in memory.updates(agent="antigravity", session_id="a")["notice"]
+
+
 def test_a_hook_says_which_file_its_hosts_tool_wrote(monkeypatch, tmp_path):
     """What a host's hook makes of a tool call (client.wrote): the file a tool that changes files names, absolute,
     and the files a patch names; nothing for a tool that reads, or one that names no file. The hook after a tool
@@ -159,7 +169,8 @@ def test_a_hook_says_which_file_its_hosts_tool_wrote(monkeypatch, tmp_path):
              "tool_input": {"file_path": "docs/plan.md", "old_string": "a", "new_string": "b"}}
     assert codex_hook.answer(event, tmp_path, "claude-code") == {}
     assert codex_hook.answer({**event, "tool_name": "Read"}, tmp_path, "claude-code") == {}
-    assert sent == [("/v1/updates", {"session_id": "c-1", "wrote": [plan]}), ("/v1/updates", {"session_id": "c-1"})]
+    assert sent == [("/v1/updates", {"session_id": "c-1", "within": 5.0, "wrote": [plan]}),
+                    ("/v1/updates", {"session_id": "c-1", "within": 5.0})]
 
 
 def test_what_a_pointer_cannot_be_and_what_becomes_of_it(memory, file, tmp_path):

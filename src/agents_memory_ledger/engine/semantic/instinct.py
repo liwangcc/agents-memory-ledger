@@ -1,4 +1,4 @@
-"""CUDA sidecar profiles for the pinned Instinct 2B reranker. Imported only by the model runtime."""
+"""CUDA sidecar profiles for the pinned Instinct rerankers, 2B and 4B. Imported only by the model runtime."""
 import bisect
 import hashlib
 from concurrent.futures import ThreadPoolExecutor
@@ -16,6 +16,15 @@ _FILES = {
     "tokenizer.json": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
     "tokenizer_config.json": "49e2b6e395f959f077f1e992b338919c0d4a9732fc6e613995e06557f843500c",
 }
+# The 4B in four bits and its LoRA in one file, as training/pack_instinct.py makes it ("pin" puts a new one's hash here and in
+# the tables that go by it: it is what judge_adapter_sha256 says); the config and the tokenizer are the base's.
+PACKED = "e52497cb8986e54be885cf4b355c2ca9c535a8349f8c9f7246495430d95b91eb"
+_FILES_4B = {
+    "config.json": "ddc63e1c717afa86c865bb5e01313d89d72bb53b97ad4a8a03ba8510c0621670",
+    "model.safetensors": PACKED,
+    "tokenizer.json": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+    "tokenizer_config.json": "316230d6a809701f4db5ea8f8fc862bc3a6f3229c937c174e674ff3ca0a64ac8",
+}
 _ADAPTERS = {
     "14403f7e196e8db08e10f54782223c2448f101664082f4883050bd7c740f1aed": 24,
     "3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2": 24,
@@ -32,7 +41,7 @@ SCALE = {"993dabe341f1afb4a11065269626eae4c9a550105da0136138b589a8f87068a4": (
     (-3.296, -3.88), (-2.795, -3.073), (-2.291, -2.803), (-1.804, -2.374), (-1.297, -2.364), (-0.802, -1.27), (0.223, -1.26), (0.735, -0.409),
     (1.682, 0.35), (2.73, 1.762), (3.235, 2.741), (3.746, 3.198), (4.249, 3.902), (4.734, 4.354), (5.228, 5.375), (5.738, 5.925),
     (6.212, 6.395), (6.713, 7.017), (7.226, 7.515), (7.725, 7.957), (8.205, 8.37), (8.726, 8.827), (9.45, 9.348))}
-BATCH = {"instinct-2b-bf16": 12, "instinct-2b-int8": 4}
+BATCH = {"instinct-2b-bf16": 12, "instinct-2b-int8": 4, "instinct-4b-int4": 4}
 
 
 def on_scale(knots, values):
@@ -91,8 +100,35 @@ class Int8Linear(nn.Module):
         return F.linear(x, self.packed * self.scales.to(x.dtype)[:, None])  # one kernel unpacks: converting first took two
 
 
+class Int4Linear(nn.Module):
+    """Four bits a weight, two weights a byte: row n lies in the low half of a byte, row n + half in the high. Every 32 of a row
+    share an FP16 scale and the value that stands for 0."""
+
+    GROUP = 32
+
+    def __init__(self, packed, scales, starts):
+        super().__init__()
+        shape = 2 * len(packed), packed.shape[1] // self.GROUP, 1
+        if packed.dtype != torch.uint8 or packed.shape[1] % self.GROUP or any(
+                t.shape != shape or t.dtype != torch.float16 for t in (scales, starts)):
+            raise ValueError("Unexpected Instinct projection")
+        self.register_buffer("packed", packed)
+        self.register_buffer("scales", scales)
+        self.register_buffer("starts", starts)
+
+    def weight_in(self, dtype):
+        out = torch.empty(2 * len(self.packed), self.packed.shape[1] // self.GROUP, self.GROUP, dtype=dtype, device=self.packed.device)
+        for codes, some, scales, starts in zip((self.packed & 15, self.packed >> 4), out.chunk(2), self.scales.chunk(2), self.starts.chunk(2)):
+            torch.addcmul(starts, codes.view_as(some), scales, out=some)  # worked out in FP16, which is finer than BF16 here
+        return out.flatten(1)
+
+    def forward(self, x):
+        return F.linear(x, self.weight_in(x.dtype))
+
+
 class Adapted(nn.Module):
-    """Rank 16, alpha 16. The two LoRA projections run in BF16, after base quantization."""
+    """A projection and its LoRA, whose two projections run in BF16, after base quantization. Nothing is scaled: the 2B's are of rank
+    16 with alpha 16, and the 4B's was taught without an alpha, and is of any rank."""
 
     def __init__(self, base, a, b):
         super().__init__()
@@ -148,11 +184,55 @@ def _load(path):
     return model.requires_grad_(False), tokenizer
 
 
+def _validate_packed(directory):
+    if any((directory / name).exists() for name in ("adapter_config.json", "added_tokens.json", "special_tokens_map.json")):
+        raise ValueError("Ambiguous Instinct 4B directory")
+    for filename, digest in _FILES_4B.items():
+        if _sha(directory / filename) != digest:
+            raise ValueError("Unexpected Instinct 4B file")
+
+
+def _load_packed(path):
+    """The 4B from its packed file: each tensor goes to the card as it is, but for the vocabulary table. Its LoRA is in the four
+    bits, and lies beside the small projections alone: it cannot be switched off, and nothing is listed to be."""
+    from safetensors.torch import load_file
+    from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
+
+    options = dict(local_files_only=True, trust_remote_code=False)
+    tokenizer = AutoTokenizer.from_pretrained(path, padding_side="left", **options)
+    with torch.device("meta"):  # the shape alone: no weights are made up first
+        model = AutoModelForCausalLM.from_config(AutoConfig.from_pretrained(path, **options), dtype=torch.bfloat16)
+    file = Path(path) / "model.safetensors"
+    body, weights = model.model, load_file(file)
+    body.rotary_emb = type(body.rotary_emb)(model.config)  # worked out from the config, and in no file
+    names = {part: [k.removesuffix(part) for k in weights if k.endswith(part)] for part in (".packed", ".a")}
+    take = lambda name, *parts: [weights.pop(f"{name}.{part}").cuda() for part in parts]
+    for name in names[".packed"]:
+        model.set_submodule(name, Int4Linear(*take(name, "packed", "scales", "starts")))
+    beside = {name: take(name, "a", "b") for name in names[".a"]}
+    weights.pop("model.embed_tokens.weight")
+    left = model.load_state_dict({k: v.cuda() for k, v in weights.items()}, strict=False, assign=True).unexpected_keys
+    weights.clear()  # and so the file is let go: mapped again, all it has in RAM is the rows that are looked up
+    model.lm_head.weight = body.embed_tokens.weight = nn.Parameter(load_file(file)["model.embed_tokens.weight"], requires_grad=False)
+    for name, (a, b) in beside.items():
+        model.set_submodule(name, Adapted(model.get_submodule(name), a, b))
+    if left or not beside or any(t.is_meta for t in (*model.parameters(), *model.buffers())):
+        raise ValueError("Unexpected or missing Instinct 4B tensors")
+    model.recall_projections = ()
+    return model.requires_grad_(False), tokenizer
+
+
 def judge(profile, directory, adapter):
     from safetensors.torch import load_file
 
     if profile not in BATCH or not torch.cuda.is_bf16_supported():
         raise ValueError("Instinct profiles need CUDA with BF16 support")
+    if profile == "instinct-4b-int4":  # *adapter*: in the directory's one file
+        with ThreadPoolExecutor(1) as beside:
+            checked = beside.submit(_validate_packed, Path(directory))
+            model, tok = _load_packed(directory)
+            checked.result()
+        return _compact(model, tok, [2083, 9405])
     with ThreadPoolExecutor(1) as beside:  # 4.5 GB to hash: nothing is served until it has matched
         checked = beside.submit(_validate, Path(directory), adapter)
         model, tok = _load(directory)

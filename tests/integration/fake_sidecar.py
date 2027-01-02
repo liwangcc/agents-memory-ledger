@@ -7,8 +7,10 @@ FAKE_SIDECAR_FOREIGN_AFTER (lookups after which it says it indexes another store
 FAKE_SIDECAR_FAIL (a route it hangs up on without an answer, and one it answers with 503), FAKE_SIDECAR_SEEN. Its
 judge keeps every fact it is asked about, unless FAKE_SIDECAR_STRICT gives the logit it reads them all with;
 FAKE_SIDECAR_CLOSEST: /judge also returns the store's other facts as the closest, unread.
+FAKE_SIDECAR_AFTER: the logit it reads the store's facts with behind a message (what the agent said or does). As Instinct 4B
+("choose") too.
 FAKE_SIDECAR_DEVICE: the device it says it runs on
-(cpu). /health also counts the requests it got. Like the sidecar the package runs, it keeps a connection open
+(cpu). FAKE_SIDECAR_ADAPTER: the SHA-256 it gives for its judge's adapter. /health also counts the requests it got. Like the sidecar the package runs, it keeps a connection open
 between requests, unless FAKE_SIDECAR_HTTP10 is set. Given a reminder adapter it says on CUDA that it holds one, and
 its /keep takes a sentence with "copper" in it for one that states something to keep."""
 import json
@@ -47,7 +49,7 @@ class Handler(BaseHTTPRequestHandler):
         store = "another store" if FOREIGN_AFTER and ASKED.get("/candidates", 0) >= FOREIGN_AFTER else STORE
         self._answer({"ok": True, "store_id": store, "judge": bool(SEEN["SEMANTIC_JUDGE_MODEL"]),
                       "judge_profile": SEEN["SEMANTIC_JUDGE_PROFILE"] or ("instinct-2b-int8" if SEEN["SEMANTIC_JUDGE_MODEL"] else None),
-                      "device": DEVICE, "facts_indexed": 0, "facts": FACTS, "asked": ASKED})
+                      "judge_adapter_sha256": os.environ.get("FAKE_SIDECAR_ADAPTER"), "device": DEVICE, "facts_indexed": 0, "facts": FACTS, "asked": ASKED})
 
     def do_POST(self) -> None:
         asked = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
@@ -72,7 +74,16 @@ class Handler(BaseHTTPRequestHandler):
                           if row[0] not in ids]
             facts += [{"fact_id": fact, "cos": 0.85 - 0.01 * n, "rank": len(ids) + n}
                       for n, fact in enumerate(others)]
-        self._answer({"candidates": [], "embedded": 0, "remaining": FACTS, "facts": facts,
+        after = []
+        if os.environ.get("FAKE_SIDECAR_AFTER") and asked.get("before"):
+            with sqlite3.connect(SEEN["SEMANTIC_DB"]) as store:
+                after = [{"fact_id": row[0], "cos": 0.5, "rank": n, "strict": float(os.environ["FAKE_SIDECAR_AFTER"])}
+                         for n, row in enumerate(store.execute("SELECT fact_id FROM facts ORDER BY fact_id"))
+                         if row[0] not in asked.get("had" if asked.get("choose") else "seen", ())]
+        if asked.get("choose"):
+            self._answer({"facts": facts, "chosen": after, "bars": [0.75, 2.25], "pool": ids, "waited": 0.0})
+            return
+        self._answer({"candidates": [], "embedded": 0, "remaining": FACTS, "facts": facts, "after": after[:asked.get("behind")],
                       "scores": [0.93 if "copper" in sentence else 0.04 for sentence in asked.get("sentences") or []]})
 
     def log_message(self, *_args) -> None:

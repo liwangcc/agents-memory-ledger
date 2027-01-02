@@ -53,7 +53,7 @@
 |---|---|---|---|
 | `UserPromptSubmit` | Codex、ZCode、Claude Code | **回答前找记忆。** 你发来新消息时，Ledger 查找相关事实，再把命中的内容交给模型。本地查找不消耗对话模型的 token；交给模型的内容计入输入 token。[RTX 4060 笔记本实测](USER-GUIDE.md)召回中位数为 0.79 秒。 | 模型回答前不会通过这个钩子收到记忆。已配置的 MCP 工具仍可主动查。 |
 | `PreToolUse` | Codex、ZCode、Claude Code | 调用 Ledger 工具**之前**，把本次调用的审批模式告诉 Ledger。它不负责召回，也不是一律批准写入。 | Ledger 收不到这次调用的免问信号。需要确认的改写或删除仍走确认流程；如果 Codex 禁止询问，写入可能被拒。 |
-| `PostToolUse` | Codex、ZCode、Claude Code | 工具返回**之后**，检查当前会话先前召回的事实有没有被改过；有变化才把更正交给模型。 | 开头的自动召回仍可正常工作，但模型可能继续用旧值。它还把刚跑完的那一步（工具名和输入的开头）交给服务，把消息没带出来、和这一步有关的事实补给模型，见 [ARCHITECTURE.md](ARCHITECTURE.md) 的「动手时再查」。这个钩子不保存工具结果。 |
+| `PostToolUse` | Codex、ZCode、Claude Code；Antigravity 只用它交出动作，见下表 | 工具返回**之后**，检查当前会话先前召回的事实有没有被改过；有变化才把更正交给模型。 | 开头的自动召回仍可正常工作，但模型可能继续用旧值。它还把刚跑完的那一步（工具名和输入的开头）交给服务，把消息没带出来、和这一步有关的事实补给模型，见 [ARCHITECTURE.md](ARCHITECTURE.md) 的「动手时再查」。这个钩子不保存工具结果。 |
 | `Stop` | Codex、ZCode、Claude Code | 一轮结束时，把 agent 最后那句回复交给 Ledger，留给你下一条消息用一次。「第二个吧」「就按你说的改」单独看不出在说什么，和那句回复连起来才查得到该用的事实。 | 这类话找不到相关事实，其余照常。回复只放在服务的内存里，不存库、不写日志、不进上下文；一天没用就清，疑似带凭据的整句不用。这类短话原来不查，现在要多等一次精排（约 0.3 秒）。 |
 | `SessionStart` | Codex、ZCode、Claude Code | 只在客户端压缩完上下文时跑（`compact`）：前面给过的记忆跟着旧内容没了，把最近几条消息用过的再给一次，连同常驻记忆。 | 压缩以后，Ledger 还当模型看得见那些事实，几条消息之内不再给；常驻记忆要等到第 30 条消息。 |
 
@@ -66,7 +66,19 @@
 | [Hermes](#hermes) | `on_turn_start` 判断消息来源；`prefetch` 取回记忆 | `pre_tool_call` 在 MCP 模式下关联当前会话并传递审批模式；使用插件工具时发起写入审批 | `transform_tool_result` 把事实更正、和刚做的那一步有关的事实附在工具结果后 |
 | [OpenCode 2](#opencode) | `prompt` 把召回结果放进当前会话 | `execute.before` 检查本次写入是否需要确认；`evaluate` 处理 Ledger 的权限询问，不覆盖显式拒绝规则 | `execute.after` 在工具成功返回后附上事实更正 |
 | [DeepSeek Harness](#deepseek-harnessdsh) | `subagent/start` 标记子代理；`agent/pre-step` 为符合条件的新消息召回 | `tools/pre-execute` 处理写入确认；`tools/execute` 把需要区分会话的记忆读写算到发起调用的会话 | `tools/post-execute` 把事实更正交给当前会话 |
-| [Antigravity](#antigravity) | `PreInvocation`（`invocationNum` 为 0）召回 | 没有；写入确认见下面 Antigravity 一节 | 下一次 `PreInvocation`（`invocationNum` 大于 0）把事实更正交给模型 |
+| [Antigravity](#antigravity) | `PreInvocation`（`invocationNum` 为 0）召回 | 没有；写入确认见下面 Antigravity 一节 | `PostToolUse` 把刚做的那一步交给服务就走；下一次 `PreInvocation`（`invocationNum` 大于 0）把事实更正、和那一步有关的事实交给模型 |
+
+**agent 的上一句和刚做的动作，各由谁交**
+
+| 客户端 | agent 的上一句回复 | 动手时交什么 |
+|---|---|---|
+| Codex、ZCode、Claude Code | 交：`Stop` 钩子在一轮结束时报给 `/v1/replied`，留给下一条消息 | `PostToolUse`：工具名和输入的开头，改过的文件 |
+| Hermes | 交：`sync_turn` 收下，`prefetch` 随下一条消息带上（`before`） | `transform_tool_result`：同上 |
+| OpenCode、DeepSeek Harness | 没有，召回请求带 `unheard: true` | 只来问有没有更正，不交动作 |
+| Antigravity | 钩子的字段里没有，默认带 `unheard: true`；用户打开 `recall.antigravity_reply` 后，由 `PreInvocation` 从这个对话自己的记录末尾取（`before`），见 [Antigravity](#antigravity) 一节，取不到的仍带 `unheard: true` | `PostToolUse`：同上，带 `later: true`，下一次 `PreInvocation` 来取 |
+| 只接了 MCP 的客户端（WorkBuddy 等） | 没有自动召回 | 没有 |
+
+`unheard` 只有 4B 档位用：消息可能是接着上一句说的，服务却不知道上一句是什么，给事实的线可以另设，见 [ARCHITECTURE.md](ARCHITECTURE.md) 的「4B 档位」。
 
 自动召回命中时，`/v1/recall` 的 `indicator` 包含条数和前三条事实的标题。适配器通过宿主的钩子输出或召回指示器传递这行提示，
 显示位置由宿主决定。提示与模型收到的记忆正文分开传递。
@@ -380,9 +392,27 @@ agents-memory-ledger agents install dsh    # --dsh-home 指定 dsh 的主目录�
 | 文件 | 写入的项 | 作用 |
 |---|---|---|
 | `mcp_config.json` | `mcpServers.agents_memory_ledger`，用 stdio 启动 `python -m agents_memory_ledger.adapters.mcp --agent antigravity --data-dir <数据目录>` | 记忆工具 |
-| `hooks.json` | `agents-memory-ledger-recall` 的 `PreInvocation` 命令钩子，运行 `python -m agents_memory_ledger.adapters.antigravity`，超时 10 秒 | 自动召回和事实更正 |
+| `hooks.json` | `agents-memory-ledger-recall` 的 `PreInvocation` 命令钩子，运行 `python -m agents_memory_ledger.adapters.antigravity`，超时 10 秒 | 自动召回、事实更正，和刚做的那一步有关的事实 |
+| `hooks.json` | 同一项里的 `PostToolUse`，同一行命令，超时 5 秒；`matcher` 只听跑命令的 `run_command`、改文件的 `write_file` 和 `edit_file`，加上它们停用了的旧名字 | 把刚做的那一步交给服务去查 |
 
-钩子在程序包里。以后重装或升级程序，钩子跟着更新，不用再改 `hooks.json`，也不用重启。以前手写的 `scripts/antigravity_memory_hook.py` 装好之后就不再被调用，可以删掉。Python 或数据目录的路径里有空格、引号这类 shell 字符时，安装器会拒绝：Antigravity 照原样运行这行命令，没法替一个不知道是哪种的 shell 加引号。
+钩子在程序包里。以后重装或升级程序，钩子跟着更新，不用重启；只有 `hooks.json` 里的登记变了才要再装一次：以前装的没有 `PostToolUse` 这一条，召回照旧，`agents list` 写 `outdated`，`doctor` 给一条警告，重跑一次安装命令（或 `doctor --fix`）再重启 Antigravity 就有了。以前手写的 `scripts/antigravity_memory_hook.py` 装好之后就不再被调用，可以删掉。Python 或数据目录的路径里有空格、引号这类 shell 字符时，安装器会拒绝：Antigravity 照原样运行这行命令，没法替一个不知道是哪种的 shell 加引号。
+
+动手时再查要分两步，因为 Antigravity 的 `PostToolUse` 不能往模型那里加话（输出只认 `overwriteResult`）：
+
+1. 工具跑完，`PostToolUse` 把工具名和输入的开头交给服务就退出，不等结果；服务在后台查。只看看的命令、失败的工具、子代理的工具（`rootConversationId` 和 `conversationId` 不同）不查，每轮的名额和别的客户端一样，见 [ARCHITECTURE.md](ARCHITECTURE.md) 的「动手时再查」。更新了程序、服务还没重启时不交：旧服务当场就把话答回来，而这个钩子交不到模型手里。
+2. 下一次调模型前，`PreInvocation` 来取。还在查就等，最多 2 秒；等不到的留到再下一次，交出去之前不算给过。来了新消息，没取走的作废。
+
+工具名和参数名照[官方文档](https://antigravity.google/docs/hooks/)（2027-01-02 看的），不认识的当没有；这两步还没在真的 Antigravity 里跑过。
+
+**agent 的上一句可以从对话记录里取（`recall.antigravity_reply`，默认关）。** 关着时一份记录也不打开。「第二个吧」要和 agent 刚说的那句连起来才查得到，而这两个钩子都没有那句话的字段，只有 `transcriptPath`：这个对话的记录文件。打开以后，每条新消息召回之前，钩子在那份记录里找一句话。
+
+- **怎么开**：在 `memory.toml` 的 `[recall]` 下写 `antigravity_reply = true`，再跑一次 `agents-memory-ledger service stop`，下一个客户端用新设置把服务启动起来就生效。改回 `false` 同样。`recall.enabled = false` 或 `unverified_turns = "refuse"` 时，开着也不读。
+- **读什么**：你这条消息之前，agent 收尾时对你说的最后一段话（`MODEL` / `PLANNER_RESPONSE`、`DONE`、有 `content`、没有 `tool_calls` 的那一行）。随召回请求交给服务，和别的客户端一样处理：只留头尾 400 个字，疑似带凭据的整句不用，不存库、不写日志、不进上下文。记录里 Antigravity 自己截短了的，用剩下的；超过 20,000 字、或和你这条消息加起来超过 150,000 字的不交。
+- **不读什么**：思考过程、工具调用和工具输出、系统消息、压缩摘要。文件是从末尾往前分块读的，找到就停，最多往前 1 MB；这些行读到了就跳过，不解析也不留。你自己的上一条消息只用来认出这一轮从哪里开始。
+- **找不到就当没有**：上一轮 agent 没说完就被打断，不会拿更早一轮的来顶。文件没有、格式不认识、超过 1 MB 还没找到，都照常召回，只是没有上一句。
+- **只开这一个文件**：事件里的路径必须正好是 `~/.gemini/<antigravity、antigravity-cli 或 antigravity-ide>/brain/<这个对话的编号>/.system_generated/logs/transcript.jsonl`（装到别的目录时跟着 `--antigravity-home`），不是就不开。子代理的对话不读。
+
+记录里每行有哪些字段，官方文档没写，只写了文件在哪；上面这几个是 2027-01-02 在一台真机上核对过字段名的。改了格式的话，要改的地方只有 `adapters/antigravity.py` 的 `_said_before`。
 
 Antigravity 的实测限制，钩子都已处理：
 
@@ -392,7 +422,7 @@ Antigravity 的实测限制，钩子都已处理：
 - **工具参数里的整数可能变成浮点数**（经过 protobuf Struct）。MCP 适配器只还原精确范围内的整值浮点数。版本仍由服务逐条核对，冲突时重读记录再决定怎么写。
 - **没有表单确认，也不报告权限模式。** Windows 上，改写和删除由 Ledger 弹本地对话框确认。Linux 和 macOS 上没有对话框：Agent 会收到「还没执行，请用户在终端里跑 `agents-memory-ledger approve`」，你在那里看到改动的内容，按 y 才执行，10 分钟内有效（`approvals.token_seconds`）；没有终端时这个命令会拒绝，Agent 顺手代跑多半跑不成；但这不是安全边界，能自己开伪终端的程序拦不住，靠的是告诉 Agent 不要代跑。要在 Antigravity 里不问就改、删，在 `memory.toml` 的 `[approvals]` 下写 `unasked_agents = ["antigravity"]`，重启服务后生效。这一项连永久删除也一并放行。
 
-检查和卸载：`agents-memory-ledger agents list` 显示两项各自的状态；`doctor` 发现缺失或被改动会报错，`doctor --fix` 可以补回。`agents-memory-ledger agents remove antigravity` 只拿掉这两项，然后重启 Antigravity。
+检查和卸载：`agents-memory-ledger agents list` 显示 MCP 和钩子各自的状态；`doctor` 发现缺失或被改动会报错，`doctor --fix` 可以补回。`agents-memory-ledger agents remove antigravity` 只拿掉这两项，然后重启 Antigravity。
 
 ## WorkBuddy
 
@@ -462,8 +492,9 @@ HTTP 方式的 MCP 接入是预留能力，没有做。
 3. 按返回的间隔 `POST /v1/sessions/heartbeat`；收到 `404 unknown_session` 或 `401` 就从第 1 步重来。
 4. 用户消息提交前 `POST /v1/recall`，把返回的 `context` 放进模型请求。失败或超时就不放，照常继续。宿主能担保
    这一轮是一个人新发的消息时写 `source: "person"`，认得出是后台的写别的值（服务不检索），说不清的写 `unverified`
-   （按 `recall.unverified_turns`）；让模型主动查的工具写 `source: "explicit"`。每次工具调用之后 `POST /v1/updates`，
-   把 `notice` 接在工具结果后面：事实的更正和没赶上的召回都从这里来。`/v1/recall` 的回答里有 `acts: true` 时，把刚跑完的工具名和
+   （按 `recall.unverified_turns`）；让模型主动查的工具写 `source: "explicit"`。拿得到 agent 上一句回复的，随请求带 `before`，或一轮结束时 `POST /v1/replied`；
+   从来拿不到的带 `unheard: true`。每次工具调用之后 `POST /v1/updates`，
+   把 `notice` 接在工具结果后面：事实的更正和没赶上的召回都从这里来。宿主的工具后钩子加不了话的，带 `later: true` 交了就走，下一次调模型前不带动作再问一次。`/v1/recall` 的回答里有 `acts: true` 时，把刚跑完的工具名和
    输入的开头写进 `doing`（子代理的工具不写），和这一步有关、消息没带出来的事实也会在 `notice` 里。压缩了会话的上下文以后，
    等到能往新的上下文里放东西的时候 `POST /v1/compacted`，把 `context` 放进去：压缩前给过的事实跟着旧内容没了，不说一声，几条消息之内不会再给。
 5. 把 `GET /v1/tools` 返回的工具交给模型，调用时 `POST /v1/tools/call`。

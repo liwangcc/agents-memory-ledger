@@ -17,12 +17,12 @@ def reader():
     return module
 
 
-@pytest.fixture(scope="module")
-def model():
+@pytest.fixture(scope="module", params=[3, 6], ids=["as many value heads as key heads", "twice as many, as in the 4B"])
+def model(request):
     torch.manual_seed(0)
     config = qwen.Qwen3_5TextConfig(
         vocab_size=60, hidden_size=48, intermediate_size=64, num_hidden_layers=4, num_attention_heads=4,
-        num_key_value_heads=2, head_dim=16, linear_num_key_heads=3, linear_num_value_heads=3, linear_key_head_dim=8,
+        num_key_value_heads=2, head_dim=16, linear_num_key_heads=3, linear_num_value_heads=request.param, linear_key_head_dim=8,
         linear_value_head_dim=8, linear_conv_kernel_dim=4, layer_types=["linear_attention"] * 3 + ["full_attention"],
         rope_parameters={"rope_type": "default", "rope_theta": 10000.0, "partial_rotary_factor": 0.5,
                          "mrope_section": [2, 1, 1], "mrope_interleaved": True})
@@ -102,6 +102,65 @@ def test_what_every_pair_starts_with_is_read_once_for_all_requests(reader, model
         assert passes[-2:] == [50, opening]
     finally:
         del model.recall_opening, model.recall_left
+
+
+@pytest.fixture
+def passes(reader, model, monkeypatch):
+    """What each pass read: (the tokens of its openings, its pairs)."""
+    passes, read = [], reader._read
+    monkeypatch.setattr(reader, "_read", lambda m, openings, rows, *rest: passes.append((sum(map(len, openings)), len(rows))) or read(m, openings, rows, *rest))
+    yield passes
+    for name in {"recall_question", "recall_opening", "recall_left"} & vars(model).keys():
+        delattr(model, name)
+
+
+@pytest.mark.parametrize("head", [0, 20, 1])
+def test_a_long_question_is_read_once_for_all_the_passes_of_the_requests_that_have_it(reader, model, head, monkeypatch, passes):
+    """A message of thousands of characters before forty facts, and then before eight of them: each pass would read all of it again."""
+    given, other, short = texts(100, 30, 7, 64, 65, 1, 12), texts(90, 40, 9, 60), texts(25, 60, 60)
+    monkeypatch.setattr(reader, "TOKENS", 120), monkeypatch.setattr(reader, "QUESTION", 40)
+
+    def read(some):
+        passes.clear()
+        assert torch.allclose(reader.logits(model, some), alone(model, some), atol=2e-4)
+        return list(passes)
+
+    if head:
+        reader.keep(model, given[0][:head])
+        reader._kept(model)
+    again = read(given)
+    assert again == [(100 - head, n) for _, n in again] and len(again) > 3  # the 2B's are never read together
+    with reader.together(model):
+        first, *rest = read(given)
+        assert first == (99 - head, 1) and {opening for opening, _ in rest} == {1} and sum(n for _, n in rest) == 6
+        few = read(given[2:4])
+        assert sum(n for _, n in few) == 2 and {opening for opening, _ in few} == {1}  # the next request with it reads none of it
+        assert read(other)[0] == (89 - (head if other[0][:head] == given[0][:head] else 0), 1)  # another question: all of its own
+        groups = [given, short]
+        assert torch.allclose(reader.logits(model, groups), alone(model, [*given, *short]), atol=2e-4)
+    assert not hasattr(model, "recall_question") and read(given) == again  # held for that message alone
+    with reader.together(model):
+        assert all(opening >= 25 - head for opening, _ in read(short))  # soon read
+        monkeypatch.setattr(reader, "TOKENS", 400)
+        assert read(given) == [(100 - head, 6)]  # one pass holds all
+        monkeypatch.setattr(reader, "TOKENS", 50)  # shorter than the question
+        assert read(given)[0] == (99 - head, 1)
+    with pytest.raises(ZeroDivisionError), reader.together(model):
+        1 / 0
+    assert not hasattr(model, "recall_question")
+
+
+def test_rows_behind_a_long_question_take_turns_to_look_back(reader, model, monkeypatch, passes):
+    """Each has a copy of what lies before it: of a few at a time there is room for."""
+    given, seen, attend = texts(100, 30, 7, 64, 65, 1, 12), [], reader.F.scaled_dot_product_attention
+    monkeypatch.setattr(reader, "TOKENS", 260), monkeypatch.setattr(reader, "QUESTION", 40), monkeypatch.setattr(reader, "_COPIED", 210)
+    monkeypatch.setattr(reader.F, "scaled_dot_product_attention", lambda q, *a, **k: seen.append(len(q)) or attend(q, *a, **k))
+    with reader.together(model):
+        read = reader.logits(model, given)
+        rows = [n for _, n in passes[1:]]
+        assert max(rows) > 2 and max(seen) == 2 and sum(seen) == 2 + 6 + len(rows)  # the question, its last token, and each opening
+    seen.clear()
+    assert torch.allclose(read, alone(model, given), atol=2e-4)
 
 
 def test_a_search_without_the_adapter_starts_from_a_reading_without_it(reader, model):

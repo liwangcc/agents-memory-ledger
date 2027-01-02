@@ -15,16 +15,16 @@ Environment overrides:
     SEMANTIC_CACHE  vector cache directory, one per model and version (default: ./cache)
     SEMANTIC_MODEL_ID, SEMANTIC_MODEL_REV   the model and pinned version /health reports (default: bge-m3)
     SEMANTIC_DIM    the vector size the model must have; another size refuses to serve
-    SEMANTIC_JUDGE_MODEL   optional: a local pinned Instinct 2B reranker directory; with it /judge is served
-    SEMANTIC_JUDGE_PROFILE instinct-2b-int8 (default) or instinct-2b-bf16 (CUDA with native BF16 required)
-    SEMANTIC_JUDGE_ADAPTER required with SEMANTIC_JUDGE_MODEL: the 24-layer Instinct 2B LoRA adapter file
+    SEMANTIC_JUDGE_MODEL   optional: a local pinned Instinct reranker directory; with it /judge is served
+    SEMANTIC_JUDGE_PROFILE instinct-2b-int8 (default), instinct-2b-bf16 or, with the packed 4B and hs, instinct-4b-int4 (chosen.py)
+    SEMANTIC_JUDGE_ADAPTER required for the 2B: its 24-layer LoRA adapter file (the packed 4B has its own inside)
     SEMANTIC_DEVICE cuda, mps or cpu (default: CUDA when present, else CPU; Apple's GPU only when asked for)
-    SEMANTIC_WIDE_HS optional local hs-rerank-1 directory for explicit searches only
+    SEMANTIC_WIDE_HS local hs-rerank-1 directory: optional and for explicit searches only, but instinct-4b-int4 needs it
 
 Endpoints:
     GET  /health                 readiness, device, indexed fact count, the store's fact count
     POST /sync                   {limit} -> index new/changed facts now (at most limit), drop deleted ones
-    POST /candidates             {query, tau, limit, min_trust} -> ranked cosine candidates
+    POST /candidates             {query, tau, limit, min_trust} -> ranked cosine candidates; {fit, message}: by hs (chosen.ranked)
     POST /embed                  {texts: [...]} -> normalized vectors
     POST /judge                  {query, ids, k, min_trust} -> for the facts in ids and the k closest by cosine:
                                  cos, its rank in the store, and the judge's reading of (query, fact) for the
@@ -38,10 +38,11 @@ Endpoints:
                                  that much closer by cosine ({closest_alone}: closest to the query without that text);
                                  "near": the cosine of the query and that text; with named {sentences, texts, skip,
                                  k} also "named": the facts, but for *skip*, whose name (named.py) one of the
-                                 sentences says, at most k, each read with that sentence's text
+                                 sentences says, at most k, each read with that sentence's text; with {choose, message,
+                                 reply, left} none of that is read: of all of it "chosen" and "bars", or "busy" (chosen.py)
     POST /pieces                 {queries, k, min_trust} -> the judge's reading of the k (query, fact) pairs closest
                                  by cosine over all the queries (a long message's sentences)
-    POST /wide                   {query, ids, k, min_trust} -> explicit search, no adapter
+    POST /wide                   {query, ids, k, min_trust} -> explicit search by a 2B without its adapter, or hs; the 4B has /judge alone
     POST /standalone             {query, cut, before?, ids?, min_trust?} -> bare-2B standalone logit; when
                                  score < cut and before/ids are given, also strict readings behind before
 """
@@ -71,6 +72,7 @@ SVC = Path(__file__).resolve().parent
 sys.path.insert(0, str(SVC))
 from power import full_speed
 from reranker_prompt import pair_prefix
+import chosen
 import deeper
 import named
 import standalone
@@ -273,17 +275,18 @@ def load_judge():
         if PROFILE not in instinct.BATCH:
             raise ValueError(f"Unsupported judge profile: {PROFILE}")
         STATE["window"] = instinct.BATCH[PROFILE]
+        picker = chosen.load(os.environ["SEMANTIC_WIDE_HS"], instinct.PACKED) if PROFILE == chosen.PROFILE else None
         STATE["judge"] = instinct.judge(PROFILE, JUDGE, JUDGE_ADAPTER)
-        STATE["judge_adapter_sha256"] = _judge_digest(JUDGE_ADAPTER)
+        STATE["judge_adapter_sha256"] = instinct.PACKED if picker else _judge_digest(JUDGE_ADAPTER)
         STATE["one_pass"] = one_pass
         one_pass.keep(STATE["judge"][1], _instruction())
         _check_one_pass()  # of the readings as they are: before the scale
         knots = instinct.SCALE.get(STATE["judge_adapter_sha256"])
-        STATE["scale"] = functools.partial(instinct.on_scale, knots) if knots else None
+        STATE.update(scale=functools.partial(instinct.on_scale, knots) if knots else None, picker=picker)
         log(f"{PROFILE} loaded in {time.time()-t0:.1f}s")
     except Exception as e:
-        STATE.update(judge=None, window=None, one_pass=None, judge_adapter_sha256=None, scale=None)
-        log_failure("judge unavailable", e)
+        STATE.update(judge=None, window=None, one_pass=None, judge_adapter_sha256=None, scale=None, picker=None)
+        log_failure(f"judge unavailable{f' ({e})' if isinstance(e, chosen.Unfit) else ''}", e)
 
 def _instruction():
     """The tokens every pair of the strict reading starts with, whatever the message."""
@@ -334,6 +337,8 @@ def _judge_whole(texts, alike=None):
             values = (logits[:, yes] - logits[:, no]).tolist()
             return scale(values) if scale else values
         except Exception as e:  # the pairs are still read, now and from now on
+            if STATE.get("picker"):  # not by the 4B, which takes five seconds and more for that: chosen.py
+                raise
             STATE["one_pass"] = None
             log_failure("one-pass reading failed, reading in batches", e)
     enc = tok(texts, return_tensors="pt", padding=True, add_special_tokens=False)
@@ -621,7 +626,7 @@ def _read_groups(groups):
 
 
 def judge_message(query, ids, k, min_trust, pieces=(), pairs=0, joined=(), others=(), joined_pairs=0,
-                  before="", nearer=0.0, behind=0, seen=(), alone=False, names=None):
+                  before="", nearer=0.0, behind=0, seen=(), alone=False, names=None, read_by=None):
     """rank_and_judge for a message, and at once, since a pass of the judge has a price whatever it reads: judge_pieces
     for its sentences, and the reading, after *before*, a text the message follows, of the *behind* facts closest to the
     two together (*alone*: to the message), but for the ones *seen*, where that text brings a fact at least *nearer*
@@ -647,7 +652,7 @@ def judge_message(query, ids, k, min_trust, pieces=(), pairs=0, joined=(), other
         after = [r for r in after if r["fact_id"] in cos and r["cos"] - cos[r["fact_id"]] >= nearer]
         held = {(query, i) for i in read} | {(texts[q], f["fact_id"]) for texts, near in beside.values() for q, _, f in near}
         said_by = _named(names, hits, by_id, cos, held, (query, *pieces, *others), vectors) if hits else []
-        whole, said, *parts = _read_groups([(query, [by_id[i] for i in read]), (follows, [by_id[r["fact_id"]] for r in after]), *(
+        whole, said, *parts = (read_by or _read_groups)([(query, [by_id[i] for i in read]), (follows, [by_id[r["fact_id"]] for r in after]), *(
             (texts[q], [f for _, _, f in some]) for texts, near in beside.values()
             for q, some in itertools.groupby(near, key=lambda pair: pair[0])),
             *((names[1][at], some) for at, some in said_by)])
@@ -751,13 +756,15 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(400, {"error": "bad json"})
         if not STATE["ready"]:
             return self._send(503, {"error": "model not ready", "detail": STATE["error"]})
-        ran = True  # a model, for this request
+        ran, turn = True, None  # whether a model, for this request; chosen.entered
         try:
             if self.path == "/candidates":
                 t0 = time.time()
                 cands, embedded, total = sync_and_candidates(
                     str(req.get("query", "")), float(req.get("tau", 0.55)),
                     int(req.get("limit", 8)), float(req.get("min_trust", 0.3)))
+                if req.get("fit") and STATE.get("picker"):
+                    cands = chosen.ranked(globals(), str(req["message"]), cands, float(req["fit"]))
                 self._send(200, {"candidates": cands, "embedded": embedded, "facts": total,
                                  "ms": round((time.time() - t0) * 1000, 1)})
             elif self.path == "/wide":
@@ -793,20 +800,23 @@ class Handler(BaseHTTPRequestHandler):
                 joined = [(str(text), int(a), int(b)) for text, a, b in req.get("joined") or []]
                 names = named.wanted(req.get("named") if named.health(STATE, PROFILE)["named"] else None)
                 others, joined_pairs = [str(q) for q in req.get("others") or []], int(req.get("joined_pairs", 0))
-                count = len(pieces) + len(others)
+                count, pool = len(pieces) + len(others), []
+                choose = {"read_by": functools.partial(chosen.gather, pool)} if req.get("choose") and STATE.get("picker") else {}
                 if (count > 32 or not 0 <= pairs <= 10 or not 0 <= joined_pairs <= 10 or len(joined) > 31
                         or any(not (0 <= a < count and 0 <= b < count) for _, a, b in joined)):
                     return self._send(400, {"error": "too many pieces"})
+                if choose and not (turn := chosen.entered(req)):
+                    return self._send(200, {"busy": True})
                 if req.get("scores_only") is True and k == 0 and reading == "strict":
                     out, total = score_ids(query, ids, min_trust), fact_count()
-                elif reading == "strict" and (pieces or joined or names or req.get("before")):
+                elif reading == "strict" and (pieces or joined or names or choose or req.get("before")):
                     alone = (query, ids, k, min_trust, pieces, pairs, joined, others, joined_pairs)
                     after = (str(req.get("before") or ""), float(req.get("nearer", 0)), int(req.get("behind", 0)),
                              {int(i) for i in req.get("seen") or ()}, req.get("closest_alone") is True)
                     tries = [(after, names), (after, None), ((), None)] if after[0] else [((), names), ((), None)]
                     for more, said in tries[not names:]:  # what fails for a name, or after the reply, leaves the rest
                         try:
-                            out, total, beside = judge_message(*alone, *more, **({"names": said} if said else {}))
+                            out, total, beside = judge_message(*alone, *more, **({"names": said} if said else {}), **choose)
                             break
                         except Exception as e:  # and what fails in the sentences, the whole message's facts
                             log_failure("names not read" if said else "not read after the reply" if more
@@ -815,6 +825,7 @@ class Handler(BaseHTTPRequestHandler):
                         (out, total), beside["pieces"] = rank_and_judge(query, ids, k, min_trust), []
                 else:
                     out, total = rank_and_judge(query, ids, k, min_trust, reading)
+                beside = chosen.answer(globals(), req, pool, out) if choose else beside
                 self._send(200, {"facts": out, **beside, "embedded": 0, "total": total, "judge_profile": PROFILE,
                                  "judge_adapter_sha256": STATE.get("judge_adapter_sha256"),
                                  "ms": round((time.time() - t0) * 1000, 1)})
@@ -848,8 +859,10 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(404, {"error": "not found"})
         except Exception as e:
             log_failure("request error", e)
-            self._send(500, {"error": "sidecar request failed"})
+            self._send(*(200, {"busy": True}) if turn and chosen.no_room(e) else (500, {"error": "sidecar request failed"}))
         finally:
+            if turn:
+                turn.release()
             if ran:
                 self.used = True
 

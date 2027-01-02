@@ -6,6 +6,7 @@ import copy
 import importlib
 import json
 import logging
+import math
 import re
 import sqlite3
 import threading
@@ -20,7 +21,7 @@ from agents_memory_ledger.config import DEFAULT_SIDECAR_URL
 from agents_memory_ledger.host import import_provider_module
 
 from . import approval_text as approval_text, named
-from . import acting, deeper, fact_removal, judged_recall, managed_local, pieces, said_before, sidecar_embeddings, standalone, write_gate
+from . import acting, chosen, deeper, fact_removal, judged_recall, managed_local, pieces, said_before, sidecar_embeddings, standalone, write_gate
 
 logger = logging.getLogger(__name__)
 
@@ -553,7 +554,7 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
         said_before.kept leaves of the agent's reply it answers, and *seen* the facts the session was told or read in its
         last turns, which that reply may be about."""
         self._turn.message, self._turn.before = message, (before, seen) if before and said_before.leans(query) else None
-        self._turn.look = None
+        self._turn.look, self._turn.looked = None, {}
         # The host also screens the original message before removing wrappers and shortening it.
         self._turn.lexical_only = lexical_only or bool(secret_in(query))
         can_ask = self._sem_enabled and bool(query) and not self._turn.lexical_only
@@ -583,20 +584,32 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
             return base
 
     def while_acting(self, message: str, act: str, *, session_id: str, seen=(), most: int = acting.MOST,
-                     seconds: float = acting.SECONDS) -> str | None:
+                     seconds: float = acting.SECONDS, whole: tuple | None = None, held: bool = False) -> str | None:
         """The block for what the agent just did for *message* (acting.py), "" for nothing, None where nothing was asked."""
+        read = self.act_read(message, act, seen=seen, seconds=seconds, whole=whole, held=held)
+        return None if read is None else self.acted(message, read, session_id=session_id, seen=seen, most=most)
+
+    def act_read(self, message: str, act: str, *, seen=(), seconds: float = acting.SECONDS, whole: tuple | None = None, held: bool = False) -> list | None:
+        """The first half of while_acting: what the judge read, which counts as given to nobody yet. *whole*: (the reply that the
+        message answers, all of it, the pool looked through), and *held*: the turn has a fact; both for chosen.py."""
         self._turn.aside = True  # what fails here changes nothing for the messages: _judge_status
         try:
-            facts = acting.found(self, message, act, self._presence_key(session_id), seen, most, seconds)
+            return acting.found(self, message, act, seen, seconds, whole, held)
         finally:
             self._turn.aside = False
-        if facts is None:
-            return None
+
+    def acted(self, message: str, read: list, *, session_id: str, seen=(), most: int = acting.MOST) -> str:
+        """The other half: the block for what was read, "" for nothing."""
+        facts = acting.given(self, message, read, self._presence_key(session_id), seen, most)
         return f"{_HEADER}\n{acting.lines(self, facts)}" if facts else ""
 
     def look(self) -> dict | None:
         """What a deeper look for the message just looked up needs (deeper.py), for a message that was given nothing."""
         return getattr(self._turn, "look", None)
+
+    def looked(self) -> dict:
+        """Of the message just looked up, for its acts (chosen.py): the pool looked through, and still: nothing came near it."""
+        return getattr(self._turn, "looked", {})
 
     def look_deeper(self, look: dict, going) -> list:
         return deeper.read(self, look, going)
@@ -628,7 +641,7 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
         observer, failed or not."""
         try:
             with self.waiting():
-                answer = (self.transport or self._request)(route, body, timeout)
+                answer = chosen.sent(self, route, body, timeout)
         except Exception as e:
             self.observer.asked(route, type(e).__name__)
             raise
@@ -696,10 +709,10 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
         except Exception as e:  # noqa: BLE001 - neither the sidecar nor its answer may fail the base's recall
             status = e.code if isinstance(e, urllib.error.HTTPError) else None
             state["failed"] = status != 404  # a sidecar without a judge can still serve /candidates
-            self._judge_slow = time.monotonic() + _JUDGE_CUDA_PAUSE
+            self._judge_slow = self._judge_slow if chosen.unread(e) else time.monotonic() + _JUDGE_CUDA_PAUSE
             self._sidecar_failed(e)
             reason = getattr(e, "reason", e)
-            if not self._worth(query, out[0]):
+            if chosen.unread(e) or not self._worth(query, out[0]):
                 pass  # what the reply alone sent it changes nothing for anybody else's lookups
             elif status in (404, 503) or isinstance(reason, (ConnectionRefusedError, ConnectionResetError)):
                 # The last readiness probe predates a restart or a change in judge availability.
@@ -764,16 +777,18 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
             return out
         base = [f["fact_id"] for f in facts]
         started = time.monotonic()
-        timeout = max(self._sem_timeout, _JUDGE_TIMEOUT)
+        floor, slow = chosen.patience(health, _JUDGE_TIMEOUT)
+        timeout = max(self._sem_timeout, floor)
         message = getattr(self._turn, "message", "")
         sentences, others, joined = pieces.lookups(self, message, health)
         names = named.asked(self, message, (key, turn), health)
+        told = {**after, **chosen.asked(health, message or query, after)}
         answer = self._sidecar("/judge", {"query": query, "ids": base, "k": judged_recall.TOP_K if ask else 0,
                                           "min_trust": self._sem_min_trust,
                                           **({"pieces": sentences, "pairs": pieces.PAIRS} if sentences else {}),
                                           **({"joined": joined, "others": others, "joined_pairs": pieces.JOINED_PAIRS}
-                                             if joined else {}), **names, **after}, timeout)
-        self._judge_slow = 0.0 if time.monotonic() - started <= timeout / 2 else started + _JUDGE_CUDA_PAUSE
+                                             if joined else {}), **names, **told}, timeout)
+        self._judge_slow = 0.0 if time.monotonic() - started - answer.get("waited", 0) <= timeout * slow else started + _JUDGE_CUDA_PAUSE
         rows = answer.get("facts")
         if not isinstance(rows, list) or not set(base) <= {f["fact_id"] for f in rows}:
             raise ValueError("the sidecar's /judge answer does not cover the block")
@@ -803,6 +818,13 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
             if not new:
                 lately.add(f["fact_id"])
             return new
+
+        if "bars" in answer:  # nothing below was measured with the judge that answers so, nor does it need any of it
+            shown = chosen.laid_out(self, answer, told, fact, lambda f: fits(query, f, math.inf),
+                                    lambda: min(timeout - (time.monotonic() - started), floor), key=key, turn=turn)
+            state.update(judged=True, pointers=[])
+            self._sem_warned = False
+            return [fact(i) for i in shown], set(by_meaning) | (set(shown) - set(base))
 
         def addable(fact_id: int) -> bool:
             return fits(query, fact(fact_id), read[fact_id])
@@ -855,14 +877,14 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
         return index
 
     def _two_hop_expand(self, query: str, key: str, turn: int, shown: list[int], fact, cap: int,
-                        timeout: float) -> list[int]:
+                        timeout: float, most: int = judged_recall.TWO_HOP_CANDIDATES, pick=judged_recall.two_hop_pick) -> list[int]:
         """Fail-safe bounded 2-hop expansion: rare lexical clues from Hop-1 shown facts pull unvisited candidates,
         which the CUDA judge verifies against (query + Hop-1 facts). Any failure leaves Hop-1 intact."""
         room = cap - len(shown)
         if room <= 0:
             return []
         try:
-            cands = judged_recall.two_hop_candidates(shown, self._two_hop_index())
+            cands = judged_recall.two_hop_candidates(shown, self._two_hop_index(), max_cands=most)
             eligible = [fid for fid in cands
                         if (f := fact(fid)) and self._not_recent(key, f, turn) and self._recallable(f)]
             if not eligible:
@@ -886,7 +908,7 @@ class SemanticHolographicProvider(_orig.HolographicMemoryProvider):
             allowed = set(eligible)
             if any(not isinstance(row, dict) or row.get("fact_id") not in allowed for row in rows):
                 return []
-            return judged_recall.two_hop_pick(rows, limit=room, addable=allowed.__contains__)
+            return pick(rows, limit=room, addable=allowed.__contains__)
         except Exception as e:  # noqa: BLE001 - optional 2-hop never degrades a completed Hop-1 recall
             logger.debug("holographic-semantic: 2-hop expansion skipped (%s)", lifecycle.failed(e))
             return []

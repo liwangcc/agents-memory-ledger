@@ -72,7 +72,8 @@ export default {
         const found = await service("POST", "/v1/recall", {
           prompt: event.prompt.text ?? "", session_id: event.sessionID, turn_id: event.messageID,
           // OpenCode does not say who wrote a prompt; a subagent's task was written by its parent's model
-          source: session?.parentID ? "background" : "unverified",
+          // unheard: this plugin never hands in what the agent said last, which the prompt may answer
+          source: session?.parentID ? "background" : "unverified", within: 7, unheard: true,
         })
         if (found?.status === 200 && found.body.context)
           await ctx.session.instructions.entry.put({ sessionID: event.sessionID, key: KEY, value: LEAD + found.body.context })
@@ -82,7 +83,7 @@ export default {
     await ctx.tool.hook("execute.after", async (event) => {
       if (event.status !== "completed") return
       try { // a failure leaves the tool's result as it is
-        const told = await service("POST", "/v1/updates", { session_id: event.sessionID }, 5000)
+        const told = await service("POST", "/v1/updates", { session_id: event.sessionID, within: 5 }, 5000)
         if (told?.status !== 200 || !told.body.notice) return
         const result = event.result
         const content = typeof result.content === "string" ? [{ type: "text", text: result.content }] : [...(result.content ?? [])]

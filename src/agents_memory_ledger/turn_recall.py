@@ -59,6 +59,13 @@ def arrived(found: dict, language: str) -> str:
         f":\n\n{found['context']}" if found["context"] else ": nothing stored bears on it.")
 
 
+def _failed(what: str, exc: Exception) -> None:
+    import logging  # not at the top: a host's hook loads this module, and is to start quickly
+
+    from . import lifecycle
+    logging.getLogger(__name__).debug("%s (%s)", what, lifecycle.failed(exc))
+
+
 class Late:
     """The messages whose recall was not ready when their turn had to begin: one per session, the latest. The hosts ask
     after each tool what changed (/v1/updates), and the first to ask once the reranker is up has the lookup made then:
@@ -149,17 +156,41 @@ class Acting:
 
     def __init__(self, acts: int, most: int):
         self._acts, self._most = acts, most
-        # session: message, lookups left (for a tool that changes files, and for any other), facts left, last tool, since when
-        self._held, self._lock = OrderedDict(), threading.Lock()
+        # session: message, lookups left (for a tool that changes files, and for any other), facts left, last tool, since when,
+        # and where the host asks later: tools being looked up in a thread, what was read for them and not given yet
+        self._held, self._lock = OrderedDict(), threading.Condition()
 
     def begin(self, key: str, message: str) -> None:
-        """A new message; an empty one, or one not to be read, leaves the turn without."""
+        """A new message; an empty one, or one not to be read, leaves the turn without. What was read for the last one and not
+        given is dropped, and may come with this one."""
         with self._lock:
             self._held.pop(key, None)
             if message.strip():
-                self._held[key] = [message, {True: self._acts, False: self._acts}, self._most, "", time.monotonic()]
+                self._held[key] = [message, {True: self._acts, False: self._acts}, self._most, "", time.monotonic(), None, set(), 0, []]
                 if len(self._held) > self.SESSIONS:
                     self._held.popitem(last=False)
+
+    def whole(self, key: str, told: tuple | None = None, pool: tuple = (), still: bool = False) -> tuple | None:
+        """(The reply that the turn's message answers, all of the message, the *pool* of facts looked through for it), once it
+        was *told*, for a judge that reads them all. *still*: nothing came near the message, and no act is looked up with it."""
+        with self._lock:
+            held = self._held.get(key)
+            if held and told:
+                held[5] = (*told, ())
+            if held and held[5] and pool:
+                held[5] = (*held[5][:2], pool)
+            if held and still:
+                held[2] = 0
+            return held and held[5]
+
+    def kept(self, key: str, turn=(), has=None) -> set:
+        """The facts that the turn was given before its host summed the session up, and *has* still; with *has*, those of *turn* are
+        among them. What came after is not among them: the session's history has that."""
+        with self._lock:
+            held = self._held.get(key)
+            if held and has is not None:
+                held[6] = (held[6] | {*turn}) & {*has}
+            return held[6] if held else set()
 
     def next(self, key: str, act: str, changes: bool = False) -> tuple[str, int]:
         """The message *act* is to be looked up with, and how many facts it may bring; ("", 0) once the turn has had its share:
@@ -168,14 +199,66 @@ class Acting:
             held = self._held.get(key)
             return (held[0], held[2]) if held and held[1][changes] > 0 and held[2] > 0 and held[3] != act else ("", 0)
 
-    def asked(self, key: str, message: str, act: str, changes: bool = False, count: int = 0) -> None:
-        """*act* was looked up with *message*, and brought *count* facts."""
+    def asked(self, key: str, message: str, act: str, changes: bool = False, count: int = 0, read=()) -> None:
+        """*act* was looked up with *message*, and brought *count* facts; or *read*, what take() is to give."""
         with self._lock:
             held = self._held.get(key)
             if held and held[0] == message:  # no other came meanwhile
                 held[1][changes] -= 1
                 held[2] -= count
                 held[3] = act
+                held[8] += read
+
+    def behind(self, key: str, look) -> None:
+        """Have *look*() look up a tool in a thread: its host puts nothing beside a result, and asks before the next model call."""
+        with self._lock:
+            held = self._held.get(key)
+            if held is None:
+                return
+            held[7] += 1
+
+        def work():
+            try:
+                look()
+            except Exception as e:  # noqa: BLE001 - the turn goes on without it
+                _failed("what a tool did was not looked up", e)
+            finally:
+                with self._lock:
+                    held[7] -= 1
+                    self._lock.notify_all()
+        try:
+            threading.Thread(target=work, name="act", daemon=True).start()
+        except RuntimeError:  # no more threads to be had
+            work()
+
+    def settled(self, key: str, seconds: float) -> None:
+        """Wait until no tool of the session is being looked up, *seconds* at most."""
+        with self._lock:
+            held = self._held.get(key)
+            if held and held[7]:
+                self._lock.wait_for(lambda: not held[7], seconds)
+
+    def ready(self, key: str) -> bool:
+        with self._lock:
+            return bool((self._held.get(key) or [()])[-1])
+
+    def waiting(self, key: str) -> list:
+        """The facts read for the turn's tools that nobody took yet."""
+        with self._lock:
+            return [fact for fact, _ in (self._held.get(key) or [()])[-1]]
+
+    def take(self, key: str) -> tuple[str, list, int]:
+        """The message, what was read for its tools and not taken yet, and how many facts it may still bring (gave)."""
+        with self._lock:
+            held = self._held.get(key) or ["", {}, 0, "", 0.0, None, set(), 0, []]
+            read, held[8] = held[8], []
+            return held[0], read, held[2]
+
+    def gave(self, key: str, message: str, count: int) -> None:
+        with self._lock:
+            held = self._held.get(key)
+            if held and held[0] == message:
+                held[2] -= count
 
     def expire(self, now: float) -> None:
         with self._lock:
@@ -263,10 +346,7 @@ class Deeper:
             try:
                 good = self._read(held[0], lambda: self._wanted(key, held) and self._quiet(OVERDUE, STILL) and self._wanted(key, held))
             except Exception as e:  # noqa: BLE001 - the turn goes on as it is
-                import logging  # not at the top: a host's hook loads this module, and is to start quickly
-
-                from . import lifecycle
-                logging.getLogger(__name__).debug("no deeper look (%s)", lifecycle.failed(e))
+                _failed("no deeper look", e)
                 good = []
             with self._lock:
                 held[1] = good
@@ -274,14 +354,15 @@ class Deeper:
                     del self._held[key]
 
 
-def ask(data_dir: Path, body: dict, agent: str, seconds: float) -> dict:
+def ask(data_dir: Path, body: dict, agent: str, seconds: float, more=lambda service: {}) -> dict:
     """The service's answer to a host's hook within *seconds*, all that the hook may take: starting the service, the
-    sidecar's loading and the lookup."""
+    sidecar's loading and the lookup. *more*(service): what the request also says, by what that service wants (client.find)."""
     ends = time.monotonic() + seconds
     try:
         service = client.ensure(data_dir, wait=seconds - _LOOKUP)
+        body = {**body, **more(service)}
         left = ends - time.monotonic()
-        status, found = client.call(service, "POST", "/v1/recall", {**body, "wait": max(0.0, left - _LOOKUP)},
+        status, found = client.call(service, "POST", "/v1/recall", {**body, "wait": max(0.0, left - _LOOKUP), "within": max(left, 0.1)},
                                     agent=agent, timeout=max(left, 0.1))
         if status == 200:
             return found

@@ -25,7 +25,9 @@ RULE = "src/agents_memory_ledger/engine/semantic/judged_recall.py"
 # then a port taken without a look-up of the host's name,
 # then a deeper look for a message that got nothing, read a few pairs at a time,
 # then the settings of the handoff box, which recall does not read,
-# then the names of the other facts behind a search the agent asked for, and no pointers under a message any more.
+# then the names of the other facts behind a search the agent asked for, and no pointers under a message any more,
+# then a profile of its own for hs that picks and the 4B that decides,
+# then what a tool did read in the background, for a host that can say nothing beside its result, and given only when it asks.
 SUCCESSORS = (("profile-replay-20261220.json", "3555babc888dfcd747ae644ecb6ea69842a32b32dac43f627170a6455e4b4424"),
               ("profile-replay-20261222.json", "6672970d47fed6491823c53b7e241771c923ee0f9739bfbbe0e0bf7c55450210"),
               ("profile-replay-20261222b.json", "9948079af10782dfb6cd245d35d28035f9994b80b0c9a0174881d9899b220dca"),
@@ -48,7 +50,8 @@ SUCCESSORS = (("profile-replay-20261220.json", "3555babc888dfcd747ae644ecb6ea698
               ("profile-replay-20261229.json", "0f83a5aa9b9f1cfd605735f4a5343c87d68b15600714089a9b2abf9cc8263140"),
               ("profile-replay-20261229b.json", "599ebe1d1ffa9b360797e3d28940505307144c1681451eb0ec616e9c103785b9"),
               ("profile-replay-20261230.json", "0efce522f17c862c37b0754488e4f95f35ea38685ca5a18ac7ec5ab51795a3ae"),
-              ("profile-replay-20270101.json", "d834c95a78220e9e1516ffd42745df8ef07fd71dd07ea10974f26406a17f4ac8"))
+              ("profile-replay-20270101.json", "78b93b556236c7f56a83d05711fd168f9ce995b5b0fda0b46e4a473ecceb535d"),
+              ("profile-replay-20270102.json", "a40c4fee6c5d198b89a2f0d1b048a7ec77aedd72e32ba45edcf72fa70b578669"))
 
 
 def verified():

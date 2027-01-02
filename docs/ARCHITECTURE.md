@@ -72,7 +72,7 @@ flowchart LR
    精排在暂停中的一轮不发这个请求。
 4. 引擎做词法检索；语义开启时向侧车要语义候选和复核。调用前引擎先确认侧车说明自己索引的就是这个
    库，不是就不问它；一次召回的几次请求共用一条连接，只在连上时问一次，后面的请求到的就是答话的那个进程；中途断了就重连、重问、把那次请求再发一遍。侧车失败、超时只影响这一部分，等待时间是 `recall.semantic_timeout_ms`。
-   - **侧车还在加载时先等**：开着精排、状态是 `starting` 时，服务按请求里的 `wait`（秒，0 到 30，不写算 4）等它就绪再检索。钩子的 `wait` 由宿主给的时限减去已用的时间和留给检索的 2 秒得出（`turn_recall.py`），主动召回给 20 秒。
+   - **侧车还在加载时先等**：开着精排、状态是 `starting` 时，服务按请求里的 `wait`（秒，0 到 30，不写算 4）等它就绪再检索。钩子的 `wait` 由宿主给的时限减去已用的时间和留给检索的 2 秒得出（`turn_recall.py`），主动召回给 20 秒。4B 档位的检索要得更久，服务在这上面少等 3.5 秒，加起来仍不超过宿主的时限。
    - **精排没读成时不给字面结果**：自动召回一条不给，也不记成「给过」，上下文和给人看的那行写明原因；主动召回照给词法结果，写明没经过精排。改成这样的依据：2026-12-19 到 12-22 的日志里，侧车加载中的召回平均每条消息给 2.47 条，精排正常时 0.12 条。
    - **门槛跟着权重走，按消息长短分两套**：每条线都记在「精排档位 + 适配器 SHA-256」的表里，没登记的组合用通用值，或者不走那一步。默认的 `adapter-24l-mlp-e2` 读分先按 `instinct.SCALE` 换算回 `adapter-24l-e2` 的刻度，再用自己的线：消息不超过 60（一个汉字算 2，产品补上的日期不算）是一套，更长的是另一套，长的那套少给「离得最近」加分，不给「有共同的词」加分（`judged_recall.by_length`、`BONUS`）。短问（外号、错字、全大写）读分本来就低，全靠「最近」的加分给出来；长消息也总有一条最近的，多半不相干。下面几条里写的 0.40、0.50 这些数是 `adapter-24l-e2` 的；「动手时再查」（`acting.py`）不分长短，只有一条线。怎么挑的、考得怎样见 `training/runs/mlp-20261228`。
    - **长消息拆句（仅测过的模型组合）**：用户消息多于一句时，除整条（超过 500 字符只留头尾）照旧精排外，`pieces.py` 把原消息拆成最多 32 句（再多就把相邻的短句并起来；整条只打逗号的，按逗号攒成约 20 个字一段），句子随整条放在同一次 `/judge` 请求里：侧车一次算完整条和各句的向量，只精排余弦最高的 5 对「句子和事实」，和整条那几对同一趟读完，概率到 0.40 才补进结果（旧侧车不认这个字段，才另发 `/pieces`）。问话常常占两句：一句说事、一句发问，单看哪句都不像要这条事实。所以有三句以上时，相邻两句也连起来当一段，用两句向量的平均挑最近的 3 条事实（太短、自己不查的句子也为此算一个向量，和其余句子同一批），每条只和离它最近的那两句读一遍，概率到 0.50 才补；整条或单句已经找到别的事实时要到 0.90（`pieces.BESIDE`），不然多半只是沾边（旧侧车不认就没有这一步）。精排量不随消息变长；句子那部分出错时只留整条的结果，整次请求超时则和整条超时一样处理。主动召回不拆。数字见 `training/runs/prompt-noise-20261221` 和 `joined-sentences-20261224`。
@@ -86,7 +86,7 @@ flowchart LR
    - **受控 2-hop 关联扩展（仅 CUDA 精排生效）**：第 1 跳精排结束后，若 `engine.semantic_two_hop` 开启（默认 `true`）、本轮值得语义查找、第 1 跳有命中且未达条数上限、且本轮剩余预算充足，引擎从前 2 条命中事实中提取非 Hub 低频词项，在按 `store.facts_version()` 缓存的内存倒排索引中捞出最多 6 条未访问且通过 `_not_recent` / `_recallable` 筛查的关联候选，拼入 `原问题 + [Already recalled]` 上下文，通过同一条已校验库身份的通道向侧车发一次 `k=0` 的 `/judge` 批量复核；仅放行 `strict ≥ 3.0`（`judged_recall.TWO_HOP_STRICT`，最多补 2 条）的关联事实。该步骤完全 fail-safe：任何超时或异常仅保留第 1 跳结果，不触发降级也不暂停精排。
    - 第二跳同分时按事实 ID 排序。请求带 `scores_only=true`，侧车只对指定 ID 中仍符合信任门槛的事实打分，跳过查询向量计算和全库余弦排序。返回的 ID 必须与请求逐一对应，分数必须是有限数值。重复、缺失、越界或无效结果会让整批第二跳作废。
    - **主动搜索的宽池（`recall.explicit_wide`，仅测过的模型）**：模型自己发起的搜索不看概率，只看裸 2B 底座的读分：离第一名 3 分以内、不低于 −2.5 的给出来，最多五条，第五条要更近（2 加上第一名读分的十分之一，不超过 3）。只敲几个词、不成句的搜索，读分都挤在一起，改成 2 分以内；只有一个词的，另外多读几条最近的，第一名之后还要过 −1.5。后两条只对 INT8 底座自己读完整个候选池时生效（`wide_recall.RULES`、`WORDS`）。数字见 `training/runs/pipeline-20261219`、`wide-gap-tighten-20261224`、`search-by-keywords-20261224`。
-   - **主动搜索后面的名字（`recall.explicit_names`，`name_list.py`，有没有模型都列）**：给全文的几条后面，其他能召回的事实每条一行 `#编号=名字`；设成 0 就改列最多两条指针（精排读过、差一点没给的，`judged_recall.POINTERS`）；引擎按 `approx_tokens` 数，到预算为止，放不下的只报条数。顺序来自侧车的 `/candidates`（`tau` −1、不限条数，就是全库按余弦排好）：没有精排时和「离得最近的一条」合成一次请求，有精排时另问一次、最多等 1 秒。侧车这一轮已经失败、索引还缺事实、问题里像有密钥，都不问，改用词法候选再接最新的。挑哪些能列和事实目录一样筛。名字不进 `count`、`fact_ids` 和重复窗口。
+   - **主动搜索后面的名字（`recall.explicit_names`，`name_list.py`，有没有模型都列）**：给全文的几条后面，其他能召回的事实每条一行 `#编号=名字`；设成 0 就改列最多两条指针（精排读过、差一点没给的，`judged_recall.POINTERS`）；引擎按 `approx_tokens` 数，到预算为止，放不下的只报条数。顺序来自侧车的 `/candidates`（`tau` −1、不限条数，就是全库按余弦排好）：没有精排时和「离得最近的一条」合成一次请求，有精排时另问一次、最多等 1 秒（4B 档位换成 hs 排的顺序，见下面那一节）。侧车这一轮已经失败、索引还缺事实、问题里像有密钥，都不问，改用词法候选再接最新的。挑哪些能列和事实目录一样筛。名字不进 `count`、`fact_ids` 和重复窗口。
    - **自动召回只给全文**：消息自己的召回（迟到补投的也一样）不列指针，也不列名字（`wide_recall.Provider._judged`，2027-01-01 起）。以前会在下面列最多两条指针，可只数过列出来多少，没量过模型会不会点开、点开有没有用。差一点没给的，后台深看时不算模型见过。
 5. 引擎去掉本会话近几轮给过的事实，按自己的上限取前几条。
 6. 核心给每一行加上那条事实的版本号，把结果包进 `<memory-context>`，去掉事实正文里出现的同名标记，连同各阶段有没有运行（`stages`）和
@@ -99,6 +99,49 @@ flowchart LR
    模型在这条消息里用 `fact_store` 读到的（`get`、`search` 等结果里按当前内容出现的）和自己写入的事实也算进这条
    消息：它们同样在模型的上下文里。用文件工具直接读 `facts/<编号>.md` 的，服务看不到，不算在内。
    超过窗口的事实不再算：引擎下次相关时会重新给最新版（窗口认的是版本，改过的事实本来也不在重复之列）。
+
+### 4B 档位：hs 挑，4B 判
+
+`models.reranker.profile = "instinct-4b-int4"`，要同时设 `model`（`training/pack_instinct.py` 打出来的目录）和 `wide_hs`，不用 `adapter`。
+`wide_hs` 要指到配着 4B 训过的那份 hs，公开的 hs-rerank-1 不行（`doctor` 和侧车的日志会说）。
+默认仍是 2B，4B 的权重还没有公开。上面第 4 步里给 2B 定的那些线、加分和第二眼，在这一档都不用；走法在
+`engine/semantic/chosen.py`，所有的线和条数都是其中 `Rule` 的字段，一行 `Rule` 只认一对权重（4B 的哈希和 hs 的哈希）。
+
+用户的消息，和 agent 自己的搜索（搜索没有上一句）：
+
+1. **凑候选**：2B 会读的那些（词面命中、最近的、各句最近的、说到名字的、接着上一句最近的），加上按向量最近的 15 条。
+   库超过 60 条时，再加离消息各段最近的 60 条。
+2. **hs 排序**：每条读两遍，单看消息一遍、接在上一句后面一遍，取高的那个分。后面有短读时只读一遍：上一句的最后 300 字，
+   加上消息的前 400 和后 200 字（`_ends`）。
+3. **4B 短读**（只在库超过 60 条时）：hs 排在前面的一批，只给 4B 看正文开头和关键词（标题是其中第一个），按它的读分重排。
+   正文给 45 个汉字那么宽，字母、数字、标点三个顶一个，所以英文约 135 个字母（`_begins`）。看多少条随库变大（`look_at`）：
+   `min(上限, max(8, round(上限 × (1 − e^(−条数/τ)))))`，上限 40（`looked`，0 就不短读）、τ 80（`tau`），
+   66 条的库是 22 条，132 条是 32 条，264 条是 39 条。这个数含 hs 的前 2 名（`kept`）：那 2 条一定细读，不再短读，
+   所以真正短读的各少 2 条。消息和这些条目合起来最多 3,200 个词元（`tokens`），超了从末尾减；
+   连这 2 名剩不到 16 条（`LEAST`）就不短读，照 hs 的顺序挑；库小到本来就不看 16 条的，要全放得下。
+4. **4B 细读**：取前 8 条（`picked`）读全文，问题是整条消息，接在上一句后面。库不到 20 条时少读几条：`3 + 条数 // 4`（`read_whole`）。
+5. **给不给**：只看细读的分。第一名过 `first`，第二、三名过 `later`，最多三条；前几轮给过的占着名额，但不再给。
+   两道线按情形各有一组：宿主没把 agent 的上一句交来、而这条消息前面又有过消息的，用 `unheard`；其余的，库超过 60 条用 `wide`，
+   小库用 `first`、`later`。有没有漏掉上一句由适配器随请求说（`unheard`），不看 agent 的名字，也不从「没有上一句」去猜：
+   会交上一句的宿主，会话的第一条消息同样没有。
+   侧车回读分和两道线（`bars`），由服务排名次：召回从来不给的事实（`_recallable`）先去掉，不占名额，也不占第一名那道低的线。
+
+之后：
+
+- **动手时再查**：候选是离这一步最近的 40 条、离「消息加这一步」最近的 15 条，和消息看过的那一批；hs 排序，4B 直接细读前 5 条，不短读。
+  手里没有事实时过 `act`，有了以后过 `acts`；「手里有」只算这条消息和它的动手给过的，宿主压缩会话以后还在的也算，
+  查到了、等宿主下次来取的（`later`，见「动手时再查」）也算，并且不再重读；等着的够两条了就不再查。消息那次细读的最高分低于 `still`（−3）时，这一轮动手都不查。
+- **搜索后面的名字**：给全文的照上面走；名字表改由 hs 排，从离问题最近的开始读，最多读 1.5 秒（`FIT`），没读到的照原来的顺序接在后面。
+- **没有的**：宽池（`/wide`）、后台深看（`/deeper`）、接着上一句再看一次，都是给 2B 的。
+- **时限**：一次最多等 5 秒（`chosen.SECONDS`，`doctor` 用 `sidecar.INSTINCT_4B_FLOOR_MS`；`recall.semantic_timeout_ms` 更长就按它），
+  用掉 85% 才算「正慢着」。2B 是 1.5 秒和一半。宿主的钩子用 `within` 说自己肯等多少秒，服务把同步、召回、迟到的补投和动手加起来收在这个数
+  减 0.3 秒（`service.ANSWER`）以内；到点还没好的算没查成，不记成「给过」。2B 每一步各有短的时限，不看这个数。
+- **排队**：侧车一次只给一条读（`chosen.entered`）。请求带着还剩几秒（`left`），轮到时剩不到半秒就不读，读到一半过了点就停，都回 `busy`。
+  因为排队没读成的，和显卡没地方放而没读成的，只算这一条没查成，照迟到的召回补投（第一次补投仍带着 agent 的上一句）；
+  前面没有别人、时间也给够了还超时的，才和 2B 一样停 12 秒再试。排队花的时间不算它慢。
+- **显存不够**：短读时放不下，就清一次缓存，这一条不短读，直接细读 hs 的前 8 条；细读也放不下就回 `busy`。下一条照常短读，不像 2B 那样改成分批慢读。
+- **分几趟读**：一趟装 2,048 个词元，短读一般是 2 趟。消息超过 128 个词元、一趟又装不下时，消息只读一遍，这次请求后面各趟
+  （短读、细读，小库和动手的细读也一样）都接着它读（`one_pass.together`，只有 4B 这样），读完就放掉。装载时发现一趟读完的办法用不了，就不短读，只细读 8 条。
 
 ### 并发与缓存
 
@@ -155,10 +198,12 @@ flowchart LR
 **动手时再查也走这条路（仅测过的模型组合）。** 消息常常短到什么都没说（「顺手把那张表也加了」），agent 动手的那一步却说得清
 （`CREATE TABLE …`）。宿主的工具后钩子把这一步工具的名字和输入（开头 1,200 个字符，`doing`）带给服务；侧车取离这一步最近、
 这个会话还没给过的 3 条事实，接在「消息、这一步」后面读，读分到 `acting.BAR` 的写进 `notice`，一轮最多 2 条，算这一轮给过的。
-每轮只查前 3 次工具，加前 3 次改文件的工具（真发出请求才算一次），连等引擎在内一次 1 秒，侧车连自己是谁都答得慢时最坏约 1.5 秒；精排刚失败过、正慢着或侧车不在就不查，查不成
+每轮只查前 3 次工具，加前 3 次改文件的工具（真发出请求才算一次），连等引擎在内一次 1 秒（4B 档位 3 秒），侧车连自己是谁都答得慢时最坏再多约半秒；精排刚失败过、正慢着或侧车不在就不查，查不成
 不作声，也不影响别的召回。只是看一眼的不查：只给一个路径或一个词的工具，`git status`、`ls`、`cat` 这类命令。消息或这一步里有疑似凭据的、
 消息可能就是 agent 刚要的密码的、通知开的轮次、子代理的工具（Claude Code 看 `agent_id`，ZCode 看 `agent_type` 是不是 `main`）、记忆自己的
 工具也不查。开着精排、而且不是没量过的那种时，`/v1/health` 和 `/v1/recall` 的回答里有 `acts: true`，钩子看到了才带。Hermes 的插件、ZCode 和 Claude Code 的钩子会带，Codex 的钩子每次都带（它是 `mcp_tool`，看不到这个标记，子代理按轮次号认）；OpenCode、DeepSeek Harness 的还没接。
+Antigravity 的工具后钩子加不了话，它带 `later: true`：服务马上应答，在后台查（一次最多 3 秒），读到的先放在内存里，不算给过；同一会话下一次不带动作来问
+`/v1/updates` 时，先等在途的（最多 2 秒），这时才挑、才算给过、才写进 `notice`，没查完的留到再下一次。来了新消息，没交出去的作废，可以随新消息再给。
 这一步的内容只用来查找，不进日志、不存。
 数字见 `training/runs/act-20261224`。
 
@@ -291,19 +336,19 @@ flowchart LR
 
 | 方法 | 路径 | 需要的请求头 | 用途 |
 |---|---|---|---|
-| `GET` | `/v1/health` | | 服务、事实库、语义侧的状态。`semantic` 里 `enabled`、`judge` 是配置，`state`、`device`、`facts_indexed`、`facts`、`judge_loaded` 是侧车现在的情况，`degraded` 是最近一次用到语义的召回有降级；`acts` 是要不要钩子说 agent 正在做什么 |
+| `GET` | `/v1/health` | | 服务、事实库、语义侧的状态。`semantic` 里 `enabled`、`judge` 是配置，`state`、`device`、`facts_indexed`、`facts`、`judge_loaded` 是侧车现在的情况，`degraded` 是最近一次用到语义的召回有降级；`acts` 是要不要钩子说 agent 正在做什么；`later` 是 `/v1/updates` 认不认同名的那个字段，旧版没有；`transcript` 是 Antigravity 的钩子可不可以去对话记录里取 agent 的上一句（`recall.antigravity_reply`，默认关） |
 | `GET` | `/v1/stats` | | 各表行数 |
 | `GET` | `/v1/diagnostics` | | 版本、生效配置、警告、在线客户端、行数；`optimistic_lock`：`{writes, with_version, version_current}`，按编号改事实的写入数、其中带了 `expect` 的、带的是当前版本的；`recall_sources`：`{person, unverified, explicit, refused, steered}`（见「一次召回」第 2 步） |
 | `POST` | `/v1/sessions/connect` | `X-Agent-Id`、`X-Agent-Instance` | 注册客户端 |
 | `POST` | `/v1/sessions/heartbeat` | `X-Agent-Instance` | 保活 |
 | `DELETE` | `/v1/sessions/{instance_id}` | | 正常退出 |
-| `POST` | `/v1/recall` | `X-Agent-Id` | `{prompt, session_id, source?, prefiltered?, turn_id?, before?}` → `{context, block, fact_ids, facts, count, indicator, reminded, recall_id, degraded, degraded_reason, stages}`，`indicator` 是给人看的一行（条数和前三条事实的名字，没召回到时为空），适配器放进宿主显示给用户的通道，不放进模型上下文；`reminded` 说这次有没有加「该存」的提醒、由谁触发（`words` 词表、`meaning` 语义比对、`decision` 配置里指定的决策模型、空为没有）；运行中插进来的话另有 `steered: true`，`source` 是 `person`、`unverified`（或不写，按 `recall.unverified_turns`）、`explicit` 以外的值时不检索、另有 `refused: "source"`（见「一次召回」第 1 步）。`explicit` 的 `block` 在全文后面还列着其他事实的名字，`count` 和 `fact_ids` 只算给了全文的。`before` 是这条消息在回答的那句 agent 回复，只有宿主拿得到时才给。回答里有 `acts: true` 时，这一轮里宿主可以把 agent 刚做的每一步用 `/v1/updates` 的 `doing` 报上来。请求里带 `max_facts` 或 `max_tokens` 返回 400 |
+| `POST` | `/v1/recall` | `X-Agent-Id` | `{prompt, session_id, source?, prefiltered?, turn_id?, before?, unheard?, wait?, within?}` → `{context, block, fact_ids, facts, count, indicator, reminded, recall_id, degraded, degraded_reason, stages}`，`indicator` 是给人看的一行（条数和前三条事实的名字，没召回到时为空），适配器放进宿主显示给用户的通道，不放进模型上下文；`reminded` 说这次有没有加「该存」的提醒、由谁触发（`words` 词表、`meaning` 语义比对、`decision` 配置里指定的决策模型、空为没有）；运行中插进来的话另有 `steered: true`，`source` 是 `person`、`unverified`（或不写，按 `recall.unverified_turns`）、`explicit` 以外的值时不检索、另有 `refused: "source"`（见「一次召回」第 1 步）。`explicit` 的 `block` 在全文后面还列着其他事实的名字，`count` 和 `fact_ids` 只算给了全文的。`before` 是这条消息在回答的那句 agent 回复，只有宿主拿得到时才给；`unheard: true` 是适配器说它拿不到 agent 的上一句（OpenCode、DeepSeek Harness 从来没有，Antigravity 是这次没取到），只有 4B 档位看它。回答里有 `acts: true` 时，这一轮里宿主可以把 agent 刚做的每一步用 `/v1/updates` 的 `doing` 报上来。请求里带 `max_facts` 或 `max_tokens` 返回 400 |
 | `POST` | `/v1/replied` | `X-Agent-Id` | `{session_id, reply, turn_id?}` → `{held}`：一轮结束时 agent 的最后一句，只在内存里留头尾 400 个字符，最多一天，给这个会话的下一条消息召回用一次；疑似带凭据的不留，召回关着、或 `recall.unverified_turns = "refuse"` 时不留，后面已经来过新消息的那一轮（`turn_id`）晚到了不收，没见过的轮次号算最新 |
 | `POST` | `/v1/compacted` | `X-Agent-Id` | `{session_id, was?, held?, standing?, source?}` → 和 `/v1/recall` 一样的回答，另有 `busy`：宿主刚把这个会话压成摘要，最近几条消息给过的事实再给一次，`context` 放进压缩后的上下文；马上要放进去的时候才请求，因为返回了就算给过。`was` 是会话原来的号，`held` 是宿主还留在模型眼前的事实编号，`standing: false` 是宿主自己带着常驻记忆；`recall.unverified_turns = "refuse"` 时要写 `source: "person"` |
 | `POST` | `/v1/near` | | `{texts}` → `{facts: [{fact_id, title, content, keywords}]}`，和这些话意思相近的现行事实，最多 40 条，给每日翻看用；不算召回，不计次数，不占任何会话的额度 |
 | `GET` | `/v1/daily/facts` | | `{facts: [{fact_id, title, content, keywords, since, signs?}], facts_left_for_later?}`，全部现行事实和本机查到的情况，给每日翻看每周那一次用 |
 | `POST` | `/v1/daily/list` | | `{answer}` → `{chat, attached, page, items, thrown}`：核对 Agent 列的清单，排成聊天里的文字和一份网页 |
-| `POST` | `/v1/updates` | `X-Agent-Id` | `{session_id, turn_id?, wrote?, doing?}` → `{notice, fact_ids}`：这个会话最近几条消息召回的、或用工具读到的事实里，之后被改过的，和这条消息迟到的召回，和刚才那一步带出来的事实（见「任务中途的更正」）；`wrote` 是刚才那个工具写过的文件，`doing` 是它的名字和输入的开头 |
+| `POST` | `/v1/updates` | `X-Agent-Id` | `{session_id, turn_id?, wrote?, doing?, later?, within?}` → `{notice, fact_ids}`：这个会话最近几条消息召回的、或用工具读到的事实里，之后被改过的，和这条消息迟到的召回，和刚才那一步带出来的事实（见「任务中途的更正」）；`wrote` 是刚才那个工具写过的文件，`doing` 是它的名字和输入的开头，`later` 为真时只收下动作，查到的留给下一次来问；`within`（`/v1/recall` 也有）是宿主的钩子总共肯等多少秒，只有 4B 档位看它 |
 | `GET` | `/v1/system-prompt` | | 引擎给模型的记忆说明 |
 | `GET` | `/v1/tools` | | 引擎的工具定义 |
 | `POST` | `/v1/tools/call` | `X-Agent-Id` | `{tool, args, session_id?}` → `{result}` |

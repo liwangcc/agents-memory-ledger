@@ -318,7 +318,7 @@ agents-memory-ledger doctor
 | **[Codex](docs/AGENT-ADAPTERS.md#codex)** / `codex` | MCP + Ledger 钩子；重启后 `/hooks` 信任钩子 | 实测 | 实测 | 客户端接受/拒绝；信任 `PreToolUse` 后完全访问可免问 |
 | **[Claude Code](docs/AGENT-ADAPTERS.md#claude-code)** 2.1.322 / `claude-code` | Ledger 钩子；按需存取再按 `next` 跑 `claude mcp add` | 实测 | 实测 | Auto 模式全链路验收通过，沿用 Claude 授权 |
 | **[Hermes](docs/AGENT-ADAPTERS.md#hermes)** / `hermes` | Provider 插件 + 合并 `mcp_servers` + `hermes config set memory.provider agents-memory-ledger` | 实测 | 实测 | 客户端是/否；全自动模式可免问 |
-| **[Antigravity](docs/AGENT-ADAPTERS.md#antigravity)** / `antigravity` | 显式执行 `agents install antigravity`（避免误改共享 `~/.gemini`），重启 | 实测 | 实测 | Windows 上是本地确认框；Linux、macOS 上你在终端用 `agents-memory-ledger approve` 确认；可在 `memory.toml` 配 `approvals.unasked_agents = ["antigravity"]` 免问 |
+| **[Antigravity](docs/AGENT-ADAPTERS.md#antigravity)** / `antigravity` | 显式执行 `agents install antigravity`（避免误改共享 `~/.gemini`），重启 | 实测。默认关：在 `memory.toml` 的 `[recall]` 下写 `antigravity_reply = true`，再跑 `agents-memory-ledger service stop`，钩子就能从这个对话自己的本机记录末尾读 agent 的上一句回复（只读这一句），「第二个吧」才查得到 | 实测 | Windows 上是本地确认框；Linux、macOS 上你在终端用 `agents-memory-ledger approve` 确认；可在 `memory.toml` 配 `approvals.unasked_agents = ["antigravity"]` 免问 |
 | **[OpenCode](docs/AGENT-ADAPTERS.md#opencode)** 2.4.3（终端） / `opencode` | OpenCode 插件（自动登记 MCP，不改 `opencode.json`），重启 | 实测 | 实测 | 客户端权限提示；`--auto` 可免问，显式拒绝仍生效 |
 | **[DeepSeek Harness](docs/AGENT-ADAPTERS.md#deepseek-harnessdsh)** 0.2.2-rc.5（Web） / `dsh` | Cordis 插件 + 粘贴 `dsh-cordis-patch.yml` 到 `cordis.patch.yml`，重启 | 实测 | 实测 | 客户端审批卡带预览；完全权限可免问（子代理未测） |
 | **[ZCode CLI](docs/AGENT-ADAPTERS.md#zcode)** / `zcode` | 进程钩子 + 手工登记 stdio MCP（`--agent zcode`），`/reload` | 实测 | 实测 | 普通模式选 **Yes**；信任权限钩子后自主/完全访问直接放行 |

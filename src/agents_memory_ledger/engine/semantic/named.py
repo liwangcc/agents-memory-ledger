@@ -32,7 +32,8 @@ VERSION = 2  # what /health says under "named", and what the wrapper asks for
 # with a word in common, else 3.2. Any other judge: not measured, not asked.
 CUT = {("instinct-2b-int8", "3947ae4f25ac403316082b3ba9521a5969d6bf2954dc83f7c2701550b91b2fa2"): .40,
     ("instinct-2b-int8", "993dabe341f1afb4a11065269626eae4c9a550105da0136138b589a8f87068a4"): 0.4,
-    ("instinct-2b-int8", "993dabe341f1afb4a11065269626eae4c9a550105da0136138b589a8f87068a4 long"): 0.0815}
+    ("instinct-2b-int8", "993dabe341f1afb4a11065269626eae4c9a550105da0136138b589a8f87068a4 long"): 0.0815,
+    ("instinct-4b-int4", "e52497cb8986e54be885cf4b355c2ca9c535a8349f8c9f7246495430d95b91eb"): math.inf}  # looked up for its pool alone: chosen.py
 MOST = 4  # facts read for a message, those whose name the fewest carry first
 CHARS = 300  # characters of the message a fact is read with; whole sentences, the one that says the name at the least
 NAME_DF, PHRASE_DF = 20, 3  # facts of the store that may carry a name (more: it points to none of them), a whole keyword

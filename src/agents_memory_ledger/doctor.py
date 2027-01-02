@@ -5,6 +5,7 @@ search index) and looks again."""
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import importlib.util
 import os
 import re
@@ -222,17 +223,18 @@ def _agents(config, codex_home: Path, hermes_home: Path, note) -> None:
             if problems:
                 note("zcode", "error", f"ZCode [{config}]: {'; '.join(problems)}.",
                      "agents-memory-ledger agents install zcode", lambda: install.install_zcode(data_dir, config))
-    if "antigravity" in wanted:  # its MCP server and before-call hook, in the directory they were installed into
+    if "antigravity" in wanted:  # its MCP server and its hooks, in the directory they were installed into
         home = Path(wanted["antigravity"])
         try:
             status = install.antigravity_status(data_dir, home)
         except _UNREADABLE as exc:  # not JSON, or paths its hook cannot take: installing would fail on it too
             note("antigravity", "error", f"Antigravity [{home}]: {install.why(exc)}.", f"correct {home}")
         else:
-            lost = [f"{part} {status[part]}" for part in ("mcp_server", "hook") if status[part] != "installed"]
-            if lost:
-                note("antigravity", "error", f"Antigravity [{home}]: {'; '.join(lost)}. After the repair, restart "
-                                             "Antigravity.",
+            lost = [f"{part} {status[part]}" for part in ("mcp_server", "hook") if status[part] not in ("installed", "outdated")]
+            if lost or status["hook"] == "outdated":
+                note("antigravity", "error" if lost else "warning", f"Antigravity [{home}]: " + (
+                         "; ".join(lost) if lost else "its hooks are an older version's. Recall works as before; the update adds the one "
+                         "after a tool, which looks up what the agent does") + ". After the repair, restart Antigravity.",
                      f'agents-memory-ledger agents install antigravity --antigravity-home "{home}"',
                      lambda: install.install_antigravity(data_dir, home))
         by_mcp.append("Antigravity")
@@ -240,6 +242,15 @@ def _agents(config, codex_home: Path, hermes_home: Path, note) -> None:
         note("adapter.mcp", "error", "The memory tools' MCP server cannot start: the mcp package is not installed in "
                                      f"{sys.executable}. Until it is, {' and '.join(by_mcp)} have no memory tools.",
              f'"{sys.executable}" -m pip install "mcp>=2,<3"')
+
+
+def _taught(folder: Path) -> bool:
+    """Whether *folder* has the hs-rerank-1 that picks for Instinct 4B, by its smallest file: the sidecar checks them all."""
+    from .engine.semantic.chosen import TAUGHT
+    try:
+        return hashlib.sha256((folder / "config.json").read_bytes()).hexdigest() == TAUGHT["config.json"]
+    except OSError:
+        return False
 
 
 def _models(config, note) -> None:
@@ -250,6 +261,15 @@ def _models(config, note) -> None:
     if reranker["enabled"] and reranker["adapter"] and not config.file(reranker["adapter"]).exists():
         note("models.reranker", "error", f"The adapter {config.file(reranker['adapter'])} does not exist.",
              f"edit {config.path}: point [models.reranker] adapter at it, or leave it empty")
+    chooses = reranker["enabled"] and reranker["profile"] == sidecar.INSTINCT_4B  # hs picks what it reads, for every message
+    if chooses and not config.file(reranker["wide_hs"]).exists():
+        note("models.reranker.wide_hs", "error", f"The hs-rerank-1 directory {config.file(reranker['wide_hs'])} does not exist, and "
+                                                 "Instinct 4B does not load without it.",
+             f"edit {config.path}: point [models.reranker] wide_hs at it")
+    elif chooses and not _taught(config.file(reranker["wide_hs"])):
+        note("models.reranker.wide_hs", "error", "The hs-rerank-1 that Instinct 4B is set up with is not the one that was taught for it "
+                                                 "(the public one is not), and Instinct 4B does not load with another.",
+             f"edit {config.path}: point [models.reranker] wide_hs at the one that came with Instinct 4B")
     if embedding["mode"] != "local":
         return
     managed = bool(embedding["command"])  # the service runs the sidecar: it comes and goes with the service
@@ -299,7 +319,7 @@ def _models(config, note) -> None:
                                           "started, or was set after the service started. Recall is lexical only.",
              f"{restart}; if it stays, agents-memory-ledger logs")
     elif state in ("ready", "indexing"):
-        if config.values["recall"]["explicit_wide"] and reranker["wide_hs"] and (
+        if config.values["recall"]["explicit_wide"] and reranker["wide_hs"] and not chooses and (
                 seen.get("wide_prefilter" if reranker["enabled"] else "wide_profile") != "hs-rerank-1"):
             note("models.reranker.wide_hs", "warning", "The sidecar did not load hs-rerank-1 for explicit search.",
                  restart if managed else by_hand)
@@ -335,8 +355,9 @@ def _speed(config, note, url: str, store: str, seen: dict) -> None:
     `setup --semantic-python` reports the one and writes the other."""
     budget, device = config.values["recall"]["semantic_timeout_ms"], seen.get("device") or "this machine"
 
-    def said(what: str, took, allowed: int, give_up: dict, **measured) -> int:
-        """Note how what was timed fits the wait for it. Returns the wait that will apply."""
+    def said(what: str, took, allowed: int, give_up: dict, instead: str = "", **measured) -> int:
+        """Note how what was timed fits the wait for it; *instead*: what else there is to do when no wait is long enough.
+        Returns the wait that will apply."""
         if took is not None and took <= allowed:
             note("models.speed", "info", f"{what} on {device}; recall waits {allowed} ms for it.", measured=measured)
             return allowed
@@ -345,7 +366,7 @@ def _speed(config, note, url: str, store: str, seen: dict) -> None:
         (name, value), = change.items()
         note("models.speed", "warning",
              f"{what} on {device}, and recall waits {allowed} ms for it: every message goes without it."
-             + ("" if fit else f" No wait an agent allows ({settings.RECALL_LIMIT_MS} ms at most) is long enough."),
+             + ("" if fit else f" No wait an agent allows ({settings.RECALL_LIMIT_MS} ms at most) is long enough.{instead}"),
              f"agents-memory-ledger config --set {name} {str(value).lower()}, then agents-memory-ledger service stop",
              set=change, measured=measured)
         return fit or allowed
@@ -394,23 +415,28 @@ def _speed(config, note, url: str, store: str, seen: dict) -> None:
             ids = [row[0] for row in conn.execute(f"SELECT fact_id FROM facts ORDER BY fact_id DESC LIMIT {_TURN}")]
     except sqlite3.Error:
         ids = []
-    allowed = max(budget, sidecar.JUDGE_FLOOR_MS)
+    allowed = max(budget, sidecar.judge_floor(config))
     if not ids:  # nothing for it to read: a request would come back without the model having judged anything
         note("models.speed", "info", "The reranker was not timed: the store holds no facts for it to read. Run "
                                      "agents-memory-ledger doctor again once it does.",
              set={"models.reranker.enabled": False}, measured={"judge_facts": 0, "judge_wait_ms": allowed})
         return
-    took, why = sidecar.timed(url, store, "/judge", {"query": _PROBE, "ids": ids, "k": 10})
+    # the 4B is asked as for a message (engine/semantic/chosen.py): what it reads is picked from the store, whatever is named here
+    chooses = seen.get("judge_profile") == sidecar.INSTINCT_4B
+    took, why = sidecar.timed(url, store, "/judge", {
+        "query": _PROBE, "ids": ids, **({"choose": True, "message": _PROBE, "k": 15} if chooses else {"k": 10})})
     if took is None and why != "silent":  # judge_ms is left out: there is no time to give
         not_timed("the reranker", why, "models.reranker", judge_facts=len(ids), judge_wait_ms=allowed)
         return
     # "silent": sent to this store's sidecar, which answered three lookups a moment ago, and the whole of the
     # probe's time passed. That is a judge too slow for any wait (judge_ms is then null: it is more than that).
-    turn = took and took * _TURN / len(ids)  # fewer facts than a turn shows: scaled up in a straight line
-    what = (f"The reranker takes {lasted(took)} for a turn of {_TURN} facts" if len(ids) == _TURN else
+    turn = took if chooses else took and took * _TURN / len(ids)  # fewer facts than a turn shows: scaled up in a straight line
+    what = (f"Instinct 4B takes {lasted(took)} for a message" if chooses else
+            f"The reranker takes {lasted(took)} for a turn of {_TURN} facts" if len(ids) == _TURN else
             f"The reranker takes {lasted(took)} for the {len(ids)} fact{'s'[:len(ids) != 1]} the store holds (about "
             f"{lasted(turn)} for a turn of {_TURN}, estimated in a straight line from this sample)")
-    said(what, turn, allowed, {"models.reranker.enabled": False}, judge_ms=took and round(took),
+    lighter = " Instinct 2B is quicker: agents-memory-ledger setup with --reranker-profile instinct-2b-int8." if chooses else ""
+    said(what, turn, allowed, {"models.reranker.enabled": False}, lighter, judge_ms=took and round(took),
          judge_facts=len(ids), judge_turn_ms=turn and round(turn), judge_wait_ms=allowed)
 
 

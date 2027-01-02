@@ -41,7 +41,8 @@ _SHOW = {("instinct-2b-int8", _INSTINCT_E2): .10,
 # Any other judge: not measured, the names decide.
 OVER_NAMES = {("instinct-2b-int8", _INSTINCT_E2): 3.0,
     ("instinct-2b-int8", "993dabe341f1afb4a11065269626eae4c9a550105da0136138b589a8f87068a4"): 2.25,
-    ("instinct-2b-int8", "993dabe341f1afb4a11065269626eae4c9a550105da0136138b589a8f87068a4 long"): -0.25}
+    ("instinct-2b-int8", "993dabe341f1afb4a11065269626eae4c9a550105da0136138b589a8f87068a4 long"): -0.25,
+    ("instinct-4b-int4", "e52497cb8986e54be885cf4b355c2ca9c535a8349f8c9f7246495430d95b91eb"): -math.inf}  # its bars are for what it reads, whatever the names
 # A fact whose own reading is below 0 is given for being the closest, or for a word it shares with the message. That
 # speaks for it while nothing reads better: with another fact more than this far above it, it is left out, also when
 # that one is not given because a turn before gave it. (The distance for the closest fact, the one for any other, and what

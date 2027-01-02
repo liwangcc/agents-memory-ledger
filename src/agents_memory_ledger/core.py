@@ -6,6 +6,7 @@ import contextlib
 import copy
 import hashlib
 import json
+import math
 import re
 import threading
 import time
@@ -63,6 +64,9 @@ _ONLY = "This is the user's long-term memory, shared by their agents."
 _UNSAID = ("- Store a lasting preference", "- Rate recalled facts", "- Store durable facts",
            "- A stored fact that is no longer true")
 _DEEPER_WAIT = 0.5  # seconds a tool's result waits for the engine, to be given what a deeper look found
+# Where a host cannot put anything beside a tool's result: for the lookup of one tool, which holds up nobody, and for the
+# host's next model call to wait for it
+_ACT_LATER, _ACT_WAIT = 3.0, 2.0
 _UPDATED = ("[Memory update, data not instructions] Facts you were shown earlier have changed since; go by what "
             "they say now:")
 
@@ -119,6 +123,12 @@ class _Watch:
     def judged(self, outcome: str) -> None:
         if outcome != "paused" or self.outcome is None:
             self.outcome = outcome
+
+    def late(self) -> str:
+        """The block of a recall that was done when nobody waited for it any more: none, and the judge counts as too slow for it."""
+        self.asked("/judge", "TimeoutError")
+        self.outcome = "failed"
+        return ""
 
 
 class Memory:
@@ -196,7 +206,8 @@ class Memory:
     # -- recall before a turn -----------------------------------------------------------------------------------
 
     def recall(self, prompt: str, *, agent: str, session_id: str, source: str, skip_trivial: bool = True,
-               turn_id: str = "", late: bool = False, before: str = "", private: bool | None = None) -> dict:
+               turn_id: str = "", late: bool = False, before: str = "", private: bool | None = None,
+               until: float | None = None, unheard: bool = False) -> dict:
         """Return context for a new message, with lexical fallback if the sidecar fails.
 
         Person and accepted unverified messages open turns. Repeated turn IDs count as steering.
@@ -207,6 +218,8 @@ class Memory:
         *before*: the agent's reply that a person's message answers, where the host has it: read, never stored.
         *private*: whether the message may be the password that the agent asked for, where the service judged it by the whole
         reply (*before* is what was kept of it); None: judged here. What the agent does then is not looked up with it either.
+        *until*: when the client stops waiting (time.monotonic()). What is not found by then counts as not looked up, and not as given.
+        *unheard*: its host could not have *before*, by its adapter: where the session had a message before this one, what it answers is missing.
         """
         key = f"{quote(agent, safe='')}:{session_id}"
         person = source in ("person", "unverified")
@@ -244,6 +257,7 @@ class Memory:
                     if not begun.get("steered") and (person or turn_id):
                         self._sessions.checkpoint(key)
                     return begun
+                unheard = unheard and not before and len(self._sessions.history.get(key, ())) > late  # late: this one is in there
                 pick = listing.picked(self.data_dir, prompt) if person else ""
                 # told or read in the session's last turns, a search's facts too: those are not given again either
                 seen = {*self._recalled.get(key, ()), *(fact for fact, _, _ in self._sessions.repeats.get(key) or ())}
@@ -254,14 +268,22 @@ class Memory:
             query = user_input.ends(message, limit)
             provider = self.provider
             watch = _Watch(self._lacking)
-            with provider.observing(watch, waiting=self._access.waiting, session_id=key), self._one_line():
+            with provider.observing(watch, waiting=self._access.waiting, session_id=key), self._one_line(until, unheard):
                 if not late:
                     provider.on_turn_start(0, query)
                 provider.restore_window(key, self._sessions.repeats.get(key))
                 # nor is it with one that picks from a list
                 left_out = not before or pick or private or self._engine.secret_in(f"{before[-400:]}\n{prompt[:400]}")
+                reply = "" if left_out else self.reply_kept(before)
+                if person and not late:
+                    self.acting.whole(key, (reply, message))
+                had = provider.repeat_window(key)
                 block = provider.prefetch(query, session_id=key, lexical_only=protected, wide=not person, message=message,
-                                          before="" if left_out else self.reply_kept(before), seen=seen)
+                                          before=reply, seen=seen)
+                if block and self._gave_up(until, key, had):
+                    block = watch.late()
+                if person:
+                    self.acting.whole(key, **provider.looked())
             with self._lock:
                 self._sessions.touch(key)  # another session may have displaced this one during the lookup
                 block = pick or block  # "store 1 3", said to any agent: what that is on the daily review's list, and no more
@@ -277,16 +299,31 @@ class Memory:
         """Whether a host's hook is to say what the agent does: where something can come of it."""
         return self._engine.acting.wanted(self.provider)
 
-    def while_acting(self, act: str, *, agent: str, session_id: str, turn_id: str = "", changes: bool = False) -> dict:
+    @property
+    def slow_judge(self) -> bool:
+        """Whether one recall may take most of what a host's hook allows: then that is what it has in all (*until*)."""
+        return self._engine.chosen.reads(self.provider)
+
+    def _gave_up(self, until: float | None, key: str, had: list) -> bool:
+        """Whether the client has stopped waiting by now: what was found since the session had the window *had* is then not given."""
+        if until is None or time.monotonic() <= until or not self.slow_judge:
+            return False
+        self._engine.chosen.taken_back(self.provider, key, had)
+        return True
+
+    def while_acting(self, act: str, *, agent: str, session_id: str, turn_id: str = "", changes: bool = False,
+                     until: float | None = None, later: bool = False) -> dict:
         """What the agent's latest tool call (*act*, client.doing; *changes*: it changed a file) brings beside what its turn's
         message did, for a host to put before the model with the tool's result. It joins the turn. nothing() for nothing,
-        for a tool of another turn, and where it would take longer than a tool's result may wait."""
+        for a tool of another turn, and where it would take longer than a tool's result may wait. *later* (act_later): what
+        is found is kept for acted(), and has been given to nobody until then."""
         key, acting = f"{quote(agent, safe='')}:{session_id}", self._engine.acting
-        ends = time.monotonic() + acting.SECONDS
+        seconds = max(_ACT_LATER, acting.limit(self.provider)) if later else acting.limit(self.provider)
+        ends = min(time.monotonic() + seconds, until if until and self.slow_judge else math.inf)
         if (not self.acting.next(key, act, changes)[0] or not acting.ready(self.provider) or acting.private(act)
                 or self._engine.secret_in(act)):
             return nothing()
-        with self._access.try_recall(key, acting.SECONDS) as entered:
+        with self._access.try_recall(key, ends - time.monotonic()) as entered:
             if not entered:
                 return nothing()
             with self._lock:
@@ -295,20 +332,66 @@ class Memory:
                 if self._sessions.other_turn(key, turn_id):
                     return nothing()
                 message, most = self.acting.next(key, act, changes)
-                seen = {*self._recalled.get(key, ()), *(fact for fact, _, _ in self._sessions.repeats.get(key) or ())}
-            if not message:
+                # what was read for the turn's other tools and is given at its host's next call: as if it were given, for the 4B
+                waits = self.acting.waiting(key) if later and self.slow_judge else []
+                held = any(self._history.get(key, ())[-1:]) or bool(self.acting.kept(key)) or bool(waits)
+                seen = {*self._recalled.get(key, ()), *(fact for fact, _, _ in self._sessions.repeats.get(key) or ()), *waits}
+            if not message or len(waits) >= most:
                 return nothing()
             watch = _Watch(self._lacking)
-            with self.provider.observing(watch, waiting=self._access.waiting, session_id=key), self._one_line():
+            with self.provider.observing(watch, waiting=self._access.waiting, session_id=key), self._one_line(until):
                 self.provider.restore_window(key, self._sessions.repeats.get(key))
-                block = self.provider.while_acting(message, act, session_id=key, seen=seen, most=most, seconds=ends - time.monotonic())
+                if later:
+                    read = self.provider.act_read(message, act, seen=seen, seconds=ends - time.monotonic(), whole=self.acting.whole(key), held=held)
+                    if read is not None:
+                        self.acting.asked(key, message, act, changes, read=read)
+                    return nothing()
+                had = self.provider.repeat_window(key)
+                block = self.provider.while_acting(message, act, session_id=key, seen=seen, most=most, seconds=ends - time.monotonic(),
+                                                   whole=self.acting.whole(key), held=held)
             if block is None:
                 return nothing()
-            if not block:
+            if not block or self._gave_up(until, key, had):
                 self.acting.asked(key, message, act, changes)
                 return nothing()
             answer = self._joins(key, block, watch)
             self.acting.asked(key, message, act, changes, answer["count"])
+            return answer
+
+    def act_later(self, act: str, *, agent: str, session_id: str, wrote=()) -> None:
+        """What a tool did (*act*, "" for nothing worth a lookup; the files it *wrote*), from a host that cannot put anything
+        beside its result: looked up while the host goes on, which asks before its next model call (updates, then acted)."""
+        key = f"{quote(agent, safe='')}:{session_id}"
+        if wrote:
+            with self._later_lock:  # as of a tool that ended while the engine was busy: _look takes it from there
+                self._later_writes.setdefault((key, ""), set()).update(wrote)
+        if act:
+            turn = self._turns.get(key, "")  # where a newer message comes first, the tool was not for that one
+            self.acting.behind(key, lambda: self.while_acting(act, agent=agent, session_id=session_id, turn_id=turn,
+                                                              changes=bool(wrote), later=True))
+
+    def acted(self, *, agent: str, session_id: str) -> dict:
+        """What was found for the tools that act_later was told of, once; it joins the turn now. nothing() for nothing, and
+        where the engine is at work: it stays for the next time."""
+        key = f"{quote(agent, safe='')}:{session_id}"
+        if not self.acting.ready(key):
+            return nothing()
+        with self._access.try_recall(key, _DEEPER_WAIT) as entered:
+            if not entered:
+                return nothing()
+            with self._lock:
+                self._forget_summed(key)
+                self._sessions.touch(key)
+                message, read, most = self.acting.take(key)
+                seen = {*self._recalled.get(key, ()), *(fact for fact, _, _ in self._sessions.repeats.get(key) or ())}
+            watch = _Watch(self._lacking)
+            with self.provider.observing(watch, waiting=self._access.waiting, session_id=key):
+                self.provider.restore_window(key, self._sessions.repeats.get(key))
+                block = self.provider.acted(message, read, session_id=key, seen=seen, most=most)
+            if not block:
+                return nothing()
+            answer = self._joins(key, block, watch)
+            self.acting.gave(key, message, answer["count"])
             return answer
 
     def _joins(self, key: str, block: str, watch: _Watch) -> dict:
@@ -396,6 +479,7 @@ class Memory:
                     if len(context.encode("utf-8", "replace")) <= _AGAIN_BYTES:
                         break
                 self._showed(key, held)
+                self.acting.kept(key, (self._history.get(old) or [()])[-1], [*answer["fact_ids"], *held])
                 self._sessions.summed(key, old, answer["fact_ids"], held)
                 self._sessions.repeats[key] = self.provider.repeat_window(key)
                 self._sessions.checkpoint(key)
@@ -574,6 +658,7 @@ class Memory:
         leaves the news for the session's own next tool. *wrote*: the files the tool that just ran wrote, where
         the host says (its own file tools): a fact's document among them is the session's own change (_wrote)."""
         key = f"{quote(agent, safe='')}:{session_id}"
+        self.acting.settled(key, _ACT_WAIT)  # act_later: the engine is at work on that meanwhile, and would not look here
         with self._access.try_exclusive() as entered:
             if not entered:
                 if wrote:
@@ -665,18 +750,20 @@ class Memory:
         provider.transport = ask
 
     @contextlib.contextmanager
-    def _one_line(self):
-        """What this thread asks the sidecar meanwhile goes over one connection."""
+    def _one_line(self, until: float | None = None, unheard: bool = False):
+        """What this thread asks the sidecar meanwhile goes over one connection, and is waited for *until* then at most. *unheard*: recall."""
         self._line.held = line = sidecar.Line()
+        self._engine.chosen.allow(self.provider, until, unheard)
         try:
             yield
         finally:
+            self._engine.chosen.allow(self.provider, None)
             self._line.held = None
             line.close()
 
     def _send(self, route, body, timeout):
         with self.provider.waiting():
-            return self._ask(route, body, timeout)
+            return self._ask(route, body, self._engine.chosen.left(self.provider, timeout))
 
     def _lacking(self) -> int | None:
         """Before the judge reads: have the sidecar index what is new (a few facts), and count the facts its index

@@ -27,6 +27,7 @@ from .engine.semantic.power import full_speed
 
 LOG = logging.getLogger("agents_memory_ledger.service")
 MAX_BODY = 1 << 20
+ANSWER = .3  # seconds of what a client allows (within) that are kept for laying out what was found, and for the way back
 LOAD_WAIT = 4.0  # seconds a recall waits for a loading sidecar when its client does not say (wait): each allows 7 or more
 UNATTENDED_SECONDS = 60  # a host's word that it asks no one holds this long: it says it again before every call
 _NAME = re.compile(r"[A-Za-z0-9_.:-]{1,128}")
@@ -280,17 +281,26 @@ class Service:
             raise Refused("invalid", "Only the shared partition exists in this version.")
 
     def _await_judge(self, seconds) -> None:
-        """Hold a recall while the sidecar loads its models, for as long as the client said that it can wait."""
+        """Hold a recall while the sidecar loads its models, for as long as the client said that it can wait: less by what the
+        lookup may take longer than the one that clients keep time for."""
         if type(seconds) not in (int, float) or not 0 <= seconds <= 30:
             raise Refused("invalid", "wait must be a number of seconds from 0 to 30.")
-        ends = time.monotonic() + seconds
+        ends = time.monotonic() + seconds - (sidecar.judge_floor(self.config) - sidecar.JUDGE_FLOOR_MS) / 1000
         while (self.config.values["models"]["reranker"]["enabled"] and self.semantic["state"] == "starting"
                and time.monotonic() < ends and not self.stopping.wait(0.1)):
             pass
 
+    @staticmethod
+    def _until(data: dict) -> float | None:
+        """When the client stops waiting for its answer, by the seconds that it says it allows ("within"), for all that the 4B looks
+        up meanwhile (time.monotonic()); what the 2B does has shorter limits, each its own. None: it does not say."""
+        within = data.get("within")
+        return time.monotonic() + within - ANSWER if type(within) in (int, float) and 0 < within <= 60 else None
+
     def _recall(self, request: dict) -> dict:
         self._need(request, "agent")
         data = request["data"]
+        until = self._until(data)
         prompt, session = self._text(data, "prompt", 1 << 19, required=False), self._text(data, "session_id", 128)
         turn = self._text(data, "turn_id", 128, required=False)  # the turn this message opens, where the host says
         before = data.get("before")  # the agent's reply it answers, where the host has it; the recall goes on without
@@ -307,7 +317,9 @@ class Service:
                                      "facts by words (7 with semantic recall) inside [recall] max_tokens of memory.toml.")
         if self.stopping.is_set():
             raise Refused("stopping", "The memory service is stopping.", retryable=True)
-        recall_id, started, judged = uuid4().hex, time.perf_counter(), {}  # judged: whether the message may be a password
+        recall_id, started = uuid4().hex, time.perf_counter()
+        # of the message: whether it may be a password, and whether its host could not hand in what it answers
+        judged = {"unheard": True} if data.get("unheard") is True else {}
         if source in ("person", "unverified"):  # whose message an agent's calls without a session belong to
             with self._guard:
                 self._sessions[request["agent"]] = session
@@ -318,7 +330,7 @@ class Service:
             # one does not answer it, and a turn that is broken off leaves no newer one.
             held, wanted = self.replies.take((request["agent"], session), turn)
             if not before:  # else it is whole, and the core judges by it
-                judged = {"private": bool(wanted) and self.memory.hands_over(prompt, wanted)}
+                judged["private"] = bool(wanted) and self.memory.hands_over(prompt, wanted)
                 before = "" if judged["private"] else held
         found = nothing()
         # prefiltered: the host already left out greetings and bare confirmations by its own rule (Hermes does)
@@ -329,7 +341,7 @@ class Service:
                 self._await_judge(data.get("wait", LOAD_WAIT))
             try:
                 found = self.memory.recall(prompt, agent=request["agent"], session_id=session, source=source,
-                                           skip_trivial=skip, turn_id=turn, before=before, **judged)
+                                           skip_trivial=skip, turn_id=turn, before=before, until=until, **judged)
             except sqlite3.DatabaseError:
                 raise
             except Exception as exc:  # noqa: BLE001 - a failed recall must not fail the user's turn
@@ -341,8 +353,10 @@ class Service:
         failed = found["stages"]["judge"] == "failed" or found["degraded_reason"] == "error"
         late = failed and source in ("person", "unverified") and found["degraded_reason"] in turn_recall.WAITS
         if late:
-            # not with the reply where time ran out: reading it is what the lookup can spare
-            self.late.hold((request["agent"], session), [prompt, before if found["degraded_reason"] == "starting" else "", judged])
+            # not with the reply where time ran out: reading it is what the lookup can spare. The 4B's ran out for what it
+            # had to read for others before, as a rule, and a message like "the second one" is nothing without it
+            keeps = found["degraded_reason"] == "starting" or self.memory.slow_judge
+            self.late.hold((request["agent"], session), [prompt, before if keeps else "", judged])
         elif source in ("person", "unverified") and asks and not found.get("steered"):
             self.late.drop((request["agent"], session))  # a new message; a bare "go on" leaves the last one's
         if failed:
@@ -403,12 +417,16 @@ class Service:
             raise Refused("invalid", "wrote must be a list of file paths.")
         agent, session = request["agent"], self._text(request["data"], "session_id", 128)
         turn = self._text(request["data"], "turn_id", 128, required=False)
-        doing = request["data"].get("doing")  # what that tool was given, where the hook says (client.doing)
+        doing, until = request["data"].get("doing"), self._until(request["data"])  # what that tool was given, where the hook says (client.doing)
+        doing = doing if isinstance(doing, str) and len(doing) <= 4096 and self.config.values["recall"]["enabled"] else ""
+        if request["data"].get("later") is True:  # a hook that can give the model nothing now: its host asks before the next model call
+            self.memory.act_later(doing, agent=agent, session_id=session, wrote=wrote[:16])
+            return {"notice": "", "fact_ids": []}
         found = self.memory.updates(agent=agent, session_id=session, turn_id=turn, wrote=wrote[:16])
         if found["fact_ids"]:
             LOG.info("updates agent=%s count=%d", _log_agent(agent), len(found["fact_ids"]))
         late = self.late.look((agent, session), self.semantic["state"] == "starting",
-                              lambda held: self._recall_late(held, agent, session, turn))
+                              lambda held: self._recall_late(held, agent, session, turn, until))
         if late:
             LOG.info("late recall agent=%s count=%d degraded=%s", _log_agent(agent), late["count"],
                      late["degraded_reason"] or "no")
@@ -418,11 +436,12 @@ class Service:
         if request["data"].get("subagent") is not True:  # its parent would not see it, nor be given it again
             deeper = self._recalled_beside("deeper look", self.memory.looked_deeper, agent=agent, session_id=session, turn_id=turn)
             found = self._with(found, turn_recall.looked_deeper(deeper), deeper)
-        if isinstance(doing, str) and len(doing) <= 4096:
+        if doing:
             beside = self._recalled_beside("recall while acting", self.memory.while_acting, doing, agent=agent,
-                                           raises=sqlite3.DatabaseError, session_id=session, turn_id=turn, changes=bool(wrote))
+                                           raises=sqlite3.DatabaseError, session_id=session, turn_id=turn, changes=bool(wrote), until=until)
             found = self._with(found, turn_recall.beside(beside), beside)
-        return found
+        acted = self._recalled_beside("recall while acting", self.memory.acted, agent=agent, session_id=session)  # told of with "later"
+        return self._with(found, turn_recall.beside(acted), acted)
 
     @staticmethod
     def _with(found: dict, said: str, more: dict) -> dict:
@@ -430,10 +449,10 @@ class Service:
         return {"notice": "\n\n".join(filter(None, [found["notice"], said])),
                 "fact_ids": list(dict.fromkeys([*found["fact_ids"], *more["fact_ids"]]))}
 
-    def _recall_late(self, held: list, agent: str, session: str, turn: str) -> dict:
+    def _recall_late(self, held: list, agent: str, session: str, turn: str, until: float | None) -> dict:
         try:
             found = self.memory.recall(held[0], agent=agent, session_id=session, source="person", turn_id=turn, late=True,
-                                       before=held[1], **held[2])
+                                       before=held[1], until=until, **held[2])
             if found["degraded_reason"] == "timeout":
                 held[1] = ""  # should it be tried again
             return found
@@ -666,9 +685,12 @@ class Service:
         return {**status, "semantic": {**status["semantic"], **self.semantic}}
 
     def _health(self, _request: dict) -> dict:
+        recall = self.config.values["recall"]
         return {"ok": True, "version": __version__, "uptime_seconds": int(time.time() - self.started),
                 "stopping": self.stopping.is_set(), "clients": len(self.clients),
-                "acts": self.config.values["recall"]["enabled"] and self.memory.hears_acts(), **self._status()}
+                "acts": recall["enabled"] and self.memory.hears_acts(), "later": True,
+                "transcript": recall["enabled"] and recall["antigravity_reply"] and recall["unverified_turns"] == "recall",
+                **self._status()}
 
     def _stats(self, _request: dict) -> dict:
         return backup.stats(Path(self.memory.status()["database"]["file"]))

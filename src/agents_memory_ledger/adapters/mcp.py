@@ -30,6 +30,7 @@ from .approvals import APPROVE, CONFIRM_FORM
 
 LOG = logging.getLogger("agents_memory_ledger.mcp")
 DIALOG = os.name == "nt"  # whether local_dialog can ask for a client that cannot; elsewhere the person answers in a terminal
+_HOOK_WAIT = 7.0  # seconds, of the 8 that Codex gives a hook that is a tool here (hosts/codex.py)
 APPROVAL_TIMEOUT = 90  # seconds a person has in the client's prompt; keep the client's tool timeout above it
 HOOK, RECALL, STATUS = "prefetch_for_prompt", "recall", "memory_status"
 AFTER_TOOL = "updates_after_tool"  # Codex's PostToolUse hook: a change to a fact the turn was given, told mid-turn
@@ -177,8 +178,7 @@ class Bridge:
         if not isinstance(prompt, str) or not isinstance(session_id, str) or not 0 < len(session_id) <= 128:
             return {}
         body = {"prompt": prompt, "session_id": session_id, "source": "unverified" if before_turn else "explicit"}
-        if not before_turn:
-            body["wait"] = 20  # the model asked, and the request may take 30
+        body.update({"within": _HOOK_WAIT} if before_turn else {"wait": 20})  # the model asked, and the request may take 30
         if isinstance(turn_id, str) and len(turn_id) <= 128:
             body["turn_id"] = turn_id  # Codex runs the hook for input steered into a turn too: that is not recalled for
         status, found = await self.ask("POST", "/v1/recall", body)
@@ -190,7 +190,7 @@ class Bridge:
         the session's own. wrote, doing: the files that tool wrote and what it was given (client)."""
         if not isinstance(session_id, str) or not 0 < len(session_id) <= 128:
             return ""
-        body = {"session_id": session_id}
+        body = {"session_id": session_id, "within": _HOOK_WAIT}
         if isinstance(turn_id, str) and 0 < len(turn_id) <= 128:
             body["turn_id"] = turn_id
         body.update({key: value for key, value in (("wrote", list(wrote)), ("doing", doing)) if value})

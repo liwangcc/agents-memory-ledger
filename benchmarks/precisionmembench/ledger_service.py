@@ -4,7 +4,8 @@ over isolated Ledger services, one store per user_id (Ledger is one person's loc
     python benchmarks/precisionmembench/ledger_service.py
 
 Environment: LEDGER_PMB_MODE (a key of benchmarks/locomo_local.JUDGES, default ledger-2b-int8), LEDGER_PMB_MODELS
-(a directory holding bge-m3 and Qwen3-Reranker-0.6B), AML_BENCH_INSTINCT (the Instinct 2B base, for the 2B modes),
+(a directory holding bge-m3 and Qwen3-Reranker-0.6B), AML_BENCH_INSTINCT (the Instinct base of the mode), AML_BENCH_HS
+(hs-rerank-1, for ledger-4b-int4),
 LEDGER_PMB_PYTHON (a Python with torch for the sidecar), LEDGER_PMB_ROOT (where the stores go), LEDGER_PMB_PORT
 (default 8090) and LEDGER_PMB_HOST (default 127.0.0.1), LEDGER_PMB_WAIT_MS (recall.semantic_timeout_ms, default 3000;
 at most 7000), LEDGER_PMB_SOURCE (person: the recall pushed before a turn, the default; explicit: a recall asked for),
@@ -88,6 +89,7 @@ class Stores:
                    "models.reranker.enabled": True, "models.reranker.model": str(setup["reranker_model"].resolve()),
                    "models.reranker.adapter": str(setup["reranker_adapter"].resolve()),
                    "models.reranker.profile": setup["reranker_profile"],
+                   "models.reranker.wide_hs": os.environ.get("AML_BENCH_HS", ""),
                    "recall.explicit_wide": os.environ.get("LEDGER_PMB_WIDE") == "1",
                    "recall.explicit_expand": os.environ.get("LEDGER_PMB_EXPAND") == "1"}
         (data / "memory.toml").write_text(settings.changed(settings.load(data, {}), updates), encoding="utf-8")

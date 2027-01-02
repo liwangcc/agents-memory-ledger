@@ -54,6 +54,7 @@ def call(service: dict, method: str, path: str, body: dict | None = None, *, age
         return int(status[1]), json.loads(said)
 
 
+TOOL_WAIT = 5.0  # seconds a tool's result waits for the service at most: a host's hook after a tool (within)
 _ACT = 1200  # characters of what a tool was given
 # A command, or a tool given a path or a word, that only looks: of 170 such calls none brought a fact (training/runs/act-20261224).
 # These are not compiled for the hook of every message, which has no use for them
@@ -121,15 +122,17 @@ def _looks(command) -> bool:
 
 
 def find(data_dir: Path) -> dict | None:
-    """The service published for *data_dir* and answering now, with its token, and whether it wants to hear what the agent
-    does ("acts": doing); None when there is none."""
+    """The service published for *data_dir* and answering now, with its token, whether it wants to hear what the agent does
+    ("acts": doing) and can be asked later what came of it ("later"), and whether the user lets Antigravity's hook read the
+    reply before a message in the conversation's record ("transcript"); None when there is none."""
     try:
         service = json.loads((Path(data_dir) / ADDRESS).read_text(encoding="utf-8"))
         service["token"] = Path(service["token_file"]).read_text(encoding="ascii")
         status, health = call(service, "GET", "/v1/health", timeout=2.0)
     except (OSError, ValueError, KeyError, Unavailable):
         return None  # not published, half written, or left behind by a process that died
-    return {**service, "acts": health.get("acts") is True} if status == 200 and not health.get("stopping") else None
+    wants = {name: health.get(name) is True for name in ("acts", "later", "transcript")}
+    return {**service, **wants} if status == 200 and not health.get("stopping") else None
 
 
 _VIA_WMI = (
@@ -284,8 +287,9 @@ class Session:
                 except (Unavailable, OSError, ValueError):
                     pass  # gone again: the next beat looks again
 
-    def request(self, method: str, path: str, body: dict | None = None, *, timeout: float = 30.0) -> tuple[int, dict]:
-        """(HTTP status, JSON body), reconnecting once when the service went away. Raises Unavailable or OSError."""
+    def request(self, method: str, path: str, body: dict | None = None, *, timeout: float = 30.0, once: bool = False) -> tuple[int, dict]:
+        """(HTTP status, JSON body), reconnecting once when the service went away. *once*: but not where it did not answer in
+        time, for someone waits. Raises Unavailable or OSError."""
         with self._lock:
             for attempt in (1, 2):
                 if self._service is None:
@@ -293,8 +297,10 @@ class Session:
                 try:
                     status, answer = call(self._service, method, path, body, agent=self.agent,
                                           instance=self.instance, timeout=timeout)
-                except (OSError, ValueError):
+                except (OSError, ValueError) as exc:
                     status, answer = 0, {}
+                    if once and isinstance(exc, TimeoutError):
+                        break
                 if attempt == 2 or (status not in (0, 401) and answer.get("code") != "stopping"):
                     break
                 self._service = None  # gone, restarted with a new token, or stopping: find or start it again

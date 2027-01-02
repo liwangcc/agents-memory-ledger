@@ -1,5 +1,5 @@
-"""Antigravity: this package's MCP server in its mcp_config.json and the before-call hook in its hooks.json
-(the hook itself is adapters/antigravity.py)."""
+"""Antigravity: this package's MCP server in its mcp_config.json, and in its hooks.json the hook before each model call
+and the one after the tools that change something or run a command (both are adapters/antigravity.py)."""
 from __future__ import annotations
 
 import json
@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from ...config import ENV_DIR, default_data_dir
+from ..antigravity import TOOLS
 from .common import PLUGIN, SERVER, UNQUOTED, read, remember, write
 
 
@@ -33,7 +34,8 @@ def antigravity_entries(data_dir: Path) -> tuple[dict, dict]:
     server = {"command": sys.executable,
               "args": ["-m", "agents_memory_ledger.adapters.mcp", "--agent", "antigravity", "--data-dir", str(data_dir)]}
     command = f"{sys.executable} -m agents_memory_ledger.adapters.antigravity --agent antigravity{named}"
-    return server, {"PreInvocation": [{"type": "command", "command": command, "timeout": 10}]}
+    after = {"matcher": f"^({'|'.join(TOOLS)})$", "hooks": [{"type": "command", "command": command, "timeout": 5}]}
+    return server, {"PreInvocation": [{"type": "command", "command": command, "timeout": 10}], "PostToolUse": [after]}
 
 
 def _antigravity_files(home: Path) -> tuple[dict, dict]:
@@ -41,13 +43,15 @@ def _antigravity_files(home: Path) -> tuple[dict, dict]:
 
 
 def antigravity_status(data_dir: Path, home: Path) -> dict:
-    """Our server and hook in Antigravity's files: installed, differs or missing (read only)."""
+    """Our server and hooks in Antigravity's files: installed, differs, missing, or outdated: as an older version left
+    them, before there was a hook after a tool, which go on working (read only)."""
     (server, hook), (config, hooks) = antigravity_entries(data_dir), _antigravity_files(home)
 
     def state(held, ours) -> str:
         return "missing" if held is None else "installed" if held == ours else "differs"
+    held = hooks.get(ANTIGRAVITY_HOOK)
     return {"home": str(home), "mcp_server": state(config.get("mcpServers", {}).get(SERVER), server),
-            "hook": state(hooks.get(ANTIGRAVITY_HOOK), hook)}
+            "hook": "outdated" if held == {"PreInvocation": hook["PreInvocation"]} else state(held, hook)}
 
 
 def install_antigravity(data_dir: Path, home: Path) -> dict:

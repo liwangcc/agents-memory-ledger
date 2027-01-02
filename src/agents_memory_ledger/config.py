@@ -40,11 +40,15 @@ DEFAULTS: dict = {
                "explicit_wide": False, "explicit_expand": True,
                # explicit_names: tokens for the names of the store's other facts behind such a recall's facts in full
                # (engine/semantic/name_list.py), the closest first; about 17 a name. 0: none, two pointers instead.
-               "explicit_names": 3000},
+               "explicit_names": 3000,
+               # antigravity_reply: Antigravity's hooks are not given what the agent said last. True: theirs reads it at the end
+               # of the conversation's own record, which the event names (adapters/antigravity.py). Else no record is opened.
+               "antigravity_reply": False},
     # command: the program that serves the semantic sidecar for this store, run and stopped by the service;
     # "{server}" in it is the sidecar script this package ships. Empty: the service starts none.
     # reranker.adapter: the 24-layer Instinct 2B recall adapter file (models/instinct-2b/adapter-24l-mlp-e2.safetensors).
-    # reranker.model is the pinned srpone/zoowork-instinct-reranker-2b base it was trained on.
+    # reranker.model is the pinned srpone/zoowork-instinct-reranker-2b base it was trained on. Profile instinct-4b-int4 takes
+    # the packed 4B instead, which needs no adapter, and hs-rerank-1 in wide_hs to pick what it reads (engine/semantic/chosen.py).
     "models": {"embedding": {"mode": "off", "model": "models/bge-m3", "url": "auto", "command": [],
                              "idle_unload_seconds": 60},
                "reranker": {"enabled": False, "model": "", "adapter": "", "cpu_strategy": "reduced",
@@ -71,7 +75,7 @@ CHOICES = {
     "recall.unverified_turns": {"recall", "refuse"},
     "recall.max_facts": {5},  # the engine's own count: 5 facts by words, 7 with the semantic ones
     "models.embedding.mode": {"off", "local"}, "approvals.mode": {"inherit-host"},
-    "models.reranker.profile": {"instinct-2b-bf16", "instinct-2b-int8"},
+    "models.reranker.profile": {"instinct-2b-bf16", "instinct-2b-int8", "instinct-4b-int4"},
     "approvals.batch_delete": {"one-confirmation"}, "approvals.language": {"en", "zh"},
 }
 # Read and checked, without effect until the stage that uses them: named in a warning when the file sets them.
@@ -246,7 +250,10 @@ def _checked_whole(given: dict, config: Config) -> dict:
     # the sidecar listens on 127.0.0.1: "localhost" is tried as ::1 first, half a second lost on every request
     values["models"]["embedding"]["url"] = url.replace("//localhost:", "//127.0.0.1:")
     reranker = values["models"]["reranker"]
-    if reranker["enabled"] and (not reranker["model"] or not reranker["adapter"]):
+    if reranker["enabled"] and reranker["profile"] == "instinct-4b-int4":
+        if not reranker["model"] or not reranker["wide_hs"]:
+            raise ConfigError("Instinct 4B requires models.reranker.model and models.reranker.wide_hs")
+    elif reranker["enabled"] and (not reranker["model"] or not reranker["adapter"]):
         raise ConfigError("Instinct 2B requires models.reranker.model and models.reranker.adapter")
     return values
 

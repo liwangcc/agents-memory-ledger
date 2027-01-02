@@ -6,8 +6,8 @@ with the names below the facts in full it opened what it needed by itself and ha
 fact recall may show is a line "#id=label", as many as recall.explicit_names tokens hold, and the model opens what it
 needs with fact_store get.
 
-  order   the closest to the query first, by cosine over the whole store, where a sidecar says it; then the facts that
-          share its words, then the newest
+  order   the closest to the query first, by cosine over the whole store, where a sidecar says it (beside the 4B: those that
+          fit it best by hs, chosen.ranked); then the facts that share its words, then the newest
   label   the fact's title alone, however short the fact; without one, what the fact catalog calls it
   out     what the catalog leaves out (not safe to show, under min_trust), and the facts in full above
 
@@ -20,7 +20,7 @@ import logging
 
 from agents_memory_ledger import lifecycle
 
-from . import _HEADER, GET_MAX, ID_RE, _orig, safe_to_show
+from . import _HEADER, GET_MAX, ID_RE, _orig, chosen, safe_to_show
 
 logger = logging.getLogger(__name__)
 
@@ -41,10 +41,10 @@ class Search:
         self.words: list = []
 
 
-def nearest(p, query: str, search: Search, ask, timeout: float) -> list:
+def nearest(p, query: str, search: Search, ask, timeout: float, **more) -> list:
     """The sidecar's whole store by closeness to *query*, as /candidates gives it, over *ask*."""
     search.near = []
-    found = ask("/candidates", {"query": query, "tau": -1.0, "limit": _EVERY, "min_trust": p._sem_min_trust}, timeout)
+    found = ask("/candidates", {"query": query, "tau": -1.0, "limit": _EVERY, "min_trust": p._sem_min_trust, **more}, timeout)
     search.near = [f["fact_id"] for f in found["candidates"]]
     return found["candidates"]
 
@@ -72,7 +72,8 @@ def behind(p, query: str, block: str, search: Search, budget: int) -> str:
     # an index that still lacks facts is not waited for: /candidates would first embed them all
     if p.semantic_on and search.near is None and not getattr(p.observer, "remaining", None):
         try:
-            nearest(p, query, search, _quietly(p), min(p.sidecar_timeout, _WAIT))
+            by_hs = chosen.ordering(p._judge_health, query)
+            nearest(p, query, search, _quietly(p), by_hs["fit"] + _WAIT if by_hs else min(p.sidecar_timeout, _WAIT), **by_hs)
         except Exception as e:  # noqa: BLE001 - the words and the newest are an order too
             logger.debug("holographic-semantic: names not in order (%s)", lifecycle.failed(e))
     try:

@@ -38,6 +38,7 @@ _HERE = Path(__file__).resolve().parent
 _TOKEN = "_approval_token"  # rides in the approved arguments from Hermes' approval prompt to the tool call
 _RETRY_AFTER = 30.0  # seconds without the service before the next attempt to reach or start it
 _START_WAIT = 10.0  # the longest a turn waits for the service to start
+_TOOL_WAIT = 5.0  # seconds a tool's result waits for the service at most, as in the other hosts' hooks (client.TOOL_WAIT)
 _PREFETCH = 8.0  # seconds Hermes waits for a recall before a turn (agent/memory_manager.py), then it goes on without
 _MOST_REPLY, _MOST = 20_000, 150_000  # characters, and with the message: six bytes each at most, the service refuses a megabyte
 _REMINDER = "[Memory] Saving reminder for the current user message."
@@ -121,8 +122,8 @@ class AgentsMemoryLedgerProvider(MemoryProvider):
         except Exception:  # noqa: BLE001 - whatever it is, the write is put to the person
             return False
 
-    def _ask(self, method: str, path: str, body: dict | None = None, timeout: float = 30.0) -> tuple[int, dict]:
-        """(HTTP status, JSON body); (0, {}) while the service cannot be reached or started."""
+    def _ask(self, method: str, path: str, body: dict | None = None, timeout: float = 30.0, once: bool = False) -> tuple[int, dict]:
+        """(HTTP status, JSON body); (0, {}) while the service cannot be reached or started. *once*: client.Session.request."""
         if time.monotonic() < self._down_until:
             return 0, {}
         try:
@@ -141,7 +142,7 @@ class AgentsMemoryLedgerProvider(MemoryProvider):
                     self._connection = client.Session(
                         Path(where["data_dir"]), self._agent, capabilities=("tools", "recall", "approvals"),
                         command=where["command"], wait=_START_WAIT)
-            return self._connection.request(method, path, body, timeout=timeout)
+            return self._connection.request(method, path, body, timeout=timeout, once=once)
         except Exception as exc:  # noqa: BLE001 - memory being away must never fail a turn of the agent
             self._down_until = time.monotonic() + _RETRY_AFTER
             logger.warning("agents-memory-ledger: the memory service is unavailable (%s); retrying in %d seconds",
@@ -275,8 +276,8 @@ class AgentsMemoryLedgerProvider(MemoryProvider):
         # prefiltered: Hermes already left out greetings and bare confirmations by its own rule
         status, found = self._ask("POST", "/v1/recall", {
             "prompt": query, "session_id": session or "hermes", "prefiltered": True, "source": self._source,
-            **({"before": reply} if reply and said_in == session and len(query) + len(reply) <= _MOST else {})},
-            timeout=max(1.0, _PREFETCH - (time.monotonic() - started)))
+            "within": (allowed := max(1.0, _PREFETCH - (time.monotonic() - started))),
+            **({"before": reply} if reply and said_in == session and len(query) + len(reply) <= _MOST else {})}, timeout=allowed)
         if again and time.monotonic() - started >= _PREFETCH:  # Hermes went on without: the model reads none of it
             _summed().setdefault(session or "hermes", session or "hermes")
             again = {}
@@ -389,8 +390,9 @@ class AgentsMemoryLedgerProvider(MemoryProvider):
         again = self._given_again(session, self._held[1] if self._held[0] == session else ())
         if again.get("fact_ids"):  # what Hermes sends with the message says less of these from now on than this result
             self._held = self._held[0], [fact for fact in self._held[1] if fact not in again["fact_ids"]]
-        status, found = self._ask("POST", "/v1/updates", {"session_id": session,
-                                                          **({"wrote": wrote} if wrote else {}), **({"doing": doing} if doing else {})}, timeout=2.0)
+        status, found = self._ask("POST", "/v1/updates", {
+            "session_id": session, "within": _TOOL_WAIT, **({"wrote": wrote} if wrote else {}), **({"doing": doing} if doing else {})},
+            timeout=_TOOL_WAIT, once=True)
         notice = "\n\n".join(filter(None, (again.get("context", ""), found.get("notice", "") if status == 200 else "")))
         return f"{result}\n\n{notice}" if notice else None
 

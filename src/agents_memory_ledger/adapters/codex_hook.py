@@ -44,8 +44,8 @@ def after_tool(event: dict, data_dir: Path, agent: str) -> dict:
     # not what a subagent does: its parent would not see what that brings, nor be given it again
     aside = _subagent(event, agent)
     doing = client.doing(event.get("tool_name"), event.get("tool_input")) if service.get("acts") and not aside else ""
-    body = {"session_id": session, **({"wrote": wrote} if wrote else {}), **({"doing": doing} if doing else {}), **({"subagent": True} if aside else {})}
-    status, found = client.call(service, "POST", "/v1/updates", body, agent=agent, timeout=5.0)
+    body = {"session_id": session, **({"wrote": wrote} if wrote else {}), **({"doing": doing} if doing else {}), **({"subagent": True} if aside else {}), "within": client.TOOL_WAIT}
+    status, found = client.call(service, "POST", "/v1/updates", body, agent=agent, timeout=client.TOOL_WAIT)
     notice = found.get("notice", "") if status == 200 else ""
     return {"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": notice}} if notice else {}
 

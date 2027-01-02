@@ -109,6 +109,32 @@ def test_a_write_whose_answer_broke_off_is_not_sent_again(tmp_path, monkeypatch)
     session.close()  # nor does a broken answer fail the goodbye
 
 
+def test_a_request_that_someone_waits_for_is_not_sent_again_where_time_ran_out(tmp_path, monkeypatch):
+    """A tool's result in Hermes, before a service that hangs. One that was started again since is found as ever."""
+    sent, fails = [], []
+
+    def call(service, method, path, body=None, **more):
+        if path == "/v1/sessions/connect":
+            return 200, {"heartbeat_seconds": 3600}
+        sent.append(path)
+        if fails:
+            raise fails.pop(0)
+        return 200, {"notice": "x"}
+
+    monkeypatch.setattr(client, "call", call)
+    monkeypatch.setattr(client, "ensure", lambda *a, **k: {"url": "http://127.0.0.1:9", "token": "t"})
+    session = client.Session(tmp_path, "hermes")
+    for error, once, times, answered in ((TimeoutError, True, 1, False), (TimeoutError, False, 2, True), (ConnectionRefusedError, True, 2, True), (None, True, 1, True)):
+        sent.clear(), fails.extend([error("synthetic")] if error else [])
+        if answered:
+            assert session.request("POST", "/v1/updates", {}, once=once) == (200, {"notice": "x"})
+        else:
+            with pytest.raises(client.Unavailable):
+                session.request("POST", "/v1/updates", {}, once=once)
+        assert len(sent) == times, error
+    session.close()
+
+
 def test_a_whole_recall_loads_nothing_slow_either(tmp_path):
     """The hook as a host runs it, against a service that answers: what it prints, and what it had loaded by then."""
     asked = []

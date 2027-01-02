@@ -49,6 +49,15 @@ def test_failed_load_does_not_replace_or_unload_judge(monkeypatch):
     assert not wide.health(state)["wide_profile"]
 
 
+def test_the_4b_serves_no_wide_search(monkeypatch):
+    """Its LoRA cannot be taken off, and how close to the best its readings have to be was not measured: a search goes the way of a message."""
+    monkeypatch.setattr(wide, "CrossEncoder", lambda *a: pytest.fail("hs a second time"))
+    state = dict(device="cuda", judge=object(), judge_adapter_sha256="packed")
+    wide.load(state, "hs", "instinct-4b-int4", True, pytest.fail)
+    assert state["hs"] is None and not wide.health(state)["wide_profile"]
+    assert not any(profile == "instinct-4b-int4" for profile, _ in wide_recall.RULES)
+
+
 def test_cascade_reads_only_twenty_and_returns_only_base_logits():
     layer = SimpleNamespace(enabled=True)
     model = SimpleNamespace(recall_projections=[layer])
